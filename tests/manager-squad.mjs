@@ -1,0 +1,116 @@
+// FOOTBALL CLASSIC, THE SQUAD (v269): how your players feel, a page on the rail in STAFF's place (the coaches Training's
+// fourth tab again). Its rail button counts the men who are unhappy or want to leave, said on it. The page: the dressing
+// room's mood in its well, a badge for the unhappy and one for those who want out; a row a man, the unhappiest first,
+// his mood's number, why under his name, C or VC and SPOKEN as tags (WANTS OUT when his why doesn't say it). Beside them,
+// nobody picked, the dressing room: its mood, what it's worth on the day, the captain and his vice, how many at each mood,
+// who wants out and who's waiting for a word. A man tapped: his card on its PERSONALITY side -- his mood and why, TALK TO
+// HIM, his character, the ARMBAND; a word with him and he's SPOKEN for the week; C on his card and the armband's his;
+// tapped again, the dressing room back. And on a phone it all fits. On a copy the test can reach.
+import { open } from './_harness.mjs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+
+let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
+const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
+patch('  // ===== END MANAGER CAREER', '  window.__K={ ev:s=>eval(s) };\n  // ===== END MANAGER CAREER');
+const copy = join(mkdtempSync(join(tmpdir(), 'ftf-squad-')), 'classic.html');
+writeFileSync(copy, src);
+
+const { browser, page, rep } = await open({ url: 'file://' + copy });
+const { ok, info } = rep;
+const K = s => page.evaluate(s => window.__K.ev(s), s);
+await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
+await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
+await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
+await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Page Town');
+await page.evaluate(() => { for(let i = 0; i < 3; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
+await page.waitForSelector('#careerHub.show', { timeout: 5000 });
+// four men out of sorts: one unhappy who wants to leave, one unhappy, one unsettled, one delighted; the rest as they came
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); window.__pwOff=true;
+  d.offers=[]; d.bids=[]; d.spOff=[]; for(const p of d.roster){ delete p.cAsk; delete p.inj; delete p.wantsOut; delete p.talkWk; p.mor=MOR0; }
+  const R=d.roster; R[0].mor=3.2; R[0].wantsOut=true; R[1].mor=3.6; R[2].mor=4.6; R[3].mor=8.9; d.tm=5.8;
+  window.ID=R.slice(0,4).map(p=>p.id); mgSave(d); renderHub(); return 1; })()`);
+await page.waitForTimeout(150);
+const ID = await K('ID'), N = await K('CAREER.data.roster.length');
+
+// --- THE RAIL'S COUNT ----------------------------------------------------------------------------------------------------------
+const badge = () => page.evaluate(() => { const g = document.querySelector('#chCampus [data-bldg="squad"] .bBadge'); return g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : ''; });
+let b = await badge();
+ok(b === '2|2 of your men are unhappy or want to leave', 'the rail: SQUAD counts the unhappy and those who want out, and says so (' + b + ')');
+
+// --- THE PAGE, NOBODY PICKED ---------------------------------------------------------------------------------------------------
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
+const page0 = () => page.evaluate(() => { const B = document.getElementById('bpBody'), rows = [...B.querySelectorAll('.sqMoodL .mgRow')];
+  return { title: document.getElementById('bpTitle').textContent, tabs: document.querySelectorAll('#bpTabs .bpTab').length,
+    head: (B.querySelector('.sqHead span') || {}).textContent || '', badges: [...B.querySelectorAll('.sqHead .tplBadge')].map(e => e.textContent).join(','),
+    moods: rows.map(r => +r.querySelector('.ovr').textContent), ids: rows.map(r => +r.dataset.pid), tags: rows.map(r => [...r.querySelectorAll('.plSt')].map(e => e.textContent).join('+')),
+    why: rows.map(r => (r.querySelector('.sub') || {}).textContent || ''),
+    room: !!B.querySelector('.sqRoom'), kv: [...B.querySelectorAll('.sqRoom .sqKv')].map(e => e.querySelector('span').textContent + '=' + e.querySelector('b').textContent),
+    grid: [...B.querySelectorAll('.sqRoom .sqMoods span')].map(e => e.querySelector('i').textContent + '=' + e.querySelector('b').textContent).join(','),
+    hint: (B.querySelector('.sqRoom .mgPick0') || {}).textContent || '' }; });
+let r = await page0();
+info('the SQUAD page: ' + JSON.stringify({ head: r.head, badges: r.badges, moods: r.moods, tags: r.tags.slice(0, 4), why: r.why.slice(0, 4), kv: r.kv, grid: r.grid }));
+const sorted = r.moods.every((m, i) => !i || m >= r.moods[i - 1]);
+ok(/SQUAD/.test(r.title) && !r.tabs && /^DRESSING ROOM · SETTLED 5\.8$/.test(r.head.trim()) && r.badges === '2 UNHAPPY,1 WANTS OUT',
+  'SQUAD: a page of its own, no tabs -- ' + r.head.trim() + ', and a badge each for the unhappy and the man who wants out (' + r.badges + ')');
+ok(r.moods.length === N && sorted && r.ids.slice(0, 3).join() === [ID[0], ID[1], ID[2]].join() && r.ids[N - 1] === ID[3] && r.moods[0] === 3.2,
+  'a row a man (' + r.moods.length + '), the unhappiest first (' + r.moods.slice(0, 3).join(', ') + ' ... ' + r.moods[N - 1] + ')');
+ok(/leave/.test(r.why[0]) && !/WANTS OUT/.test(r.tags[0]) && r.why.every(w => w.length > 0),
+  'why under every name; the man who wants out says so there, so no WANTS OUT tag beside it (' + r.why[0] + ')');
+const kv = Object.fromEntries(r.kv.map(x => x.split('=')));
+ok(r.room && kv['Mood'] === 'SETTLED 5.8' && /^[+-]?\d\.\d$/.test(kv['On the day']) && / · /.test(kv['Captain · vice']) && kv['Want out'] === '1' && kv['To talk to'] === '3'
+   && r.grid === 'DELIGHTED=1,CONTENT=0,SETTLED=' + (N - 4) + ',UNSETTLED=1,UNHAPPY=2' && r.hint === 'Tap a player to see how he feels.',
+  'beside them, the dressing room: ' + r.kv.join(', ') + '; ' + r.grid + '; ' + r.hint);
+
+// --- A MAN TAPPED: HIS PERSONALITY -----------------------------------------------------------------------------------------------
+await page.evaluate(id => document.querySelector(`#bpBody .sqMoodL .mgRow[data-pid="${id}"]`).click(), ID[1]); await page.waitForTimeout(200);
+const card = () => page.evaluate(() => { const B = document.getElementById('bpBody'), c = B.querySelector('.mgPaneR .mgCard'); return c ? { side: (c.querySelector('.mgSideT.on') || {}).textContent || '',
+  talk: !!c.querySelector('[data-mg="talkcard"]'), done: (c.querySelector('.mindDone') || {}).textContent || '', mood: (c.querySelector('.mindTalk .mgActL') || {}).textContent || '',
+  arm: !!c.querySelector('[data-mg="cap"]'), facts: c.querySelectorAll('.mgFact').length, room: !!B.querySelector('.sqRoom'), on: (B.querySelector('.sqMoodL .mgRow.on') || {}).dataset?.pid } : null; });
+let c = await card();
+info('his card: ' + JSON.stringify(c));
+ok(c && /PERSONALITY/.test(c.side) && c.talk && /^UNHAPPY · /.test(c.mood) && c.arm && c.facts >= 10 && !c.room && +c.on === ID[1],
+  'a man tapped: his card on its PERSONALITY side -- ' + (c && c.mood) + ', TALK TO HIM, his character and the ARMBAND (' + (c && c.facts) + ' facts); his row lit');
+const m0 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`);
+await page.click('#bpBody [data-mg="talkcard"]'); await page.waitForTimeout(250);
+c = await card(); r = await page0();
+const m1 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`), i1 = r.ids.indexOf(ID[1]);
+info('after a word: ' + JSON.stringify({ m0, m1, done: c && c.done, tags: r.tags[i1] }));
+ok(c && !c.talk && c.done === 'SPOKEN THIS WEEK' && /SPOKEN/.test(r.tags[i1]) && m1 !== m0,
+  'TALK TO HIM: a word with him (his mood ' + m0 + ' to ' + m1 + '), SPOKEN THIS WEEK on his card and SPOKEN on his row');
+await page.click('#bpBody .mgPaneR [data-mg="cap"]'); await page.waitForTimeout(200);
+r = await page0(); const cap = await K('CAREER.data.cap');
+ok(cap === ID[1] && /^C\b/.test(r.tags[r.ids.indexOf(ID[1])]), 'C on his card: the armband is his (C on his row)');
+await page.evaluate(id => document.querySelector(`#bpBody .sqMoodL .mgRow[data-pid="${id}"]`).click(), ID[1]); await page.waitForTimeout(200);
+r = await page0();
+ok(r.room && /^[A-Z]+ · /.test(r.kv.find(x => /^Captain/.test(x)).split('=')[1]) && r.kv.find(x => /^Captain/.test(x)).split('=')[1].startsWith(await K(`surname(CAREER.data.roster.find(p=>p.id===${ID[1]}).name).toUpperCase()`)),
+  'tapped again: the dressing room back, the new captain on it (' + r.kv.find(x => /^Captain/.test(x)) + ')');
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
+
+// --- THE COUNT FOLLOWS THEM ------------------------------------------------------------------------------------------------------
+await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ p.mor=Math.max(p.mor,5); delete p.wantsOut; } mgSave(d); renderHub(); return 1; })()`); await page.waitForTimeout(100);
+b = await badge();
+ok(b === '', 'nobody unhappy and nobody wanting out: nothing on SQUAD');
+
+// --- ON A PHONE ------------------------------------------------------------------------------------------------------------------
+await K(`(()=>{ const d=CAREER.data, R=d.roster; R[0].mor=3.2; R[0].wantsOut=true; mgSave(d); renderHub(); return 1; })()`);
+await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(250);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(250);
+const fit = () => page.evaluate(() => { const B = document.getElementById('bpBody'), P = B.querySelector('.mgPaneR'), c = P && P.querySelector('.mgCard'), R = c && c.getBoundingClientRect(), bad = [];
+  if(!c) return ['no card'];
+  for(const e of c.querySelectorAll('.sqKv, .sqMoods span, .mgPick0, .mgFact, .mgBtn, .mgMini')){ const r = e.getBoundingClientRect(); if(!r.width) continue;
+    if(r.bottom > R.bottom + 1 || r.right > R.right + 1 || r.left < R.left - 1) bad.push((e.className || e.tagName) + ' out of the card'); }
+  for(const e of c.querySelectorAll('.sqKv b, .sqMoods i')) if(e.scrollWidth > e.clientWidth + 1) bad.push('"' + e.textContent + '" cut');
+  const foot = document.querySelector('#bldgPanel > .cfFoot, #bldgPanel .cfFoot'), f = foot && foot.getBoundingClientRect();
+  const low = c.querySelector('.mgPick0'), rg = document.createRange(); if(low){ rg.selectNodeContents(low); if(f && f.height && rg.getBoundingClientRect().bottom > f.top + f.height / 2 + 1) bad.push('the hint\'s words under the footer'); }
+  return bad; });
+let f0 = await fit();
+await page.click('#bpBody .sqMoodL .mgRow >> nth=0'); await page.waitForTimeout(200);
+let f1 = await fit();
+info('640x360: ' + JSON.stringify({ room: f0, man: f1 }));
+ok(!f0.length && !f1.length, '640x360: the dressing room and a man\'s PERSONALITY side both fit their box, nothing cut');
+
+process.exitCode = rep.finish();
+await browser.close();

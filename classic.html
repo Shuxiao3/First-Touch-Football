@@ -2534,6 +2534,16 @@
   #bpBody .sqSum .sqKv span{ flex:1 1 auto; min-width:0; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .sqSum .sqKv b{ flex:none; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; }
   #bpBody .sqSum .sqKv b .trend{ font-size:9px; margin-left:3px; }
+  /* (v269) THE SQUAD: why under his name; the dressing room on the right while nobody's picked */
+  #bpBody .sqMoodL .mgRow.pl .sub{ margin-left:6px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .sqMoodL .mgRow.pl .ovr{ font-weight:700; }
+  #bpBody .sqRoom .sqMan{ cursor:default; padding:0 8px; }
+  #bpBody .sqRoom .sqMan > .hic{ width:20px; height:20px; color:var(--acc); }
+  #bpBody .sqRoom .sqMoods{ flex:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
+  #bpBody .sqRoom .sqMoods span{ height:32px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:var(--rS); background:var(--win); cursor:help; }
+  #bpBody .sqRoom .sqMoods b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .sqRoom .sqMoods i{ max-width:100%; font:600 8px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .mgPaneR .sqRoom .mgPick0{ margin-top:auto; padding:6px 10px 14px; }   /* (the hint at the card's foot, clear of the footer: not the empty pane's padding) */
   #bpBody .sqSum .sqFoot{ margin-top:auto; flex:none; display:grid; grid-template-columns:2fr 3fr; gap:8px; }
   .tplBtn{ height:36px; min-height:36px; margin:0; padding:0 10px; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:var(--r); cursor:pointer;
     background:var(--fillBtn); color:var(--btnInk); box-shadow:var(--pxBtn); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; }
@@ -2912,7 +2922,7 @@
       <div class="cpBldgs" id="chCampus">
         <button class="bldg" data-bldg="club"><i class="hic" data-ic="clubhouse"></i><span class="bn">CLUBHOUSE</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="train"><i class="hic" data-ic="training"></i><span class="bn">TRAINING</span><span class="bBadge"></span><span class="bPrice"></span></button>
-        <button class="bldg" data-bldg="staff"><i class="hic" data-ic="coach"></i><span class="bn">STAFF</span><span class="bBadge"></span><span class="bPrice"></span></button>
+        <button class="bldg" data-bldg="squad"><i class="hic" data-ic="squad"></i><span class="bn">SQUAD</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="stadium"><i class="hic" data-ic="stadium"></i><span class="bn">STADIUM</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="market"><i class="hic" data-ic="transfers"></i><span class="bn">TRANSFERS</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="finance"><i class="hic" data-ic="funds"></i><span class="bn">FINANCES</span><span class="bBadge"></span><span class="bPrice"></span></button>
@@ -18889,7 +18899,8 @@
         +(talkedThisWeek(d,p)?'<span class="mgActC mindDone">SPOKEN THIS WEEK</span>':'<span class="mgActC"><button class="mgBtn" data-mg="talkcard" data-pid="'+p.id+'">TALK TO HIM</button></span>')+'</div>'
         +(said?'<div class="mindSaid">'+said.map(mgEsc).join(' · ')+'</div>':''); }
     h+='<div class="mgFacts">'
-      +Object.keys(HV_WORDS).map(k=>{ const l=hvLvl(hv[k]); return mgFact(HV_WORDS[k][0],HV_WORDS[k][1][l],HV_PLAIN[k]?'var(--ink)':HV_COL[l]).replace('<div class="mgFact','<div data-xpl="'+mgEsc(HV_DOES[k])+'" class="mgFact'); }).join('')+'</div>';   // (v155: a tap says what it does)
+      +Object.keys(HV_WORDS).map(k=>{ const l=hvLvl(hv[k]); return mgFact(HV_WORDS[k][0],HV_WORDS[k][1][l],HV_PLAIN[k]?'var(--ink)':HV_COL[l]).replace('<div class="mgFact','<div data-xpl="'+mgEsc(HV_DOES[k])+'" class="mgFact'); }).join('')
+      +(f.mine?mgArmband(d,p):'')+'</div>';   // (v269: the armband here too, beside his VOICE)   // (v155: a tap says what it does)
     const tr=f.mine?traitsOf(p,d).slice(0,p.kt||0):[];
     h+=tr.length?'<div class="mindTr">'+tr.slice(0,3).map(t=>'<div class="mindT"><b>'+t.n+'</b><span>'+t.up+' · '+t.down+'</span></div>').join('')+'</div>'
       :'<div class="cvEv">'+(f.mine?'No traits have come out yet':'Traits come out in the squad')+'</div>';
@@ -22466,8 +22477,8 @@
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
     club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
-    train:   {title:'TRAINING', sub:'the training pitch: your tactics, who you take and your subs, and the pitch', tabs:['Tactics','Selection','Pitch']},
-    staff:   {title:'STAFF', sub:'your coaches', tabs:null},   // (v263: Training's Staff, its own page)
+    train:   {title:'TRAINING', sub:'the training pitch: your tactics, who you take and your subs, the pitch and your coaches', tabs:['Tactics','Selection','Pitch','Staff']},   // (v269: Staff its tab again -- v263-v268 a page of its own on the rail)
+    squad:   {title:'SQUAD', sub:'how your players feel: their moods, their characters and the armband', tabs:null},   // (v269: on the rail in STAFF's place)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
     physio:  {title:'PHYSIO', sub:'stamina on match day, and injuries', tabs:null},
     scouting:{title:'SCOUTING', sub:'what a player is really worth', tabs:['Reports','Assignments','Network']},
@@ -22860,12 +22871,15 @@
     else if(f.free) h+=mgFreeActions(d,p,known);
     else h+=mgBuyActions(d,p,f.club,known);
     return h+mgSideTabs(sumOk?'<button class="mgSideT back" data-mg="sqback" aria-label="back"><i class="hic" data-ic="back"></i></button>':'')+'</div>'; }   // (v252: ◀, back to him in short -- v171-v251 ◀ TEAM, back to the little pitch)
+  // THE ARMBAND, a fact on his card: CAPTAIN, or VC and C to make him vice-captain or captain (v269: on his PERSONALITY
+  // side too, the SQUAD page's -- it was only on his DEAL side)
+  const mgArmband=(d,p)=>mgFact('ARMBAND',d.cap===p.id?'★ CAPTAIN':(d.vice===p.id?'VICE ':'<button class="mgMini" data-mg="vice" data-pid="'+p.id+'">VC</button>')+'<button class="mgMini" data-mg="cap" data-pid="'+p.id+'">C</button>');
   // HIS CONTRACT (the squad): what he earns and is worth, how long he's signed for; a new deal; letting him go
   function mgContractActions(d,p){ if(p.loan) return '<div class="mgFacts">'+mgFact('WAGE',money(p.wage)+'/wk')+mgFact('ON LOAN','from '+mgEsc(mgNameOf(d,p.loan.from)),'var(--warn)')+mgFact('BACK','at the season’s end','',true)+'</div>';   // (his club's contract, not yours)
     const left=mgLeft(d,p), ends=p.until<=d.season;
     let h='<div class="mgFacts">'+mgFact('WAGE',money(p.wage)+'/wk')+mgFact('VALUE',money(mgValue(d,p)))
       +mgFact('CONTRACT',ends?'ends now':left+' season'+(left>1?'s':''),ends?'var(--warn)':'')
-      +mgFact('ARMBAND',d.cap===p.id?'★ CAPTAIN':(d.vice===p.id?'VICE ':'<button class="mgMini" data-mg="vice" data-pid="'+p.id+'">VC</button>')+'<button class="mgMini" data-mg="cap" data-pid="'+p.id+'">C</button>')
+      +mgArmband(d,p)
       +(d.listed[p.id]?mgFact('ON THE LIST',money(d.listed[p.id]),'var(--warn)',true):'')
       +(p.bb?mgFact('BUYBACK',clubCode(d,p.bb.cid)+' · '+money(p.bb.fee)+' · to S'+p.bb.until,'var(--warn)',true):'')+'</div>';   // (A BUYBACK CLAUSE: who, for what, till when)
     // CONTRACT TALKS on his card (v110), in the row it always had: the wage steps down from his ask (− / +) -- at his ask
@@ -22947,6 +22961,40 @@
       h+=mgRow(d,p,{ovr:String(ovrShownOf(p)), trend:true, right:money(p.wage), tags, sel:MGUI.sel===p.id, edge:xi.has(p)?'xi':subs.has(p)?'sub':p.loan?'loan':d.listed[p.id]?'listed':''}); }
     const sel=MGUI.sel&&R.some(p=>p.id===MGUI.sel);
     return mgTplPanes(head,'<div class="sqList plList">'+h+'</div>',sel?mgCard(d,MGUI.sel,'squad'):null); }   // (v265: nobody picked, no pitch: the team is Training's)
+  // THE SQUAD (v269): how your players feel, on the rail in STAFF's place (the coaches are Training's again). On the left
+  // the dressing room in its well (the side's mood, its word and number; a badge for the unhappy, one for those who want out)
+  // over every man a row, the unhappiest first: why under his name (mgWhy), C or VC, WANTS OUT and SPOKEN as tags, his
+  // mood's number and pips. On the right, nobody picked, the dressing room (sqRoom); a man picked, his card on its
+  // PERSONALITY side -- his mood and why, TALK TO HIM, his character, the armband and the traits that have come out. A
+  // tap on him again, the dressing room back
+  const SQ_MOODS=['Delighted','Content','Settled','Unsettled','Unhappy'];
+  const sqLow=d=>d.roster.filter(p=>(p.mor??MOR0)<4||p.wantsOut).length;
+  function mgSquadMood(d){ const R=d.roster, tm=d.tm??MOR0, L=R.slice().sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0)||b.ovr-a.ovr),
+      un=R.filter(p=>(p.mor??MOR0)<4).length, out=R.filter(p=>p.wantsOut).length;   // (the unhappy, under 4 as morWord has it, and those who want out: a badge each)
+    const head='<div class="tplWell sqHead"><span data-xpl="'+xq('The dressing room is '+tmWord(tm)+': '+tm.toFixed(1)+' of 10.')+'">DRESSING ROOM · <b style="color:'+morCol(tm)+'">'+tmWord(tm).toUpperCase()+'</b> '+tm.toFixed(1)+'</span>'
+      +(un?'<b class="tplBadge" data-xpl="'+xq(un===1?'One of your men is unhappy.':un+' of your men are unhappy.')+'">'+un+' UNHAPPY</b>':'')
+      +(out?'<b class="tplBadge"'+(un?' style="margin-left:4px"':'')+' data-xpl="'+xq(out===1?'One of your men wants to leave.':out+' of your men want to leave.')+'">'+out+' WANT'+(out===1?'S':'')+' OUT</b>':'')+'</div>'
+      +'<div class="plCols"><span class="pc">POS</span><span class="nm">NAME</span><span class="ovr">MOOD</span><span class="mor"></span></div>';
+    const row=p=>{ const m=p.mor??MOR0, why=mgWhy(d,p), tags=(d.cap===p.id?plSt('C','ok'):d.vice===p.id?plSt('VC'):'')+(p.wantsOut&&!/leave/.test(why)?plSt('WANTS OUT','bad'):'')+(talkedThisWeek(d,p)?plSt('SPOKEN'):'');   // (WANTS OUT when his why doesn't say it)
+      return '<button class="mgRow pl'+(MGUI.sel===p.id?' on':'')+'" data-mg="sel" data-pid="'+p.id+'"><span class="pos pc '+(p.role||'')+'">'+(p.subRole||p.role)+'</span>'
+        +'<span class="nm">'+mgEsc(p.name)+'<span class="sub">'+mgEsc(why)+'</span>'+(p.inj?plSt('OUT '+injShort(p.inj.d).toUpperCase(),'bad inj'):'')+tags+'</span>'
+        +'<span class="ovr" style="color:'+morCol(m)+'">'+m.toFixed(1)+'</span>'+plMor(p)+'</button>'; };
+    const sel=MGUI.sel&&R.some(p=>p.id===MGUI.sel);
+    return mgTplPanes(head,'<div class="sqMoodL plList">'+L.map(row).join('')+'</div>',sel?mgCard(d,MGUI.sel,'mood'):sqRoom(d)); }
+  // THE DRESSING ROOM, nobody picked: the side's mood and what it's worth on match day, the captain and his vice, how many
+  // are at each mood, who wants out, and how many unsettled or unhappy you've not spoken to this week
+  function sqRoom(d){ const R=d.roster, tm=d.tm??MOR0, cap=R.find(p=>p.id===d.cap), vc=R.find(p=>p.id===d.vice), lv=tmOvr(d), out=R.filter(p=>p.wantsOut), talk=R.filter(p=>(p.mor??MOR0)<5.5&&!talkedThisWeek(d,p));
+    const kv=(ic,l,v,x,col)=>'<div class="sqKv" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span>'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
+    const n=w=>R.filter(p=>morWord(p.mor??MOR0)===w).length, MC={Delighted:'var(--good)',Content:'var(--good)',Settled:'var(--ink)',Unsettled:'var(--warn)',Unhappy:'var(--bad)'};
+    return '<div class="mgCard sqSum sqRoom"><div class="sqMan"><i class="hic" data-ic="squad"></i><span class="sqWho"><b>THE DRESSING ROOM</b><i>'+plCount(R.length)+'</i></span></div>'
+      +kv('morale','Mood',tmWord(tm).toUpperCase()+' '+tm.toFixed(1),'The side’s mood, 1 to 10. Results move it most; an unhappy man drags it down, a leader steadies it.',morCol(tm))
+      +kv('star','On the day',(lv>0?'+':'')+lv.toFixed(1),'What the side’s mood is worth to each of your nine on match day: '+(lv>0?'+':'')+lv.toFixed(1)+' on his rating.',lv>0?'var(--good)':lv<0?'var(--bad)':'')
+      +kv('shirt','Captain · vice',(cap?mgEsc(surname(cap.name)).toUpperCase():'NONE')+' · '+(vc?mgEsc(surname(vc.name)).toUpperCase():'NONE'),
+        (cap?cap.name+' wears the armband; a leader there steadies the side’s mood.':'Nobody has the armband.')+' '+(vc?vc.name+' has it when the captain isn’t playing.':'No vice-captain.'))
+      +'<div class="sqMoods">'+SQ_MOODS.map(w=>'<span data-xpl="'+xq(n(w)+' '+(n(w)===1?'man is':'men are')+' '+w.toLowerCase()+'.')+'"><b style="color:'+MC[w]+'">'+n(w)+'</b><i>'+w.toUpperCase()+'</i></span>').join('')+'</div>'
+      +kv('transfers','Want out',String(out.length),out.length?out.map(p=>p.name).join(', ')+(out.length>1?' want':' wants')+' to leave.':'Nobody wants to leave.',out.length?'var(--bad)':'')
+      +kv('press','To talk to',String(talk.length),talk.length?talk.map(p=>p.name).join(', ')+': unsettled or unhappy, and not spoken to this week.':'Nobody unsettled is waiting for a word.',talk.length?'var(--warn)':'')
+      +'<div class="mgPick0">Tap a player to see how he feels.</div></div>'; }
   // (v252) A LIST AND ITS MAN AS THE TEMPLATE'S TWO BOXES: the list's head (its well, its filters, its columns) over the
   // rows, which scroll in the box, N MORE at its foot; the man on the right, in a box of his own
   function mgTplPanes(head,list,right){ const k=(curBldg||'')+'/'+((curBldg&&curTab[curBldg])||'');
@@ -23302,6 +23350,7 @@
     wEl.style.display=w.length?'block':'none'; wEl.innerHTML=(many?w.slice(0,3):w).join('  ·  ')+(w.length>4?'  <button class="chMore" data-hub="warnall">'+(many?'+'+(w.length-3)+' MORE':'LESS')+'</button>':'');
     const badge=(id,n,t)=>{ const el=document.querySelector('#chCampus [data-bldg="'+id+'"] .bBadge'); if(el){ el.textContent=n||''; el.style.display=n?'block':'none'; el.title=t||''; } };
     { const H=hubWaiting(d); badge('club',0,''); badge('train',H.train.n,H.train.t); badge('stadium',0,''); badge('market',H.market.n,H.market.t);   // (v153: WHAT'S WAITING ON YOU)
+      { const n=sqLow(d); badge('squad',n,n?(n>1?n+' of your men are':'One of your men is')+' unhappy or want'+(n>1?'':'s')+' to leave':''); }   // (v269: the SQUAD's unhappy)
       const ask=d.roster.filter(p=>p.cAsk).length; badge('finance',ask+H.stad.n,[ask?ask+(ask>1?' men want':' man wants')+' a new deal':'',H.stad.t].filter(Boolean).join(' · ')); }   // (v263: a man asking for a new deal, a sponsor's offer waiting -- Finances'; not every deal that ends this season)
     { const el=document.querySelector('#careerHub .cpDecor'), lk=lvOf(d,'club')<DECOR_CL;   // (v263: DECORATE, locked till clubhouse 3)
       if(el){ el.classList.toggle('lock',lk); const ic=el.querySelector('.hic'); if(ic&&ic.dataset.ic!==(lk?'lock':'decorate')){ ic.dataset.ic=lk?'lock':'decorate'; hubIcons(); } } }
@@ -23428,7 +23477,7 @@
   function tpIcons(root){ (root||document).querySelectorAll('.hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }   // (v246: any screen's icons)
   try{ tpIcons(document); }catch(e){}   // (v247: what's written into the page from the start -- EXIT LAB's mark among them)
   function hubIcons(){ document.querySelectorAll('#careerHub .hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }
-  const BLD_IC={club:'clubhouse', train:'training', staff:'coach', stadium:'stadium', market:'transfers', finance:'funds', physio:'physio', scouting:'scouting', academy:'academy'};
+  const BLD_IC={club:'clubhouse', train:'training', squad:'squad', stadium:'stadium', market:'transfers', finance:'funds', physio:'physio', scouting:'scouting', academy:'academy'};
   function hubBldIc(el,k){ const ic=el.querySelector('.hic'); if(!ic) return; const want=k||BLD_IC[el.dataset.bldg]; if(ic.dataset.ic!==want){ ic.dataset.ic=want; hubIcons(); } }
   // (v244) THE BOXES ROUND THE CAMPUS. The news: its two latest headlines, and how many have come in since you last read
   // it (the Clubhouse's News). The fixtures: your next three games, each marked home, a derby or a cup tie. The next
@@ -23465,7 +23514,7 @@
   // middle of it in the middle -- and its buildings to tap; a building opens with the camera going in on it, and coming
   // back out to the campus closes it the same way
   const CPV={s:1, tx:0, ty:0, busy:false, zoomed:null, key:''};
-  const CP_NAMES={club:'CLUBHOUSE', train:'TRAINING', staff:'STAFF', market:'TRANSFERS', finance:'FINANCES', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
+  const CP_NAMES={club:'CLUBHOUSE', train:'TRAINING', squad:'SQUAD', market:'TRANSFERS', finance:'FINANCES', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
   // what stands on the campus: the clubhouse and the training pitch at their levels, each building or its plot (a plot
   // once its clubhouse is up), as the meta has them, with the building each is
   function cpPieces(d){ const M=CAMPUS_META, cl=Math.max(1,lvOf(d,'club')), P=[Object.assign({id:'club'},M.club[cl]), Object.assign({id:'train'},M.train[Math.max(1,lvOf(d,'train'))])];
@@ -23677,8 +23726,8 @@
     else if(id==='history') h+=mgClubTab(d);
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='train') h+=t==='Pitch'?mgTrainTab(d):t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase);
-    else if(id==='staff') h+=mgStaffTab(d);
+    else if(id==='train') h+=t==='Staff'?mgStaffTab(d):t==='Pitch'?mgTrainTab(d):t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase);   // (v269: Staff its tab again)
+    else if(id==='squad') h+=mgSquadMood(d);   // (v269)
     else if(id==='finance') h+=t==='Contracts'?mgSquadTab(d):t==='Sponsors'?renderStadiumTab(d,'Sponsors'):mgFinanceOverview(d);
     else if(id==='physio') h+=mgPhysioBody(d);
     else if(id==='market') h+=t==='Free agents'?mgFreeTab(d):t==='Offers'?mgOffersTab(d):t==='Selling'?mgSellingTab(d):t==='Bids'?mgBidsTab(d):mgSearchTab(d);
@@ -23706,7 +23755,7 @@
       case 'papers': pileShow(d,true); return;
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
-      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='finance'&&curTab.finance==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; break;   // (v252: the squad's man, in short)
+      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='finance'&&curTab.finance==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
       case 'talkcard': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(talkedThisWeek(d,p)){ say(TALK_AGAIN); break; }   // (v152: A WORD WITH HIM, from his card)
         const m0=p.mor??MOR0, L=mgTalk(d,p), up=Math.round(((p.mor??MOR0)-m0)*10)/10; MGUI.talk={pid, w:d.weeks||0, L:L.concat(up>0?['mood +'+up.toFixed(1)]:[])}; mgSave(d); break; }
       case 'bidset': { const f=mgFind(d,pid); if(!f||!f.club) break; const ask=mgAsk(d,f.p,f.club), want=ds.v!=null?+ds.v:mgRound(ask*(+ds.k));   // (v151: a quick figure, or one typed)

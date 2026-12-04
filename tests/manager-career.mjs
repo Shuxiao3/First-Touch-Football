@@ -102,7 +102,7 @@ ok((await page.textContent('#chMeta')).includes('Division 2'), 'the hub: ' + awa
 // clubhouses ---------------------------------------------------------------------------------------------------------
 ok(JSON.stringify(d.lv) === '{"club":1,"train":1,"physio":0,"market":0,"scouting":0,"academy":0}' && d.deco.length === 0 && d.youth.length === 0,
   'a new career: the shed, the training pitch, nothing else built, nothing bought, no academy, so no youngsters');
-for(const b of ['club', 'train', 'staff', 'stadium', 'market', 'finance', 'physio', 'scouting', 'academy']){   // (v263: STAFF and FINANCES on the rail)
+for(const b of ['club', 'train', 'squad', 'stadium', 'market', 'finance', 'physio', 'scouting', 'academy']){   // (v263: STAFF and FINANCES on the rail; v269: SQUAD in STAFF's place)
   await page.click(`#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
   const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent)), chip = await page.textContent(`#chCampus [data-bldg="${b}"] .bPrice`);
   if(b === 'market'){ const sect = await page.textContent('#bpBody .clName'), body = await page.$eval('#bpBody .clChip', e => e.textContent + ' ' + e.dataset.xpl);   // (v173: its state a chip, the words a tap on it)
@@ -117,8 +117,8 @@ for(const b of ['club', 'train', 'staff', 'stadium', 'market', 'finance', 'physi
   else if(b === 'club'){ const well = await page.textContent('#bpBody .thWell'), rows = await page.$$eval('#bpBody .thRow', ns => ns.length), btn = await page.textContent('#bpBody .clGo.bpAct .tplBtn');   // (v263: one page, a town hall)
     ok(!tabs.length && well === 'LEVEL 2 UNLOCKSTHE CABIN' && rows >= 3 && /^UPGRADE · \$400K$/.test(btn) && !(await page.$('#bpBody [data-mg="up"]:not([data-b="club"])')),
       'club: ' + (await page.textContent('#bpTitle')) + ' -- one page, no tabs: ' + well + ', ' + rows + ' rows, ' + btn); }
-  else if(b === 'staff'){ const posts = await page.$$eval('#bpBody .coPost', ns => ns.length);
-    ok(!tabs.length && posts === 5, 'staff: ' + (await page.textContent('#bpTitle')) + ' -- no tabs, ' + posts + ' posts'); }
+  else if(b === 'squad'){ const rows = await page.$$eval('#bpBody .sqMoodL .mgRow', ns => ns.length), room = await page.$$eval('#bpBody .sqRoom', ns => ns.length);
+    ok(!tabs.length && rows === d.roster.length && room === 1, 'squad: ' + (await page.textContent('#bpTitle')) + ' -- no tabs, a row a man (' + rows + '), the dressing room beside them'); }
   else { for(const t of tabs){ await page.click(`#bldgPanel .bpTab:text-is("${t}")`); await page.waitForTimeout(60); }
     ok(tabs.length >= 2, b + ': ' + (await page.textContent('#bpTitle')) + ' -- ' + tabs.join(', ')); }
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(50);

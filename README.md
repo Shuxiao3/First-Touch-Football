@@ -515,6 +515,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **SQUAD (v269).** A page on the rail in STAFF's place, for how your players feel. On the left, the dressing
+  room's mood and every man as a row, the unhappiest first: his mood's number, why under his name, C or VC for the
+  armband, and SPOKEN once you've had a word with him this week. A badge over them for the unhappy and one for those who
+  want out, and the SQUAD button counts them on the campus. On the right, with nobody picked, the dressing room: its
+  mood, what it's worth to each man on match day, the captain and his vice, how many are delighted, content, settled,
+  unsettled and unhappy, who wants out and who's waiting for a word. Tap a man and his card opens on its PERSONALITY
+  side: his mood and why, TALK TO HIM (once a week), his character, the armband (C or VC, now on every one of your own
+  men's PERSONALITY side too) and the traits that have come out. Tap him again for the dressing room. The coaches are
+  Training's again, its fourth tab: Tactics, Selection, Pitch and Staff.
 - **New coaches once every three weeks (v268).** NEW MEN NOW on the Staff page (and the academy's COACH tab) can
   be paid for once every three weeks, each list on its own; in between the button reads AGAIN IN 3 WKS, 2, then 1, and
   can't be tapped. The men still come new by themselves every six weeks, and a paid list starts those six weeks again
@@ -3846,6 +3855,15 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v269: the SQUAD page.** The rail's staff button is squad (data-bldg, BLD_IC and CP_NAMES), MG_BLDGS.squad a page
+  with no tabs; train's tabs are Tactics, Selection, Pitch and Staff again, renderBuildingBody sending Staff to
+  mgStaffTab. mgSquadMood(d) is mgTplPanes: a .sqHead well (tmWord and d.tm; a tplBadge for the men under 4, another for
+  wantsOut), the .sqMoodL rows sorted by mor then ovr (mgWhy as .sub; C or VC, WANTS OUT unless the why says leave, and
+  SPOKEN by talkedThisWeek), and on the right mgCard(d,sel,'mood') or sqRoom(d): a .sqSum card with Mood, On the day
+  (tmOvr), Captain · vice, a five-cell .sqMoods grid by morWord, Want out, To talk to (under 5.5, not spoken to this
+  week), and .mgPick0 at its foot. The 'sel' action sets mgSide to 'mind' on the SQUAD. mgArmband(d,p) is the ARMBAND
+  fact with its C and VC buttons, in mgContractActions as before and on mgMindSide's facts for your own men. renderHub
+  badges squad with sqLow(d), the men under 4 or wanting out.
 - **v268: the agency every three weeks.** STAFF_PAID_WKS 3; d.cpw and d.ypw the week the Staff list and the academy's
   were last paid for (none in a save from before: free now). staffPaidIn(d,youth) is the weeks till it can be paid again
   (0 now); staffAnew refuses with staffAgain(n) till then, after the board's debt check and before the budget's, and

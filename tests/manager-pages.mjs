@@ -1,7 +1,8 @@
-// FOOTBALL CLASSIC, THE CAREER'S PAGES REARRANGED (v263). The rail: CLUBHOUSE, TRAINING, STAFF, STADIUM, TRANSFERS,
+// FOOTBALL CLASSIC, THE CAREER'S PAGES REARRANGED (v263). The rail: CLUBHOUSE, TRAINING, SQUAD, STADIUM, TRANSFERS,
 // FINANCES, then the physio, the scouts and the academy. The Clubhouse one page, the club's town hall: the clubhouse it
-// is, what the next unlocks, UPGRADE, and no other building's upgrade on it. TRAINING: Tactics, Selection and Pitch.
-// STAFF: the coaches, a page of its own. FINANCES: Overview (the bank, a week, the wages and the season's transfers as
+// is, what the next unlocks, UPGRADE, and no other building's upgrade on it. TRAINING: Tactics, Selection, Pitch and
+// Staff (the coaches, v269: a page of their own v263-v268). SQUAD (v269, in STAFF's place): how the men feel, a page of
+// its own -- the dressing room's mood in its well, a row a man, the dressing room beside them. FINANCES: Overview (the bank, a week, the wages and the season's transfers as
 // tiles, the books under them), Contracts (the squad and their deals) and Sponsors (the Stadium's before). The Stadium:
 // Ticket (a price a stand, no BACK TO THE GOING RATE) and Stands. NEWS, FIXTURES (and the League) and THE CLUB from the
 // hub's boxes; DECORATE a button on the campus, a padlock on it till clubhouse 3. FINANCES counts the men asking for a
@@ -42,10 +43,10 @@ const R = await page.$$eval('#chCampus .bldg', ns => { const r = ns.map(n => n.g
   return { ids: ns.map(n => n.dataset.bldg).join(), names: ns.map(n => (n.querySelector('.bn') || n).textContent.trim()).join(), hs: r.map(b => Math.round(b.height)),
     apart: r.every((b, i) => !i || b.top >= r[i - 1].bottom - 0.5), low: Math.max(...r.map(b => b.bottom)) <= innerHeight }; });
 info('the rail: ' + JSON.stringify(R));
-ok(R.ids === 'club,train,staff,stadium,market,finance,physio,scouting,academy' && /^CLUBHOUSE,TRAINING,STAFF,STADIUM,[A-Z ]+,FINANCES,/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
-  'the rail: CLUBHOUSE, TRAINING, STAFF, STADIUM, TRANSFERS, FINANCES, then the physio, the scouts and the academy -- nine buttons, none on another, all on the screen (' + R.hs[0] + ' px tall)');
+ok(R.ids === 'club,train,squad,stadium,market,finance,physio,scouting,academy' && /^CLUBHOUSE,TRAINING,SQUAD,STADIUM,[A-Z ]+,FINANCES,/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
+  'the rail: CLUBHOUSE, TRAINING, SQUAD (v269), STADIUM, TRANSFERS, FINANCES, then the physio, the scouts and the academy -- nine buttons, none on another, all on the screen (' + R.hs[0] + ' px tall)');
 let B = await badges();
-ok(B.finance === '' && B.club === '' && B.stadium === '', 'a new career: nothing counted on FINANCES (the deals ending this season are no nag), the Clubhouse or the Stadium');
+ok(B.finance === '' && B.club === '' && B.stadium === '' && B.squad === '', 'a new career: nothing counted on FINANCES (the deals ending this season are no nag), the Clubhouse, the Stadium or the SQUAD');
 
 // --- THE CLUBHOUSE: ONE PAGE, THE CLUB'S TOWN HALL ---------------------------------------------------------------------------
 let p = await rail('club');
@@ -62,13 +63,19 @@ ok(r.lv === 2 && r.budget === 600000 && r.lvl === 'THE CABINLEVEL 2 OF 4' && r.w
   'UPGRADE with $1M: the cabin ($400K paid), the page now what clubhouse 3 unlocks and UPGRADE · $2M; the physio\'s plot open on the rail');
 await back();
 
-// --- TRAINING AND STAFF --------------------------------------------------------------------------------------------------------
+// --- TRAINING (STAFF ITS FOURTH TAB) AND THE SQUAD (v269) ----------------------------------------------------------------------
 p = await rail('train');
-ok(/TRAINING/.test(p.title) && p.tabs === 'Tactics,Selection,Pitch', 'TRAINING: Tactics, Selection and Pitch (' + p.tabs + ')');
+ok(/TRAINING/.test(p.title) && p.tabs === 'Tactics,Selection,Pitch,Staff', 'TRAINING: Tactics, Selection, Pitch and Staff (' + p.tabs + ')');
+await page.click('#bpTabs .bpTab:text-is("Staff")'); await page.waitForTimeout(150);
+r = await K(`(()=>({ on:(document.querySelector('#bpTabs .bpTab.on')||{}).textContent||'', head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
+ok(r.on === 'Staff' && /^YOUR STAFF · \d OF 5$/.test(r.head.trim()) && r.posts === 5 && !r.up, 'Training\'s Staff tab (v269): ' + r.head.trim() + ', a tile a post, no building to put up on it');
+await page.click('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);
 await back();
-p = await rail('staff');
-r = await K(`(()=>({ head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
-ok(/STAFF/.test(p.title) && p.tabs === '' && /^YOUR STAFF · \d OF 5$/.test(r.head.trim()) && r.posts === 5 && !r.up, 'STAFF: a page of its own, no tabs -- ' + r.head.trim() + ', a tile a post, no building to put up on it');
+p = await rail('squad');
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { head:(B.querySelector('.sqHead span')||{}).textContent||'', rows:B.querySelectorAll('.sqMoodL .mgRow').length, n:CAREER.data.roster.length,
+  room:(B.querySelector('.sqRoom .sqWho b')||{}).textContent||'', up:B.querySelectorAll('[data-mg="up"]').length }; })()`);
+ok(/SQUAD/.test(p.title) && p.tabs === '' && /^DRESSING ROOM · [A-Z ]+ \d\.\d$/.test(r.head.trim()) && r.rows === r.n && r.room === 'THE DRESSING ROOM' && !r.up,
+  'SQUAD (v269): a page of its own, no tabs -- ' + r.head.trim() + ', a row a man (' + r.rows + '), the dressing room beside them, no building to put up on it');
 await back();
 
 // --- FINANCES ------------------------------------------------------------------------------------------------------------------

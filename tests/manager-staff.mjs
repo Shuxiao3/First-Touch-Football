@@ -140,8 +140,8 @@ await K(`(()=>{ const d=CAREER.data; d.lv.train=2; d.lv.academy=1; d.staff=[]; d
   c.r=5; delete c.up; delete c.dn; coachSpec(c); c.name='Bartholomew Featherstonehaugh'; window.FIN=c.id; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(120); await page.click('#chCampus [data-bldg="staff"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v263: STAFF, its own button on the rail -- Training's tab before)
-const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length) };
+await page.click('#bpTabs .bpTab:text-is("Staff")'); await page.waitForTimeout(150);   // (v269: Training's fourth tab again -- v263-v268 its own button on the rail)
+const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length), on: await page.textContent('#bpTabs .bpTab.on') };
 const posts = () => page.evaluate(() => ({ hint: document.querySelector('#bpBody .stfHead span').textContent.trim(), vac: document.querySelectorAll('#bpBody .coPost.vac').length, tiles: [...document.querySelectorAll('#bpBody .coPost')].map(e => e.querySelector('.clLbl').textContent + ':' + e.querySelector('b').textContent).join(' '), rows: document.querySelectorAll('#bpBody .coRow').length }));   // (v174: the posts as tiles, the men to hire as rows)
 const s0 = await posts();
 const fin = await K('FIN');
@@ -151,7 +151,7 @@ await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(150);
 r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k }; })()`);
 const s1 = await posts();
 info('the Staff tab: ' + JSON.stringify({ s0, card: cardTxt.split('\n').join(' / '), s1 }));
-ok(tabs.join() === 'Tactics,Selection,Pitch' && /STAFF/.test(stf.title) && stf.tabs === 0 && s0.hint === 'YOUR STAFF · 0 OF 5' && s0.vac === 5 && s0.tiles === 'FIT:VACANT TEC:VACANT FIN:VACANT DEF:VACANT GK:VACANT' && s0.rows === 10 && /Finishing coach/.test(cardTxt) && /Rating\s+5\.0/.test(cardTxt) && /GOOD AT/.test(cardTxt) && /POOR AT/.test(cardTxt) && /HIRE/.test(cardTxt)
+ok(tabs.join() === 'Tactics,Selection,Pitch,Staff' && /TRAINING/.test(stf.title) && stf.tabs === 4 && stf.on === 'Staff' && s0.hint === 'YOUR STAFF · 0 OF 5' && s0.vac === 5 && s0.tiles === 'FIT:VACANT TEC:VACANT FIN:VACANT DEF:VACANT GK:VACANT' && s0.rows === 10 && /Finishing coach/.test(cardTxt) && /Rating\s+5\.0/.test(cardTxt) && /GOOD AT/.test(cardTxt) && /POOR AT/.test(cardTxt) && /HIRE/.test(cardTxt)
    && r.n === 1 && r.k === 'fin' && s1.hint === 'YOUR STAFF · 1 OF 5' && s1.vac === 4 && /FIN:FEATHERSTONEHAUGH/.test(s1.tiles) && s1.rows === 9,
   'the Staff tab: ' + s0.hint + ', a tile a post (VACANT till filled), the ten men to hire a row each; a man\'s card says what he\'s good and poor at; HIRE, and the post is his (' + s1.hint + ': ' + s1.tiles + ')');
 // (v265) NEW MEN NOW under the men to hire: its fee on it, when the next come over it; tapped, new men and the fee paid
@@ -174,7 +174,7 @@ const sid = await K('(MGUI.csel=null, CAREER.data.staff[0].id)');
 await page.evaluate(id => document.querySelector(`#bpBody [data-mg="csel"][data-cid="${id}"]`).click(), sid); await page.waitForTimeout(150);   // (v174: his post's tile)
 const f1 = await fit(), rel = await page.textContent('#bpBody [data-mg="cfire"]').catch(() => '');
 info('640x360, a coach\'s card: ' + JSON.stringify(f1));
-ok(f1.fits && f1.tabs && !f1.long.length && !f1.cut.length && /RELEASE \(\$[\d,]+\)/.test(rel), '640x360: the tab bar fits (STAFF has none, v263), and a coach\'s card with what he\'s good and poor at, and RELEASE (' + rel + '), nothing long or cut on it');
+ok(f1.fits && f1.tabs && !f1.long.length && !f1.cut.length && /RELEASE \(\$[\d,]+\)/.test(rel), '640x360: the tab bar fits (Training\'s four, v269), and a coach\'s card with what he\'s good and poor at, and RELEASE (' + rel + '), nothing long or cut on it');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the academy's COACH tab: the youth coach's post and the two men for it, what each is good and poor at (fields)
 await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; mgSave(d); renderHub(); return 1; })()`);
