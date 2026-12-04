@@ -92,7 +92,7 @@ ok(r.out8 && r.inn && /takes his place in the side/.test(r.rep), 'one of your ni
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d)[0], best=mgEight(c.players), hurt=best[3]; hurt.inj={k:'strain',d:14};
   const pick=mgPickEight(c.players,{kind:'league'},d,c); delete hurt.inj;
   const lu=ensureLineup(d), R=d.roster, bri=lu.bench[1]; R[bri].inj={k:'tear',d:40};
-  const ri=lu.atk.find(i=>lu.bench.some(b=>b!==bri&&R[b].role===R[i].role))??lu.atk[2], man=R[ri]; man.inj={k:'knock',d:5}; const role=man.role;   // (a man the bench has another of)
+  const ri=lu.atk.find(i=>lu.bench.slice(0,BENCH_N).some(b=>b!==bri&&R[b].role===R[i].role))??lu.atk[2], man=R[ri]; man.inj={k:'knock',d:5}; const role=man.role;   // (a man one of the five subs plays beside: v262, the subs first)
   const sw=mgFitXI(d), squad=careerLineupYours(d).squad;
   const k=lu.atk.indexOf(ri)>=0?-1:0, slot=sw.length?lu.atk.indexOf(sw[0][1]&&R.indexOf(sw[0][1])):-1, now=slot>=0?lu.atk[slot]:ri, inn=R[now];
   const out={ ai:!pick.includes(hurt), swapped:sw.length===1&&sw[0][0]===man&&!lu.atk.includes(ri), sameRole:inn.role===role, notInj:!inn.inj, benchOk:!squad.some(e=>R[e.ri]&&R[e.ri].inj), def:lu.def.includes(now)&&!lu.def.includes(ri) };
@@ -173,8 +173,8 @@ const hn = await K('HURTNAME'); await page.click(`#bpBody .mgRow:has-text("${hn}
 await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)
 const card = await page.innerText('#bpBody .mgCard').catch(() => '');
 info('marked: ' + JSON.stringify({ warn, tok, sel, row, card: card.split('\n').find(l => /INJURED/.test(l)) }));
-ok(/✚/.test(warn) && /in your nine/.test(warn) && tok >= 1 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && /INJURED · a strain · 2 weeks/.test(card),
-  'marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '"), the tactics pitch, the Selection list, the squad (' + row[0] + '), his card');
+ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && /INJURED · a strain · 2 weeks/.test(card),
+  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the tactics pitch, once in the Selection list, the squad (' + row[0] + '), his card');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

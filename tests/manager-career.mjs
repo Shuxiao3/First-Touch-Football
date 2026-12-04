@@ -369,9 +369,9 @@ const pitchTxt = await page.evaluate(() => { const b = document.getElementById('
 ok(/Every shape, style and team instruction is yours from the start/.test(pitchTxt) && /TRAINING ×0\.65/.test(pitchTxt) && /TACTICS ALL/.test(pitchTxt) && !/opens more shapes/.test(pitchTxt), 'the training pitch says so, and what each level trains (×0.65 at 1)');
 
 // --- WHO YOU TAKE: the training pitch's Selection tab -- the squad (twenty-one at most) as one list, wrapped in three columns:
-// the keeper and the eight on the pitch, the bench's five, the rest not taken. A bar dragged onto the pitch's part (or one
-// from it dragged anywhere) and the two change places, spots and all; on the bench or in the rest it goes in where it's
-// put and the others move along. The tactics pitch shows the nine and the five, and a match takes the fourteen ----------
+// the keeper and the eight on the pitch, the bench's five, the rest not taken. A bar dragged onto another and the two
+// change places, spots and all, wherever they are (v262: on the bench or in the rest it went in where it was put and the
+// others moved along). The tactics pitch shows the nine and the five, and a match takes the fourteen --------------------
 r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON.stringify({ roster: d.roster, lineup: d.lineup }); let id = 880000;
   while(d.roster.length < M.MG_MAX){ const p = JSON.parse(JSON.stringify(d.roster[d.roster.length % 12])); p.id = ++id; p.num = 60 + d.roster.length; p.name = 'Test Extra' + d.roster.length; d.roster.push(p); }
   d.lineup = null; const lu = M.ensureLineup(d); M.mgSave(d); M.renderHub();   // (picked afresh, as BEST 9 picks them)
@@ -390,7 +390,7 @@ const m2 = await selDrag(12, 9), S2 = await selLu();                            
 const m3 = await selDrag(14, 10), S3 = await selLu();                                // the rest's first to the bench's second: the bench's fifth drops out
 const m4 = await selDrag(4, 11), S4 = await selLu();                                 // one on the pitch onto the bench: they change places
 for(let i = 0; i < 2; i++){ await page.click('#bpBody [data-mg="selpg"][data-d="1"]'); await page.waitForTimeout(80); }   // (v256: the men not taken three to a page -- the last of them on the third)
-const m5 = await selDrag(9, 20, true), S5 = await selLu();                           // the bench's first below the last of the rest: the end of the list
+const m5 = await selDrag(9, 20), S5 = await selLu();                                 // the bench's first onto the last of the rest: they change places (v262)
 const shown = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow')].map(x => x.querySelector('.slNm').textContent));
 await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bpBody [data-tlist="bench"]'); await page.waitForTimeout(60);   // (v260: the bench's rows, a tap on THE BENCH)
 const tac = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d); return { bench: [...document.querySelectorAll('#bpBody .tbBench .ptk')].map(t => +t.dataset.ri).join(), five: l.bench.slice(0, 5).join(),
@@ -407,13 +407,13 @@ ok(String(lay.cols) === 'xi 0 1 2 3 4 5 6 7 8,bench 9 10 11 12 13,rest 14 15 16 
   'the Selection tab: the twenty-one in one list, top to bottom -- the keeper on top, the eight, the bench\'s five, the seven not taken -- in its boxes, no faces');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
-ok(m2 === '9 above' && S2.bench.slice(0, 5).join() === [S1.bench[3], ...S1.bench.slice(0, 3), S1.bench[4]].join() && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
-  'the bench\'s fourth dragged up to its first: he goes in there, the three he passed move down one');
-ok(m3 === '10 above' && S3.bench[1] === S2.bench[5] && S3.bench[5] === S2.bench[4] && S3.bench.length === S2.bench.length,
-  'the first not taken dragged onto the bench\'s second: he\'s on the bench, and its fifth drops out to the top of the rest');
+ok(m2 === '9 swap' && S2.bench.slice(0, 5).join() === [S1.bench[3], S1.bench[1], S1.bench[2], S1.bench[0], S1.bench[4]].join() && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
+  'the bench\'s fourth dragged onto its first: the two change places, the rest where they were (v262: it went in and the others moved along)');
+ok(m3 === '10 swap' && S3.bench[1] === S2.bench[5] && S3.bench[5] === S2.bench[1] && S3.bench.length === S2.bench.length,
+  'the first not taken dragged onto the bench\'s second: they change places, he on the bench and the other not taken');
 ok(m4 === '11 swap' && sw(S3, S4, S3.atk[3], S3.bench[2]), 'one on the pitch dragged onto the bench: they change places');
-ok(m5 === '20 below' && S5.bench[S5.bench.length - 1] === S4.bench[0] && S5.bench.slice(0, -1).join() === S4.bench.slice(1).join() && shown.length === 21,
-  'the bench\'s first dragged below the last bar: he\'s last of all, everyone after him up one (the rest\'s first onto the bench)');
+ok(m5 === '20 swap' && S5.bench[S5.bench.length - 1] === S4.bench[0] && S5.bench[0] === S4.bench[S4.bench.length - 1] && S5.bench.slice(1, -1).join() === S4.bench.slice(1, -1).join() && shown.length === 21,
+  'the bench\'s first dragged onto the last bar: they change places, everyone else where he was');
 ok(tac.bench === tac.five && tac.pitch === 9 && tac.match === 14, 'the tactics pitch shows the nine and the bench\'s five, no one else; a match takes the fourteen');
 
 // --- THE PHYSIO: in a career match your side tires more slowly and gets more back at half-time; a little in a simulated

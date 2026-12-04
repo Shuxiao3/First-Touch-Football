@@ -502,6 +502,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
   see-through middle and a line drawing over the name, and their sizes and places as they were.
+- **Selection by swaps, nobody hurt picked, and a TEAM filter (v262).** On Training's Selection a man dragged onto
+  another and the two change places, wherever they are: in the nine, on the bench or among the men not taken (on the
+  bench and in the rest he used to go in where he was put, the others moving along). The bar he'll land on is lit
+  while he's carried, red if he can't go there. Nobody hurt stays in the nine or on the bench: whenever the side is
+  read, the best fit takes a hurt man's place (from the bench, else the men not taken), and a hurt man dragged at the
+  nine or the bench moves nothing and a note says he's injured. Transfers' Search has a TEAM filter: ALL, or one club
+  of the division, its men only, its code on the button; another division puts it back to ALL. And the hub's
+  Clubhouse button is plain: its name, no bar, no count, no next price.
 - **The hub's menu, and a cash shop (v261).** MENU on the career hub opens a pop-out list under it, in the
   templates' look: NEXT WEEK, CASH SHOP, BACK TO MAIN MENU and BACK, the week in its well. NEXT WEEK does what the
   week's button does on a Monday (on to the matchday, or the next week in pre-season and the winter break); on a
@@ -3754,6 +3762,14 @@ test, and like the Trap Lab the values are the game's settings.
   wage to sign for every point over its mid-table less three, and nobody bids for a man you signed on a free while
   he's on that deal (deadline day included) unless you list him, he wants out or he's come on four points. See **He
   reads it first**, **Catch it or punch it** and **Free agents**.
+- **v262: Selection's swaps and the hurt out.** ensureLineup ends with lineupFit(d,lu): a man hurt in the nine swaps
+  with the fittest best fit for his place on the bench (a keeper for a keeper), else among the men not taken; one
+  hurt on the bench with the best of the men not taken. Each change in the nine goes on FIT_SW, and mgFitXI hands
+  them to the news and empties it. selMove swaps everywhere now (no insert line: insA/insB aren't set): .dropOver on
+  the bar under the finger, .dropNo (red) when selHurtIn says the swap would put a hurt man in the nine or on the
+  bench, and then showNote and nothing moves. mgSearchTab: mkClubOpts(d,tier) for a TEAM drop-down (mkDrop
+  'mclub'), the list cut to String(id)===MGUI.mclub, and MGUI.mclub back to ALL when the tier changes. The hub's
+  clubhouse button: no .bProg, no data-sub, badge('club',0,'').
 - **v261: the hub's menu.** data-hub="menu" calls hubMenuOpen (hubToMenu is BACK TO MAIN MENU's now): #hubMenu, a
   fixed layer over the hub, holds .hmCard.tplBox placed under the MENU button (its bottom + 6, its right edge on the
   button's). hubMenuPaint draws the list (a .tplWell with mgWeekShort, then .tplBtn data-hm next, shop, main, back) or

@@ -37,7 +37,7 @@ const rail = () => page.evaluate(() => Object.fromEntries([...document.querySele
 let R = await rail();
 info('the rail at clubhouse 1: ' + JSON.stringify(R));
 ok(R.physio.locked && R.physio.sub === 'needs clubhouse 2' && R.scouting.sub === 'needs clubhouse 2' && R.academy.sub === 'needs clubhouse 3' && !/\d/.test(R.physio.price + R.academy.price)
-   && R.club.sub === 'next $400K' && R.club.bar === '63%',
+   && R.club.sub === '' && R.club.bar === null,   // (v262: the clubhouse's button plain)
   'the rail: a locked building says what it waits for ("' + R.physio.sub + '", "' + R.academy.sub + '" -- it was a lock and "2", which read as a building at level 2); the clubhouse what the next costs ("' + R.club.sub + '"), your $250,000 a bar ' + R.club.bar + ' of the way');
 // (v173: a building's screen -- its levels a path with a lock on a level its clubhouse isn't up to, the clubhouse it
 // waits for on a chip, your money against the next clubhouse and a way there; it was THE WAY TO IT, a list)
@@ -53,7 +53,7 @@ r = await K(`(()=>{ const d=CAREER.data, b=d.budget; d.budget=1e7; bldUp(d,'club
 ok(r.lv === 2 && r.s.chips === 'LEVEL 2 OF 4 · NEEDS CLUBHOUSE' && r.s.nodes.join(' | ') === 'done | now | next lock | later lock' && /^CLUBHOUSE \$[\d.]+[KM]? \/ \$2M$/.test(r.s.go) && /^First the clubhouse \(clubhouse 3\): \$2,000,000; you have \$/.test(r.s.gox) && r.s.club && !r.s.up,
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.s.nodes.join(', ') + ', the clubhouse on the way (' + r.s.go + ')');
 R = await rail();
-ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === 'next $2M', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse "next $2M"');
+ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === '', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse\'s button still plain (v262)');
 r = await K(`(()=>{ const d=CAREER.data; curTab.club='Club'; openBuilding('club'); const B=document.getElementById('bpBody');
   const row=e=>e&&(e.dataset.b+':'+e.querySelector('span').textContent+(e.querySelector('em')?' '+e.querySelector('em').textContent:'')+(e.disabled?':off':''));
   const locks=[...B.querySelectorAll('.clBld.lock')].map(e=>e.dataset.b).join(','), acad=row(B.querySelector('.clBld[data-b="academy"]'));
@@ -76,9 +76,9 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).
   mgSave(d); renderHub(); return { t:surname(t.name), c:c.name }; })()`);
 R = await rail();
 info('the rail with work waiting: ' + JSON.stringify({ club: [R.club.badge, R.club.title], train: [R.train.badge, R.train.title], stadium: [R.stadium.badge, R.stadium.title], market: [R.market.badge, R.market.title] }));
-ok(R.club.badge === '3' && /2 deals end this season/.test(R.club.title) && /1 man wants a new deal/.test(R.club.title) && R.train.badge === '2' && /hurt/.test(R.train.title) && /tired/.test(R.train.title)
+ok(R.club.badge === '' && R.train.badge === '1' && !/hurt/.test(R.train.title) && /tired/.test(R.train.title)
    && R.stadium.badge === '1' && R.market.badge === '3' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
-  'what\'s waiting, counted on the rail: the clubhouse 3 (two deals ending -- not the man let go -- and one asking), training 2 (a man in your nine hurt, one tired), the stadium a sponsor\'s offer, transfers 3 (two bids, a club\'s yes)');
+  'what\'s waiting, counted on the rail: nothing on the clubhouse (v262), training 1 (one tired; the man hurt is out of the nine by himself), the stadium a sponsor\'s offer, transfers 3 (two bids, a club\'s yes)');
 const warn = () => page.evaluate(() => { const w = document.getElementById('chWarn'); return { text: w.textContent, more: (w.querySelector('[data-hub="warnall"]') || {}).textContent || '' }; });
 let W = await warn();
 info('the campus\'s line: ' + JSON.stringify(W));

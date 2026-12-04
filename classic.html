@@ -2625,7 +2625,7 @@
   #bpBody .tplPanes .mkFilters .mkDrop, #bpBody .tplPanes .mkFilters .mgChip{ flex:1 1 0; min-width:0; height:28px; min-height:28px; padding:0 6px; border-radius:var(--rS); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .tplPanes .mkFilters .mgChip{ flex:none; display:flex; align-items:center; }
   .mkDrop b{ font-weight:inherit; }
-  #bpBody .tplPanes .mkFilters .mkDrop{ display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; gap:3px; padding:0 4px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; }
+  #bpBody .tplPanes .mkFilters .mkDrop{ display:flex; flex-direction:row; flex-wrap:nowrap; align-items:center; justify-content:center; gap:3px; padding:0 3px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.02em; }   /* (v262: five on the Search's line now) */
   #bpBody .tplPanes .mkFilters .mgTierStep{ gap:2px; } #bpBody .tplPanes .mkFilters .mgTierStep .mgAdj{ width:28px; min-width:28px; padding:0; }
   #bpBody .tplPanes .mkFilters .mgTierStep b{ min-width:0; font-size:10px; white-space:nowrap; }
   @media (max-width:700px){ #bpBody .tplPanes .mkFilters .mkDrop, #bpBody .tplPanes .mkFilters .mgChip{ font-size:9px; letter-spacing:.02em; } }
@@ -2663,7 +2663,8 @@
   #bpBody .selTpl .selRow{ flex:none; height:var(--selH); box-sizing:border-box; background:var(--win); box-shadow:none; border-radius:var(--rS); }
   #bpBody .selTpl .selRow.paired{ box-shadow:inset 3px 0 0 var(--acc); }
   #bpBody .selTpl .selRow.qpOn{ background:var(--rowOn); box-shadow:inset 3px 0 0 var(--acc); }
-  #bpBody .selTpl .selRow.dropOver{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .selTpl .selRow.dropOver{ background:color-mix(in srgb, var(--acc) 30%, var(--rowOn)); box-shadow:inset 0 0 0 2px var(--acc); }   /* (v262: where he'll be, plain to see) */
+  #bpBody .selTpl .selRow.dropNo{ background:color-mix(in srgb, var(--bad) 24%, var(--win)); box-shadow:inset 0 0 0 2px var(--bad); }
   #bpBody .selTpl .selRow.selOff{ display:none; }
   #bpBody .selTpl .selRestHd{ flex:none; height:24px; display:flex; align-items:center; gap:4px; }
   #bpBody .selTpl .selRestHd .selHd{ flex:1 1 auto; min-width:0; }
@@ -21558,7 +21559,23 @@
       lu={ gk:0, atk:starters.slice(), def:starters.slice(), bench }; d.lineup=lu;
     }
     if(!(Array.isArray(lu.def) && lu.def.length===lu.atk.length && new Set(lu.def).size===lu.def.length && lu.def.every(i=>lu.atk.includes(i)))) lu.def=careerMapDef(d);
+    lineupFit(d,lu);   // (v262: nobody hurt in it)
     return lu; }
+  // (v262) NOBODY HURT IN YOUR NINE OR ON YOUR BENCH, whenever the side is read: a man hurt in the nine gives his place to
+  // the fittest best fit for it on the bench (a keeper's to a keeper), else among the men not taken; one hurt on the bench
+  // to the best of the men not taken (a keeper's to a keeper first). He goes where his man was, so he ends up not taken.
+  // Each change in the nine is kept (FIT_SW) for the news to say who takes his place (mgFitXI). Only the nine's were
+  // changed before, and only when a man got hurt or a game was played
+  var FIT_SW=[];
+  function lineupFit(d,lu){ const R=d.roster, ok=i=>!!R[i]&&!R[i].inj, gkOf=i=>!!R[i]&&R[i].role==='GK';
+    if(![lu.gk,...lu.atk,...lu.bench.slice(0,BENCH_N)].some(i=>R[i]&&R[i].inj)) return;
+    const pick=(pool,ri,slot)=>{ const gk=gkOf(ri)||slot==='GK', fit=pool.filter(ok), same=fit.filter(i=>gkOf(i)===gk), L=same.length?same:fit;
+      return L.sort((a,b)=>(slot&&slot!=='GK'?(R[b].role===R[ri].role)-(R[a].role===R[ri].role):0)||condOvr(R[b])-condOvr(R[a]))[0]; };
+    const swap=(a,b)=>{ const f=x=>x===a?b:x===b?a:x; lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); };
+    for(const ri of [lu.gk,...lu.atk]){ if(ok(ri)) continue; const slot=ri===lu.gk?'GK':R[ri]&&R[ri].role;
+      const k=pick(lu.bench.slice(0,BENCH_N),ri,slot)??pick(lu.bench.slice(BENCH_N),ri,slot); if(k==null) continue;
+      (FIT_SW||(FIT_SW=[])).push([R[ri],R[k]]); swap(ri,k); }
+    for(let b=0;b<Math.min(lu.bench.length,BENCH_N);b++){ const ri=lu.bench[b]; if(ok(ri)) continue; const k=pick(lu.bench.slice(BENCH_N),ri,null); if(k!=null) swap(ri,k); } }
   // A career saved with six outfielders: its formation grows into the nearest seven-a-side one, and the line
   // that grows takes a man off the bench (the first one there who plays in that line, else the front of the
   // bench), so everyone else keeps the position they had. (v124: then it grows again, to nine a side: careerTo8.)
@@ -21601,13 +21618,7 @@
     const bk=lu.bench.indexOf(inRi); if(bk>=0) lu.bench[bk]=outRi; }
   // your nine with nobody injured in it: an injured man's place goes to the fittest best fit for it off the bench (a
   // keeper's to a keeper) -> [[out, in]...]
-  function mgFitXI(d){ const lu=ensureLineup(d), R=d.roster, swaps=[];
-    const sub=(ri,slot)=>{ const B=lu.bench.filter(i=>R[i]&&!R[i].inj), gk=R[ri].role==='GK'||slot==='GK', same=B.filter(i=>(R[i].role==='GK')===gk);
-      const L=(same.length?same:B).sort((a,b)=>(slot&&slot!=='GK'?(R[b].role===R[ri].role)-(R[a].role===R[ri].role):0)||condOvr(R[b])-condOvr(R[a])); return L.length?L[0]:null; };
-    if(R[lu.gk]&&R[lu.gk].inj){ const k=sub(lu.gk,'GK'); if(k!=null){ swaps.push([R[lu.gk],R[k]]); lu.bench[lu.bench.indexOf(k)]=lu.gk; lu.gk=k; } }
-    for(let i=0;i<lu.atk.length;i++){ const ri=lu.atk[i]; if(!R[ri]||!R[ri].inj) continue; const k=sub(ri,R[ri].role); if(k==null) continue;
-      swaps.push([R[ri],R[k]]); lu.bench[lu.bench.indexOf(k)]=ri; lu.atk[i]=k; const j=lu.def.indexOf(ri); if(j>=0) lu.def[j]=k; }
-    return swaps; }
+  function mgFitXI(d){ ensureLineup(d); const sw=FIT_SW||[]; FIT_SW=[]; return sw; }   // (v262: lineupFit does it, each time the side is read)
   function careerLineupYours(d){ const lu=ensureLineup(d), R=d.roster;
     const starters=lu.atk.slice().sort((a,b)=>a-b), order=[lu.gk,...starters,...lu.bench.filter(ri=>R[ri]&&!R[ri].inj).slice(0,BENCH_N)], sIdx={};   // (the bench comes too: the subs, five fit ones)
     order.forEach((ri,i)=>sIdx[ri]=i);
@@ -21831,12 +21842,16 @@
   // coming from there, he goes in at that place and the men in between move along one
   function selMove(d,from,to,swap){ const lu=ensureLineup(d), n8=1+lu.atk.length, L=selList(lu), a=L[from], b=L[to];
     if(from===to||a==null||b==null) return false;
+    { const no=selHurtIn(d,from,to); if(no){ showNote(surname(no.name)+' is injured: he can’t be in the nine or on the bench.','var(--bad)'); return false; } }   // (v262)
     if(swap){ const f=x=>x===a?b:x===b?a:x; lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); return true; }
     if(from<n8||to<n8) return false;
     const B=lu.bench, m=B.splice(from-n8,1)[0]; B.splice(to-n8,0,m); return true; }
   // A TAP TO MOVE A MAN (v158), as a drag does, on Training's Selection: your keeper or a man not taken, tapped, is
   // picked (lit); then any man -- the two change places (a tap on him again lets him go). Taps on your nine and the bench
   // still plan your quick subs, unless a man's picked. On a phone without dragging, he could be moved only by dragging
+  // (v262) a swap that would put a man who's hurt in the nine or on the bench: him, else null
+  function selHurtIn(d,from,to){ const lu=ensureLineup(d), L=selList(lu), nb=Math.min(L.length,1+lu.atk.length+BENCH_N), R=d.roster, a=R[L[from]], b=R[L[to]];
+    return to<nb&&a&&a.inj?a:from<nb&&b&&b.inj?b:null; }
   function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); rerenderOffice(); }
@@ -22811,9 +22826,12 @@
     return L.sort((a,b)=>key(a)-key(b)||mgSortOvr(d,b[0])-mgSortOvr(d,a[0])); }
   const mkPotHint=(d,L,srt)=>srt==='pot'&&L.some(x=>mgPotSort(d,x[0])<0)?'<div class="mgHint">A man your scouts haven’t looked at closely: his potential’s a ?, and he’s last.</div>':'';
   const mkArchOpts=pos=>[['ALL','ALL']].concat(Object.keys(STYLES).filter(k=>pos==='ALL'||STYLES[k].sub===pos).map(k=>[k,STYLES[k].name,STYLES[k].sub]));
+  // (v262) the TEAM filter's choices: ALL, then the league's clubs (yours not among them) by name
+  // (each [id, name, code, code]: the menu has the name, its code before it; the button, set, the code, as the rows have it)
+  const mkClubOpts=(d,t)=>[['ALL','ALL']].concat((d.div[t]||[]).filter(id=>id!==d.clubId&&d.world.clubs[id]).map(id=>{ const c=d.world.clubs[id], k=c.code||c.name.slice(0,3).toUpperCase(); return [String(id),c.name,k,k]; }).sort((a,b)=>a[1].localeCompare(b[1])));
   function mkDrop(key,label,opts,cur){ const o=opts.find(x=>String(x[0])===String(cur))||opts[0];
     const set=key==='sort'||o!==opts[0];   // (v257: on the template's one line, the label till it's set, then what it's set to; SORT always what it sorts on)
-    return '<button class="tbDrop mkDrop'+(MGUI.drop===key?' on':'')+(set?' set':'')+'" data-mg="mdrop" data-k="'+key+'" aria-label="'+label+'"><i>'+label+'</i><b>'+mgEsc(o[1])+'</b> ▾</button>'; }
+    return '<button class="tbDrop mkDrop'+(MGUI.drop===key?' on':'')+(set?' set':'')+'" data-mg="mdrop" data-k="'+key+'" aria-label="'+label+'"><i>'+label+'</i><b>'+mgEsc(o[3]||o[1])+'</b> ▾</button>'; }
   function mkMenu(key,opts,cur){ return '<div class="mkMenu fitKeep'+(opts.length>24?' many lots':opts.length>12?' many':opts.length===6?' c3':'')+'">'+opts.map(x=>'<button class="tbOpt'+(String(x[0])===String(cur)?' on':'')+'" data-mg="filt" data-k="'+key+'" data-v="'+x[0]+'">'+(x[2]?'<i>'+x[2]+'</i>':'')+'<b>'+mgEsc(x[1])+'</b></button>').join('')+'</div>'; }   // (x[2]: the type's position, over it)
   // his potential to sort on, as far as your scouts know it (the middle of the range they give); not known, last
   function mgPotSort(d,p){ const k=knOf(d,p); if(k<2) return -1; const r=potRange(p,k>=3?3:5); return (r[0]+r[1])/2; }
@@ -22863,12 +22881,13 @@
         :btn(false,'data-mside="deal"','price','SET A PRICE')+btn(true,'data-mg="list" data-pid="'+p.id+'"','','PUT UP FOR SALE'); }
     return '<div class="mgCard sqSum mkSum" data-side="sum">'+h+(foot?'<div class="sqFoot'+(foot.split('<button').length>2?'':' one')+'">'+foot+'</div>':'')+'</div>'; }
   function mgSearchTab(d){ const t=MGUI.tier||d.tier, pos=MGUI.mpos||'ALL', arch=MGUI.arch||'ALL', srt=MGUI.sort||'ovr', bud=!!MGUI.cheap;
-    const fl='<div class="mgFilters mkFilters">'+mgTierStep(t)+mkDrop('mpos','POSITION',MK_POS,pos)+mkDrop('arch','TYPE',mkArchOpts(pos),arch)+mkDrop('sort','SORT',MK_SORT,srt)
+    const clubs=mkClubOpts(d,t), club=clubs.some(x=>x[0]===MGUI.mclub)?MGUI.mclub:'ALL';   // (v262: one club's men)
+    const fl='<div class="mgFilters mkFilters">'+mgTierStep(t)+mkDrop('mclub','TEAM',clubs,club)+mkDrop('mpos','POSITION',MK_POS,pos)+mkDrop('arch','TYPE',mkArchOpts(pos),arch)+mkDrop('sort','SORT',MK_SORT,srt)
       +'<button class="mgChip'+(bud?' on':'')+'" data-mg="cheap">IN BUDGET</button></div>';
     let card=''; if(MGUI.sel){ const f=mgFind(d,MGUI.sel); if(f&&f.club&&!f.mine) card=mgCard(d,MGUI.sel,'buy'); }
-    const D={mpos:[MK_POS,pos],arch:[mkArchOpts(pos),arch],sort:[MK_SORT,srt]}[MGUI.drop];
+    const D={mclub:[clubs,club],mpos:[MK_POS,pos],arch:[mkArchOpts(pos),arch],sort:[MK_SORT,srt]}[MGUI.drop];
     if(D&&D[0].length>24) return mgPaneWide(mgWindowLine(d)+fl+mkMenu(MGUI.drop,D[0],D[1]));
-    const L=[]; for(const id of d.div[t]){ if(id===d.clubId) continue; const c=d.world.clubs[id];
+    const L=[]; for(const id of d.div[t]){ if(id===d.clubId||(club!=='ALL'&&String(id)!==club)) continue; const c=d.world.clubs[id];
       for(const p of c.players){ if(pos!=='ALL'&&natPos(p)!==pos) continue; if(arch!=='ALL'&&p.style!==arch) continue; const ask=mgAsk(d,p,c); if(bud&&ask>d.budget) continue; L.push([p,c,ask]); } }
     mkSorted(d,L,srt);
     let r='<div class="mgList plList plOther">'+(L.length?'':'<div class="mgHint">Nobody in '+lgThe(t)+' fits that.</div>')+mkPotHint(d,L,srt);
@@ -23069,7 +23088,7 @@
     const wEl=document.getElementById('chWarn'), many=w.length>4&&!MGUI.warnAll;   // (v153: four at most, the rest a tap away)
     wEl.style.display=w.length?'block':'none'; wEl.innerHTML=(many?w.slice(0,3):w).join('  ·  ')+(w.length>4?'  <button class="chMore" data-hub="warnall">'+(many?'+'+(w.length-3)+' MORE':'LESS')+'</button>':'');
     const badge=(id,n,t)=>{ const el=document.querySelector('#chCampus [data-bldg="'+id+'"] .bBadge'); if(el){ el.textContent=n||''; el.style.display=n?'block':'none'; el.title=t||''; } };
-    { const H=hubWaiting(d); badge('club',H.club.n,H.club.t); badge('train',H.train.n,H.train.t); badge('stadium',H.stad.n,H.stad.t); badge('market',H.market.n,H.market.t); }   // (v153: WHAT'S WAITING ON YOU)
+    { const H=hubWaiting(d); badge('club',0,''); badge('train',H.train.n,H.train.t); badge('stadium',H.stad.n,H.stad.t); badge('market',H.market.n,H.market.t); }   // (v153: WHAT'S WAITING ON YOU)
     badge('academy',lvOf(d,'academy')?(d.youth||[]).length:0);
     for(const id of ['market','physio','scouting','academy']){ const el=document.querySelector('#chCampus [data-bldg="'+id+'"]'); if(!el) continue;   // (a plot: its price; not yet: the clubhouse it needs)
       const L=lvOf(d,id), need=clubNeed(id,1), lock=!L&&lvOf(d,'club')<need, pc=el.querySelector('.bPrice');
@@ -23077,11 +23096,8 @@
       el.classList.toggle('unbuilt',!L&&!lock); el.classList.toggle('locked',lock); if(pc) pc.innerHTML=!L&&!lock?kPrice(bldCost(id,1)):''; hubBldIc(el,lock?'lock':null);
       { const bn=el.querySelector('.bn'); if(bn) bn.dataset.sub=lock?'needs clubhouse '+need:''; }   // (v153: under its name, what it waits for -- the lock and a number, "2", read as a building at level 2)
       el.setAttribute('aria-label',BLD_NAME[id]+(lock?': needs '+CLUB_LV[need].n.toLowerCase()+' (clubhouse '+need+')':!L?': '+money(bldCost(id,1))+' to build':'')); }
-    { const el=document.querySelector('#chCampus [data-bldg="club"]'), L=lvOf(d,'club'), N=CLUB_LV[L+1];   // (v153: THE NEXT CLUBHOUSE, your money against it)
-      if(el){ let pg=el.querySelector('.bProg'); if(!pg){ pg=document.createElement('i'); pg.className='bProg'; pg.innerHTML='<i></i>'; el.appendChild(pg); }
-        el.classList.toggle('nextUp',!!N); const bn=el.querySelector('.bn'); if(bn) bn.dataset.sub=N?'next '+kPrice(N.cost):''; pg.style.display=N?'':'none';
-        if(N) pg.firstChild.style.width=Math.round(100*clamp((d.budget||0)/N.cost,0,1))+'%';
-        el.setAttribute('aria-label','the clubhouse'+(N?': next, '+N.n.toLowerCase()+' (clubhouse '+(L+1)+'), '+money(N.cost)+' -- you have '+money(Math.round(d.budget||0)):'')); } }
+    { const el=document.querySelector('#chCampus [data-bldg="club"]');   // (v262: the clubhouse's button plain -- no bar, no count, no next price on it)
+      if(el){ const pg=el.querySelector('.bProg'); if(pg) pg.remove(); el.classList.remove('nextUp'); const bn=el.querySelector('.bn'); if(bn) bn.dataset.sub=''; el.setAttribute('aria-label','the clubhouse'); } }
     // the week's button: on a Monday, on to the matchday (or the next week); on a matchday's morning, play it or simulate it
     let b=''; const g=mgNextGame(d), opp=g&&mgClub(d,g.opp), mon=d.wday!=='wed'&&d.wday!=='sat';
     if(d.phase==='review') b='<button class="chPlay" data-mg="review">SEASON REVIEW ▶</button>';
@@ -23526,7 +23542,8 @@
       case 'filt': MGUI[ds.k]=ds.k==='tier'||ds.k==='ntier'?+ds.v:ds.v; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); if(ds.k==='fxc'||ds.k==='ntier') fitForget(':'+curBldg+'/'+curTab[curBldg]);   // (v253: a new competition or division, its first page)
         if(ds.k==='arch'&&STYLES[ds.v]) MGUI.mpos=STYLES[ds.v].sub;                                    // (a type is a position's)
         if(ds.k==='mpos'&&ds.v!=='ALL'&&STYLES[MGUI.arch]&&STYLES[MGUI.arch].sub!==ds.v) MGUI.arch='ALL';   // (a position: only its own types)
-        if(ds.k==='mpos'&&ds.v==='GK') MGUI.arch='ALL'; break;
+        if(ds.k==='mpos'&&ds.v==='GK') MGUI.arch='ALL';
+        if(ds.k==='tier') MGUI.mclub='ALL'; break;                                                     // (v262: another league, its clubs)
       case 'mdrop': MGUI.drop=MGUI.drop===ds.k?null:ds.k; break;                                      // (the Search's drop-downs)
       case 'cheap': MGUI.cheap=!MGUI.cheap; MGUI.sel=null; fitForget('L:'+curBldg+'/'); break;
       case 'up': { const id=ds.b, was=lvOf(d,id), err=bldUp(d,id);
@@ -23718,18 +23735,17 @@
       careerSwap(d,{ri,kind},{ri:+tok.dataset.ri,kind:tok.dataset.tac},'atk'); MGUI.sel=null; mgSave(d); mgRerender(); },   // (the team stays up: you see him in his spot)
     cancel(){ mgRerender(); } });
 
-  // THE SELECTION LIST BY HAND: a finger that moves on a man's bar lifts it, and a copy follows the finger. Over the pitch's
-  // column -- or over anyone, when he's from it -- the bar under the finger lights: put him down and the two change places.
-  // Over the bench or the rest, from there, a line shows where he'd go in (below a column's last bar: its end).
+  // THE SELECTION LIST BY HAND: a finger that moves on a man's bar lifts it, and a copy follows the finger. The bar under
+  // the finger lights -- where he'll be -- and put him down there and the two change places (v262: anywhere; on the bench
+  // and among the men not taken he went in where he was put and the others moved along). A man who's hurt can't go in
+  // the nine or on the bench: the bar lights red, and nothing moves
   (function(){ const root=document.getElementById('bldgPanel'); let st=null;
     const quiet=()=>{ const f=e=>{ e.stopPropagation(); e.preventDefault(); }; addEventListener('click',f,{capture:true}); setTimeout(()=>removeEventListener('click',f,{capture:true}),60); };
-    const unmark=()=>document.querySelectorAll('#bpBody .selRow.dropOver,#bpBody .selRow.insA,#bpBody .selRow.insB').forEach(e=>e.classList.remove('dropOver','insA','insB'));
+    const unmark=()=>document.querySelectorAll('#bpBody .selRow.dropOver,#bpBody .selRow.dropNo').forEach(e=>e.classList.remove('dropOver','dropNo'));
     function aim(x,y){ const d=CAREER&&CAREER.data; if(!d) return null; const lu=ensureLineup(d), n8=1+lu.atk.length, n=n8+lu.bench.length, from=st.k;
       const u=document.elementFromPoint(x,y), r=u&&u.closest('.selRow'), c=u&&u.closest('.selCol');
       if(r&&root.contains(r)){ const k=+r.dataset.k; if(k===from) return null;
-        return k<n8||from<n8?{k,swap:true,el:r,cls:'dropOver'}:{k,swap:false,el:r,cls:k>from?'insB':'insA'}; }
-      if(c&&root.contains(c)&&from>=n8&&(c.dataset.grp==='bench'||c.dataset.grp==='rest')){ const rows=c.querySelectorAll('.selRow'), last=rows[rows.length-1], k=c.dataset.grp==='bench'?Math.min(n,n8+BENCH_N)-1:n-1;
-        if(last&&k>=n8&&k!==from) return {k,swap:false,el:last,cls:k>from?'insB':'insA'}; }
+        return {k,swap:true,el:r,cls:selHurtIn(d,from,k)?'dropNo':'dropOver'}; }   // (v262: always the two change places)
       return null; }
     root.addEventListener('pointerdown',e=>{ const el=e.target.closest('#bpBody .selRow'); if(!el||e.button>0) return;
       st={el, k:+el.dataset.k, id:e.pointerId, x0:e.clientX, y0:e.clientY, live:false, mouse:e.pointerType==='mouse'&&!window.__FTC_PHONE, aim:null}; });
