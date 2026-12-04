@@ -1,10 +1,10 @@
 // FOOTBALL CLASSIC, FULL TIME IN A CAREER (v106): SIM THE REST from the pause menu, then the report in two screens --
 // THE RESULT (the score between the two clubs, each side's goals with the minute and who made it, where it leaves you;
 // NEXT) and YOUR PLAYERS (a row for every man who played: rating, goals, assists, passes, shots, tackles, interceptions,
-// saves; the man of the match starred; CONTINUE) -- the press conference in a press room drawn by the league (a back
-// room in Division 2, the full room with its photographers in the Premier Division, the stars on a Continental Champions Cup night),
-// then (v242) the STADIUM SUMMARY and the FUND SUMMARY back at the club, a line a press (as the books have it), and the
-// Monday papers waiting off to the side. On a copy of the game that lets the test reach it.
+// saves; the man of the match starred; one list that scrolls, v265; CONTINUE) -- then (v242) the STADIUM SUMMARY and the
+// FUND SUMMARY back at the club, a line a press (as the books have it), then (v265: it came before the money) the press
+// conference in a press room drawn by the league (a back room in Division 2, the full room with its photographers in the
+// Premier Division, the stars on a Continental Champions Cup night), and the Monday papers waiting off to the side. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -79,19 +79,20 @@ ok(lay2.title === 'YOUR PLAYERS' && lay2.top === 44 && lay2.cbR === 0 && lay2.cb
 ok(rows.length === r.n && rows.every(x => x.t.length === 12) && motm.length === 1 && +motm[0].t[2] === r.best && /★/.test(motm[0].t[0]),
   'YOUR PLAYERS: a row for each of the ' + r.n + ' who played -- rating, goals, assists, passes, the share found, shots, on target (v147: its own column), tackles, interceptions, saves -- and your best on the day starred (' + motm[0].t[0] + ', ' + motm[0].t[2] + ')');
 
-// --- the press conference, in its room -----------------------------------------------------------------------------------------
-await page.click('#mrContinueBtn'); await page.waitForTimeout(250);
-r = await K(`(()=>{ const d=CAREER.data, cv=document.querySelector('#pressModal .prScene'); if(!cv) return null; const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, cols=new Set();
-  for(let i=0;i<px.length;i+=16) cols.add(px[i]<<16|px[i+1]<<8|px[i+2]); return { room:d.press&&d.press.room, tier:d.tier, cols:cols.size, w:cv.width, h:cv.height, money:document.getElementById('moneyModal').classList.contains('on') }; })()`);
-ok(await on('pressModal') && r && r.room === r.tier && r.cols > 12 && r.w === 128 && r.h === 80 && !r.money,
-  'then the press conference, in a press room drawn for the league (room ' + (r && r.room) + ', ' + (r && r.cols) + ' colours); the money waits for it');
-r = await K(`(()=>{ const n=l=>{ const S=prScene(l,['#c0392b','#fff'],7); return { men:S.men.length, cams:S.cams.filter(c=>!c.tv).length, tv:S.cams.filter(c=>c.tv).length }; }; return [1,2,3,4,5].map(n); })()`);
-info('the rooms: ' + JSON.stringify(r));
-ok(r[0].men <= 2 && r[0].cams + r[0].tv === 0 && r[1].men > r[0].men && r[2].tv === 1 && r[3].men >= 12 && r[3].cams >= 4 && r[4].men === r[3].men,
-  'the room grows with the league: Division 2 a reporter or two and no cameras; Division 1 more; the National Division a TV camera; the Premier Division (and a Continental Champions Cup night) ' + r[3].men + ' of them and ' + r[3].cams + ' photographers');
+// (v265) YOUR PLAYERS one list that scrolls: no pages; its heads stay put; "N MORE" on a fade at its foot till the end
+const sc0 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade');
+  return { over: b.scrollHeight > b.clientHeight + 1, more: f && !f.classList.contains('end') ? f.textContent : '', pager: document.querySelectorAll('#matchReport .fitPager, #matchReport [data-pages]').length, rows: b.querySelectorAll('tbody tr').length }; });
+await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'); b.scrollTop = b.scrollHeight; b.dispatchEvent(new Event('scroll')); }); await page.waitForTimeout(80);
+const sc1 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade'), th = document.querySelector('#matchReport .mrStats thead th');
+  return { st: Math.round(b.scrollTop), end: !!f && f.classList.contains('end'), thAt: Math.round(th.getBoundingClientRect().top - b.getBoundingClientRect().top), foot: document.querySelector('#matchReport .mrStats tfoot tr:last-child').getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 1 }; });
+info('YOUR PLAYERS scrolling: ' + JSON.stringify({ sc0, sc1 }));
+ok(!sc0.pager && sc0.rows === r.n && (sc0.over ? /^\d+ MORE$/.test(sc0.more) && sc1.st > 0 && sc1.end && Math.abs(sc1.thAt) <= 1 && sc1.foot : !sc0.more && sc1.end),
+  'YOUR PLAYERS (v265): one list, no pages -- ' + (sc0.over ? sc0.more + ' on a fade at its foot; scrolled to the end the totals are up, the fade gone, the heads where they were' : 'all of it on the screen, no fade'));
 
-// --- THE MONEY ------------------------------------------------------------------------------------------------------------------
-await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(400);
+// --- THE MONEY first (v265: the press conference after it) ----------------------------------------------------------------
+await page.click('#mrContinueBtn'); await page.waitForTimeout(250);
+ok(await on('moneyModal') && !(await on('pressModal')), 'CONTINUE: the money first; the press conference waits for it (v265: it came before the money)');
+// --- THE MONEY (its summaries) ------------------------------------------------------------------------------------------------------------------
 // (v186) after a home game the ground comes up first -- v242: the STADIUM SUMMARY, a line a press: who came, then each part
 // of the ground (its fans and price, the cheapest first), then the gate in all -- as the books have it
 const press = async n => { for(let i = 0; i < n; i++){ await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(30); } };
@@ -129,9 +130,20 @@ const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#mon
     ok(!!L && Math.abs(L.w - (L.col * 8 + 56)) <= 2 && L.rows.slice(0, -1).every(h => h === 24) && L.rows[L.rows.length - 1] === 26 && Math.abs(L.goW - L.inW) <= 1,
       'v248: THE FUND SUMMARY as its template -- a box eight columns wide, its lines in rows of 24 (the bank now 26, the fans gained or lost after its words), CONTINUE the width of the box'); }
   await press(fund ? fund.n : 0); }
-await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(200);
+await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(250);
+// --- the press conference, in its room -----------------------------------------------------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, cv=document.querySelector('#pressModal .prScene'); if(!cv) return null; const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, cols=new Set();
+  for(let i=0;i<px.length;i+=16) cols.add(px[i]<<16|px[i+1]<<8|px[i+2]); return { room:d.press&&d.press.room, tier:d.tier, cols:cols.size, w:cv.width, h:cv.height, money:document.getElementById('moneyModal').classList.contains('on') }; })()`);
+ok(await on('pressModal') && r && r.room === r.tier && r.cols > 12 && r.w === 128 && r.h === 80 && !r.money,
+  'then the press conference, the last of the run (v265), in a press room drawn for the league (room ' + (r && r.room) + ', ' + (r && r.cols) + ' colours); the money gone before it');
+r = await K(`(()=>{ const n=l=>{ const S=prScene(l,['#c0392b','#fff'],7); return { men:S.men.length, cams:S.cams.filter(c=>!c.tv).length, tv:S.cams.filter(c=>c.tv).length }; }; return [1,2,3,4,5].map(n); })()`);
+info('the rooms: ' + JSON.stringify(r));
+ok(r[0].men <= 2 && r[0].cams + r[0].tv === 0 && r[1].men > r[0].men && r[2].tv === 1 && r[3].men >= 12 && r[3].cams >= 4 && r[4].men === r[3].men,
+  'the room grows with the league: Division 2 a reporter or two and no cameras; Division 1 more; the National Division a TV camera; the Premier Division (and a Continental Champions Cup night) ' + r[3].men + ' of them and ' + r[3].cams + ' photographers');
+
+await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(400);
 r = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'); return { wday:d.wday, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', n:+document.getElementById('cpPapersN').textContent, left:pileLeft(d).length }; })()`);
-ok(!(await on('moneyModal')) && r.wday === 'mon' && !r.pile && r.side && r.n === r.left && r.left > 0, 'CONTINUE: the club, Monday -- the papers waiting off to the side, ' + r.n + ' in the orange box');
+ok(!(await on('moneyModal')) && !(await on('pressModal')) && r.wday === 'mon' && !r.pile && r.side && r.n === r.left && r.left > 0, 'CONTINUE: the club, Monday -- the papers waiting off to the side, ' + r.n + ' in the orange box');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

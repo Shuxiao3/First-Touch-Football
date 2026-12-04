@@ -1,7 +1,7 @@
 // FOOTBALL CLASSIC, TOUCH FIRST (v158), on a phone held sideways (844x390, touch only): a career from the menu to a
 // sub, all by taps -- a new career, the keeper and a man not taken swapped on Training's Selection (tap one, tap the
-// other: it was a drag only), a bid in a tap, a match played, a sub made from SUBS; the smallest buttons take a tap from
-// round them; and TEXT SIZE: LARGE makes a building's screens a size up. On a copy the test can reach.
+// other: it was a drag only), a bid in a tap, a match played, a sub made from SUBS (v158-v264: and the smallest button took a tap from
+// round it); and TEXT SIZE: LARGE makes a building's screens a size up. On a copy the test can reach.
 import { chromium } from 'playwright';
 import { STAR, pileAside, reporter } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -53,12 +53,12 @@ await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 // --- A TAP TO SWAP, on Training's pitch ---------------------------------------------------------------------------------------------
 await page.tap('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(200);
-const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.bench[0], f:lu.atk[3] }; })()`);
-await page.tap('#bpBody [data-tlist="bench"]'); await page.waitForTimeout(120); await page.tap(`#bpBody .ptk[data-tac="bench"][data-ri="${tb.b}"]`); await page.waitForTimeout(150);   // (v260: the bench's rows, THE BENCH tapped)
+const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.atk[1], f:lu.atk[3] }; })()`);   // (v265: two of the nine -- the bench is Selection's now)
+await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(150);
 await page.tap('#bpBody [data-tarm]'); await page.waitForTimeout(150);
 await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(200);
-const tb2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk.includes(${tb.b}), outXi:!lu.atk.includes(${tb.f}) }; })()`);
-ok(tb2.inXi && tb2.outXi, 'Training\'s pitch: a man on the bench tapped, SWAP on his card, a man of your nine tapped -- they change places, no drag');
+const tb2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f} }; })()`);
+ok(tb2.inXi && tb2.outXi, 'Training\'s pitch: a man of your nine tapped, SWAP on his card, another tapped -- they change places, no drag');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------
@@ -71,11 +71,7 @@ const bids = await K('(CAREER.data.bids||[]).length');
 ok(bids === 1, 'a bid in two taps: THEIR PRICE, then BID');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
-// --- the smallest buttons, a tap from round them ------------------------------------------------------------------------------------
-const hit = await page.evaluate(() => { const el = document.querySelector('#cpFirst .fwX'); if(!el) return null; const b = el.getBoundingClientRect();
-  const at = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && (e === el || el.contains(e)); };
-  return { w: Math.round(b.width), h: Math.round(b.height), right: at(b.right + 6, b.top + b.height / 2), below: at(b.left + b.width / 2, b.bottom + 6) }; });
-ok(hit && hit.right && hit.below, 'the smallest button (YOUR FIRST WEEK\'s ✕, ' + (hit && hit.w + 'x' + hit.h) + ' px) takes a tap 6 px off it, to the side and below');
+// --- the smallest buttons, a tap from round them (v158-v264: YOUR FIRST WEEK's ✕, 6 px round it; v265: gone with its box) ---
 
 // --- TEXT SIZE (v158-v241; v242: gone -- the career's text as it is) ----------------------------------------------------------
 const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('#setRows [data-pref="text"]'); curTab.finance='Contracts'; openBuilding('finance'); paintBuilding();

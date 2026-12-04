@@ -1,6 +1,5 @@
 // FOOTBALL CLASSIC, A NEW CAREER'S FIRST WEEK, EMPTY SCREENS AND THE MATCH'S BUTTONS (v157): the menu says NEW CAREER;
-// a new career's campus has YOUR FIRST WEEK -- pick your nine, meet the squad, answer the phone, play your first match
-// -- ticked as each is done, a tap to where it's done, ✕ to put it away, gone by itself when all four are; an empty
+// a new career's campus has no YOUR FIRST WEEK box (v265: v157-v264 it had, four steps ticked as each was done); an empty
 // record, a man with no games, a season with no form and a league with no goals each say why, never a bare dash; and
 // every chip and button in a match says what it is, the menu's top the score, the minute and your subs left. On a
 // copy the test can reach.
@@ -29,24 +28,13 @@ await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'First To
 await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); renderHub(); return 1; })()`); await page.waitForTimeout(150);
 
-// --- YOUR FIRST WEEK ---------------------------------------------------------------------------------------------------------
-const fw = () => page.evaluate(() => { const el = document.getElementById('cpFirst'); if(!el || el.style.display === 'none') return null;
-  return [...el.querySelectorAll('.fwRow')].map(r => (r.classList.contains('done') ? '✓' : '·') + r.textContent.replace(/^[✓·]/, '')); });
-let r0 = await fw();
-info('the campus, week one: ' + JSON.stringify(r0));
-ok(r0 && r0.length === 4 && r0.join('|') === '·Pick your nine|·Meet the squad|·Answer the phone|·Play your first match', 'a new career\'s campus: YOUR FIRST WEEK, four steps, none done');
-await page.click('#cpFirst .fwRow >> nth=0'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
-const t1 = await page.textContent('#bpTitle');
-await K(`(()=>{ hideBldg(); renderHub(); return 1; })()`); await page.waitForTimeout(100);
-await page.click('#cpFirst .fwRow >> nth=1'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
-const t2 = await page.textContent('#bpTitle'), tab2 = await page.textContent('#bpTabs .bpTab.on');
-await K(`(()=>{ hideBldg(); mgMarketOpen(CAREER.data); renderHub(); return 1; })()`); await page.waitForTimeout(100);
-const r1 = await fw();
-ok(/TRAINING/.test(t1) && /FINANCES/.test(t2) && tab2 === 'Contracts' && r1 && r1.join('|') === '✓Pick your nine|✓Meet the squad|✓Answer the phone|·Play your first match',
-  'each a tap to where it\'s done (Training; Finances\' Contracts, v263 -- the clubhouse\'s Squad before), ticked as it is -- and the phone, answered');
-r0 = await K(`(()=>{ const d=CAREER.data; let i=0; while(i<20&&!mgForm(d).length){ if(mgNextGame(d)&&d.wday!=='mon') mgSim(d); else mgForward(d); i++; } MGUI.noPile=true; pileHide(); for(const id of ['pressModal','moneyModal']){ const m=document.getElementById(id); if(m) m.classList.remove('on'); } document.getElementById('matchReport').style.display='none'; MGUI.seq=null; renderHub(); return { off:!!d.fw.off, games:mgForm(d).length }; })()`);
-const r2 = await fw();
-ok(r0.off && r0.games >= 1 && r2 === null, 'all four done: it goes by itself (' + r0.games + ' game played)');
+// --- NO "YOUR FIRST WEEK" (v265; v157-v264 a box on a new career's campus: pick your nine, meet the squad, answer the
+// phone, play your first match) ------------------------------------------------------------------------------------------------
+const fw = () => page.evaluate(() => ({ box: document.querySelectorAll('#cpFirst, .cpFirst, .fwRow, .fwHead').length, words: /YOUR FIRST WEEK/i.test(document.getElementById('careerHub').innerText) }));
+const fw0 = await fw(), fwd = await K(`(()=>{ const d=CAREER.data; return 'fw' in d; })()`);
+await K(`(()=>{ const d=CAREER.data; let i=0; while(i<20&&!mgForm(d).length){ if(mgNextGame(d)&&d.wday!=='mon') mgSim(d); else mgForward(d); i++; } MGUI.noPile=true; pileHide(); for(const id of ['pressModal','moneyModal']){ const m=document.getElementById(id); if(m) m.classList.remove('on'); } document.getElementById('matchReport').style.display='none'; MGUI.seq=null; renderHub(); return 1; })()`);
+const fw1 = await fw();
+ok(!fw0.box && !fw0.words && !fwd && !fw1.box && !fw1.words, 'a new career\'s campus: no YOUR FIRST WEEK box (v265), nor after its first game, and nothing kept for it in the save');
 
 // --- AN EMPTY SCREEN SAYS WHY --------------------------------------------------------------------------------------------------
 let r = await K(`(()=>{ const d=CAREER.data, keep=d.rec, p=d.roster.find(q=>!q.rn), strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');

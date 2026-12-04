@@ -502,6 +502,19 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
   see-through middle and a line drawing over the name, and their sizes and places as they were.
+- **The tactics as in a match, and the after-match run reordered (v265).** Training's Tactics is drawn as the match's
+  TACTICS: the pitch on the left with each card's shadow, and beside it WITH BALL / WITHOUT, SHAPE, WIDTH and STYLE,
+  INSTRUCTIONS and BEST 9 at the foot. A man tapped puts his card in their place with ◀ TACTICS over it (him again, or ◀
+  TACTICS, and the menus are back); a SWAP on his card still changes him with the next man tapped, and why his number
+  isn't his rating (out of position, tired) runs along the foot of his details, leaving his name its room. The bench is no
+  longer beside the pitch: it is Selection's, where the bench and the men not taken are each kept best first by rating,
+  whatever is dragged where (a hurt man too, among the rest by his rating). Finances' Contracts lost its little pitch
+  (tap a man to see him on the right), and its Overview is one list that scrolls, N MORE at its foot. The men to hire
+  on the Staff page are new every six weeks (it was four), or now for an agency's fee with NEW MEN NOW, which starts the
+  six weeks again; the fee is in the week's money as Finding coaches. A new career's campus has no YOUR FIRST WEEK box.
+  After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
+  are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
+  FUND SUMMARY, then the press, then the papers.
 - **A stand of its own, and the sponsors in two (v264).** On the Stadium's Stands a tap on a stand lights it and
   opens its own panel on the right: its name (THE GROUND to go back), its seats (what's been built on it as a pill),
   the crowd in it at the last home game, its name's sponsor (FREE, or the covered stands it waits for) and its boards
@@ -3790,6 +3803,23 @@ test, and like the Trap Lab the values are the game's settings.
   wage to sign for every point over its mid-table less three, and nobody bids for a man you signed on a free while
   he's on that deal (deadline day included) unless you list him, he wants out or he's come on four points. See **He
   reads it first**, **Catch it or punch it** and **Free agents**.
+- **v265: the tactics as in a match.** renderTactics draws .tacB1.tacMt: .tbMain (a tplBox) with .tbLeft (the .tpitch,
+  tbMen with ptkShadows) and .tbRight holding one .mtPanel: the menus (seg, the three tbDrop, insBtn, .mtGap, .tbBest),
+  .mtInsV (seg and insBtn over #cTacRight with the team's instructions) or .tacManV (tacMan: .tacBack data-tman="0"
+  over #cTacRight with tbCard). tacticTap sets statViewRi and tacMan, and the same man again clears tacMan; the
+  [data-tman] handler clears it. The #mtacOv rules are shared as #bpBody .tacMt; tacList, data-tlist, .tacTpl and the
+  training bench are gone. benchSort(d,lu), called by ensureLineup after lineupFit, sorts lu.bench's first BENCH_N and
+  the rest each by ovr, highest first, in place (stable). mgSquadTab has no mgSquadPitch (and .sqPitch is gone).
+  mgFinanceOverview: .fnBooks holds .fnScroll.plPane (data-pl FN:finance/Overview) and a .plFade; plFoot counts
+  .mgRow, .finRow and .mrLine. STAFF_WKS=6 for staffCands and youthCands; staffFee(d) (two weeks of a coach's wage at
+  the league's level, to the thousand, 2000 at least); staffAnew(d,youth) charges it to ledg 'staff' (LDG_NAME
+  'Finding coaches') and deals new men; mgStaffTab's .stfAnew (data-mg canew, data-y for the academy). fwSteps, fwPaint,
+  #cpFirst and d.fw are gone. mgShowReport's YOUR PLAYERS: .mrStatsBox holds .mrScroll.plPane (sticky thead) and a
+  .plFade, each body and total row .mrLine (no data-pages). The run: pressShow waits while MGUI.money is set, moneyShow no
+  longer waits for the press, and MGUI.seq is result, players, gate/money, press, pile. At max-width 700px .tacMt's
+  .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
+  tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
+  number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
 - **v264: a stand's own.** stadium.ex[id] = {seats, spots, n}: standExtend adds extAdd (a tenth of the stand's share
   of the level's cap, to the ten) for extCost (EXT_SEAT[lvl] a seat, times 1 + 0.25n), EXT_MAX 3 a ground (n back to 0
   when it goes up); standSpot one board for spotCost (8 weeks of SP_SIZES[spSizeNow].fee.board[0], $20,000 at least),

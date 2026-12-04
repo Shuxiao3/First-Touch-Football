@@ -116,9 +116,8 @@ ok(u.L.length === 1 && u.L[0] === 'matchReport' && !u.tag.length && !u.of, 'full
 await page.click('#mrNextBtn'); await page.waitForTimeout(200); u = await ups(); steps.push(u);
 ok(u.L.length === 1 && u.L[0] === 'matchReport' && !u.tag.length && !u.of, 'NEXT: YOUR PLAYERS, no "2 OF 4"');
 await page.click('#mrContinueBtn'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
-const pressFirst = u.L[0] === 'pressModal';
-ok(u.L.length === 1 && !u.of && (pressFirst || u.L[0] === 'moneyModal'), 'CONTINUE: ' + (pressFirst ? 'the press conference, alone, no "3 OF 4"' : 'the money, alone'));
-if(pressFirst){ await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u); }
+const pressDue = await K(`(()=>{ const d=CAREER.data; return !!(d.press&&d.press.qs&&d.press.qs.length); })()`);
+ok(u.L.length === 1 && !u.of && u.L[0] === 'moneyModal' && (!pressDue || u.seq.indexOf('press') > u.seq.indexOf('money')), 'CONTINUE: the money, alone (v265: before the press conference' + (pressDue ? ', which waits for it' : '') + ')');
 // a summary: its title alone at first, NEXT bringing up a line a press, CONTINUE once they're all up
 const card = () => K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'); return { title:c.querySelector('.mnTitle').textContent, shown:[...c.querySelectorAll('.mnStep.on')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()),
   all:c.querySelectorAll('.mnStep').length, btn:c.querySelector('[data-mn="go"]').textContent.trim(), red:[...c.querySelectorAll('.mnStep.on.dn')].map(e=>e.innerText.split('\\n')[0]),
@@ -146,6 +145,8 @@ if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
     'v242: THE FUND SUMMARY (THE MONEY till now): from the start of the week, a line a press, to this week\'s net and the bank now, then CONTINUE');
   ok(iW < 0 || (iW > iG && end.red.includes(end.shown[iW].split(' ')[0]) || end.red.some(t => /^Wages/.test(t))), 'v242: the wages after the gate, in red' + (iW < 0 ? ' (none this week)' : '')); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
+if(pressDue){ ok(u.L.length === 1 && u.L[0] === 'pressModal' && !u.of, 'then the press conference, alone, the last of the run (v265: it came before the money)');
+  await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u); }
 ok(u.L.length <= 1 && (u.L.length === 0 || u.L[0] === 'pileModal') && !u.of, 'then ' + (u.L.length ? 'the papers' : 'the club, nothing more up'));
 ok(steps.every(s => s.L.length <= 1), 'never two at once: ' + steps.map(s => s.L.join('+') || 'none').join(' > '));
 

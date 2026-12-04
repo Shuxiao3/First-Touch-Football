@@ -45,7 +45,6 @@ info('your game: ' + JSON.stringify(m));
 ok(d.roster.filter(p => p.apps === 1).length === 9, 'the nine who started have a game each');
 ok(d.week === 1 && d.ledger.length === 1, 'the week was paid');
 await page.click('#mrContinueBtn'); await page.waitForTimeout(250);
-await page.evaluate(() => { const b = document.querySelector('#pressModal.on [data-pr="skip"]'); if(b) b.click(); }); await page.waitForTimeout(250);   // (the press first)
 const allLines = () => page.evaluate(() => { for(let i = 0; i < 40; i++){ const g = document.querySelector('#moneyModal.on [data-mn="go"]'); if(!g || /CONTINUE/.test(g.textContent)) break; g.click(); } });   // (v242: a line a press)
 let money = await page.innerText('#moneyModal').catch(() => '');
 if(/STADIUM SUMMARY/.test(money)){   // (a home game -- a new career's first game is home or away as its fixtures fall: the ground first, v186)
@@ -54,8 +53,9 @@ if(/STADIUM SUMMARY/.test(money)){   // (a home game -- a new career's first gam
   await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(250); }
 await allLines(); money = await page.innerText('#moneyModal').catch(() => '');
 ok(/FUND SUMMARY/.test(money) && /At the start of the week/.test(money) && /Wages/.test(money) && /This week/.test(money) && /Now in the bank/.test(money) && /fans/.test(money),
-  'back at the club, after the press: THE FUND SUMMARY -- the week from its start, the wages, the week\'s net, now in the bank, and the fans (v242: THE MONEY till now)');
-await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(150);
+  'back at the club: THE FUND SUMMARY (v265: before the press) -- the week from its start, the wages, the week\'s net, now in the bank, and the fans (v242: THE MONEY till now)');
+await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(250);
+await page.evaluate(() => { const b = document.querySelector('#pressModal.on [data-pr="skip"]'); if(b) b.click(); }); await page.waitForTimeout(250);   // (v265: the press last)
 ok(await page.isVisible('#careerHub') && /Matchday 2/.test(await page.getAttribute('#chPhase', 'data-long')), 'back on the campus for matchday 2');
 
 process.exitCode = rep.finish();
