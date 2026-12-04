@@ -72,7 +72,7 @@ r = await K(`(()=>{ const d=CAREER.data, old=JSON.parse(JSON.stringify(d)); dele
 ok(r.a === null && r.b === 9 && r.c === 5, 'a save from before: left at the old $3, it follows the new going rate; one set to $9 stays; and after that a $5 you set is yours (the change made once)');
 
 // --- ON THE STADIUM'S TICKET TAB ----------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data; stadOf(d).lvl=2; d.loyalty=1400; d.seats={}; d.ticketPrice=null; curTab.stadium='Ticket'; openBuilding('stadium'); paintBuilding(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data, S=stadOf(d); S.lvl=2; delete S.sl; d.loyalty=1400;   /* (v266: the stands back to the ground's level -- set by hand, it went down) */ d.seats={}; d.ticketPrice=null; curTab.stadium='Ticket'; openBuilding('stadium'); paintBuilding(); return 1; })()`);
 await page.waitForTimeout(150);
 const rows = await page.$$eval('#bpBody .tkRow', ns => ns.map(n => ({ id: n.dataset.seat, t: n.textContent })));
 await page.click('#bpBody .tkRow[data-seat="N"] [data-stad="seat+"]'); await page.waitForTimeout(80);

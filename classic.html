@@ -2574,6 +2574,7 @@
   #bpBody .stTpl .sgHd em{ margin-left:auto; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; color:var(--dim); }
   #bpBody .stTpl .sgS[data-stad], #bpBody .stTpl .sgPitch[data-stad]{ cursor:pointer; }
   #bpBody .stTpl .sgS.on{ background:var(--rowOn); box-shadow:inset 3px 0 0 0 var(--acc), inset 0 -2px 0 0 var(--well); }
+  #bpBody .stTpl .sgS.none.on{ opacity:1; box-shadow:inset 3px 0 0 0 var(--acc), inset 0 0 0 1px var(--well); } #bpBody .stTpl .sgS .sgNot{ font-size:7px; letter-spacing:.08em; }   /* (v266: an end not built, a tap to build it) */
   #bpBody .stTpl .sgSide .bsTiles.sg3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   #bpBody .stTpl .sgTpl > .sgSide.sgOne{ gap:4px; }
   #bpBody .stTpl .sgWell{ flex:none; justify-content:space-between; gap:8px; }
@@ -21129,9 +21130,11 @@
     if(m){ const comp=m.competition||'league', own=mgStrength(d,d.clubId);
       t+=(comp==='cup'?0.08:/^playoff/.test(comp)||d.phase==='playoffs'?0.15:0)+0.15*clamp(((m.oppOvr||own)-own)/10,0,1); }
     return clamp(t,0.3,1); }
-  function seatPlan(d,m){ const SD=d.stadium?stadOf(d):null, lv=SD?SD.lvl:1, cap=STAD_LEVELS[lv].cap, L=d.loyalty!=null?d.loyalty:(LOYALTY_BASE[d.tier||1]||1000), W=L*turnout(d,m)*popDraw(d), out=[];
-    const prem=Object.keys(SEAT_PREM).filter(k=>SEAT_PREM[k].cap[lv]), pcap=prem.reduce((a,k)=>a+SEAT_PREM[k].cap[lv],0), sh=SEAT_SHARE[lv];
-    for(const id in sh){ const c=Math.round(cap*sh[id])-(id==='N'?pcap:0)+(SD?stEx(SD,id).seats:0), fair=seatFair(d,id,lv), price=seatPrice(d,id,lv), want=Math.min(L*sh[id], W*sh[id]*Math.pow(fair/Math.max(1,price),1.1));   // (never more than its share of the fans)
+  function seatPlan(d,m){ const SD=d.stadium?stadOf(d):null, lv=SD?SD.lvl:1, cap=SD?stadCapOf(SD):STAD_LEVELS[lv].cap, L=d.loyalty!=null?d.loyalty:(LOYALTY_BASE[d.tier||1]||1000), W=L*turnout(d,m)*popDraw(d), out=[];
+    const prem=Object.keys(SEAT_PREM).filter(k=>SEAT_PREM[k].cap[lv]), pcap=prem.reduce((a,k)=>a+SEAT_PREM[k].cap[lv],0);
+    const ids=SD?standsOf(SD):Object.keys(SEAT_SHARE[lv]), sk=id=>SD?stLv(SD,id):lv, base=ids.map(id=>standBase(id,sk(id))), bt=base.reduce((a,x)=>a+x,0)||1, sh={};
+    ids.forEach((id,i)=>sh[id]=base[i]/bt);   // (v266: each stand at its own level, its share of the fans by its seats)
+    for(const id of ids){ const c=standBase(id,sk(id))-(id==='N'?pcap:0)+(SD?stEx(SD,id).seats:0), fair=seatFair(d,id,sk(id)), price=seatPrice(d,id,sk(id)), want=Math.min(L*sh[id], W*sh[id]*Math.pow(fair/Math.max(1,price),1.1));   // (never more than its share of the fans)
       out.push({id, n:id==='B'?'The bleachers':(d.stadium?standName(d,id):id), cap:c, price, fair, want, att:Math.min(c,Math.round(want)), prem:false}); }
     const app=clamp(0.2+0.2*((d.tier||1)-1)+0.25*clamp(L/cap,0,1.5),0.15,1.1);       // (how much of the premium the town will take at the going rate)
     for(const k of prem){ const c=SEAT_PREM[k].cap[lv], fair=seatFair(d,k,lv), price=seatPrice(d,k,lv), want=c*app*Math.pow(fair/Math.max(1,price),1.4);
@@ -21361,45 +21364,70 @@
   const SP_PLACE={board:'an ad board', kit:'the shirt', ground:'the ground’s name', N:'the North Stand', S:'the South Stand', E:'the East End', W:'the West End'};
   const SP_KINDS=['board','kit','N','S','E','W','ground'];
   const AD_EMPTY={short:'YOUR AD HERE', col:['#f8f8f8','#313852']};   // (a board nobody's taken, as it's drawn)
-  // (v264) A STAND'S OWN: each stand can be extended -- a tenth more of its seats at a time, three times at each ground
-  // (EXT_MAX), dearer each time (EXT_SEAT a seat, by the ground's level) -- and given more ad boards along it, two at most
-  // (SPOT_MAX, eight weeks of the least a board pays now). What's built stays when the ground goes up a level (the
-  // bleachers' to the North and South Stands); a new ground can be extended three times again. S.ex[id]: {seats, spots,
-  // n (the extensions at this ground)}. The ground's own boards are shared out round its stands (STAND_BOARDS) and each
-  // board's along one (ad.at: the first stand with a bare place, as it's signed).
+  // (v264) A STAND'S OWN: each stand can be given more ad boards along it, two at most (SPOT_MAX, eight weeks of the
+  // least a board pays now). The ground's own boards are shared out round its stands (STAND_BOARDS) and each board's
+  // along one (ad.at: the first stand with a bare place, as it's signed). S.ex[id]: {seats, spots, n} -- the seats are
+  // what was built on with MORE SEATS (v264-v265: a tenth more, three times a ground), kept for good.
+  // (v266) STAND LEVELS: each stand has a level of its own, S.sl[id] -- the North and South from the big bleachers on,
+  // the ends from the covered stands; 0 an end not built. None is ever below the ground's (stadOf sees to it), and one can
+  // go a level ahead of it on its own (standUp: STAND_PART of the next level's price, by its share of the seats,
+  // standCost; it needs that level's clubhouse). The ground going up a level (stadUpgrade) brings every stand short of it
+  // up to it, and the rest of what comes with a ground (the boards, the premium seats, the roof) -- and costs that much
+  // less for each stand already built up to it (groundCost). A stand's seats are its share of its own level's ground
+  // (standBase), less the premium seats in the North; nothing ever goes down. (v264-v265: MORE SEATS, three extensions a
+  // ground, the count back to none with each new one.) At the first ground the bleachers are one, and go up with it.
   const STAND_BOARDS={1:{B:1}, 2:{N:2,S:1}, 3:{N:2,S:2,E:1,W:1}, 4:{N:3,S:3,E:2,W:2}, 5:{N:5,S:5,E:3,W:3}};
-  const EXT_MAX=3, SPOT_MAX=2, EXT_SEAT={1:400,2:800,3:1500,4:2000,5:2500}, EX0={seats:0,spots:0,n:0};
-  const standIds=lv=>Object.keys(SEAT_SHARE[lv]||SEAT_SHARE[1]);
+  const SPOT_MAX=2, EX0={seats:0,spots:0,n:0}, STAND_PART=0.7, ST4=['N','S','E','W'];
+  const stLv=(S,id)=>id==='B'?1:S.lvl<2?0:((S.sl&&S.sl[id])||0);                                 // (a stand's level; 0 not built)
+  const standsOf=S=>S.lvl<2?['B']:ST4.filter(id=>stLv(S,id)>0);                                     // (the stands it has)
+  const standCan=(S,id)=>standsOf(S).includes(id)||(S.lvl>=2&&ST4.includes(id));                   // (one with a panel: an end not built too)
+  const standBase=(id,k)=>k>0?Math.round(STAD_LEVELS[k].cap*((SEAT_SHARE[k]||{})[id]||0)):0;
+  const standCost=(id,k)=>Math.round(STAD_LEVELS[k].cost*STAND_PART*((SEAT_SHARE[k]||{})[id]||0)/1000)*1000;
+  const standNext=(S,id)=>{ const k=stLv(S,id); return id==='B'?0:k?k+1:3; };                       // (the level it'd go to; an end, the covered stands' terrace)
+  function groundCost(S){ const k=S.lvl+1, nx=STAD_LEVELS[k]; if(!nx) return 0; const ids=Object.keys(SEAT_SHARE[k]);
+    return nx.cost-ids.reduce((a,id)=>a+standCost(id,k),0)+ids.filter(id=>stLv(S,id)<k).reduce((a,id)=>a+standCost(id,k),0); }
   const stEx=(S,id)=>(S.ex&&S.ex[id])||EX0;
   function stExW(S,id){ S.ex=S.ex||{}; return S.ex[id]||(S.ex[id]={seats:0,spots:0,n:0}); }
   const standBoards=(S,id)=>((STAND_BOARDS[S.lvl]||{})[id]||0)+stEx(S,id).spots;
-  const stadCapOf=S=>STAD_LEVELS[S.lvl].cap+standIds(S.lvl).reduce((a,id)=>a+stEx(S,id).seats,0);
+  const stadCapOf=S=>standsOf(S).reduce((a,id)=>a+standBase(id,stLv(S,id))+stEx(S,id).seats,0);
   const stadCap=d=>stadCapOf(stadOf(d));
-  const extAdd=(S,id)=>Math.max(10,Math.round(STAD_LEVELS[S.lvl].cap*(SEAT_SHARE[S.lvl][id]||0)/100)*10);   // (a tenth of its seats, to the ten)
-  const extCost=(S,id)=>Math.round(extAdd(S,id)*EXT_SEAT[S.lvl]*(1+0.25*stEx(S,id).n)/1000)*1000;
+  function stadCapNext(S){ const k=S.lvl+1; if(!STAD_LEVELS[k]) return null;   // (the seats once the ground's gone up: each stand at least at its level, the bleachers' built-on seats to the stands)
+    return Object.keys(SEAT_SHARE[k]).reduce((a,id)=>a+standBase(id,Math.max(k,stLv(S,id))),0)+Object.values(S.ex||{}).reduce((a,e)=>a+(e.seats||0),0); }
   const spotCost=d=>Math.max(20000,Math.round(8*SP_SIZES[spSizeNow(d)].fee.board[0]/1000)*1000);
   const standThe=(d,id)=>id==='B'?'the bleachers':'the '+standName(d,id);
   const standAlong=at=>at==='B'?'the bleachers':((STANDS.find(x=>x.id===at)||{}).n||'');
-  function adsAlong(S){ const ids=standIds(S.lvl); if(S.ads.every(a=>ids.includes(a.at))) return;
+  function adsAlong(S){ const ids=standsOf(S); if(S.ads.every(a=>ids.includes(a.at))) return;
     const n={}; for(const a of S.ads) if(ids.includes(a.at)) n[a.at]=(n[a.at]||0)+1;
     for(const a of S.ads) if(!ids.includes(a.at)){ a.at=ids.find(id=>(n[id]||0)<standBoards(S,id))||ids[0]; n[a.at]=(n[a.at]||0)+1; } }
-  function standExtend(d,id){ const S=stadOf(d); if(!standIds(S.lvl).includes(id)) return 'There’s no such stand.';
-    if(stEx(S,id).n>=EXT_MAX) return 'It’s as big as it goes at this ground.'; if(debtOver(d)) return BOARD_NO;
-    const add=extAdd(S,id), c=extCost(S,id); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.';
-    d.budget-=c; ledg(d,'building',-c); const E=stExW(S,id); E.seats+=add; E.n++; d.capacity=stadCapOf(S);
-    mgNews(d,d.clubName+' extend '+standThe(d,id)+': '+add.toLocaleString()+' more seats, room for '+d.capacity.toLocaleString()+'.'); return null; }
-  function standSpot(d,id){ const S=stadOf(d); if(!standIds(S.lvl).includes(id)) return 'There’s no such stand.';
+  // what stands in the way of a stand's next level: a line saying so, or null (v266)
+  const STAND_WHAT=[null,'the bleachers','the big bleachers','a covered stand','a covered, seated stand','two tiers, roofed all round'];
+  const standWhat=(id,k)=>(id==='E'||id==='W')&&k===3?'an open terrace':STAND_WHAT[k];
+  function standBlock(d,id){ const S=stadOf(d), k=stLv(S,id), t=standNext(S,id);
+    if(id==='B'||S.lvl<2) return 'The bleachers are one stand: they go up with the ground.';
+    if(!ST4.includes(id)) return 'There’s no such stand.';
+    if(!STAD_LEVELS[t]) return 'It can’t get any bigger.';
+    if(t>S.lvl+1) return capFirst(standThe(d,id))+' is a level ahead of the ground: the ground next.';
+    if(lvOf(d,'club')<STAD_CL[t]) return 'That needs clubhouse '+STAD_CL[t]+' ('+CLUB_LV[STAD_CL[t]].n.toLowerCase()+').';
+    if(debtOver(d)) return BOARD_NO;
+    const c=standCost(id,t); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.'; return null; }
+  function standUp(d,id){ const why=standBlock(d,id); if(why) return why;
+    const S=stadOf(d), k=stLv(S,id), t=standNext(S,id), c=standCost(id,t);
+    d.budget-=c; ledg(d,'building',-c); S.sl=S.sl||{}; S.sl[id]=t; stadOf(d); d.capacity=stadCapOf(S);
+    mgNews(d,d.clubName+(k?' build '+standThe(d,id)+' up a level, ':' build '+standThe(d,id)+', ')+standWhat(id,t)+': '+standBase(id,t).toLocaleString()+' seats, room for '+d.capacity.toLocaleString()+'.'); return null; }
+  function standSpot(d,id){ const S=stadOf(d); if(!standsOf(S).includes(id)) return 'There’s no such stand.';
     if(stEx(S,id).spots>=SPOT_MAX) return 'There’s no room for another board along it.'; if(debtOver(d)) return BOARD_NO;
     const c=spotCost(d); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.';
     d.budget-=c; ledg(d,'building',-c); stExW(S,id).spots++; stadOf(d);
     mgNews(d,'A new ad board along '+standThe(d,id)+': '+S.boards+' round the pitch.'); return null; }
   function stadOf(d){ if(!d.stadium){ const cap=d.capacity||STAD_LEVELS[1].cap; let lvl=1; while(lvl<STAD_MAX&&STAD_LEVELS[lvl].cap<cap) lvl++;   // (a save from before: the level that seats as many)
       d.stadium={lvl,ads:[],deals:{}}; d.capacity=STAD_LEVELS[lvl].cap; }
-    const S=d.stadium; S.ads=S.ads||[]; S.deals=S.deals||{}; S.wait=S.wait||{}; S.boards=STAD_LEVELS[S.lvl].boards+standIds(S.lvl).reduce((a,id)=>a+stEx(S,id).spots,0); d.spOff=d.spOff||[]; delete S.bids;   // (v264: and the boards added along the stands)
+    const S=d.stadium; S.ads=S.ads||[]; S.deals=S.deals||{}; S.wait=S.wait||{};
+    if(S.lvl>=2){ S.sl=S.sl||{}; for(const id in SEAT_SHARE[S.lvl]) S.sl[id]=Math.max(S.sl[id]||0,S.lvl); }   // (v266: no stand below the ground -- a save from before, each at the ground's)
+    S.boards=STAD_LEVELS[S.lvl].boards+standsOf(S).reduce((a,id)=>a+stEx(S,id).spots,0); d.spOff=d.spOff||[]; delete S.bids;   // (v264: and the boards added along the stands)
     if(S.ads.some(a=>a&&!a.sp)){ const wk=Math.max(10,Math.round(Math.min(STAD_LEVELS[S.lvl].cap,d.loyalty||1000)*(BOARD_RATE[d.tier]||BOARD_RATE[1])));   // (a save from before v103: its boards,
       S.ads=S.ads.filter(a=>a&&!a.sp).slice(0,S.boards).map(sp=>({sp, wk, until:d.season||1, since:d.season||1})); }                                    //  as many as the ground has now, to its season's end)
     adsAlong(S); return S; }
-  function stadStands(d){ const L=STAD_LEVELS[stadOf(d).lvl]; return STANDS.filter(x=>L.ends||x.id==='N'||x.id==='S'); }
+  function stadStands(d){ const S=stadOf(d); return STANDS.filter(x=>S.lvl<2?x.id==='N'||x.id==='S':stLv(S,x.id)>0); }   // (v266: an end built ahead of the ground too)
   function groundDefault(name){ const w=mgCodeWords(name).find(x=>!['FC','AFC','THE','OF','REAL','ROYAL','SPORTING','INTER','AC','CITY','TOWN','UNITED'].includes(x))||'TOWN';
     return w.charAt(0)+w.slice(1).toLowerCase()+' Park'; }
   function groundName(d){ const g=stadOf(d).deals.ground; return g&&g.ground?g.ground:groundDefault(d.clubName); }
@@ -21420,7 +21448,7 @@
     if(S.deals[k]) return false;
     if(k==='kit') return lvOf(d,'club')>=2;                                            // (v108: with the cabin -- it was the second season)
     if(k==='ground') return S.lvl>=4;
-    return S.lvl>=3&&stadStands(d).some(x=>x.id===k); }
+    return stLv(S,k)>=3&&stadStands(d).some(x=>x.id===k); }   // (v266: a stand covered, whatever the ground)
   // one firm's offer for a place: one of the size the club is now (now and then a bigger one takes a punt, or a smaller
   // one calls), a fee a week from its range (a longer deal a little less a week), and from a town firm up a bonus
   function spOfferFor(d,k,taken){ const R=Math.random, st=spStanding(d); let sz=clamp(Math.floor(st/22),0,SP_SIZES.length-1);
@@ -21488,11 +21516,10 @@
   function boardBuy(d){ stadOf(d); return 'The boards come with the stands: a bigger ground has more.'; }
   function stadUpgrade(d){ const S=stadOf(d); if(S.lvl>=STAD_MAX) return 'It can’t get any bigger.'; const nx=STAD_LEVELS[S.lvl+1]; if(debtOver(d)) return BOARD_NO;   // (v150)
     if(lvOf(d,'club')<STAD_CL[S.lvl+1]) return 'That needs clubhouse '+STAD_CL[S.lvl+1]+' ('+CLUB_LV[STAD_CL[S.lvl+1]].n.toLowerCase()+').';
-    if((d.budget||0)<nx.cost) return 'Not enough budget.';
-    d.budget-=nx.cost; ledg(d,'building',-nx.cost); S.lvl++;   // (v264: in the books' building, as the other buildings are)
+    const c=groundCost(S); if((d.budget||0)<c) return 'Not enough budget.';   // (v266: less for each stand already up to it)
+    d.budget-=c; ledg(d,'building',-c); S.lvl++;   // (v264: in the books' building, as the other buildings are)
     if(S.ex&&S.ex.B){ const b=S.ex.B, N=stExW(S,'N'), So=stExW(S,'S'); N.seats+=Math.ceil(b.seats/2); So.seats+=Math.floor(b.seats/2); N.spots+=b.spots; delete S.ex.B; }   // (the bleachers' to the stands that take their place)
-    for(const id in (S.ex||{})) S.ex[id].n=0;   // (a new ground: three extensions again)
-    stadOf(d); d.capacity=stadCapOf(S);
+    stadOf(d); d.capacity=stadCapOf(S);   // (v266: every stand short of it up to it)
     mgNews(d,d.clubName+' open their '+nx.n.toLowerCase()+' at '+groundName(d)+': room for '+d.capacity.toLocaleString()+'.'); return null; }
   // another club's ground, for an away game: as big as its league's grounds tend to be, every board let, now and then a sponsor's name
   function groundOfClub(c){ const R=rng32(hashStr('ground|'+(c.name||c.id))), t=c.tier||1, lvl=clamp(t+(R()<0.5?0:1),1,STAD_MAX), boards=[];
@@ -21501,7 +21528,7 @@
     return {lvl, boards, stand:'North Stand', name:sp?sp.name.split(' ')[0]+' '+GROUND_SUFFIX[Math.floor(R()*GROUND_SUFFIX.length)]:groundDefault(c.name||'Town')}; }
   function kitSponsorOf(c){ const R=rng32(hashStr('kitsp|'+(c.name||c.id))); return R()<0.25+0.18*(c.tier||1)?spMake(R):null; }   // (another club's shirt sponsor)
   function groundOfYours(d){ const S=stadOf(d), x=S.deals.N, B=S.ads.map(a=>a.sp); while(B.length<S.boards) B.push(AD_EMPTY);   // (a bare board: YOUR AD HERE)
-    return {lvl:S.lvl, boards:B, stand:standName(d,'N'), standShort:x?x.sp.short+' STAND':'', name:groundName(d), fill:standFill(d)}; }   // (fill: v186, as full as the last home game)
+    return {lvl:S.lvl<2?S.lvl:stLv(S,'N'), boards:B, stand:standName(d,'N'), standShort:x?x.sp.short+' STAND':'', name:groundName(d), fill:standFill(d)}; }   // (fill: v186, as full as the last home game)
 
   function cwFixtures(names){ const t=names.slice(); if(t.length%2)t.push('(bye)'); const n=t.length,rounds=n-1,half=n/2; let arr=t.slice(1); const sched=[];
     for(let r=0;r<rounds;r++){ const list=[t[0],...arr],day=[]; for(let i=0;i<half;i++){ const a=list[i],b=list[n-1-i]; if(a!=='(bye)'&&b!=='(bye)') day.push(r%2?[b,a]:[a,b]); } sched.push(day); arr.unshift(arr.pop()); }
@@ -21940,60 +21967,68 @@
   // (standSide); a tap on it again, on the pitch or on THE GROUND goes back. (It was two pictures, now and next, and
   // four sentences)
   const STAD_SHORT=[null,'FIELD','BLEACHERS','COVERED','4 STANDS','GRAND'];
-  function stadPlan(d,f){ const S=stadOf(d), lv=S.lvl, R=f.seats, by=id=>R.find(x=>x.id===id), B=by('B'), pips='<span class="bsPips">'+Array.from({length:STAD_MAX},(_,k)=>'<i'+(k<lv?' class="on"':'')+'></i>').join('')+'</span>';
-    const pick=standIds(lv).includes(MGUI.stand)?MGUI.stand:null;
-    const blk=(pos,id)=>{ const x=(pos==='e'||pos==='w')&&!STAD_LEVELS[lv].ends?null:(B||by(id)); if(!x) return '<div class="sgS '+pos+' none"><i class="clLbl">'+(pos==='e'?'EAST':'WEST')+'</i></div>';
+  function stadPlan(d,f){ const S=stadOf(d), lv=S.lvl, R=f.seats, by=id=>R.find(x=>x.id===id), B=by('B'), pips=k=>'<span class="bsPips">'+Array.from({length:STAD_MAX},(_,i)=>'<i'+(i<k?' class="on"':'')+'></i>').join('')+'</span>';   // (v266: a stand's own level)
+    const pick=standCan(S,MGUI.stand)?MGUI.stand:null;
+    const blk=(pos,id)=>{ const x=(pos==='e'||pos==='w')&&lv<2?null:(B||by(id)), tap=!x&&lv>=2;   // (v266: an end not built yet a tap, to build it)
+      if(!x) return '<div class="sgS '+pos+' none'+(pick===id?' on':'')+'"'+(tap?' data-stad="stand" data-id="'+id+'" data-xpl="'+xq(capFirst(standThe(d,id))+': not built yet. Tap it to build it.')+'"':'')+'><i class="clLbl">'+(pos==='e'?'EAST':'WEST')+'</i>'+(tap?'<i class="clLbl sgNot">NOT BUILT</i>':'')+'</div>';
       const L=lastSeat(d,x.id), pct=L&&L.cap?Math.round(L.att/L.cap*100):0, nm=B?'BLEACHERS':standName(d,id).toUpperCase();   // (v186: as full as it was at the last home game)
       return '<div class="sgS '+pos+(pick===x.id?' on':'')+'" data-stad="stand" data-id="'+x.id+'">'
-        +'<b>'+mgEsc(nm)+'</b><span class="sgL">'+pips+'<span class="sgPrice">$'+x.price+'</span></span><span class="sgFill"><i style="width:'+pct+'%;background:'+(pct>=95?'var(--good)':pct<50?'var(--warn)':'var(--acc)')+'"></i></span></div>'; };
+        +'<b>'+mgEsc(nm)+'</b><span class="sgL">'+pips(stLv(S,x.id))+'<span class="sgPrice">$'+x.price+'</span></span><span class="sgFill"><i style="width:'+pct+'%;background:'+(pct>=95?'var(--good)':pct<50?'var(--warn)':'var(--acc)')+'"></i></span></div>'; };
     const prem=R.filter(x=>x.prem);
     const plan='<div class="sgPlan">'+blk('n','N')+blk('w','W')+'<div class="sgPitch" data-stad="stand" data-id=""></div>'+blk('e','E')+blk('s','S')
       +(prem.length?'<div class="sgPrem">'+prem.map(x=>{ const L=lastSeat(d,x.id), pct=L&&L.cap?Math.round(L.att/L.cap*100):null; return '<span class="clChip" data-xpl="'+xq(x.n+': '+x.cap+' seats at $'+x.price+(pct!=null?'; '+pct+'% sold at the last home game.':'.'))+'">'+mgEsc(x.n.replace(/^The /,'').toUpperCase())+' $'+x.price+(pct!=null?' · '+pct+'%':'')+'</span>'; }).join('')+'</div>':'')+'</div>';
     let pic=''; try{ const u=PITCH.picture(groundOfYours(d),190); if(u) pic='<img class="stadPic sgPic" src="'+u+'" alt="" data-xpl="'+xq('The North Stand as it is, its boards and all.')+'">'; }catch(e){}   // (your ground, as the match shows it: not on a short phone)
     const left='<div class="sgLeft tplBox"><div class="tplWell sgHd"><i class="hic" data-ic="stadium"></i>THE GROUND'+(pick?'':'<em>TAP A STAND</em>')+'</div>'+plan+pic+'</div>';
     if(pick) return '<div class="sgWrap sgTpl fitWhole">'+left+'<div class="sgSide tplBox sgOne">'+standSide(d,f,pick)+'</div></div>';
-    const L=STAD_LEVELS[lv], nx=STAD_LEVELS[lv+1], cl=lvOf(d,'club'), b=Math.round(d.budget||0), need=nx?STAD_CL[lv+1]:0, lock=nx&&cl<need, ok=nx&&!lock&&b>=nx.cost;
-    const exS=standIds(lv).reduce((a,id)=>a+stEx(S,id).seats,0), exB=standIds(lv).reduce((a,id)=>a+stEx(S,id).spots,0);   // (v264: what's built on the stands, carried to the next ground)
+    const L=STAD_LEVELS[lv], nx=STAD_LEVELS[lv+1], cl=lvOf(d,'club'), b=Math.round(d.budget||0), need=nx?STAD_CL[lv+1]:0, lock=nx&&cl<need, gc=nx?groundCost(S):0, ok=nx&&!lock&&b>=gc;
+    const exAll=Object.values(S.ex||{}), exS=exAll.reduce((a,e)=>a+(e.seats||0),0), exB=exAll.reduce((a,e)=>a+(e.spots||0),0), capN=stadCapNext(S);   // (v264: what's built on the stands, carried to the next ground; v266 the stands ahead of it)
+    const ahead=nx?Object.keys(SEAT_SHARE[lv+1]).filter(id=>stLv(S,id)>lv).map(id=>standThe(d,id)):[], aheadTxt=ahead.length?' ('+money(nx.cost)+', less '+ahead.join(' and ')+', built up to it already)':'';
     let side='<div class="clId"><span class="bsIco">'+bldSvg('stadium')+'</span><b class="clName" data-xpl="'+xq(L.n+': '+L.what+'.')+'">'+mgEsc(groundName(d).toUpperCase())+'</b><span class="clChip">LEVEL '+lv+' OF '+STAD_MAX+'</span>'
       +(lock?'<span class="clChip warn" data-xpl="'+xq('The next ground needs clubhouse '+need+' ('+CLUB_LV[need].n.toLowerCase()+').')+'">NEEDS '+clubShort(need)+'</span>':'')+'</div>';
-    side+='<div class="bsTiles sg3">'+[['SEATS',f.capacity.toLocaleString(),nx?(nx.cap+exS).toLocaleString():null,'Capacity: '+f.capacity.toLocaleString()+' seats'+(exS?', '+exS.toLocaleString()+' of them built on the stands':'')+'.'+(nx?' The next ground: '+(nx.cap+exS).toLocaleString()+'. A bigger ground is harder to fill.':'')],
+    side+='<div class="bsTiles sg3">'+[['SEATS',f.capacity.toLocaleString(),nx?capN.toLocaleString():null,'Capacity: '+f.capacity.toLocaleString()+' seats'+(exS?', '+exS.toLocaleString()+' of them built on the stands':'')+'.'+(nx?' The next ground: '+capN.toLocaleString()+'. A bigger ground is harder to fill.':'')],
         d.lastGate?['LAST CROWD',Math.round(d.lastGate.att/Math.max(1,d.lastGate.cap)*100)+'%',null,'The last home game: '+d.lastGate.att.toLocaleString()+' of '+d.lastGate.cap.toLocaleString()+' seats, '+Math.round(d.lastGate.att/Math.max(1,d.lastGate.cap)*100)+'% full.']
           :['LAST CROWD','—',null,'Nobody’s come through the gate yet. You’ll see the crowd in the stands on the day, and THE GATE at full time.'],
         ['BOARDS',S.ads.length+' OF '+S.boards,nx?String(nx.boards+exB):null,'Ad boards: '+S.ads.length+' of '+S.boards+' taken.'+(nx?' The next ground has '+(nx.boards+exB)+'.':'')]]
       .map(t=>'<div class="clTile" data-xpl="'+xq(t[3])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b>'+(t[2]?'<em>LEVEL '+(lv+1)+' ▸ '+t[2]+'</em>':'')+'</div>').join('')+'</div>';
     const node=k=>{ const st=k<lv?'done':k===lv?'now':k===lv+1?'next':'later', nd=STAD_CL[k]||0, lk=k>lv&&cl<nd, Lk=STAD_LEVELS[k];
-      return '<span class="clNode '+st+(lk?' lock':'')+'" data-xpl="'+xq(Lk.n+(k<=lv?'':', '+money(Lk.cost))+': '+Lk.what+'; '+Lk.cap.toLocaleString()+' seats, '+Lk.boards+' boards.'+(k>1?' '+seatNext(k-1):'')+(lk?' It needs clubhouse '+nd+' ('+CLUB_LV[nd].n.toLowerCase()+').':''))+'"><i>'+(st==='done'?'✓':'')+'</i><b>'+STAD_SHORT[k]+'</b>'
-        +(lk?LOCK_SVG:st==='next'?'<em>'+kPrice(Lk.cost)+'</em>':'')+'</span>'; };
+      return '<span class="clNode '+st+(lk?' lock':'')+'" data-xpl="'+xq(Lk.n+(k<=lv?'':', '+money(k===lv+1?gc:Lk.cost)+(k===lv+1?aheadTxt:''))+': '+Lk.what+'; '+Lk.cap.toLocaleString()+' seats, '+Lk.boards+' boards.'+(k>1?' '+seatNext(k-1):'')+(lk?' It needs clubhouse '+nd+' ('+CLUB_LV[nd].n.toLowerCase()+').':''))+'"><i>'+(st==='done'?'✓':'')+'</i><b>'+STAD_SHORT[k]+'</b>'
+        +(lk?LOCK_SVG:st==='next'?'<em>'+kPrice(gc)+'</em>':'')+'</span>'; };
     side+='<div class="clPath"><span class="clLbl">THE GROUND</span><div class="clNodes">'+Array.from({length:STAD_MAX},(_,i)=>(i?'<s'+(i<lv?' class="done"':'')+'></s>':'')+node(i+1)).join('')+'</div>';
     if(!nx) side+='<div class="clGo"><em style="color:var(--good)" data-xpl="It can’t get any bigger.">AS BIG AS IT GETS</em></div>';
     else if(lock){ const k=cl+1, C=CLUB_LV[k];
       side+='<div class="clGo"><span class="clHave" data-xpl="'+xq('First '+C.n.toLowerCase()+' (clubhouse '+k+'): '+money(C.cost)+'; you have '+money(b)+'.'+(need>k?' Then clubhouse '+need+'.':''))+'">'+pBar(b,C.cost)+'<em>'+clubShort(k)+' '+kMoney(Math.max(0,b))+' / '+kPrice(C.cost)+'</em></span><button class="mgBtn" data-mg="goclub">◀ CLUBHOUSE</button></div>'; }
-    else side+='<div class="clGo"><span class="clHave" data-xpl="'+xq(nx.n+' costs '+money(nx.cost)+'; you have '+money(b)+'.')+'">'+pBar(b,nx.cost)+'<em>'+kMoney(Math.max(0,b))+' / '+kPrice(nx.cost)+'</em></span><button class="mgBtn go" data-stad="upgrade"'+(ok?'':' disabled')+'>BUILD IT</button></div>';
+    else side+='<div class="clGo"><span class="clHave" data-xpl="'+xq(nx.n+' costs '+money(gc)+aheadTxt+'; you have '+money(b)+'. Every stand short of it goes up to it, with the boards and the seats that come with it.')+'">'+pBar(b,gc)+'<em>'+kMoney(Math.max(0,b))+' / '+kPrice(gc)+'</em></span><button class="mgBtn go" data-stad="upgrade"'+(ok?'':' disabled')+'>BUILD IT</button></div>';
     return '<div class="sgWrap sgTpl fitWhole">'+left+'<div class="sgSide tplBox">'+side+'</div></div></div>'; }
   // (v264) A STAND'S OWN PANEL: its name in the well, THE GROUND to go back; a row of 28 each for its seats (what's been
-  // built on, a pill), the last home game's crowd in it, its name's sponsor (FREE, or the ground it waits for) and its
-  // boards (a chip each, a bare one FREE); then two cards side by side, MORE SEATS (a tenth more, three times a ground)
-  // and MORE BOARDS (two more along it at most), each its pips and its button with what it brings and costs. The North
-  // Stand's seats and crowd count the premium seats in it.
-  function standSide(d,f,id){ const S=stadOf(d), lv=S.lvl, E=stEx(S,id), sec=[id].concat(id==='N'?f.seats.filter(q=>q.prem).map(q=>q.id):[]);
+  // built on, a pill), the last home game's crowd in it, its name's sponsor (FREE, or the level it waits for) and its
+  // boards (a chip each, a bare one FREE); then two cards side by side, STAND LEVEL (v266: its own level, one ahead of the
+  // ground at most; an end not built, BUILD IT) and MORE BOARDS (two more along it at most), each its pips and its button
+  // with what it brings and costs, or what it waits for. The North Stand's seats and crowd count the premium seats in it.
+  // (v264-v265: MORE SEATS, a tenth more three times a ground, where STAND LEVEL is)
+  function standSide(d,f,id){ const S=stadOf(d), lv=S.lvl, E=stEx(S,id), k=stLv(S,id), sec=[id].concat(id==='N'?f.seats.filter(q=>q.prem).map(q=>q.id):[]);
     const cap=sec.reduce((a,k)=>a+((f.seats.find(q=>q.id===k)||{}).cap||0),0), G=sec.map(k=>lastSeat(d,k)).filter(Boolean), att=G.reduce((a,q)=>a+q.att,0), gcap=G.reduce((a,q)=>a+q.cap,0), pct=gcap?Math.round(att/gcap*100):0;
     const nm=id==='B'?'THE BLEACHERS':standName(d,id).toUpperCase(), the=standThe(d,id), deal=S.deals[id], ads=S.ads.filter(a=>a.at===id), nb=standBoards(S,id), b=Math.round(d.budget||0);
     const row=(ic,k,v,x)=>'<div class="sgRow" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span class="sgK">'+k+'</span>'+v+'</div>';
     let h='<div class="tplWell sgWell"><span><i class="hic" data-ic="seats"></i>'+mgEsc(nm)+'</span><button class="sgBack" data-stad="stand" data-id=""><i class="hic" data-ic="back"></i>THE GROUND</button></div>';
     const prem=sec.length>1?f.seats.filter(q=>q.prem).map(q=>q.cap.toLocaleString()+' '+q.n.replace(/^The /,'').toLowerCase()).join(', '):'';
-    h+=row('seats','SEATS',(E.seats?'<em>+'+E.seats.toLocaleString()+'</em>':'')+'<b>'+cap.toLocaleString()+'</b>',capFirst(the)+': '+cap.toLocaleString()+' seats'+(prem?' ('+prem+' among them)':'')+(E.seats?'; '+E.seats.toLocaleString()+' built on.':'.'));
+    h+=row('seats','SEATS',k?(E.seats?'<em>+'+E.seats.toLocaleString()+'</em>':'')+'<b>'+cap.toLocaleString()+'</b>':'<b class="warn">NOT BUILT</b>',k?capFirst(the)+': '+cap.toLocaleString()+' seats'+(prem?' ('+prem+' among them)':'')+(E.seats?'; '+E.seats.toLocaleString()+' built on.':'.'):capFirst(the)+' isn’t built yet: it comes with the covered stands, or build it now (STAND LEVEL).');
     h+=row('fans','LAST CROWD',G.length?'<b class="'+(pct>=95?'good':pct<50?'warn':'')+'">'+att.toLocaleString()+' · '+pct+'%</b>':'<b>—</b>',G.length?'The last home game: '+att.toLocaleString()+' in '+the+', '+pct+'% of its '+gcap.toLocaleString()+' seats.':'Nobody’s sat in '+the+' at a home game yet.');
-    h+=row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+kMoney(deal.wk)+'/WK · S'+deal.until+'</b>':id==='B'||lv<3?'<b class="warn">COVERED STANDS</b>':'<b class="good">FREE</b>',
-      deal?deal.sp.name+' pay '+money(deal.wk)+' a week for its name, till the end of season '+deal.until+'.':id==='B'||lv<3?'Its name is open to sponsors once there are covered stands (the ground’s level 3).':'Its name is open to sponsors: they call in Monday’s papers (Finances, Sponsors).');
+    h+=row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+kMoney(deal.wk)+'/WK · S'+deal.until+'</b>':k<3?'<b class="warn">COVERED STAND</b>':'<b class="good">FREE</b>',
+      deal?deal.sp.name+' pay '+money(deal.wk)+' a week for its name, till the end of season '+deal.until+'.':k<3?'Its name is open to sponsors once it’s a covered stand (its level 3).':'Its name is open to sponsors: they call in Monday’s papers (Finances, Sponsors).');
     h+=row('ticket','BOARDS','<div class="sgAds">'+ads.map(a=>spChip(a.sp)).join('')+Array.from({length:Math.max(0,nb-ads.length)},()=>'<span class="sgFree">FREE</span>').join('')+'</div><b>'+ads.length+' OF '+nb+'</b>',
       'Ad boards along it: '+ads.length+' of '+nb+' taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+money(a.wk)+' a week').join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in Monday’s papers.');
-    const card=(ic,t,n,max,xpl,act,label,c,full)=>{ const why=n>=max?'':debtOver(d)?BOARD_NO:b<c?'Not enough budget: it costs '+money(c)+'.':'';
-      return '<div class="sgUp"><div class="sgUpHd" data-xpl="'+xq(xpl)+'"><i class="hic" data-ic="'+ic+'"></i>'+t+'<span class="bsPips">'+Array.from({length:max},(_,k)=>'<i'+(k<n?' class="on"':'')+'></i>').join('')+'</span></div>'
-        +(n>=max?'<span class="tplBtn off" data-xpl="'+xq(full)+'">'+(act==='extend'?'AS BIG AS IT GOES':'NO ROOM FOR MORE')+'</span>'
-          :'<button class="tplBtn pri" data-stad="'+act+'" data-id="'+id+'"'+(why?' disabled data-xpl="'+xq(why)+'"':'')+'><i class="hic" data-ic="'+(act==='extend'?'upgrade':'add')+'"></i>'+label+' · '+kPrice(c)+'</button>')+'</div>'; };
-    const add=extAdd(S,id);
-    h+='<div class="sgUps">'+card('seats','MORE SEATS',E.n,EXT_MAX,'Extend '+the+': '+add.toLocaleString()+' more seats a time, three times at each ground, a little dearer each time. What’s built stays when the ground goes up a level.','extend','+'+add.toLocaleString()+' SEATS',extCost(S,id),capFirst(the)+' is as big as it goes at this ground: the next ground can be extended again.')
-      +card('sponsor','MORE BOARDS',E.spots,SPOT_MAX,'Another ad board along '+the+', two at most: a place a sponsor can take. It costs eight weeks of the least a board pays now.','spot','+1 BOARD',spotCost(d),'Two boards added along '+the+': no room for more.')+'</div>';
+    // a card: its pips, then its button (what it brings and costs; greyed with why it can't) or what it waits for (off)
+    const card=(ic,t,n,max,xpl,act,label,c,off,why)=>'<div class="sgUp"><div class="sgUpHd" data-xpl="'+xq(xpl)+'"><i class="hic" data-ic="'+ic+'"></i>'+t+'<span class="bsPips">'+Array.from({length:max},(_,i)=>'<i'+(i<n?' class="on"':'')+'></i>').join('')+'</span></div>'
+        +(off?'<span class="tplBtn off" data-xpl="'+xq(off[1])+'">'+off[0]+'</span>'
+          :'<button class="tplBtn pri" data-stad="'+act+'" data-id="'+id+'"'+(why?' disabled data-xpl="'+xq(why)+'"':'')+'><i class="hic" data-ic="'+(act==='standup'?'upgrade':'add')+'"></i>'+label+' · '+kPrice(c)+'</button>')+'</div>';
+    const t=standNext(S,id), sc=STAD_LEVELS[t]?standCost(id,t):0, more=STAD_LEVELS[t]?standBase(id,t)-standBase(id,k):0;
+    const lvOff=id==='B'||lv<2?['UP WITH THE GROUND','The bleachers are one stand: they go up with the ground (THE GROUND, BUILD IT).']
+      :!STAD_LEVELS[t]?['AS BIG AS IT GETS',capFirst(the)+' can’t get any bigger.']
+      :t>lv+1?['A LEVEL AHEAD',capFirst(the)+' is a level ahead of the ground: it goes no further till the ground catches up.']:null;
+    const lvXpl=(k?capFirst(the)+', level '+k+': '+standWhat(id,k)+'.':capFirst(the)+' isn’t built yet.')+' A stand can go a level ahead of the ground on its own'+(lvOff?'':', '+standWhat(id,t)+' for '+money(sc))+'. When the ground goes up, every stand short of it comes up too, and the ground costs that much less for each one already there. Nothing ever comes down.';
+    h+='<div class="sgUps">'+card('seats','STAND LEVEL',k,STAD_MAX,lvXpl,'standup',k?'+'+more.toLocaleString()+' SEATS':'BUILD IT',sc,lvOff,lvOff?'':standBlock(d,id))
+      +card('sponsor','MORE BOARDS',E.spots,SPOT_MAX,'Another ad board along '+the+', two at most: a place a sponsor can take. It costs eight weeks of the least a board pays now.','spot','+1 BOARD',spotCost(d),
+        !k?['BUILD IT FIRST','Boards go along '+the+' once it’s built.']:E.spots>=SPOT_MAX?['NO ROOM FOR MORE','Two boards added along '+the+': no room for more.']:null,debtOver(d)?BOARD_NO:b<spotCost(d)?'Not enough budget: it costs '+money(spotCost(d))+'.':'')+'</div>';
     return h; }
   function renderStadiumTab(d, tab){ const f=computeFinance(d), S=stadOf(d), L=STAD_LEVELS[S.lvl]; let h='';
     if(tab==='Stands'){ h+=stadPlan(d,f);   // (v175: a plan of the ground, its levels a path -- J4; it was two pictures and four sentences)
@@ -22022,8 +22057,9 @@
         const open=[], shut=[], fb=S.boards-S.ads.length;
         if(fb>0) open.push([fb+(fb>1?' BOARDS':' BOARD'),fb+' of the '+S.boards+' ad boards round the pitch '+(fb>1?'are':'is')+' bare. More boards along a stand: the Stadium, Stands, a stand.']);
         if(!S.deals.kit) (spOpen(d,'kit')?open:shut).push(spOpen(d,'kit')?['SHIRT','The shirt is open to sponsors.']:['SHIRT · CABIN','The shirt is open to sponsors once you move into the cabin (clubhouse 2).']);
-        if(S.lvl>=3){ for(const x of stadStands(d)) if(!S.deals[x.id]) open.push([x.n.toUpperCase(),'The '+x.n+'’s name is open to sponsors.']); }
-        else shut.push(['STANDS · COVERED STANDS','The stands’ names, once there are covered stands (the ground’s level 3).']);
+        const cov=stadStands(d).filter(x=>stLv(S,x.id)>=3);   // (v266: a stand's name, once it's covered -- its own level 3)
+        for(const x of cov) if(!S.deals[x.id]) open.push([x.n.toUpperCase(),'The '+x.n+'’s name is open to sponsors.']);
+        if(cov.length<stadStands(d).length) shut.push(['STANDS · COVERED STANDS','A stand’s name, once it’s a covered stand (its level 3).']);
         if(!S.deals.ground) (S.lvl>=4?open:shut).push(S.lvl>=4?['GROUND',groundName(d)+': its name is open to sponsors.']:['GROUND · FOUR STANDS',groundName(d)+': its name, once there are four stands (the ground’s level 4).']);
         if(open.length||shut.length) h+='<div class="spRow spOpenRow"><span class="k">OPEN</span><span class="v">'+open.map(o=>'<span class="clChip" data-xpl="'+xq(o[1])+'">'+o[0]+'</span>').join('')+shut.map(o=>'<span class="clChip warn" data-xpl="'+xq(o[1])+'">'+o[0]+'</span>').join('')+'</span></div>';
       } else {
@@ -22050,13 +22086,13 @@
   function applyStadium(action, ds){ const d=CAREER&&CAREER.data; if(!d)return; let err=null;
     if(action==='stand'){ MGUI.stand=ds.id&&MGUI.stand!==ds.id?ds.id:null; paintBuilding(); return; }   // (v264: a stand's own panel; it again, the pitch or THE GROUND, back)
     if(action==='spview'){ MGUI.spView=ds.v==='offers'?'offers':'now'; paintBuilding(); return; }      // (v264: your sponsors, or the offers)
-    if(action==='seat-'||action==='seat+'){ const id=ds.id, lv=stadOf(d).lvl, fair=seatFair(d,id,lv), step=Math.max(1,Math.round(fair*0.05)), np=clamp(seatPrice(d,id,lv)+(action==='seat+'?step:-step),1,Math.max(2,Math.round(fair*4)));
+    if(action==='seat-'||action==='seat+'){ const id=ds.id, S=stadOf(d), lv=SEAT_PREM[id]?S.lvl:stLv(S,id), fair=seatFair(d,id,lv), step=Math.max(1,Math.round(fair*0.05)), np=clamp(seatPrice(d,id,lv)+(action==='seat+'?step:-step),1,Math.max(2,Math.round(fair*4)));
       if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } }
     else if(action==='seatrate'){ d.ticketPrice=null; d.seats={}; }
     else if(action==='price-'){ d.ticketPrice=Math.max(2,stadPrice(d)-1); }
     else if(action==='price+'){ if(computeFinance(d).canPrice){ d.ticketPrice=stadPrice(d)+1; } else { stadNote='Projected attendance must be 85%+ to raise the price.'; } }
     else if(action==='upgrade') err=stadUpgrade(d);
-    else if(action==='extend') err=standExtend(d,ds.id);   // (v264: MORE SEATS)
+    else if(action==='standup') err=standUp(d,ds.id);      // (v266: a stand a level up; v264-v265 MORE SEATS)
     else if(action==='spot') err=standSpot(d,ds.id);       // (v264: MORE BOARDS)
     else if(action==='board') err=boardBuy(d);
     else if(action==='spsign') err=spSign(d,+ds.id);
@@ -22460,7 +22496,7 @@
   // what stands in the way of a building's next level (or the next clubhouse): a line saying so, or null
   function bldBlock(d,id){ const nx=lvOf(d,id)+1; if(nx>bldMax(id)) return 'It’s as good as it gets.';
     if(id!=='club'){ const cl=clubNeed(id,nx); if(lvOf(d,'club')<cl) return 'That needs clubhouse '+cl+' ('+CLUB_LV[cl].n.toLowerCase()+').'; }
-    const c=bldCost(id,nx); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.'; return null; }
+    const c=id==='stadium'?groundCost(stadOf(d)):bldCost(id,nx); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.'; return null; }
   // put a building up, or build it up a level (or move into the next clubhouse): an error, or null
   function bldUp(d,id){ if(id==='stadium') return stadUpgrade(d); if(id==='market') return lvOf(d,'market')?'It’s as good as it gets.':'It isn’t bought: your phone rings on the first day of pre-season.';
     if(debtOver(d)) return BOARD_NO;   // (v150: THE BOARD'S LIMIT)

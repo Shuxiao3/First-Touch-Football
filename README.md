@@ -515,6 +515,19 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **Each stand its own level (v266).** On the Stadium's Stands every stand shows its own level as pips, and the
+  ground's BUILD IT is the total upgrade: every stand short of the new level comes up to it, with the boards, the
+  premium seats and the roof that come with that ground. From the big bleachers on, a stand's panel has STAND LEVEL in
+  place of MORE SEATS: a stand can go one level ahead of the ground on its own (+960 seats and $756K for the North or
+  South Stand at the big bleachers), for its share of seventy percent of the next ground's price, once the clubhouse
+  that level needs is built; then A LEVEL AHEAD until the ground catches up. The ends are on the plan before they're
+  built: a tap on one opens its panel, NOT BUILT, and BUILD IT puts up an open terrace ($294K at the big bleachers).
+  The ground's next level costs that much less for each stand already built up to it, so a stand built early costs
+  nothing extra (the East End and the North Stand early, $1,050,000, and the covered stands $1,950,000: $3M either
+  way). Nothing ever comes down. A stand ahead sells its own seats at its own level's price from the next home game,
+  its name is open to sponsors once it's a covered stand (its level 3, whatever the ground), and a covered North Stand
+  is what the match shows. The bleachers are one stand and go up with the ground. A career from before keeps every
+  stand at the ground's level and the seats MORE SEATS built.
 - **A stand of its own, and the sponsors in two (v264).** On the Stadium's Stands a tap on a stand lights it and
   opens its own panel on the right: its name (THE GROUND to go back), its seats (what's been built on it as a pill),
   the crowd in it at the last home game, its name's sponsor (FREE, or the covered stands it waits for) and its boards
@@ -3820,6 +3833,20 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v266: stand levels.** stadium.sl[id] is each stand's level (0 an end not built); stLv(S,id) reads it (the
+  bleachers 1, everything 0 at ground 1), standsOf(S) the stands built, standCan(S,id) one with a panel (an end not
+  built too). stadOf raises every stand in SEAT_SHARE[lvl] to the ground's level (a save from before: each at it).
+  standBase(id,k) = STAD_LEVELS[k].cap x SEAT_SHARE[k][id]; stadCapOf sums standBase at each stand's own level and
+  stadium.ex seats (MORE SEATS, v264-v265, kept; standExtend, extAdd, extCost, EXT_MAX and EXT_SEAT are gone).
+  standCost(id,k) = STAD_LEVELS[k].cost x STAND_PART (0.7) x the share, to the thousand; groundCost(S) is the next
+  level's cost less standCost for each stand already at it; stadUpgrade and bldBlock charge it. standNext(S,id) (an end
+  3), standBlock (the bleachers, a level ahead, STAD_CL, BOARD_NO, budget) and standUp(d,id) (ledg 'building', news,
+  d.capacity), applyStadium 'standup'. seatPlan takes the stands built at their own levels (shares by their seats,
+  seatFair and seatPrice at the stand's level; seat-/seat+ too). stadStands and spOpen read a stand's own level (its
+  name at 3); groundOfYours' lvl is the North Stand's. stadPlan: pips per stand; an end not built is .sgS.none with
+  data-stad="stand" and a .sgNot line; stadCapNext for the SEATS tile; the next node and BUILD IT show groundCost.
+  standSide: SEATS NOT BUILT, NAME COVERED STAND by the stand's level, and STAND LEVEL (data-stad standup; .tplBtn.off
+  UP WITH THE GROUND, A LEVEL AHEAD, AS BIG AS IT GETS) beside MORE BOARDS (BUILD IT FIRST on an end not built).
 - **v264: a stand's own.** stadium.ex[id] = {seats, spots, n}: standExtend adds extAdd (a tenth of the stand's share
   of the level's cap, to the ten) for extCost (EXT_SEAT[lvl] a seat, times 1 + 0.25n), EXT_MAX 3 a ground (n back to 0
   when it goes up); standSpot one board for spotCost (8 weeks of SP_SIZES[spSizeNow].fee.board[0], $20,000 at least),

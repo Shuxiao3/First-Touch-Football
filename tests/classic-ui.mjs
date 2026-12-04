@@ -438,12 +438,12 @@ for(const [w, h] of SIZES){
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); return r; };
     const lv0 = await page.evaluate(() => { const d = __MG.d, v = d.stadium.lvl; d.stadium.lvl = 1; __MG.mgSave(d); return v; }), p1 = await plan();
     await page.evaluate(() => { const d = __MG.d; d.stadium.lvl = 4; __MG.mgSave(d); }); const p4 = await plan(true);
-    await page.evaluate(lv => { const d = __MG.d; d.stadium.lvl = lv; __MG.mgSave(d); }, lv0);
+    await page.evaluate(lv => { const d = __MG.d; d.stadium.lvl = lv; delete d.stadium.sl; __MG.mgSave(d); }, lv0);   // (v266: each stand back at the ground's level)
     info('the ground from above: ' + JSON.stringify({ p1, p4 }));
     ok(/^n:BLEACHERS:1:\$\d+:true:true s:BLEACHERS:1:\$\d+:true:true$/.test(p1.stands) && p1.ends === 2 && p1.pitch && p1.tiles === 'SEATS LAST CROWD BOARDS' && p1.nodes === 5 && p1.build && !p1.paged
        && /^n:NORTH STAND:4:\$\d+:true:true w:WEST END:4:\$\d+:true:true e:EAST END:4:\$\d+:true:true s:SOUTH STAND:4:\$\d+:true:true$/.test(p4.stands) && p4.ends === 0 && !p4.paged
-       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME BOARDS' && p4.pn.ups === 'MORE SEATS / MORE BOARDS' && p4.pn.btns === 2,
-      'the Stands tab, the ground from above: at level 1 the bleachers down both sides and no ends, at 4 four stands, each with its name, the level as pips, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS, MORE SEATS and MORE BOARDS); SEATS, LAST CROWD (v186: not a projected FULL), BOARDS (v264: no FANS); the five levels and BUILD IT; no pages'); }
+       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME BOARDS' && p4.pn.ups === 'STAND LEVEL / MORE BOARDS' && p4.pn.btns === 2,
+      'the Stands tab, the ground from above: at level 1 the bleachers down both sides and no ends, at 4 four stands, each with its name, the level as pips, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS, STAND LEVEL (v266) and MORE BOARDS); SEATS, LAST CROWD (v186: not a projected FULL), BOARDS (v264: no FANS); the five levels and BUILD IT; no pages'); }
   // a match: the pause menu, the match's tactics, the report
   const mf = [], mcheck = async (what, sels) => { const bad = await onScreen(page, sels); if(bad.length) mf.push(what + ': ' + bad.slice(0, 2).join('; ')); };
   for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)
