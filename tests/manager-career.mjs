@@ -43,7 +43,7 @@ const { browser, page, rep } = await open({ url: 'file://' + copy });
 const { ok, info } = rep;
 const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('ft_mgr_slot1')));
 async function create(club){
-  if(await page.isVisible('#careerHub')){ if(await page.isVisible('#bldgPanel')) await page.click('#bldgPanel .bpTopBack'); await page.click('#careerHub [data-hub="menu"]'); }
+  if(await page.isVisible('#careerHub')){ if(await page.isVisible('#bldgPanel')) await page.click('#bldgPanel .bpTopBack'); await page.click('#careerHub [data-hub="menu"]'); await page.click('#hubMenu [data-hm="main"]'); }   // (v261: MENU's pop-out, then BACK TO MAIN MENU)
   await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
   await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
   if(await page.isVisible('#confirmModal.on')) await page.click('#confirmModal [data-cf="yes"]');

@@ -502,6 +502,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
   see-through middle and a line drawing over the name, and their sizes and places as they were.
+- **The hub's menu, and a cash shop (v261).** MENU on the career hub opens a pop-out list under it, in the
+  templates' look: NEXT WEEK, CASH SHOP, BACK TO MAIN MENU and BACK, the week in its well. NEXT WEEK does what the
+  week's button does on a Monday (on to the matchday, or the next week in pre-season and the winter break); on a
+  matchday's morning it waits for the game (AFTER TODAY'S MATCH), and after the season for its review. BACK TO MAIN
+  MENU goes to the start menu, as MENU did before; BACK, a tap off the box or Escape closes it. THE CASH SHOP, for now,
+  puts money straight into this career to try things with: +$100,000, +$1,000,000, +$10,000,000 or +$100,000,000, your
+  money in its well, saved at once and on the week's money as its own line (Cash shop).
 - **Training's Tactics as its template (v260).** Three boxes of four columns, no frame round them: the pitch with your
   nine on it; the nine as rows, the rating, the place and the name, with THE BENCH · 5 at the foot (a tap turns the rows
   over to the bench, and ON THE PITCH back); and the side's tactics, WITH BALL and WITHOUT, SHAPE, WIDTH and STYLE, then
@@ -3747,6 +3754,12 @@ test, and like the Trap Lab the values are the game's settings.
   wage to sign for every point over its mid-table less three, and nobody bids for a man you signed on a free while
   he's on that deal (deadline day included) unless you list him, he wants out or he's come on four points. See **He
   reads it first**, **Catch it or punch it** and **Free agents**.
+- **v261: the hub's menu.** data-hub="menu" calls hubMenuOpen (hubToMenu is BACK TO MAIN MENU's now): #hubMenu, a
+  fixed layer over the hub, holds .hmCard.tplBox placed under the MENU button (its bottom + 6, its right edge on the
+  button's). hubMenuPaint draws the list (a .tplWell with mgWeekShort, then .tplBtn data-hm next, shop, main, back) or
+  the shop (the money, .hmGrid of SHOP_ADD sums as data-hm add, BACK as data-hm list). hubWeekAct gives NEXT WEEK the
+  week's button's own action (forward on a Monday, continue, none on a matchday or after the season), run through
+  mgAct. A sum goes on d.budget and on the week's ledger as 'shop' (LDG_NAME: Cash shop), then mgSave and renderHub.
 - **v260: Training's Tactics.** renderTactics draws .tacB1.tacTpl.tplPage, three .tplBox boxes on the grid's four
   columns each: .tbLeft (the .tpitch as before), .tacList (a .tacHd well, then .tacRows of tbTok men with no place of
   their own, or, with tacList 'bench', the .tbBench's; .tacFlip, data-tlist, turns them over) and .tbRight.tacSide (the

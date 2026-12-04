@@ -2778,6 +2778,21 @@
   #bpBody .bpTpl .bpAct{ margin-top:auto; justify-content:flex-end; min-height:0; max-width:none; }
   #bpBody .bpTpl .bpAct .tplBtn{ width:calc(var(--tplC) * 4 + 16px); }
   .tplBtn.off{ background:var(--win); color:var(--dim); box-shadow:none; cursor:help; } .tplBtn[disabled]{ opacity:.55; cursor:default; }
+  /* (v261) THE HUB'S MENU: a pop-out under MENU, four columns wide, its right edge on MENU's -- a well with the week, then
+     NEXT WEEK, CASH SHOP, BACK TO MAIN MENU and BACK, 36 high and 4 apart; the cash shop in the same box: your money in
+     the well, four sums two by two, a line on what it's for, BACK. The hub stays behind it, dimmed; a tap off it is BACK */
+  #hubMenu{ display:none; position:fixed; inset:0; z-index:160; background:rgb(9 13 26 / .5); }
+  #hubMenu.on{ display:block; }
+  #hubMenu .hmCard{ position:absolute; top:52px; right:var(--tplR); width:calc(var(--tplC) * 4 + 24px); min-width:236px; max-width:calc(100vw - 16px);
+    display:flex; flex-direction:column; gap:4px; }
+  #hubMenu .hmHead{ flex:none; justify-content:space-between; }
+  #hubMenu .hmHead span{ display:flex; align-items:center; gap:6px; } #hubMenu .hmHead .hic{ width:14px; height:14px; }
+  #hubMenu .hmHead b{ font-weight:700; color:var(--ink); letter-spacing:.04em; font-variant-numeric:tabular-nums; }
+  #hubMenu .hmCard > .tplBtn{ flex:none; width:100%; justify-content:flex-start; padding:0 12px; }
+  #hubMenu .tplBtn small{ margin-left:auto; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  #hubMenu .hmGrid{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  #hubMenu .hmGrid .tplBtn{ padding:0 6px; font-variant-numeric:tabular-nums; }
+  #hubMenu .hmNote{ padding:0 4px; white-space:normal; line-height:18px; }
   /* (v243) no shadow under a button's words: every button in the game, and whatever's written inside it */
   button, button *, .smBtn, .pauseBtn, .bpTab, .bpTopBack, .mgBtn, .tbDrop, .tbOpt, .mgSideT, .cpBldgs .bldg{ text-shadow:none !important; }
 </style>
@@ -3056,6 +3071,7 @@
 <div id="pressModal" class="pauseOv"><div class="pauseCard prCard"></div></div>
 <div id="moneyModal" class="pauseOv"><div class="pauseCard mnCard"></div></div>
 <div id="ldgModal" class="pauseOv"><div class="pauseCard ldgCard"></div></div>
+<div id="hubMenu" role="dialog" aria-label="Menu"><div class="hmCard tplBox"></div></div>
 <div id="signModal" class="pauseOv"><div class="pauseCard signCard"></div></div>
 <div id="ctlModal" class="pauseOv"><div class="pauseCard ctlCard"></div></div>
 <div id="htModal" class="pauseOv"><div class="pauseCard htCard"></div></div>
@@ -21193,7 +21209,7 @@
   // anything else in a line of its own, so the week's lines take the bank from what it was on Monday to what it is now,
   // to the dollar. Tap NET/WK on the hub: this week so far, last week, and a league week as projected
   const LDG_NAME={gate:'The gate',tv:'The TV',partners:'Partners',sponsors:'Sponsors (boards, the shirt, names)',shirts:'Shirt sales',league:'League prize money',prizes:'Prizes',transfers:'Transfers and loans',wages:'Wages',
-    building:'Building and decorating',scouting:'Scouting',events:'The week’s events',other:'Anything else'};
+    building:'Building and decorating',scouting:'Scouting',events:'The week’s events',shop:'Cash shop',other:'Anything else'};
   function ledg(d,k,v){ if(!v||!d) return; const W=ldgCur(d); W.L[k]=Math.round((W.L[k]||0)+v); }
   function ldgCur(d){ if(!d.wl||d.wl.w!==(d.weeks||0)){ if(d.wl){ d.wl.b1=Math.round(d.wl.bNow??d.budget); d.wlPrev=d.wl; } d.wl={w:d.weeks||0, s:d.season, b0:Math.round(d.budget||0), L:{}}; } return d.wl; }
   function ldgRows(W,bNow){ const L=Object.assign({},W.L), known=Object.values(L).reduce((a,v)=>a+v,0), rest=Math.round(bNow-W.b0-known); if(rest) L.other=(L.other||0)+rest;
@@ -23536,6 +23552,41 @@
     mgRerender();
     if(a==='sel'&&MGUI.sel){ const c=document.querySelector('#bpBody .mgCard'); if(c&&c.scrollIntoView&&!c.closest('.mgPane')) c.scrollIntoView({block:'nearest'}); } }
   function hubToMenu(){ hideHub(); showStartMenu(); }
+  // (v261) THE HUB'S MENU: MENU opens a pop-out list under it -- NEXT WEEK (what the week's button does on a Monday: on to
+  // the matchday, or the next week; on a matchday's morning it waits for the game, and after the season for its review),
+  // CASH SHOP, BACK TO MAIN MENU (where MENU went before) and BACK. THE CASH SHOP, for now, puts money straight into
+  // this career -- to try what money buys -- each sum on the week's money as its own line
+  const SHOP_ADD=[100000,1000000,10000000,100000000];
+  let hubMenuView='list';
+  function hubWeekAct(d){ if(!d||d.phase==='review') return null; const mon=d.wday!=='wed'&&d.wday!=='sat';
+    return mon?'forward':mgNextGame(d)?null:'continue'; }   // (as the week's button: a Monday's forward, a matchday's game first, else continue)
+  function hubMenuPaint(){ const d=CAREER&&CAREER.data, card=document.querySelector('#hubMenu .hmCard'); if(!card||!d) return;
+    let h;
+    if(hubMenuView==='shop') h='<div class="tplWell hmHead"><span><i class="hic" data-ic="funds"></i>CASH SHOP</span><b class="hmBal">'+money(Math.round(d.budget||0))+'</b></div>'
+      +'<div class="hmGrid">'+SHOP_ADD.map(v=>'<button class="tplBtn" data-hm="add" data-v="'+v+'">+'+money(v)+'</button>').join('')+'</div>'
+      +'<div class="tplLbl hmNote">Test money · this career only</div>'
+      +'<button class="tplBtn pri" data-hm="list"><i class="hic" data-ic="back"></i>BACK</button>';
+    else { const a=hubWeekAct(d), why=a?'':d.phase==='review'?'SEASON REVIEW FIRST':'AFTER TODAY’S MATCH';
+      h='<div class="tplWell hmHead"><span><i class="hic" data-ic="menu"></i>MENU</span><b>'+mgWeekShort(d).toUpperCase()+'</b></div>'
+      +'<button class="tplBtn'+(a?'':' off')+'" data-hm="next"><i class="hic" data-ic="next"></i>NEXT WEEK'+(why?'<small>'+why+'</small>':'')+'</button>'
+      +'<button class="tplBtn" data-hm="shop"><i class="hic" data-ic="funds"></i>CASH SHOP</button>'
+      +'<button class="tplBtn" data-hm="main"><i class="hic" data-ic="home"></i>BACK TO MAIN MENU</button>'
+      +'<button class="tplBtn pri" data-hm="back"><i class="hic" data-ic="back"></i>BACK</button>'; }
+    card.innerHTML=h; tpIcons(card); }
+  function hubMenuOpen(){ const ov=document.getElementById('hubMenu'), btn=document.querySelector('#careerHub [data-hub="menu"]'); if(!ov||!(CAREER&&CAREER.data)) return;
+    hubMenuView='list'; hubMenuPaint(); ov.classList.add('on');
+    const card=ov.querySelector('.hmCard'), r=btn&&btn.getBoundingClientRect();   // (under MENU, its right edge on MENU's)
+    if(card&&r&&r.width){ card.style.top=Math.round(r.bottom+6)+'px'; card.style.right=Math.max(4,Math.round(innerWidth-r.right))+'px'; } }
+  function hubMenuClose(){ const ov=document.getElementById('hubMenu'); if(ov) ov.classList.remove('on'); }
+  document.getElementById('hubMenu').addEventListener('click',e=>{ const ov=e.currentTarget, d=CAREER&&CAREER.data;
+    if(e.target===ov){ hubMenuClose(); return; }   // (a tap off the box: BACK)
+    const b=e.target.closest('[data-hm]'); if(!b) return; const k=b.dataset.hm;
+    if(k==='back'||!d){ hubMenuClose(); return; }
+    if(k==='main'){ hubMenuClose(); hubToMenu(); return; }
+    if(k==='shop'||k==='list'){ hubMenuView=k; hubMenuPaint(); return; }
+    if(k==='next'){ const a=hubWeekAct(d); if(!a) return; hubMenuClose(); mgAct(a,{}); return; }
+    if(k==='add'){ const v=+b.dataset.v; if(!(v>0)) return; d.budget=(d.budget||0)+v; ledg(d,'shop',v); mgSave(d); renderHub(); hubMenuPaint(); } });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('hubMenu').classList.contains('on')){ e.stopPropagation(); hubMenuClose(); } },true);
   // THE DAY'S END (NEXT DAY): the sun goes down behind your stadium, the moon comes up over it and goes down again, and the
   // sun comes up -- about three seconds over the campus, a tap ends it, and for a player whose system asks for less motion
   // it doesn't play. The day has already turned when it starts; f is called as it ends
@@ -23594,7 +23645,7 @@
     const mg=e.target.closest('[data-mg]'); if(mg){ if(!mg.disabled) mgAct(mg.dataset.mg, mg.dataset); return; }
     const cp=e.target.closest('[data-cp]'); if(cp){ if(!cp.disabled) placeAct(cp.dataset.cp); return; }
     const h=e.target.closest('[data-hub]'); if(!h) return;
-    if(h.dataset.hub==='menu') hubToMenu(); else if(h.dataset.hub==='bldgback') hideBldg(); else if(h.dataset.hub==='decor') openBuilding('decor');
+    if(h.dataset.hub==='menu') hubMenuOpen(); else if(h.dataset.hub==='bldgback') hideBldg(); else if(h.dataset.hub==='decor') openBuilding('decor');
     else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nothing new in the papers.'); return; } pileShow(d,true); pilesBtn(d); } }
     else if(h.dataset.hub==='news'){ curTab.club='News'; openBuilding('club'); }   // (v244: the news box -- the Clubhouse's News)
     else if(h.dataset.hub==='fixtures'){ curTab.club='Fixtures'; openBuilding('club'); }   // (and the fixtures box, its Fixtures)
