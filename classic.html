@@ -4277,6 +4277,14 @@
   const TYPE_GONE={insidefwd:'WNG', onevone:'GK', pressfwd:'STK'};   // (v144: the One-on-one keeper too -- whichever keeper his keeping fits best: gkInferType; v145: the Pressing forward, the striker his stats fit best)
   function typeKept(style,role,stats){ const sub=TYPE_GONE[style]; return sub&&stats&&ARCH[role]?inferStyle(role,sub,stats)||typeNow(style):typeNow(style); }
   const STYLE_PACE_KEYS=['speed','acceleration'];   // a style's pace is its identity: these get less random spread
+  // (v267) PACE'S FLOOR: a man's speed and acceleration under PACE_MID come up, keeping PACE_KEEP of the way under it --
+  // a 1 is a 2.5, a 2 a 3, a 3 a 4, a 4 a 4.5 -- and from PACE_MID up as they were, the top where it was. So the slowest in
+  // the lower leagues aren't left standing; a man's made faster and nudged a little lower elsewhere to his rating. Age
+  // takes his legs no lower than PACE_MIN (one already under it, no lower than he is). Stars as the sheet has them.
+  const PACE_MID=5, PACE_KEEP=0.6, PACE_MIN=2.5;
+  const paceLift=v=>v>=PACE_MID?v:PACE_MID-(PACE_MID-v)*PACE_KEEP;
+  const paceLiftR=v=>Math.min(10,Math.max(1,Math.round(paceLift(v)*2)/2));
+  function paceLiftSt(st){ if(st) for(const k of STYLE_PACE_KEYS) if(typeof st[k]==='number') st[k]=paceLiftR(st[k]); return st; }
   function styleOf(e){ const S=(e&&STYLES[e.style])||null; return S&&e.uniq?uniqStyle(e.style):S; }
   // (v198) A STAR'S PLAYSTYLE: UNIQUE -- the style he plays like still his habits and what a side asks of him (THE STARS)
   const UNIQ_STY={};
@@ -4572,6 +4580,7 @@
     const hj=hashStr(STAT_KEYS_V162.map(k=>st[k]).join(','))/4294967296;
     st.gkHandling=Math.max(1,Math.min(10,Math.round((ARCH[role].gkHandling+(role==='GK'?(shift||0)-STAT_DROP:0)+bellDev(hj,EXH_SD))*2)/2));   // (v229: a keeper's a point down, as his other stats are)
     Object.assign(st,newStatsFor(st,role,style,true));   // (v163: Long passing and Final third composure, after: nobody's old stats move)
+    if(role!=='GK') paceLiftSt(st);   // (v267: an outfielder's pace off its floor, after the rest)
     return st;
   }
   // the styles a lineup slot calls for (index into SQUAD_ROLES; the default 3-3-2 puts squad men 4 and 6 out
@@ -18508,7 +18517,7 @@
   // line's had his main stats squeezed -- cwStyleStats, gone.)
   function cwStatsForOVR(role,T,rng,style){ const S=style&&STYLES[style], d=(S&&S.d)||{}, base=k=>ARCH[role][k]-(S?0:STAT_DROP)+(d[k]||0), w=OVR_W[role],   // (v229: with no style, his line's averages a point down)
       B=S&&STYLE_REF[style]!=null?STYLE_REF[style]:OVR_REF[role][0], delta=ovrDeltaFor(role,T,S?style:null,base,T/10-B), s={}, main=ovrMainBut(role), lv=k=>(w[k]||0)>=2?delta:delta*0.55;   // (B: the make's rating, in stat points; v144: his pace not moved to make it. v230: the level on the curve -- ovrDeltaFor)
-    for(const k of STAT_KEYS_V162){ let v=base(k)+lv(k)+bellDev(rng(),makeSdOf(style,role,k)); s[k]=clamp(Math.round(v*2)/2,1,10); }   // (v193: as wide as his style is good at it -- MAKE_SD_OF)
+    for(const k of STAT_KEYS_V162){ let v=base(k)+lv(k)+bellDev(rng(),makeSdOf(style,role,k)); if(role!=='GK'&&STYLE_PACE_KEYS.includes(k)) v=paceLift(Math.max(1,v)); s[k]=clamp(Math.round(v*2)/2,1,10); }   // (v193: as wide as his style is good at it -- MAKE_SD_OF; v267: an outfielder's pace off its floor)
     for(const k of NEW_STAT_KEYS){ const par=k==='longPass'?'passAcc':'composure', sd=makeSdOf(style,role,k), sp=makeSdOf(style,role,par), own=Math.sqrt(Math.max(0,sd*sd-0.36*sp*sp));   // (its own, so with 0.6 of its parent's on top it's sd in all)
       let v=base(k)+lv(k)+0.6*(s[par]-base(par)-lv(par))+bellDev(rng(),own); s[k]=clamp(Math.round(v*2)/2,1,10); }   // (v163: after the rest, a little of his short game in his long one)
     for(let it=0; it<12; it++){ const cur=cwOverall(role,s,S?style:undefined); if(Math.abs(cur-T)<=1) break; const step=cur<T?0.5:-0.5; for(const k of main){ s[k]=clamp(s[k]+step,1,10); } }   // (v230: to the rating his playstyle gives him -- his line's before)
@@ -18709,7 +18718,8 @@
       pg[i]+=gain-drain;
       while(pg[i]>=1&&st[k]<cl[k]){ st[k]+=0.5; pg[i]-=1; }
       if(st[k]>=cl[k]&&pg[i]>0) pg[i]=0;   // (at his ceiling: no further)
-      while(pg[i]<=-1&&st[k]>1){ st[k]-=0.5; pg[i]+=1; }
+      const lo=STYLE_PACE_KEYS.includes(k)&&p.role!=='GK'?Math.min(PACE_MIN,st[k]):1;   // (v267: his legs no lower than pace's floor)
+      while(pg[i]<=-1&&st[k]>lo){ st[k]-=0.5; pg[i]+=1; }
       pg[i]=clamp(pg[i],-0.99,0.99);
       if(st[k]>bs[k]||(g==='phy'&&p.age>=29)) bs[k]=st[k]; }   // (his legs past 29: what's gone is gone)
     p.ld=Math.round((pg.reduce((a,v)=>a+v,0)+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0)-pg0)*100)/100;   // (how he came on, these weeks: for the coaches' word)
@@ -23619,6 +23629,13 @@
         p.ovr=clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,p.star?99:97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
       d.w202=true; d.wr=OVR_RATE_V; }
     if(!d.w149){ econV149(d); d.w149=true; }   // (v149: the real game's money -- econV149)
+    if(!d.pace267){ const W=d.world||{};   // (v267: PACE'S FLOOR -- every outfielder's speed and acceleration off it, his best and his ceiling too, and rated again; the stars as the sheet has them)
+      for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at||p.star||p.role==='GK') continue;
+        const at=paceLiftSt(devUnpack(p.at)); p.at=devPack(at);
+        if(p.bs){ const bs=paceLiftSt(devUnpack(p.bs)); for(const k of STYLE_PACE_KEYS) bs[k]=Math.max(bs[k],at[k]); p.bs=devPack(bs); }
+        if(p.cl){ const cl=paceLiftSt(devUnpack(p.cl)); for(const k of STYLE_PACE_KEYS) cl[k]=Math.max(cl[k],at[k]); p.cl=devPack(cl); }
+        p.ovr=clamp(cwOverall(p.role,at,p.style),32,97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
+      d.pace267=true; }
     return d; }
   let curBldg=null; const curTab={};
   function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; statViewRi=null; MGUI.selPick=null; TARM=null;
@@ -23954,7 +23971,7 @@
       budget:250000, sponsorWk:ft.sponsor, capacity:STAD_LEVELS[1].cap, stadium:{lvl:1,ads:[],deals:{}}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, loyalty:LOYALTY_BASE[1], streak:0,
       formation:'3-3-2', width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
-      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V };   // (w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
+      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
     mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest});
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);

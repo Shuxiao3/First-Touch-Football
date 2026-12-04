@@ -515,6 +515,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **Pace off the floor (v267).** A man's Speed and Acceleration under 5 (10 on the sheets) come up part of the way:
+  each keeps six tenths of the way under 5, so a 1 is a 2.5, a 2 a 3, a 3 a 4 and a 4 a 4.5. From 5 up nothing moves,
+  and the quickest are as quick as they were. It's the lower leagues it changes: a new career's Division 2 has nobody
+  slower than 2.5 (there were men at 1), the slowest tenth at 3 where they were 2, and its middle man at 4 where he was
+  3.5. A man is still made to his rating, so one lifted off the floor is a touch lower in the rest of his game; an
+  exhibition side's men are lifted too (a side kept from before as it was saved). Age takes a man's legs no lower than
+  2.5. A career saved before has every outfielder's pace lifted once, his best and his ceiling with it, and is rated
+  again: a slow man comes up a point or so, on the same wage. The keepers are as they were, and the stars as the sheet
+  has them.
 - **Each stand its own level (v266).** On the Stadium's Stands every stand shows its own level as pips, and the
   ground's BUILD IT is the total upgrade: every stand short of the new level comes up to it, with the boards, the
   premium seats and the roof that come with that ground. From the big bleachers on, a stand's panel has STAND LEVEL in
@@ -3833,6 +3842,13 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v267: pace's floor.** PACE_MID 5, PACE_KEEP 0.6, PACE_MIN 2.5; paceLift(v) = v from PACE_MID up, else PACE_MID less
+  PACE_KEEP of the way under it; paceLiftR to the half point (1 to 10); paceLiftSt(st) on STYLE_PACE_KEYS. cwStatsForOVR
+  lifts an outfielder's speed and acceleration (at least 1 first) before rounding, so the nudge to his rating
+  (ovrMainBut, never his pace) moves the rest; genStyledStats lifts an outfielder's after gkHandling's hash, so it stays
+  his. devTick's decline stops an outfielder's pace at min(PACE_MIN, what he has). mgMigrate, once (d.pace267): every
+  outfielder but a star has p.at, p.bs and p.cl lifted (bs and cl at least at), and p.ovr and p.pot rated again; a new
+  career starts with pace267. Kept exhibition sides (SQUAD_V) are not touched.
 - **v266: stand levels.** stadium.sl[id] is each stand's level (0 an end not built); stLv(S,id) reads it (the
   bleachers 1, everything 0 at ground 1), standsOf(S) the stands built, standCan(S,id) one with a panel (an end not
   built too). stadOf raises every stand in SEAT_SHARE[lvl] to the ground's level (a save from before: each at it).
