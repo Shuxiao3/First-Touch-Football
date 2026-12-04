@@ -103,7 +103,7 @@ ok(r.lv.join() === '57,65,73,81' && Math.abs(r.now[3] - 81) <= 1.5, 'the leagues
 ok(r.flag && r.up.every(v => Math.abs(v - 2) <= 0.3) && r.same >= r.n * 0.95 && r.wages && r.again, 'a career from before, loaded: every stat a point lower (' + r.same + ' of ' + r.n + ' men as a new career has them -- a 9.5 or a 10 comes back a 9), each league two up on its rating (' + r.up.join(', ') + '), every wage as it was; loaded again, nothing more');
 
 // --- THE CARD ------------------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role==='MID'); curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; mgSide='rate'; sixOpen='PAS'; paintBuilding();
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role==='MID'); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; mgSide='rate'; sixOpen='PAS'; paintBuilding();
   const pas=[...document.querySelectorAll('#bpBody .sixOpen .statRow .sl')].map(e=>e.textContent); sixOpen='SHO'; paintBuilding();
   const sho=[...document.querySelectorAll('#bpBody .sixOpen .statRow .sl')].map(e=>e.textContent); sixOpen=null; hideBldg(); return { pas, sho }; })()`);
 ok(r.pas.join() === 'Short pass,Long pass,Crossing,Off IQ' && r.sho.join() === 'Shot acc,Shot power,Long shots,Final 3rd comp.', 'his card: PASSING ' + r.pas.join(', ') + '; SHOOTING ' + r.sho.join(', '));

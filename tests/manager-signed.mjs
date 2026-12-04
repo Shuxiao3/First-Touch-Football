@@ -93,7 +93,7 @@ await outside();
 ok(!(await isOn()), 'a tap outside the card closes it too');
 
 // --- A NEW DEAL, FROM HIS CARD ------------------------------------------------------------------------------------------------------
-const rn = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan&&q.role!=='GK'&&q.id!==${fa.id}&&q.id!==${tr.id}); p.cAsk=true; const w0=p.wage, u0=p.until; curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; mgSide='deal'; paintBuilding(); return { id:p.id, name:p.name, w0:money(w0)+'/wk, to season '+(u0||d.season) }; })()`);
+const rn = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan&&q.role!=='GK'&&q.id!==${fa.id}&&q.id!==${tr.id}); p.cAsk=true; const w0=p.wage, u0=p.until; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; mgSide='deal'; paintBuilding(); return { id:p.id, name:p.name, w0:money(w0)+'/wk, to season '+(u0||d.season) }; })()`);
 await page.waitForTimeout(200);
 await page.tap('#bpBody [data-mg="renew"]'); await page.waitForTimeout(300);
 v = await view();
@@ -130,8 +130,8 @@ const fb = await K(`(()=>{ const d=CAREER.data, p=d.world.free.find(q=>!mgWontCo
 await page.waitForTimeout(200);
 await page.tap('#bpBody [data-mg="signfree"]'); await page.waitForTimeout(300);
 await page.tap('#signModal [data-sg="see"]'); await page.waitForTimeout(300);
-const see = await K(`({ on:document.getElementById('signModal').classList.contains('on'), bld:curBldg, tab:curTab.club, sel:MGUI.sel, panel:document.getElementById('bldgPanel').classList.contains('show'), card:(document.querySelector('#bpBody .mgCardName')||{}).textContent||'' })`);
-ok(!see.on && see.panel && see.bld === 'club' && see.tab === 'Squad' && see.sel === fb.id && see.card.includes(fb.name), 'SEE HIM IN THE SQUAD: the clubhouse, the squad, his card ("' + see.card + '")');
+const see = await K(`({ on:document.getElementById('signModal').classList.contains('on'), bld:curBldg, tab:curTab.finance, sel:MGUI.sel, panel:document.getElementById('bldgPanel').classList.contains('show'), card:(document.querySelector('#bpBody .mgCardName')||{}).textContent||'' })`);
+ok(!see.on && see.panel && see.bld === 'finance' && see.tab === 'Contracts' && see.sel === fb.id && see.card.includes(fb.name), 'SEE HIM IN THE SQUAD: Finances, its Contracts (v263; the Clubhouse\'s Squad before), his card ("' + see.card + '")');
 
 process.exitCode = rep.finish();
 await browser.close();

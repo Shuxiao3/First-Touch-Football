@@ -55,7 +55,7 @@ info('a season, ' + r.n + ' men, ' + r.ticks + ' ticks: ' + r.up + ' came on (' 
 ok(r.up >= 50 && r.upA >= 0.6 * r.up && r.upD <= 0.03 * r.up && r.a1back <= 0.05 * r.a1 && r.d1on <= 0.1 * r.d1 + 1 && r.shown <= 60,
   'a man who comes on over a season shows ▲ by his first month: ' + Math.round(100 * r.upA / r.up) + '% of the ' + r.up + ' at week ' + r.week + ' -- and of the ' + r.a1 + ' with ▲ then, ' + r.a1back + ' went back; arrows on ' + r.shown + '% of men at a time, not everyone');
 // on his card and in the squad's list, a tap says how fast and the coaches' word
-const pT = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); p.dv=0.4; p.ld=1.5; MGUI.sel=null; mgSide='rate'; curTab.club='Squad'; openBuilding('club'); paintBuilding(); return p.id; })()`);
+const pT = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); p.dv=0.4; p.ld=1.5; MGUI.sel=null; mgSide='rate'; curTab.finance='Contracts'; openBuilding('finance'); paintBuilding(); return p.id; })()`);
 await page.waitForTimeout(150);
 const rowUp = await page.evaluate(id => !!document.querySelector('#bpBody .mgRow[data-pid="' + id + '"] .nm .trend.up'), pT);   // (v171: by his name, as J3 has the row)
 await K(`(()=>{ MGUI.sel=${pT}; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
@@ -113,7 +113,7 @@ r = await K(`(()=>({ sec:ratingWhy(52,50,' sec'), oop:ratingWhy(60,54,' oop'), s
 ok(/52 → 50 · second position/.test(r.sec) && /60 → 54 · out of position/.test(r.oop) && r.same === '', 'in a match, the same under his number on his card ("52 → 50 · second position", "60 → 54 · out of position"); nothing when it\'s his rating');
 
 // --- A TAP SAYS WHAT IT IS ------------------------------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); mgSide='rate'; curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); mgSide='rate'; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
 await page.click('#bpBody .mgCard .mgCardSub .stars'); await page.waitForTimeout(60); const tStars = await tip();
 await page.click('#bpBody .mgCard .mgPop'); await page.waitForTimeout(60); const tPop = await tip();
 await page.click('#bpBody .mgCard .mgCardName'); await page.waitForTimeout(60); const tGone = await tip();

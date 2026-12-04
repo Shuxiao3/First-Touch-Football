@@ -42,8 +42,8 @@ await page.click('#cpFirst .fwRow >> nth=1'); await page.waitForSelector('#bldgP
 const t2 = await page.textContent('#bpTitle'), tab2 = await page.textContent('#bpTabs .bpTab.on');
 await K(`(()=>{ hideBldg(); mgMarketOpen(CAREER.data); renderHub(); return 1; })()`); await page.waitForTimeout(100);
 const r1 = await fw();
-ok(/TRAINING/.test(t1) && /CLUBHOUSE/.test(t2) && tab2 === 'Squad' && r1 && r1.join('|') === '✓Pick your nine|✓Meet the squad|✓Answer the phone|·Play your first match',
-  'each a tap to where it\'s done (Training; the clubhouse\'s Squad), ticked as it is -- and the phone, answered');
+ok(/TRAINING/.test(t1) && /FINANCES/.test(t2) && tab2 === 'Contracts' && r1 && r1.join('|') === '✓Pick your nine|✓Meet the squad|✓Answer the phone|·Play your first match',
+  'each a tap to where it\'s done (Training; Finances\' Contracts, v263 -- the clubhouse\'s Squad before), ticked as it is -- and the phone, answered');
 r0 = await K(`(()=>{ const d=CAREER.data; let i=0; while(i<20&&!mgForm(d).length){ if(mgNextGame(d)&&d.wday!=='mon') mgSim(d); else mgForward(d); i++; } MGUI.noPile=true; pileHide(); for(const id of ['pressModal','moneyModal']){ const m=document.getElementById(id); if(m) m.classList.remove('on'); } document.getElementById('matchReport').style.display='none'; MGUI.seq=null; renderHub(); return { off:!!d.fw.off, games:mgForm(d).length }; })()`);
 const r2 = await fw();
 ok(r0.off && r0.games >= 1 && r2 === null, 'all four done: it goes by itself (' + r0.games + ' game played)');
@@ -60,7 +60,7 @@ const why = k => (r.recs.find(x => x[0] === k) || [])[2] || '';
 ok(r.recs.length === 7 && r.recs.every(x => x[1] === '–') && why('Most games') === 'Set after your first game.' && why('Biggest win') === 'Set with your first win.' && why('Record signing') === 'Set with your first fee paid.'
    && /^Division 2 plays only the league: the Coco Cup comes with Division 1\. · NO CUPS rated 2[0-9]$/.test(r.fx) && /start with the league’s first matchday/.test(r.top),
   'an empty screen says why: the club\'s records, "–" on each row till it\'s set and why a tap on it (v172: "Set after your first game.", "Set with your first win.", "Set with your first fee paid."), the fixtures (NO CUPS, why a tap away -- Division 2 plays only the league -- and every game to come rated: v253; v177-v252 five empty form dots), the top scorers');
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'), keep=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; mgSide='rate'; curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; paintBuilding();
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'), keep=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; mgSide='rate'; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; paintBuilding();
   const t=[...document.querySelectorAll('#bpBody .mgCard .mgFact')].map(e=>e.textContent).find(x=>/RATING/.test(x)); hideBldg(); [p.rn,p.rs,p.fm]=keep; return t; })()`);
 ok(/RATING · FORM\s*none yet$/.test(r), 'a man with no games: "' + r + '"');
 

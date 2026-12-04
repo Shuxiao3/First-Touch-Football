@@ -140,7 +140,7 @@ r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.id===KID); p.name=
 const kid = r;
 for(const [w, h] of [[640, 360], [844, 340]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
-  await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Squad")'); await page.waitForTimeout(150);
+  await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
   await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), kid); await page.waitForTimeout(150);
   await page.click('.mgPaneR .sqMan'); await page.waitForTimeout(80);   // (v252: him in short first -- his well, a tap, his card's ratings)
   // HIS CARD'S SIDES (v116): a tab each along its foot -- in the Squad tab ◀ first (v252: back to him in short; ◀ TEAM before) -- the one showing lit
@@ -202,14 +202,14 @@ ok(k2.facts.join('|') === 'WORKmodel pro|BODYinjury-prone' && /^SCOUT MORE \(\$[
   'another club\'s man scouted twice: what stands out about him (' + k2.facts.join(', ') + '), his potential 10 wide (' + k2.pot + '), SCOUT MORE');
 ok(/A full report/.test(msg) && k3.facts.length === 4 && !k3.more && k3.fits && !k3.cut.length, 'three times ("' + msg + '"): four things about him, nothing more to find, all on the card');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-// the club's records, in the Clubhouse
-await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Club")'); await page.waitForTimeout(200);
+// the club's records, on THE CLUB (v263: the hub's club overview -- the Clubhouse's Club tab before)
+await page.click('#careerHub .chOver'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 const club = await K(`(()=>{ const o={}; for(const c of document.querySelectorAll('#bpBody .clRk')) o[c.querySelector('.clLbl').textContent]={ v:c.querySelector('b').textContent, who:c.querySelector('em').textContent, x:c.dataset.xpl }; return o; })()`);   // (v251: a row a record, as its template -- v172: a card a record, J2)
-info('the Clubhouse\'s records: ' + JSON.stringify(club));
+info('THE CLUB\'s records: ' + JSON.stringify(club));
 const C = club, has = k => C[k] && C[k].v !== '–';
 ok(Object.keys(C).length === 7 && C['Most games'].who === 'YOUNG' && /^Most games for the club: Kit Young, \d+\.$/.test(C['Most games'].x) && C['Biggest win'].v === '6–0' && /^v [A-Z]+ · S1$/.test(C['Biggest win'].who) && /^The biggest win: 6–0 v [A-Z][a-z]/.test(C['Biggest win'].x)
    && C['Record signing'].v === '$80K' && /\$80,000\.$/.test(C['Record signing'].x) && C['Record sale'].v === '$120K' && /\$120,000\.$/.test(C['Record sale'].x) && has('Most goals') && has('Youngest') && has('Youngest scorer'),
-  'the Clubhouse\'s RECORDS, a row each, the record on the right and who holds it beside it: most games (' + C['Most games'].v + ' ' + C['Most games'].who + '), most goals, the youngest, the biggest win (6–0 ' + C['Biggest win'].who + ', the club by its name a tap away), the record signing ($80K) and sale ($120K)');
+  'THE CLUB\'s RECORDS, a row each, the record on the right and who holds it beside it: most games (' + C['Most games'].v + ' ' + C['Most games'].who + '), most goals, the youngest, the biggest win (6–0 ' + C['Biggest win'].who + ', the club by its name a tap away), the record signing ($80K) and sale ($120K)');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

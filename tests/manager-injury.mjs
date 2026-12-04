@@ -167,7 +167,7 @@ const tok = await page.$$eval('#bpBody .ptk.inj', ns => ns.length);
 await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(120);
 const sel = await page.$$eval('#bpBody .selRow.inj .injX', ns => ns.length);
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Squad")'); await page.waitForTimeout(120);
+await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
 const hn = await K('HURTNAME'); await page.click(`#bpBody .mgRow:has-text("${hn}")`); await page.waitForTimeout(120);
 await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)

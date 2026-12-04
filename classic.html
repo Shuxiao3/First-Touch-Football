@@ -652,7 +652,7 @@
   #chBottom button{ flex:1 1 auto; min-width:0; height:36px; min-height:36px; margin:0; padding:0 8px; display:flex; align-items:center; justify-content:center; border-radius:var(--r); font-size:13px; line-height:1.05; letter-spacing:.5px; white-space:normal; text-align:center; }
   #chBottom .chBtn2{ flex:0 1 auto; margin:0; padding:0 8px; font-size:11px; }
   .cpNav{ grid-area:nav; min-width:0; min-height:0; display:flex; flex-direction:column; }
-  .cpBldgs{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; }
+  .cpBldgs{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; }   /* (v263: nine buttons, 6 apart) */
   .cpBldgs .bldg{ flex:1 1 0; min-height:22px; max-height:36px; position:relative; display:flex; align-items:center; gap:7px; padding:0 7px 0 8px; border:0; border-radius:var(--r);
     background:var(--fillBtn); color:var(--btnInk); box-shadow:var(--pxBtn); font:600 12px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.5px; text-align:left; cursor:pointer; }
   .cpBldgs .bldg svg{ width:16px; height:16px; flex:none; }
@@ -692,6 +692,9 @@
   .instrGrp.locked .instrGrpLbl{ color:var(--dim); }
   .cpPapers{ position:relative; flex:none; display:flex; align-items:center; gap:6px; min-height:30px; height:30px; padding:0 14px 0 9px; font-size:11px; pointer-events:auto; }
   .cpPapers .hic svg{ width:15px; height:15px; }
+  /* (v263) DECORATE, on the campus beside the papers (it was the Clubhouse's last tab): dim with a padlock till clubhouse 3 */
+  .cpDecor{ position:relative; flex:none; display:flex; align-items:center; gap:6px; min-height:30px; height:30px; padding:0 12px 0 9px; font-size:11px; pointer-events:auto; }
+  .cpDecor .hic svg{ width:15px; height:15px; } .cpDecor.lock{ filter:saturate(.5) brightness(.85); }
   .cpPapers.none{ filter:saturate(.5) brightness(.85); }
   .cpBadge{ position:absolute; top:-8px; right:-8px; min-width:20px; height:20px; padding:0 5px; box-sizing:border-box; border-radius:10px; background:#e5493c; color:#fff;
     font:700 12px/20px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; text-shadow:none; box-shadow:0 0 0 2px var(--ol), 2px 2px 0 2px rgba(0,0,0,.35); }
@@ -732,8 +735,8 @@
   .cpWorld.small canvas{ image-rendering:auto; }
   /* the boxes round the campus: a title in a well, then its rows */
   .chBox{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px; padding:4px; overflow:hidden; background:var(--boxBg); border-radius:var(--rWin); box-shadow:var(--pxWin); }
-  .chNews{ grid-area:nws; cursor:pointer; } .chFix{ grid-area:fix; cursor:pointer; } .chNext{ grid-area:nxt; } .chOver{ grid-area:ovr; }
-  @media (hover:hover){ .chNews:hover, .chFix:hover{ filter:brightness(1.08); } }
+  .chNews{ grid-area:nws; cursor:pointer; } .chFix{ grid-area:fix; cursor:pointer; } .chNext{ grid-area:nxt; } .chOver{ grid-area:ovr; cursor:pointer; }   /* (v263: the overview a door to THE CLUB) */
+  @media (hover:hover){ .chNews:hover, .chFix:hover, .chOver:hover{ filter:brightness(1.08); } }
   .chWell{ flex:none; display:flex; align-items:center; gap:6px; height:24px; padding:0 8px; background:var(--well); border-radius:var(--r);
     font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--acc); white-space:nowrap; overflow:hidden; }
   .chWell .hic svg{ width:13px; height:13px; }
@@ -2779,6 +2782,20 @@
   #bpBody .bpTpl .bpAct{ margin-top:auto; justify-content:flex-end; min-height:0; max-width:none; }
   #bpBody .bpTpl .bpAct .tplBtn{ width:calc(var(--tplC) * 4 + 16px); }
   .tplBtn.off{ background:var(--win); color:var(--dim); box-shadow:none; cursor:help; } .tplBtn[disabled]{ opacity:.55; cursor:default; }
+  /* (v263) THE CLUBHOUSE, ONE PAGE (the club's town hall), a building's page: on the left its picture, its level, its
+     levels and your money against the next (red while it's more than you have); on the right, in its well, what the
+     next clubhouse unlocks -- a row of 28 a building, its icon, its name, NEW for one it lets you put up, the level it
+     can go to -- and UPGRADE bottom right */
+  #bpBody .bpTpl .thWell{ flex:none; justify-content:space-between; }
+  #bpBody .bpTpl .thWell span{ display:flex; align-items:center; gap:6px; } #bpBody .bpTpl .thWell .hic{ width:14px; height:14px; }
+  #bpBody .bpTpl .thWell b{ font-weight:700; color:var(--ink); letter-spacing:.04em; }
+  #bpBody .bpTpl .thRow{ flex:none; height:28px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 8px; border-radius:var(--rS); background:var(--win); cursor:help; }
+  #bpBody .bpTpl .thRow .hic{ flex:none; width:14px; height:14px; color:var(--dim); }
+  #bpBody .bpTpl .thRow span{ flex:1 1 auto; min-width:0; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .bpTpl .thRow em{ flex:none; padding:3px 5px; border-radius:3px; background:var(--acc); color:var(--accInk); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; }
+  #bpBody .bpTpl .thRow b{ flex:none; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--dim); white-space:nowrap; }
+  #bpBody .bpTpl .thRow.top b{ color:var(--good); }
+  #bpBody .bpTpl .bpL > .clGo .clHave.short{ color:var(--bad); }
   /* (v261) THE HUB'S MENU: a pop-out under MENU, four columns wide, its right edge on MENU's -- a well with the week, then
      NEXT WEEK, CASH SHOP, BACK TO MAIN MENU and BACK, 36 high and 4 apart; the cash shop in the same box: your money in
      the well, four sums two by two, a line on what it's for, BACK. The hub stays behind it, dimmed; a tap off it is BACK */
@@ -2893,8 +2910,10 @@
       <div class="cpBldgs" id="chCampus">
         <button class="bldg" data-bldg="club"><i class="hic" data-ic="clubhouse"></i><span class="bn">CLUBHOUSE</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="train"><i class="hic" data-ic="training"></i><span class="bn">TRAINING</span><span class="bBadge"></span><span class="bPrice"></span></button>
+        <button class="bldg" data-bldg="staff"><i class="hic" data-ic="coach"></i><span class="bn">STAFF</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="stadium"><i class="hic" data-ic="stadium"></i><span class="bn">STADIUM</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="market"><i class="hic" data-ic="transfers"></i><span class="bn">TRANSFERS</span><span class="bBadge"></span><span class="bPrice"></span></button>
+        <button class="bldg" data-bldg="finance"><i class="hic" data-ic="funds"></i><span class="bn">FINANCES</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="physio"><i class="hic" data-ic="physio"></i><span class="bn">PHYSIO</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="scouting"><i class="hic" data-ic="scouting"></i><span class="bn">SCOUTING</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="academy"><i class="hic" data-ic="academy"></i><span class="bn">ACADEMY</span><span class="bBadge"></span><span class="bPrice"></span></button>
@@ -2904,6 +2923,7 @@
       <div class="cpView" id="cpView"><div class="cpWorld" id="cpWorld"><canvas id="cpCanvas" width="768" height="448" role="img" aria-label="your club's campus"></canvas><div class="cpHots" id="cpHots"></div></div><div class="cpTag" id="cpTag" aria-hidden="true"></div></div>
       <div class="cpTop">
         <div class="cpNotes"><div class="chWarn" id="chWarn" style="display:none"></div><div class="chWarn" id="chNote" style="display:none;color:var(--warn)"></div></div>
+        <button class="chMenuBtn cpDecor" data-hub="decor" aria-label="decorate the campus"><i class="hic" data-ic="decorate"></i>DECORATE</button>
         <button class="chMenuBtn cpPapers" data-hub="papers" aria-label="the papers"><i class="hic" data-ic="news"></i>PAPERS<span class="cpBadge" id="cpPapersN"></span></button></div>
       <div class="cpPlace" id="cpPlace"></div>
       <div class="cpDay" id="cpDay" aria-hidden="true"><canvas id="cpDayCv"></canvas><div class="cpDayT" id="cpDayT"></div></div>
@@ -2911,7 +2931,7 @@
     <div class="chBox chNews" data-hub="news" role="button" tabindex="0" aria-label="the news"><div class="chWell"><i class="hic" data-ic="news"></i>NEWS<b class="chPill" id="chNewsN"></b></div><div class="chNewsL" id="chNewsL"></div></div>
     <div class="chBox chFix" data-hub="fixtures" role="button" tabindex="0" aria-label="the fixtures"><div class="chWell"><i class="hic" data-ic="calendar"></i>FIXTURES<b class="chPill">ALL ›</b></div><div class="chFixL" id="chFixL"></div></div>
     <div class="chBox chNext"><div class="chWell">NEXT GAME</div><div class="chNextB" id="chNextB"></div></div>
-    <div class="chBox chOver"><div class="chWell"><i class="hic" data-ic="books"></i>CLUB OVERVIEW</div><div class="chOverL">
+    <div class="chBox chOver" data-hub="overview" role="button" tabindex="0" aria-label="the club: now, its history and its records"><div class="chWell"><i class="hic" data-ic="books"></i>CLUB OVERVIEW<b class="chPill">MORE ›</b></div><div class="chOverL">
       <div class="chKv"><i class="hic" data-ic="leaguepos"></i><span>League position</span><b id="chPos"></b></div>
       <div class="chKv"><i class="hic" data-ic="formation"></i><span>Record</span><b id="chRec"></b></div>
       <div class="chKv"><i class="hic" data-ic="funds"></i><span>Funds</span><b id="chBudget">$0</b></div>
@@ -20279,7 +20299,7 @@
       case 'meetc': if(P){ const pre=signPre(d,P.id); err=mgMeetC(d,P.id); if(!err){ x.done=true; MGUI.offer=null; showNote(P.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } break;
       case 'erenew': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q){ const pre=signPre(d,q.id); err=mgRenew(d,d.roster.indexOf(q),MGUI.years||2); if(!err){ showNote(q.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } if(!pileLive(d,x)) x.done=true; break; }
       case 'ego': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) mgLetGo(d,q); if(!pileLive(d,x)) x.done=true; break; }
-      case 'eterms': { const q=mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.club='Squad'; openBuilding('club'); MGUI.sel=q?q.id:null; mgSide='deal'; paintBuilding(); return; }   // (to his card, its deal side)
+      case 'eterms': { const q=mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=q?q.id:null; mgSide='deal'; paintBuilding(); return; }   // (to his card, its deal side)
       case 'list': if(P&&lvOf(d,'market')&&!P.hometown){ d.listed[P.id]=mgValue(d,P); P.mor=clamp((P.mor??MOR0)+0.5,1,10); mgNews(d,P.name+' is on the transfer list, as he wanted.'); } x.done=true; break;   // (what he asked for: it lifts him a little)
       case 'round': if(P){ const m0=P.mor??MOR0; P.mor=clamp(Math.round((m0+1.2+hvOf(P).rs*0.06)*100)/100,1,10);   // (the steadier he is, the more he hears)
           if(P.mor>=5.5){ delete P.wantsOut; mgNews(d,P.name+' has settled: he wants to stay.'); x.res=['You talked him round: he wants to stay.']; }
@@ -21138,7 +21158,7 @@
         +'<span class="tkP"><button class="chBtn2 tkB" data-stad="seat-" data-id="'+x.id+'">−</button><b>$'+x.price+'</b><button class="chBtn2 tkB" data-stad="seat+" data-id="'+x.id+'">+</button></span>'
         +(L?'<span class="tkS" data-xpl="'+xq('The last home game: '+L.att.toLocaleString()+' of '+L.cap.toLocaleString()+' seats sold at $'+L.price+'.')+'"><span><b style="color:'+(pct>=95?'var(--good)':pct<50?'var(--warn)':'var(--ink)')+'">'+pct+'%</b> · '+L.att.toLocaleString()+'</span><i>last game · '+money(Math.round(L.price*L.att))+'</i></span>'
           :'<span class="tkS" data-xpl="'+xq('Nobody’s come through the gate yet: you’ll see after a home game.')+'"><span>—</span><i>no home game yet</i></span>')+'</div>'; }
-    h+='</div><button class="stadBtn" data-stad="seatrate">BACK TO THE GOING RATE</button>';
+    h+='</div>';   // (v263: no BACK TO THE GOING RATE)
     return h; }
   function computeFinance(d,m){   // (m: a home game being played -- its turnout; none, a league game as projected)
     const tier=d.tier||1, ft=FIN_TIER[tier]||FIN_TIER[1];
@@ -21203,7 +21223,7 @@
     const c=m.querySelector('.signCard'); c.innerHTML=h; tpIcons(c); m.classList.add('on'); }
   document.getElementById('signModal').addEventListener('click',ev=>{ const d=CAREER&&CAREER.data, m=document.getElementById('signModal'); if(!d){ m.classList.remove('on'); return; }
     const b=ev.target.closest('[data-sg]');
-    if(b&&b.dataset.sg==='see'){ const e0=(MGUI.signQ||[])[0]; MGUI.signQ=[]; m.classList.remove('on'); if(e0){ pileHide(); curTab.club='Squad'; openBuilding('club'); MGUI.sel=e0.pid; mgSide='rate'; paintBuilding(); } return; }
+    if(b&&b.dataset.sg==='see'){ const e0=(MGUI.signQ||[])[0]; MGUI.signQ=[]; m.classList.remove('on'); if(e0){ pileHide(); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=e0.pid; mgSide='rate'; paintBuilding(); } return; }
     if(ev.target===ev.currentTarget||(b&&b.dataset.sg==='done')){ (MGUI.signQ||[]).shift(); if((MGUI.signQ||[]).length) signPaint(d); else m.classList.remove('on'); } });
   // THE WEEK'S MONEY (v151): every dollar in and out of the bank this week, by what it was -- the gate, the TV, the
   // partners, the sponsors, the shirts, prizes, transfers and loans, wages, building, scouting, the week's events -- and
@@ -21855,7 +21875,7 @@
   function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); rerenderOffice(); }
-  function rerenderOffice(){ if(curBldg==='train'||curBldg==='club') paintBuilding(); }
+  function rerenderOffice(){ if(curBldg==='train'||curBldg==='finance') paintBuilding(); }
   function showNote(msg,color){ const el=document.getElementById('chNote'); if(!el)return; el.textContent=msg; el.style.color=color||'var(--warn)'; el.style.display='block'; clearTimeout(showNote._t); showNote._t=setTimeout(()=>{ el.style.display='none'; },6000); }
   // ---- Stadium screen ----
   function stadPrice(d){ const ft=FIN_TIER[d.tier]||FIN_TIER[1]; return d.ticketPrice!=null?d.ticketPrice:ft.price; }
@@ -21902,7 +21922,7 @@
       const tier=(x,k)=>'<span class="spTier" data-xpl="'+xq((x?'This deal: '+SP_SIZES[x.sp.sz||0].what+'.':'Who calls for it now: '+SP_SIZES[sz].many+', '+fee(sz,k)+' a week.')+(nxt!=null?' '+capFirst(SP_SIZES[sz+1].many)+' would pay '+fee(sz+1,k)+'.':''))+'">'+SP_SIZES.map((z,i)=>'<i class="'+(x?(i===(x.sp.sz||0)?'on':''):(i===sz?'call':''))+'"></i>').join('')+'</span>';
       h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: '+money(f.dealsWk+f.boardsWk)+' a week, the boards and the deals.'],['PARTNERS',money(f.sponsorWk)+'/wk','The club’s partners pay '+money(f.sponsorWk)+' a week, more the higher the league and your place in it.'],
         ['TV',money(f.broadcastWk)+'/wk','TV pays '+money(f.broadcastWk)+' a week, more the higher the league and your place in it.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b></div>').join('')+'</div>';
-      h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/Sponsors"><div class="bpSect">WHO CALLS</div>';   // (v259: in a box, paged)
+      h+='<div class="tplBox tplRows stBox" data-pages="ST:finance/Sponsors"><div class="bpSect">WHO CALLS</div>';   // (v259: in a box, paged)
       h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you, in Monday’s papers: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
         +SP_SIZES.map((z,i)=>'<span'+(i===sz?' class="on"':'')+'>'+z.n.toUpperCase()+'</span>').join('')+'</span><span>STANDING <b>'+Math.round(st)+'</b>'+(nxt!=null?' · <b>'+nxt+'</b> FOR '+SP_SIZES[sz+1].n.toUpperCase():'')+'</span></div>';   // (v175: the firms' sizes, the one calling lit, where you stand and the next one's mark -- J4)
       h+='<div class="spRow"><span class="k" data-xpl="'+xq('Ad boards round the pitch: '+S.ads.length+' of '+S.boards+' taken'+(S.lvl<STAD_MAX?'; more with bigger stands.':'.'))+'">BOARDS</span><span class="v">'+S.ads.length+' of '+S.boards+' taken</span>'+tier(null,'board')+'<span class="amt">'+money(f.boardsWk)+'/wk</span></div>';
@@ -21921,13 +21941,13 @@
           +(o.m?'<div class="spBonus">BONUS · '+dealMetTxt(o.m)+'</div>':''); }
       h+='</div>';
     } else {
-      // Money: the gate and the ticket price, then the club's books
+      // TICKET (v263; Money before): the gate, and the ticket rate a stand
       h+='<div class="stTiles">'+[['FANS',Math.round(f.loyalty).toLocaleString(),'Club loyalty: '+Math.round(f.loyalty).toLocaleString()+' fans, everyone who’d ever come.','var(--warn)'],
         ['SEATS',f.capacity.toLocaleString(),'Capacity: '+f.capacity.toLocaleString()+' seats, '+L.n.toLowerCase()+'.'],
         d.lastGate?['LAST CROWD',d.lastGate.att.toLocaleString()+(d.lastGate.att>=d.lastGate.cap?' · FULL':' · '+Math.round(d.lastGate.att/Math.max(1,d.lastGate.cap)*100)+'%'),'The last home game’s crowd: '+d.lastGate.att.toLocaleString()+' of '+d.lastGate.cap.toLocaleString()+' seats. Not every fan comes to every game: more come when the tickets are cheap, you’re high in the table or the game’s big, every one for a derby. How many, you see on the day.']
           :['LAST CROWD','—','Nobody’s come through the gate yet. Not every fan comes to every game: you’ll see how many in the stands on the day, and in THE GATE at full time.'],
         d.lastGate?['LAST GATE',money(d.lastGate.gate),'The gate at the last home game: '+money(d.lastGate.gate)+'.','var(--good)']:['LAST GATE','—','What the last home game took at the gate: none played yet.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b'+(t[3]?' style="color:'+t[3]+'"':'')+'>'+t[1]+'</b></div>').join('')+'</div>';   // (v175: four tiles, the words a tap away -- J4)
-      h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/Money">'+seatTable(d,f)+'<div class="bpSect">THE BOOKS</div>'+mgFinanceTab(d)+'</div>';   // (v259: in a box, paged)
+      h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/Ticket">'+seatTable(d,f)+'</div>';   // (v259: in a box, paged; v263: TICKET, the ticket rate a stand -- THE BOOKS in Finances)
     }
     if(stadNote){ h+='<div class="stNote">'+stadNote+'</div>'; stadNote=''; }
     return '<div class="stTpl tplPage">'+h+'</div>'; }   // (v259: as its templates, no frame round it)
@@ -22293,15 +22313,20 @@
   let matchReturn='menu';   // where Esc/finish returns after a match: 'menu' or 'hub'
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
-    club:    {title:'CLUBHOUSE', sub:'the clubhouse: what the club can build, contracts, the news, your career', tabs:['Club','Squad','News','League','Fixtures','Decorate']},   // (v244: DECORATE off the hub, the Clubhouse's last tab)
-    train:   {title:'TRAINING', sub:'the training pitch: your tactics, who you take and your subs, and your coaches', tabs:['Tactics','Selection','Staff','Pitch']},
+    club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
+    train:   {title:'TRAINING', sub:'the training pitch: your tactics, who you take and your subs, and the pitch', tabs:['Tactics','Selection','Pitch']},
+    staff:   {title:'STAFF', sub:'your coaches', tabs:null},   // (v263: Training's Staff, its own page)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
     physio:  {title:'PHYSIO', sub:'stamina on match day, and injuries', tabs:null},
     scouting:{title:'SCOUTING', sub:'what a player is really worth', tabs:['Reports','Assignments','Network']},
     academy: {title:'ACADEMY', sub:'your own youngsters, and their coach', tabs:['Prospects','Coach','Facilities']},
-    stadium: {title:'STADIUM', sub:'tickets, stands, sponsors and the money', tabs:['Money','Stands','Sponsors']},
+    stadium: {title:'STADIUM', sub:'tickets and stands', tabs:['Ticket','Stands']},   // (v263: Money as TICKET, its books to Finances; Sponsors to Finances)
+    finance: {title:'FINANCES', sub:'the money, contracts and sponsors', tabs:['Overview','Contracts','Sponsors']},   // (v263)
     review:  {title:'SEASON REVIEW', sub:'how the season went', tabs:null},
     decor:   {title:'DECORATE', sub:'trees, flowers and things for the campus', tabs:['Trees','Garden','Plaza']},
+    news:    {title:'NEWS', sub:'the club’s news', tabs:null},   // (v263: the hub's NEWS box -- the Clubhouse's News before)
+    fixtures:{title:'FIXTURES', sub:'your games, and the league', tabs:['Fixtures','League']},   // (v263: the hub's FIXTURES box)
+    history: {title:'THE CLUB', sub:'the club now, its history and its records', tabs:null},   // (v263: the hub's CLUB OVERVIEW box -- the Clubhouse's Club before)
   };
   // THE CLUB'S BUILDINGS. The clubhouse is the club's keep: a new career has the shed, the stadium as it is and a rough
   // training pitch, and each clubhouse after it -- the money's all it takes (v108: it used to wait for the next league up
@@ -22390,7 +22415,7 @@
   const xq=t=>mgEsc(String(t)).replace(/"/g,'&quot;');   // (words for a data-xpl)
   const kMoney=v=>{ v=Math.round(v||0); return (v<0?'−':'')+kPrice(Math.abs(v)); };
   const CL_IC={club:'clubhouse',train:'training',stadium:'stadium',physio:'physio',scouting:'scouting',academy:'academy'};
-  function mgClubTab(d){ const L=lvOf(d,'club'), N=CLUB_LV[L+1], pos=mgPos(d), M=d.manager, R=d.rec||{};
+  function mgClubTab(d){ const pos=mgPos(d), M=d.manager, R=d.rec||{};
     const f=computeFinance(d), pre=d.phase==='summer'||d.phase==='winter', nv=pre?shirtSales(d).wk:weekNetNow(d,f), tm=d.tm??MOR0, fans=Math.round(d.loyalty||0), fd=d.loyD||0, b=Math.round(d.budget||0);
     const kv=(ic,l,v,x,col,cls)=>'<div class="clKv'+(cls?' '+cls:'')+'" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span class="clLbl">'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
     const H=M.history, seasons=H.length+(d.phase==='review'?0:1);
@@ -22399,18 +22424,11 @@
       +kv('fans','Fans',fans.toLocaleString()+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+fans.toLocaleString()+(fd?' ('+(fd>0?'+':'')+fd+' after your last game).':'.'))
       +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
-      +'<div class="tplWell clGap">HISTORY</div>'
+      +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
       +kv('calendar','Seasons',String(seasons),seasons+' season'+(seasons>1?'s':'')+' in charge of '+d.clubName+'.')
       +kv('upgrade','Promotions',String(M.promotions),M.promotions?M.promotions+' promotion'+(M.promotions>1?'s':'')+' won.':'No promotions yet.')
       +kv('trophy','Titles',String(M.titles),M.titles?M.titles+' league title'+(M.titles>1?'s':'')+'.':'No league titles yet.')
       +kv('clock','Now','Season '+d.season+(d.md>0?' · '+ordinal(pos):''),'Season '+d.season+', on now: '+MG_LEAGUE[d.tier]+(d.md>0?', '+ordinal(pos)+' after '+Math.min(d.md,MG_MD)+' of '+MG_MD+' games.':'.'))+'</div>';
-    const why=N&&bldBlock(d,'club');
-    const bld='<div class="tplBox clBox"><div class="tplWell">THE BUILDINGS</div>'
-      +(N?'<button class="clBld lit" data-mg="up" data-b="club"'+(why?' disabled':'')+'><i class="hic" data-ic="clubhouse"></i><span>CLUBHOUSE · MOVE IN</span><em class="clPrice">'+kPrice(N.cost)+'</em></button>'
-         :'<div class="clBld best" data-b="club" data-xpl="'+xq(CLUB_LV[L].n+': the best clubhouse there is, and everything open to you.')+'"><i class="hic" data-ic="clubhouse"></i><span>CLUBHOUSE · '+CLUB_LV[L].n.toUpperCase()+'</span></div>')
-      +CL_SIX.filter(id=>id!=='club').map(id=>{ const v=lvOf(d,id), lock=!v&&L<clubNeed(id,1);
-        return '<button class="clBld'+(lock?' lock':'')+'" data-mg="goto" data-b="'+id+'"><i class="hic" data-ic="'+CL_IC[id]+'"></i><span>'+CL_NM[id]+' · '+(v?'LEVEL '+v:'NOT BUILT')+'</span>'
-          +(lock?'<i class="hic clLk" data-ic="lock"></i>':'')+'</button>'; }).join('')+'</div>';
     const sur=x=>mgEsc(surname(x.name)).toUpperCase(), bwBy=R.bw&&Object.values(d.world.clubs).find(c=>c&&c.code===R.bw.opp)||{};   // (the biggest win's club: its code on the row, its name a tap away)
     const rec=(lbl,x,v,who,said,yet)=>'<div class="clKv clRk'+(x?'':' none')+'" data-xpl="'+xq(x?said:'Set '+yet+'.')+'"><span class="clLbl">'+lbl+'</span><em>'+(x?who:'')+'</em><b>'+(x?v:'–')+'</b></div>';
     const recs='<div class="tplBox clBox"><div class="tplWell">RECORDS</div>'
@@ -22421,7 +22439,55 @@
       +rec('Biggest win',R.bw,R.bw&&R.bw.gf+'–'+R.bw.ga,R.bw&&'v '+mgEsc(R.bw.opp).toUpperCase()+' · S'+R.bw.s,R.bw&&'The biggest win: '+R.bw.gf+'–'+R.bw.ga+' v '+(bwBy.name||R.bw.opp)+' (season '+R.bw.s+').','with your first win')
       +rec('Record signing',R.fp,R.fp&&kPrice(R.fp.fee),R.fp&&sur(R.fp),R.fp&&'The record signing: '+R.fp.name+', '+money(R.fp.fee)+'.','with your first fee paid')
       +rec('Record sale',R.fs,R.fs&&kPrice(R.fs.fee),R.fs&&sur(R.fs),R.fs&&'The record sale: '+R.fs.name+', '+money(R.fs.fee)+'.','with your first fee taken')+'</div>';
-    return '<div class="clTpl tplPage">'+now+bld+recs+'</div>'; }
+    return '<div class="clTpl tplPage">'+now+recs+'</div>'; }   // (v263: THE BUILDINGS gone -- the clubhouse's its own page, each building's on its own)
+  // (v263) THE CLUBHOUSE AS ONE PAGE: the club's town hall. On the left, as a building's page: its picture, the clubhouse
+  // it is and its level lit (THE CABIN · LEVEL 2 OF 4), its four levels in a row (done ✓, the one it's at lit, the next
+  // with its price) and your money against the next. On the right, in its well, what the next clubhouse UNLOCKS: a row a
+  // building -- its icon, its name, NEW for one it lets you put up, the level it can go to then -- and DECORATIONS and
+  // the SHIRT SPONSOR when they come with it; UPGRADE and its price bottom right. At the hall: EVERYTHING OPEN, each
+  // building as far as it goes, and no button (Nothing more to build on the left). Nothing else on it: each building's built up on its own page
+  // (v251-v262: the Clubhouse's Club tab had the club now, its history, THE BUILDINGS -- the clubhouse's MOVE IN among
+  // them -- and the records)
+  const TH_IDS=['train','physio','scouting','academy','stadium'], TH_NM={train:'TRAINING PITCH',physio:'PHYSIO',scouting:'SCOUTS’ HOUSE',academy:'ACADEMY',stadium:'STADIUM'};
+  function bldCapAt(id,cl){ let k=0; const mx=bldMax(id); while(k<mx&&clubNeed(id,k+1)<=cl) k++; return k; }   // (as far as a building can go with clubhouse cl)
+  // what clubhouse k brings over the one before it: [icon, NAME, new?, what, in words] a row
+  function thBrings(k){ const C=CLUB_LV[k], by='Clubhouse '+k+' ('+C.n.toLowerCase()+')', L=[];
+    for(const id of TH_IDS){ const a=bldCapAt(id,k-1), c=bldCapAt(id,k); if(c<=a) continue;
+      const nm=id==='stadium'?'the stadium':BLD_NAME[id], lv=id==='stadium'&&STAD_LEVELS[c]?' ('+STAD_LEVELS[c].n.toLowerCase()+')':'';
+      L.push([BLD_IC[id],TH_NM[id],!a,c===1?'LEVEL 1':'UP TO LEVEL '+c,
+        a?by+' lets you build '+nm+' up to level '+c+lv+' (up to level '+a+' now).':by+' lets you put up '+nm+(c>1?' and build it up to level '+c:'')+'.']); }
+    if(DECOR_CL===k) L.push(['decorate','DECORATIONS',true,'TREES, GARDEN, PLAZA',by+' opens DECORATE: trees, flowers and things for the campus.']);
+    if(k===2) L.push(['shirt','SHIRT SPONSOR',true,'ON OFFER',by+' opens the shirt to sponsors: their offers come in the Monday papers.']);
+    return L; }
+  function mgTownHall(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, top=L>=mx, nx=L+1, N=top?null:CLUB_LV[nx], b=Math.round(d.budget||0), why=top?null:bldBlock(d,'club');
+    let l='<div class="bpPic">'+bldPic(d,CAMPUS_META.club[L],'club'+L)+'</div><div class="clId bpLvl'+(top?' lit':'')+'"><span class="clChip" data-xpl="'+xq(CLUB_LV[L].n+': clubhouse '+L+' of '+mx+'.')+'">'+CLUB_LV[L].n.toUpperCase()+'</span><span class="clChip">LEVEL '+L+' OF '+mx+'</span></div>';
+    const node=k=>{ const st=k<L?'done':k===L?'now':k===nx?'next':'later', C=CLUB_LV[k], B=thBrings(k);
+      return '<span class="clNode '+st+'" data-xpl="'+xq('Level '+k+', '+C.n.toLowerCase()+(k>L&&C.cost?': '+money(C.cost):'')+'. '+(k===1?'Where every club starts.':'It unlocks '+andList(B.map(x=>x[1].toLowerCase()))+'.'))+'"><b>'+(st==='done'?'✓ ':'')+'LEVEL '+k+'</b>'
+        +(st==='next'?'<em>'+kPrice(C.cost)+'</em>':'')+'</span>'; };
+    l+='<span class="tplLbl">LEVELS</span><div class="clNodes">'+Array.from({length:mx},(_,i)=>node(i+1)).join('')+'</div>';
+    l+=top?'<div class="clGo"><span class="clHave" data-xpl="The hall: the best clubhouse there is.">Nothing more to build</span></div>'
+      :'<div class="clGo"><span class="clHave'+(b<N.cost?' short':'')+'" data-xpl="'+xq(capFirst(N.n.toLowerCase())+' (clubhouse '+nx+') costs '+money(N.cost)+'; you have '+money(b)+'.')+'">'+kMoney(Math.max(0,b))+' / '+kPrice(N.cost)+'</span></div>';
+    const row=x=>'<div class="thRow'+(top?' top':'')+'" data-xpl="'+xq(x[4])+'"><i class="hic" data-ic="'+x[0]+'"></i><span>'+x[1]+'</span>'+(x[2]&&!top?'<em>NEW</em>':'')+'<b>'+x[3]+'</b></div>';
+    let r;
+    if(top){ const all=TH_IDS.map(id=>{ const c=bldCapAt(id,L), nm=id==='stadium'?'the stadium':BLD_NAME[id]; return [BLD_IC[id],TH_NM[id],false,'UP TO LEVEL '+c,capFirst(nm)+' can go up to level '+c+', as far as it goes.']; })
+        .concat([['decorate','DECORATIONS',false,'OPEN','DECORATE is open: trees, flowers and things for the campus.'],['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors.']]);
+      r='<div class="tplWell thWell"><span><i class="hic" data-ic="yes"></i>EVERYTHING OPEN</span><b>'+CLUB_LV[L].n.toUpperCase()+'</b></div>'+all.map(row).join(''); }   // (no button: seven rows and it fill the page at 340 high)
+    else r='<div class="tplWell thWell"><span><i class="hic" data-ic="upgrade"></i>LEVEL '+nx+' UNLOCKS</span><b>'+N.n.toUpperCase()+'</b></div>'+thBrings(nx).map(row).join('')
+      +'<div class="clGo bpAct"><button class="tplBtn pri" data-mg="up" data-b="club"'+(why?' disabled data-xpl="'+xq(why)+'"':'')+'><i class="hic" data-ic="upgrade"></i>UPGRADE · '+kPrice(N.cost)+'</button></div>';
+    return '<div class="bpTpl tplPage thTpl"><div class="tplBox bpL">'+l+'</div><div class="tplBox bpR">'+r+'</div></div>'; }
+  // (v263) FINANCES' OVERVIEW: four tiles across the top -- the bank, a week's money (pre-season, what the shirts bring),
+  // the wages a week, the season's transfers, in and out -- then the books in a box, paged (the Stadium's Money had them,
+  // v259-v262, under the tickets)
+  function mgFinanceOverview(d){ const f=computeFinance(d), b=Math.round(d.budget||0), pre=d.phase==='summer'||d.phase==='winter', nv=pre?shirtSales(d).wk:weekNetNow(d,f);
+    const T=(d.tx||[]).filter(x=>x.s===d.season), spent=T.filter(x=>x.dir==='in').reduce((a,x)=>a+x.fee,0), got=T.filter(x=>x.dir==='out').reduce((a,x)=>a+x.fee,0), net=got-spent;
+    const sg=v=>(v<0?'−':'+')+money(Math.abs(Math.round(v)));
+    const tile=(l,v,x,col)=>'<div class="clTile" data-xpl="'+xq(x)+'"><i class="clLbl">'+l+'</i><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
+    return '<div class="stTpl tplPage fnTpl"><div class="stTiles">'
+      +tile('BANK',(b<0?'−':'')+money(Math.abs(b)),'Budget: '+money(b)+(b<0?', in the red: you can’t buy or sign anyone until you’re back in the black. Selling still works.':'.'),b<0?'var(--bad)':'')
+      +tile(pre?'A WEEK, PRE-SEASON':'A WEEK',sg(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+sg(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
+      +tile('WAGES','−'+money(Math.round(f.wageWk)),'The wages: '+money(Math.round(f.wageWk))+' a week, your players’ and your coaches’.')
+      +tile('TRANSFERS',T.length?sg(net):'–','This season’s transfers: '+money(spent)+' spent, '+money(got)+' received.',T.length?(net>=0?'var(--good)':'var(--bad)'):'')
+      +'</div><div class="tplBox tplRows stBox" data-pages="ST:finance/Overview">'+mgFinanceTab(d,true)+'</div></div>'; }
   // A BUILDING'S SCREEN (v173, the handoff's J4): one screen for the training pitch, the physio, the scouts' network
   // and the academy's facilities -- and for one not yet up. Its picture; its name and its level as pips (or NOT BUILT,
   // or the clubhouse it waits for, as a chip); what it does as the numbers it changes, a tile each (o.tiles(level):
@@ -22769,7 +22835,7 @@
     const row=(cls,md,nm,right,home)=>'<div class="mgFx'+(cls?' '+cls:'')+'"><span class="md">'+md+'</span><span class="nm">'+(home?'<i class="hic" data-ic="home"></i>':'')+nm+'</span>'+right+'</div>';
     const rate=id=>'<span class="fxR">'+clubRating(d,id,true)+'</span>', NEXT='<span class="fxNext">NEXT</span>';
     const none=mine.length?'':'<span class="tplPanel fxNone" data-xpl="'+xq(!cur?'The cups start with next season.':d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">'+(cur?'NO CUPS':'NO CUPS YET')+'</span>';
-    let h='<div class="tplBox fxBox tplRows tplPage" data-pages="FX:club/Fixtures"><div class="fxTop fitKeep">'+tplSeg('fxc',[['lg',MG_LEAGUE[d.tier].toUpperCase()]].concat(mine.map(k=>[k,CUP[k].name.toUpperCase()])),on)+none+'</div>'
+    let h='<div class="tplBox fxBox tplRows tplPage" data-pages="FX:fixtures/Fixtures"><div class="fxTop fitKeep">'+tplSeg('fxc',[['lg',MG_LEAGUE[d.tier].toUpperCase()]].concat(mine.map(k=>[k,CUP[k].name.toUpperCase()])),on)+none+'</div>'
       +'<div class="fxCols fitKeep"><span class="md">WEEK</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div>';
     if(on==='lg') L.fx.forEach((day,i)=>{ const m=day.find(x=>x[0]===d.clubId||x[1]===d.clubId);
       if(m){ const home=m[0]===d.clubId, opp=home?m[1]:m[0], next=nx&&nx.kind==='league'&&i===d.md;
@@ -22798,7 +22864,7 @@
       h+=finRow(CUP[k].name,run.toLowerCase().replace(/^./,c=>c.toUpperCase()),true,/WINNERS/.test(run)?'var(--good)':/^OUT|RUNNERS/.test(run)?'var(--bad)':'var(--ink)');
       if(k==='cl'){ const G=C.cl.gr.find(g=>g.ids.includes(d.clubId)); if(G) mgTableOf(G.ids,G.fx).forEach((r,i)=>{ h+=finRow((i+1)+'. '+mgEsc(mgNameOf(d,r.id)),r.p+' played · '+r.pts+' pts',false,r.id===d.clubId?'var(--good)':'#cfe7d2'); }); } }
     return h||'<div class="mgSum"><span class="clChip dim" data-xpl="'+xq(d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">NO CUPS</span></div>'; }
-  function mgFinanceTab(d){ const f=computeFinance(d); let h=finRow('Budget',money(d.budget),true,d.budget<0?'var(--bad)':'var(--good)');
+  function mgFinanceTab(d,noBud){ const f=computeFinance(d); let h=noBud?'':finRow('Budget',money(d.budget),true,d.budget<0?'var(--bad)':'var(--good)');   // (v263: none under Finances' BANK)
     if(d.budget<0) h+='<div class="mgHint" style="color:var(--bad)">In the red: you can’t buy or sign anyone until you’re back in the black. Selling still works.</div>';
     h+='<div class="bpSect">EVERY WEEK OF THE SEASON</div>'+finRow('Partners',money(f.sponsorWk))+finRow('Broadcast',money(f.broadcastWk))+finRow('Shirt sales (each Monday)',money(f.shirtWk))
       +(f.commercialWk>0?finRow('Sponsors & boards',money(f.commercialWk)):'')+finRow('Wages','−'+money(f.wageWk),false,'var(--bad)');
@@ -22977,7 +23043,7 @@
   // (v253) THE CLUBHOUSE'S NEWS AS ITS TEMPLATE: a box across the page, the season and the week in its well (on every
   // page), the news a row each, newest first -- the week small over the story -- the pages at its foot
   function mgHeadlinesTab(d){ const N=(d.news||[]).slice(0,45);
-    return '<div class="tplBox nwBox tplRows tplPage" data-pages="NW:club/News"><div class="tplWell fitKeep"><i class="hic" data-ic="news"></i>SEASON '+d.season+' · '+mgEsc(mgWeekShort(d)).toUpperCase()+'</div>'
+    return '<div class="tplBox nwBox tplRows tplPage" data-pages="NW:news/"><div class="tplWell fitKeep"><i class="hic" data-ic="news"></i>SEASON '+d.season+' · '+mgEsc(mgWeekShort(d)).toUpperCase()+'</div>'
       +(N.length?N.map(n=>'<div class="mgNews nwRow"><i>S'+n.s+' · '+mgEsc(n.w).toUpperCase()+'</i><b>'+mgEsc(n.t)+'</b></div>').join(''):'<div class="mgNews nwRow"><b>No news yet.</b></div>')+'</div>'; }
   function mgTableHtml(d,t){ const T=mgTable(d,t);
     let h='<table class="mgTbl"><thead><tr><th>#</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead>';
@@ -22989,7 +23055,7 @@
   // its own, the division's top scorers and its last results (the playoffs' too) -- the pages at its foot
   const tplSeg=(key,opts,cur)=>'<div class="tplSeg fitKeep">'+opts.map(([v,l])=>'<button class="tplSegB'+(String(v)===String(cur)?' lit':'')+'" data-mg="filt" data-k="'+key+'" data-v="'+v+'">'+l+'</button>').join('')+'</div>';
   function mgTablesTab(d){ const t=MGUI.ntier||d.tier;
-    return '<div class="tplBox lgBox tplRows tplPage" data-pages="LG:club/League">'+tplSeg('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x].toUpperCase()]),t)+mgTableHtml(d,t)
+    return '<div class="tplBox lgBox tplRows tplPage" data-pages="LG:fixtures/League">'+tplSeg('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x].toUpperCase()]),t)+mgTableHtml(d,t)
       +'<div class="fitBreak lgMore">'+mgScorersTab(d)+'</div><div class="fitBreak lgMore">'+mgResultsTab(d,true)+'</div></div>'; }
   function mgResultsTab(d,inBox){ const t=MGUI.ntier||d.tier, last=Math.min(d.md,MG_MD)-1; let h=inBox?'':mgChips('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x]]),t);   // (v253: in the League's box, its row of choices above)
     const P=d.po&&d.po[t];
@@ -23070,16 +23136,16 @@
     if(!gk||gk.role!=='GK') w.push(bad('No goalkeeper in goal — pick one in Training'));
     // (v153) WHAT HAS A DEADLINE: when a bid for one of yours lapses, a club's answer to yours stands, a sponsor's offer
     // lapses, the window shuts (two weeks or less), and the deals that end with the season (its last eight weeks; it was six)
-    if((d.phase==='league'&&d.md>=MG_MD-8)||d.phase==='playoffs'){ const n=d.roster.filter(p=>(p.until||0)<=d.season&&p.cGo!==d.season&&!p.loan).length; if(n) w.push(info(n+' contract'+(n>1?'s end':' ends')+' this season — renew in the Clubhouse')); }
+    if((d.phase==='league'&&d.md>=MG_MD-8)||d.phase==='playoffs'){ const n=d.roster.filter(p=>(p.until||0)<=d.season&&p.cGo!==d.season&&!p.loan).length; if(n) w.push(info(n+' contract'+(n>1?'s end':' ends')+' this season: renew in Finances')); }
     const lapse=(n,last)=>last?' — '+(n===1?'it lapses':last===n?'they lapse':last>1?last+' lapse':'one lapses')+' this week':' — two weeks to answer';
     if(mgWindowOpen(d)&&lvOf(d,'market')&&(d.offers||[]).length){ const O=d.offers, last=O.filter(o=>(d.wkN||0)-(o.wk??(d.wkN||0))>=1).length;
       w.push(info(O.length+' bid'+(O.length>1?'s':'')+' for your players'+lapse(O.length,last)+' · Transfers')); }
     for(const B of (d.bids||[]).filter(B=>B.st==='yes'||B.st==='more')){ const f=mgFind(d,B.pid); if(!f||!f.club) continue;
       w.push(info(B.st==='yes'?mgEsc(f.club.name)+' say yes for '+mgEsc(surname(f.p.name))+' — sign him before the window shuts · Transfers':mgEsc(f.club.name)+' want more for '+mgEsc(surname(f.p.name))+' — answer this week or they give up · Transfers')); }
     { const S=(d.spOff||[]); if(S.length){ const last=S.filter(o=>(d.weeks||0)-(o.at??(d.weeks||0))>=1).length;
-      w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Stadium')); } }
+      w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Finances')); } }
     if(mgWindowOpen(d)&&lvOf(d,'market')&&!isDeadline(d)){ const wl=mgWindowWeeks(d); if(wl<=2) w.push(info('The transfer window shuts '+(wl<=1?'this week':'in two weeks'))); }
-    { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Clubhouse')); }
+    { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Finances')); }
     { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Training')); }
     { const tm=d.tm??MOR0; if(tm<4.5||tm>=8) w.push((tm<4.5?bad:info)('The dressing room is '+tmWord(tm))); }
     { const out=d.roster.filter(p=>p.wantsOut); if(out.length) w.push(info(out.map(p=>surname(p.name)).join(', ')+(out.length>1?' want':' wants')+' to leave')); }
@@ -23088,7 +23154,10 @@
     const wEl=document.getElementById('chWarn'), many=w.length>4&&!MGUI.warnAll;   // (v153: four at most, the rest a tap away)
     wEl.style.display=w.length?'block':'none'; wEl.innerHTML=(many?w.slice(0,3):w).join('  ·  ')+(w.length>4?'  <button class="chMore" data-hub="warnall">'+(many?'+'+(w.length-3)+' MORE':'LESS')+'</button>':'');
     const badge=(id,n,t)=>{ const el=document.querySelector('#chCampus [data-bldg="'+id+'"] .bBadge'); if(el){ el.textContent=n||''; el.style.display=n?'block':'none'; el.title=t||''; } };
-    { const H=hubWaiting(d); badge('club',0,''); badge('train',H.train.n,H.train.t); badge('stadium',H.stad.n,H.stad.t); badge('market',H.market.n,H.market.t); }   // (v153: WHAT'S WAITING ON YOU)
+    { const H=hubWaiting(d); badge('club',0,''); badge('train',H.train.n,H.train.t); badge('stadium',0,''); badge('market',H.market.n,H.market.t);   // (v153: WHAT'S WAITING ON YOU)
+      const ask=d.roster.filter(p=>p.cAsk).length; badge('finance',ask+H.stad.n,[ask?ask+(ask>1?' men want':' man wants')+' a new deal':'',H.stad.t].filter(Boolean).join(' · ')); }   // (v263: a man asking for a new deal, a sponsor's offer waiting -- Finances'; not every deal that ends this season)
+    { const el=document.querySelector('#careerHub .cpDecor'), lk=lvOf(d,'club')<DECOR_CL;   // (v263: DECORATE, locked till clubhouse 3)
+      if(el){ el.classList.toggle('lock',lk); const ic=el.querySelector('.hic'); if(ic&&ic.dataset.ic!==(lk?'lock':'decorate')){ ic.dataset.ic=lk?'lock':'decorate'; hubIcons(); } } }
     badge('academy',lvOf(d,'academy')?(d.youth||[]).length:0);
     for(const id of ['market','physio','scouting','academy']){ const el=document.querySelector('#chCampus [data-bldg="'+id+'"]'); if(!el) continue;   // (a plot: its price; not yet: the clubhouse it needs)
       const L=lvOf(d,id), need=clubNeed(id,1), lock=!L&&lvOf(d,'club')<need, pc=el.querySelector('.bPrice');
@@ -23133,7 +23202,7 @@
   // meet the squad (the clubhouse's Squad), answer the phone (Transfers: it rings in pre-season), play your first match
   // -- each a tap to where it's done, ✕ to put it away; gone by itself when all four are. A new career dropped you on
   // the campus with nothing to say what to do first
-  function fwSteps(d){ const F=d.fw||{}; return [['nine','Pick your nine','train',!!F.nine],['squad','Meet the squad','club',!!F.squad],['phone','Answer the phone','market',!!lvOf(d,'market')],['play','Play your first match',null,mgForm(d).length>0]]; }
+  function fwSteps(d){ const F=d.fw||{}; return [['nine','Pick your nine','train',!!F.nine],['squad','Meet the squad','finance',!!F.squad],['phone','Answer the phone','market',!!lvOf(d,'market')],['play','Play your first match',null,mgForm(d).length>0]]; }
   function fwPaint(d){ let el=document.getElementById('cpFirst'); const main=document.querySelector('#careerHub .cpMain'); if(!main) return;
     if(!el){ el=document.createElement('div'); el.id='cpFirst'; el.className='cpFirst'; main.appendChild(el); }
     const S=d.fw&&!d.fw.off?fwSteps(d):null; if(S&&S.every(x=>x[3])) d.fw.off=1;
@@ -23222,7 +23291,7 @@
   function tpIcons(root){ (root||document).querySelectorAll('.hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }   // (v246: any screen's icons)
   try{ tpIcons(document); }catch(e){}   // (v247: what's written into the page from the start -- EXIT LAB's mark among them)
   function hubIcons(){ document.querySelectorAll('#careerHub .hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }
-  const BLD_IC={club:'clubhouse', train:'training', stadium:'stadium', market:'transfers', physio:'physio', scouting:'scouting', academy:'academy'};
+  const BLD_IC={club:'clubhouse', train:'training', staff:'coach', stadium:'stadium', market:'transfers', finance:'funds', physio:'physio', scouting:'scouting', academy:'academy'};
   function hubBldIc(el,k){ const ic=el.querySelector('.hic'); if(!ic) return; const want=k||BLD_IC[el.dataset.bldg]; if(ic.dataset.ic!==want){ ic.dataset.ic=want; hubIcons(); } }
   // (v244) THE BOXES ROUND THE CAMPUS. The news: its two latest headlines, and how many have come in since you last read
   // it (the Clubhouse's News). The fixtures: your next three games, each marked home, a derby or a cup tie. The next
@@ -23259,7 +23328,7 @@
   // middle of it in the middle -- and its buildings to tap; a building opens with the camera going in on it, and coming
   // back out to the campus closes it the same way
   const CPV={s:1, tx:0, ty:0, busy:false, zoomed:null, key:''};
-  const CP_NAMES={club:'CLUBHOUSE', train:'TRAINING', market:'TRANSFERS', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
+  const CP_NAMES={club:'CLUBHOUSE', train:'TRAINING', staff:'STAFF', market:'TRANSFERS', finance:'FINANCES', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
   // what stands on the campus: the clubhouse and the training pitch at their levels, each building or its plot (a plot
   // once its clubhouse is up), as the meta has them, with the building each is
   function cpPieces(d){ const M=CAMPUS_META, cl=Math.max(1,lvOf(d,'club')), P=[Object.assign({id:'club'},M.club[cl]), Object.assign({id:'train'},M.train[Math.max(1,lvOf(d,'train'))])];
@@ -23439,8 +23508,8 @@
   // THE BUILDING SCREEN: its tabs up in the header line, its body below (over pages if it's long, or holding panes that
   // are), and a message, if there is one, as a toast along the bottom. A fresh building or tab starts on page 1.
   function paintBuilding(top){ const id=curBldg, b=MG_BLDGS[id]; if(!b) return; if(b.tabs&&!b.tabs.includes(curTab[id])) curTab[id]=b.tabs[0]; const t=b.tabs?curTab[id]:null;   // (a tab that's gone: the first)
-    { const D=CAREER&&CAREER.data; if(D&&D.fw&&id==='club'&&t==='Squad') D.fw.squad=1; }   // (v157: YOUR FIRST WEEK)
-    { const D=CAREER&&CAREER.data; if(D&&id==='club'&&t==='News'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
+    { const D=CAREER&&CAREER.data; if(D&&D.fw&&id==='finance'&&t==='Contracts') D.fw.squad=1; }   // (v157: YOUR FIRST WEEK; v263: the squad's in Finances' Contracts)
+    { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
     document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'">'+x+'</button>').join(''):'';
@@ -23462,9 +23531,13 @@
     if(BLD_LV[id]&&!lvOf(d,id)) return mgBuildBody(d,id);                                         // (not up yet: what it'd cost, or what it needs)
     if(id==='decor'&&lvOf(d,'club')<DECOR_CL) return mgDecorLocked(d);
     const t=b.tabs?(b.tabs.includes(curTab[id])?curTab[id]:b.tabs[0]):null;   // (a tab that's gone -- v116's Subs, Concessions -- the first)
-    if(id==='club') h+=t==='Squad'?mgSquadTab(d):t==='News'?mgHeadlinesTab(d):t==='League'?mgTablesTab(d)
-      :t==='Fixtures'?mgFixturesTab(d):mgClubTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='train') h+=t==='Pitch'?mgTrainTab(d):t==='Selection'?mgSelectTab(d):t==='Staff'?mgStaffTab(d):renderTactics(d,tacPhase);
+    if(id==='club') h+=mgTownHall(d);   // (v263: one page)
+    else if(id==='history') h+=mgClubTab(d);
+    else if(id==='news') h+=mgHeadlinesTab(d);
+    else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
+    else if(id==='train') h+=t==='Pitch'?mgTrainTab(d):t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase);
+    else if(id==='staff') h+=mgStaffTab(d);
+    else if(id==='finance') h+=t==='Contracts'?mgSquadTab(d):t==='Sponsors'?renderStadiumTab(d,'Sponsors'):mgFinanceOverview(d);
     else if(id==='physio') h+=mgPhysioBody(d);
     else if(id==='market') h+=t==='Free agents'?mgFreeTab(d):t==='Offers'?mgOffersTab(d):t==='Selling'?mgSellingTab(d):t==='Bids'?mgBidsTab(d):mgSearchTab(d);
     else if(id==='scouting') h+=t==='Assignments'?mgAssignTab(d):t==='Network'?mgNetworkTab(d):mgReportsTab(d);
@@ -23491,7 +23564,7 @@
       case 'papers': pileShow(d,true); return;
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
-      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='club'&&curTab.club==='Squad'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; break;   // (v252: the squad's man, in short)
+      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='finance'&&curTab.finance==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; break;   // (v252: the squad's man, in short)
       case 'talkcard': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(talkedThisWeek(d,p)){ say(TALK_AGAIN); break; }   // (v152: A WORD WITH HIM, from his card)
         const m0=p.mor??MOR0, L=mgTalk(d,p), up=Math.round(((p.mor??MOR0)-m0)*10)/10; MGUI.talk={pid, w:d.weeks||0, L:L.concat(up>0?['mood +'+up.toFixed(1)]:[])}; mgSave(d); break; }
       case 'bidset': { const f=mgFind(d,pid); if(!f||!f.club) break; const ask=mgAsk(d,f.p,f.club), want=ds.v!=null?+ds.v:mgRound(ask*(+ds.k));   // (v151: a quick figure, or one typed)
@@ -23638,7 +23711,7 @@
   function pauseFromMatch(){ if(matchReturn==='hub' && CAREER){ document.getElementById('stageWrap').classList.remove('menuMode'); showHubScreen(); } else { resumable=true; showStartMenu(); } }
   document.getElementById('careerHub').addEventListener('click',e=>{
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
-    const tb=e.target.closest('[data-tab]'); if(tb){ if(curBldg==='club'&&tb.dataset.tab==='Decorate'){ openBuilding('decor'); return; }   // (v244: the trees, the garden and the plaza)
+    const tb=e.target.closest('[data-tab]'); if(tb){
       if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null}); paintBuilding(true); } return; }
     if(e.target.closest('#bpMsg')){ document.getElementById('bpMsg').classList.remove('on'); return; }
     const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; paintBuilding(); return; }
@@ -23664,10 +23737,11 @@
     const h=e.target.closest('[data-hub]'); if(!h) return;
     if(h.dataset.hub==='menu') hubMenuOpen(); else if(h.dataset.hub==='bldgback') hideBldg(); else if(h.dataset.hub==='decor') openBuilding('decor');
     else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nothing new in the papers.'); return; } pileShow(d,true); pilesBtn(d); } }
-    else if(h.dataset.hub==='news'){ curTab.club='News'; openBuilding('club'); }   // (v244: the news box -- the Clubhouse's News)
-    else if(h.dataset.hub==='fixtures'){ curTab.club='Fixtures'; openBuilding('club'); }   // (and the fixtures box, its Fixtures)
+    else if(h.dataset.hub==='news') openBuilding('news');   // (v244: the news box; v263: its own page)
+    else if(h.dataset.hub==='fixtures'){ curTab.fixtures='Fixtures'; openBuilding('fixtures'); }   // (and the fixtures box, the fixtures and the league)
+    else if(h.dataset.hub==='overview') openBuilding('history');   // (v263: the club overview, THE CLUB -- now, its history, its records)
     else if(h.dataset.hub==='fwoff'){ const d=CAREER&&CAREER.data; if(d&&d.fw){ d.fw.off=1; mgSave(d); renderHub(); } }   // (v157: YOUR FIRST WEEK)
-    else if(h.dataset.hub==='fwgo'){ const d=CAREER&&CAREER.data; if(d){ const g=h.dataset.go; if(g==='club') curTab.club='Squad'; openBuilding(g); } }
+    else if(h.dataset.hub==='fwgo'){ const d=CAREER&&CAREER.data; if(d){ const g=h.dataset.go; if(g==='finance') curTab.finance='Contracts'; openBuilding(g); } }
     else if(h.dataset.hub==='fwplay'){ const b=document.querySelector('#chBottom .chPlay'); if(b) b.classList.add('flash'), setTimeout(()=>b.classList.remove('flash'),900); }
     else if(h.dataset.hub==='warnall'){ MGUI.warnAll=!MGUI.warnAll; renderHub(); }   // (v153: every warning, or the first three)
     else if(h.dataset.hub==='move'){ hideBldg(); Object.assign(PLACE,{on:true,k:null,idx:-1,move:true,buy:false}); placeUI(); }

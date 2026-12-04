@@ -78,7 +78,7 @@ const hit = await page.evaluate(() => { const el = document.querySelector('#cpFi
 ok(hit && hit.right && hit.below, 'the smallest button (YOUR FIRST WEEK\'s ✕, ' + (hit && hit.w + 'x' + hit.h) + ' px) takes a tap 6 px off it, to the side and below');
 
 // --- TEXT SIZE (v158-v241; v242: gone -- the career's text as it is) ----------------------------------------------------------
-const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('#setRows [data-pref="text"]'); curTab.club='Squad'; openBuilding('club'); paintBuilding();
+const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('#setRows [data-pref="text"]'); curTab.finance='Contracts'; openBuilding('finance'); paintBuilding();
   const z=getComputedStyle(document.getElementById('bpBody')).zoom, big=document.documentElement.dataset.text||''; hideBldg(); return { opt, z, big, pref:PREFS.text }; })()`);
 ok(!ts.opt && +ts.z === 1 && !ts.big && ts.pref === 'n', 'v242: no TEXT SIZE in Settings any more; a building\'s screens at their own size (zoom ' + ts.z + ')');
 

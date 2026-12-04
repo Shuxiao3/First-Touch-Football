@@ -502,6 +502,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
   see-through middle and a line drawing over the name, and their sizes and places as they were.
+- **The career's pages rearranged, and the Clubhouse a town hall (v263).** The rail down the left: CLUBHOUSE,
+  TRAINING, STAFF, STADIUM, TRANSFERS, FINANCES, then the physio, the scouts' house and the academy. The Clubhouse is
+  one page now, like a town hall: on the left its picture, the clubhouse it is and its level, its four levels in a row
+  (the next with its price) and your money against it; on the right, what the next level unlocks, a row each (a
+  building it lets you put up, marked NEW, or how far one can go then; the decorations with clubhouse 3, the shirt
+  sponsor with the cabin), and UPGRADE with its price. Nothing else to build on it: each building is built up on its
+  own page. At the hall, EVERYTHING OPEN. TRAINING has Tactics, Selection and Pitch; STAFF, its own button, the
+  coaches. FINANCES has Overview (the bank, a week's money, the wages and the season's transfers as tiles, the books
+  under them), Contracts (the squad and their deals, the Clubhouse's Squad before) and Sponsors (the Stadium's before).
+  The Stadium has TICKET (the ticket rate a stand, its − and +; no BACK TO THE GOING RATE) and STANDS. The hub's NEWS
+  box opens the news, its FIXTURES box the fixtures and the league table, its CLUB OVERVIEW (MORE ›) THE CLUB: the
+  club now, its history and its records. DECORATE is a button on the campus beside PAPERS, a padlock on it till
+  clubhouse 3. FINANCES counts the men asking for a new deal and the sponsors' offers waiting, and the campus's lines
+  about them say Finances.
 - **Selection by swaps, nobody hurt picked, and a TEAM filter (v262).** On Training's Selection a man dragged onto
   another and the two change places, wherever they are: in the nine, on the bench or among the men not taken (on the
   bench and in the rest he used to go in where he was put, the others moving along). The bar he'll land on is lit
@@ -3762,6 +3776,20 @@ test, and like the Trap Lab the values are the game's settings.
   wage to sign for every point over its mid-table less three, and nobody bids for a man you signed on a free while
   he's on that deal (deadline day included) unless you list him, he wants out or he's come on four points. See **He
   reads it first**, **Catch it or punch it** and **Free agents**.
+- **v263: the pages rearranged.** MG_BLDGS: club tabs null (mgTownHall), train ['Tactics','Selection','Pitch'],
+  staff (mgStaffTab, tabs null), stadium ['Ticket','Stands'], finance ['Overview','Contracts','Sponsors']
+  (mgFinanceOverview, mgSquadTab, renderStadiumTab(d,'Sponsors')), and three pages off the rail: news
+  (mgHeadlinesTab), fixtures ['Fixtures','League'] (mgFixturesTab, mgTablesTab) and history, THE CLUB (mgClubTab, its
+  three boxes without THE BUILDINGS). The hub's .chNews, .chFix and .chOver boxes carry data-hub news, fixtures and
+  overview; .cpDecor (data-hub="decor") opens the decor building, .lock and the lock icon while lvOf(d,'club') is
+  under DECOR_CL. mgTownHall draws .bpTpl.thTpl: the left box as a building's page (bldPic, .bpLvl, .clNodes, .clHave,
+  red when short), the right a .thWell and a .thRow (28 high: icon, name, NEW, what) for each of thBrings(next):
+  TH_IDS whose bldCapAt (as far as a building can go with a clubhouse) rises, DECORATIONS at DECOR_CL and the SHIRT
+  SPONSOR at 2; then data-mg="up" data-b="club". mgFinanceOverview: four .clTile tiles in .stTiles over
+  mgFinanceTab(d,true) (no Budget row) in .stBox. The ways to a man's deal (the papers' TALK TERMS, a signing's SEE
+  HIM, YOUR FIRST WEEK's Meet the squad) set curTab.finance='Contracts' and open finance. Paging keys follow the
+  pages (FX:fixtures/Fixtures, NW:news/, LG:fixtures/League, ST:finance/Sponsors, ST:stadium/Ticket,
+  ST:finance/Overview). Badges: club and stadium none; finance the men with cAsk plus hubWaiting's sponsors' offers.
 - **v262: Selection's swaps and the hurt out.** ensureLineup ends with lineupFit(d,lu): a man hurt in the nine swaps
   with the fittest best fit for his place on the bench (a keeper for a keeper), else among the men not taken; one
   hurt on the bench with the best of the men not taken. Each change in the nine goes on FIT_SW, and mgFitXI hands

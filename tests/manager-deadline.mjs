@@ -35,7 +35,7 @@ await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById(
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgMarketOpen(d); mgStoryShow(d); mgSave(d); renderHub(); return 1; })()`);
 
 // --- POPULARITY ----------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, P=d.roster.map(p=>popOf(d,p)), p=d.roster[0]; curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; mgSide='rate'; paintBuilding();
+r = await K(`(()=>{ const d=CAREER.data, P=d.roster.map(p=>popOf(d,p)), p=d.roster[0]; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; mgSide='rate'; paintBuilding();
   const el=document.querySelector('#bpBody .mgPop b'); return { P, ok:P.every(v=>Number.isInteger(v)&&v>=1&&v<=99), card:el?+el.textContent:null, want:popOf(d,p), name:p.name }; })()`);
 ok(r.ok && r.card === r.want, 'every man has a popularity, 1-99 (' + r.P.join(' ') + '), on his card: ' + r.name + ' ' + r.card);
 await K('hideBldg()');
@@ -140,7 +140,7 @@ r = await K(`(()=>{ const d=CAREER.data, o=window.__bb; d.pile={w:d.weeks, day:d
   const m=document.getElementById('pileModal'); return { stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, text:m.querySelector('.plPaper').textContent, btns:[...m.querySelectorAll('.plBtns button')].map(b=>b.textContent) }; })()`);
 ok(r.stamp === 'A BUYBACK DEAL' && /offer you/.test(r.title) && /buyback clause/.test(r.text) && r.btns.join() === 'SIGN HIM,NO THANKS,LATER', 'its paper: "' + r.title + '", the catch spelt out, SIGN HIM / NO THANKS / LATER');
 await page.click('#pileModal [data-pile="bbsign"]'); await page.waitForTimeout(120);
-r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid); if(!p) return null; curTab.club='Squad'; openBuilding('club'); MGUI.sel=p.id; mgSide='deal'; paintBuilding();
+r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid); if(!p) return null; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; mgSide='deal'; paintBuilding();
   const card=document.querySelector('#bpBody .mgCard').textContent; hideBldg(); mgSide='rate'; return { bb:p.bb, card:/BUYBACK/.test(card)&&card.includes(money(o.back)) }; })()`);
 ok(!!r && r.bb && r.bb.fee === (await K('window.__bb.back')) && r.card, 'SIGN HIM: he\'s yours, the clause on his card (who, for what, till when)');
 r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.cid]; const quiet=bbCheck(d).length;   // (he hasn't come on: nothing)

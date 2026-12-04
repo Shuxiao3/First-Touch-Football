@@ -5,7 +5,8 @@
 // one UNLOCKS, ticked. What's waiting on you counted on the rail (deals ending and men asking, your nine's keeper and
 // its hurt and tired, sponsors' offers, bids for your men and answers to yours), and what has a deadline inside two
 // weeks said on the campus, four at most and the rest a tap away. A deal running out said at the season's start too. On
-// a copy the test can reach.
+// a copy the test can reach. (v263: the clubhouse a town hall, what the next unlocks and UPGRADE; the deals and the
+// sponsors' offers counted on FINANCES, and the campus's lines send you there.)
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -54,15 +55,15 @@ ok(r.lv === 2 && r.s.chips === 'LEVEL 2 OF 4 · NEEDS CLUBHOUSE' && r.s.nodes.jo
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.s.nodes.join(', ') + ', the clubhouse on the way (' + r.s.go + ')');
 R = await rail();
 ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === '', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse\'s button still plain (v262)');
-r = await K(`(()=>{ const d=CAREER.data; curTab.club='Club'; openBuilding('club'); const B=document.getElementById('bpBody');
-  const row=e=>e&&(e.dataset.b+':'+e.querySelector('span').textContent+(e.querySelector('em')?' '+e.querySelector('em').textContent:'')+(e.disabled?':off':''));
-  const locks=[...B.querySelectorAll('.clBld.lock')].map(e=>e.dataset.b).join(','), acad=row(B.querySelector('.clBld[data-b="academy"]'));
-  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=row(B.querySelector('.clBld.lit[data-mg="up"][data-b="club"]'));
-  d.budget=100000; paintBuilding(); const short=row(B.querySelector('.clBld.lit')); d.budget=b0; hideBldg();
-  return { up, short, locks, acad }; })()`);   // (v251: the clubhouse's row in THE BUILDINGS -- v172 had its path as nodes, J2, and before that "Next, ..." and a list of every clubhouse in sentences)
+r = await K(`(()=>{ const d=CAREER.data; openBuilding('club'); const B=document.getElementById('bpBody');
+  const btn=()=>{ const e=B.querySelector('.bpR [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; };
+  const rows=[...B.querySelectorAll('.thRow')].map(e=>e.querySelector('span').textContent+(e.querySelector('em')?' NEW':'')+':'+e.querySelector('b').textContent).join(' / '), well=(B.querySelector('.thWell')||{}).textContent||'';
+  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=btn(); d.budget=100000; paintBuilding(); const short=btn(), why=(B.querySelector('.bpR [data-mg="up"]')||{dataset:{}}).dataset.xpl||'';
+  const others=[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"]')].filter(e=>e.dataset.b!=='club').length; d.budget=b0; hideBldg();
+  return { up, short, why, rows, well, others }; })()`);   // (v263: the clubhouse a town hall -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
 info('the clubhouse: ' + JSON.stringify(r));
-ok(r.up === 'club:CLUBHOUSE · MOVE IN $2M' && r.short === 'club:CLUBHOUSE · MOVE IN $2M:off' && r.locks === 'academy' && r.acad === 'academy:ACADEMY · NOT BUILT',
-  'the clubhouse\'s row at the cabin: CLUBHOUSE · MOVE IN and the next one\'s price ($2M), not to be tapped while it\'s more than you have; the academy, waiting for the clubhouse, NOT BUILT and locked');
+ok(r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.well === 'LEVEL 3 UNLOCKSTHE CLUBHOUSE' && /ACADEMY NEW:LEVEL 1/.test(r.rows) && /DECORATIONS NEW/.test(r.rows) && !r.others,
+  'the clubhouse at the cabin, a town hall: what clubhouse 3 unlocks (' + r.rows + '), UPGRADE and its price ($2M), not to be tapped while it\'s more than you have; no other building\'s upgrade on it');
 
 // --- WHAT'S WAITING ON YOU -----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).find(k=>k.tier===d.tier), xi=mgStarters(d);
@@ -75,10 +76,10 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).
   d.spOff=[{id:1, k:'board', sp:{name:'Acme Pies', short:'ACME'}, sz:0, wk:1000, yrs:1, m:1, at:d.weeks||0}];
   mgSave(d); renderHub(); return { t:surname(t.name), c:c.name }; })()`);
 R = await rail();
-info('the rail with work waiting: ' + JSON.stringify({ club: [R.club.badge, R.club.title], train: [R.train.badge, R.train.title], stadium: [R.stadium.badge, R.stadium.title], market: [R.market.badge, R.market.title] }));
+info('the rail with work waiting: ' + JSON.stringify({ club: [R.club.badge, R.club.title], train: [R.train.badge, R.train.title], stadium: [R.stadium.badge, R.stadium.title], market: [R.market.badge, R.market.title], finance: [R.finance.badge, R.finance.title] }));
 ok(R.club.badge === '' && R.train.badge === '1' && !/hurt/.test(R.train.title) && /tired/.test(R.train.title)
-   && R.stadium.badge === '1' && R.market.badge === '3' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
-  'what\'s waiting, counted on the rail: nothing on the clubhouse (v262), training 1 (one tired; the man hurt is out of the nine by himself), the stadium a sponsor\'s offer, transfers 3 (two bids, a club\'s yes)');
+   && R.stadium.badge === '' && R.finance.badge === '2' && /1 man wants a new deal/.test(R.finance.title) && /1 sponsor’s offer waiting/.test(R.finance.title) && R.market.badge === '3' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
+  'what\'s waiting, counted on the rail: nothing on the clubhouse (v262), training 1 (one tired; the man hurt is out of the nine by himself), finances 2 (a man asking for a new deal and a sponsor\'s offer; v263: the stadium\'s count moved there), transfers 3 (two bids, a club\'s yes)');
 const warn = () => page.evaluate(() => { const w = document.getElementById('chWarn'); return { text: w.textContent, more: (w.querySelector('[data-hub="warnall"]') || {}).textContent || '' }; });
 let W = await warn();
 info('the campus\'s line: ' + JSON.stringify(W));
@@ -86,11 +87,11 @@ ok(/\+\d+ MORE/.test(W.more), 'more than four things to say: the first three, an
 await page.click('#chWarn [data-hub="warnall"]'); await page.waitForTimeout(100);
 W = await warn();
 info('all of it: ' + W.text);
-ok(/2 bids for your players — one lapses this week · Transfers/.test(W.text) && W.text.includes(r.c + ' say yes for ' + r.t + ' — sign him before the window shuts') && /1 sponsor’s offer — two weeks to answer · Stadium/.test(W.text)
-   && /wants a new deal · Clubhouse/.test(W.text) && /2 contracts end this season/.test(W.text) === false && W.more === 'LESS',
+ok(/2 bids for your players — one lapses this week · Transfers/.test(W.text) && W.text.includes(r.c + ' say yes for ' + r.t + ' — sign him before the window shuts') && /1 sponsor’s offer — two weeks to answer · Finances/.test(W.text)
+   && /wants a new deal · Finances/.test(W.text) && /2 contracts end this season/.test(W.text) === false && W.more === 'LESS',
   'tapped, all of it, each with when: a bid lapsing this week, a club\'s yes to sign before the window shuts, a sponsor\'s offer with two weeks to answer, a man asking for a new deal; LESS takes it back');
 r = await K(`(()=>{ const d=CAREER.data; d.md=MG_MD-8; renderHub(); const a=document.getElementById('chWarn').textContent; d.md=MG_HALF-1; renderHub(); const b=document.getElementById('chWarn').textContent; d.md=1; renderHub(); return { a, b, wl:(d.md=MG_HALF-1, mgWindowWeeks(d)) }; })()`);
-ok(/2 contracts end this season — renew in the Clubhouse/.test(r.a) && /The transfer window shuts in two weeks/.test(r.b) && r.wl === 2,
+ok(/2 contracts end this season: renew in Finances/.test(r.a) && /The transfer window shuts in two weeks/.test(r.b) && r.wl === 2,
   'and in its time: the deals that end with the season from its last eight weeks (it was six), the window shutting from two weeks out');
 await page.click('#chWarn [data-hub="warnall"]').catch(() => {}); await page.waitForTimeout(80);
 
