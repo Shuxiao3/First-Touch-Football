@@ -155,13 +155,14 @@ ok(tabs.join() === 'Tactics,Selection,Pitch,Staff' && /TRAINING/.test(stf.title)
    && r.n === 1 && r.k === 'fin' && s1.hint === 'YOUR STAFF · 1 OF 5' && s1.vac === 4 && /FIN:FEATHERSTONEHAUGH/.test(s1.tiles) && s1.rows === 9,
   'the Staff tab: ' + s0.hint + ', a tile a post (VACANT till filled), the ten men to hire a row each; a man\'s card says what he\'s good and poor at; HIRE, and the post is his (' + s1.hint + ': ' + s1.tiles + ')');
 // (v265) NEW MEN NOW under the men to hire: its fee on it, when the next come over it; tapped, new men and the fee paid
+// (v270: REFRESH LIST its name, a circular arrow on it)
 const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .stfAnew[data-mg="canew"]'), n = document.querySelector('#bpBody .stfNext span'), r = b && b.getBoundingClientRect();
-  return { b: b ? b.textContent.trim() : '', off: !!(b && b.disabled), next: n ? n.textContent.trim() : '', on: !!r && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 28, ids: [...document.querySelectorAll('#bpBody .coRow')].map(e => e.dataset.cid).join() }; });
+  return { b: b ? b.textContent.trim() : '', ic: (b && b.querySelector('.hic') || {}).dataset?.ic || '', svg: !!(b && b.querySelector('.hic svg path')), off: !!(b && b.disabled), next: n ? n.textContent.trim() : '', on: !!r && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 28, ids: [...document.querySelectorAll('#bpBody .coRow')].map(e => e.dataset.cid).join() }; });
 const nb0 = await nb(), bud0 = await K('CAREER.data.budget'); await page.click('#bpBody .stfAnew[data-mg="canew"]'); await page.waitForTimeout(150); const nb1 = await nb(), bud1 = await K('CAREER.data.budget'), fee = await K('staffFee(CAREER.data)');
-info('NEW MEN NOW on the Staff tab: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
-ok(/^NEW MEN NOW · \$\d/.test(nb0.b) && !nb0.off && nb0.on && /NEXT IN [1-6] WKS?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && /NEXT IN 6 WKS/.test(nb1.next),
-  'the Staff tab: NEW MEN NOW with its fee (' + nb0.b + '), the next men\'s week over the list (' + nb0.next + '); tapped, new men to hire, the fee paid, and six weeks to the next (' + nb1.next + ')');
-ok(nb1.b === 'NEW MEN NOW · AGAIN IN 3 WKS' && nb1.off && nb1.on, 'and then it waits (v268): ' + nb1.b + ', not to be tapped till then');
+info('REFRESH LIST on the Staff tab: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
+ok(/^REFRESH LIST · \$\d/.test(nb0.b) && nb0.ic === 'refresh' && nb0.svg && !nb0.off && nb0.on && /NEXT IN [1-6] WKS?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && /NEXT IN 6 WKS/.test(nb1.next),
+  'the Staff tab: REFRESH LIST with its fee and a circular arrow (' + nb0.b + '), the next men\'s week over the list (' + nb0.next + '); tapped, new men to hire, the fee paid, and six weeks to the next (' + nb1.next + ')');
+ok(nb1.b === 'REFRESH LIST · AGAIN IN 3 WKS' && nb1.off && nb1.on, 'and then it waits (v268): ' + nb1.b + ', not to be tapped till then');
 await K('(()=>{ delete CAREER.data.cpw; return 1; })()');   // (the agency free again for what follows)
 
 // ...and on a phone: the tab bar, a coach's card, a man's card with his FOCUS, all fit, nothing long on them
