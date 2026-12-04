@@ -18996,12 +18996,17 @@
     return coachSpec({id:(d.staffSeq=(d.staffSeq||0)+1),name:mgPick(MG_FIRST)+' '+mgPick(MG_LAST),k,r,wage:mgRound(staffWage(r)*(0.9+Math.random()*0.2))}); }
   // THE MEN TO HIRE: two for each post, new every six weeks (STAFF_WKS; it was four till v265) -- or now, for an agency's
   // fee (staffFee: two weeks of what a coach your league would take is paid, to the thousand), and the six weeks start again
+  // (v268: the agency once every three weeks, STAFF_PAID_WKS, each list on its own: d.cpw and d.ypw the week each was
+  // last paid for; staffPaidIn the weeks till it can be again, 0 now)
+  const STAFF_PAID_WKS=3, staffPaidIn=(d,youth)=>{ const w=youth?d.ypw:d.cpw; return typeof w!=='number'?0:Math.max(0,STAFF_PAID_WKS-((d.weeks||0)-w)); };
+  const staffAgain=n=>'The agency comes once every three weeks: again in '+n+' week'+(n>1?'s':'')+'.';
   const STAFF_WKS=6, staffFee=d=>Math.max(2000,Math.round(2*staffWage(1.6+1.4*(d.tier||1))/1000)*1000);
   function staffCands(d){ if(!d.cand||(d.weeks||0)-(d.cand.w||0)>=STAFF_WKS){ const L=[]; for(const k of STAFF_ORDER) for(let i=0;i<2;i++) L.push(staffMake(d,k));
       d.cand={w:d.weeks||0,list:L}; } return d.cand.list; }
   function youthCands(d){ if(!d.ycand||(d.weeks||0)-(d.ycand.w||0)>=STAFF_WKS) d.ycand={w:d.weeks||0,list:[staffMake(d,'youth'),staffMake(d,'youth')]}; return d.ycand.list; }   // (the academy's: two every six weeks)
-  function staffAnew(d,youth){ if(debtOver(d)) return BOARD_NO; const c=staffFee(d); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.';
-    d.budget-=c; ledg(d,'staff',-c); if(youth) d.ycand=null; else d.cand=null; if(youth) youthCands(d); else staffCands(d); return null; }
+  function staffAnew(d,youth){ if(debtOver(d)) return BOARD_NO; const n=staffPaidIn(d,youth); if(n>0) return staffAgain(n);
+    const c=staffFee(d); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.';
+    d.budget-=c; ledg(d,'staff',-c); if(youth){ d.ycand=null; d.ypw=d.weeks||0; } else { d.cand=null; d.cpw=d.weeks||0; } if(youth) youthCands(d); else staffCands(d); return null; }
   function mgHireCoach(d,cid){ const c=staffCands(d).concat(youthCands(d)).find(x=>x.id===cid); if(!c) return 'He has gone.'; d.staff=d.staff||[];
     if(coachOf(d,c.k)) return 'You have a '+STAFF_KIND[c.k].n+' coach: release him first.';
     if(c.k==='youth'&&!youthPost(d)) return 'That needs the academy.';
@@ -19022,7 +19027,7 @@
   const POST_COL={fit:'#67cf74',tec:'#5aa9ea',fin:'#ee6a62',def:'#9a8cf0',gk:'#f0c24a',youth:'#f29b54'};
   const coPips=r=>'<span class="coPips">'+[1,2,3,4,5].map(i=>'<i'+(r>=i*2?' class="on"':r>=i*2-1?' class="half"':'')+'></i>').join('')+'</span>';
   function mgStaffTab(d,youth){ const kinds=youth?['youth']:STAFF_ORDER, C=youth?youthCands(d):staffCands(d), S=(d.staff||[]).filter(c=>kinds.includes(c.k)), sel=MGUI.csel, cap=staffCap(d);
-    const cd=youth?d.ycand:d.cand, wk=d.weeks||0, fresh=!!cd&&cd.w===wk, next=cd?Math.max(1,STAFF_WKS-(wk-(cd.w||0))):STAFF_WKS, fee=staffFee(d), why=debtOver(d)?BOARD_NO:(d.budget||0)<fee?'Not enough budget: it costs '+money(fee)+'.':'';   // (this week's men: NEW)
+    const cd=youth?d.ycand:d.cand, wk=d.weeks||0, fresh=!!cd&&cd.w===wk, next=cd?Math.max(1,STAFF_WKS-(wk-(cd.w||0))):STAFF_WKS, fee=staffFee(d), lock=staffPaidIn(d,youth), why=debtOver(d)?BOARD_NO:lock?staffAgain(lock):(d.budget||0)<fee?'Not enough budget: it costs '+money(fee)+'.':'';   // (this week's men: NEW; v268: the agency again in lock weeks)
     const c=S.find(x=>x.id===sel)||C.find(x=>x.id===sel), mine=c&&S.includes(c), lk=(curBldg||'')+'/'+((curBldg&&curTab[curBldg])||'');
     const tile=k=>{ const o=coachOf(d,k);   // (a post a row; lit, the post of the man picked -- yours, or the one he'd fill)
       return '<button class="coPost'+(o?'':' vac')+(c&&c.k===k?' on':'')+'" style="--pc:'+POST_COL[k]+'" '+(o?'data-mg="csel" data-cid="'+o.id+'"':'data-xpl="'+xq('No '+STAFF_KIND[k].n+' coach'+(k==='youth'?': the lads train on their own.':': tap one of the '+STAFF_KIND[k].n+' men on the list to see him.'))+'"')+'>'
@@ -19031,8 +19036,8 @@
       +'<span class="nm">'+mgEsc(x.name)+'</span>'+(x.r>cap?plSt('WON’T COME','bad'):'')+'<span class="ovr">'+x.r.toFixed(1)+'</span><span class="amt">'+money(x.wage)+'</span></button>';
     const posts='<div class="tplBox stfPosts"><div class="tplWell stfHead"><span data-xpl="'+xq(youth?'Your youth coach trains the academy’s lads.':'A coach for each post: '+S.length+' of '+kinds.length+' filled.')+'">'
       +(youth?'YOUTH COACH':'YOUR STAFF')+' · <b class="plN">'+S.length+'</b> OF '+kinds.length+'</span></div><div class="coPosts">'+kinds.map(tile).join('')+'</div>'
-      +'<div class="tplWell stfNext" data-xpl="'+xq('New men every six weeks: the next in '+next+' week'+(next>1?'s':'')+'. Or new men now, for an agency’s fee of '+money(fee)+'.')+'"><span>'+plCount(C.length,'TO HIRE')+' · NEXT IN '+next+' WK'+(next>1?'S':'')+'</span>'+(fresh?'<em class="stfNew">NEW</em>':'')+'</div>'
-      +'<button class="tplBtn stfAnew" data-mg="canew"'+(youth?' data-y="1"':'')+(why?' disabled':'')+' data-xpl="'+xq(why||'New men to hire now, for an agency’s fee of '+money(fee)+'; the next six weeks start from today.')+'"><i class="hic" data-ic="search"></i>NEW MEN NOW · '+kPrice(fee)+'</button></div>';   // (v265)
+      +'<div class="tplWell stfNext" data-xpl="'+xq('New men every six weeks: the next in '+next+' week'+(next>1?'s':'')+'. Or new men now, for an agency’s fee of '+money(fee)+', once every three weeks.')+'"><span>'+plCount(C.length,'TO HIRE')+' · NEXT IN '+next+' WK'+(next>1?'S':'')+'</span>'+(fresh?'<em class="stfNew">NEW</em>':'')+'</div>'
+      +'<button class="tplBtn stfAnew" data-mg="canew"'+(youth?' data-y="1"':'')+(why?' disabled':'')+' data-xpl="'+xq(why||'New men to hire now, for an agency’s fee of '+money(fee)+'; the next six weeks start from today, and the agency can’t be called again for three weeks.')+'"><i class="hic" data-ic="search"></i>NEW MEN NOW · '+(lock?'AGAIN IN '+lock+' WK'+(lock>1?'S':''):kPrice(fee))+'</button></div>';   // (v265; v268: AGAIN IN n WKS while the agency can't be called)
     const list='<div class="mgPane mgPaneL tplBox"><div class="plCols"><span class="pc">POST</span><span class="nm">NAME</span><span class="ovr">RATING</span><span class="amt">WAGE/WK</span></div>'
       +'<div class="mgPaneScroll plPane" data-pl="L:'+lk+'"><div class="mgList plList plOther">'+C.slice().sort((a,b)=>kinds.indexOf(a.k)-kinds.indexOf(b.k)||b.r-a.r).map(row).join('')+'</div></div><div class="plFade end"><b class="plMore"></b></div></div>';
     const card=c?'<div class="mgCard stfCard"><div class="tplWell stfWho"><i class="hic" data-ic="coach"></i><span class="sqWho"><b>'+mgEsc(c.name)+'</b><i>'+STAFF_KIND[c.k].n[0].toUpperCase()+STAFF_KIND[c.k].n.slice(1)+' coach</i></span></div>'

@@ -515,6 +515,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **New coaches once every three weeks (v268).** NEW MEN NOW on the Staff page (and the academy's COACH tab) can
+  be paid for once every three weeks, each list on its own; in between the button reads AGAIN IN 3 WKS, 2, then 1, and
+  can't be tapped. The men still come new by themselves every six weeks, and a paid list starts those six weeks again
+  from the week it was paid for.
 - **Pace off the floor (v267).** A man's Speed and Acceleration under 5 (10 on the sheets) come up part of the way:
   each keeps six tenths of the way under 5, so a 1 is a 2.5, a 2 a 3, a 3 a 4 and a 4 a 4.5. From 5 up nothing moves,
   and the quickest are as quick as they were. It's the lower leagues it changes: a new career's Division 2 has nobody
@@ -3842,6 +3846,11 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v268: the agency every three weeks.** STAFF_PAID_WKS 3; d.cpw and d.ypw the week the Staff list and the academy's
+  were last paid for (none in a save from before: free now). staffPaidIn(d,youth) is the weeks till it can be paid again
+  (0 now); staffAnew refuses with staffAgain(n) till then, after the board's debt check and before the budget's, and
+  sets cand.w (the six weeks) and cpw or ypw to this week. mgStaffTab disables .stfAnew with AGAIN IN n WK(S) in place
+  of its fee while it waits.
 - **v267: pace's floor.** PACE_MID 5, PACE_KEEP 0.6, PACE_MIN 2.5; paceLift(v) = v from PACE_MID up, else PACE_MID less
   PACE_KEEP of the way under it; paceLiftR to the half point (1 to 10); paceLiftSt(st) on STYLE_PACE_KEYS. cwStatsForOVR
   lifts an outfielder's speed and acceleration (at least 1 first) before rounding, so the nudge to his rating

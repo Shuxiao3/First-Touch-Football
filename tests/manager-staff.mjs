@@ -46,11 +46,18 @@ info('the fields and the men to hire: ' + JSON.stringify(r));
 // Finding coaches, the six weeks starting again; the academy's the same on its own; not with too little in the bank
 const an = await K(`(()=>{ const d=CAREER.data, w=d.weeks||0, fee=staffFee(d); d.budget=1e6; d.cand={w:w-2,list:staffCands(d)}; const L0=d.cand.list, y0=youthCands(d), b0=d.budget, s0=(d.wl&&d.wl.L&&d.wl.L.staff)||0;
   const e1=staffAnew(d,false), L1=staffCands(d), b1=d.budget, s1=(d.wl&&d.wl.L&&d.wl.L.staff)||0, e2=staffAnew(d,true), y1=youthCands(d);
-  d.budget=fee-1; const e3=staffAnew(d,false), L3=staffCands(d); d.budget=1e6;
-  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===10, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===2, kept:L3===L1, name:LDG_NAME.staff }; })()`);
+  d.budget=fee-1; const pw=d.cpw; delete d.cpw; const e3=staffAnew(d,false), L3=staffCands(d); d.cpw=pw; d.budget=1e6;   // (as if never paid: too little in the bank alone)
+  // (v268) the agency once every three weeks, a list on its own: the same week, no; two weeks on, a week to go; three
+  // weeks on, new men again, and the six weeks start from then
+  const b4=d.budget, e4=staffAnew(d,false), L4=staffCands(d), b4b=d.budget; d.weeks=w+2; const e5=staffAnew(d,false), L5=staffCands(d), e5y=staffAnew(d,true);
+  d.weeks=w+3; const e6=staffAnew(d,false), L6=staffCands(d), w6=d.cand.w, b6=d.budget; d.weeks=w; d.cand.w=w; delete d.cpw; delete d.ypw;   // (back to this week, its men this week's)
+  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===10, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===2, kept:L3===L1, name:LDG_NAME.staff,
+    e4, e5, e5y, e6, lock:L4===L1&&L5===L1&&b4b===b4, again:L6!==L1&&L6.length===10&&w6===w+3&&b4b-b6===fee }; })()`);
 info('NEW MEN NOW: ' + JSON.stringify(an));
 ok(an.e1 === null && an.fresh && an.w1 && an.paid === an.fee && an.led === -an.fee && an.fee >= 2000 && an.e2 === null && an.yfresh && /Not enough budget/.test(an.e3) && an.kept && an.name === 'Finding coaches',
   'NEW MEN NOW (v265): new men this week for an agency\'s fee (' + an.fee + '), in the week\'s money as ' + an.name + ', the six weeks from today; the academy\'s on its own; not with too little in the bank');
+ok(/once every three weeks: again in 3 weeks/.test(an.e4) && /again in 1 week\.$/.test(an.e5) && /again in 1 week/.test(an.e5y) && an.e6 === null && an.lock && an.again,
+  'NEW MEN NOW once every three weeks (v268): the same week, no (' + an.e4 + '); two weeks on, a week to go, the academy\'s too (' + an.e5 + '); three weeks on, new men and the fee, the six weeks from then');
 ok(r.fields === 'fit:5 tec:7 fin:6 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
   'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure in traffic), finishing 6 (heading, Off IQ and Final third composure with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
 ok(r.n1 === 10 && r.per === '2,2,2,2,2' && r.youth1 === 0 && r.n2 === 10 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'two men to hire for each post, no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
@@ -154,6 +161,8 @@ const nb0 = await nb(), bud0 = await K('CAREER.data.budget'); await page.click('
 info('NEW MEN NOW on the Staff tab: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
 ok(/^NEW MEN NOW · \$\d/.test(nb0.b) && !nb0.off && nb0.on && /NEXT IN [1-6] WKS?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && /NEXT IN 6 WKS/.test(nb1.next),
   'the Staff tab: NEW MEN NOW with its fee (' + nb0.b + '), the next men\'s week over the list (' + nb0.next + '); tapped, new men to hire, the fee paid, and six weeks to the next (' + nb1.next + ')');
+ok(nb1.b === 'NEW MEN NOW · AGAIN IN 3 WKS' && nb1.off && nb1.on, 'and then it waits (v268): ' + nb1.b + ', not to be tapped till then');
+await K('(()=>{ delete CAREER.data.cpw; return 1; })()');   // (the agency free again for what follows)
 
 // ...and on a phone: the tab bar, a coach's card, a man's card with his FOCUS, all fit, nothing long on them
 await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(250);
