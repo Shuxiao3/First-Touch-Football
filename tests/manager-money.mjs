@@ -92,15 +92,16 @@ await K(`(()=>{ const d=CAREER.data; d.crowd={n:2,sum:1.4}; d.md=3; mgSave(d); r
 await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Sponsors")');   // (v263: Finances' Sponsors -- the Stadium's before)
  await page.waitForTimeout(150);
 const deals = await page.$$eval('#bpBody .spBonus', ns => ns.map(n => n.textContent));
-const boards = await page.textContent('#bpBody').then(t => (t.match(/BOARDS\s*\d+ of \d+ taken[^$]*\$[\d,]+\/wk/) || [''])[0]);
+const boards = await page.$$eval('#bpBody .spOpenRow .clChip', ns => ns.map(n => n.textContent).filter(t => /BOARD/.test(t)).join());   // (v264: the bare boards among what's OPEN, under YOUR SPONSORS)
 const putUp = await page.$('#bpBody [data-stad="board"]');
 await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<40;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
+await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: the offers under OFFERS)
 const offers = await page.$$eval('#bpBody .spRow:has([data-stad="spsign"]) + .spBonus', ns => ns.map(n => n.textContent));
 info('the Sponsors tab: ' + JSON.stringify({ deals, boards, offers }));
-ok(deals.some(t => /^BONUS · top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(t)) && deals.some(t => /75% full \+\$2\.4K · now 70% full/.test(t)) && /of \d+ taken/.test(boards) && !putUp,
-  'the Sponsors tab: each deal\'s bonus and where you stand ("' + deals[0] + '"), the boards (' + boards.replace(/\s+/g, ' ') + ') with no buying');
-ok(offers.length === 2 && offers.every(t => /^BONUS · /.test(t)), 'the offers waiting, each with its bonus ("' + offers[0] + '")');
+ok(deals.some(t => /^BONUS · top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(t)) && deals.some(t => /75% full \+\$2\.4K · now 70% full/.test(t)) && /^\d+ BOARDS?$/.test(boards) && !putUp,
+  'the Sponsors tab: each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards among what\'s open (' + boards + ') with no buying');
+ok(offers.length === 2 && offers.every(t => /^BONUS · /.test(t)), 'the offers waiting under OFFERS (v264), each with its bonus ("' + offers[0] + '")');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},

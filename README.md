@@ -502,6 +502,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
   see-through middle and a line drawing over the name, and their sizes and places as they were.
+- **A stand of its own, and the sponsors in two (v264).** On the Stadium's Stands a tap on a stand lights it and
+  opens its own panel on the right: its name (THE GROUND to go back), its seats (what's been built on it as a pill),
+  the crowd in it at the last home game, its name's sponsor (FREE, or the covered stands it waits for) and its boards
+  (a chip each, a bare one FREE). MORE SEATS extends it by a tenth of its seats, three times at each ground, each time
+  a quarter of the first price dearer ($72K, $90K, $108K for the bleachers; $400 a seat at the field to $2,500 at the
+  grand stadium); MORE BOARDS puts another ad board along it, two at most, for eight weeks of the least a board pays
+  now ($20,000 at least). What's built counts in the ground's seats, the seats each stand sells and the boards round
+  the pitch; it stays when the ground goes up a level (the bleachers' to the North and South Stands), and a new ground
+  can be extended three times again. A board signed goes along the first stand with a bare place. A tap on the stand
+  again, on the pitch or on THE GROUND goes back to the ground, whose tiles are SEATS, LAST CROWD and BOARDS (no FANS:
+  the Ticket tab has them). Building the ground and its stands is in the week's money as Building and decorating (a
+  new ground was Anything else). Finances' Sponsors: the money on top as before, then YOUR SPONSORS (each deal, the
+  stand a board is along, and what's OPEN or waiting for the cabin or a bigger ground) or OFFERS (who calls, and the
+  offers waiting, SIGN or NO), each with its count, OFFERS in the warning colour while some wait.
 - **The career's pages rearranged, and the Clubhouse a town hall (v263).** The rail down the left: CLUBHOUSE,
   TRAINING, STAFF, STADIUM, TRANSFERS, FINANCES, then the physio, the scouts' house and the academy. The Clubhouse is
   one page now, like a town hall: on the left its picture, the clubhouse it is and its level, its four levels in a row
@@ -3776,6 +3790,17 @@ test, and like the Trap Lab the values are the game's settings.
   wage to sign for every point over its mid-table less three, and nobody bids for a man you signed on a free while
   he's on that deal (deadline day included) unless you list him, he wants out or he's come on four points. See **He
   reads it first**, **Catch it or punch it** and **Free agents**.
+- **v264: a stand's own.** stadium.ex[id] = {seats, spots, n}: standExtend adds extAdd (a tenth of the stand's share
+  of the level's cap, to the ten) for extCost (EXT_SEAT[lvl] a seat, times 1 + 0.25n), EXT_MAX 3 a ground (n back to 0
+  when it goes up); standSpot one board for spotCost (8 weeks of SP_SIZES[spSizeNow].fee.board[0], $20,000 at least),
+  SPOT_MAX 2. Both say BOARD_NO over the debt limit and 'Not enough budget' short, and log ledg 'building', as
+  stadUpgrade now does; stadUpgrade moves ex.B to N (half the seats rounded up, and the spots) and S. stadCapOf adds the
+  stands' seats (computeFinance's capacity), seatPlan each stand's, stadOf's S.boards the spots. STAND_BOARDS shares
+  each level's boards out among its stands; adsAlong gives each ad an at (the first stand with a bare place), in stadOf
+  and spSign. stadPlan: .sgS and .sgPitch carry data-stad="stand" (no data-xpl), MGUI.stand (cleared by openBuilding)
+  the one open, lit .sgS.on; standSide draws .sgWell (.sgBack), four .sgRow (.sgK, then its things) and .sgUps (two
+  .sgUp: data-stad extend and spot, .tplBtn.off at the most). Sponsors: MGUI.spView 'now' or 'offers' (data-stad
+  spview), .spSeg's two .spSegB, .spOpenRow's chips; data-pages ST:finance/Sponsors and ST:finance/Offers.
 - **v263: the pages rearranged.** MG_BLDGS: club tabs null (mgTownHall), train ['Tactics','Selection','Pitch'],
   staff (mgStaffTab, tabs null), stadium ['Ticket','Stands'], finance ['Overview','Contracts','Sponsors']
   (mgFinanceOverview, mgSquadTab, renderStadiumTab(d,'Sponsors')), and three pages off the rail: news

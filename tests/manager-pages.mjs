@@ -84,8 +84,11 @@ await page.evaluate(id => document.querySelector(`#bpBody .sqList .mgRow[data-pi
 const deal = await page.$$eval('#bpBody .sqFoot .tplBtn', ns => ns.map(n => n.textContent).join(' / '));
 ok(r.n === r.want && deal === 'SELL / NEW DEAL', 'Contracts: the squad, every man (' + r.n + '), a man tapped in short with SELL and NEW DEAL (the Clubhouse\'s Squad, moved)');
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
-r = await K(`(()=>({ calls:/WHO CALLS/.test(document.getElementById('bpBody').textContent), rows:document.querySelectorAll('#bpBody .spRow').length }))()`);
-ok(r.calls && r.rows > 0, 'Sponsors: in Finances now (WHO CALLS, ' + r.rows + ' rows)');
+r = await K(`(()=>({ seg:[...document.querySelectorAll('#bpBody .spSegB')].map(e=>e.textContent+(e.classList.contains('on')?'*':'')).join(' / '), calls:/WHO CALLS/.test(document.getElementById('bpBody').textContent), rows:document.querySelectorAll('#bpBody .spRow').length }))()`);
+await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: YOUR SPONSORS, then OFFERS)
+const offv = await K(`(()=>({ calls:/WHO CALLS/.test(document.getElementById('bpBody').textContent), on:(document.querySelector('#bpBody .spSegB.on')||{}).textContent }))()`);
+ok(/^YOUR SPONSORS · \d+\* \/ OFFERS · \d+$/.test(r.seg) && !r.calls && r.rows > 0 && offv.calls && /^OFFERS · \d+$/.test(offv.on),
+  'Sponsors: in Finances now -- YOUR SPONSORS (' + r.rows + ' rows: nobody yet, and what\'s open) and OFFERS (WHO CALLS) (v264)');
 await back();
 
 // --- THE STADIUM ---------------------------------------------------------------------------------------------------------------
