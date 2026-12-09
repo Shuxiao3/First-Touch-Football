@@ -60,6 +60,8 @@ await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
 await page.click('#newSlotList .slotBtn >> nth=0');
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 ok(await page.isDisabled('#mgGo'), 'START is off until both names are in');
+{ const line = await page.textContent('#mgrMaker .mkStep');
+  ok(/with a weak squad and \$350,000\.$/.test(line.trim()), 'v273: the line under the fields says what a career starts with, $350,000 (it said $20,000): "' + line.trim() + '"'); }
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor Athletic');
 ok(await page.getAttribute('#mgCode', 'placeholder') === 'FEN' && await page.textContent('#mkSbCode') === 'FEN' && /^data:image\/png/.test(await page.getAttribute('#mkSbCrest', 'src')),
   'the short name it suggests, FEN, on the scoreboard beside the crest');

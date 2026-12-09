@@ -24032,11 +24032,12 @@
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
 
   // ---- a new career: you, your club, its colours ----
+  const MG_START_BANK=350000;   // (v273: a new career's bank, v271's $350,000, in one place: mgNewCareer and the maker's line)
   function mgNewCareer(o){ const ft=FIN_TIER[1];
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
-      budget:350000, sponsorWk:ft.sponsor, capacity:STAD_LEVELS[1].cap, stadium:{lvl:1,ads:[],deals:{}}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, loyalty:LOYALTY_BASE[1], streak:0,
+      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_LEVELS[1].cap, stadium:{lvl:1,ads:[],deals:{}}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, loyalty:LOYALTY_BASE[1], streak:0,
       formation:'3-3-2', width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
@@ -24084,7 +24085,7 @@
         +'<label class="mgLbl" for="mgName">YOUR NAME</label><input class="mkInput" id="mgName" maxlength="22" autocomplete="off" placeholder="Manager name" value="'+mgEsc(MM.name)+'">'
         +'<label class="mgLbl" for="mgClubIn">YOUR CLUB · 20 LETTERS AT MOST</label><input class="mkInput" id="mgClubIn" maxlength="20" autocomplete="off" placeholder="Club name" value="'+mgEsc(MM.club)+'">'
         +'<label class="mgLbl" for="mgCode">SHORT NAME · 3 LETTERS</label><input class="mkInput mkCode" id="mgCode" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC" value="'+mgEsc(MM.codeSet?MM.code:'')+'">'
-        +'<div class="mkStep">You are the manager. You start in '+MG_LEAGUE[1]+', the bottom of four leagues, with a weak squad and '+money(20000)+'.</div>';
+        +'<div class="mkStep">You are the manager. You start in '+MG_LEAGUE[1]+', the bottom of four leagues, with a weak squad and '+money(MG_START_BANK)+'.</div>';   // (v273: the bank a career starts with -- it read $20,000, the money of long before)
       R='<div class="tplWell">ON THE SCOREBOARD</div><div class="mkRBody"><img class="mkCrestBig" id="mkCrestBig" alt="">'+sb+'<div class="mkCap">your crest and short name as they will read in a match</div></div>'; }
     card.innerHTML='<div class="tplHead"><button class="smBtn tplBack" data-mm="cancel"><i class="hic" data-ic="back"></i>CANCEL</button><h3 class="tplTitle">NEW CAREER</h3>'
       +'<div class="tplTabs mkTabs">'+tab('club','CLUB')+tab('kit','KIT')+tab('crest','CREST')+'</div></div>'
