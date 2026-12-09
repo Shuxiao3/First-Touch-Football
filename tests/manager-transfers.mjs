@@ -181,18 +181,21 @@ ok(/THEY WANT/.test(cardH) && /COUNTER/.test(cardH) && cardH.includes('$45,000')
    && cardH2.B && cardH2.B.st === 'more' && cardH2.B.ask < r3.ask && cardH2.B.fee === stepped && /come down/.test(cardH2.msg),
   'on his card: THEY WANT, and COUNTER with a fee between (' + stepped + ' after a +): they come down there and then ("' + cardH2.msg + '")');
 await K(`(()=>{ const d=CAREER.data; d.bids=d.bids.filter(b=>b.pid!==${r3.id}); MGUI.sel=null; return 1; })()`);
-// THE SEARCH'S FILTERS (v116): POSITION, TYPE, SORT (rating, potential, price either way, age) and IN BUDGET
+// THE SEARCH'S FILTERS (v116): POSITION, TYPE, SORT (rating, potential, price either way, age). (v274: POS's types chips
+// under the filters once a position's picked, a lit one tapped again for them all; SORT an icon on the right; no IN BUDGET)
 await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
 await K(`(()=>{ const d=CAREER.data; d.budget=20000; Object.assign(MGUI,{mpos:'ALL',arch:'ALL',sort:'ovr',cheap:false,drop:null,sel:null}); mgRerender(); return 1; })()`); await page.waitForTimeout(60);
 const rows = () => page.evaluate(() => [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r => ({ id: +r.dataset.pid, pos: r.querySelector('.pos').textContent, amt: +r.querySelector('.amt').textContent.replace(/[^\d]/g, ''), ovr: r.querySelector('.ovr').textContent, pt: (r.querySelector('.pt') || {}).textContent || '' })));   // (pt: v171's POT column)
 const pick = async (k, v) => { await page.click(`#bpBody [data-mg="mdrop"][data-k="${k}"]`); await page.waitForTimeout(60); const opts = await page.$$eval('#bpBody .mkMenu [data-mg="filt"]', ns => ns.map(n => n.textContent));
   await page.click(`#bpBody .mkMenu [data-mg="filt"][data-k="${k}"][data-v="${v}"]`); await page.waitForTimeout(80); return opts; };
-const all0 = await rows();
+const chips = () => page.$$eval('#bpBody .mkTypes [data-k="arch"]', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')));
+const chip = async v => { const o = (await chips()).map(t => t.replace('*', '')); await page.click(`#bpBody .mkTypes [data-k="arch"][data-v="${v}"]`); await page.waitForTimeout(80); return o; };
+const all0 = await rows(), chips0 = await chips(), cheapBtn = !!(await page.$('#bpBody [data-mg="cheap"]'));
 const posOpts = await pick('mpos', 'DM'); const dm = await rows();   // (v127: a holding midfielder's a position again)
-const typeOpts = await pick('arch', 'deepcreator'); const dc = await rows(), dcStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
+const typeOpts = await chip('deepcreator'); const chipsOn = await chips(); const dc = await rows(), dcStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
 const posAfter = await K('MGUI.mpos');
-await pick('arch', 'ALL'); await pick('mpos', 'GK'); const gkTypes = await pick('arch', 'shotstopper'), gkRows = await rows(), gkStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
-await pick('arch', 'ALL'); await pick('mpos', 'ALL');
+await chip('ALL'); const dmAgain = await rows(), archOff = await K('MGUI.arch'); await pick('mpos', 'GK'); const gkTypes = await chip('shotstopper'), gkRows = await rows(), gkStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
+await pick('mpos', 'ALL'); const archAll = await K('MGUI.arch'), chipsAll = await chips();
 await pick('sort', 'cheap'); const cheap = await rows();
 await pick('sort', 'dear'); const dear = await rows();
 const agesNow = () => K(`(()=>{ const d=CAREER.data; return [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r=>mgFind(d,+r.dataset.pid).p.age); })()`);
@@ -200,16 +203,15 @@ const sortOpts = await pick('sort', 'age'); const ages = await agesNow();
 await pick('sort', 'old'); const olds = await agesNow();
 await K(`(()=>{ const d=CAREER.data, L=mgAiClubs(d).filter(c=>c.tier===(MGUI.tier||d.tier)).flatMap(c=>c.players); for(const p of L.slice(0,4)){ d.kn=d.kn||{}; d.kn[p.id]=2; } return 1; })()`);
 await pick('sort', 'pot'); const pot = await rows(), potKnown = await K(`(()=>{ const d=CAREER.data; return [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r=>mgPotSort(d,mgFind(d,+r.dataset.pid).p)); })()`);
-await pick('sort', 'ovr'); await K(`(()=>{ CAREER.data.budget=${cheap[Math.floor(cheap.length / 2)].amt}; mgRerender(); return 1; })()`);   // (a budget some of them are over: the middle of their prices)
-await page.click('#bpBody [data-mg="cheap"]'); await page.waitForTimeout(80); const inBud = await rows(), budNow = await K('CAREER.data.budget');
-await page.click('#bpBody [data-mg="cheap"]'); await page.waitForTimeout(60); await K('(()=>{ CAREER.data.budget=20000; mgRerender(); return 1; })()');
+await pick('sort', 'ovr');
 const asc = a => a.every((v, i) => !i || a[i - 1] <= v), desc = a => a.every((v, i) => !i || a[i - 1] >= v);
-info('the Search\'s filters: ' + JSON.stringify({ all: all0.length, dm: dm.length, dc: dc.length, posOpts, typeOpts, posAfter, cheap: cheap.slice(0, 4).map(r => r.amt), dear: dear.slice(0, 4).map(r => r.amt), ages: ages.slice(0, 6), pot: pot.slice(0, 5).map(r => r.ovr), inBud: inBud.length }));
+info('the Search\'s filters: ' + JSON.stringify({ all: all0.length, dm: dm.length, dc: dc.length, posOpts, typeOpts, posAfter, cheap: cheap.slice(0, 4).map(r => r.amt), dear: dear.slice(0, 4).map(r => r.amt), ages: ages.slice(0, 6), pot: pot.slice(0, 5).map(r => r.ovr), chipsOn, gkTypes }));
 ok(posOpts.join() === 'ALL,GK,CB,FB,DM,CM,AM,WM,WNG,STK' && dm.length > 0 && dm.length < all0.length && dm.every(r => r.pos === 'DM'), 'POSITION: a man\'s own (' + posOpts.join(' ') + ': v127, a holding and an attacking midfielder positions again); DM, and only DMs (' + dm.length + ' of ' + all0.length + ')');
-ok(String(typeOpts) === 'ALL,DMBall-winner,DMDeep creator,DMAnchor' && dcStyles.every(x => x === 'deepcreator') && dc.length <= dm.length && posAfter === 'DM',
-  'TYPE: a DM\'s three archetypes, the commonest first (v127; v144: the ball-winner, the deep creator, the anchor); Deep creator, and only they (' + dc.length + ')');
-ok(String(gkTypes) === 'ALL,GKAll-rounder,GKShot-stopper,GKSweeper keeper' && gkRows.length > 0 && gkStyles.every(x => x === 'shotstopper'),
-  'a keeper\'s three types (v118; v144: no one-on-one keeper): Shot-stopper, and only they (' + gkRows.length + ')');
+ok(!chips0.length && !cheapBtn && String(typeOpts) === 'BALL-WINNER,DEEP CREATOR,ANCHOR' && String(chipsOn) === 'BALL-WINNER,DEEP CREATOR*,ANCHOR' && dcStyles.every(x => x === 'deepcreator') && dc.length <= dm.length && posAfter === 'DM'
+   && archOff === 'ALL' && dmAgain.length === dm.length,
+  'TYPE (v274: chips under the filters once a position\'s picked, none before, and no IN BUDGET): a DM\'s three archetypes, the commonest first (v127; v144: the ball-winner, the deep creator, the anchor); Deep creator lit, and only they (' + dc.length + '); tapped again, every DM');
+ok(String(gkTypes) === 'ALL-ROUNDER,SHOT-STOPPER,SWEEPER KEEPER' && gkRows.length > 0 && gkStyles.every(x => x === 'shotstopper') && archAll === 'ALL' && !chipsAll.length,
+  'a keeper\'s three types (v118; v144: no one-on-one keeper): Shot-stopper, and only they (' + gkRows.length + '); POS back to ALL, the type with it and the chips gone');
 ok(String(sortOpts) === 'RATING,POTENTIAL,PRICE ▲,PRICE ▼,AGE ▲,AGE ▼' && asc(cheap.map(r => r.amt)) && desc(dear.map(r => r.amt)) && asc(ages) && desc(olds) && ages[0] < olds[0] && cheap.length === all0.length,
   'SORT: the price cheapest first and dearest first, and age youngest first and oldest first (v117: ' + ages[0] + ' to ' + olds[0] + ')');
 // ...and the Free agents tab has them too (v117), its price the wage he'd ask -- sharing what's picked with the Search
@@ -224,7 +226,6 @@ ok(String(faSort) === 'RATING,POTENTIAL,WAGE ▲,WAGE ▼,AGE ▲,AGE ▼' && fa
   'free agents: POSITION, TYPE and SORT too -- age youngest or oldest first (' + fa1[0] + ' / ' + fa2[0] + '), the wage he asks either way, CBs only (' + fa5.length + ' of ' + faAll + ')');
 await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
 ok(potKnown.slice(0, 4).every(v => v > 0) && desc(potKnown.filter(v => v > 0)) && potKnown.slice(4).every(v => v < 0) && /^\d+(–\d+)?$/.test(pot[0].pt) && pot.slice(-1)[0].pt === '?', 'SORT POTENTIAL: the men your scouts know, best first, their potential in the list\'s POT column (' + pot[0].pt + '; v171 -- it took the rating\'s place); the rest after (' + pot.slice(-1)[0].pt + ')');
-ok(inBud.length > 0 && inBud.length < all0.length && inBud.every(r => r.amt <= budNow), 'IN BUDGET: only the men you could pay for (' + inBud.length + ', all at or under ' + budNow + ')');
 // the Bids tab's history (v108): the one you signed, and the one you walked away from -- and the season's count
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
 const hist = await K(`(()=>{ const L=CAREER.data.bidLog||[]; return { log:L.slice(0,4).map(e=>e.name+':'+e.out), txt:document.getElementById('bpBody').textContent }; })()`);   // (all its pages)
