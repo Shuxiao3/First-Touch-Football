@@ -2,7 +2,9 @@
 // FOOTBALL CLASSIC -- the skill moves page's clips. Each move recorded as the game itself plays it: a man running at one of
 // theirs 3 m ahead (who stands his ground, watching the ball: a man closing him down is on top of him, and the move can't
 // be seen) -- the sombrero standing, his back to the man 1.5 m behind him, as it's done -- the move, and on: once it's done
-// the stick is held the way the move sends him, and left alone while he goes to a ball of his own. Every 1/30 s: where the
+// the stick is held the way the move sends him, and left alone while he goes to a ball of his own. (v276) The sprint
+// croqueta and the sprint roulette from a run-up at a sprint; the juggle and the sombrero off a ball pop first (seq: the
+// next move once the ball's at his knee, or at the top); the shield standing, SKILL held still, the man coming round him. Every 1/30 s: where the
 // two men are, their sprites' animation, frame and way, and where the ball is. The frames are stepped at a steady 60 a second and the computer's dice
 // are seeded, so a recording comes out the same every time. Run it after changing a move and the page shows the change:
 //
@@ -17,15 +19,18 @@ const FILE = path.join(__dirname, '..', '..', 'classic.html');
 // the move each clip shows, as the page's drawings have them (a way: along his run, across it, + his right), the way the
 // stick goes after it (go; else the way he's facing once it's done), how far off his line the man in front stands (dy);
 // back: standing, the man behind him
-const MOVES = [['knock', { d: [0.87, -0.5], go: [0.87, -0.5] }], ['dragback', { d: [-0.94, 0.33] }], ['croq', { d: [0, 1], go: [1, 0] }], ['spin', { sense: 1 }], ['cruyff', { d: [-0.6, 0.8] }],
-  ['rainbow', { go: [1, 0], dy: 14 }], ['sombrero', { side: 1, back: true }], ['elastico', { side: -1, go: [0.8, -0.6] }], ['heel', { d: [0.85, 0.53], go: [1, 0] }]];
+const MOVES = [['shield', { shield: true }], ['knock', { d: [0.87, -0.5], go: [0.87, -0.5] }], ['dragback', { d: [-0.94, 0.33] }], ['vdrag', { side: -1, go: [0.75, -0.66] }],
+  ['pop', { noDef: true }], ['croq', { d: [0, 1], go: [1, 0] }], ['spin', { sense: 1 }], ['dragturn', { d: [0, 1], go: [0, 1] }],
+  ['juggle', { noDef: true, seq: [{ kind: 'pop' }, { kind: 'juggle', when: 'knee' }] }], ['scroq', { d: [0, 1], go: [1, 0], sprint: true }],
+  ['elastico', { side: -1, go: [0.8, -0.6] }], ['rainbow', { go: [1, 0], dy: 14 }],
+  ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }]];
 
 const src = fs.readFileSync(FILE, 'utf8');
 if(!/^  const SKILL_CLIPS = .*;$/m.test(src)) throw new Error('no SKILL_CLIPS line in classic.html');
 // a copy that lets the recorder reach the match and hold the stick
 let rec = src;
 const patch = (a, b) => { if(rec.split(a).length !== 2) throw new Error('anchor not found once: ' + a.slice(0, 60)); rec = rec.replace(a, b); };
-patch('  const LAB_TITLE=', '  window.__T={mkSkill, sig:()=>hashStr(String(mkSkill)+String(skillStep)), setSkill:s=>{ skill=s; }, skill:()=>skill, recv:()=>recvAuto, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, '
+patch('  const LAB_TITLE=', '  window.__T={mkSkill, sig:()=>hashStr(String(mkSkill)+String(skillStep)), setSkill:s=>{ skill=s; }, skill:()=>skill, recv:()=>recvAuto, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, SK_KNEE, sprintSpeedOf, hold:on=>{ skillG=on?{t0:simNow-1,pts:[{x:0,y:0}],drawn:false}:null; if(!on) holdMode=null; }, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; }};\n  const LAB_TITLE=');
 patch('  function checkOffsideTouch(t){\n', '  function checkOffsideTouch(t){\n    return false;\n');
 patch('  function humanIntent(){\n', '  function humanIntent(){\n    if(window.__stick) return {ix:window.__stick.x, iy:window.__stick.y};\n');
@@ -49,26 +54,33 @@ fs.writeFileSync(tmp, rec);
       T.freeze();
       for(const q of T.players()) if(q !== p){ q.x = T.FW / 2 - atk * 400; q.y = 60; q.vx = q.vy = 0; }
       for(const k of T.keepers()) k.y = 30;
-      const X0 = T.FW / 2, Y0 = T.YC, DX = o.back ? -34 : 70;   // where the move starts: a short run-up first (or standing, his back to the man)
-      p.x = X0 - (o.back ? 0 : atk * 40); p.y = Y0; p.vx = o.back ? 0 : atk * 150; p.vy = 0; p.facing = { x: atk, y: 0 }; p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1; p.sprint = false;
-      const pin = () => { d.x = X0 + atk * DX; d.y = Y0 + atk * (o.dy || 6); d.vx = d.vy = 0; d.state = 'normal'; d.noTouchT = 99; d.tackleCd = 99;
+      const X0 = T.FW / 2, Y0 = T.YC, still = o.back || o.shield, DX = o.back ? -34 : o.noDef ? 600 : 70;   // (the ball pop and the juggle: nobody in his way)   // where the move starts: a short run-up first (or standing, his back to the man)
+      p.x = X0 - (still ? 0 : atk * (o.sprint ? 70 : 40)); p.y = Y0; p.vx = still ? 0 : atk * (o.sprint ? T.sprintSpeedOf(p) * 0.97 : 150); p.vy = 0; p.facing = { x: atk, y: 0 };
+      p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1; p.sprint = !!o.sprint;
+      const pin = t => { if(o.shield){ const th = Math.min(1, Math.max(0, (t - 0.5) / 2)) * Math.PI * 1.15; d.x = p.x + atk * 36 * Math.cos(th); d.y = p.y + atk * 36 * Math.sin(th); }   // (the shield's man: from in front of him round his side to behind him)
+        else { d.x = X0 + atk * DX; d.y = Y0 + atk * (o.dy || 6); }
+        d.vx = d.vy = 0; d.state = 'normal'; d.noTouchT = 99; d.tackleCd = 99;
         const fx = b.x - d.x, fy = b.y - d.y, l = Math.hypot(fx, fy) || 1; d.facing = { x: fx / l, y: fy / l }; };   // (he watches the ball)
-      pin();
+      pin(0);
+      const seq = o.seq || (o.shield ? [] : [{ kind, d: o.d, sense: o.sense, side: o.side }]); let si = 0;
       b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0;
-      window.__stick = o.back ? null : { x: atk, y: 0 };
+      window.__stick = still ? null : { x: atk, y: 0 };
       const R = Math.round, rel = (x, y) => [R((x - X0) * atk), R((y - Y0) * atk)], A = ['idle', 'run', 'shoot', 'pass', 'slide'];
       const spr = q => { const k = window.SPRITE.pick(q), dx = k[2] * atk, dy = k[3] * atk;   // (his way turned round as the pitch is, for a man running right)
         return [Math.max(0, A.indexOf(k[0])), k[1], ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]; };
       const f = [], t0 = T.simNow(); let tick = 0, started = null, back = null;
-      (function step(){ const t = T.simNow() - t0; pin();
-        if(started == null && (o.back ? t > 0.35 : atk * (p.x - X0) >= 0 || t > 0.6)){
-          const m = { kind }; if(o.d) m.d = { x: o.d[0] * atk, y: o.d[1] * atk }; if(o.sense) m.sense = o.sense; if(o.side) m.side = o.side;
-          T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; started = t; }
-        if(started != null) window.__stick = T.skill() || T.recv() ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it)
+      (function step(){ const t = T.simNow() - t0; pin(t);
+        if(o.shield){ if(started == null && t > 0.3){ T.hold(true); started = t; } }   // (SKILL held still)
+        else if(si < seq.length && !T.skill()){
+          const it = seq[si], now = si === 0 ? (o.back ? t > 0.35 : atk * (p.x - X0) >= 0 || t > 0.6)
+            : it.when === 'knee' ? !b.ownedBy && b.vz < 0 && b.z <= T.SK_KNEE + 1 : it.when === 'top' ? !b.ownedBy && b.z > 10 && b.vz < 40 : true;
+          if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side;
+            T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; b.popBy = null; if(started == null) started = t; si++; } }
+        if(started != null) window.__stick = o.shield || T.skill() || T.recv() || (still && si < seq.length) ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it -- nor between a pop and a sombrero)
         if(tick++ % 2 === 0){ const m = rel(p.x, p.y), q = rel(d.x, d.y), w = rel(b.x, b.y); f.push(m[0], m[1], ...spr(p), q[0], q[1], ...spr(d), w[0], w[1], R(b.z)); }
-        if(started != null && !T.skill() && t > started + 0.05){ if(b.ownedBy !== p) back = null; else if(back == null) back = t; }   // (on it, and staying on it)
-        if(t < (back != null ? back + 0.55 : started != null ? started + 2.8 : 9)) return requestAnimationFrame(step);
-        window.__stick = null; res(f); })(); }), { kind, o }) };
+        if(started != null && !o.shield && si >= seq.length && !T.skill() && t > started + 0.05){ if(b.ownedBy !== p) back = null; else if(back == null) back = t; }   // (on it, and staying on it)
+        if(t < (o.shield ? (started != null ? started + 2.7 : 9) : back != null ? back + 0.55 : started != null ? started + 2.8 : 9)) return requestAnimationFrame(step);
+        if(o.shield) T.hold(false); p.sprint = false; window.__stick = null; res(f); })(); }), { kind, o }) };
     const n = clips[kind].f.length / 13; console.log(kind.padEnd(9), n + ' frames (' + (n / 30).toFixed(2) + ' s)');
   }
   await browser.close();

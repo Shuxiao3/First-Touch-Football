@@ -515,6 +515,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **THE SKILL MOVES SHEET, IN THE GAME (v276).** Fourteen moves now, in order of the stars they need. One star: the
+  knock-on and the shield (SKILL held still), so every man has them. Two: the drag-back, the V drag (a sharp V back
+  behind him and out ahead the other side) and the ball pop (a tap on SKILL: up to about his waist, on with him). Three:
+  the croqueta and the roulette (both slow him now), the drag turn (an L back, then to the side) and the juggle (a tap
+  with the ball up in his reach, truest at his knee). Four: the sprint croqueta (the L at a sprint, hardly any pace lost)
+  and the elastico (one curl now: out to one side, round behind and out the other). Five: the rainbow, the sombrero
+  (drawn off a ball pop, his back to the man) and the sprint roulette (the circle at a sprint). The Cruyff turn and the
+  heel flick are gone. A popped ball goes over a slide tackle and he skips over the man on the ground; at his feet, the
+  slide still wins it. A tap costs 1% of his stamina, a drawn move 3%, and the sprint moves keep him sprinting. The SKILL
+  MOVES page lists all fourteen, in two columns of seven so nothing scrolls, with a clip and a line on how; the
+  computer's men pick from the same list by their stars.
 - **THE STADIUM'S WORDS SET STRAIGHT (v275).** The PARTNERS tile says what they do: the same sum all season, more the
   higher the league (it said your place in the table counted; it never did). MORE BOARDS says its $20,000 floor. A
   local business has no fee for the ground's name, since it never gets to name it: a town firm at the least.
@@ -3889,6 +3900,17 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v276: the skill moves sheet.** SKILL_STARS and SKILL_NAME hold fourteen moves in star order; SKILL_TAP (pop,
+  juggle) and SKILL_SPRINT (scroq, sspin). SK_AIR_LO, SK_AIR_HI and SK_KNEE, with airBallOf: the ball up in his reach,
+  where a tap juggles it and only the sombrero can be drawn. readSkill: a circle turns more than 3.6 rad and ends within
+  0.4 of its reach; a hook carries its first way (the elastico's side); the loop is gone. skillFor reads an L or a V by
+  its two ways: croq or scroq, dragturn, vdrag, rainbow, sombrero. skillTap goes through skillGo; skillPopOff sends the
+  ball loose with ball.popBy set (a pop at least 0.75 WAIST up). While popBy is set and the ball is up: no ground
+  friction, the popper doesn't gather it above SK_AIR_LO, the controlled man's chest control leaves it, and slideContact
+  passes under it above SK_KNEE and marks that slide beaten (slideTried, slideBeatBy; separateBodies lets the popper
+  through while the slider is down). aiSkillMove's options follow the new stars. The SKILL MOVES list is a grid of two
+  columns of seven (grid-auto-flow: column). The clips are recorded again (14); classic-moves, classic-skill and
+  classic-ui test the new moves.
 - **v275: the sponsors' sheet against the game.** SP_SIZES[0].fee has no ground (spOfferFor makes the ground a town
   firm's at the least, so it was never read); the Sponsors tab's tier tooltip reads the ground's size as max(sz,1).
   The TICKETS comment gives FIN_TIER's real going rates ($25, $30, $40, $60 since v149).

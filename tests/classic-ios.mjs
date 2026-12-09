@@ -79,7 +79,7 @@ const tuneBad = pc.tune.filter(t => bad(t).length), dialBad = pc.dials.filter(t 
 ok(!tuneBad.length && !dialBad.length, 'the TUNE drawer\'s notes and the settings\' dials: no key, no mouse' + (tuneBad.concat(dialBad).length ? ' -- ' + tuneBad.concat(dialBad).join(' | ').slice(0, 300) : ''));
 
 // --- THE SKILL MOVES PAGE, YOUR CORNER, THE BUTTONS' NAMES ------------------------------------------------------------------------
-ok(/^Hold <b>SKILL<\/b>, then draw from it/.test(pc.skills) && pc.skills === mob.skills && !bad(pc.skills).length, 'the skill moves page: "' + pc.skills.replace(/<[^>]+>/g, '') + '"');
+ok(/^<b>SHIELD<\/b>: Hold SKILL still.*<br>Draw from it instead and it's a move\.$/.test(pc.skills) && pc.skills === mob.skills && !bad(pc.skills).length, 'the skill moves page, the first move picked (v276: its name and how, first): "' + pc.skills.replace(/<[^>]+>/g, '') + '"');
 ok(!/<kbd/.test(pc.corner) && /−/.test(pc.corner) && pc.kbd === 0, 'your corner\'s panel: − and +, no key beside them; no key hint anywhere on the page');
 const tBad = pc.titles.filter(t => bad(t).length || /\([A-Z]\)/.test(t));
 ok(!tBad.length, 'no button\'s name gives a key (' + pc.titles.length + ' names and labels)' + (tBad.length ? ' -- ' + tBad.join(' | ') : ''));

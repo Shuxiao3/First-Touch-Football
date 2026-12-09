@@ -2137,7 +2137,8 @@
   #settingsOverlay .setCredits{ margin:8px 0 4px; font-size:10px; line-height:16px; color:var(--dim2); }
   #settingsOverlay #settingsDials:empty{ display:none; }
   /* skill moves: BACK and SKILL MOVES; on the left (four columns) how to do the move picked -- what to draw and a clip of
-     a man doing it -- and on the right (eight) every move a row with its stars, the one picked lit */
+     a man doing it, and a line on how -- and on the right (eight) every move a row with its stars, the one picked lit
+     (v276: fourteen of them, by stars, in two columns of seven -- down the first, then the second -- so none scrolls) */
   #skillsOverlay .skL, #skillsOverlay .skR{ position:absolute; top:calc(var(--tplT) + 44px); bottom:var(--tplB); display:flex; flex-direction:column; gap:4px; overflow:hidden; }
   #skillsOverlay .skL{ left:var(--tplL); width:calc(var(--tplC) * 4 + 24px); }
   #skillsOverlay .skR{ right:var(--tplR); width:calc(var(--tplC) * 8 + 56px); }
@@ -2147,12 +2148,12 @@
   #skillsOverlay #skGrid .skDraw{ flex:none; width:100%; height:56px; border-radius:var(--rS); background:var(--well); }
   #skillsOverlay #skGrid .skTxt{ display:none; }
   #skillsOverlay .skHint{ flex:none; margin:0; padding:2px 4px 2px; font-size:11px; line-height:15px; color:var(--dim); text-align:left; }
-  #skillsOverlay .skList{ flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
-  #skillsOverlay .skRow{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; height:26px; min-height:26px; padding:0 8px; border:0; border-radius:var(--rS);
+  #skillsOverlay .skList{ flex:1 1 auto; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(7,26px); grid-auto-flow:column; gap:4px 8px; align-content:start; }
+  #skillsOverlay .skRow{ flex:none; display:flex; min-width:0; align-items:center; justify-content:space-between; gap:8px; height:26px; min-height:26px; padding:0 8px; border:0; border-radius:var(--rS);
     background:var(--win); color:var(--ink); box-shadow:none; text-shadow:none; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; text-align:left; filter:none; transform:none; }
   #skillsOverlay .skRow.on{ background:var(--rowOn); box-shadow:inset 3px 0 0 var(--acc); }
   #skillsOverlay .skRow .stars{ font-size:13px; letter-spacing:0; }
-  @media (max-height:370px){ #skillsOverlay .skList{ gap:3px; } #skillsOverlay .skRow{ height:22px; min-height:22px; } }   /* (a short phone: all nine still in the box) */
+  @media (max-height:370px){ #skillsOverlay .skList{ grid-template-rows:repeat(7,22px); gap:3px 8px; } #skillsOverlay .skRow{ height:22px; min-height:22px; } }   /* (a short phone: closer together) */
   /* the controls: a card the width of the grid over the match -- HOW TO PLAY, eight things to know in two columns of four
      (a mark, the name at 13, a line at 11; the whole of it a tap away), BACK TO THE GAME bottom right */
   #ctlModal .ctlCard{ position:absolute; left:var(--tplL); right:var(--tplR); top:calc(var(--tplT) + 44px); bottom:var(--tplB); width:auto; max-width:none; max-height:none; margin:0; padding:6px 4px 4px; box-sizing:border-box;
@@ -4450,9 +4451,11 @@
   // and the league his potential belongs in, and he grows into it: a star or two short as a youngster, there by 19 to 23,
   // and a little over half lose one from 32 to 35 on, before they retire. Five stars are rare: a few wingers at the top, a
   // striker now and then, hardly ever a midfielder, perhaps one full-back in the world; a centre-back has three at most.
-  // One star: the flick. Two: the drag-back too. Three: the croqueta, the roulette and the Cruyff turn. Four: the rainbow
-  // flick. Five: the sombrero flick, the elastico and the heel flick round him.
-  const SKILL_STARS={knock:1, dragback:2, croq:3, spin:3, cruyff:3, rainbow:4, sombrero:5, elastico:5, heel:5};
+  // (v276, the skill moves sheet) One star: the knock-on and the shield -- every man has one star at least, so every man
+  // has those. Two: the drag-back, the V drag and the ball pop. Three: the croqueta, the roulette, the drag turn and the
+  // juggle. Four: the sprint croqueta and the elastico. Five: the rainbow flick, the sombrero flick and the sprint
+  // roulette. (No Cruyff turn or heel flick now: the sheet has the drag turn and the V drag instead.)
+  const SKILL_STARS={shield:1, knock:1, dragback:2, vdrag:2, pop:2, croq:3, spin:3, dragturn:3, juggle:3, scroq:4, elastico:4, rainbow:5, sombrero:5, sspin:5};
   // the odds (%) of a ceiling of 1..5 stars, by position (natPos) and league (League 2, League 1, Championship, Premium League):
   // about three or four five-star men in a career's world, most of them Premium League wingers
   const STAR_ODDS={
@@ -5939,27 +5942,37 @@
   //                                 the grass that way, and he goes after it
   //   a straight stroke back     -> DRAG-BACK (2): he stops, rolls it back under his sole the way you drew and turns to
   //                                 go with it
-  //   an L, to the side then on  -> CROQUETA (3): the ball shifted foot to foot to the side the L starts
-  //   a circle                   -> ROULETTE (3): his sole on it, the ball dragged a little to the side he's going --
-  //                                 clockwise to his left, anticlockwise to his right -- he goes round it facing it, turns
-  //                                 his back to the man in front with it shielded, and comes out of it seven-eighths of
-  //                                 the way round with it, going diagonally away past him
-  //   a hook (a U)               -> CRUYFF TURN (3): he shapes to shoot or cross, drags it behind his standing leg and
-  //                                 goes the way the hook ends, back and away
-  //   back, then ahead           -> RAINBOW FLICK (4): rolled up the back of his leg and flicked over his head -- and the
+  //   a sharp V, back to a point behind him and out ahead to the other side
+  //                              -> V DRAG (2): facing on all the while, the ball shown a little to the side the V starts
+  //                                 on, dragged behind him and out diagonally ahead to the side it ends on (at speed he
+  //                                 slows for it)
+  //   a tap on SKILL, the ball at his feet -> BALL POP (2): popped up to about his waist, on with him if he's moving
+  //   an L, to the side then on  -> CROQUETA (3): he slows for it, the ball shifted foot to foot to the side the L starts
+  //                                 -- at a sprint, a man with four stars does the SPRINT CROQUETA, hardly any pace lost
+  //   a circle                   -> ROULETTE (3): he slows for it. His sole on it, the ball dragged a little to the side
+  //                                 he's going -- clockwise to his left, anticlockwise to his right -- he goes round it
+  //                                 facing it, turns his back to the man in front with it shielded, and comes out of it
+  //                                 seven-eighths of the way round with it, going diagonally away past him -- at a sprint,
+  //                                 a man with five stars does the SPRINT ROULETTE, round it at nearly his full sprint
+  //   an L, back then to the side -> DRAG TURN (3): dragged back under his sole, and he turns out with it the way the L ends
+  //   a tap on SKILL, the ball up in his reach -> JUGGLE (3): popped up again, on with him: truest at his knee, off his own
+  //                                 pop or a slow ball, worse the further from his knee and the harder it came
+  //   a curl: out to one side, round behind and out the other
+  //                              -> ELASTICO (4): the ball out one way with his weight, back in across his feet and out
+  //                                 the other side, in one sweep (an ellipse, not a V); loose a moment as he goes after it
+  //   back, then ahead           -> RAINBOW FLICK (5): rolled up the back of his leg and flicked over his head -- and the
   //                                 man in front's -- to drop a few metres ahead; he runs on to it
-  //   ahead, then back           -> SOMBRERO FLICK (5): his back to the man behind him -- a little pop up, then flicked
-  //                                 over his own head and the man's, to drop past him; he turns and goes round him to it
-  //   one side, then the other   -> ELASTICO (5): pushed out with the outside of his foot one way and snapped back the
-  //                                 other, popped up a little to get over a foot stuck out, past the man on that side
-  //   a loop, then a line out    -> HEEL FLICK (5): backheeled past the man in front on one side (the side the line goes)
-  //                                 while he goes round him on the other
+  //   ahead, then back, the ball popped up first
+  //                              -> SOMBRERO FLICK (5): his back to the man behind him -- flicked on up off the pop, over
+  //                                 his own head and the man's, to drop past him; he turns and goes round him to it
+  //   SKILL held still           -> SHIELD (1): see HOLDING, below
   // The pattern is read when you let go. A move gives you nothing for free: the ball is wherever the move puts it,
   // and a defender who can reach it while it's showing takes it, just as he would off your stick. Beating him is
   // timing -- move it as he commits, out of his reach.
   // Not everyone has every move: a man's skill stars (see SKILL_STARS) say which. A move above his stars doesn't happen.
   // A flick on SKILL while a ball is on its way to you is a DIRECTIONAL FIRST TOUCH: it's pushed that way as it arrives.
-  // SKILL held and not drawn on, with the ball at his feet, he strafes (with the stick) or shields it (without): HOLDING.
+  // SKILL held and not drawn on, with the ball at his feet, he strafes (with the stick) or shields it (without): HOLDING --
+  // the SHIELD, a one-star move, so every man has it. (v276) A tap on SKILL: the BALL POP, or the JUGGLE with it up.
   let skill=null, skillCd=0, skillG=null, skillTrail=null, ftAim=null;
   // HOLDING SKILL, the ball at his feet (on a computer: the mouse button held down, still): pressed and held without
   // drawing for HOLD_T, it's a hold -- a finger that moves more than HOLD_SLOP px draws a move instead. With the stick he
@@ -6027,17 +6040,29 @@
     return guardOn(c)?Math.min(w,c.guard.nick):w; }                       // (after a tackle: his Def IQ's, if that's better -- AFTER A TACKLE)
   function nickAngle(c,o){ const ax=o.x-c.x, ay=o.y-c.y, bx=ball.x-c.x, by=ball.y-c.y, l=(Math.hypot(ax,ay)*Math.hypot(bx,by))||1;
     return Math.acos(clamp((ax*bx+ay*by)/l,-1,1)); }
-  const SKILL_NAME={knock:'KNOCK-ON',dragback:'DRAG-BACK',croq:'CROQUETA',spin:'ROULETTE',cruyff:'CRUYFF TURN',rainbow:'RAINBOW',sombrero:'SOMBRERO',elastico:'ELASTICO',heel:'HEEL FLICK'};
-  const SKILL_KINDS=Object.keys(SKILL_NAME);
+  const SKILL_NAME={shield:'SHIELD',knock:'KNOCK-ON',dragback:'DRAG-BACK',vdrag:'V DRAG',pop:'BALL POP',croq:'CROQUETA',spin:'ROULETTE',dragturn:'DRAG TURN',juggle:'JUGGLE',
+    scroq:'SPRINT CROQUETA',elastico:'ELASTICO',rainbow:'RAINBOW',sombrero:'SOMBRERO',sspin:'SPRINT ROULETTE'};
+  const SKILL_KINDS=Object.keys(SKILL_NAME);                    // (the SKILL MOVES page's list: by the stars each needs)
+  const SKILL_TAP={pop:1,juggle:1}, SKILL_SPRINT={scroq:1,sspin:1};   // (a tap on SKILL; done at a sprint, and he stays on it)
+  // (v276) THE BALL UP IN HIS REACH -- his own pop or juggle, or one dropping to him: from SK_AIR_LO off the grass to about
+  // his chest (SK_AIR_HI), within his control reach. A tap on SKILL there juggles it, truest at his knee (SK_KNEE); drawn
+  // on, it's only for the sombrero.
+  const SK_AIR_LO=3, SK_AIR_HI=PLAYER_H*0.85, SK_KNEE=PLAYER_H*0.28;
+  function airBallOf(p){ return !!p&&!ball.ownedBy&&!gkHold&&!(ball.shotT>0)&&ball.z>=SK_AIR_LO&&ball.z<=SK_AIR_HI
+    &&!(ball.dribbler&&ball.dribbler!==p&&ball.dribbleGrace>0)&&Math.hypot(ball.x-p.x,ball.y-p.y)<=controlROf(p)+ball.r+6; }
+  // at a sprint: sprinting, and going at more than his running pace near enough (the sprint croqueta's, the sprint roulette's)
+  function skillSprinting(p){ return !!p.sprint&&Math.hypot(p.vx,p.vy)>runSpeedOf(p)*0.88; }
   const ROULETTE_TURN=Math.PI*1.75, ROULETTE_Q=Math.PI/2;      // (how far round he goes before he comes out of it: 315 degrees)
   function skillTurn(a,b){ let d=b-a; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d; }
   // the drawn pattern (canvas px) -> its shape, its ways on the screen; or null:
   //   line {dx,dy}         a straight flick
   //   vee {ax,ay,bx,by}    out and straight back: two straight strokes, the second turned more than 135 degrees off
   //   el {ax,ay,dx,dy}     an L: two straight strokes at a corner of 50 to 135 degrees (the first stroke's way, the second's)
-  //   hook {dx,dy,sense}   curling round 125 to 250 degrees, open (the way it ends up going)
-  //   circle {sense}       round further than that, or round and nearly closed (sense +1: clockwise)
-  //   loop {dx,dy,sense}   a circle with a straight line out of it (the line's way)
+  //                        (a vee has its second stroke's way as dx,dy too)
+  //   hook {ax,ay,dx,dy,sx,sy,sense}  a curl round 125 degrees or more, open: its first way, the way it ends up going, and
+  //                        from where it starts to where it ends (v276: the elastico's -- it was the Cruyff turn's)
+  //   circle {sense}       round 205 degrees or more and nearly closed (sense +1: clockwise) (v276: a loop with a line
+  //                        out of it, the heel flick's, isn't read now)
   // A corner is a corner when most of the turning is at it; drawn round (a U) it's a hook, however straight its sides look.
   function readSkill(raw){
     const pts=[raw[0]];
@@ -6050,13 +6075,10 @@
     for(let i=1;i<n;i++){ const h=Math.atan2(pts[i].y-pts[i-1].y,pts[i].x-pts[i-1].x); const dt=h0!=null?skillTurn(h0,h):0;
       turn+=dt; absT+=Math.abs(dt); h0=h; cumT.push(turn); dT.push(Math.abs(dt)); }
     const a=pts[0], z=pts[n-1], D=Math.hypot(z.x-a.x,z.y-a.y);
-    if(Math.abs(turn)>4.4){
-      for(let k=1;k<n-2;k++){ const tl=L-cum[k]; if(tl<0.3*L) break;      // a straight line out of it, 30% of the way or more
-        const cx=z.x-pts[k].x, cy=z.y-pts[k].y, cl=Math.hypot(cx,cy);
-        if(cl>=0.92*tl&&Math.abs(cumT[k])>4.0) return {kind:'loop',dx:cx/cl,dy:cy/cl,sense:Math.sign(turn)}; }
-      return {kind:'circle',sense:Math.sign(turn)}; }
+    let w=0; for(const q of pts) w=Math.max(w,Math.hypot(q.x-a.x,q.y-a.y));   // (how far out from where it starts it gets)
+    if(Math.abs(turn)>3.6&&D<0.4*w) return {kind:'circle',sense:Math.sign(turn)};   // round, and back near where it started
     let best=null;
-    for(let k=1;k<n-1;k++){
+    if(Math.abs(turn)<=4.4) for(let k=1;k<n-1;k++){
       const v1x=pts[k].x-a.x, v1y=pts[k].y-a.y, v2x=z.x-pts[k].x, v2y=z.y-pts[k].y;
       const l1=Math.hypot(v1x,v1y), l2=Math.hypot(v2x,v2y);
       if(l1<15||l2<15||l2<0.3*l1) continue;
@@ -6066,13 +6088,13 @@
     }
     if(best&&best.ang>0.87){ let at=0;                               // (how much of the turning is at the corner)
       for(let i=1;i<n;i++) if(Math.abs(cum[i]-cum[best.k])<=0.15*L) at+=dT[i];
-      if(at>=0.55*absT) return best.ang>=2.36?{kind:'vee',ax:best.ax,ay:best.ay,bx:best.dx,by:best.dy}:{kind:'el',ax:best.ax,ay:best.ay,dx:best.dx,dy:best.dy}; }
+      if(at>=0.55*absT) return best.ang>=2.36?{kind:'vee',ax:best.ax,ay:best.ay,bx:best.dx,by:best.dy,dx:best.dx,dy:best.dy}:{kind:'el',ax:best.ax,ay:best.ay,dx:best.dx,dy:best.dy}; }
     if(D/L>=0.75) return {kind:'line',dx:(z.x-a.x)/D,dy:(z.y-a.y)/D};
     if(Math.abs(turn)>2.2){
-      let w=0; for(const q of pts) w=Math.max(w,Math.hypot(q.x-a.x,q.y-a.y));
-      if(Math.abs(turn)>3.6&&D<0.35*w) return {kind:'circle',sense:Math.sign(turn)};
       const k=Math.max(0,n-1-Math.max(2,Math.round(n*0.25))), ex=z.x-pts[k].x, ey=z.y-pts[k].y, el=Math.hypot(ex,ey)||1;
-      return {kind:'hook',dx:ex/el,dy:ey/el,sense:Math.sign(turn)}; }
+      let j=1; while(j<n-1&&cum[j]<0.22*L) j++;                       // (its first way: out to about a fifth of the way along)
+      const fx=pts[j].x-a.x, fy=pts[j].y-a.y, fl=Math.hypot(fx,fy)||1, sl=D||1;
+      return {kind:'hook',ax:fx/fl,ay:fy/fl,dx:ex/el,dy:ey/el,sx:(z.x-a.x)/sl,sy:(z.y-a.y)/sl,sense:Math.sign(turn)}; }
     return null;
   }
   // the way he's going: running, the way he runs; else the way he faces
@@ -6085,35 +6107,60 @@
   // its way on the pitch
   function skillFor(p,g){
     const f=skillHeading(p), a=proj(p.x,p.y), b=proj(p.x+f.x*20,p.y+f.y*20), l=Math.hypot(b.x-a.x,b.y-a.y)||1, F={x:(b.x-a.x)/l,y:(b.y-a.y)/l};
-    const dir=(x,y)=>screenDirToPitch(x,y,p.y,p.x), ahead=(x,y)=>(x*F.x+y*F.y)/(Math.hypot(x,y)||1);
+    const dir=(x,y)=>screenDirToPitch(x,y,p.y,p.x), ahead=(x,y)=>(x*F.x+y*F.y)/(Math.hypot(x,y)||1), across=(x,y)=>(F.x*y-F.y*x)/(Math.hypot(x,y)||1);   // (across: + his right)
+    const fast=skillSprinting(p), st=p.stars||1;                      // (v276: at a sprint, the sprint croqueta and the sprint roulette, his stars allowing)
     if(g.kind==='line'){ const u=dir(g.dx,g.dy); return ahead(g.dx,g.dy)>=0?{kind:'knock',d:u}:{kind:'dragback',d:u}; }
-    if(g.kind==='el') return Math.abs(ahead(g.ax,g.ay))<0.6&&ahead(g.dx,g.dy)>0.45?{kind:'croq',d:dir(g.ax,g.ay)}:null;   // (to the side, then on: the side it goes)
-    if(g.kind==='circle') return {kind:'spin',sense:g.sense};
-    if(g.kind==='hook') return {kind:'cruyff',d:dir(g.dx,g.dy)};
-    if(g.kind==='loop') return {kind:'heel',d:dir(g.dx,g.dy)};
-    if(g.kind==='vee'){ const fa=ahead(g.ax,g.ay);
-      if(fa<-0.5) return {kind:'rainbow'};                            // back, then ahead
-      if(fa>0.5) return {kind:'sombrero'};                            // ahead, then back
-      return {kind:'elastico',side:Math.sign(F.x*g.by-F.y*g.bx)||1}; }  // across and back: to the side it came back to (+1 his right)
+    if(g.kind==='circle') return {kind:fast&&st>=SKILL_STARS.sspin?'sspin':'spin',sense:g.sense};
+    if(g.kind==='hook'){ const la=across(g.ax,g.ay);                  // ELASTICO: out to one side first; it goes the other
+      return {kind:'elastico',side:Math.abs(la)>0.35?-Math.sign(la):(Math.sign(across(g.sx,g.sy))||1)}; }
+    if(g.kind==='el'||g.kind==='vee'){
+      const fa=ahead(g.ax,g.ay), fb=ahead(g.dx,g.dy), la=across(g.ax,g.ay), lb=across(g.dx,g.dy);
+      if(Math.abs(fa)<0.6&&fb>0.45) return {kind:fast&&st>=SKILL_STARS.scroq?'scroq':'croq',d:dir(g.ax,g.ay)};   // to the side, then on: the side it goes
+      if(fa<-0.5){
+        if(Math.abs(fb)<0.55) return {kind:'dragturn',d:dir(g.dx,g.dy)};   // back, then out to the side: out that way
+        if(fb>=0.55) return la*lb>0&&Math.abs(la)>0.3&&Math.abs(lb)>0.3
+          ?{kind:'vdrag',side:Math.sign(lb)}                         // back across behind him and out ahead the other side: the side it ends on
+          :{kind:'rainbow'};                                          // back, then straight ahead again
+        return null; }
+      if(fa>0.5&&fb<-0.5) return {kind:'sombrero'};                   // ahead, then back
+      return null; }
     return null;
   }
+  function skillFree(p){ return !!p&&p.state==='normal'&&!skill&&!(skillCd>0)&&!(restartT>0)&&!(scoredT>0)&&!(offsideT>0)&&!gkHold&&!matchOver; }
   function skillReady(){
     const p=controlled;
-    if(!p||p.state!=='normal'||skill||skillCd>0||restartT>0||scoredT>0||offsideT>0||gkHold||matchOver) return false;
+    if(!skillFree(p)) return false;
     if(ball.ownedBy===p) return true;
     if(myLooseBall()&&ball.z<12&&dist(p,ball)<controlROf(p)+ball.r+10){ own(p,p.r+ball.r+5); return true; }   // your own touch, a step away: take it
     return false;
   }
   function startSkill(g){
-    const p=controlled; if(!g||!skillReady()) return false;
+    const p=controlled; if(!g||!skillFree(p)) return false;
+    const air=airBallOf(p);                                         // (v276: the ball popped up in his reach -- see SK_AIR_LO)
+    if(!air&&!skillReady()) return false;
     const m=skillFor(p,g); if(!m) return false;
+    if(air&&m.kind!=='sombrero') return false;                      // (up in the air, only the sombrero: the rest are done on the grass)
+    if(!air&&m.kind==='sombrero'){ lastGrade='SOMBRERO: POP IT UP FIRST'; gradeColor='#8a9580'; gradeFade=1.0; return false; }
+    return skillGo(p,m);
+  }
+  // a move begun: his stars allow it, or it doesn't happen ("CROQUETA ★★★ ONLY"); 3% of his stamina (a tap 1%), and a
+  // sprint stopped (not by a tap, nor by a sprint move: he's on at it)
+  function skillGo(p,m){
     const need=SKILL_STARS[m.kind]||1;
     if((p.stars||1)<need){ lastGrade=SKILL_NAME[m.kind]+' '+'★'.repeat(need)+' ONLY'; gradeColor='#8a9580'; gradeFade=1.0; return false; }   // above his stars
-    skill=mkSkill(p,m); ball.ownedBy=p; skillSells(p);
-    p.stamina=clamp(p.stamina-0.03,0,p.staminaCap); p.sprint=false;
+    if(ball.ownedBy!==p) own(p,dist(p,ball),true);                   // (the ball up in his reach: his now, where it is)
+    skill=mkSkill(p,m); ball.ownedBy=p; ball.popBy=null; if(!SKILL_TAP[m.kind]) skillSells(p);
+    p.stamina=clamp(p.stamina-(SKILL_TAP[m.kind]?0.01:0.03),0,p.staminaCap); if(!SKILL_TAP[m.kind]&&!SKILL_SPRINT[m.kind]) p.sprint=false;
     lastGrade=SKILL_NAME[m.kind]; gradeColor='#78c8ff'; gradeFade=0.8;
     if(LAB.on&&LAB.kind==='dribble') dribLabOnMove(m.kind);
     return true;
+  }
+  // (v276) A TAP ON SKILL (on a computer, a click on the pitch): the ball at his feet, the BALL POP; up in his reach, the JUGGLE
+  function skillTap(){
+    const p=controlled; if(!skillFree(p)) return false;
+    if(airBallOf(p)) return skillGo(p,{kind:'juggle'});
+    if(skillReady()&&ball.ownedBy===p&&ball.z<SK_AIR_LO) return skillGo(p,{kind:'pop'});
+    return false;
   }
   // A MOVE'S PACE AND REACH ARE HIS DRIBBLING -- yours and the computer's alike: at 10 as the dials have it, at 1 it takes
   // 1.6 times as long (0.62 of the pace) and carries him and the ball 30% less far, so a poor dribbler shows the ball to
@@ -6134,23 +6181,28 @@
       const sell=clamp(0.1+0.0625*skillEdge(p,q),0,0.35); if(sell<=0) continue;
       q.soldT=simNow+sell; q.soldAt={x:ball.x,y:ball.y}; }
   }
-  // the move m ({kind}; its way d, a roulette's sense, a sombrero's or an elastico's side) from where he is and the way
-  // he's going, at his Dribbling's pace and reach. Sides: +1 his right, -1 his left.
+  // the move m ({kind}; its way d, a roulette's sense, a sombrero's, an elastico's or a V drag's side) from where he is
+  // and the way he's going, at his Dribbling's pace and reach. Sides: +1 his right, -1 his left.
   function mkSkill(p,m){
     const f=skillHeading(p), sp=Math.hypot(p.vx,p.vy), k=skillPaceOf(p), r=skillReachOf(p), right={x:-f.y,y:f.x};
-    const sk={kind:m.kind,t:0,x0:p.x,y0:p.y,f,sp0:Math.min(sp,runSpeedOf(p)), pop:P.skCutPop.val*r, rbDist:P.skRainbowDist.val*r, r};
+    const own=SKILL_SPRINT[m.kind]||SKILL_TAP[m.kind];               // (v276: at his own pace, a sprint's too -- the rest at his running pace at most)
+    const sk={kind:m.kind,t:0,x0:p.x,y0:p.y,f,sp0:Math.min(sp,own?sprintSpeedOf(p):runSpeedOf(p)), pop:P.skCutPop.val*r, rbDist:P.skRainbowDist.val*r, r,
+      q:clamp((k-0.62)/0.38,0,1.3)};                                  // (q: how quick his Dribbling has it, 0 at 1, 1 at 10 -- a V drag's, a drag turn's and an elastico's way out)
     if(m.kind==='knock'){ sk.d=aheadOf(m.d||f,f,0); sk.T=P.skCutT.val/k; }
     else if(m.kind==='dragback'){ sk.d=behindOf(m.d||{x:-f.x,y:-f.y},f,0.3); sk.T=0.32/k; }
-    else if(m.kind==='croq'){ const d=m.d||right, along=d.x*f.x+d.y*f.y; let sx=d.x-f.x*along, sy=d.y-f.y*along, sl=Math.hypot(sx,sy);   // the sideways part of the L
+    else if(m.kind==='croq'||m.kind==='scroq'){ const d=m.d||right, along=d.x*f.x+d.y*f.y; let sx=d.x-f.x*along, sy=d.y-f.y*along, sl=Math.hypot(sx,sy);   // the sideways part of the L
       if(sl<0.2){ sx=right.x; sy=right.y; sl=1; } sk.side={x:sx/sl,y:sy/sl}; sk.D=P.skCroqDist.val*r; sk.T=P.skCroqT.val/k; }
-    else if(m.kind==='spin'){ sk.sense=m.sense>0?1:-1; sk.side={x:-right.x*sk.sense,y:-right.y*sk.sense};   // (clockwise: off to his left)
+    else if(m.kind==='spin'||m.kind==='sspin'){ sk.sense=m.sense>0?1:-1; sk.side={x:-right.x*sk.sense,y:-right.y*sk.sense};   // (clockwise: off to his left)
       sk.D=P.skSpinDist.val*r; sk.T=P.skSpinT.val*ROULETTE_TURN/(2*Math.PI)/k;
       const cb=p.r+ball.r+2; sk.eb={x:ball.x-(p.x+f.x*cb),y:ball.y-(p.y+f.y*cb)}; }   // (where the ball is, off where the move has it: gone by the time he's round it)
-    else if(m.kind==='cruyff'){ sk.d=behindOf(m.d||{x:-f.x,y:-f.y},f,0.2); sk.T=0.36/k; }
+    else if(m.kind==='vdrag'){ sk.s=m.side>0?1:-1; sk.D=0.8*MK*r; sk.T=0.34/k; }   // (out to that side: about 0.8 m across, at 10)
+    else if(m.kind==='dragturn'){ const d=m.d||right, l=Math.hypot(d.x,d.y)||1; sk.d={x:d.x/l,y:d.y/l}; sk.T=0.38/k; }
     else if(m.kind==='rainbow'){ sk.T=P.skRainbowT.val/k; }
-    else if(m.kind==='sombrero'){ sk.s=m.side||skillRoundSideBack(p,f); sk.T=0.18/k; }
-    else if(m.kind==='elastico'){ sk.s=m.side||1; sk.T=0.2/k; }
-    else if(m.kind==='heel'){ const d=aheadOf(m.d||f,f,0.2); sk.s=Math.sign(f.x*d.y-f.y*d.x)||1; sk.T=0.24/k; }   // (the ball's side: he goes round the other)
+    else if(m.kind==='sombrero'){ sk.s=m.side||skillRoundSideBack(p,f); sk.air=ball.z>=SK_AIR_LO; sk.z0=ball.z; sk.bo={x:ball.x-p.x,y:ball.y-p.y};
+      sk.T=(sk.air?0.12:0.18)/k; }                                    // (v276: off his ball pop, only the flick; the computer's pops it up first, as it was)
+    else if(m.kind==='elastico'){ sk.s=m.side||1; sk.T=0.26/k; }
+    else if(SKILL_TAP[m.kind]){ sk.z0=ball.z; sk.bo={x:ball.x-p.x,y:ball.y-p.y}; sk.vel={x:p.vx,y:p.vy}; sk.bv={x:ball.vx,y:ball.vy,z:ball.vz};   // (his way and pace; the ball's, as it came to him)
+      sk.T=m.kind==='pop'?0.1:0.05; }
     return sk;
   }
   // the man of theirs right behind p (his back to him), if any
@@ -6190,19 +6242,23 @@
       const h=a0+skillTurn(a0,Math.atan2(sk.d.y,sk.d.x))*skillSmooth(clamp((u-0.3)/0.7,0,1)); p.facing={x:Math.cos(h),y:Math.sin(h)};
       bx=x+(f.x*(1-e)+sk.d.x*e)*cd; by=y+(f.y*(1-e)+sk.d.y*e)*cd;
       if(u>=1) out={g:sk.d,keep:runSpeedOf(p)*0.45};
-    } else if(sk.kind==='croq'){
-      const D=sk.D;
-      x=sk.x0+sk.side.x*D*e+f.x*sk.sp0*0.5*sk.t; y=sk.y0+sk.side.y*D*e+f.y*sk.sp0*0.5*sk.t;
+    } else if(sk.kind==='croq'||sk.kind==='scroq'){
+      // (v276) HE SLOWS FOR IT: on at his pace easing off to half of it as the ball goes across, and on at that -- slower
+      // than he came in. The sprint croqueta: at a sprint, and hardly any of it lost.
+      const D=sk.D, ks=sk.kind==='scroq'?0.94:0.5, run=sk.sp0*sk.T*(ks*u+(1-ks)*(1-Math.pow(1-u,3))/3);   // (his pace sp0*(ks+(1-ks)(1-u)^2), so far)
+      x=sk.x0+sk.side.x*D*e+f.x*run; y=sk.y0+sk.side.y*D*e+f.y*run;
       p.vx=(x-p.x)/Math.max(dt,1e-3); p.vy=(y-p.y)/Math.max(dt,1e-3); p.facing={x:f.x,y:f.y};
       const shift=-12+26*e;                                       // the ball rolled from one foot across to the other
       bx=x+f.x*(cd-4)+sk.side.x*shift; by=y+f.y*(cd-4)+sk.side.y*shift;
-      if(u>=1) out={g:f,keep:Math.max(sk.sp0,runSpeedOf(p)*0.5)};
-    } else if(sk.kind==='spin'){
+      if(u>=1) out={g:f,keep:sk.kind==='scroq'?sk.sp0*ks:Math.max(sk.sp0*ks,runSpeedOf(p)*0.3)};
+    } else if(sk.kind==='spin'||sk.kind==='sspin'){
       // his sole on it, the ball dragged a little to the side he's going -- and round it he goes, facing it, to that side
       // of it; then round in front of it, his back to the man, the ball shielded; then with his other sole it comes round
       // on that side of him to his front as he comes out of it seven-eighths of the way round, going diagonally away past
       // the man with it. The ball never swings out on the man's side of him. (A quarter turn, a quarter, the rest.)
-      const S=sk.side, cb=cd-3, D=sk.D, L=(a,s)=>({x:sk.x0+f.x*a+S.x*s,y:sk.y0+f.y*a+S.y*s});
+      // (v276) He slows for it, and comes out at 60% of his running pace; the sprint roulette carries on through it at
+      // most of his sprint (dr: how far on), and out at nearly all of it.
+      const S=sk.side, cb=cd-3, D=sk.D, dr=sk.kind==='sspin'?sk.sp0*0.85*sk.t:0, L=(a,s)=>({x:sk.x0+f.x*(a+dr)+S.x*s,y:sk.y0+f.y*(a+dr)+S.y*s});
       const ph=(lo,hi)=>skillSmooth(clamp((u-lo)/(hi-lo),0,1)), U1=0.33, U2=0.62;
       const phi=u<U1?ROULETTE_Q*ph(0,U1):u<U2?ROULETTE_Q*(1+ph(U1,U2)):2*ROULETTE_Q+(ROULETTE_TURN-2*ROULETTE_Q)*ph(U2,1);
       const a=a0+sk.sense*phi, hx=Math.cos(a), hy=Math.sin(a);
@@ -6212,35 +6268,55 @@
         if(u<U1&&sk.eb){ bx+=sk.eb.x*(1-k1); by+=sk.eb.y*(1-k1); } }
       else { const k3=ph(U2,1); x=B2.x+(BE.x-B2.x)*k3; y=B2.y+(BE.y-B2.y)*k3; bx=x+hx*cb; by=y+hy*cb; }   // (and it comes round him)
       p.vx=(x-p.x)/Math.max(dt,1e-3); p.vy=(y-p.y)/Math.max(dt,1e-3); p.facing={x:hx,y:hy};
-      if(u>=1) out={g:{x:hx,y:hy},keep:Math.max(sk.sp0*0.6,runSpeedOf(p)*0.6)};
-    } else if(sk.kind==='cruyff'){
-      // he plants as if to shoot or cross, drags it behind his standing leg and turns the way the hook ended
-      p.vx=f.x*sk.sp0*(1-e); p.vy=f.y*sk.sp0*(1-e); x+=p.vx*dt; y+=p.vy*dt;
-      const h=a0+skillTurn(a0,Math.atan2(sk.d.y,sk.d.x))*skillSmooth(clamp((u-0.45)/0.55,0,1)); p.facing={x:Math.cos(h),y:Math.sin(h)};
-      const s=Math.sign(f.x*sk.d.y-f.y*sk.d.x)||1, w=10*Math.sin(Math.PI*e);   // (round the side it goes behind him on)
-      bx=x+(f.x*(1-e)+sk.d.x*e)*cd+right.x*s*w; by=y+(f.y*(1-e)+sk.d.y*e)*cd+right.y*s*w;
-      if(u>=1) out={g:sk.d,keep:runSpeedOf(p)*0.7};
+      if(u>=1) out={g:{x:hx,y:hy},keep:sk.kind==='sspin'?Math.max(sk.sp0*0.92,runSpeedOf(p)*0.6):Math.max(sk.sp0*0.6,runSpeedOf(p)*0.6)};
+    } else if(sk.kind==='vdrag'){
+      // (v276) THE V DRAG: facing on all the while -- the ball shown a little to the side the V starts on, dragged back
+      // behind him, then out diagonally ahead to the side it ends on as he steps across that way. At speed he slows for it.
+      const s=sk.s, ph=(lo,hi)=>skillSmooth(clamp((u-lo)/(hi-lo),0,1));
+      const run=sk.sp0*sk.T*(u-0.7*(u*u*u-u*u*u*u/2)), step=sk.D*ph(0.55,1);   // (his pace easing to 30% of it: sp0*(1-0.7*e), so far)
+      x=sk.x0+f.x*run+right.x*s*step; y=sk.y0+f.y*run+right.y*s*step;
+      p.vx=(x-p.x)/Math.max(dt,1e-3); p.vy=(y-p.y)/Math.max(dt,1e-3); p.facing={x:f.x,y:f.y};
+      const Q=[[cd,0],[cd*0.75,-s*13],[-cd*0.35,-s*3],[cd*0.8,s*14]], i=u<0.3?0:u<0.65?1:2, w=i===0?ph(0,0.3):i===1?ph(0.3,0.65):ph(0.65,1);   // (in front; shown; behind him; out)
+      const al=Q[i][0]+(Q[i+1][0]-Q[i][0])*w, ac=Q[i][1]+(Q[i+1][1]-Q[i][1])*w;
+      bx=x+f.x*al+right.x*ac; by=y+f.y*al+right.y*ac;
+      if(u>=1){ const g={x:f.x*0.75+right.x*s*0.66,y:f.y*0.75+right.y*s*0.66}, gl=Math.hypot(g.x,g.y); out={g:{x:g.x/gl,y:g.y/gl},keep:runSpeedOf(p)*(0.45+0.35*sk.q)}; }
+    } else if(sk.kind==='dragturn'){
+      // (v276) THE DRAG TURN: he stops on it and drags it back under his sole -- then turns with it, out the way you drew,
+      // the ball coming round him on that side
+      const ph=(lo,hi)=>skillSmooth(clamp((u-lo)/(hi-lo),0,1)), e1=ph(0,0.45), e2=ph(0.45,1), da=Math.atan2(sk.d.y,sk.d.x);
+      p.vx=f.x*sk.sp0*(1-e1); p.vy=f.y*sk.sp0*(1-e1); x+=p.vx*dt; y+=p.vy*dt;
+      const h=a0+skillTurn(a0,da)*e2; p.facing={x:Math.cos(h),y:Math.sin(h)};
+      if(u<0.45){ bx=x+f.x*cd*(1-1.45*e1); by=y+f.y*cd*(1-1.45*e1); }   // (rolled back, to just behind him)
+      else { const back=a0+Math.PI, ang=back+skillTurn(back,da)*e2, rad=cd*(0.45+0.55*e2); bx=x+Math.cos(ang)*rad; by=y+Math.sin(ang)*rad; }   // (and round him to the way out)
+      if(u>=1) out={g:sk.d,keep:runSpeedOf(p)*(0.5+0.3*sk.q)};
+    } else if(sk.kind==='pop'||sk.kind==='juggle'){
+      // (v276) THE BALL POP and THE JUGGLE: he carries on as he was, and the ball's met on his foot -- the pop scooped up
+      // off the grass, the juggle met where it is, in the air -- and up off it it goes, on with him (skillPopOff)
+      p.vx=sk.vel.x; p.vy=sk.vel.y; x+=p.vx*dt; y+=p.vy*dt;
+      const fx=f.x*(cd-3), fy=f.y*(cd-3);
+      bx=x+sk.bo.x+(fx-sk.bo.x)*e; by=y+sk.bo.y+(fy-sk.bo.y)*e; bz=sk.kind==='pop'?5*e:sk.z0;
+      if(u>=1) out=skillPopOff(p,sk,bz);
     } else if(sk.kind==='sombrero'){
       // his back to the man: a little pop up off the front of his foot -- then flicked up over his own head and the man's
-      // behind him, to drop a couple of metres past him; he turns and goes round him to meet it
+      // behind him, to drop a couple of metres past him; he turns and goes round him to meet it. (v276: a man of yours does
+      // it off his own ball pop -- it's met where it is in the air and flicked on up)
       p.vx=f.x*sk.sp0*(1-e); p.vy=f.y*sk.sp0*(1-e); x+=p.vx*dt; y+=p.vy*dt; p.facing={x:f.x,y:f.y};
-      bx=x+f.x*cd*(1-0.5*e); by=y+f.y*cd*(1-0.5*e); bz=20*e;
+      if(sk.air){ bx=x+sk.bo.x*(1-e)+f.x*cd*0.5*e; by=y+sk.bo.y*(1-e)+f.y*cd*0.5*e; bz=sk.z0+(20-sk.z0)*e; }
+      else { bx=x+f.x*cd*(1-0.5*e); by=y+f.y*cd*(1-0.5*e); bz=20*e; }
       if(u>=1){ const vz=250, tf=(vz+Math.sqrt(vz*vz+2*520*bz))/520, far=skillOverHimBack(p,f)+cd*0.5, gx=-f.x*0.6+right.x*sk.s*0.8, gy=-f.y*0.6+right.y*sk.s*0.8, gl=Math.hypot(gx,gy);
         out={g:{x:gx/gl,y:gy/gl},keep:runSpeedOf(p)*0.8,loose:{d:{x:-f.x,y:-f.y},v:far/tf,vz,lob:true,grace:tf+0.7,nt:0.3,auto:true,go:0.3}}; }
     } else if(sk.kind==='elastico'){
-      // out with the outside of his foot -- the ball and his weight go one way -- then snapped back the other, popped up a
-      // little past the man in front on that side; he goes after it
-      const o=-sk.s; p.vx=f.x*sk.sp0*0.6+right.x*o*45*(1-u); p.vy=f.y*sk.sp0*0.6+right.y*o*45*(1-u); x+=p.vx*dt; y+=p.vy*dt; p.facing={x:f.x,y:f.y};
-      bx=x+f.x*(cd-4)+right.x*o*14*e; by=y+f.y*(cd-4)+right.y*o*14*e;
-      if(u>=1){ const g={x:f.x*0.75+right.x*sk.s*0.66,y:f.y*0.75+right.y*sk.s*0.66}, run=Math.max(0,sk.sp0*(g.x*f.x+g.y*f.y));
-        out={g,keep:runSpeedOf(p)*0.95,loose:{d:g,v:run+170*sk.r,vz:120,grace:0.9,auto:true,go:0.12}}; }
-    } else {
-      // the heel flick: he checks with it and rolls it to his heel -- then backheels it past the man in front on one side
-      // while he goes round him on the other
-      p.vx=f.x*sk.sp0*(1-0.6*e); p.vy=f.y*sk.sp0*(1-0.6*e); x+=p.vx*dt; y+=p.vy*dt; p.facing={x:f.x,y:f.y};
-      bx=x+f.x*cd*(1-1.2*e)+right.x*sk.s*cd*0.8*e; by=y+f.y*cd*(1-1.2*e)+right.y*sk.s*cd*0.8*e;
-      if(u>=1){ const db={x:f.x*0.85+right.x*sk.s*0.53,y:f.y*0.85+right.y*sk.s*0.53}, g={x:f.x*0.85-right.x*sk.s*0.53,y:f.y*0.85-right.y*sk.s*0.53};
-        out={g,keep:Math.max(sk.sp0,runSpeedOf(p)*0.95),loose:{d:db,v:200*sk.r,vz:50,grace:1.1,nt:0.25,auto:true,go:0.4}}; }
+      // (v276) ONE SWEEP, AN ELLIPSE, NOT A V: out with the outside of his foot, the ball and his weight going one way (o)
+      // -- then back in, close across the front of his feet, and out the other side (s) as his weight goes that way; it's
+      // loose a moment, on along the grass past the man on that side, and he goes after it
+      const o=-sk.s, ph=(lo,hi)=>clamp((u-lo)/(hi-lo),0,1), pa=ph(0,0.4), pb=ph(0.4,1), sb=skillSmooth(pb);
+      const al=u<0.4?cd-4+3*Math.sin(Math.PI*pa):cd-4-6*Math.sin(Math.PI*sb), ac=u<0.4?o*15*Math.sin(Math.PI/2*pa):o*15*Math.cos(Math.PI*sb);
+      const lat=u<0.4?o*7*Math.sin(Math.PI/2*pa):o*(7-18*sb), fwd=sk.sp0*0.6*sk.t;
+      x=sk.x0+f.x*fwd+right.x*lat; y=sk.y0+f.y*fwd+right.y*lat;
+      p.vx=(x-p.x)/Math.max(dt,1e-3); p.vy=(y-p.y)/Math.max(dt,1e-3); p.facing={x:f.x,y:f.y};
+      bx=x+f.x*al+right.x*ac; by=y+f.y*al+right.y*ac;
+      if(u>=1){ const g0={x:f.x*0.75+right.x*sk.s*0.66,y:f.y*0.75+right.y*sk.s*0.66}, gl=Math.hypot(g0.x,g0.y), g={x:g0.x/gl,y:g0.y/gl}, run=Math.max(0,sk.sp0*(g.x*f.x+g.y*f.y));
+        out={g,keep:runSpeedOf(p)*(0.8+0.15*sk.q),loose:{d:g,v:run+150*sk.r,vz:0,grace:0.9,auto:true,go:0.12}}; }
     }
     p.x=clamp(x,p.r,FW-p.r); p.y=clamp(y,p.r,FH-p.r); sk.px=p.x; sk.py=p.y;
     const bvx=sk.pbx!=null?(bx-sk.pbx)/Math.max(dt,1e-3):p.vx, bvy=sk.pbx!=null?(by-sk.pby)/Math.max(dt,1e-3):p.vy; sk.pbx=bx; sk.pby=by;   // (the ball's own way: it isn't always his)
@@ -6261,11 +6337,28 @@
       else if(out.loose){ const L=out.loose;                       // off his foot (its way d, pace v, lift vz): loose until he's back on it
         ball.vx=L.d.x*L.v; ball.vy=L.d.y*L.v; ball.vz=L.vz; ball.z=Math.max(ball.z,1); if(L.lob){ ball.lob={x:L.d.x,y:L.d.y}; ball.selfLob=p; }
         ball.ownedBy=null; ball.dribbler=p; ball.dribbleGrace=L.grace; p.noTouchT=L.nt||0.1;
+        if(L.pop){ ball.z=Math.max(ball.z,1); ball.popBy=p; }        // (v276: popped up -- his again once it's back down by his feet, or juggled on: see SK_AIR_LO)
         if(L.auto&&p===controlled) recvAuto={q:p,until:simNow+L.grace+0.6,own:true,go:{x:g.x,y:g.y,until:simNow+(L.go||0)}};   // (stick left alone: his own way first, then on to it)
       }
       end();
     }
     return true;
+  }
+  // (v276) UP OFF HIS FOOT, a ball pop's or a juggle's: to about his waist, on with him the way he's going. How true it goes
+  // is his Dribbling -- the height it gets to off by about 30% of it at 1, 8% at 10; its way off his own by about 2 m/s at
+  // 1, a third of a metre a second at 10 -- and, for a juggle, how the ball came to him: truest at his knee (SK_KNEE), off
+  // his own pop or a slow ball; worse the further from his knee he meets it, the harder it came at him and the faster it
+  // was dropping (a ball from far). Off a bad one it's away from him, anyone's.
+  function skillPopOff(p,sk,z){
+    const dq=clamp((statOf(p,'dribbling',P.dribbling.val)-1)/9,0,1.4);
+    let m=1;
+    if(sk.kind==='juggle'){ const rel=Math.hypot(sk.bv.x-sk.vel.x,sk.bv.y-sk.vel.y), drop=Math.max(0,-sk.bv.z);
+      m=(1+0.9*clamp(Math.abs(sk.z0-SK_KNEE)/SK_KNEE,0,2))*(1+clamp((rel-110)/280,0,2)+clamp((drop-200)/260,0,1.5)); }
+    const bell=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;   // (one standard deviation, never past three)
+    const hSd=Math.max(0.04,0.3-0.22*dq)*m, vSd=Math.max(5,45-37*dq)*m;
+    const h=clamp(WAIST*(1+bell()*hSd),Math.max(z+6,sk.kind==='pop'?WAIST*0.75:0),WAIST*2.6), vz=Math.sqrt(2*520*Math.max(1,h-z));
+    const vx=sk.vel.x+bell()*vSd, vy=sk.vel.y+bell()*vSd, v=Math.hypot(vx,vy), tf=(vz+Math.sqrt(vz*vz+2*520*z))/520;
+    return {g:sk.f, keep:Math.hypot(sk.vel.x,sk.vel.y), loose:{d:v>1?{x:vx/v,y:vy/v}:{x:sk.f.x,y:sk.f.y}, v, vz, grace:tf+0.5, nt:0.05, pop:true}};
   }
   // DIRECTIONAL FIRST TOUCH: a flick on SKILL with a ball coming to you -- or one begun as it got to you, or just after
   // (FT_LATE), and ended within FT_END of it: the ball's still on your foot, so it's the first touch that goes that way,
@@ -6351,6 +6444,7 @@
     if(!g.drawn&&simNow-g.t0>=0.3){ skillTrail=null; return; }      // (a hold, let go: nothing more)
     if(!cancel&&g.mate&&g.mouse!==false){ let L=0; for(let i=1;i<g.pts.length;i++) L+=Math.hypot(g.pts[i].x-g.pts[i-1].x,g.pts[i].y-g.pts[i-1].y);
       if(L<10&&touchPass(g.mate)){ skillTrail=null; return; } }   // a click on a team-mate: pass to him
+    if(!cancel&&!g.drawn){ skillTrail=null; skillTap(); return; }   // (v276: a tap -- the ball pop, or the juggle)
     const read=cancel?null:readSkill(g.pts);
     if(read&&read.kind==='line'&&controlled&&ball.ownedBy===controlled&&g.t0<ball.gotT+FT_LATE&&simNow-ball.gotT<FT_END){   // (begun as it got to him)
       ftAim={p:controlled,d:screenDirToPitch(read.dx,read.dy,controlled.y),until:simNow+1}; oneTouch=null;
@@ -10469,6 +10563,7 @@
     for(let i=0;i<solids.length;i++)for(let j=i+1;j<solids.length;j++){
       const a=solids[i],b=solids[j];
       let d=dist(a,b); const min=a.r+b.r+2;
+      if((a.slideBeatBy===b||b.slideBeatBy===a)&&((a.slideBeatBy===b?a:b).state==='slide'||(a.slideBeatBy===b?a:b).state==='getup')) continue;   // (v276: a slide his ball pop went over -- he skips over the man down)
       // A KEEPER COMING FOR A CROSS, AND ONE OF HIS OWN IN HIS WAY (v87): the man's shoved aside -- off the line of his run,
       // to whichever side of it he's on -- not on ahead of him; and a touch before the keeper's on him (he's calling)
       const kc=a.team===b.team?(a.mode==='claimX'?a:b.mode==='claimX'?b:null):null;
@@ -10565,7 +10660,7 @@
     if(ball.ownedBy===p||gkHold)return;
     if(!canSlide(p)){ if(p===controlled){ lastGrade='TOO TIRED TO SLIDE'; gradeColor='#ffb43c'; gradeFade=1.0; } return; }   // (THE LAST OF HIS LEGS)
     const staFac=0.7+0.3*clamp(p.stamina,0,1);            // a tired slide lunges shorter
-    p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;p.tackleCd=1.2;p.slideTried=false;p.slideShot=false;
+    p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;p.tackleCd=1.2;p.slideTried=false;p.slideShot=false;p.slideBeatBy=null;
     p.slideDx=p.facing.x;p.slideDy=p.facing.y;
     const sShort=(p.slideShort||0); p.slideShort=0;
     p.vx=p.facing.x*470*slideLenOf(p)*staFac*(1-sShort);p.vy=p.facing.y*470*slideLenOf(p)*staFac*(1-sShort);
@@ -10576,7 +10671,10 @@
     if(p.slideShot){                                       // (v139: a sliding finish -- the ball struck at goal as he gets there; never a tackle)
       if(!p.slideTried&&!ball.ownedBy&&ball.z<=30&&dist(p,ball)<=p.r+ball.r+12){ p.slideTried=true; if(!checkOffsideTouch(p)) slideShotStrike(p); }
       return; }
-    if(dist(p,ball)>p.r+ball.r+10*slideHitOf(p)||ball.z>26)return;
+    if(dist(p,ball)>p.r+ball.r+10*slideHitOf(p))return;
+    if(ball.z>(ball.popBy?SK_KNEE:26)){                     // (v276: under a ball popped up above the knee -- what the pop is for -- and that slide's beaten:
+      if(ball.popBy&&ball.popBy.team!==p.team&&!p.slideTried){ p.slideTried=true; p.slideBeatBy=ball.popBy; }   // the ball's gone over him, and the man who popped it skips over him)
+      return; }
     const carrier=ball.ownedBy;
     if(carrier&&carrier!==p&&carrier.team!==p.team&&!p.slideTried){
       p.slideTried=true;
@@ -12109,20 +12207,21 @@
     return clamp(k,0,1.3);
   }
   // which move, and which way: the side he's going past him on (side, across the pitch). As many as his stars allow: a
-  // knock-on past him or a croqueta most; a drag-back with the man right on him, or a roulette (only well the better of
-  // him: it takes long enough for him to get back to it); a Cruyff turn out wide or near the byline; a rainbow flick, with
-  // nobody behind him to pick it up; an elastico, or a heel flick round him close up. (The sombrero isn't for a man in
-  // front of him: see aiSombrero.) `only`: that move and no other.
+  // knock-on past him or a croqueta most (at a sprint, a four-star man's the sprint croqueta); a drag-back or a V drag
+  // with the man right on him, or a roulette (only well the better of him: it takes long enough for him to get back to
+  // it; at a sprint, a five-star man's the sprint roulette); a drag turn out wide or near the byline; an elastico; a
+  // rainbow flick, with nobody behind him to pick it up. (v276: the sheet's moves -- no Cruyff turn or heel flick now.
+  // The sombrero isn't for a man in front of him: see aiSombrero.) `only`: that move and no other.
   function aiSkillMove(p,d,side,C,clear,only){
     if(ball.ownedBy!==p){ if(ball.dribbler===p&&ball.z<12&&dist(p,ball)<controlROf(p)+ball.r+10) own(p,p.r+ball.r+5); else return null; }   // (his own touch a step away: on it)
     if(Math.abs(p.y-d.y)>12) side=Math.sign(p.y-d.y);                 // away from the side he's on now -- unless that's off the pitch
     if(p.y+side*90<45||p.y+side*90>FH-45) side=-side;
-    const st=p.stars||1, near=dist(p,d), opts=[['knock',1]];
-    if(st>=2&&near<55) opts.push(['dragback',0.4]);
-    if(st>=3){ opts.push(['croq',1.3]); if(near<55&&skillEdge(p,d)>=2.5) opts.push(['spin',0.6]);
-      if(Math.abs(p.y-YC)>FH*0.3||Math.abs(C.gx-p.x)<BX+120) opts.push(['cruyff',0.4]); }
-    if(st>=4) opts.push(['rainbow',clear?0.6:0.1]);
-    if(st>=5){ opts.push(['elastico',0.8]); if(near<80) opts.push(['heel',0.3]); }
+    const st=p.stars||1, near=dist(p,d), fast=skillSprinting(p), opts=[['knock',1]];
+    if(st>=2&&near<55) opts.push(['dragback',0.4],['vdrag',0.4]);
+    if(st>=3){ opts.push([fast&&st>=4?'scroq':'croq',1.3]); if(near<55&&skillEdge(p,d)>=2.5) opts.push([fast&&st>=5?'sspin':'spin',0.6]);
+      if(Math.abs(p.y-YC)>FH*0.3||Math.abs(C.gx-p.x)<BX+120) opts.push(['dragturn',0.4]); }
+    if(st>=4) opts.push(['elastico',0.8]);
+    if(st>=5) opts.push(['rainbow',clear?0.6:0.1]);
     let r=Math.random()*opts.reduce((a,o)=>a+o[1],0), kind=opts[0][0];
     for(const o of opts){ r-=o[1]; if(r<=0){ kind=o[0]; break; } }
     if(only) kind=only;
@@ -12130,15 +12229,14 @@
     const f=skillHeading(p), right={x:-f.y,y:f.x}, s=Math.sign(right.y*side)||1, n=(x,y)=>{ const l=Math.hypot(x,y)||1; return {x:x/l,y:y/l}; }, m={kind};
     if(kind==='knock') m.d=n(C.atk*0.6,side*0.8);                    // (knocked on past him, away from him)
     else if(kind==='dragback') m.d=n(-C.atk*0.6,side*0.8);           // (back and away)
-    else if(kind==='croq') m.d={x:0,y:side};
-    else if(kind==='spin') m.sense=-s;                                // (round and out to that side: clockwise comes out to his left)
-    else if(kind==='cruyff') m.d=n(-C.atk*0.7,side*0.7);
-    else if(kind==='elastico') m.side=s;
+    else if(kind==='croq'||kind==='scroq') m.d={x:0,y:side};
+    else if(kind==='spin'||kind==='sspin') m.sense=-s;                // (round and out to that side: clockwise comes out to his left)
+    else if(kind==='dragturn') m.d=n(-C.atk*0.3,side*0.95);          // (back a little, and out to that side)
+    else if(kind==='vdrag'||kind==='elastico') m.side=s;
     else if(kind==='sombrero') m.side=skillRoundSideBack(p,f);         // (round the man behind him, on the side he isn't)
-    else if(kind==='heel') m.d=n(f.x*0.85-right.x*s*0.53,f.y*0.85-right.y*s*0.53);   // (the ball round his other side; he goes round on this one)
     const sk=mkSkill(p,m);
     if(p===controlled) skill=sk; else p.skill=sk;
-    ball.ownedBy=p; p.stamina=clamp(p.stamina-0.03,0,p.staminaCap); p.sprint=false; skillSells(p);
+    ball.ownedBy=p; ball.popBy=null; p.stamina=clamp(p.stamina-0.03,0,p.staminaCap); if(!SKILL_SPRINT[kind]) p.sprint=false; skillSells(p);
     lastGrade=SKILL_NAME[kind]; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=0.8;
     return kind;
   }
@@ -14676,6 +14774,7 @@
       // reach. A trap comes off you at the gather radius and you can't take it back for a moment (noTouchT,
       // longer after a worse touch): a good touch is at your feet straight away, a heavy one has got away.
       const mine=ball.dribbler===p&&ball.dribbleGrace>0, ftOut=mine&&ftPushed(p);   // (v214: his directional touch, pushed into space: his again at his feet, FT_TAKE -- not anywhere in his reach)
+      if(mine&&ball.popBy===p&&ball.z>SK_AIR_LO) continue;            // (v276: his ball pop or juggle, still up: his to juggle on, or to take once it's down by his feet)
       if((mine||(ballSp<DEAD_BALL&&ball.z<6))&&gap<(ftOut?FT_TAKE:controlROf(p))+ball.r&&!(mine&&escaping(p))){   // (v208: his touch that's got away, still running on from him: not yet -- v215, only a directional one)
         if(checkOffsideTouch(p))return;
         endCurve(); gather(p);                     // (v208: taken where it is, and brought in -- it used to jump to his feet)
@@ -14730,7 +14829,7 @@
     possTeam=p.team;
     const reGather=ball.dribbler===p&&ball.dribbleGrace>0;     // catching up with your own knock-on / trapped ball
     const ownLob=ball.selfLob===p, psp=Math.hypot(p.vx,p.vy);   // (one he's flicked up over a man and run on to: dropping at his feet as he goes)
-    ball.ownedBy=p;
+    ball.ownedBy=p; ball.popBy=null;
     ball.dribbler=null;ball.dribbleGrace=0;ball.intendedRcv=null;ball.thru=null;ball.lob=null;ball.selfLob=null;
     p.touchLagT=0;
     ball.dribEsc=null; ball.ftRound=null; p.touchOff=0; p.touchKnock=0; p.touchSp=psp; p.carrySpin=0;   // (v208: at his feet -- see gather and runTouch; v216: no longer curling round anyone)
@@ -15883,7 +15982,7 @@
     // even a perfect one has to drop to your feet)
     if(controlled){ const c=controlled;
       const inAir=!ball.ownedBy&&ball.z>=12&&ball.z<=AIR_REACH&&!gkHold&&restartT<=0&&c.noTouchT<=0
-                  &&dist(c,ball)<controlROf(c)*0.9&&ball.selfLob!==c;   // (a ball he's flicked up over a man himself he lets drop, and takes in his stride)
+                  &&dist(c,ball)<controlROf(c)*0.9&&ball.selfLob!==c&&ball.popBy!==c;   // (a ball he's flicked up over a man himself he lets drop, and takes in his stride; v276: his own ball pop too -- his to juggle)
       if(!inAir) c.airReachT=-1;
       else {
         if(!(c.airReachT>=0)){ c.airReachT=simNow; if(LAB.on) labOnArrive(c,true); }   // it has just come into reach
@@ -15931,7 +16030,7 @@
     if(!gkHold&&restartT<=0&&(!frozen||intoNet)){
       if(ball.z>0||ball.vz!==0){
         ball.vz-=520*dt;ball.z+=ball.vz*dt;
-        if(ball.z<=0){ball.z=0;ball.vz=ball.vz<-40?-ball.vz*0.45:0;
+        if(ball.z<=0){ball.z=0;ball.vz=ball.vz<-40?-ball.vz*0.45:0; ball.popBy=null;   // (v276: a ball pop down)
           if(ball.lob){   // it checks up where it lands (backspin) -- if it's still on the line it was struck on (v167: a long pass's, by his Long passing, give or take its bend; a chip over a man's, lobCheck)
             const sp=Math.hypot(ball.vx,ball.vy)||1, L=ball.lob, bs=L.k!=null;
             if((ball.vx*L.x+ball.vy*L.y)/sp>(bs?0.9:0.995)&&(!bs||Math.abs(simNow-L.t)<0.25)){ const k=bs?L.k:P.lobCheck.val; ball.vx*=k; ball.vy*=k; ball.vz*=Math.min(1,k); }
@@ -15945,7 +16044,7 @@
       // a live shot skids with much less drag so it carries to goal; normal balls use full friction
       const fcoef = ball.shotT>0 ? P.friction.val*0.3 : P.friction.val;
       const fr=Math.pow(1-fcoef,dt*3.2);
-      if(ball.z<12&&!ball.ownedBy){ball.vx*=fr;ball.vy*=fr;}
+      if(ball.z<12&&!ball.ownedBy&&!(ball.popBy&&ball.z>1)){ball.vx*=fr;ball.vy*=fr;}   // (v276: not a ball pop in the air -- on with him)
       ball.roll+=Math.hypot(ball.vx,ball.vy)*dt*0.02;
     }
     nanChk('physics');
@@ -18265,7 +18364,7 @@
     ['PASS','ball','The big button: pass to the man you face','The big button: pass, the way you’re steering. Drag off it for a through ball into a run. Tap a team-mate to pass to him.'],
     ['SHOOT','goal','Hold to wind up, let go to shoot','Hold it to wind up, let go to strike, or swipe the right of the screen, bending the swipe to curl it. At a cross it heads it at goal.'],
     ['CROSS','corner','From out wide: hold longer to go further','From out wide: hold it longer for a man further across, tap it twice for a low, driven one. In your own half it clears it.'],
-    ['SKILL','star','Hold it and draw from it for a move','Hold it and draw from it for a skill move: a flick ahead, a drag back, a circle. His stars say which he can do; SKILL MOVES in the menu has them all.'],
+    ['SKILL','star','Hold it and draw from it for a move','Hold it and draw from it for a skill move: a flick ahead, a drag back, a circle. Tap it to pop the ball up, and again to juggle it. His stars say which he can do; SKILL MOVES in the menu has them all.'],
     ['DEFENDING','squad','Tap a team-mate to switch to him','Tap a team-mate to switch to him, anywhere else to switch the way you’re steering. Hold the big button and your man closes the man on the ball down by himself. SLIDE slides in.'],
     ['CORNERS','corner','Your corner: − and + on the box','Your corner: − and + on the panel over the pitch, how many go into their box and how many stay back; the rest wait in midfield.'],
     ['MENU','menu','Pause: tactics, subs, settings','Pause: tactics, subs, settings, these controls.']];
@@ -18343,13 +18442,22 @@
   // to draw for it and a clip of a man doing it. The clips are the game's own: tools/clips/record_skill_clips.cjs records
   // each move as a match plays it (a man running at one of theirs 3 m ahead, the move, and on), every 1/30 s -- where he
   // and that man are, their sprites' frames, and the ball -- and they're played back here with the game's sprites. =====
-  const SKILL_CLIPS = {"sig":2457028645,"knock":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-22,2,0,-32,0,1,0,0,70,6,0,0,4,-18,4,0,-27,0,1,0,0,70,6,0,0,4,-13,3,0,-23,0,1,1,0,70,6,0,0,4,-8,2,0,-19,0,1,1,0,70,6,0,0,4,-3,2,0,-15,0,1,1,0,70,6,0,0,4,2,1,0,-10,0,1,2,0,70,6,0,0,4,6,1,0,-6,0,1,2,0,70,6,0,0,4,10,1,0,-2,0,1,2,0,70,6,0,0,4,15,0,0,2,0,1,0,0,70,6,0,0,4,29,0,0,7,0,1,0,0,70,6,0,0,4,34,0,0,11,0,1,1,0,70,6,0,0,4,38,0,0,15,0,1,1,0,70,6,0,0,4,42,0,0,19,-1,1,3,7,70,6,0,0,5,52,-6,1,23,-4,1,3,7,70,6,0,0,5,61,-11,0,27,-6,1,3,7,70,6,0,0,6,69,-16,0,32,-8,1,0,7,70,6,0,0,6,77,-20,0,36,-11,1,0,7,70,6,0,0,7,84,-24,0,40,-13,1,0,7,70,6,0,0,7,91,-28,0,44,-15,1,1,7,70,6,0,0,7,97,-32,0,48,-18,1,1,7,70,6,0,0,7,103,-35,0,52,-20,1,1,7,70,6,0,0,7,108,-38,0,56,-23,1,2,7,70,6,0,0,7,113,-41,0,60,-25,1,2,7,70,6,0,0,7,118,-43,0,65,-27,1,2,0,70,6,0,0,7,122,-46,0,69,-29,1,3,0,70,6,0,0,7,126,-48,0,73,-31,1,3,0,70,6,0,0,7,130,-50,0,78,-33,1,3,0,70,6,0,0,7,133,-52,0,82,-34,1,0,0,70,6,0,0,7,136,-54,0,87,-36,1,0,0,70,6,0,0,7,139,-56,0,91,-38,1,0,0,70,6,0,0,7,142,-57,0,96,-40,1,1,0,70,6,0,0,7,145,-59,0,100,-41,1,1,0,70,6,0,0,7,147,-60,0,104,-43,1,1,0,70,6,0,0,7,149,-62,0,109,-45,1,2,7,70,6,0,0,7,151,-63,0,113,-47,1,2,7,70,6,0,0,7,153,-64,0,118,-48,1,2,7,70,6,0,0,7,155,-65,0,122,-50,1,3,7,70,6,0,0,7,157,-66,0,126,-52,1,3,7,70,6,0,0,7,159,-67,0,130,-54,1,3,7,70,6,0,0,7,159,-68,0,134,-56,1,0,7,70,6,0,0,7,160,-69,0,138,-57,1,0,7,70,6,0,0,7,161,-70,0,141,-59,1,0,7,70,6,0,0,7,162,-71,0,145,-61,1,1,7,70,6,0,0,7,165,-72,0,149,-64,1,1,7,70,6,0,0,7,167,-74,0,152,-66,1,1,7,70,6,0,0,7,170,-76,0,156,-68,1,1,7,70,6,0,0,7,173,-77,0,160,-70,1,2,7,70,6,0,0,7,176,-79,0,163,-72,1,2,7,70,6,0,0,7,180,-81,0,167,-74,1,2,7,70,6,0,0,7,183,-83,0,171,-76,1,3,7,70,6,0,0,7,186,-85,0,174,-78,1,3,7,70,6,0,0,7,190,-87,0,178,-80,1,3,7,70,6,0,0,7,199,-92,0,182,-82,1,0,7,70,6,0,0,7,205,-95,0,185,-84,1,0,7,70,6,0,0,7,207,-97,0]},"dragback":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-21,-1,0,-32,0,1,1,0,70,6,0,0,4,-17,-1,0,-27,0,1,1,0,70,6,0,0,4,-12,-1,0,-23,0,1,1,0,70,6,0,0,4,-7,-1,0,-19,0,1,2,0,70,6,0,0,4,-3,-1,0,-15,0,1,2,0,70,6,0,0,4,2,0,0,-10,0,1,2,0,70,6,0,0,4,6,0,0,-6,0,1,3,0,70,6,0,0,4,11,0,0,-2,0,1,3,0,70,6,0,0,4,15,0,0,2,0,1,0,0,70,6,0,0,4,29,0,0,6,0,1,0,0,70,6,0,0,4,30,1,0,10,0,1,1,0,70,6,0,0,4,29,1,0,14,0,1,1,0,70,6,0,0,4,26,2,0,16,0,1,2,0,70,6,0,0,4,23,3,0,19,0,1,2,1,70,6,0,0,4,18,5,0,21,0,1,3,1,70,6,0,0,4,13,6,0,22,0,1,3,2,70,6,0,0,4,9,7,0,23,0,1,0,3,70,6,0,0,4,4,7,0,23,0,1,0,3,70,6,0,0,4,1,8,0,23,0,1,0,3,70,6,0,0,4,-1,8,0,23,0,1,3,4,70,6,0,0,4,-1,8,0,20,1,1,3,4,70,6,0,0,4,-2,9,0,16,2,1,0,4,70,6,0,0,4,-5,10,0,12,4,1,0,4,70,6,0,0,4,-7,11,0,8,5,1,0,4,70,6,0,0,4,-10,12,0,4,7,1,0,4,70,6,0,0,4,-14,13,0,0,8,1,1,4,70,6,0,0,4,-17,14,0,-4,9,1,1,4,70,6,0,0,4,-21,15,0,-8,11,1,1,4,70,6,0,0,4,-25,17,0,-12,12,1,2,4,70,6,0,0,4,-28,18,0,-16,14,1,2,4,70,6,0,0,4,-32,19,0,-20,15,1,2,4,70,6,0,0,4,-36,21,0,-24,16,1,3,4,70,6,0,0,4,-40,22,0,-28,18,1,3,4,70,6,0,0,4,-44,24,0,-32,19,1,3,4,70,6,0,0,4,-53,27,0,-36,21,1,3,4,70,6,0,0,4,-63,30,0,-40,22,1,0,4,70,6,0,0,4,-67,32,0,-44,23,1,0,4,70,6,0,0,4,-69,32,0]},"croq":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,1,0,70,6,0,0,4,-30,3,0,-32,0,1,1,0,70,6,0,0,4,-35,7,0,-27,0,1,1,0,70,6,0,0,4,-36,11,0,-23,0,1,1,0,70,6,0,0,4,-33,15,0,-19,0,1,2,0,70,6,0,0,4,-28,18,0,-15,0,1,2,0,70,6,0,0,4,-21,19,0,-10,0,1,2,0,70,6,0,0,4,-12,17,0,-6,0,1,3,0,70,6,0,0,4,-3,13,0,-2,0,1,3,0,70,6,0,0,4,5,10,0,1,0,1,0,0,70,6,0,0,4,23,-11,0,3,2,1,0,0,70,6,0,0,4,25,-6,0,6,6,1,1,0,70,6,0,0,4,28,1,0,8,10,1,1,0,70,6,0,0,4,30,9,0,10,16,1,2,0,70,6,0,0,4,32,19,0,12,22,1,2,0,70,6,0,0,3,34,28,0,14,27,1,3,0,70,6,0,0,3,36,37,0,16,32,1,3,0,70,6,0,0,3,38,45,0,18,37,1,0,0,70,6,0,0,3,40,51,0,20,39,1,0,0,70,6,0,0,3,42,55,0,22,41,1,0,0,70,6,0,0,3,45,55,0,26,41,1,3,0,70,6,0,0,3,48,52,0,30,41,1,0,0,70,6,0,0,3,51,49,0,34,41,1,0,0,70,6,0,0,2,54,47,0,38,41,1,0,0,70,6,0,0,2,57,45,0,43,41,1,0,0,70,6,0,0,2,61,44,0,47,41,1,1,0,70,6,0,0,2,65,43,0,51,41,1,1,0,70,6,0,0,2,69,42,0,55,41,1,1,0,70,6,0,0,2,73,42,0,59,41,1,2,0,70,6,0,0,2,77,41,0,64,41,1,2,0,70,6,0,0,2,81,41,0,68,41,1,2,0,70,6,0,0,1,85,41,0,72,41,1,3,0,70,6,0,0,1,89,41,0,76,41,1,3,0,70,6,0,0,1,93,41,0,81,41,1,3,0,70,6,0,0,1,100,41,0,85,41,1,3,0,70,6,0,0,1,108,41,0,89,41,1,0,0,70,6,0,0,1,112,41,0,93,41,1,0,0,70,6,0,0,1,115,41,0]},"spin":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,1,0,70,6,0,0,4,-21,0,0,-32,0,1,1,0,70,6,0,0,4,-16,0,0,-27,0,1,1,0,70,6,0,0,4,-11,0,0,-23,0,1,2,0,70,6,0,0,4,-7,0,0,-19,0,1,2,0,70,6,0,0,4,-2,0,0,-15,0,1,2,0,70,6,0,0,4,2,0,0,-10,0,1,2,0,70,6,0,0,4,6,0,0,-6,0,1,3,0,70,6,0,0,4,11,0,0,-2,0,1,3,0,70,6,0,0,4,15,0,0,0,-1,1,0,0,70,6,0,0,4,21,-1,0,-1,-7,1,0,0,70,6,0,0,4,20,-3,0,0,-16,1,1,1,70,6,0,0,4,17,-5,0,4,-25,1,1,1,70,6,0,0,4,15,-8,0,8,-30,1,2,2,70,6,0,0,4,13,-10,0,12,-33,1,2,2,70,6,0,0,4,12,-11,0,13,-33,1,3,2,70,6,0,0,4,12,-11,0,18,-33,1,3,2,70,6,0,0,4,13,-12,0,26,-30,1,0,3,70,6,0,0,4,13,-13,0,33,-23,1,0,3,70,6,0,0,4,13,-14,0,35,-17,1,0,4,70,6,0,0,4,13,-14,0,35,-14,1,1,4,70,6,0,0,4,13,-14,0,36,-16,1,1,4,70,6,0,0,5,15,-22,0,38,-19,1,2,5,70,6,0,0,5,21,-35,0,41,-24,1,2,5,70,6,0,0,5,33,-47,0,43,-28,1,3,6,70,6,0,0,6,47,-54,0,46,-33,1,3,6,70,6,0,0,6,59,-55,0,48,-36,1,0,7,70,6,0,0,6,65,-53,0,48,-37,1,3,7,70,6,0,0,6,65,-54,0,51,-40,1,3,7,70,6,0,0,6,66,-55,0,54,-43,1,0,7,70,6,0,0,6,68,-57,0,57,-46,1,0,7,70,6,0,0,6,71,-60,0,60,-49,1,0,7,70,6,0,0,6,73,-62,0,63,-52,1,1,7,70,6,0,0,6,76,-65,0,66,-55,1,1,7,70,6,0,0,6,79,-68,0,69,-58,1,1,7,70,6,0,0,6,81,-70,0,72,-61,1,2,7,70,6,0,0,6,84,-73,0,75,-64,1,2,7,70,6,0,0,6,87,-76,0,78,-67,1,2,7,70,6,0,0,6,90,-79,0,81,-70,1,3,7,70,6,0,0,6,93,-82,0,84,-73,1,3,7,70,6,0,0,6,96,-85,0,87,-76,1,3,7,70,6,0,0,6,99,-88,0,90,-79,1,3,7,70,6,0,0,6,108,-97,0,93,-82,1,0,7,70,6,0,0,6,113,-102,0,96,-85,1,0,7,70,6,0,0,6,115,-104,0,99,-88,1,0,7,70,6,0,0,7,116,-105,0]},"cruyff":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,1,0,70,6,0,0,4,-22,-2,0,-32,0,1,1,0,70,6,0,0,4,-18,-4,0,-27,0,1,1,0,70,6,0,0,4,-13,-3,0,-23,0,1,2,0,70,6,0,0,4,-8,-2,0,-19,0,1,2,0,70,6,0,0,4,-3,-2,0,-15,0,1,2,0,70,6,0,0,4,2,-1,0,-10,0,1,3,0,70,6,0,0,4,6,-1,0,-6,0,1,3,0,70,6,0,0,4,10,-1,0,-2,0,1,3,0,70,6,0,0,4,15,0,0,2,0,1,0,0,70,6,0,0,4,29,0,0,6,0,1,0,0,70,6,0,0,4,31,3,0,10,0,1,1,0,70,6,0,0,4,32,7,0,14,0,1,1,0,70,6,0,0,4,31,11,0,17,0,1,2,0,70,6,0,0,4,30,16,0,20,0,1,2,0,70,6,0,0,4,28,19,0,22,0,1,3,0,70,6,0,0,4,25,22,0,23,0,1,3,0,70,6,0,0,4,21,22,0,25,0,1,0,1,70,6,0,0,4,18,22,0,25,0,1,0,2,70,6,0,0,4,15,21,0,26,0,1,0,2,70,6,0,0,4,13,21,0,26,0,1,1,3,70,6,0,0,4,11,20,0,26,0,1,1,3,70,6,0,0,4,11,20,0,25,2,1,3,3,70,6,0,0,4,10,22,0,22,5,1,0,3,70,6,0,0,4,9,23,0,20,8,1,0,3,70,6,0,0,4,7,25,0,17,12,1,0,3,70,6,0,0,4,5,28,0,15,15,1,1,3,70,6,0,0,4,3,30,0,12,19,1,1,3,70,6,0,0,4,1,33,0,10,22,1,1,3,70,6,0,0,3,-1,36,0,7,25,1,2,3,70,6,0,0,3,-4,39,0,4,29,1,2,3,70,6,0,0,3,-6,43,0,2,32,1,2,3,70,6,0,0,3,-8,46,0,-1,35,1,2,3,70,6,0,0,3,-11,49,0,-3,39,1,3,3,70,6,0,0,3,-13,53,0,-6,42,1,3,3,70,6,0,0,3,-16,56,0,-8,46,1,3,3,70,6,0,0,3,-21,63,0,-11,49,1,0,3,70,6,0,0,3,-26,70,0,-13,52,1,0,3,70,6,0,0,3,-29,73,0,-16,56,1,0,3,70,6,0,0,3,-31,75,0]},"rainbow":{"fps":30,"f":[-40,0,1,1,0,70,14,0,0,4,-26,0,0,-36,0,1,1,0,70,14,0,0,4,-28,4,0,-32,0,1,1,0,70,14,0,0,4,-30,9,0,-27,0,1,1,0,70,14,0,0,4,-28,14,0,-23,0,1,2,0,70,14,0,0,4,-24,16,0,-19,0,1,2,0,70,14,0,0,4,-17,16,0,-15,0,1,2,0,70,14,0,0,4,-10,14,0,-10,0,1,3,0,70,14,0,0,4,-2,10,0,-6,0,1,3,0,70,14,0,0,4,5,7,0,-2,0,1,3,0,70,14,0,0,4,11,5,0,2,0,1,0,0,70,14,0,0,4,29,0,0,7,0,1,0,0,70,14,0,0,4,32,0,0,11,0,1,1,0,70,14,0,0,4,33,0,0,14,0,1,1,0,70,14,0,0,4,33,0,1,18,0,1,2,0,70,14,0,0,4,33,0,2,21,0,1,2,0,70,14,0,0,4,32,0,3,24,0,1,3,0,70,14,0,0,4,31,0,5,27,0,1,3,0,70,14,0,0,4,29,0,8,29,0,1,0,0,70,14,0,0,4,28,0,11,31,0,1,0,0,70,14,0,0,4,27,0,13,33,0,1,0,0,70,14,0,0,4,27,0,16,35,0,1,1,0,70,14,0,0,4,27,0,17,36,0,1,3,0,70,14,0,0,4,31,0,23,42,0,1,0,0,70,14,0,0,5,36,0,32,48,0,1,0,1,70,14,0,0,5,41,0,41,52,-2,1,1,1,70,14,0,0,5,47,0,49,56,-5,1,1,1,70,14,0,0,5,52,0,56,59,-7,1,1,1,70,14,0,0,5,57,0,63,63,-10,1,2,0,70,14,0,0,5,62,0,70,69,-11,1,2,0,70,14,0,0,6,67,0,76,75,-11,1,3,0,70,14,0,0,6,73,0,81,81,-11,1,3,0,70,14,0,0,7,78,0,86,87,-11,1,0,1,70,14,0,0,7,83,0,90,94,-11,1,0,1,70,14,0,0,7,88,0,93,99,-10,1,0,1,70,14,0,0,7,93,0,96,105,-10,1,1,1,70,14,0,0,7,99,0,98,109,-10,1,1,2,70,14,0,0,0,104,0,100,113,-9,1,1,2,70,14,0,0,0,109,0,101,116,-9,1,2,2,70,14,0,0,0,114,0,102,121,-9,1,2,0,70,14,0,0,0,120,0,102,127,-8,1,2,0,70,14,0,0,0,125,0,101,133,-8,1,3,1,70,14,0,0,0,130,0,100,139,-7,1,3,1,70,14,0,0,0,135,0,99,145,-6,1,0,1,70,14,0,0,0,140,0,96,151,-6,1,0,1,70,14,0,0,0,146,0,94,155,-6,1,0,2,70,14,0,0,0,151,0,90,159,-5,1,1,2,70,14,0,0,0,156,0,86,162,-5,1,1,2,70,14,0,0,0,161,0,81,167,-5,1,1,0,70,14,0,0,0,166,0,76,173,-4,1,2,0,70,14,0,0,0,172,0,71,179,-3,1,2,1,70,14,0,0,0,177,0,64,185,-3,1,3,1,70,14,0,0,0,182,0,57,191,-2,1,3,1,70,14,0,0,0,187,0,50,197,-2,1,3,1,70,14,0,0,0,192,0,42,201,-1,1,0,2,70,14,0,0,0,198,0,33,205,-1,1,0,2,70,14,0,0,0,203,0,24,208,-1,1,0,2,70,14,0,0,0,208,0,14,211,0,1,0,0,70,14,0,0,0,212,0,4,213,0,1,1,0,70,14,0,0,0,213,5,2,218,0,1,1,0,70,14,0,0,0,215,10,6,223,0,1,1,0,70,14,0,0,0,220,14,10,229,0,1,2,0,70,14,0,0,0,228,16,13,235,0,1,2,0,70,14,0,0,0,236,14,15,240,0,1,3,0,70,14,0,0,0,245,11,17,246,0,1,3,0,70,14,0,0,0,254,8,18,252,1,1,3,0,70,14,0,0,0,261,6,19,257,1,1,0,0,70,14,0,0,0,268,4,19,263,1,1,0,0,70,14,0,0,0,275,3,19,268,1,1,1,0,70,14,0,0,0,281,2,18,274,1,1,1,0,70,14,0,0,0,294,2,16,280,1,1,1,0,70,14,0,0,0,302,1,14,285,1,1,2,0,70,14,0,0,0,306,1,11,291,1,1,2,0,70,14,0,0,0,310,1,8,296,1,1,3,0,70,14,0,0,0,315,1,4,302,1,1,3,0,70,14,0,0,0,319,1,0]},"sombrero":{"fps":30,"f":[0,0,0,0,0,-34,6,0,0,0,14,0,0,0,0,0,0,0,-34,6,0,0,0,15,0,0,0,0,0,0,0,-34,6,0,0,0,16,0,0,0,0,0,0,0,-34,6,0,0,0,17,0,0,0,0,0,0,0,-34,6,0,0,0,18,0,0,0,0,0,0,0,-34,6,0,0,0,19,0,0,0,0,0,0,0,-34,6,0,0,0,19,0,0,0,0,0,0,0,-34,6,0,0,0,20,0,0,0,0,0,0,0,-34,6,0,0,0,21,0,0,0,0,0,0,0,-34,6,0,0,0,21,0,0,0,0,0,0,0,-34,6,0,0,0,22,0,0,0,0,1,0,0,-34,6,0,0,0,25,0,0,0,0,1,0,0,-34,6,0,0,0,22,0,3,0,0,1,1,0,-34,6,0,0,0,19,0,7,0,0,1,1,0,-34,6,0,0,0,16,0,11,0,0,1,2,0,-34,6,0,0,0,14,0,16,0,0,1,2,0,-34,6,0,0,0,12,0,19,0,0,1,0,3,-34,6,0,0,0,11,0,24,-3,4,1,0,3,-34,6,0,0,0,8,0,32,-6,7,1,0,2,-34,6,0,0,0,5,0,39,-8,11,1,0,2,-34,6,0,0,0,2,0,45,-10,15,1,1,2,-34,6,0,0,0,-1,0,51,-12,19,1,1,1,-34,6,0,0,0,-4,0,56,-13,22,1,1,1,-34,6,0,0,0,-7,0,61,-15,25,1,2,1,-34,6,0,0,0,-10,0,65,-17,28,1,2,1,-34,6,0,0,0,-13,0,69,-19,30,1,2,0,-34,6,0,0,0,-15,0,72,-22,32,1,2,0,-34,6,0,0,0,-18,0,74,-24,33,1,2,0,-34,6,0,0,7,-21,0,76,-27,33,1,3,7,-34,6,0,0,7,-24,0,77,-29,34,1,3,7,-34,6,0,0,7,-27,0,78,-32,33,1,3,7,-34,6,0,0,7,-30,0,78,-36,32,1,3,7,-34,6,0,0,6,-33,0,78,-39,31,1,0,6,-34,6,0,0,6,-36,0,76,-43,30,1,0,6,-34,6,0,0,5,-39,0,75,-46,28,1,0,6,-34,6,0,0,5,-42,0,73,-50,26,1,0,6,-34,6,0,0,5,-45,0,70,-53,24,1,1,6,-34,6,0,0,5,-48,0,66,-56,21,1,1,6,-34,6,0,0,4,-51,0,63,-59,19,1,1,6,-34,6,0,0,4,-54,0,58,-62,16,1,2,6,-34,6,0,0,4,-57,0,53,-65,13,1,2,6,-34,6,0,0,4,-60,0,47,-68,11,1,2,7,-34,6,0,0,4,-63,0,41,-71,8,1,2,7,-34,6,0,0,4,-66,0,34,-73,5,1,3,7,-34,6,0,0,4,-68,0,27,-75,3,1,3,7,-34,6,0,0,4,-71,0,19,-77,2,1,3,7,-34,6,0,0,4,-74,0,10,-78,0,1,3,5,-34,6,0,0,4,-74,-1,1,-79,-1,1,3,5,-34,6,0,0,4,-70,-5,2,-79,-2,1,3,5,-34,6,0,0,5,-67,-8,6,-80,-4,1,3,6,-34,6,0,0,5,-64,-11,9,-81,-6,1,0,6,-34,6,0,0,5,-62,-14,11,-81,-9,1,0,6,-34,6,0,0,5,-61,-16,13,-80,-12,1,0,6,-34,6,0,0,5,-60,-19,14,-80,-16,1,0,6,-34,6,0,0,5,-58,-23,15,-78,-20,1,1,7,-34,6,0,0,5,-57,-26,15,-76,-24,1,1,7,-34,6,0,0,5,-56,-30,15,-73,-27,1,1,7,-34,6,0,0,5,-54,-34,14,-71,-31,1,2,7,-34,6,0,0,5,-52,-37,12,-68,-34,1,2,7,-34,6,0,0,6,-50,-41,10,-65,-36,1,2,7,-34,6,0,0,6,-48,-44,7,-61,-39,1,3,7,-34,6,0,0,6,-45,-47,4,-58,-42,1,3,7,-34,6,0,0,6,-42,-50,0,-55,-44,1,3,7,-34,6,0,0,6,-40,-53,1]},"elastico":{"fps":30,"f":[-40,0,1,3,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-20,-3,0,-32,0,1,0,0,70,6,0,0,4,-14,-3,0,-27,0,1,0,0,70,6,0,0,4,-9,-2,0,-23,0,1,0,0,70,6,0,0,4,-5,-2,0,-19,0,1,1,0,70,6,0,0,4,-1,-1,0,-15,0,1,1,0,70,6,0,0,4,3,-1,0,-10,0,1,1,0,70,6,0,0,4,7,-1,0,-6,0,1,2,0,70,6,0,0,4,11,0,0,-2,0,1,2,0,70,6,0,0,4,15,0,0,1,1,1,0,0,70,6,0,0,4,24,2,0,4,2,1,0,0,70,6,0,0,4,26,5,0,6,3,1,1,0,70,6,0,0,4,29,9,0,9,4,1,1,0,70,6,0,0,4,31,13,0,12,4,1,2,0,70,6,0,0,4,34,16,0,14,5,1,2,0,70,6,0,0,4,36,18,0,17,5,1,3,0,70,6,0,0,3,39,19,0,19,5,1,2,7,70,6,0,0,4,43,16,3,23,2,1,2,7,70,6,0,0,4,49,11,6,26,-1,1,3,7,70,6,0,0,4,54,6,9,30,-4,1,3,7,70,6,0,0,4,59,2,11,33,-7,1,3,7,70,6,0,0,5,60,0,13,36,-10,1,0,7,70,6,0,0,5,61,-4,13,39,-13,1,0,7,70,6,0,0,5,62,-10,14,43,-15,1,0,7,70,6,0,0,6,63,-16,14,46,-18,1,1,7,70,6,0,0,6,64,-21,13,49,-20,1,1,7,70,6,0,0,6,66,-26,12,53,-23,1,1,7,70,6,0,0,6,69,-30,10,56,-25,1,2,7,70,6,0,0,6,71,-33,7,59,-28,1,2,7,70,6,0,0,6,74,-37,4,63,-31,1,2,7,70,6,0,0,6,77,-40,0,66,-33,1,2,7,70,6,0,0,6,80,-43,1,70,-36,1,3,7,70,6,0,0,6,84,-45,2,73,-38,1,3,7,70,6,0,0,6,87,-48,2,76,-41,1,3,7,70,6,0,0,6,93,-52,2,80,-43,1,0,7,70,6,0,0,7,99,-57,2,83,-46,1,0,7,70,6,0,0,7,102,-60,1]},"heel":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-22,-2,0,-32,0,1,1,0,70,6,0,0,4,-17,-2,0,-27,0,1,1,0,70,6,0,0,4,-12,-2,0,-23,0,1,1,0,70,6,0,0,4,-7,-1,0,-19,0,1,2,0,70,6,0,0,4,-3,-1,0,-15,0,1,2,0,70,6,0,0,4,2,-1,0,-10,0,1,2,0,70,6,0,0,4,6,-1,0,-6,0,1,3,0,70,6,0,0,4,10,0,0,-2,0,1,3,0,70,6,0,0,4,15,0,0,2,0,1,0,0,70,6,0,0,4,29,0,0,6,0,1,0,0,70,6,0,0,4,29,3,0,10,0,1,1,0,70,6,0,0,4,28,6,0,13,0,1,1,0,70,6,0,0,4,26,9,0,16,0,1,2,0,70,6,0,0,4,24,13,0,19,0,1,2,0,70,6,0,0,4,21,16,0,21,0,1,3,0,70,6,0,0,4,19,19,0,23,0,1,3,0,70,6,0,0,4,18,20,0,25,0,1,3,7,70,6,0,0,4,22,22,2,29,-3,1,3,7,70,6,0,0,3,27,25,3,33,-5,1,0,7,70,6,0,0,3,31,27,3,37,-8,1,0,0,70,6,0,0,3,35,30,3,40,-10,1,0,0,70,6,0,0,3,39,32,2,44,-12,1,1,0,70,6,0,0,3,43,34,1,48,-15,1,1,0,70,6,0,0,3,46,36,0,51,-17,1,1,1,70,6,0,0,3,49,38,0,55,-19,1,2,1,70,6,0,0,3,52,40,0,58,-21,1,2,1,70,6,0,0,3,54,42,0,61,-22,1,2,2,70,6,0,0,2,57,43,0,63,-24,1,2,2,70,6,0,0,2,59,45,0,66,-26,1,2,2,70,6,0,0,2,61,46,0,68,-26,1,3,2,70,6,0,0,2,63,47,0,70,-26,1,3,2,70,6,0,0,2,65,48,0,71,-26,1,3,2,70,6,0,0,2,67,49,0,73,-25,1,3,2,70,6,0,0,2,68,50,0,76,-24,1,3,2,70,6,0,0,2,70,51,0,78,-22,1,3,2,70,6,0,0,2,71,52,0,80,-18,1,0,2,70,6,0,0,2,72,53,0,83,-15,1,0,2,70,6,0,0,2,73,54,0,85,-12,1,0,2,70,6,0,0,2,74,54,0,88,-9,1,1,2,70,6,0,0,2,75,55,0,91,-6,1,1,2,70,6,0,0,2,76,55,0,93,-2,1,1,2,70,6,0,0,2,77,56,0,94,2,1,2,2,70,6,0,0,2,78,56,0,95,7,1,2,2,70,6,0,0,2,79,57,0,95,12,1,2,2,70,6,0,0,2,79,57,0,94,17,1,3,2,70,6,0,0,2,80,58,0,93,21,1,3,2,70,6,0,0,2,81,58,0,92,25,1,3,2,70,6,0,0,2,80,60,0,91,29,1,0,2,70,6,0,0,2,82,61,0,91,33,1,0,2,70,6,0,0,2,86,61,0,92,36,1,0,2,70,6,0,0,2,91,61,0,93,39,1,0,2,70,6,0,0,1,98,60,0,95,43,1,1,1,70,6,0,0,1,105,57,0,97,47,1,1,1,70,6,0,0,1,111,54,0,100,50,1,1,1,70,6,0,0,1,116,52,0,103,53,1,2,1,70,6,0,0,1,121,52,0,107,55,1,2,1,70,6,0,0,1,125,52,0,111,56,1,2,0,70,6,0,0,1,129,53,0,115,58,1,3,0,70,6,0,0,1,133,54,0,119,59,1,3,0,70,6,0,0,1,137,55,0,123,59,1,3,0,70,6,0,0,1,141,56,0,127,60,1,3,0,70,6,0,0,1,147,57,0,131,60,1,0,0,70,6,0,0,1,154,58,0,135,60,1,0,0,70,6,0,0,1,158,59,0]}};
+  const SKILL_CLIPS = {"sig":3771610516,"shield":{"fps":30,"f":[0,0,0,0,0,36,0,0,0,4,14,0,0,0,0,0,0,0,36,0,0,0,4,15,0,0,0,0,0,0,0,36,0,0,0,4,16,0,0,0,0,0,0,0,36,0,0,0,4,17,0,0,0,0,0,0,0,36,0,0,0,4,18,0,0,0,0,0,0,0,36,0,0,0,4,19,0,0,0,0,0,0,0,36,0,0,0,4,19,0,0,0,0,0,0,0,36,0,0,0,4,20,0,0,0,0,0,0,0,36,0,0,0,4,21,0,0,0,0,0,0,0,36,0,0,0,4,21,0,0,0,0,0,0,0,36,0,0,0,4,22,1,0,0,0,0,0,0,36,0,0,0,4,22,2,0,0,0,0,0,1,36,0,0,0,4,22,4,0,0,0,0,0,1,36,0,0,0,3,21,6,0,0,0,0,0,1,36,0,0,0,3,20,9,0,0,0,0,0,1,36,0,0,0,3,18,12,0,0,0,0,0,1,36,2,0,0,3,16,14,0,0,0,0,0,2,36,4,0,0,3,14,16,0,0,0,0,0,2,35,6,0,0,3,11,18,0,0,0,0,0,2,35,9,0,0,4,8,20,0,0,0,0,0,2,34,11,0,0,4,5,21,0,0,0,0,0,2,34,13,0,0,4,2,21,0,0,0,0,0,3,33,15,0,0,4,-2,21,0,0,0,0,0,3,32,17,0,0,4,-5,20,0,0,0,0,0,3,31,19,0,0,4,-8,19,0,0,0,0,0,3,30,20,0,0,4,-11,18,0,0,0,0,0,3,28,22,0,0,4,-14,16,0,0,0,0,0,4,27,24,0,0,4,-16,13,0,0,0,0,0,4,26,25,0,0,4,-18,11,0,0,0,0,0,4,24,27,0,0,5,-20,7,0,0,0,0,0,4,22,28,0,0,5,-21,4,0,0,0,0,0,4,21,30,0,0,5,-21,1,0,0,0,0,0,5,19,31,0,0,5,-21,-2,0,0,0,0,0,5,17,32,0,0,5,-21,-5,0,0,0,0,0,5,15,33,0,0,5,-20,-7,0,0,0,0,0,5,13,34,0,0,5,-20,-9,0,0,0,0,0,5,11,34,0,0,5,-19,-11,0,0,0,0,0,5,9,35,0,0,5,-18,-13,0,0,0,0,0,5,7,35,0,0,5,-17,-14,0,0,0,0,0,5,5,36,0,0,6,-16,-15,0,0,0,0,0,5,2,36,0,0,6,-15,-16,0,0,0,0,0,5,0,36,0,0,6,-14,-17,0,0,0,0,0,5,-2,36,0,0,6,-13,-18,0,0,0,0,0,6,-4,36,0,0,6,-12,-19,0,0,0,0,0,6,-6,35,0,0,6,-11,-20,0,0,0,0,0,6,-8,35,0,0,6,-9,-21,0,0,0,0,0,6,-10,34,0,0,6,-8,-21,0,0,0,0,0,6,-13,34,0,0,6,-7,-22,0,0,0,0,0,6,-15,33,0,0,6,-5,-22,0,0,0,0,0,6,-17,32,0,0,6,-4,-22,0,0,0,0,0,6,-18,31,0,0,6,-2,-23,0,0,0,0,0,6,-20,30,0,0,6,-1,-23,0,0,0,0,0,6,-22,29,0,0,7,0,-23,0,0,0,0,0,6,-24,27,0,0,7,2,-23,0,0,0,0,0,6,-25,26,0,0,7,3,-22,0,0,0,0,0,6,-27,24,0,0,7,4,-22,0,0,0,0,0,7,-28,22,0,0,7,6,-22,0,0,0,0,0,7,-29,21,0,0,7,7,-22,0,0,0,0,0,7,-31,19,0,0,7,8,-21,0,0,0,0,0,7,-32,17,0,0,7,10,-21,0,0,0,0,0,7,-33,15,0,0,7,11,-20,0,0,0,0,0,7,-34,13,0,0,7,12,-19,0,0,0,0,0,7,-34,11,0,0,7,13,-18,0,0,0,0,0,7,-35,9,0,0,7,14,-18,0,0,0,0,0,7,-35,7,0,0,7,15,-17,0,0,0,0,0,7,-36,5,0,0,0,16,-16,0,0,0,0,0,7,-36,3,0,0,0,17,-15,0,0,0,0,0,7,-36,0,0,0,0,18,-14,0,0,0,0,0,7,-36,-2,0,0,0,19,-13,0,0,0,0,0,0,-36,-4,0,0,0,20,-11,0,0,0,0,0,0,-35,-6,0,0,0,20,-10,0,0,0,0,0,0,-35,-8,0,0,0,21,-9,0,0,0,0,0,0,-34,-10,0,0,0,21,-8,0,0,0,0,0,0,-34,-12,0,0,0,22,-6,0,0,0,0,0,0,-33,-14,0,0,0,22,-5,0,0,0,0,0,0,-32,-16,0,0,0,22,-4,0,0,0,0,0,0,-32,-16,0,0,0,23,-2,0,0,0,0,0,0,-32,-16,0,0,0,23,-1,0,0,0,0,0,0,-32,-16,0,0,0,23,0,0,0,0,0,0,0,-32,-16,0,0,0,23,1,0,0,0,0,0,0,-32,-16,0,0,0,23,2,0,0,0,0,0,0,-32,-16,0,0,0,23,3,0,0,0,0,0,0,-32,-16,0,0,0,22,4,0,0,0,0,0,0,-32,-16,0,0,0,22,5,0,0,0,0,0,0,-32,-16,0,0,0,22,6,0,0,0,0,0,0,-32,-16,0,0,1,22,6,0,0,0,0,0,0,-32,-16,0,0,1,22,7,0,0,0,0,0,0,-32,-16,0,0,1,22,7,0,0,0,0,0,0,-32,-16,0,0,1,22,8,0,0,0,0,0,1,-32,-16,0,0,1,21,8,0,0,0,0,0,1,-32,-16,0,0,1,21,8,0]},"knock":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-21,1,0,-32,0,1,0,0,70,6,0,0,4,-17,1,0,-28,0,1,0,0,70,6,0,0,4,-12,1,0,-24,0,1,1,0,70,6,0,0,4,-8,1,0,-20,0,1,1,0,70,6,0,0,4,-3,0,0,-16,0,1,1,0,70,6,0,0,4,1,0,0,-12,0,1,1,0,70,6,0,0,4,5,0,0,-9,0,1,2,0,70,6,0,0,4,9,0,0,-5,0,1,2,0,70,6,0,0,4,13,0,0,-1,0,1,2,0,70,6,0,0,4,17,0,0,3,0,1,0,0,70,6,0,0,4,30,0,0,7,0,1,0,0,70,6,0,0,4,34,0,0,11,0,1,1,0,70,6,0,0,4,38,0,0,15,0,1,1,0,70,6,0,0,4,42,0,0,19,-1,1,3,7,70,6,0,0,5,51,-5,1,23,-3,1,3,7,70,6,0,0,5,60,-10,0,27,-6,1,3,7,70,6,0,0,6,68,-15,0,31,-8,1,0,7,70,6,0,0,6,75,-19,0,35,-10,1,0,7,70,6,0,0,6,82,-23,0,38,-12,1,0,7,70,6,0,0,7,88,-27,0,42,-15,1,1,7,70,6,0,0,7,94,-30,0,46,-17,1,1,7,70,6,0,0,7,100,-33,0,50,-19,1,1,7,70,6,0,0,7,105,-36,0,54,-21,1,1,7,70,6,0,0,7,110,-39,0,58,-24,1,2,7,70,6,0,0,7,114,-41,0,62,-26,1,2,0,70,6,0,0,7,118,-44,0,66,-27,1,2,0,70,6,0,0,7,122,-46,0,70,-29,1,3,0,70,6,0,0,7,125,-48,0,74,-31,1,3,0,70,6,0,0,7,129,-50,0,78,-32,1,3,0,70,6,0,0,7,132,-52,0,83,-34,1,0,0,70,6,0,0,7,134,-53,0,87,-36,1,0,0,70,6,0,0,7,137,-55,0,91,-37,1,0,0,70,6,0,0,7,139,-56,0,95,-39,1,1,0,70,6,0,0,7,142,-57,0,99,-40,1,1,0,70,6,0,0,7,144,-59,0,104,-42,1,1,0,70,6,0,0,7,146,-60,0,108,-44,1,2,7,70,6,0,0,7,148,-61,0,112,-45,1,2,7,70,6,0,0,7,149,-62,0,116,-47,1,2,7,70,6,0,0,7,151,-63,0,120,-49,1,3,7,70,6,0,0,7,153,-64,0,124,-50,1,3,7,70,6,0,0,7,154,-64,0,127,-52,1,3,7,70,6,0,0,7,154,-65,0,131,-54,1,3,7,70,6,0,0,7,155,-66,0,134,-56,1,0,7,70,6,0,0,7,156,-67,0,138,-58,1,0,7,70,6,0,0,7,158,-69,0,141,-59,1,0,7,70,6,0,0,7,160,-70,0,145,-61,1,1,7,70,6,0,0,7,163,-72,0,148,-63,1,1,7,70,6,0,0,7,166,-73,0,152,-65,1,1,7,70,6,0,0,7,169,-75,0,155,-67,1,1,7,70,6,0,0,7,172,-77,0,158,-69,1,2,7,70,6,0,0,7,175,-79,0,162,-71,1,2,7,70,6,0,0,7,178,-80,0,165,-73,1,2,7,70,6,0,0,7,181,-82,0,169,-75,1,3,7,70,6,0,0,7,184,-84,0,172,-77,1,3,7,70,6,0,0,7,191,-88,0,175,-79,1,3,7,70,6,0,0,7,198,-92,0,179,-81,1,3,7,70,6,0,0,7,202,-94,0]},"dragback":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-22,-1,0,-32,0,1,0,0,70,6,0,0,4,-17,-2,0,-28,0,1,0,0,70,6,0,0,4,-12,-1,0,-24,0,1,1,0,70,6,0,0,4,-8,-1,0,-20,0,1,1,0,70,6,0,0,4,-4,-1,0,-16,0,1,1,0,70,6,0,0,4,1,0,0,-12,0,1,1,0,70,6,0,0,4,5,0,0,-9,0,1,2,0,70,6,0,0,4,9,0,0,-5,0,1,2,0,70,6,0,0,4,13,0,0,-1,0,1,2,0,70,6,0,0,4,17,0,0,3,0,1,0,0,70,6,0,0,4,30,0,0,7,0,1,0,0,70,6,0,0,4,31,1,0,11,0,1,1,0,70,6,0,0,4,30,1,0,14,0,1,1,0,70,6,0,0,4,28,2,0,17,0,1,2,0,70,6,0,0,4,24,3,0,19,0,1,2,0,70,6,0,0,4,20,4,0,21,0,1,3,1,70,6,0,0,4,16,5,0,22,0,1,3,2,70,6,0,0,4,11,6,0,23,0,1,0,2,70,6,0,0,4,7,7,0,23,0,1,0,3,70,6,0,0,4,3,8,0,24,0,1,0,3,70,6,0,0,4,0,8,0,24,0,1,1,4,70,6,0,0,4,0,8,0,22,0,1,3,4,70,6,0,0,4,-1,9,0,19,2,1,3,4,70,6,0,0,4,-3,9,0,15,3,1,3,4,70,6,0,0,4,-5,10,0,11,4,1,3,4,70,6,0,0,4,-8,11,0,8,6,1,0,4,70,6,0,0,4,-11,12,0,4,7,1,0,4,70,6,0,0,4,-14,13,0,0,8,1,0,4,70,6,0,0,4,-17,14,0,-3,9,1,1,4,70,6,0,0,4,-21,16,0,-7,11,1,1,4,70,6,0,0,4,-24,17,0,-11,12,1,1,4,70,6,0,0,4,-28,18,0,-15,13,1,1,4,70,6,0,0,4,-31,19,0,-18,15,1,2,4,70,6,0,0,4,-35,21,0,-22,16,1,2,4,70,6,0,0,4,-39,22,0,-26,17,1,2,4,70,6,0,0,4,-42,23,0,-29,19,1,2,4,70,6,0,0,4,-46,24,0,-33,20,1,3,4,70,6,0,0,4,-57,28,0,-37,21,1,3,4,70,6,0,0,4,-63,30,0]},"vdrag":{"fps":30,"f":[-40,0,1,3,0,70,6,0,0,4,-26,0,0,-36,0,1,3,0,70,6,0,0,4,-30,3,0,-32,0,1,0,0,70,6,0,0,4,-35,7,0,-28,0,1,0,0,70,6,0,0,4,-36,11,0,-24,0,1,0,0,70,6,0,0,4,-35,15,0,-20,0,1,1,0,70,6,0,0,4,-30,18,0,-16,0,1,1,0,70,6,0,0,4,-24,19,0,-12,0,1,1,0,70,6,0,0,4,-16,18,0,-9,0,1,1,0,70,6,0,0,4,-7,15,0,-5,0,1,2,0,70,6,0,0,4,2,11,0,-1,0,1,2,0,70,6,0,0,4,9,8,0,3,0,1,0,0,70,6,0,0,4,30,1,0,7,0,1,0,0,70,6,0,0,4,31,7,0,11,0,1,1,0,70,6,0,0,4,32,12,0,14,0,1,1,0,70,6,0,0,4,34,14,0,18,0,1,2,0,70,6,0,0,4,34,12,0,21,0,1,2,0,70,6,0,0,4,27,8,0,23,0,1,3,0,70,6,0,0,4,20,5,0,26,0,1,3,0,70,6,0,0,4,17,2,0,28,-3,1,0,0,70,6,0,0,4,21,-2,0,29,-7,1,0,0,70,6,0,0,5,31,-11,0,31,-11,1,0,0,70,6,0,0,5,43,-22,0,32,-14,1,1,0,70,6,0,0,5,52,-29,0,33,-15,1,1,0,70,6,0,0,6,55,-31,0,35,-16,1,2,7,70,6,0,0,5,54,-31,0,38,-19,1,3,7,70,6,0,0,6,56,-33,0,41,-22,1,3,7,70,6,0,0,6,57,-35,0,44,-24,1,3,7,70,6,0,0,6,59,-37,0,47,-27,1,3,7,70,6,0,0,6,61,-39,0,49,-29,1,0,7,70,6,0,0,6,64,-42,0,52,-32,1,0,7,70,6,0,0,6,66,-44,0,55,-35,1,0,7,70,6,0,0,6,69,-46,0,58,-37,1,0,7,70,6,0,0,6,72,-49,0,61,-40,1,1,7,70,6,0,0,6,75,-52,0,64,-42,1,1,7,70,6,0,0,6,78,-54,0,67,-45,1,1,7,70,6,0,0,6,80,-57,0,70,-48,1,2,7,70,6,0,0,6,83,-59,0,73,-50,1,2,7,70,6,0,0,6,86,-62,0,76,-53,1,2,7,70,6,0,0,6,93,-68,0,79,-55,1,2,7,70,6,0,0,6,102,-75,0,82,-58,1,3,7,70,6,0,0,7,105,-78,0]},"pop":{"fps":30,"f":[-40,0,1,3,0,600,6,0,0,4,-26,0,0,-36,0,1,3,0,600,6,0,0,4,-22,-2,0,-32,0,1,0,0,600,6,0,0,4,-18,-3,0,-28,0,1,0,0,600,6,0,0,4,-13,-3,0,-24,0,1,0,0,600,6,0,0,4,-8,-2,0,-20,0,1,0,0,600,6,0,0,4,-4,-1,0,-16,0,1,1,0,600,6,0,0,4,0,-1,0,-12,0,1,1,0,600,6,0,0,4,5,-1,0,-9,0,1,1,0,600,6,0,0,4,9,0,0,-5,0,1,2,0,600,6,0,0,4,13,0,0,-1,0,1,2,0,600,6,0,0,4,17,0,0,3,0,1,0,0,600,6,0,0,4,23,0,0,7,0,1,0,0,600,6,0,0,4,30,0,2,11,0,1,1,0,600,6,0,0,4,36,0,4,15,0,1,2,0,600,6,0,0,4,39,0,7,20,0,1,2,0,600,6,0,0,4,44,-1,12,24,0,1,3,0,600,6,0,0,4,49,-2,16,28,0,1,3,0,600,6,0,0,4,54,-3,19,33,0,1,3,0,600,6,0,0,4,59,-4,22,37,0,1,0,0,600,6,0,0,4,64,-5,24,42,0,1,0,0,600,6,0,0,4,69,-5,25,46,0,1,0,0,600,6,0,0,4,74,-6,26,51,0,1,1,0,600,6,0,0,4,79,-7,26,55,0,1,1,0,600,6,0,0,4,84,-8,26,60,0,1,1,0,600,6,0,0,4,88,-9,25,64,0,1,1,0,600,6,0,0,4,93,-10,24,69,0,1,2,0,600,6,0,0,4,98,-10,22,73,0,1,2,0,600,6,0,0,4,103,-11,20,78,0,1,2,0,600,6,0,0,4,108,-12,16,82,0,1,3,0,600,6,0,0,4,113,-13,13,87,0,1,3,0,600,6,0,0,4,118,-14,8,91,0,1,3,0,600,6,0,0,4,123,-15,4,96,0,1,0,0,600,6,0,0,4,127,-15,0,100,0,1,0,0,600,6,0,0,4,129,-14,2,104,0,1,0,0,600,6,0,0,4,130,-11,4,108,0,1,1,0,600,6,0,0,4,132,-8,4,112,0,1,1,0,600,6,0,0,4,134,-5,5,116,0,1,1,0,600,6,0,0,4,137,-4,5,120,0,1,1,0,600,6,0,0,4,140,-3,4,123,0,1,2,0,600,6,0,0,4,143,-2,2,127,0,1,2,0,600,6,0,0,4,147,-1,0,131,0,1,2,0,600,6,0,0,4,150,-1,0,135,0,1,3,0,600,6,0,0,4,154,-1,1,139,0,1,3,0,600,6,0,0,4,158,0,1,143,0,1,3,0,600,6,0,0,4,161,0,0,147,0,1,3,0,600,6,0,0,4,165,0,0,151,0,1,0,0,600,6,0,0,4,169,0,0,155,0,1,0,0,600,6,0,0,4,177,0,0,159,0,1,0,0,600,6,0,0,4,186,0,0,163,0,1,0,0,600,6,0,0,4,190,0,0]},"croq":{"fps":30,"f":[-40,0,1,1,0,70,6,0,0,4,-26,0,0,-36,0,1,1,0,70,6,0,0,4,-21,0,0,-32,0,1,1,0,70,6,0,0,4,-16,0,0,-28,0,1,1,0,70,6,0,0,4,-12,0,0,-24,0,1,2,0,70,6,0,0,4,-7,0,0,-20,0,1,2,0,70,6,0,0,4,-3,0,0,-16,0,1,2,0,70,6,0,0,4,1,0,0,-12,0,1,3,0,70,6,0,0,4,5,0,0,-9,0,1,3,0,70,6,0,0,4,9,0,0,-5,0,1,3,0,70,6,0,0,4,13,0,0,-1,0,1,3,0,70,6,0,0,4,17,0,0,3,0,1,0,0,70,6,0,0,4,26,-11,0,7,2,1,0,0,70,6,0,0,4,30,-7,0,10,5,1,1,0,70,6,0,0,4,33,-1,0,13,9,1,1,0,70,6,0,0,4,36,7,0,16,14,1,2,0,70,6,0,0,4,38,16,0,18,19,1,2,0,70,6,0,0,3,41,24,0,21,24,1,3,0,70,6,0,0,3,43,33,0,23,29,1,3,0,70,6,0,0,3,45,41,0,25,34,1,0,0,70,6,0,0,3,47,47,0,27,37,1,0,0,70,6,0,0,3,49,52,0,29,39,1,1,0,70,6,0,0,2,51,54,0,30,39,1,0,0,70,6,0,0,2,52,52,0,33,39,1,0,0,70,6,0,0,2,54,49,0,37,39,1,0,0,70,6,0,0,2,57,46,0,41,39,1,0,0,70,6,0,0,2,60,44,0,45,39,1,1,0,70,6,0,0,2,64,43,0,49,39,1,1,0,70,6,0,0,2,67,42,0,53,39,1,1,0,70,6,0,0,2,71,41,0,57,39,1,1,0,70,6,0,0,2,75,40,0,61,39,1,2,0,70,6,0,0,2,79,40,0,65,39,1,2,0,70,6,0,0,2,83,40,0,69,39,1,2,0,70,6,0,0,1,86,40,0,73,39,1,3,0,70,6,0,0,1,90,39,0,77,39,1,3,0,70,6,0,0,1,94,39,0,80,39,1,3,0,70,6,0,0,1,98,39,0,84,39,1,3,0,70,6,0,0,1,102,39,0,88,39,1,0,0,70,6,0,0,1,109,39,0,92,39,1,0,0,70,6,0,0,1,118,39,0]},"spin":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-21,0,0,-32,0,1,1,0,70,6,0,0,4,-16,0,0,-28,0,1,1,0,70,6,0,0,4,-11,0,0,-24,0,1,1,0,70,6,0,0,4,-7,0,0,-20,0,1,2,0,70,6,0,0,4,-3,0,0,-16,0,1,2,0,70,6,0,0,4,1,0,0,-12,0,1,2,0,70,6,0,0,4,5,0,0,-9,0,1,2,0,70,6,0,0,4,9,0,0,-5,0,1,3,0,70,6,0,0,4,13,0,0,-1,0,1,3,0,70,6,0,0,4,17,0,0,1,-1,1,0,0,70,6,0,0,4,19,-1,0,0,-6,1,0,0,70,6,0,0,4,18,-2,0,1,-15,1,1,1,70,6,0,0,4,16,-5,0,4,-23,1,1,1,70,6,0,0,4,15,-8,0,8,-29,1,2,2,70,6,0,0,4,14,-10,0,12,-32,1,2,2,70,6,0,0,4,13,-11,0,13,-33,1,3,2,70,6,0,0,4,13,-11,0,17,-33,1,3,2,70,6,0,0,4,14,-12,0,24,-31,1,0,3,70,6,0,0,4,14,-12,0,31,-27,1,0,3,70,6,0,0,4,14,-13,0,35,-20,1,1,4,70,6,0,0,4,14,-14,0,36,-15,1,1,4,70,6,0,0,4,15,-14,0,37,-15,1,1,4,70,6,0,0,4,15,-16,0,38,-17,1,2,4,70,6,0,0,5,17,-26,0,40,-20,1,2,5,70,6,0,0,5,25,-38,0,42,-24,1,3,5,70,6,0,0,5,37,-49,0,44,-29,1,3,6,70,6,0,0,6,50,-54,0,47,-33,1,0,6,70,6,0,0,6,60,-54,0,48,-35,1,0,7,70,6,0,0,6,65,-52,0,49,-36,1,3,7,70,6,0,0,6,65,-53,0,51,-39,1,3,7,70,6,0,0,6,67,-54,0,54,-42,1,0,7,70,6,0,0,6,69,-56,0,57,-45,1,0,7,70,6,0,0,6,71,-58,0,60,-47,1,0,7,70,6,0,0,6,73,-61,0,62,-50,1,0,7,70,6,0,0,6,76,-63,0,65,-53,1,1,7,70,6,0,0,6,78,-66,0,68,-56,1,1,7,70,6,0,0,6,81,-69,0,71,-59,1,1,7,70,6,0,0,6,83,-71,0,74,-61,1,2,7,70,6,0,0,6,86,-74,0,76,-64,1,2,7,70,6,0,0,6,89,-77,0,79,-67,1,2,7,70,6,0,0,6,92,-79,0,82,-70,1,2,7,70,6,0,0,6,94,-82,0,85,-72,1,3,7,70,6,0,0,6,97,-85,0,87,-75,1,3,7,70,6,0,0,6,100,-88,0,90,-78,1,3,7,70,6,0,0,6,105,-92,0,93,-81,1,0,7,70,6,0,0,6,110,-98,0]},"dragturn":{"fps":30,"f":[-40,0,1,0,0,70,6,0,0,4,-26,0,0,-36,0,1,0,0,70,6,0,0,4,-22,-3,0,-32,0,1,0,0,70,6,0,0,4,-18,-4,0,-28,0,1,1,0,70,6,0,0,4,-13,-3,0,-24,0,1,1,0,70,6,0,0,4,-9,-3,0,-20,0,1,1,0,70,6,0,0,4,-4,-2,0,-16,0,1,1,0,70,6,0,0,4,0,-1,0,-12,0,1,2,0,70,6,0,0,4,4,-1,0,-9,0,1,2,0,70,6,0,0,4,9,-1,0,-5,0,1,2,0,70,6,0,0,4,13,0,0,-1,0,1,3,0,70,6,0,0,4,17,0,0,3,0,1,0,0,70,6,0,0,4,29,0,0,7,0,1,0,0,70,6,0,0,4,26,0,0,10,0,1,1,0,70,6,0,0,4,19,0,0,11,0,1,1,0,70,6,0,0,4,12,0,0,12,0,1,2,0,70,6,0,0,4,5,0,0,13,0,1,2,0,70,6,0,0,4,1,0,0,13,0,1,3,0,70,6,0,0,4,1,0,0,13,0,1,3,0,70,6,0,0,4,0,2,0,13,0,1,0,0,70,6,0,0,4,-1,6,0,13,0,1,0,1,70,6,0,0,4,-1,11,0,13,0,1,1,1,70,6,0,0,4,2,17,0,13,0,1,1,1,70,6,0,0,4,6,22,0,13,0,1,1,2,70,6,0,0,4,11,25,0,13,0,1,2,2,70,6,0,0,4,13,25,0,13,0,1,3,2,70,6,0,0,4,13,26,0,13,4,1,3,2,70,6,0,0,4,13,28,0,13,8,1,3,2,70,6,0,0,3,13,30,0,13,12,1,0,2,70,6,0,0,3,13,32,0,13,16,1,0,2,70,6,0,0,3,13,35,0,13,19,1,0,2,70,6,0,0,3,13,39,0,13,23,1,0,2,70,6,0,0,3,13,42,0,13,27,1,1,2,70,6,0,0,3,13,46,0,13,31,1,1,2,70,6,0,0,3,13,49,0,13,35,1,1,2,70,6,0,0,3,13,53,0,13,39,1,2,2,70,6,0,0,3,13,57,0,13,43,1,2,2,70,6,0,0,3,13,61,0,13,47,1,2,2,70,6,0,0,3,13,65,0,13,51,1,2,2,70,6,0,0,3,13,69,0,13,55,1,3,2,70,6,0,0,3,13,72,0,13,59,1,3,2,70,6,0,0,3,13,85,0,13,63,1,3,2,70,6,0,0,3,13,91,0]},"juggle":{"fps":30,"f":[-40,0,1,0,0,600,6,0,0,4,-26,0,0,-36,0,1,0,0,600,6,0,0,4,-25,4,0,-32,0,1,0,0,600,6,0,0,4,-24,9,0,-28,0,1,0,0,600,6,0,0,4,-20,11,0,-24,0,1,1,0,600,6,0,0,4,-15,11,0,-20,0,1,1,0,600,6,0,0,4,-9,9,0,-16,0,1,1,0,600,6,0,0,4,-3,7,0,-12,0,1,2,0,600,6,0,0,4,2,5,0,-9,0,1,2,0,600,6,0,0,4,7,3,0,-5,0,1,2,0,600,6,0,0,4,11,2,0,-1,0,1,2,0,600,6,0,0,4,16,2,0,3,0,1,0,0,600,6,0,0,4,22,1,0,7,0,1,0,0,600,6,0,0,4,30,0,2,11,0,1,1,0,600,6,0,0,4,36,0,4,15,0,1,3,0,600,6,0,0,4,39,-1,8,20,0,1,3,0,600,6,0,0,4,43,-1,10,24,0,1,3,0,600,6,0,0,4,47,-2,12,29,0,1,0,0,600,6,0,0,4,50,-3,13,33,0,1,0,0,600,6,0,0,4,54,-4,13,38,0,1,0,0,600,6,0,0,4,58,-4,13,42,0,1,1,0,600,6,0,0,4,62,-5,12,47,0,1,1,0,600,6,0,0,4,66,-6,11,51,0,1,0,0,600,6,0,0,4,73,-5,10,56,0,1,1,0,600,6,0,0,4,80,0,12,60,0,1,1,0,600,6,0,0,4,84,0,14,65,0,1,2,0,600,6,0,0,4,88,0,16,69,0,1,2,0,600,6,0,0,4,92,0,18,74,0,1,2,0,600,6,0,0,4,97,0,19,78,0,1,3,0,600,6,0,0,4,101,0,19,83,0,1,3,0,600,6,0,0,4,105,0,19,87,0,1,3,0,600,6,0,0,4,109,0,18,92,0,1,0,0,600,6,0,0,4,113,0,17,96,0,1,0,0,600,6,0,0,4,118,0,15,101,0,1,0,0,600,6,0,0,4,122,0,12,105,0,1,1,0,600,6,0,0,4,126,0,9,110,0,1,1,0,600,6,0,0,4,130,0,6,114,0,1,1,0,600,6,0,0,4,134,0,1,118,0,1,2,0,600,6,0,0,4,139,0,1,122,0,1,2,0,600,6,0,0,4,142,0,2,126,0,1,2,0,600,6,0,0,4,145,0,3,130,0,1,2,0,600,6,0,0,4,149,0,3,134,0,1,3,0,600,6,0,0,4,152,0,3,138,0,1,3,0,600,6,0,0,4,156,0,2,142,0,1,3,0,600,6,0,0,4,160,0,1,146,0,1,0,0,600,6,0,0,4,164,0,0,150,0,1,0,0,600,6,0,0,4,168,0,0,154,0,1,0,0,600,6,0,0,4,172,0,0,158,0,1,0,0,600,6,0,0,4,175,0,0,162,0,1,1,0,600,6,0,0,4,179,0,0,166,0,1,1,0,600,6,0,0,4,183,0,0,170,0,1,1,0,600,6,0,0,4,187,0,0,173,0,1,1,0,600,6,0,0,4,191,0,0,177,0,1,2,0,600,6,0,0,4,201,0,0,181,0,1,2,0,600,6,0,0,4,207,0,0]},"scroq":{"fps":30,"f":[-70,0,1,2,0,70,6,0,0,4,-56,0,0,-65,0,1,3,0,70,6,0,0,4,-50,0,0,-59,0,1,3,0,70,6,0,0,4,-45,0,0,-54,0,1,3,0,70,6,0,0,4,-39,0,0,-49,0,1,0,0,70,6,0,0,4,-34,0,0,-44,0,1,0,0,70,6,0,0,4,-29,0,0,-38,0,1,0,0,70,6,0,0,4,-23,0,0,-33,0,1,1,0,70,6,0,0,4,-18,0,0,-28,0,1,1,0,70,6,0,0,4,-13,0,0,-22,0,1,2,0,70,6,0,0,4,-7,0,0,-17,0,1,2,0,70,6,0,0,4,10,0,0,-12,0,1,2,0,70,6,0,0,4,20,0,0,-7,0,1,3,0,70,6,0,0,4,23,0,0,-1,0,1,3,0,70,6,0,0,4,25,0,0,4,0,1,0,0,70,6,0,0,4,27,-11,0,9,2,1,0,0,70,6,0,0,4,33,-7,0,14,5,1,1,0,70,6,0,0,4,38,-1,0,19,9,1,1,0,70,6,0,0,4,43,7,0,24,14,1,2,0,70,6,0,0,3,48,16,0,29,19,1,2,0,70,6,0,0,3,53,24,0,34,24,1,3,0,70,6,0,0,3,58,33,0,39,29,1,3,0,70,6,0,0,2,63,41,0,44,34,1,0,0,70,6,0,0,2,68,47,0,49,37,1,0,0,70,6,0,0,2,73,52,0,54,39,1,1,0,70,6,0,0,2,78,54,0,57,39,1,3,0,70,6,0,0,2,80,52,0,62,39,1,0,0,70,6,0,0,2,83,49,0,68,39,1,0,0,70,6,0,0,1,87,46,0,73,39,1,0,0,70,6,0,0,1,91,44,0,78,39,1,1,0,70,6,0,0,1,95,43,0,83,39,1,1,0,70,6,0,0,1,100,42,0,89,39,1,1,0,70,6,0,0,1,105,41,0,94,39,1,2,0,70,6,0,0,1,110,40,0,99,39,1,2,0,70,6,0,0,1,115,40,0,104,39,1,3,0,70,6,0,0,1,120,40,0,110,39,1,3,0,70,6,0,0,1,125,40,0,115,39,1,3,0,70,6,0,0,1,136,39,0,120,39,1,0,0,70,6,0,0,1,149,39,0,125,39,1,0,0,70,6,0,0,0,155,39,0,130,39,1,0,0,70,6,0,0,0,158,39,0,136,39,1,1,0,70,6,0,0,0,160,39,0,141,39,1,1,0,70,6,0,0,0,163,39,0]},"elastico":{"fps":30,"f":[-40,0,1,2,0,70,6,0,0,4,-26,0,0,-36,0,1,2,0,70,6,0,0,4,-21,0,0,-32,0,1,2,0,70,6,0,0,4,-16,0,0,-28,0,1,2,0,70,6,0,0,4,-12,0,0,-24,0,1,3,0,70,6,0,0,4,-8,0,0,-20,0,1,3,0,70,6,0,0,4,-3,0,0,-16,0,1,3,0,70,6,0,0,4,1,0,0,-13,0,1,0,0,70,6,0,0,4,11,0,0,-9,0,1,0,0,70,6,0,0,4,17,0,0,-5,0,1,0,0,70,6,0,0,4,20,0,0,-1,0,1,0,0,70,6,0,0,4,23,0,0,2,1,1,0,0,70,6,0,0,4,26,6,0,5,4,1,0,0,70,6,0,0,4,30,17,0,7,6,1,1,0,70,6,0,0,4,32,21,0,9,7,1,1,0,70,6,0,0,3,31,23,0,12,6,1,2,0,70,6,0,0,4,33,21,0,14,3,1,2,0,70,6,0,0,4,31,12,0,16,-1,1,3,0,70,6,0,0,4,32,-6,0,19,-5,1,3,0,70,6,0,0,5,37,-22,0,21,-9,1,0,0,70,6,0,0,5,43,-27,0,24,-11,1,0,0,70,6,0,0,5,46,-27,0,26,-12,1,1,7,70,6,0,0,5,51,-31,1,30,-15,1,1,7,70,6,0,0,6,56,-35,0,33,-18,1,1,7,70,6,0,0,6,60,-39,0,36,-21,1,2,7,70,6,0,0,6,63,-41,0,39,-24,1,2,7,70,6,0,0,6,63,-42,0,42,-26,1,2,7,70,6,0,0,6,64,-42,0,45,-29,1,2,7,70,6,0,0,6,65,-43,0,48,-31,1,3,7,70,6,0,0,6,67,-45,0,51,-33,1,3,7,70,6,0,0,6,69,-46,0,55,-36,1,3,7,70,6,0,0,6,71,-48,0,58,-38,1,0,7,70,6,0,0,6,74,-50,0,61,-41,1,0,7,70,6,0,0,6,76,-52,0,64,-43,1,0,7,70,6,0,0,6,79,-54,0,67,-45,1,0,7,70,6,0,0,6,82,-56,0,70,-48,1,1,7,70,6,0,0,6,85,-59,0,73,-50,1,1,7,70,6,0,0,6,88,-61,0,76,-52,1,1,7,70,6,0,0,6,91,-63,0,80,-55,1,1,7,70,6,0,0,6,94,-65,0,83,-57,1,2,7,70,6,0,0,7,104,-73,0,86,-59,1,2,7,70,6,0,0,7,110,-78,0]},"rainbow":{"fps":30,"f":[-40,0,1,2,0,70,14,0,0,4,-26,0,0,-36,0,1,2,0,70,14,0,0,4,-22,-2,0,-32,0,1,3,0,70,14,0,0,4,-17,-3,0,-28,0,1,3,0,70,14,0,0,4,-12,-2,0,-24,0,1,3,0,70,14,0,0,4,-8,-2,0,-20,0,1,0,0,70,14,0,0,4,-4,-1,0,-16,0,1,0,0,70,14,0,0,4,1,-1,0,-13,0,1,0,0,70,14,0,0,4,5,-1,0,-9,0,1,0,0,70,14,0,0,4,9,0,0,-5,0,1,1,0,70,14,0,0,4,13,0,0,-1,0,1,1,0,70,14,0,0,4,17,0,0,3,0,1,0,0,70,14,0,0,4,30,0,0,7,0,1,0,0,70,14,0,0,4,32,0,0,11,0,1,1,0,70,14,0,0,4,33,0,0,14,0,1,1,0,70,14,0,0,4,34,0,0,18,0,1,2,0,70,14,0,0,4,33,0,1,21,0,1,2,0,70,14,0,0,4,33,0,3,23,0,1,3,0,70,14,0,0,4,31,0,4,26,0,1,3,0,70,14,0,0,4,30,0,7,28,0,1,0,0,70,14,0,0,4,29,0,9,30,0,1,0,0,70,14,0,0,4,28,0,12,32,0,1,1,0,70,14,0,0,4,27,0,15,34,0,1,1,0,70,14,0,0,4,27,0,17,35,0,1,1,0,70,14,0,0,4,28,0,18,39,0,1,1,0,70,14,0,0,4,33,0,28,45,0,1,2,0,70,14,0,0,5,38,0,37,49,-1,1,2,1,70,14,0,0,5,43,0,45,52,-3,1,3,1,70,14,0,0,5,48,0,53,55,-6,1,3,1,70,14,0,0,5,52,0,60,58,-9,1,3,1,70,14,0,0,5,57,0,67,61,-10,1,0,2,70,14,0,0,5,62,0,73,65,-11,1,0,2,70,14,0,0,6,67,0,78,68,-12,1,0,2,70,14,0,0,6,72,0,83,72,-12,1,0,2,70,14,0,0,7,77,0,88,75,-12,1,1,1,70,14,0,0,7,82,0,91,80,-12,1,1,1,70,14,0,0,7,86,0,95,85,-11,1,1,1,70,14,0,0,7,91,0,97,90,-11,1,2,1,70,14,0,0,7,96,0,99,96,-10,1,2,1,70,14,0,0,7,101,0,101,101,-10,1,2,1,70,14,0,0,0,106,0,102,106,-9,1,3,1,70,14,0,0,0,111,0,102,111,-9,1,3,1,70,14,0,0,0,116,0,102,116,-8,1,3,1,70,14,0,0,0,120,0,101,122,-8,1,0,1,70,14,0,0,0,125,0,100,127,-7,1,0,1,70,14,0,0,0,130,0,98,132,-7,1,1,1,70,14,0,0,0,135,0,95,137,-6,1,1,1,70,14,0,0,0,140,0,92,141,-6,1,1,1,70,14,0,0,0,145,0,88,146,-5,1,2,1,70,14,0,0,0,150,0,84,151,-5,1,2,1,70,14,0,0,0,154,0,79,157,-4,1,2,1,70,14,0,0,0,159,0,73,162,-4,1,3,1,70,14,0,0,0,164,0,67,167,-3,1,3,1,70,14,0,0,0,169,0,61,172,-3,1,3,1,70,14,0,0,0,174,0,54,177,-2,1,0,1,70,14,0,0,0,179,0,46,183,-2,1,0,1,70,14,0,0,0,183,0,38,188,-1,1,1,1,70,14,0,0,0,188,0,29,193,-1,1,1,1,70,14,0,0,0,193,0,19,196,-1,1,1,1,70,14,0,0,0,198,0,9,199,0,1,1,0,70,14,0,0,0,202,2,0,203,0,1,2,0,70,14,0,0,0,207,6,4,208,0,1,2,0,70,14,0,0,0,213,8,8,213,0,1,2,0,70,14,0,0,0,221,7,12,218,0,1,3,0,70,14,0,0,0,228,5,14,224,0,1,3,0,70,14,0,0,0,235,4,16,229,1,1,0,0,70,14,0,0,0,241,3,18,234,1,1,0,0,70,14,0,0,0,247,2,19,239,1,1,0,0,70,14,0,0,0,253,2,19,244,1,1,1,0,70,14,0,0,0,259,1,19,250,1,1,1,0,70,14,0,0,0,264,1,18,255,1,1,1,0,70,14,0,0,0,270,1,17,260,1,1,2,0,70,14,0,0,0,284,1,15,265,1,1,2,0,70,14,0,0,0,292,1,12,270,1,1,3,0,70,14,0,0,0,296,1,9,276,1,1,3,0,70,14,0,0,0,299,1,6,281,1,1,3,0,70,14,0,0,0,302,1,1]},"sombrero":{"fps":30,"f":[0,0,0,0,0,-34,6,0,0,0,14,0,0,0,0,0,0,0,-34,6,0,0,0,15,0,0,0,0,0,0,0,-34,6,0,0,0,16,0,0,0,0,0,0,0,-34,6,0,0,0,17,0,0,0,0,0,0,0,-34,6,0,0,0,18,0,0,0,0,0,0,0,-34,6,0,0,0,19,0,0,0,0,0,0,0,-34,6,0,0,0,19,0,0,0,0,0,0,0,-34,6,0,0,0,20,0,0,0,0,0,0,0,-34,6,0,0,0,21,0,0,0,0,0,0,0,-34,6,0,0,0,21,0,0,0,0,0,0,0,-34,6,0,0,0,22,0,0,0,0,1,0,0,-34,6,0,0,0,22,0,0,0,0,1,0,0,-34,6,0,0,0,22,0,2,0,0,1,1,0,-34,6,0,0,0,22,0,4,0,0,1,0,0,-34,6,0,0,0,21,2,7,2,0,1,0,0,-34,6,0,0,0,21,3,9,6,1,1,0,0,-34,6,0,0,0,20,5,11,10,1,1,0,0,-34,6,0,0,0,25,5,12,12,1,1,0,0,-34,6,0,0,0,27,4,14,14,1,1,1,0,-34,6,0,0,0,27,3,18,14,1,1,1,0,-34,6,0,0,0,26,3,20,12,3,1,0,3,-34,6,0,0,0,23,3,28,9,6,1,0,3,-34,6,0,0,0,20,2,35,6,9,1,1,2,-34,6,0,0,0,16,2,42,3,12,1,1,2,-34,6,0,0,0,13,1,48,1,15,1,1,2,-34,6,0,0,0,10,1,54,-2,18,1,2,2,-34,6,0,0,0,6,1,59,-5,21,1,2,1,-34,6,0,0,0,3,0,63,-7,23,1,2,1,-34,6,0,0,0,0,0,67,-9,25,1,2,1,-34,6,0,0,0,-4,-1,70,-11,27,1,2,1,-34,6,0,0,0,-7,-1,73,-14,28,1,3,0,-34,6,0,0,0,-10,-1,75,-16,29,1,3,0,-34,6,0,0,0,-14,-2,77,-19,29,1,3,0,-34,6,0,0,7,-17,-2,78,-21,29,1,3,0,-34,6,0,0,7,-20,-3,78,-23,29,1,3,7,-34,6,0,0,7,-24,-3,78,-25,29,1,0,7,-34,6,0,0,7,-27,-3,77,-27,30,1,0,7,-34,6,0,0,6,-30,-4,76,-29,30,1,0,7,-34,6,0,0,6,-34,-4,74,-32,31,1,0,6,-34,6,0,0,6,-37,-5,71,-35,31,1,1,6,-34,6,0,0,5,-41,-5,68,-39,30,1,1,6,-34,6,0,0,5,-44,-5,65,-42,30,1,1,6,-34,6,0,0,5,-47,-6,60,-46,28,1,1,6,-34,6,0,0,5,-51,-6,56,-50,26,1,2,6,-34,6,0,0,5,-54,-7,50,-53,24,1,2,6,-34,6,0,0,5,-57,-7,44,-56,20,1,2,6,-34,6,0,0,5,-61,-7,38,-59,17,1,3,6,-34,6,0,0,5,-64,-8,30,-61,13,1,3,6,-34,6,0,0,5,-67,-8,23,-64,10,1,3,6,-34,6,0,0,4,-71,-9,15,-66,6,1,0,5,-34,6,0,0,4,-74,-10,6,-68,3,1,0,5,-34,6,0,0,5,-75,-13,0,-70,0,1,0,5,-34,6,0,0,5,-77,-17,4,-72,-4,1,0,5,-34,6,0,0,5,-79,-20,7,-74,-7,1,1,5,-34,6,0,0,5,-80,-24,10,-75,-11,1,1,5,-34,6,0,0,5,-82,-27,12,-77,-14,1,1,5,-34,6,0,0,5,-84,-31,14,-79,-18,1,2,5,-34,6,0,0,5,-85,-34,15,-80,-22,1,2,5,-34,6,0,0,5,-87,-38,15,-82,-25,1,2,5,-34,6,0,0,5,-89,-41,15,-83,-29,1,2,5,-34,6,0,0,5,-90,-45,14,-85,-32,1,3,5,-34,6,0,0,5,-92,-49,13,-86,-36,1,3,5,-34,6,0,0,5,-93,-52,11,-88,-39,1,3,5,-34,6,0,0,5,-95,-56,8,-90,-43,1,0,5,-34,6,0,0,5,-96,-59,5,-91,-47,1,0,5,-34,6,0,0,5,-100,-67,2,-93,-50,1,0,5,-34,6,0,0,5,-103,-76,1]},"sspin":{"fps":30,"f":[-70,0,1,0,0,70,6,0,0,4,-56,0,0,-65,0,1,1,0,70,6,0,0,4,-57,-5,0,-59,0,1,1,0,70,6,0,0,4,-57,-10,0,-54,0,1,1,0,70,6,0,0,4,-54,-14,0,-49,0,1,2,0,70,6,0,0,4,-49,-16,0,-44,0,1,2,0,70,6,0,0,4,-41,-15,0,-38,0,1,3,0,70,6,0,0,4,-33,-12,0,-33,0,1,3,0,70,6,0,0,4,-25,-9,0,-28,0,1,3,0,70,6,0,0,4,-18,-6,0,-23,0,1,0,0,70,6,0,0,4,-11,-4,0,-17,0,1,0,0,70,6,0,0,4,1,-3,0,-12,0,1,0,0,70,6,0,0,4,9,-2,0,-7,0,1,1,0,70,6,0,0,4,14,-2,0,-2,0,1,1,0,70,6,0,0,4,18,-1,0,3,-1,1,0,0,70,6,0,0,4,24,-2,0,7,-6,1,0,0,70,6,0,0,4,27,-3,0,12,-15,1,1,1,70,6,0,0,4,30,-5,0,19,-23,1,1,1,70,6,0,0,4,33,-8,0,28,-29,1,2,2,70,6,0,0,5,36,-10,0,36,-32,1,2,2,70,6,0,0,5,39,-11,0,42,-33,1,3,2,70,6,0,0,5,44,-11,0,50,-33,1,3,2,70,6,0,0,5,49,-12,0,61,-31,1,0,3,70,6,0,0,5,53,-12,0,73,-27,1,0,3,70,6,0,0,5,58,-13,0,81,-20,1,1,4,70,6,0,0,6,63,-14,0,87,-15,1,1,4,70,6,0,0,6,67,-14,0,92,-15,1,1,4,70,6,0,0,6,72,-16,0,97,-17,1,2,4,70,6,0,0,6,79,-26,0,104,-20,1,2,5,70,6,0,0,7,91,-38,0,110,-24,1,3,5,70,6,0,0,7,107,-49,0,117,-29,1,3,6,70,6,0,0,7,125,-54,0,124,-33,1,0,6,70,6,0,0,7,140,-54,0,130,-35,1,0,7,70,6,0,0,7,149,-52,0,135,-36,1,1,7,70,6,0,0,7,152,-53,0,139,-40,1,2,7,70,6,0,0,7,154,-55,0,142,-44,1,2,7,70,6,0,0,7,156,-58,0,146,-48,1,3,7,70,6,0,0,7,159,-61,0,150,-51,1,3,7,70,6,0,0,7,162,-64,0,153,-55,1,3,7,70,6,0,0,7,165,-67,0,157,-59,1,0,7,70,6,0,0,7,168,-70,0,161,-62,1,0,7,70,6,0,0,7,172,-74,0,164,-66,1,0,7,70,6,0,0,7,175,-77,0,168,-70,1,1,7,70,6,0,0,7,179,-81,0,172,-73,1,1,7,70,6,0,0,7,183,-84,0,175,-77,1,1,7,70,6,0,0,7,188,-90,0,179,-81,1,2,7,70,6,0,0,7,195,-97,0,183,-84,1,2,7,70,6,0,0,7,199,-101,0,186,-88,1,3,7,70,6,0,0,7,202,-103,0,190,-92,1,3,7,70,6,0,0,7,204,-106,0,194,-95,1,3,7,70,6,0,0,7,207,-109,0]}};
   // what to draw, as for a man running to the right: u ahead, v across (+ his right, down the screen) -- the moves the clips
-  // show: the croqueta to his right, the roulette clockwise, the elastico back to his left, the heel flick's ball to his right
-  // (the sombrero as he does it with his back to the man: popped on a little, then back over his head)
+  // show: the croqueta to his right, the roulette clockwise, the drag turn out to his right, the V drag and the elastico
+  // out to his left (the sombrero as he does it with his back to the man, off a ball pop: on a little, then back over his
+  // head). A tap on SKILL, or SKILL held still, is a ring. (v276: the skill moves sheet's drawings)
   const SKILL_DRAWS=(()=>{ const arc=(r,turn,n,sg)=>{ const a=[]; for(let i=0;i<=n;i++){ const t=i/n*turn; a.push([r*Math.sin(t),sg*(r-r*Math.cos(t))]); } return a; };
-    return { knock:[[0,0],[40,-23]], dragback:[[0,0],[-40,14]], croq:[[0,0],[0,30],[34,30]], spin:arc(22,Math.PI*1.9,30,1), cruyff:arc(26,Math.PI,20,1),
-      rainbow:[[0,0],[-34,-5],[6,9]], sombrero:[[0,0],[34,-5],[-6,9]], elastico:[[0,0],[5,30],[9,-8]], heel:arc(16,Math.PI*2,26,-1).concat([[40,24]]) }; })();
+    const croq=[[0,0],[0,30],[34,30]], spin=arc(22,Math.PI*1.9,30,1);
+    const ela=[[15,6],[15,25],[14,26],[8,27],[2,27],[-4,27],[-10,26],[-16,24],[-22,22],[-26,19],[-30,14],[-32,8],[-33,2],[-33,-4],[-30,-9],[-26,-13],[-21,-17],[-16,-20],[-10,-22],[-6,-23]];   // (out to his right, round behind and out on his left)
+    return { shield:'hold', knock:[[0,0],[40,-23]], dragback:[[0,0],[-40,14]], vdrag:[[25,31],[-37,0],[25,-23]], pop:'tap', croq, spin,
+      dragturn:[[32,-1],[-12,1],[-12,26]], juggle:'tap', scroq:croq, elastico:ela, rainbow:[[0,0],[-34,-5],[6,9]], sombrero:[[0,0],[34,-5],[-6,9]], sspin:spin }; })();
+  // how to do it, in a line under its name
+  const SKILL_HOW={shield:'Hold SKILL still (with the stick: strafe)', knock:'A stroke ahead', dragback:'A stroke back', vdrag:'A sharp V: back, then out to the other side',
+    pop:'Tap SKILL, the ball at his feet', croq:'An L: to the side, then ahead', spin:'A circle', dragturn:'An L: back, then to the side', juggle:'Tap SKILL, the ball up in his reach',
+    scroq:'The croqueta’s L, at a sprint', elastico:'Out to one side, round behind, out the other', rainbow:'Back, then ahead', sombrero:'Ball popped up: ahead, then back',
+    sspin:'The roulette’s circle, at a sprint'};
+  const SKILL_HOW2={shield:'Draw from it instead and it\'s a move.', pop:'Nothing to draw. Tap again as it drops to juggle it.', juggle:'Nothing to draw. Truest met at his knee.'};
   const SK_SPEED=0.8, SK_DEPTH=0.55, SK_MAN={team:'G',lookKey:'skill-clip-man'}, SK_DEF={team:'R',lookKey:'skill-clip-def'}, SK_ANIMS=['idle','run','shoot','pass','slide'];
   let skRaf=0;
   function openSkills(){ skillsOpen=true; tpIcons(document.getElementById('skillsOverlay')); renderSkills(); document.getElementById('skillsOverlay').classList.add('on'); skAnimate(); }
@@ -18359,7 +18467,7 @@
     if(e.target.closest('[data-skclose]')||e.target===e.currentTarget) closeSkills(); };   // (v160: or a tap outside the card)
   let skSel=null;   // (v246: the move picked: its drawing and its clip in the box on the left)
   function renderSkills(){ if(!SKILL_KINDS.includes(skSel)) skSel=SKILL_KINDS[0]; const k=skSel;
-    document.getElementById('skHint').innerHTML='Hold <b>SKILL</b>, then draw from it the way the move goes; ahead is the way he\'s going, <b>→</b> here. Hold <b>SKILL</b> without drawing to shield the ball, or with the stick to strafe.';   // (v159: the screen's buttons, on any device)
+    document.getElementById('skHint').innerHTML='<b>'+SKILL_NAME[k]+'</b>: '+SKILL_HOW[k]+'.<br>'+(SKILL_HOW2[k]||'Hold <b>SKILL</b> and draw from it; ahead is the way he\'s going, <b>→</b> here.');   // (v159: the screen's buttons, on any device; v276: how to do the move picked, first -- and a tap's or the shield's own line: nothing to draw)
     document.getElementById('skGrid').innerHTML='<div class="skCard fitWhole" data-sk="'+k+'"><canvas class="skClip"></canvas><canvas class="skDraw"></canvas>'
       +'<div class="skTxt"><span class="skName">'+SKILL_NAME[k]+'</span>'+starsHtml(SKILL_STARS[k],true)+'</div></div>';
     document.getElementById('skList').innerHTML=SKILL_KINDS.map(m=>'<button class="skRow'+(m===k?' on':'')+'" data-skpick="'+m+'"><span class="skName">'+SKILL_NAME[m]+'</span>'+starsHtml(SKILL_STARS[m],true)+'</button>').join(''); }
@@ -18378,6 +18486,12 @@
   function skDrawGesture(cv,kind){ const pts=SKILL_DRAWS[kind], x=cv.getContext('2d'), W=cv.width, H=cv.height; if(!pts||!W||!H) return;
     const cs=getComputedStyle(document.documentElement), acc=cs.getPropertyValue('--acc').trim()||'#ff9c40', dim=cs.getPropertyValue('--dim2').trim()||'#8091bf', r=W/50;
     x.clearRect(0,0,W,H);
+    if(typeof pts==='string'){                                   // (v276: a tap on SKILL, or SKILL held still: a ring round a dot, and the word)
+      const rr=Math.min(H*0.3,W*0.12), cx=W/2-rr*1.6, cy=H/2, hold=pts==='hold';
+      x.fillStyle=acc; x.strokeStyle=acc; x.beginPath(); x.arc(cx,cy,rr*0.42,0,Math.PI*2); x.fill();
+      x.lineWidth=Math.max(1,(hold?0.36:0.18)*rr); x.beginPath(); x.arc(cx,cy,rr,0,Math.PI*2); x.stroke();
+      x.font='700 '+Math.round(rr*0.95)+'px "Roboto Condensed",sans-serif'; x.textBaseline='middle'; x.fillText(hold?'HOLD':'TAP',cx+rr*1.6,cy);
+      return; }
     x.strokeStyle=dim; x.fillStyle=dim; x.lineWidth=Math.max(1,r); x.beginPath(); x.moveTo(W*0.18,H-5*r); x.lineTo(W*0.74,H-5*r); x.stroke();
     x.beginPath(); x.moveTo(W*0.82,H-5*r); x.lineTo(W*0.72,H-8*r); x.lineTo(W*0.72,H-2*r); x.closePath(); x.fill();
     let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9; for(const [u,v] of pts){ u0=Math.min(u0,u); u1=Math.max(u1,u); v0=Math.min(v0,v); v1=Math.max(v1,v); }

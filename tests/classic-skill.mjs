@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, THE COMPUTER'S SKILL MOVES: taking a man on, one of the computer's men who has the moves (his stars)
 // does one -- only those his stars allow: a one-star man the knock-on, a three-star man up to the croqueta, roulette and
-// Cruyff turn, a five-star man the rainbow, elastico and heel flick too -- rather than just swerving by. (The sombrero isn't
+// drag turn, a four-star man the elastico too, a five-star man the rainbow as well -- rather than just swerving by. (The sombrero isn't
 // for a man in front of him: a five-star man shielding it in their half, his back to a man close behind him and nobody
 // else back there, now and then flicks it over them both; a four-star man never, nor with the man in front.) Who: wingers and wide
 // midfielders most, central midfielders and strikers less, a full-back only on the attack and only when he's clearly the
@@ -71,7 +71,7 @@ ok(Math.abs(pace[1].croqT / pace[10].croqT - 1 / 0.62) < 0.01 && Math.abs(pace[1
 const picks = await page.evaluate(() => { const T = window.__T, R = T.players().filter(q => q.team === 'R'), G = T.players().filter(q => q.team === 'G');
   const p = R[2], d = G[2], atk = T.atkOf('R'), C = { atk, gx: atk > 0 ? T.FW : 0 }, b = T.ball(), out = {}, keep = { s: p.stats, st: p.stars };
   T.freeze(); p.stats = Object.assign({}, keep.s, { dribbling: 9, ballControl: 9, agility: 9 });
-  for(const st of [1, 3, 5]){ const n = {};
+  for(const st of [1, 3, 4, 5]){ const n = {};
     for(let i = 0; i < 300; i++){ p.x = atk > 0 ? T.FW * 0.72 : T.FW * 0.28; p.y = T.YC + T.FH * 0.38; p.vx = atk * 150; p.vy = 0; p.facing = { x: atk, y: 0 }; p.state = 'normal';
       d.x = p.x + atk * 50; d.y = p.y; d.state = 'normal'; p.stars = st; p.skill = null; p.skillCd = 0; b.z = 0; b.vz = 0; T.own(p, p.r + b.r + 5);
       const k = T.aiSkillMove(p, d, 1, C, true); n[k] = (n[k] || 0) + 1; p.skill = null; }
@@ -80,8 +80,10 @@ const picks = await page.evaluate(() => { const T = window.__T, R = T.players().
 info('the moves picked, by stars: ' + JSON.stringify(picks));
 const kinds = st => Object.keys(picks[st]);
 ok(kinds(1).join() === 'knock', 'a one-star man only knocks it on');
-ok(kinds(3).every(k => ['knock', 'dragback', 'croq', 'spin', 'cruyff'].includes(k)) && kinds(3).includes('croq') && kinds(3).includes('cruyff'), 'a three-star man up to the croqueta, roulette and Cruyff turn (' + kinds(3).join(', ') + ')');
-ok(['rainbow', 'elastico', 'heel'].every(k => picks[5][k] > 0) && !picks[5].sombrero, 'a five-star man has them all, the rainbow, elastico and heel flick too -- and no sombrero at a man in front of him (' + kinds(5).join(', ') + ')');
+ok(kinds(3).every(k => ['knock', 'dragback', 'vdrag', 'croq', 'spin', 'dragturn'].includes(k)) && kinds(3).includes('croq') && kinds(3).includes('dragturn') && kinds(3).includes('vdrag'),
+  'a three-star man up to the croqueta, roulette and drag turn, the V drag too (' + kinds(3).join(', ') + ')');
+ok(picks[4].elastico > 0 && !picks[4].rainbow, 'a four-star man the elastico too, not the rainbow (' + kinds(4).join(', ') + ')');
+ok(['rainbow', 'elastico'].every(k => picks[5][k] > 0) && !picks[5].sombrero, 'a five-star man has them all, the rainbow too -- and no sombrero at a man in front of him (' + kinds(5).join(', ') + ')');
 
 // THE SOMBRERO, his back to a man: a winger with the ball in their half, facing away from one of ours 1.5 m behind him
 // (shielding it), looked at 400 times: five stars, four; the man in front of him instead; in his own half; another of

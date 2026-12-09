@@ -167,8 +167,8 @@ for(const [w, h] of SIZES){
   await page.$eval('#smItems [data-act="skills"]', b => b.click()); await page.waitForTimeout(300);
   await check('skill moves', ['#skillsOverlay .tplTitle', '#skillsOverlay .skHint', '#skGrid .skCard', '#skList .skRow', '[data-skclose]']);
   { const sk = await skillsPage(page);
-    ok(sk.all.length === 9 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving,
-      w + 'x' + h + ': SKILL MOVES as its template (v246): all nine moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
+    ok(sk.all.length === 14 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving,
+      w + 'x' + h + ': SKILL MOVES as its template (v246; v276 fourteen, two columns of seven): all the moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
   await page.tap('[data-skclose]'); await page.waitForTimeout(100);
   // (v246) THE START SECTION AS ITS TEMPLATES: on the grid (twelve columns 8 apart between the margins, C one column) --
   // NEW CAREER's slots in a box from the third column to the tenth, 56 high and 8 apart, BACK top left (two columns by 36,

@@ -1,16 +1,22 @@
-// FOOTBALL CLASSIC, SKILL MOVES AND SKILL STARS. What you draw on SKILL is read against the way your man is going -- the
-// way he's running, else the way he's facing -- as a stick is in other football games, so a shape is the same move
-// whichever way he's going on the pitch: a straight stroke anywhere in the half in front of him a KNOCK-ON (1 star), in
-// the half behind him a DRAG-BACK (2), an L to the side then on a CROQUETA (the other way round: nothing), a circle a
-// ROULETTE, a hook a CRUYFF TURN (3), back then ahead a RAINBOW (4), ahead then back a SOMBRERO, across and back an
-// ELASTICO, a loop with a line out of it a HEEL FLICK (5). A move above his stars doesn't happen. Each move from a run at a
-// man 3 m in front of him (who leaves the ball alone): the knock-on along the grass the way drawn, out of his reach and
-// run on to; the drag-back and the Cruyff turn turned back; the croqueta across; the roulette -- the ball a little to the
-// side he's going and then diagonally on, never out on the other side; him round it facing it, then in front of it with
-// his back to the man, then out seven-eighths of the way round going diagonally away past him; the rainbow over both their
-// heads; the elastico popped up past him on the side it snapped back to; the heel flick past him on one side while he goes
-// round the other -- and he has it again after. The sombrero with his back to a man 1.5 m behind him: over his own head
-// and the man's, to drop past him, and he goes round him to it.
+// FOOTBALL CLASSIC, SKILL MOVES AND SKILL STARS (v276: the skill moves sheet's moves). What you draw on SKILL is read
+// against the way your man is going -- the way he's running, else the way he's facing -- as a stick is in other football
+// games, so a shape is the same move whichever way he's going on the pitch: a straight stroke anywhere in the half in front
+// of him a KNOCK-ON (1 star), in the half behind him a DRAG-BACK (2), a sharp V back behind him and out the other side a V
+// DRAG (2), an L to the side then on a CROQUETA (on then to the side: nothing), a circle a ROULETTE, an L back then to the
+// side a DRAG TURN (3), a curl out to one side, round behind and out the other an ELASTICO (4), back then ahead a RAINBOW,
+// ahead then back a SOMBRERO (5) -- the L and the circle at a sprint the SPRINT CROQUETA (4) and the SPRINT ROULETTE (5),
+// his stars allowing. A tap on SKILL pops the ball up (BALL POP, 2) and, with it up in his reach, juggles it (JUGGLE, 3);
+// the sombrero only off a ball popped up. A move above his stars doesn't happen. Each move from a run at a man 3 m in front
+// of him (who leaves the ball alone): the knock-on along the grass the way drawn, out of his reach and run on to; the
+// drag-back turned back; the V drag facing on, the ball behind him and out the other side; the drag turn dragged back and
+// out to the side drawn; the croqueta across, slower than he came in, the sprint croqueta at nearly his sprint; the roulette
+// -- the ball a little to the side he's going and then diagonally on, never out on the other side; him round it facing
+// it, then in front of it with his back to the man, then out seven-eighths of the way round going diagonally away past
+// him -- and the sprint roulette out of it at nearly his sprint; the elastico out to one side, back in to his feet and on
+// past the man on the other, along the grass; the rainbow over both their heads; the ball pop up to about his waist and
+// down by him; the juggle off a pop at his knee, up again -- and he has it again after. The sombrero, off a ball pop, with
+// his back to a man 1.5 m behind him: over his own head and the man's, to drop past him, and he goes round him to it. A
+// slide goes under a ball popped up above the knee, and wins it off his feet.
 // HOLDING SKILL (not drawing): with the stick he strafes -- the way he faced kept, slower than running with it, slower again
 // backing up; without it he shields -- his back to the man, quicker round at Off IQ 10 than at 1; a man at the ball's side
 // can't nick it off a good dribbler shielding it (Dribbling and Ball control 10) and can off a poor one; and he's planted:
@@ -31,7 +37,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={readSkill, skillFor, startSkill, mkSkill, cam:v=>{ camX=v; }, setSkill:s=>{ skill=s; }, skill:()=>skill, grade:()=>lastGrade, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, proj, screenDirToPitch, SKILL_STARS, SKILL_NAME, '
-  + 'STAR_ODDS, starPot, starsAt, starLeague, get SKILL_CLIPS(){ return SKILL_CLIPS; }, get SKILL_DRAWS(){ return SKILL_DRAWS; }, SKILL_KINDS, clipSig:()=>hashStr(String(mkSkill)+String(skillStep)), hold:()=>holdMode, press:()=>{ skillG={t0:simNow, pts:[{x:500,y:300}], mouse:false}; }, release:()=>{ skillG=null; holdMode=null; }, nickWindowOf, freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; }};\n  const LAB_TITLE=');
+  + 'STAR_ODDS, starPot, starsAt, starLeague, get SKILL_CLIPS(){ return SKILL_CLIPS; }, get SKILL_DRAWS(){ return SKILL_DRAWS; }, SKILL_KINDS, clipSig:()=>hashStr(String(mkSkill)+String(skillStep)), hold:()=>holdMode, skillTap, startSlide, SK_KNEE, sprintSpeedOf, press:()=>{ skillG={t0:simNow, pts:[{x:500,y:300}], mouse:false}; }, release:()=>{ skillG=null; holdMode=null; }, nickWindowOf, freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; }};\n  const LAB_TITLE=');
 patch('  // ===== END MANAGER CAREER', '  window.__S={get d(){ return CAREER&&CAREER.data; }, careerStars, careerStarPot, starLeague, starsAt, natPos, mgAgeWorld, mgYouthIntake};\n  // ===== END MANAGER CAREER');
 patch('  function checkOffsideTouch(t){\n', '  function checkOffsideTouch(t){\n    if(window.__noOffside) return false;\n');
 patch('  function humanIntent(){\n', '  function humanIntent(){\n    if(window.__stick) return {ix:window.__stick.x, iy:window.__stick.y};\n');
@@ -65,12 +71,15 @@ const SHAPES = `(() => {
   S.Lback = seg(seg([[0, 0]], 0, 0, 35, 0, 7), 35, 0, 35, 35, 7);       // (on, then to his right: the croqueta's old L)
   S.circleCW = []; for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2.1; S.circleCW.push([25 * Math.sin(t), 25 - 25 * Math.cos(t)]); }
   S.circleACW = []; for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2.1; S.circleACW.push([25 * Math.sin(t), -25 + 25 * Math.cos(t)]); }
-  S.hook = []; for(let i = 0; i <= 30; i++){ const t = i / 30 * Math.PI; S.hook.push([30 * Math.sin(t), 30 - 30 * Math.cos(t)]); }   // (ahead, round to his right and back)
+  S.vRight = seg(seg([[25, 30]], 25, 30, -37, 0, 7), -37, 0, 25, -24, 8);   // (from his right, back behind him, out ahead on his left)
+  S.vLeft = seg(seg([[25, -30]], 25, -30, -37, 0, 7), -37, 0, 25, 24, 8);
+  S.turnRight = seg(seg([[32, 0]], 32, 0, -12, 1, 7), -12, 1, -12, 27, 8);   // (back, then out to his right)
+  S.turnLeft = seg(seg([[32, 0]], 32, 0, -12, -1, 7), -12, -1, -12, -27, 8);
+  S.curlRight = seg([[15, 6]], 15, 6, 15, 25); for(let i = 1; i <= 30; i++){ const t = i / 30 * Math.PI * 1.15; S.curlRight.push([-9 + 24 * Math.cos(t), 25 * Math.cos(t * 0.87)]); }   // (out to his right, round behind him, out on his left)
+  S.curlLeft = S.curlRight.map(([u, v]) => [u, -v]);
   S.backAhead = seg(seg([[0, 0]], 0, 0, -35, 0, 7), -35, 0, 5, 4, 8);
   S.aheadBack = seg(seg([[0, 0]], 0, 0, 35, 0, 7), 35, 0, -5, 4, 8);
-  S.rightLeft = seg(seg([[0, 0]], 0, 0, 4, 35, 7), 4, 35, 8, -5, 8);
-  S.leftRight = seg(seg([[0, 0]], 0, 0, 4, -35, 7), 4, -35, 8, 5, 8);
-  S.loopLine = []; for(let i = 0; i <= 36; i++){ const t = i / 36 * Math.PI * 2; S.loopLine.push([20 * Math.sin(t), 20 - 20 * Math.cos(t)]); } seg(S.loopLine, 0, 0, 45, -30, 9);
+  S.rightLeft = seg(seg([[0, 0]], 0, 0, 4, 35, 7), 4, 35, 8, -5, 8);   // (out to one side and straight back: the old elastico -- nothing now)
   return S; })()`;
 // the shape drawn for a man running (or standing) facing f on the pitch: canvas px
 const DRAW = `((T, p, f, name) => { const a = T.proj(p.x, p.y), b = T.proj(p.x + f.x * 20, p.y + f.y * 20), l = Math.hypot(b.x - a.x, b.y - a.y),
@@ -106,27 +115,42 @@ ok(all('lineBack', m => m.kind === 'dragback' && m.ahead < -0.9) && all('lineBac
   'a stroke in the half behind him is a DRAG-BACK, that way: ' + show('lineBackSide'));
 ok(all('L', m => m.kind === 'croq' && m.across > 0.8) && W.every(w => !gest[w + ' Lback']), 'an L to the side then on is a CROQUETA, to the side it starts: ' + show('L') + '; on then to the side, nothing: ' + show('Lback'));
 ok(all('circleCW', m => m.kind === 'spin' && m.sense === 1) && all('circleACW', m => m.kind === 'spin' && m.sense === -1), 'a circle is a ROULETTE, round the way it was drawn: ' + show('circleCW'));
-ok(all('hook', m => m.kind === 'cruyff' && m.ahead < -0.3 && m.across > 0), 'a hook is a CRUYFF TURN, back the way it ends: ' + show('hook'));
-ok(all('backAhead', m => m.kind === 'rainbow') && all('aheadBack', m => m.kind === 'sombrero'), 'back then ahead is a RAINBOW, ahead then back a SOMBRERO: ' + show('aheadBack'));
-ok(all('rightLeft', m => m.kind === 'elastico' && m.side === -1) && all('leftRight', m => m.kind === 'elastico' && m.side === 1), 'out to one side and back is an ELASTICO, to the side it came back to: ' + show('rightLeft'));
-ok(all('loopLine', m => m.kind === 'heel' && m.ahead > 0 && m.across < -0.1), 'a loop with a line out of it is a HEEL FLICK, the way the line goes: ' + show('loopLine'));
+ok(all('vRight', m => m.kind === 'vdrag' && m.side === -1) && all('vLeft', m => m.kind === 'vdrag' && m.side === 1), 'a sharp V back behind him and out ahead the other side is a V DRAG, out the side it ends on: ' + show('vRight') + ' / ' + show('vLeft'));
+ok(all('turnRight', m => m.kind === 'dragturn' && m.across > 0.8) && all('turnLeft', m => m.kind === 'dragturn' && m.across < -0.8), 'an L back then to the side is a DRAG TURN, out that way: ' + show('turnRight'));
+ok(all('curlRight', m => m.kind === 'elastico' && m.side === -1) && all('curlLeft', m => m.kind === 'elastico' && m.side === 1), 'a curl out to one side, round behind and out the other is an ELASTICO, to the side it ends on: ' + show('curlRight') + ' / ' + show('curlLeft'));
+ok(all('backAhead', m => m.kind === 'rainbow') && all('aheadBack', m => m.kind === 'sombrero'), 'back then straight ahead again is a RAINBOW, ahead then back a SOMBRERO: ' + show('aheadBack'));
+ok(W.every(w => !gest[w + ' rightLeft']), 'out to one side and straight back is nothing now (the elastico is a curl): ' + show('rightLeft'));
 ok(gest.worst < 1, 'a way on the screen is read back as the way on the pitch it shows, the camera off to one side of him or not (out by ' + gest.worst + ' degrees at worst)');
 ok(gest.standing === 'dragback' && gest.strokeGoingThatWay === 'knock' && gest.strokeGoingTheOther === 'dragback',
   'standing, it\'s the way he faces; the same stroke on the screen is a knock-on going that way and a drag-back going the other (' + gest.strokeGoingThatWay + ', ' + gest.strokeGoingTheOther + ')');
 
 // --- HIS STARS: a move above them doesn't happen -------------------------------------------------------------------
+// (the sprint croqueta and the sprint roulette drawn at a sprint; the ball pop and the juggle a tap; the sombrero off a pop)
 const gate = await page.evaluate(() => { const T = window.__T, p = T.controlled(), b = T.ball(), out = {};
-  const shape = { knock: 'lineAhead', dragback: 'lineBack', croq: 'L', spin: 'circleCW', cruyff: 'hook', rainbow: 'backAhead', sombrero: 'aheadBack', elastico: 'rightLeft', heel: 'loopLine' };
-  for(const [kind, need] of Object.entries(T.SKILL_STARS)) for(const st of [need - 1, need]){ if(st < 1) continue;
-    T.freeze(); p.state = 'normal'; p.stars = st; p.x = T.FW / 2; p.y = T.YC; p.vx = 150; p.vy = 0; p.facing = { x: 1, y: 0 };
-    b.ownedBy = p; b.x = p.x + 14; b.y = p.y; b.z = 0; b.vz = 0;
-    const did = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, shape[kind]))), sk = T.skill();
+  const shape = { knock: 'lineAhead', dragback: 'lineBack', vdrag: 'vRight', croq: 'L', spin: 'circleCW', dragturn: 'turnRight', scroq: 'L', elastico: 'curlRight', rainbow: 'backAhead', sombrero: 'aheadBack', sspin: 'circleCW' };
+  const set = (st, kind) => { T.freeze(); p.state = 'normal'; p.stars = st; p.x = T.FW / 2; p.y = T.YC; p.facing = { x: 1, y: 0 }; p.noTouchT = 0;
+    const fast = kind === 'scroq' || kind === 'sspin'; p.sprint = fast; p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0;
+    b.ownedBy = p; b.x = p.x + 14; b.y = p.y; b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = 0; b.popBy = null; b.dribbler = null; b.dribbleGrace = 0;
+    if(kind === 'sombrero' || kind === 'juggle'){ b.ownedBy = null; b.dribbler = p; b.dribbleGrace = 1; b.popBy = p; b.z = T.SK_KNEE; b.vz = -20; } };   // (popped up, at his knee)
+  for(const [kind, need] of Object.entries(T.SKILL_STARS)) for(const st of [need - 1, need]){ if(st < 1 || kind === 'shield') continue;
+    set(st, kind);
+    const did = kind === 'pop' || kind === 'juggle' ? T.skillTap() : T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, shape[kind]))), sk = T.skill();
     out[kind + st] = { did, kind: sk && sk.kind, grade: T.grade() }; T.freeze(); }
-  p.stars = 5; return out; });
-const needs = { knock: 1, dragback: 2, croq: 3, spin: 3, cruyff: 3, rainbow: 4, sombrero: 5, elastico: 5, heel: 5 };
-const gateOK = Object.entries(needs).every(([k, n]) => gate[k + n].did && gate[k + n].kind === k && (n === 1 || (!gate[k + (n - 1)].did && /★ ONLY$/.test(gate[k + (n - 1)].grade))));
-info(Object.entries(gate).map(([k, v]) => k + ':' + (v.did ? 'yes' : 'no (' + v.grade + ')')).join(' '));
-ok(gateOK, 'every move needs its stars: the knock-on 1, the drag-back 2, the croqueta, roulette and Cruyff turn 3, the rainbow 4, the sombrero, elastico and heel flick 5 (one short: "' + gate.rainbow3.grade + '")');
+  // below the sprint moves' stars, at a sprint: the ordinary croqueta and roulette; the sombrero shape with the ball on the grass: nothing
+  set(3, 'scroq'); T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'L'))); out.croqAtSprint3 = T.skill() && T.skill().kind;
+  set(4, 'sspin'); T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'circleCW'))); out.spinAtSprint4 = T.skill() && T.skill().kind;
+  set(5, 'croq'); out.sombGround = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'aheadBack'))); out.sombGroundGrade = T.grade();
+  T.freeze(); p.sprint = false; p.stars = 5; return out; });
+const SH1 = await page.evaluate(() => window.__T.SKILL_STARS.shield);
+const needs = { knock: 1, dragback: 2, vdrag: 2, pop: 2, croq: 3, spin: 3, dragturn: 3, juggle: 3, scroq: 4, elastico: 4, rainbow: 5, sombrero: 5, sspin: 5 };
+const ordinary = { scroq: 'croq', sspin: 'spin' };   // (a star short at a sprint: the ordinary one, see below)
+const gateOK = Object.entries(needs).every(([k, n]) => gate[k + n].did && gate[k + n].kind === k
+  && (n === 1 || (ordinary[k] ? gate[k + (n - 1)].kind === ordinary[k] : !gate[k + (n - 1)].did && /★ ONLY$/.test(gate[k + (n - 1)].grade))));
+info(Object.entries(gate).map(([k, v]) => k + ':' + (v && typeof v === 'object' ? (v.did ? 'yes' : 'no (' + v.grade + ')') : v)).join(' '));
+ok(gateOK, 'every move needs its stars: the knock-on 1; the drag-back, V drag and ball pop 2; the croqueta, roulette, drag turn and juggle 3; the sprint croqueta and elastico 4; the rainbow, sombrero and sprint roulette 5 (one short: "' + gate.rainbow4.grade + '")');
+ok(gate.croqAtSprint3 === 'croq' && gate.spinAtSprint4 === 'spin', 'at a sprint, below the sprint move\'s stars, the L and the circle are the ordinary croqueta and roulette (' + gate.croqAtSprint3 + ', ' + gate.spinAtSprint4 + ')');
+ok(!gate.sombGround && /POP IT UP FIRST/.test(gate.sombGroundGrade), 'the sombrero with the ball on the grass: nothing, "' + gate.sombGroundGrade + '"');
+ok(SH1 === 1, 'the shield is a one-star move, so every man has it (' + SH1 + ')');
 
 // --- EACH MOVE, from a run at a man 3 m in front of him who leaves the ball alone ----------------------------------
 // where he and the ball are after it (along his run, across it: + his right), which way he faces, how high it went; the
@@ -135,35 +159,46 @@ const scene = (kind, o) => page.evaluate(({ kind, o }) => new Promise(res => { c
   T.freeze(); window.__stick = null;
   for(const q of T.players()) if(q !== p){ q.x = T.FW / 2 - atk * 400; q.y = 60; q.vx = q.vy = 0; }
   for(const k of T.keepers()) k.y = 30;
-  const DX = o.back ? -34 : 70;
-  p.x = T.FW / 2; p.y = T.YC; p.vx = o.back ? 0 : atk * 150; p.vy = 0; p.facing = { x: atk, y: 0 }; p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1;
+  const DX = o.back ? -34 : o.noDef ? 600 : 70;   // (the ball pop and the juggle: nobody in his way -- the pop against a slide is below)
+  p.x = T.FW / 2; p.y = T.YC; p.vx = o.back ? 0 : atk * (o.sprint ? T.sprintSpeedOf(p) * 0.97 : 150); p.vy = 0; p.facing = { x: atk, y: 0 }; p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1; p.sprint = !!o.sprint;
   Object.assign(p.stats, { speed: 7, acceleration: 8, agility: 8.5, ballControl: 9, dribbling: 6.5, offIQ: 9.5 });   // (v144: the man the moves were measured on -- a box-to-box midfielder of the exhibition side's, whoever's in his place now: the side's men change with the types)
   d.x = p.x + atk * DX; d.y = p.y + 6; d.vx = d.vy = 0; d.state = 'normal'; d.noTouchT = 99; d.tackleCd = 99;   // (nor slides in)
-  b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0;
-  const m = { kind }; if(o.d) m.d = { x: o.d[0] * atk, y: o.d[1] * atk }; if(o.sense) m.sense = o.sense; if(o.side) m.side = o.side;
-  T.setSkill(T.mkSkill(p, m));
-  const x0 = p.x, y0 = p.y, t0 = T.simNow(), rel = (x, y) => [Math.round((x - x0) * atk), Math.round((y - y0) * atk)];
-  let top = 0, end = null, passed = null, sep = 0, land = null; const path = [], sk = [];
+  b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0; b.popBy = null;
+  const mk = it => { const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side;
+    T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; b.popBy = null; };
+  const seq = o.seq || [{ kind, d: o.d, sense: o.sense, side: o.side }]; let si = 1; mk(seq[0]);   // (v276: the juggle and the sombrero off a ball pop first)
+  const sp0 = Math.round(Math.hypot(p.vx, p.vy)), x0 = p.x, y0 = p.y, t0 = T.simNow(), rel = (x, y) => [Math.round((x - x0) * atk), Math.round((y - y0) * atk)];
+  let top = 0, end = null, passed = null, sep = 0, land = null, peaks = 0, up = false, atZ = null; const path = [], sk = [];
+  window.__stick = o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : null;
   (function tick(){ const t = T.simNow() - t0; top = Math.max(top, b.z); d.x = x0 + atk * DX; d.y = y0 + 6; d.vx = d.vy = 0; d.noTouchT = 99; d.tackleCd = 99;
+    if(b.vz > 20 && b.z >= 6) up = true; else if(up && b.vz < 0){ up = false; peaks++; }   // (how many times it's gone up, past 6 px, and come down)
+    if(si < seq.length && !T.skill()){ const it = seq[si];
+      if(it.when === 'knee' ? !b.ownedBy && b.vz < 0 && b.z <= T.SK_KNEE + 1 : !b.ownedBy && b.z > 10 && b.vz < 40){ atZ = +b.z.toFixed(1); mk(it); si++; } }
     const face = Math.round(Math.atan2(p.facing.y * atk, p.facing.x * atk) * 57.3);
-    if(!end && !T.skill()) end = { t: +t.toFixed(2), face, loose: !b.ownedBy, ball: rel(b.x, b.y) };
+    if(!end && !T.skill() && si >= seq.length) end = { t: +t.toFixed(2), face, loose: !b.ownedBy, ball: rel(b.x, b.y), sp: Math.round(Math.hypot(p.vx, p.vy)) };
     const pm = rel(p.x, p.y), bm = rel(b.x, b.y); path.push({ man: pm, ball: bm, z: Math.round(b.z) });
     if(T.skill()) sk.push({ man: pm, ball: bm, face }); else sep = Math.max(sep, Math.round(Math.hypot(b.x - p.x, b.y - p.y)));
     if(land == null && end && top > 20 && b.z <= 0) land = bm;                            // (where a ball in the air first comes down)
     if(passed == null && pm[0] >= 70) passed = pm[1];                                     // (his side as he goes by the man)
     if(t < (o.T || 1.4)) return requestAnimationFrame(tick);
     const ballBy = path.find(s => s.ball[0] >= 70), over = x => { const q = path.find(s => s.ball[0] <= x); return q ? q.z : null; };
-    res({ end, man: rel(p.x, p.y), ball: rel(b.x, b.y), top: Math.round(top), has: b.ownedBy === p, near: Math.round(Math.hypot(b.x - p.x, b.y - p.y)), passed, sep, land, sk,
+    window.__stick = null; p.sprint = false;
+    res({ end, sp0, peaks, atZ, man: rel(p.x, p.y), ball: rel(b.x, b.y), top: Math.round(top), has: b.ownedBy === p, near: Math.round(Math.hypot(b.x - p.x, b.y - p.y)), passed, sep, land, sk,
       overHim: o.back ? over(0) : null, overMan: o.back ? over(DX) : null, ballBy: ballBy && { across: ballBy.ball[1], z: ballBy.z } }); })(); }), { kind, o });
 const mv = {};
 for(const [key, kind, o] of [['knock', 'knock', { d: [0.6, -0.8] }], ['dragback', 'dragback', { d: [-0.9, 0.4] }], ['croq', 'croq', { d: [0, 1] }], ['spinCW', 'spin', { sense: 1 }], ['spinACW', 'spin', { sense: -1 }],
-  ['cruyff', 'cruyff', { d: [-0.6, 0.8] }], ['rainbow', 'rainbow', {}], ['sombrero', 'sombrero', { side: 1, back: true, T: 2 }], ['elastico', 'elastico', { side: -1 }], ['heel', 'heel', { d: [0.85, 0.53] }]]) mv[key] = await scene(kind, o);
+  ['vdrag', 'vdrag', { side: -1 }], ['dragturn', 'dragturn', { d: [0, 1], go: [0, 1] }], ['scroq', 'scroq', { d: [0, 1], sprint: true }], ['sspin', 'sspin', { sense: 1, sprint: true }],
+  ['rainbow', 'rainbow', {}], ['sombrero', 'sombrero', { back: true, T: 2.2, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['elastico', 'elastico', { side: -1 }],
+  ['pop', 'pop', { go: [1, 0], noDef: true }], ['juggle', 'juggle', { go: [1, 0], noDef: true, T: 1.8, seq: [{ kind: 'pop' }, { kind: 'juggle', when: 'knee' }] }]]) mv[key] = await scene(kind, o);
 for(const [k, r] of Object.entries(mv)) info(k + ': ' + JSON.stringify({ ...r, sk: undefined }));
 const got = r => r.has || r.near < 30;
 ok(mv.knock.end.t <= 0.15 && mv.knock.top <= 3 && mv.knock.end.loose && mv.knock.sep >= 50 && mv.knock.ball[1] <= -20 && mv.knock.ball[0] >= 20 && got(mv.knock),
   'KNOCK-ON: over in ' + mv.knock.end.t + ' s, the ball along the grass (' + mv.knock.top + ' px up at most) the way drawn, ' + mv.knock.sep + ' px off him at most, and he runs on to it');
 ok(Math.abs(mv.dragback.end.face) >= 120 && mv.dragback.ball[0] < mv.dragback.man[0] && mv.dragback.has, 'DRAG-BACK: he turns back with it (facing ' + mv.dragback.end.face + ' degrees), the ball behind where he was going');
-ok(mv.croq.man[1] >= 30 && Math.abs(mv.croq.end.face) <= 5 && mv.croq.has, 'CROQUETA: across the way the L went (' + mv.croq.man[1] + ' px), still facing on');
+ok(mv.croq.man[1] >= 30 && Math.abs(mv.croq.end.face) <= 5 && mv.croq.has && mv.croq.end.sp <= 0.65 * mv.croq.sp0,
+  'CROQUETA: across the way the L went (' + mv.croq.man[1] + ' px), still facing on -- and he slows for it: out at ' + mv.croq.end.sp + ' px/s, in at ' + mv.croq.sp0);
+ok(mv.scroq.man[1] >= 30 && Math.abs(mv.scroq.end.face) <= 5 && mv.scroq.has && mv.scroq.end.sp >= 0.9 * mv.scroq.sp0 && mv.scroq.sp0 > 170,
+  'SPRINT CROQUETA: across the same (' + mv.scroq.man[1] + ' px), at a sprint, and hardly any of it lost: out at ' + mv.scroq.end.sp + ' px/s, in at ' + mv.scroq.sp0);
 ok(mv.spinCW.end.face <= -20 && mv.spinCW.end.face >= -70 && mv.spinCW.man[1] <= -30 && mv.spinACW.end.face >= 20 && mv.spinACW.end.face <= 70 && mv.spinACW.man[1] >= 30 && mv.spinCW.has && mv.spinACW.has,
   'ROULETTE: out of the spin seven-eighths of the way round, going diagonally away past the man -- clockwise to his left (facing ' + mv.spinCW.end.face + ', ' + mv.spinCW.man[1] + ' px across), anticlockwise to his right (' + mv.spinACW.end.face + ', ' + mv.spinACW.man[1] + ' px)');
 // the roulette's own frames: the ball and him, the clockwise one to his left (s -1) and the other to his right (+1)
@@ -176,14 +211,47 @@ ok([rCW, rACW].every(r => r.wrong <= 3 && r.firstWay != null && r.firstWay <= 25
   'ROULETTE: the ball goes a little to the side he\'s going first, then diagonally on -- never out on the other side, where the man is (' + rCW.wrong + ' / ' + rACW.wrong + ' px at most that way)');
 ok([rCW, rACW].every(r => r.quarter.manOff >= 12 && Math.abs(r.quarter.face) >= 70 && Math.abs(r.quarter.face) <= 110 && r.half.ahead >= 12 && Math.abs(r.half.face) >= 160),
   'ROULETTE: he goes round it facing it -- a quarter of the way round he\'s to that side of the ball (' + rCW.quarter.manOff + ' px), facing it -- then in front of it with his back to the man (' + rCW.half.ahead + ' px ahead of it, facing ' + rCW.half.face + ')');
-ok(Math.abs(mv.cruyff.end.face) >= 100 && mv.cruyff.end.face > 0 && mv.cruyff.has, 'CRUYFF TURN: back the way the hook ended (facing ' + mv.cruyff.end.face + ' degrees, to his right)');
+ok(mv.sspin.end.face <= -20 && mv.sspin.end.face >= -70 && mv.sspin.end.sp >= 0.85 * mv.sspin.sp0 && mv.spinCW.end.sp <= 0.7 * Math.max(150, mv.spinCW.sp0) && mv.sspin.has,
+  'SPRINT ROULETTE: out of it diagonally as the roulette (facing ' + mv.sspin.end.face + '), at nearly his sprint (' + mv.sspin.end.sp + ' px/s of ' + mv.sspin.sp0 + '); the roulette slows him (' + mv.spinCW.end.sp + ' px/s)');
+// the V drag's own frames: facing on all the while; the ball shown to his right (where the V starts), behind him, then out on his left
+{ const q = mv.vdrag.sk, faceOn = q.every(x => Math.abs(x.face) <= 5), right = Math.max(...q.map(x => x.ball[1] - x.man[1])), behind = Math.min(...q.map(x => x.ball[0] - x.man[0]));
+  info('the V drag: facing on ' + faceOn + ', the ball out to his right ' + right + ' px, behind him ' + behind + ' px; out facing ' + mv.vdrag.end.face + ', ' + mv.vdrag.man[1] + ' px across');
+  ok(faceOn && right >= 8 && behind <= -3 && mv.vdrag.end.face <= -25 && mv.vdrag.end.face >= -60 && mv.vdrag.man[1] <= -15 && mv.vdrag.has,
+    'V DRAG: facing on all the while, the ball shown to the side the V starts on (' + right + ' px), dragged behind him (' + behind + ' px), and out diagonally ahead to the other side (facing ' + mv.vdrag.end.face + ', ' + mv.vdrag.man[1] + ' px across)'); }
+{ const q = mv.dragturn.sk, behind = Math.min(...q.map(x => x.ball[0] - x.man[0]));
+  ok(behind <= -5 && mv.dragturn.end.face >= 60 && mv.dragturn.end.face <= 120 && mv.dragturn.man[1] >= 20 && mv.dragturn.has,
+    'DRAG TURN: dragged back behind him (' + behind + ' px), and he turns out with it the way drawn, to his right (facing ' + mv.dragturn.end.face + ', ' + mv.dragturn.man[1] + ' px across)'); }
 ok(mv.rainbow.top >= 60 && mv.rainbow.ball[0] >= 150 && got(mv.rainbow), 'RAINBOW: over both their heads (' + mv.rainbow.top + ' px up) to drop well past the man (' + mv.rainbow.ball[0] + ' px on), and he\'s on to it');
-ok(mv.sombrero.overHim >= 40 && mv.sombrero.overMan >= 50 && mv.sombrero.land && mv.sombrero.land[0] <= -50 && got(mv.sombrero),
-  'SOMBRERO, his back to the man: over his own head (' + mv.sombrero.overHim + ' px up) and the man\'s (' + mv.sombrero.overMan + ' px), to come down past him (' + (mv.sombrero.land && mv.sombrero.land[0]) + ' px back), and he goes round him to it');
-ok(mv.elastico.end.ball[1] > 5 && mv.elastico.top >= 8 && mv.elastico.top <= 30 && mv.elastico.ball[1] <= -20 && mv.elastico.ball[0] >= 45 && got(mv.elastico),
-  'ELASTICO: out to his right (' + mv.elastico.end.ball[1] + ' px), snapped back and popped up (' + mv.elastico.top + ' px) on past the man on his left (' + mv.elastico.ball[1] + ' px across), and he has it');
-ok(mv.heel.ballBy && mv.heel.ballBy.across >= 15 && mv.heel.passed != null && mv.heel.passed <= -5 && got(mv.heel),
-  'HEEL FLICK: the ball past the man on his right (' + (mv.heel.ballBy && mv.heel.ballBy.across) + ' px), him round the other side (' + mv.heel.passed + ' px), and on it again');
+ok(mv.sombrero.atZ > 10 && mv.sombrero.overHim >= 40 && mv.sombrero.overMan >= 50 && mv.sombrero.land && mv.sombrero.land[0] <= -50 && got(mv.sombrero),
+  'SOMBRERO off a ball pop (met ' + mv.sombrero.atZ + ' px up), his back to the man: over his own head (' + mv.sombrero.overHim + ' px up) and the man\'s (' + mv.sombrero.overMan + ' px), to come down past him (' + (mv.sombrero.land && mv.sombrero.land[0]) + ' px back), and he goes round him to it');
+{ const q = mv.elastico.sk, rightAt = q.reduce((a, x, i) => x.ball[1] - x.man[1] > q[a].ball[1] - q[a].man[1] ? i : a, 0), right = q[rightAt].ball[1] - q[rightAt].man[1];
+  const inBy = Math.min(...q.slice(rightAt).filter(x => Math.abs(x.ball[1] - x.man[1]) <= 4).map(x => Math.hypot(x.ball[0] - x.man[0], x.ball[1] - x.man[1])));
+  info('the elastico: out to his right ' + right + ' px, back across ' + Math.round(inBy) + ' px in front of him, then ' + mv.elastico.ball[1] + ' px to his left, ' + mv.elastico.top + ' px up at most');
+  ok(right >= 10 && inBy <= 22 && mv.elastico.top <= 3 && mv.elastico.end.loose && mv.elastico.ball[1] <= -20 && mv.elastico.ball[0] >= 45 && got(mv.elastico),
+    'ELASTICO, one sweep: out to his right (' + right + ' px), back in close across his feet (' + Math.round(inBy) + ' px off him), and loose on along the grass past the man on his left (' + mv.elastico.ball[1] + ' px across), and he has it'); }
+ok(mv.pop.top >= 10 && mv.pop.top <= 32 && mv.pop.peaks === 1 && mv.pop.ball[0] >= 60 && got(mv.pop),
+  'BALL POP: up to about his waist (' + mv.pop.top + ' px) and on with him as he runs (' + mv.pop.ball[0] + ' px on), and he has it again as it comes down');
+ok(mv.juggle.atZ <= 11 && mv.juggle.peaks >= 2 && got(mv.juggle), 'JUGGLE: the pop met at his knee (' + mv.juggle.atZ + ' px) and up again (' + mv.juggle.peaks + ' times up), and he has it again after');
+// --- THE BALL POP AGAINST A SLIDE: one of theirs slides in from in front as he pops it up -- and as he doesn't -----------
+const slide = await page.evaluate(() => new Promise(res => { const T = window.__T, p = T.controlled(), b = T.ball(), atk = T.atkOf(p.team), d = T.players().filter(q => q.team !== p.team)[0], out = {};
+  const go = (pop, n) => new Promise(r => { T.freeze(); window.__stick = { x: atk, y: 0 };
+    for(const q of T.players()) if(q !== p && q !== d){ q.x = T.FW / 2 - atk * 400; q.y = 60; q.vx = q.vy = 0; }
+    p.x = T.FW / 2; p.y = T.YC; p.vx = atk * 150; p.vy = 0; p.facing = { x: atk, y: 0 }; p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.stamina = 1;
+    b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.dribbler = null; b.dribbleGrace = 0; b.popBy = null; b.lastTouch = p.team;
+    const dx = p.x + atk * 78, pin = () => { d.x = dx; d.y = p.y; d.vx = d.vy = 0; d.state = 'normal'; d.tackleCd = 0; d.noTouchT = 99; d.stamina = 1; d.facing = { x: -atk, y: 0 }; };   // (where he is till he slides; he takes nothing but with the slide)
+    pin(); if(pop) T.skillTap(); const t0 = T.simNow(); let slid = false, theirs = false, back = false;
+    (function tick(){ const t = T.simNow() - t0; if(!slid) pin();
+      if(!slid && t >= (pop ? 0.16 : 0.06)){ slid = true; T.startSlide(d); }
+      if(b.ownedBy && b.ownedBy.team !== p.team || b.lastTouch !== p.team) theirs = true;
+      if(pop && t > 0.3 && b.ownedBy === p) back = true;   // (the pop: his again as it comes down)
+      if(t < (pop ? 1.6 : 0.9) && !(pop && (back || theirs))) return requestAnimationFrame(tick);
+      r({ his: pop ? back : b.ownedBy === p || (b.dribbler === p && !b.ownedBy), theirs }); })(); });
+  (async () => { let popKept = 0, groundLost = 0; const N = 6;
+    for(let i = 0; i < N; i++){ const a = await go(true); if(a.his && !a.theirs) popKept++; const g = await go(false); if(!g.his) groundLost++; }
+    window.__stick = null; T.freeze(); res({ popKept, groundLost, N }); })(); }));
+info('a slide from in front: ' + JSON.stringify(slide));
+ok(slide.popKept >= slide.N - 1 && slide.groundLost >= slide.N - 1, 'BALL POP against a slide from in front: it goes under the ball (his ' + slide.popKept + ' times of ' + slide.N + '); with it at his feet the slide wins it (' + slide.groundLost + ' of ' + slide.N + ')');
+
 // --- HOLDING SKILL: strafing with the stick, shielding without it --------------------------------------------------
 const hold = await page.evaluate(() => new Promise(res => { const T = window.__T, p = T.controlled(), b = T.ball(), atk = T.atkOf(p.team), d = T.players().filter(q => q.team !== p.team)[0], out = {};
   const st0 = Object.assign({}, p.stats), dst0 = Object.assign({}, d.stats);
@@ -230,28 +298,32 @@ ok(hold.lean.levelHeld < 0.8 * hold.lean.levelFree && hold.lean.strongHeld <= 12
 // --- THE SKILL MOVES PAGE: its drawings are the moves, its clips are this game's -----------------------------------
 const pg = await page.evaluate(() => { const T = window.__T, p = T.controlled(), out = { read: {}, clips: {} };
   out.sig = [T.SKILL_CLIPS.sig, T.clipSig()];
-  p.x = T.FW / 2; p.y = T.YC; p.vx = 150; p.vy = 0; p.facing = { x: 1, y: 0 };
+  p.x = T.FW / 2; p.y = T.YC; p.facing = { x: 1, y: 0 }; out.tapHold = T.SKILL_KINDS.filter(k => typeof T.SKILL_DRAWS[k] === 'string').map(k => k + ':' + T.SKILL_DRAWS[k]).join(' ');
   for(const k of T.SKILL_KINDS){
+    const fast = k === 'scroq' || k === 'sspin'; p.sprint = fast; p.stars = 5; p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0;   // (the sprint moves drawn at a sprint)
     const P = T.SKILL_DRAWS[k], pts = [];                                 // (a point every 2 px along it, as a finger gives)
-    for(let i = 0; i < P.length; i++){ if(!i){ pts.push({ x: 500 + P[0][0] * 1.3, y: 400 + P[0][1] * 1.3 }); continue; }
+    for(let i = 0; i < (typeof P === 'string' ? 0 : P.length); i++){ if(!i){ pts.push({ x: 500 + P[0][0] * 1.3, y: 400 + P[0][1] * 1.3 }); continue; }
       const [a, b] = [P[i - 1], P[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.3 / 2));
       for(let j = 1; j <= n; j++) pts.push({ x: 500 + (a[0] + (b[0] - a[0]) * j / n) * 1.3, y: 400 + (a[1] + (b[1] - a[1]) * j / n) * 1.3 }); }
-    const g = T.readSkill(pts), m = g && T.skillFor(p, g);
-    out.read[k] = m ? { kind: m.kind, side: m.side, sense: m.sense, d: m.d && [+m.d.x.toFixed(2), +m.d.y.toFixed(2)] } : null;
+    const g = pts.length && T.readSkill(pts), m = g && T.skillFor(p, g);
+    if(typeof P !== 'string') out.read[k] = m ? { kind: m.kind, side: m.side, sense: m.sense, d: m.d && [+m.d.x.toFixed(2), +m.d.y.toFixed(2)] } : null;
     const c = T.SKILL_CLIPS[k]; if(!c) continue; const f = c.f, n = f.length / 13, o = (n - 1) * 13, col = j => Array.from({ length: n }, (_, i) => f[i * 13 + j]);
-    out.clips[k] = { n, end: Math.round(Math.hypot(f[o + 10] - f[o], f[o + 11] - f[o + 1])), endZ: f[o + 12], top: Math.max(...col(12)), minY: Math.min(...col(1)), maxY: Math.max(...col(1)), minBallX: Math.min(...col(10)), runs: col(2).some(a => a === 1) }; }
-  p.vx = p.vy = 0; return out; });
+    const z = col(12); let peaks = 0, up = false; for(let i = 1; i < n; i++){ if(z[i] > z[i - 1] + 0.5 && z[i] >= 6) up = true; else if(up && z[i] < z[i - 1]){ up = false; peaks++; } }
+    out.clips[k] = { n, end: Math.round(Math.hypot(f[o + 10] - f[o], f[o + 11] - f[o + 1])), endZ: f[o + 12], top: Math.max(...z), peaks, minY: Math.min(...col(1)), maxY: Math.max(...col(1)), minX: Math.min(...col(0)), maxX: Math.max(...col(0)),
+      minBallX: Math.min(...col(10)), minBallY: Math.min(...col(11)), runs: col(2).some(a => a === 1) }; }
+  p.vx = p.vy = 0; p.sprint = false; return out; });
 info('the drawings read as: ' + Object.entries(pg.read).map(([k, m]) => k + '->' + (m ? m.kind + (m.side ? ' side ' + m.side : '') + (m.sense ? ' sense ' + m.sense : '') + (m.d ? ' (' + m.d + ')' : '') : '-')).join(' | '));
 info('the clips: ' + JSON.stringify(pg.clips));
 const R = pg.read;
-ok(Object.entries(R).every(([k, m]) => m && m.kind === k) && R.croq.d[1] > 0.8 && R.spin.sense === 1 && R.cruyff.d[0] < 0 && R.cruyff.d[1] > 0 && R.elastico.side === -1 && R.heel.d[1] > 0
-   && R.knock.d[0] > 0 && R.knock.d[1] < 0 && R.dragback.d[0] < 0,
-  'every drawing on the page, drawn as a finger would, is read as its own move -- the way its clip does it (the croqueta to his right, the roulette clockwise, the elastico back to his left, the heel flick\'s ball to his right)');
+ok(Object.keys(R).length === 11 && Object.entries(R).every(([k, m]) => m && m.kind === k) && R.croq.d[1] > 0.8 && R.scroq.d[1] > 0.8 && R.spin.sense === 1 && R.sspin.sense === 1 && R.dragturn.d[1] > 0.8
+   && R.vdrag.side === -1 && R.elastico.side === -1 && R.knock.d[0] > 0 && R.knock.d[1] < 0 && R.dragback.d[0] < 0 && pg.tapHold === 'shield:hold pop:tap juggle:tap',
+  'every drawing on the page, drawn as a finger would, is read as its own move -- the way its clip does it (the croqueta to his right, the roulette clockwise, the drag turn out to his right, the V drag and the elastico out to his left; the sprint ones at a sprint); the ball pop and the juggle a tap, the shield a hold (' + pg.tapHold + ')');
 ok(pg.sig[0] === pg.sig[1], 'the clips were recorded from these moves (' + pg.sig[0] + ' / ' + pg.sig[1] + ')' + (pg.sig[0] === pg.sig[1] ? '' : ' -- a move has changed: node tools/clips/record_skill_clips.cjs'));
 const C = pg.clips;
-ok(Object.keys(C).length === 9 && Object.values(C).every(c => c.n >= 20 && c.runs && c.end <= 32 && c.endZ <= 14), 'a clip of every move, each with him running at the man first and ending with him on the ball');
-ok(C.rainbow.top >= 60 && C.sombrero.top >= 50 && C.sombrero.minBallX <= -50 && C.elastico.top >= 8 && C.elastico.top <= 30 && C.knock.top <= 3 && C.spin.minY <= -30 && C.croq.maxY >= 30,
-  'the clips show the moves: the rainbow high over the man and the sombrero back over his own head (' + C.rainbow.top + ', ' + C.sombrero.top + ' px), the elastico popped up a little (' + C.elastico.top + '), the knock-on along the grass, the roulette out to his left, the croqueta to his right');
+ok(Object.keys(C).length === 14 && Object.entries(C).every(([k, c]) => c.n >= 20 && (c.runs || k === 'shield') && c.end <= 32 && c.endZ <= 14), 'a clip of every move, fourteen, each with him running at the man first (the shield standing) and ending with him on the ball');
+ok(C.rainbow.top >= 60 && C.sombrero.top >= 50 && C.sombrero.minBallX <= -50 && C.sombrero.peaks >= 2 && C.elastico.top <= 3 && C.elastico.minBallY <= -20 && C.knock.top <= 3 && C.spin.minY <= -30 && C.sspin.minY <= -30 && C.croq.maxY >= 30 && C.scroq.maxY >= 30
+   && C.dragturn.maxY >= 30 && C.vdrag.minY <= -30 && C.pop.top >= 10 && C.pop.top <= 32 && C.juggle.peaks >= 2 && C.shield.maxX - C.shield.minX <= 2 && C.shield.minBallX <= -10,
+  'the clips show the moves: the rainbow high over the man and the sombrero, off a pop, back over his own head (' + C.rainbow.top + ', ' + C.sombrero.top + ' px), the elastico along the grass to his left, the knock-on along the grass, the roulettes out to his left, the croquetas and the drag turn to his right, the V drag to his left, the pop up to his waist (' + C.pop.top + ' px), the juggle up twice, the shield standing with the ball kept round from the man');
 await page.close();
 
 // --- SKILL STARS: the odds of each ceiling ------------------------------------------------------------------------
