@@ -2138,7 +2138,7 @@
   #settingsOverlay #settingsDials:empty{ display:none; }
   /* skill moves: BACK and SKILL MOVES; on the left (four columns) how to do the move picked -- what to draw and a clip of
      a man doing it, and a line on how -- and on the right (eight) every move a row with its stars, the one picked lit
-     (v276: fourteen of them, by stars, in two columns of seven -- down the first, then the second -- so none scrolls) */
+     (v276: fourteen of them, by stars. v277: in one column, as the template has it -- the list scrolls) */
   #skillsOverlay .skL, #skillsOverlay .skR{ position:absolute; top:calc(var(--tplT) + 44px); bottom:var(--tplB); display:flex; flex-direction:column; gap:4px; overflow:hidden; }
   #skillsOverlay .skL{ left:var(--tplL); width:calc(var(--tplC) * 4 + 24px); }
   #skillsOverlay .skR{ right:var(--tplR); width:calc(var(--tplC) * 8 + 56px); }
@@ -2148,12 +2148,12 @@
   #skillsOverlay #skGrid .skDraw{ flex:none; width:100%; height:56px; border-radius:var(--rS); background:var(--well); }
   #skillsOverlay #skGrid .skTxt{ display:none; }
   #skillsOverlay .skHint{ flex:none; margin:0; padding:2px 4px 2px; font-size:11px; line-height:15px; color:var(--dim); text-align:left; }
-  #skillsOverlay .skList{ flex:1 1 auto; min-height:0; overflow:hidden; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(7,26px); grid-auto-flow:column; gap:4px 8px; align-content:start; }
+  #skillsOverlay .skList{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:flex; flex-direction:column; gap:4px; }
   #skillsOverlay .skRow{ flex:none; display:flex; min-width:0; align-items:center; justify-content:space-between; gap:8px; height:26px; min-height:26px; padding:0 8px; border:0; border-radius:var(--rS);
     background:var(--win); color:var(--ink); box-shadow:none; text-shadow:none; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; text-align:left; filter:none; transform:none; }
   #skillsOverlay .skRow.on{ background:var(--rowOn); box-shadow:inset 3px 0 0 var(--acc); }
   #skillsOverlay .skRow .stars{ font-size:13px; letter-spacing:0; }
-  @media (max-height:370px){ #skillsOverlay .skList{ grid-template-rows:repeat(7,22px); gap:3px 8px; } #skillsOverlay .skRow{ height:22px; min-height:22px; } }   /* (a short phone: closer together) */
+  @media (max-height:370px){ #skillsOverlay .skList{ gap:3px; } #skillsOverlay .skRow{ height:22px; min-height:22px; } }   /* (a short phone: closer together) */
   /* the controls: a card the width of the grid over the match -- HOW TO PLAY, eight things to know in two columns of four
      (a mark, the name at 13, a line at 11; the whole of it a tap away), BACK TO THE GAME bottom right */
   #ctlModal .ctlCard{ position:absolute; left:var(--tplL); right:var(--tplR); top:calc(var(--tplT) + 44px); bottom:var(--tplB); width:auto; max-width:none; max-height:none; margin:0; padding:6px 4px 4px; box-sizing:border-box;
@@ -18460,7 +18460,7 @@
   const SKILL_HOW2={shield:'Draw from it instead and it\'s a move.', pop:'Nothing to draw. Tap again as it drops to juggle it.', juggle:'Nothing to draw. Truest met at his knee.'};
   const SK_SPEED=0.8, SK_DEPTH=0.55, SK_MAN={team:'G',lookKey:'skill-clip-man'}, SK_DEF={team:'R',lookKey:'skill-clip-def'}, SK_ANIMS=['idle','run','shoot','pass','slide'];
   let skRaf=0;
-  function openSkills(){ skillsOpen=true; tpIcons(document.getElementById('skillsOverlay')); renderSkills(); document.getElementById('skillsOverlay').classList.add('on'); skAnimate(); }
+  function openSkills(){ skillsOpen=true; tpIcons(document.getElementById('skillsOverlay')); document.getElementById('skList').scrollTop=0; renderSkills(); document.getElementById('skillsOverlay').classList.add('on'); skShowPicked(); skAnimate(); }
   let skFromSet=false;   // (v242: opened from SETTINGS: back to it)
   function closeSkills(){ skillsOpen=false; cancelAnimationFrame(skRaf); document.getElementById('skillsOverlay').classList.remove('on'); if(SCREEN==='match') openPause(); else if(skFromSet){ skFromSet=false; openSettings(); } }
   document.getElementById('skillsOverlay').onclick=e=>{ const p=e.target.closest('[data-skpick]'); if(p){ skSel=p.dataset.skpick; renderSkills(); return; }   // (v246: a move picked from the list)
@@ -18470,7 +18470,12 @@
     document.getElementById('skHint').innerHTML='<b>'+SKILL_NAME[k]+'</b>: '+SKILL_HOW[k]+'.<br>'+(SKILL_HOW2[k]||'Hold <b>SKILL</b> and draw from it; ahead is the way he\'s going, <b>→</b> here.');   // (v159: the screen's buttons, on any device; v276: how to do the move picked, first -- and a tap's or the shield's own line: nothing to draw)
     document.getElementById('skGrid').innerHTML='<div class="skCard fitWhole" data-sk="'+k+'"><canvas class="skClip"></canvas><canvas class="skDraw"></canvas>'
       +'<div class="skTxt"><span class="skName">'+SKILL_NAME[k]+'</span>'+starsHtml(SKILL_STARS[k],true)+'</div></div>';
-    document.getElementById('skList').innerHTML=SKILL_KINDS.map(m=>'<button class="skRow'+(m===k?' on':'')+'" data-skpick="'+m+'"><span class="skName">'+SKILL_NAME[m]+'</span>'+starsHtml(SKILL_STARS[m],true)+'</button>').join(''); }
+    const L=document.getElementById('skList'), top=L.scrollTop;          // (v277: the list scrolls -- where it's scrolled to stays put as a move's picked)
+    L.innerHTML=SKILL_KINDS.map(m=>'<button class="skRow'+(m===k?' on':'')+'" data-skpick="'+m+'"><span class="skName">'+SKILL_NAME[m]+'</span>'+starsHtml(SKILL_STARS[m],true)+'</button>').join(''); L.scrollTop=top; }
+  // the move picked in view in the list (opening the page: it's kept from last time)
+  function skShowPicked(){ const L=document.getElementById('skList'), on=L&&L.querySelector('.skRow.on'); if(!on) return;
+    const lr=L.getBoundingClientRect(), r=on.getBoundingClientRect();
+    if(r.bottom>lr.bottom) L.scrollTop+=r.bottom-lr.bottom; else if(r.top<lr.top) L.scrollTop-=lr.top-r.top; }
   // a canvas at its size on the screen, in device pixels: true when it's (re)sized, and so wants drawing afresh
   function skSize(cv){ const r=window.devicePixelRatio||1, w=Math.round(cv.clientWidth*r), h=Math.round(cv.clientHeight*r);
     if(cv.width===w&&cv.height===h) return false; cv.width=w; cv.height=h; return true; }

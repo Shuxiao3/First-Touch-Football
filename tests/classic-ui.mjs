@@ -36,7 +36,8 @@ const SIZES = [[844, 390], [844, 340], [667, 375]];
 
 // on screen: every one of these is wholly inside the viewport (and the page itself doesn't scroll) -- and NOTHING
 // scrolls: no box on the screen can be scrolled, and a box too short for what's in it is over pages, nothing cut off
-// (v171: but a list of players, .plPane, is the one box that scrolls -- swiped, never paged)
+// (v171: but a list of players, .plPane, is the one box that scrolls -- swiped, never paged; v242 the settings' list,
+// .setScroll; v277 the skill moves' list, .skList)
 async function onScreen(page, sels){ return page.evaluate(sels => { const W = innerWidth, H = innerHeight, out = [];
   for(const s of sels) for(const el of document.querySelectorAll(s)){ const cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
@@ -44,7 +45,7 @@ async function onScreen(page, sels){ return page.evaluate(sels => { const W = in
   const se = document.scrollingElement; if(se.scrollHeight > H + 1) out.push('the page scrolls (' + se.scrollHeight + ')');
   const shown = el => { for(let e = el; e && e !== document.body; e = e.parentElement){ const c = getComputedStyle(e); if(c.display === 'none' || c.visibility === 'hidden') return false; } return el.getClientRects().length > 0; };
   for(const el of document.querySelectorAll('body *')){ const cs = getComputedStyle(el);
-    if((/auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && !el.classList.contains('plPane') && !el.classList.contains('setScroll') || /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) && shown(el))
+    if((/auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && !el.classList.contains('plPane') && !el.classList.contains('setScroll') && !el.classList.contains('skList') || /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) && shown(el))
       out.push('a box scrolls: ' + (el.id || el.className)); }
   for(const el of document.querySelectorAll('[data-pages]')){ if(!shown(el)) continue;   // (v248: a box marked fitOut has its pager under it -- that's all that may hang below it)
     const pg = el.classList.contains('fitOut') ? el.querySelector(':scope > .fitPager') : null, under = pg ? Math.max(0, pg.offsetTop + pg.offsetHeight - el.clientHeight) : 0;
@@ -77,7 +78,14 @@ const insTop = (page, root) => page.evaluate(root => { const R = document.queryS
 async function skillsPage(page){   // (v246: as its template -- the moves as rows on the right, the one picked drawn and playing on the left)
   const all = await page.evaluate(() => [...document.querySelectorAll('#skList .skRow')].map(r => r.dataset.skpick));
   const cut = await page.evaluate(() => [...document.querySelectorAll('#skList .skRow')].filter(r => { const n = r.querySelector('.skName'), q = r.getBoundingClientRect(), L = r.closest('.skList').getBoundingClientRect();
-    return n.scrollWidth > n.clientWidth + 1 || r.scrollWidth > r.clientWidth + 1 || q.bottom > L.bottom + 1 || q.top < L.top - 1; }).map(r => r.dataset.skpick));
+    return n.scrollWidth > n.clientWidth + 1 || r.scrollWidth > r.clientWidth + 1 || q.left < L.left - 1 || q.right > L.right + 1; }).map(r => r.dataset.skpick));   // (v277: below the fold is fine -- the list scrolls)
+  // (v277) ONE COLUMN, and it scrolls: every row the list's width; scrolled to the bottom, the last row whole in it -- and
+  // picked there, the list stays where it is
+  const col = await page.evaluate(() => { const L = document.getElementById('skList'), lr = L.getBoundingClientRect(), rows = [...L.querySelectorAll('.skRow')];
+    const one = rows.every(r => Math.abs(r.getBoundingClientRect().left - rows[0].getBoundingClientRect().left) < 1 && r.getBoundingClientRect().width > lr.width - 4);
+    L.scrollTop = L.scrollHeight; const last = rows[rows.length - 1], q = last.getBoundingClientRect(), reach = q.bottom <= lr.bottom + 1 && q.top >= lr.top - 1;
+    const at = L.scrollTop; last.click(); const kept = at > 0 && Math.abs(L.scrollTop - at) < 1 && document.querySelector('#skList .skRow.on') === L.lastElementChild;
+    L.scrollTop = 0; return { one, reach, kept }; });
   const seen = [];
   for(const k of all){ await page.evaluate(k => document.querySelector('#skList [data-skpick="' + k + '"]').click(), k); await page.waitForTimeout(40);
     seen.push(await page.evaluate(k => { const c = document.querySelector('#skGrid .skCard'), on = document.querySelector('#skList .skRow.on'); return c && on && c.dataset.sk === k && on.dataset.skpick === k ? k : '-'; }, k)); }
@@ -86,7 +94,7 @@ async function skillsPage(page){   // (v246: as its template -- the moves as row
     return { drawn: sum(c.querySelector('.skDraw'))[1], clip: sum(c.querySelector('.skClip'))[0] }; }));
   await page.waitForFunction(() => [...document.querySelectorAll('#skGrid .skCard')].filter(c => c.getClientRects().length).every(c => c.querySelector('.skDraw').dataset.drawn), null, { timeout: 1500 }).catch(() => {});
   const a = await px(); await page.waitForTimeout(450); const b = await px();
-  return { all, seen, cut, pages: 1, drawn: a.length === 1 && a.every(x => x.drawn > 50), moving: a.some((x, i) => b[i] && x.clip !== b[i].clip) }; }
+  return { all, seen, cut, ...col, pages: 1, drawn: a.length === 1 && a.every(x => x.drawn > 50), moving: a.some((x, i) => b[i] && x.clip !== b[i].clip) }; }
 async function newCareer(page){
   await page.tap('#smItems [data-act="new"]'); await page.waitForTimeout(200); await page.tap('#newSlotList .slotBtn >> nth=1'); await page.waitForTimeout(300);
   await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor Athletic'); await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
@@ -165,10 +173,10 @@ for(const [w, h] of SIZES){
   }
   await page.tap('[data-setclose]'); await page.waitForTimeout(100);
   await page.$eval('#smItems [data-act="skills"]', b => b.click()); await page.waitForTimeout(300);
-  await check('skill moves', ['#skillsOverlay .tplTitle', '#skillsOverlay .skHint', '#skGrid .skCard', '#skList .skRow', '[data-skclose]']);
+  await check('skill moves', ['#skillsOverlay .tplTitle', '#skillsOverlay .skHint', '#skGrid .skCard', '#skList', '[data-skclose]']);   // (v277: the list scrolls -- its rows below aren't on the screen till it's scrolled)
   { const sk = await skillsPage(page);
-    ok(sk.all.length === 14 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving,
-      w + 'x' + h + ': SKILL MOVES as its template (v246; v276 fourteen, two columns of seven): all the moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
+    ok(sk.all.length === 14 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving && sk.one && sk.reach && sk.kept,
+      w + 'x' + h + ': SKILL MOVES as its template (v246; v277 fourteen in one column on the right that scrolls: the last scrolled to, ' + (sk.kept ? 'and picked where it is' : 'BUT picking it jumps the list') + '): all the moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
   await page.tap('[data-skclose]'); await page.waitForTimeout(100);
   // (v246) THE START SECTION AS ITS TEMPLATES: on the grid (twelve columns 8 apart between the margins, C one column) --
   // NEW CAREER's slots in a box from the third column to the tenth, 56 high and 8 apart, BACK top left (two columns by 36,

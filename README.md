@@ -515,6 +515,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **THE SKILL MOVES IN ONE COLUMN (v277).** The SKILL MOVES page lists the fourteen moves in one column on the right
+  again, nine in view; the list scrolls to the rest. Picking a move leaves the list where you scrolled it, and opening
+  the page brings the move last picked into view.
 - **THE SKILL MOVES SHEET, IN THE GAME (v276).** Fourteen moves now, in order of the stars they need. One star: the
   knock-on and the shield (SKILL held still), so every man has them. Two: the drag-back, the V drag (a sharp V back
   behind him and out ahead the other side) and the ball pop (a tap on SKILL: up to about his waist, on with him). Three:
@@ -3900,6 +3903,11 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v277: the skill moves list scrolls.** #skList is a flex column again with overflow-y:auto (v276's two-column
+  grid is gone). renderSkills keeps its scrollTop across the innerHTML rebuild; openSkills starts it at the top and
+  skShowPicked brings the lit row into view. classic-ui lets .skList scroll (with .plPane and .setScroll), checks the
+  list rather than its rows on the screen, and checks one column, the last row reachable, and a pick that keeps the
+  scroll.
 - **v276: the skill moves sheet.** SKILL_STARS and SKILL_NAME hold fourteen moves in star order; SKILL_TAP (pop,
   juggle) and SKILL_SPRINT (scroq, sspin). SK_AIR_LO, SK_AIR_HI and SK_KNEE, with airBallOf: the ball up in his reach,
   where a tap juggles it and only the sombrero can be drawn. readSkill: a circle turns more than 3.6 rad and ends within
