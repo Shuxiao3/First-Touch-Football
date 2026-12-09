@@ -46,9 +46,9 @@ let r = await K(`(()=>{ const d=CAREER.data, keep=d.rec, p=d.roster.find(q=>!q.r
 info('empty: ' + JSON.stringify(r));
 const why = k => (r.recs.find(x => x[0] === k) || [])[2] || '';
 ok(r.recs.length === 7 && r.recs.every(x => x[1] === '–') && why('Most games') === 'Set after your first game.' && why('Biggest win') === 'Set with your first win.' && why('Record signing') === 'Set with your first fee paid.'
-   && /^Division 2 plays only the league: the Coco Cup comes with Division 1\. · NO CUPS rated 2[0-9]$/.test(r.fx) && /start with the league’s first matchday/.test(r.top),
+   && /^Division 2 plays only the league: the Coco Cup comes with Division 1\. · NO CUPS rated 2[0-9]$/.test(r.fx) && /No goals yet: the scorers start on matchday 1\./.test(r.top),
   'an empty screen says why: the club\'s records, "–" on each row till it\'s set and why a tap on it (v172: "Set after your first game.", "Set with your first win.", "Set with your first fee paid."), the fixtures (NO CUPS, why a tap away -- Division 2 plays only the league -- and every game to come rated: v253; v177-v252 five empty form dots), the top scorers');
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'), keep=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; mgSide='rate'; curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=p.id; paintBuilding();
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'), keep=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; mgSide='rate'; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; paintBuilding();
   const t=[...document.querySelectorAll('#bpBody .mgCard .mgFact')].map(e=>e.textContent).find(x=>/RATING/.test(x)); hideBldg(); [p.rn,p.rs,p.fm]=keep; return t; })()`);
 ok(/RATING · FORM\s*none yet$/.test(r), 'a man with no games: "' + r + '"');
 
@@ -60,7 +60,7 @@ r = await page.evaluate(() => { const has = id => { const e = document.getElemen
     menu: document.getElementById('menuBtn').title, ctl: !document.getElementById('ctlBtn'), subs: document.getElementById('qsBtn').textContent.trim(), all: ['rScore', 'rDir', 'rClockChip', 'qsBtn', 'rTheir', 'rPlayer', 'menuBtn'].every(has) }; });
 await page.evaluate(() => document.getElementById('rClockChip').click()); await page.waitForTimeout(60);
 const tip = await page.evaluate(() => { const t = document.getElementById('xplTip'); return t.classList.contains('on') ? t.textContent : ''; });
-ok(r.all && r.ui && r.score === 'score' && r.clock === 'clock' && r.their === 'their' && /Pause/.test(r.menu) && r.ctl && /^SUBS/.test(r.subs) && /THE CLOCK/.test(tip),
+ok(r.all && r.ui && r.score === 'score' && r.clock === 'clock' && r.their === 'their' && /Pause/.test(r.menu) && r.ctl && /^▾?\s*SUBS/.test(r.subs) && /THE CLOCK/.test(tip),
   'in a match every chip and button says what it is: the score, the clock and THEIR MAN a tap ("' + tip.slice(0, 50) + '..."), the menu its title, SUBS its word (v228: no ? -- the controls are in the menu)');
 await page.evaluate(() => document.getElementById('menuBtn').click()); await page.waitForTimeout(150);
 const st = await page.textContent('#pauseState');

@@ -39,12 +39,21 @@ const club = await page.evaluate(() => { const b = document.querySelector('#chCa
 ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE$/.test(club.text), 'the hub\'s Clubhouse button: its name and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
 
 // --- SELECTION: A DROP SWAPS ---------------------------------------------------------------------------------------------------
-await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(100);
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(100);   // (v274: GAMEPLAN's Selection)
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), bench:l.bench.map(id) }; })()`);
-const drag = async (a, b) => { const box = k => page.$eval(`#bpBody .selRow[data-k="${k}"]`, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  const A = await box(a), B = await box(b); await page.mouse.move(A.x, A.y); await page.mouse.down();
-  for(let i = 1; i <= 6; i++) await page.mouse.move(A.x + (B.x - A.x) * i / 6, A.y + (B.y - A.y) * i / 6);
-  const lit = await page.$$eval('#bpBody .selRow.dropOver, #bpBody .selRow.dropNo, #bpBody .selRow.insA, #bpBody .selRow.insB', ns => ns.map(n => n.dataset.k + ' ' + (n.classList.contains('dropOver') ? 'lit' : n.classList.contains('dropNo') ? 'red' : 'line')).join());
+// (v274: the nine are on the pitch beside the list -- a man of them is his card there; the bench and the men not taken a
+// list that scrolls: a bar out of view is reached by carrying the man to the list's edge, and it rolls on)
+const selAt = k => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), L=selList(l); return ${k}<1+l.atk.length ? '#bpBody .tpitch .ptk[data-ri="'+L[${k}]+'"]' : '#bpBody .gpList .selRow[data-k="${k}"]'; })()`);
+const drag = async (a, b) => { const at = async k => { const sel = await selAt(k); return page.$eval(sel, e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; }); };
+  const sa = await selAt(a); await page.$eval(sa, e => e.scrollIntoView({ block: 'nearest' }));
+  const A = await at(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x, A.y + 4); await page.mouse.move(A.x, A.y + 10);
+  // (v274) a bar out of the list's view: carried to its edge, the list rolls on till it's there
+  for(let n = 0; n < 60; n++){ const B = await at(b); if(!B.up && !B.down) break; await page.mouse.move(A.x, B.up ? B.lt + 4 : B.lb - 4); await page.waitForTimeout(50); }
+  const B = await at(b);
+  for(let i = 1; i <= 6; i++) await page.mouse.move(A.x + (B.x - A.x) * i / 6, A.y + 10 + (B.y - A.y - 10) * i / 6);
+  await page.waitForTimeout(30);
+  const lit = await K(`(()=>{ const L=selList(ensureLineup(CAREER.data)); return [...document.querySelectorAll('#bpBody .selRow.dropOver, #bpBody .selRow.dropNo, #bpBody .ptk.dropOver, #bpBody .ptk.dropNo')].map(n => (n.dataset.k!=null ? n.dataset.k : L.indexOf(+n.dataset.ri)) + ' ' + (n.classList.contains('dropOver') ? 'lit' : 'red')).join(); })()`);
   await page.mouse.up(); await page.waitForTimeout(100); return lit; };
 // (v265: the bench and the men not taken each best first -- benchSort -- whatever's dropped where: a man put on the bench
 // goes to his place on it by his rating, the one he put off to his among the rest)
@@ -66,7 +75,7 @@ let r = await K(`(()=>{ const d=CAREER.data, R=d.roster, l=ensureLineup(d), s=R[
 ok(!r.nine && !r.bench && r.rest === 2 && r.s && r.b, 'a man hurt in the nine and one on the bench: both out by themselves, among the men not taken, the best fits in their places (' + JSON.stringify(r) + ')');
 await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(120);
 const hurtK = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.inj')].map(e => +e.dataset.k));
-await K('(()=>{ MGUI.selPg=Math.floor(('+hurtK[0]+'-14)/3); rerenderOffice(); return 1; })()'); await page.waitForTimeout(120);   // (his page of the men not taken)
+   // (v274: no pages: the drag brings his bar into view)
 const before = await lu(); const red = await drag(hurtK[0], 2); const after = await lu();
 const note = await page.textContent('#chNote').catch(() => '');
 info('a hurt man carried to the pitch: ' + red + ' -- ' + note);
@@ -86,7 +95,8 @@ r = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(pick.v
   return { code:c.code, n:rows.length, all:rows.every(t=>t.includes(c.code)), btn, well:(document.querySelector('#bpBody .tplWell')||{}).textContent||'' }; })()`);
 info('one club: ' + JSON.stringify(r));
 ok(r.n > 0 && r.all && r.btn.includes(r.code) && new RegExp('(^|\\D)' + r.n + ' PLAYERS?').test(r.well), 'a club picked: only its men, the count in the well, its code on the button (' + r.code + ')');
-await page.click('#bpBody [data-mg="filt"][data-k="tier"]:not([disabled]) >> nth=0'); await page.waitForTimeout(150);
+await page.click('#bpBody [data-mg="mdrop"][data-k="tier"]'); await page.waitForTimeout(100);   // (v274: DIVISION a menu, not a stepper)
+await page.click('#bpBody .mkMenu [data-mg="filt"][data-k="tier"]:not(.on) >> nth=0'); await page.waitForTimeout(150);
 r = await K(`({ club:MGUI.mclub, btn:document.querySelector('#bpBody [data-mg="mdrop"][data-k="mclub"]').textContent })`);
 ok(r.club === 'ALL' && /TEAM/.test(r.btn), 'another division: TEAM back to ALL');
 

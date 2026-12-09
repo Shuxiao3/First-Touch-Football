@@ -140,7 +140,7 @@ r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.id===KID); p.name=
 const kid = r;
 for(const [w, h] of [[640, 360], [844, 340]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
-  await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
+  await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
   await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), kid); await page.waitForTimeout(150);
   await page.click('.mgPaneR .sqMan'); await page.waitForTimeout(80);   // (v252: him in short first -- his well, a tap, his card's ratings)
   // HIS CARD'S SIDES (v116): a tab each along its foot -- in the Squad tab ◀ first (v252: back to him in short; ◀ TEAM before) -- the one showing lit

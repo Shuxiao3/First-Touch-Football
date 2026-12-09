@@ -89,7 +89,7 @@ ok(r.crowd[0] === 1 && r.crowd[1] === 1 && r.crowd[2] === r.crowd[3], 'the home 
 
 // --- what you see: the offers, the deals with where you stand, the review ---------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.crowd={n:2,sum:1.4}; d.md=3; mgSave(d); renderHub(); return 1; })()`);   // (three games in: where you stand)
-await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Sponsors")');   // (v263: Finances' Sponsors -- the Stadium's before)
+await page.click('#chCampus [data-bldg="stadium"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Sponsors")');   // (v263: Finances' Sponsors -- the Stadium's before)
  await page.waitForTimeout(150);
 const deals = await page.$$eval('#bpBody .spBonus', ns => ns.map(n => n.textContent));
 const boards = await page.$$eval('#bpBody .spOpenRow .clChip', ns => ns.map(n => n.textContent).filter(t => /BOARD/.test(t)).join());   // (v264: the bare boards among what's OPEN, under YOUR SPONSORS)

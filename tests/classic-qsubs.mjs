@@ -148,28 +148,62 @@ await pc.click('#smItems [data-act="new"]'); await pc.waitForTimeout(150); await
 await pc.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await pc.fill('#mgName', 'Sam Okafor'); await pc.fill('#mgClubIn', 'Fenmoor Athletic');
 await pc.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
 if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="answer"]'); await pc.waitForTimeout(40); await pc.click('#storyModal [data-st="phone"]'); await pc.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
-await pc.click('#chCampus [data-bldg="train"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Selection")'); await pc.waitForTimeout(120);
-const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []), pairs: [...document.querySelectorAll('#bpBody .qpPair:not(.empty) .slNm')].map(e => e.textContent),
-  head: [...document.querySelectorAll('#bpBody .selHd')].map(e => e.textContent), xi: document.querySelectorAll('#bpBody .selRow[data-side="xi"]').length,
-  bench: document.querySelectorAll('#bpBody .selRow[data-side="bench"]').length, benchAll: document.querySelectorAll('#bpBody .selCol[data-grp="bench"] .selRow').length,
-  gkOff: [...document.querySelectorAll('#bpBody .selCol[data-grp="bench"] .selRow:not([data-side])')].filter(r => r.querySelector('.slPos').textContent === 'GK').length,
-  lit: document.querySelectorAll('#bpBody .selRow.qpOn').length, paired: document.querySelectorAll('#bpBody .selRow.paired').length }));
-const id = (side, k) => pc.$$eval(`#bpBody .selRow[data-side="${side}"]`, (ns, k) => +ns[k].dataset.qid, k);
-const tapRow = async (side, k) => { await pc.click(`#bpBody .selRow[data-side="${side}"] >> nth=${k}`); await pc.waitForTimeout(80); };
-let T0 = await tab();
-ok(noSubs && T0.xi === 8 && T0.benchAll === 5 && T0.bench === 4 && T0.gkOff === 1 && T0.head.join('|') === 'ON THE PITCH|THE BENCH|NOT TAKEN|QUICK SUBS · 0 OF 3' && T0.pairs.length === 0,
-  'no Subs tab: the Selection tab\'s eight on the pitch and the bench\'s five (its keeper not to be had) to tap, and QUICK SUBS · 0 OF 3 in its third box');
-const x1 = await id('xi', 1), b1 = await id('bench', 1), b2 = await id('bench', 2), x4 = await id('xi', 4), b3i = await id('bench', 3);
-await tapRow('xi', 1); const Tl = await tab(); await tapRow('bench', 1); let T1 = await tab();
-await tapRow('xi', 1); await tapRow('bench', 2); let T2 = await tab();
-await tapRow('bench', 3); await tapRow('xi', 4); let T3 = await tab();
-info('Selection tab, quick subs: ' + JSON.stringify({ T1: T1.pairs, T2: T2.pairs, T3: T3.pairs, plan: T3.plan }));
-ok(Tl.lit === 1 && T1.lit === 0 && T1.paired === 2 && T1.plan === JSON.stringify([{ off: x1, on: b1 }]) && T1.head[3] === 'QUICK SUBS · 1 OF 3', 'a man on the pitch (lit), then one on the bench: paired, the two bars marked (' + T1.pairs[0] + ')');
-ok(T2.plan === JSON.stringify([{ off: x1, on: b2 }]), '...paired again with another, the new pair takes the old one\'s place');
-ok(T3.plan === JSON.stringify([{ off: x1, on: b2 }, { off: x4, on: b3i }]), '...and the bench first, then the pitch, pairs them just the same (' + T3.pairs.join(' | ') + ')');
-await pc.click('#bpBody .qpX >> nth=0'); await pc.waitForTimeout(80); const T4 = await tab();
-await tapRow('xi', 1); await tapRow('bench', 2); const T5 = await tab();
-ok(T4.plan === JSON.stringify([{ off: x4, on: b3i }]) && T5.plan === JSON.stringify([{ off: x4, on: b3i }, { off: x1, on: b2 }]), '✕ takes a pair off, and it can be made again');
+// (v274) GAMEPLAN's Selection: the nine on the pitch, THE BENCH beside them, QUICK SUBS under it. + and a man of each (the
+// pitch and the bench, either first) into the next free row -- the last when all three are planned; a row tapped, its
+// pop-up: when the match is to suggest it (his stamina under, the match past, either or both), CHANGE, REMOVE, DONE; a
+// row moved, the order changed
+await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Selection")'); await pc.waitForTimeout(120);
+const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
+  rows: [...document.querySelectorAll('#bpBody .gpQs')].map(e => e.classList.contains('empty') ? '-' : e.querySelector('.slNm').textContent + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
+  head: (document.querySelector('#bpBody .gpHd.qs span') || {}).textContent || '', xi: document.querySelectorAll('#bpBody .tpitch .ptk').length,
+  bench: (() => { const R = [...document.querySelector('#bpBody .gpList').children], s = R.findIndex(r => r.classList.contains('gpSub')); return (s < 0 ? R : R.slice(0, s)).length; })(),
+  can: document.querySelectorAll('#bpBody .ptk.qpCan').length + '/' + document.querySelectorAll('#bpBody .gpList .selRow.qpCan').length,
+  mode: !!document.querySelector('#bpBody .gpAdd.on'), off: document.querySelectorAll('#bpBody .ptk.offSel').length, lit: document.querySelectorAll('#bpBody .gpList .selRow.qpOn').length,
+  paired: document.querySelectorAll('#bpBody .gpList .selRow.paired').length, at: [...document.querySelectorAll('#bpBody .gpQs')].findIndex(e => e.classList.contains('on')),
+  pop: (document.querySelector('#bpBody .gpPop .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
+  both: [...document.querySelectorAll('#bpBody .gpPop .gpBoth .tplSegB')].map(e => e.textContent + (e.classList.contains('lit') ? '*' : '')).join() }));
+const ids = await pc.evaluate(() => { const d = __MG.d, lu = __MG.ensureLineup(d), R = d.roster, bn = lu.bench.slice(0, 5).map((ri, i) => ({ ri, k: 10 + i - 1, gk: R[ri].role === 'GK' }));
+  return { x: lu.atk.map(i => R[i].id), xri: lu.atk, b: bn.filter(x => !x.gk).map(x => R[x.ri].id), bk: bn.filter(x => !x.gk).map(x => x.k), gk: (bn.find(x => x.gk) || {}).k }; });
+const plus = async () => { await pc.click('#bpBody .gpAdd'); await pc.waitForTimeout(80); };
+const tapXi = async i => { await pc.click(`#bpBody .tpitch .ptk[data-ri="${ids.xri[i]}"]`); await pc.waitForTimeout(80); };
+const tapB = async j => { await pc.click(`#bpBody .gpList .selRow[data-k="${ids.bk[j]}"]`); await pc.waitForTimeout(80); };
+const pop = async k => { await pc.click(`#bpBody .gpQs[data-qk="${k}"]`); await pc.waitForTimeout(100); };
+const mg = async (a, extra = '') => { await pc.click(`#bpBody .gpPop [data-mg="${a}"]${extra}`); await pc.waitForTimeout(80); };
+const T0 = await tab();
+await plus(); const Tm = await tab(); const gkNo = await pc.$eval(`#bpBody .gpList .selRow[data-k="${ids.gk}"]`, e => e.classList.contains('qpNo'));
+await tapXi(1); const Tl = await tab(); await tapB(0); const T1 = await tab();
+await plus(); await tapB(1); const Tb = await tab(); await tapXi(4); const T2 = await tab();
+await plus(); await tapXi(5); await tapB(2); const T3 = await tab();
+await plus(); const Tf = await tab(); await tapXi(6); await tapB(3); const T4 = await tab();
+info('Selection tab, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
+ok(noSubs && T0.xi === 9 && T0.bench === 5 && T0.head === 'QUICK SUBS · 0 OF 3' && T0.rows.join() === '-,-,-' && !T0.mode,
+  'no Subs tab: GAMEPLAN\'s Selection, the nine on the pitch, THE BENCH\'s five beside them and QUICK SUBS · 0 OF 3 under it, three rows to fill');
+ok(Tm.mode && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.paired === 1 && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === 'QUICK SUBS · 1 OF 3' && T1.rows[0] !== '-',
+  '+ : the eight on the pitch and the bench\'s four lit to pick (its keeper not), the first row lit; a man on the pitch then one on the bench: paired into it (' + T1.rows[0] + ')');
+ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T3.head === 'QUICK SUBS · 3 OF 3',
+  '...the bench first, then the pitch: just the same, into the next free row; a third');
+ok(Tf.at === 2 && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
+  '...and with all three planned, + lights the last row: the new pair takes its place');
+// the pop-up: QS2 tapped -- nothing set (ALWAYS FIRST ON THE LIST); his stamina ON (70%), down a step; the match ON (60′), up a step; BOTH
+await pop(1); const P0 = await tab();
+await mg('qpst'); await mg('qpstd', '[data-d="-1"]'); await mg('qpmn'); await mg('qpmnd', '[data-d="1"]'); const P1 = await tab();
+await mg('qpboth', '[data-v="1"]'); const P2 = await tab(); await mg('qpclose'); const P3 = await tab();
+const qp2 = JSON.parse(P3.plan)[1];
+info('the pop-up: ' + JSON.stringify({ P0: [P0.pop, P0.togs], P1: [P1.togs, P1.both], P2: P2.both, row: P3.rows[1], qp2 }));
+ok(/^QUICK SUB 2/.test(P0.pop) && P0.togs === 'OFF,OFF' && P1.togs === 'ON,ON' && P1.both === 'EITHER*,BOTH' && P2.both === 'EITHER,BOTH*' && !P3.pop
+   && qp2.st === 0.65 && qp2.min === 65 && qp2.both === true && / ≤65% & 65′$/.test(P3.rows[1]),
+  'a quick sub tapped: its pop-up -- SUGGEST IT WHEN his stamina\'s under (70%, a step down: 65%) and the match is past (60′, a step on: 65′), EITHER or BOTH; DONE, and the row says so (' + P3.rows[1] + ')');
+await pop(2); await mg('qpdel'); const T5 = await tab();
+ok(T5.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, qp2]) && T5.rows[2] === '-' && !T5.pop, 'REMOVE: the third gone, its row free again');
+// a row carried onto another: the order changes
+const ctr = k => pc.$eval(`#bpBody .gpQs[data-qk="${k}"]`, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+{ const A = await ctr(1), B = await ctr(0); await pc.mouse.move(A.x, A.y); await pc.mouse.down(); for(let i = 1; i <= 8; i++){ await pc.mouse.move(A.x, A.y + (B.y - A.y) * i / 8); await pc.waitForTimeout(15); } await pc.mouse.up(); await pc.waitForTimeout(150); }
+const T6 = await tab();
+ok(T6.plan === JSON.stringify([qp2, { off: ids.x[1], on: ids.b[0] }]) && !T6.pop, 'QS2 carried onto QS1: they change order, the pop-up not opened by it');
+// for the match: QS1 with no when (first on the list from the kick-off), QS2 past 60 minutes only
+await pop(0); await mg('qpst'); await mg('qpmn'); await mg('qpclose'); await pop(1); await mg('qpmn'); await mg('qpclose');
+const plan = await pc.evaluate(() => JSON.stringify(__MG.d.qsubs));
+ok(plan === JSON.stringify([{ off: ids.x[4], on: ids.b[1] }, { off: ids.x[1], on: ids.b[0], min: 60 }]), 'both of its whens OFF, QS1 is first on the list from the kick-off again; QS2 waits for the hour (' + plan + ')');
 // the match: weeks on to the first game (a new career starts in pre-season), the plan as it was, then kick-off
 await pc.click('#bldgPanel .bpTopBack'); await pc.waitForTimeout(100);
 const kept = await pc.evaluate(() => { const d = __MG.d, was = JSON.stringify(d.qsubs); let n = 0; while(!__MG.mgNextGame(d) && n++ < 400) __MG.mgForward(d); __MG.mgSave(d);
@@ -182,13 +216,20 @@ const want = await KC(`(()=>{ const d=CAREER.data, si=id=>SQUAD.G.findIndex(e=>e
 const tired = await KC(`players.filter(q=>q.team==='G'&&q.staminaCap<0.85).length`);
 const M = await pc.evaluate(() => [...document.querySelectorAll('#qsDrop .qsRow')].map(r => ({ qs: r.dataset.qs, plan: r.classList.contains('plan') })));
 info('the career match, pressed: ' + JSON.stringify({ want, rows: M, tired }));
-ok(M.length >= 2 && M[0].plan && M[1].plan && M[0].qs === want[0] && M[1].qs === want[1] && !tired, 'in the match, pressed with nobody tired: your two planned subs first on the list, lit as yours');
+ok(M.length >= 1 && M[0].plan && M[0].qs === want[0] && !M.some(r => r.qs === want[1]) && !tired, 'in the match, pressed with nobody tired: your planned sub first on the list, lit as yours -- the one for the hour not on it yet (v274)');
 await pc.click('#qsDrop .qsRow >> nth=0'); await pc.waitForTimeout(250);
 const subbed = () => KC(`(()=>{ const [o,i]=${JSON.stringify(want[0])}.split(':').map(Number); return { on:players.some(q=>q.team==='G'&&q.squadIdx===i), off:players.some(q=>q.team==='G'&&q.squadIdx===o), used:SUBS.G.used, wait:SUBS.G.q.some(x=>x.out===o&&x.inn===i) }; })()`);
 let done = await subbed(); const waited = done.wait;   // (v179: the ball in play, he waits for the next break)
 if(waited){ await KC(`(()=>{ gkHold=null; for(const k of keepers) if(k.mode==='hold') k.mode='line'; ball.ownedBy=null; ball.dribbler=null; ball.x=FW/2; ball.y=-ball.r*3; ball.vx=0; ball.vy=-60; ball.z=0; ball.vz=0; ball.lastTouch='R'; return 1; })()`);   // (the ball out for a throw-in)
   for(let i = 0; i < 50 && done.wait; i++){ await pc.waitForTimeout(100); done = await subbed(); } }
 ok(done.on && !done.off && done.used === 1, 'a tap on the first: that sub' + (waited ? ', at the next break in play (the ball out for a throw-in)' : ', there and then (the ball dead)'));
+// (v274) the hour come: QS2 on the list, first, and the SUBS chip lit for it
+await KC(`(()=>{ half=2; matchClock=halfLenSec()*(16/45); return 1; })()`); await pc.waitForTimeout(400);
+const hr = await KC(`(()=>({ min:Math.round(matchMin()), hot:document.getElementById('qsWrap')?document.getElementById('qsWrap').classList.contains('hot'):null }))()`);
+if(!(await pc.isVisible('#qsDrop .qsRow'))){ await pc.click('#qsBtn'); await pc.waitForTimeout(200); }
+const M2 = await pc.evaluate(() => [...document.querySelectorAll('#qsDrop .qsRow')].map(r => ({ qs: r.dataset.qs, plan: r.classList.contains('plan') })));
+info('past the hour: ' + JSON.stringify({ hr, rows: M2 }));
+ok(hr.min >= 60 && M2.length >= 1 && M2[0].plan && M2[0].qs === want[1], 'past the hour (' + hr.min + '′): the planned sub that waited for it first on the list, lit as yours');
 await b4.close();
 
 process.exit(rep.finish() ? 1 : 0);

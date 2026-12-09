@@ -127,7 +127,7 @@ await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor 
 await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }
 await page.emulateMedia({ reducedMotion: 'reduce' });
-await page.click('#chCampus [data-bldg="train"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);
+await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Formation")'); await page.waitForTimeout(100);
 await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
 const cm = await page.$$eval('#bpBody [data-cform]', ns => ns.map(n => n.dataset.cform + (n.disabled ? '!' : '')));
 await page.click('#bpBody [data-cform="4-3-1 (2)"]'); await page.waitForTimeout(100);

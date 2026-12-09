@@ -33,32 +33,41 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 ok(await K('!!CAREER&&!!CAREER.data'), 'a new career from the menu, by taps');
 
 // --- A TAP TO MOVE A MAN ----------------------------------------------------------------------------------------------------------------
-await page.tap('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN's Selection -- the nine on its pitch, the rest a list beside it)
 await page.tap('#bpTabs .bpTab:text-is("Selection")'); await page.waitForTimeout(150);
+const selEl = k => K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return ${k}<1+lu.atk.length ? '#bpBody .tpitch .ptk[data-ri="'+L[${k}]+'"]' : '#bpBody .gpList .selRow[data-k="${k}"]'; })()`);
 const before = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu); return { L, gk:lu.gk, keepers:L.map((ri,k)=>[k,d.roster[ri].role]).filter(x=>x[1]==='GK').map(x=>x[0]) }; })()`);
 const k2 = before.keepers.find(k => k > 0);
-await page.tap('#bpBody .selRow[data-k="0"]'); await page.waitForTimeout(120);
-const lit = await page.$eval('#bpBody .selRow[data-k="0"]', e => e.classList.contains('qpOn'));
-await page.tap(`#bpBody .selRow[data-k="${k2}"]`); await page.waitForTimeout(150);
+await page.tap(await selEl(0)); await page.waitForTimeout(120);
+const lit = await page.$eval(await selEl(0), e => e.classList.contains('sel'));
+await page.tap(await selEl(k2)); await page.waitForTimeout(150);
 const after = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { gk:lu.gk, pick:MGUI.selPick }; })()`);
-ok(lit && after.gk === before.L[k2] && after.pick == null, 'Training\'s Selection: your keeper tapped (lit), then the other keeper -- they swap, no drag (keeper ' + before.gk + ' to ' + after.gk + ')');
+ok(lit && after.gk === before.L[k2] && after.pick == null, 'GAMEPLAN\'s Selection: your keeper tapped on the pitch (lit), then the other keeper in the list -- they swap, no drag (keeper ' + before.gk + ' to ' + after.gk + ')');
 // a man not taken onto the pitch: tapped, then a man of your nine
 const r2 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), rest=L.findIndex((ri,k)=>k>=nb&&d.roster[ri].role!=='GK'); return { rest, ri:L[rest], xi:L[3] }; })()`);
-await page.tap(`#bpBody .selRow[data-k="${r2.rest}"]`); await page.waitForTimeout(120);
-await page.tap('#bpBody .selRow[data-k="3"]'); await page.waitForTimeout(150);
+await page.tap(await selEl(r2.rest)); await page.waitForTimeout(120);
+await page.tap(await selEl(3)); await page.waitForTimeout(150);
 const r3 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { inXi:lu.atk.includes(${r2.ri}), outXi:!lu.atk.includes(${r2.xi}), plans:qpPlans(d).length }; })()`);
 ok(r3.inXi && r3.outXi && r3.plans === 0, 'a man not taken, tapped, then one of your nine: he\'s in, the other out (and no quick sub planned by it)');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A TAP TO SWAP, on Training's pitch ---------------------------------------------------------------------------------------------
-await page.tap('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(200);
 const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.atk[1], f:lu.atk[3] }; })()`);   // (v265: two of the nine -- the bench is Selection's now)
 await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(150);
 await page.tap('#bpBody [data-tarm]'); await page.waitForTimeout(150);
 await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(200);
 const tb2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f} }; })()`);
-ok(tb2.inXi && tb2.outXi, 'Training\'s pitch: a man of your nine tapped, SWAP on his card, another tapped -- they change places, no drag');
+ok(tb2.inXi && tb2.outXi, 'GAMEPLAN\'s Tactics: a man of your nine tapped, SWAP on his card, another tapped -- they change places, no drag');
+// (v274) GAMEPLAN's Formation: a man tapped (the well has where he is), another tapped -- he goes there, the two changing places
+await page.tap('#bpTabs .bpTab:text-is("Formation")'); await page.waitForTimeout(200);
+await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(150);
+const fw = await page.evaluate(() => ({ on: !!document.querySelector('#bpBody .gpMove.on'), hd: (document.querySelector('#bpBody .gpMvHd') || {}).textContent || '', lit: document.querySelectorAll('#bpBody .ptk.sel').length }));
+await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(200);
+const fw2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { back:lu.atk[1]===${tb.b}&&lu.atk[3]===${tb.f}, last:!!MGUI.gpLast, pick:MGUI.gpPick }; })()`);
+const well2 = await page.evaluate(() => [...document.querySelectorAll('#bpBody .gpMvRow i')].map(e => e.textContent).join());
+ok(fw.on && /^#\d* /.test(fw.hd) && fw.lit === 1 && fw2.back && fw2.last && fw2.pick == null && well2 === 'WAS,NOW', 'GAMEPLAN\'s Formation: a man tapped, lit, the well his (' + fw.hd + '); another tapped -- they change places, the well WAS / NOW');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------
@@ -74,7 +83,7 @@ await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 // --- the smallest buttons, a tap from round them (v158-v264: YOUR FIRST WEEK's ✕, 6 px round it; v265: gone with its box) ---
 
 // --- TEXT SIZE (v158-v241; v242: gone -- the career's text as it is) ----------------------------------------------------------
-const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('#setRows [data-pref="text"]'); curTab.finance='Contracts'; openBuilding('finance'); paintBuilding();
+const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('#setRows [data-pref="text"]'); curTab.squad='Contracts'; openBuilding('squad'); paintBuilding();
   const z=getComputedStyle(document.getElementById('bpBody')).zoom, big=document.documentElement.dataset.text||''; hideBldg(); return { opt, z, big, pref:PREFS.text }; })()`);
 ok(!ts.opt && +ts.z === 1 && !ts.big && ts.pref === 'n', 'v242: no TEXT SIZE in Settings any more; a building\'s screens at their own size (zoom ' + ts.z + ')');
 

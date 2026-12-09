@@ -108,7 +108,7 @@ r = await K(`(()=>{ const d=CAREER.data; d.cap=null; d.vice=null; mgCaptains(d);
   sen.hv=HV({am:8,ch:9}); sen.age=30; p.hv=HV({ch:4}); p.mor=6.5; sen.mor=6.5; const err=mgSetCaptain(d,p.id,false);
   return { auto, err, cap:d.cap===p.id, pUp:p.mor, senDown:sen.mor, news:d.news[0].t }; })()`);
 ok(r.auto && !r.err && r.cap && r.pUp === 7.5 && r.senDown === 5.5 && /new captain/.test(r.news), 'the armband: till you name them, the side\'s strongest leaders; named, he\'s lifted (6.5 to ' + r.pUp + '), and an ambitious senior passed over minds (' + r.senDown + ')');
-await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const capName = await K('CAREER.data.roster.find(p=>p.id===CAREER.data.cap).name');
 await page.click(`#bpBody .mgRow:has-text("${capName}")`); await page.waitForTimeout(150);
 const head = await page.textContent('#bpBody .mgCardName');
@@ -138,7 +138,7 @@ ok(/would like a word/.test(ask) && /Unhappy · /.test(box) && /Fitness \d+%/.te
   'talking to an unhappy man: how he\'s feeling and why, his fitness, the coaches\' word, a trait out ("' + box.split('\n').slice(2).join(' / ') + '"); it lifts him (3 to ' + r.mor + ')');
 r = await K(`(()=>{ const d=CAREER.data; d.wday='sat'; renderHub(); const sat={left:pileLeft(d).length, modal:document.getElementById('pileModal').classList.contains('on')}; d.wday='mon'; pileHide(); renderHub(); return sat; })()`);
 ok(r.left === 0 && !r.modal, 'not on a matchday: the papers are Monday\'s');
-await K(`(()=>{ pileHide(); curTab.finance='Contracts'; openBuilding('finance'); return 1; })()`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await K(`(()=>{ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); return 1; })()`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.click(`#bpBody .mgRow:has-text("${n2}")`); await page.waitForTimeout(150);
 const longest = await page.$$eval('#bpBody .mgCard *', ns => Math.max(...ns.filter(e => !e.children.length).map(e => e.textContent.trim().length)));
 ok(longest <= 32, 'nothing on the card longer than a short line (' + longest + ' characters)');

@@ -86,7 +86,7 @@ ok(r.fade < 9 && r.fade > 6.6, 'form fades back without games to keep it (9 to '
 // --- his season on his card ------------------------------------------------------------------------------------------------------
 await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 await K(`(()=>{ const d=CAREER.data; mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const nm = await K(`CAREER.data.roster.find(p=>p.rn>0&&p.role!=='GK').name`);
 await page.click(`#bpBody .mgRow:has-text("${nm}")`); await page.waitForTimeout(150);
 await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)

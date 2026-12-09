@@ -162,12 +162,12 @@ ok(r.inj && r.all === 3 && r.listed && r.rows.length === 3 && r.rows.every(t => 
 await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ delete p.inj; } const lu=ensureLineup(d); d.roster[lu.atk[0]].inj={k:'strain',d:15}; window.HURTNAME=d.roster[lu.atk[0]].name; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 const warn = await page.textContent('#chWarn');
-await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
 const tok = await page.$$eval('#bpBody .ptk.inj', ns => ns.length);
 await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(120);
 const sel = await page.$$eval('#bpBody .selRow.inj .injX', ns => ns.length);
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-await page.click('#chCampus [data-bldg="finance"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
 const hn = await K('HURTNAME'); await page.click(`#bpBody .mgRow:has-text("${hn}")`); await page.waitForTimeout(120);
 await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)

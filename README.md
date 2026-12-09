@@ -515,6 +515,24 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **GAMEPLAN, AND FINANCES GONE (v274).** A new rail button, GAMEPLAN, with three tabs that share one pitch at
+  the same size. FORMATION: with the ball and without, the shape, and a box with the man you pick: where he plays
+  now and his rating there, and where he'd go (the spot under your finger or mouse, his rating there); once moved,
+  where he was and where he is. Every other spot shows what he'd be worth there. BEST 9 is a small button, bottom
+  right. SELECTION: the bench and the men not taken in a list on the right, your quick subs under it. Tap one man
+  and then another (on the pitch or in the list) and they change places, or drag one onto the other. Press + and
+  pick a man on the pitch and one on the bench, either first: the pair fills the first free quick sub (the last when
+  all three are set). Drag a quick sub onto another to change their order; tap one for its pop-up: suggest it when
+  his stamina is under a mark, when the match is past a minute, either or both; CHANGE or REMOVE it. A man carried
+  to the top or the bottom of the list scrolls it on, so any bar can be reached. TACTICS: the
+  width, the style and the instructions. TRAINING keeps the pitch and the coaches. FINANCES is off the rail: the
+  contracts are a tab of the SQUAD (MOOD and CONTRACTS), the sponsors a tab of the STADIUM. The clubhouse's levels
+  are buttons, each one's cost under it; the right shows what the level picked has (yours: everything open now) or
+  would unlock, with UPGRADE for the next; your bank is top right, no money against the next level. The news, the
+  fixtures and the league scroll instead of going over pages (the fixtures from two games before your next). On the
+  transfer list: DIVISION is a menu (your own division, or the Champions Cup while you're in it), then POS and TEAM;
+  a position picked, its types are chips under them; SORT is an icon on the right; IN BUDGET is gone. In a match,
+  the quick subs chip's arrow is on its left, clear of the chip beside it.
 - **$350,000 ON THE NEW CAREER SCREEN (v273).** The line under your name and your club's says you start with
   $350,000, what a career has in the bank since v271 (it still said $20,000).
 - **YOUR NOTES ON THE TEMPLATES (v272).** The STADIUM SUMMARY and FUND SUMMARY have SKIP and NEXT side by side
@@ -3868,6 +3886,18 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v274: GAMEPLAN.** MG_BLDGS.plan (Formation, Selection, Tactics) and train (Pitch, Staff); finance is gone
+  (squad: Mood, Contracts via mgSquadTab; stadium: Ticket, Stands, Sponsors). renderTactics(d,phase,mode) draws one
+  tacB1 box for 'form' and 'tac'; mgSelectTab draws the same pitch with the gpSel panel. MGUI.gpPick/gpLast drive
+  the Formation well (gpSpot, gpMoveHtml, gpMoveTo from pxDrag's over and a mouse pointerover); TOKMARK/TOKFIT mark
+  cards and show the picked man's rating at each spot. gpSelTap handles taps from the list and the pitch: a quick sub
+  pair (MGUI.qpMode, qpTarget, qpPairAt) or selTap's swap. d.qsubs rows may carry st (stamina ceiling, 0.3-0.95),
+  min (5-85) and both; qsPlanned(all) leaves out a row whose when isn't met, and a met one lights the chip (trig).
+  mgTownHall: MGUI.thLv picks a level (thHave: what clubhouse k has); the bank is .bpBank in #bpTabs. News, fixtures
+  and the league are .tplScroll plPane lists (data-plat scrolls to a mark on first show). Transfers: mkDivOpts /
+  mkDivIds / mkDivOf ('cl' while you're in the Champions Cup), mkTypes chips, mkSortBtn; mgTierStep and MGUI.cheap
+  are gone. The list's drag (and pxDrag with o.roll, from the pitch) rolls .gpList while the finger is within 26 px
+  of its top or bottom edge, a rAF loop that re-aims as it scrolls.
 - **v273: the maker's line.** MG_START_BANK (350000) is the bank mgNewCareer gives a career and the figure in
   the maker's .mkStep line, which had money(20000) in it since before v149.
 - **v272: your notes on the templates.** moneyShow's card ends in .mnFoot: .mnSkip (data-mn skip, a tplBtn) and

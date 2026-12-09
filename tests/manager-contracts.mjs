@@ -88,7 +88,7 @@ ok(r.insult.sulk && r.insult.mor === -1 && !r.insult.asking && r.insult.cNot ===
   'far under (70% of his ask, while he was asking): an insult -- he stops asking (for eight weeks), no talk of terms for four (' + r.insult.again + '); his ask in full still signs him');
 
 // --- ON HIS CARD: OR OFFER − / +, OFFER, MEET IT ------------------------------------------------------------------------------
-const card = async pid => { await K(`(()=>{ pileHide(); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=${pid}; MGUI.offer=null; MGUI.msg=''; mgSide='deal'; paintBuilding(); return 1; })()`); await page.waitForTimeout(150); };   // (his card's deal side)
+const card = async pid => { await K(`(()=>{ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=${pid}; MGUI.offer=null; MGUI.msg=''; mgSide='deal'; paintBuilding(); return 1; })()`); await page.waitForTimeout(150); };   // (his card's deal side)
 const cardTxt = () => page.textContent('#bpBody');
 const ids = await K(`(()=>{ const d=CAREER.data, R=d.roster.filter(q=>q.role!=='GK'&&!q.loan); PLAIN(R[4],{age:20}); PLAIN(R[5],{age:27,goals:19}); PLAIN(R[6],{age:27}); return [R[4].id,R[5].id,R[6].id]; })()`);
 const dealBtn = () => page.$eval('#bpBody [data-mg="renew"], #bpBody [data-mg="offer"], #bpBody [data-mg="meetc"]', b => b.textContent.trim()).catch(() => '');
@@ -158,9 +158,9 @@ ok(r.renewed === 2 && r.wage === r.ask && r.gone && r.news.some(t => /will leave
   'RENEW: a new deal at what he asks, two seasons on; LET GO: he\'ll leave when his deal ends (the news says so); each off the paper, one left');
 await click('#pileModal .plBtns [data-pile="eterms"]');
 await page.waitForSelector('#bldgPanel.show', { timeout: 2000 });
-r = await K(`(()=>{ const d=CAREER.data; return { sel:MGUI.sel, bld:curBldg, tab:curTab.finance, card:document.getElementById('bpBody').textContent, ofr:!!document.querySelector('#bpBody [data-mg="ofr"]'), live:pileLeft(d).some(x=>x.k==='ending') }; })()`);
-ok(r.sel === ends[2] && r.bld === 'finance' && r.tab === 'Contracts' && r.ofr && /NEW DEAL/.test(r.card) && /ends now/.test(r.card) && r.live,
-  'TALK TERMS: to his card in Finances\' Contracts (v263; the Clubhouse\'s Squad before), its deal side (his deal "ends now", the wage in his NEW DEAL row to step down); the paper waits for him');
+r = await K(`(()=>{ const d=CAREER.data; return { sel:MGUI.sel, bld:curBldg, tab:curTab.squad, card:document.getElementById('bpBody').textContent, ofr:!!document.querySelector('#bpBody [data-mg="ofr"]'), live:pileLeft(d).some(x=>x.k==='ending') }; })()`);
+ok(r.sel === ends[2] && r.bld === 'squad' && r.tab === 'Contracts' && r.ofr && /NEW DEAL/.test(r.card) && /ends now/.test(r.card) && r.live,
+  'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), its deal side (his deal "ends now", the wage in his NEW DEAL row to step down); the paper waits for him');
 await K(`(()=>{ hideBldg(); return 1; })()`).catch(() => {});
 
 // --- THE GOLDEN BOOT, one of yours: the league's prize, and on the summer's first paper ----------------------------------------

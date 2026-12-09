@@ -1415,7 +1415,7 @@
   #readout #qsBtn{ display:flex; gap:2px; padding:2px; height:36px; min-height:0; box-sizing:border-box; }
   #qsBtn .hW{ flex:0 0 38px; flex-direction:column-reverse; }
   #readout #qsBtn .hW b{ font-size:16px; font-weight:700; line-height:17px; color:var(--acc); }
-  #qsBtn .hP{ flex:1 1 auto; min-width:21px; align-items:center; }
+  #qsBtn .hP{ flex:1 1 auto; min-width:21px; align-items:center; }   /* (v274: the ▾ on the chip's left, clear of the way you're kicking) */
   #readout #qsBtn .hP i{ font-style:normal; font-size:10px; color:var(--ink2); }
   #readout #rDir, #readout #menuBtn{ height:36px; padding:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; background:var(--well);
     box-shadow:var(--pxOut), inset 0 0 0 1px var(--btnHi), inset 0 0 0 3px var(--chipBg); }
@@ -2571,6 +2571,60 @@
   #bpBody .stTpl > .stBox{ flex:1 1 auto; min-height:0; height:auto; gap:4px; }
   #bpBody .fnBooks > .fnScroll{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:22px; }   /* (v265: the books scroll; they went over pages) */
   #bpBody .fnBooks > .plFade{ left:4px; right:4px; bottom:4px; background:linear-gradient(to bottom, transparent, var(--boxBg) 80%); }
+  /* (v274) GAMEPLAN: FORMATION's well -- the man picked, NOW and TO (WAS and NOW once moved) -- and BEST 9 small, bottom
+     right; SELECTION's right: THE BENCH and the men not taken in a list that scrolls, QUICK SUBS under it (+ to plan one),
+     a row's pop-up over the box */
+  #bpBody .gpMove{ flex:none; display:flex; flex-direction:column; gap:3px; padding:6px 8px; border-radius:var(--rS); background:var(--win); }
+  #bpBody .gpMvHd{ font:700 11px/14px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .gpMvHd.dim{ color:var(--dim); font-weight:600; font-size:9px; letter-spacing:.1em; }
+  #bpBody .gpMvRow{ display:flex; align-items:baseline; gap:6px; height:18px; font:600 11px/18px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  #bpBody .gpMvRow i{ flex:0 0 32px; font-style:normal; font-size:9px; letter-spacing:.1em; color:var(--dim); }
+  #bpBody .gpMvRow b{ flex:0 0 30px; font-weight:700; } #bpBody .gpMvRow em{ font-style:normal; font-weight:700; font-size:13px; color:var(--acc); }
+  #bpBody .gpMvRow small{ flex:1 1 auto; min-width:0; text-align:right; font-size:10px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .gpMove.on .gpMvRow.to b{ color:var(--good); }
+  #bpBody .gpFoot{ flex:none; display:flex; justify-content:flex-end; }
+  #bpBody .gpFoot .tbBestS{ flex:none; width:auto; min-height:28px; height:28px; margin:0; padding:0 12px !important; font-size:11px; display:flex; align-items:center; gap:6px; } #bpBody .gpFoot .tbBestS .hic{ width:12px; height:12px; }
+  #bpBody .tacMt .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  #bpBody .tacMt .ptk.offSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  #bpBody .tacMt .ptk.qpCan{ box-shadow:var(--pxOut), inset 0 0 0 2px rgb(var(--accRGB) / .7), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  #bpBody .gpSel{ gap:4px; padding:6px; }
+  #bpBody .gpHd{ flex:none; height:22px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 2px 0 4px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
+  #bpBody .gpHd b{ color:var(--ink); font-weight:700; } #bpBody .gpHd.qs{ margin-top:2px; }
+  #bpBody .gpAdd{ flex:none; width:30px; height:22px; border:0; border-radius:var(--rS); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  #bpBody .gpAdd.on{ background:var(--acc); color:var(--accInk); }
+  #bpBody .gpListW{ position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  #bpBody .gpList{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:18px; box-sizing:border-box; }
+  #bpBody .gpListW > .plFade{ left:0; right:0; bottom:0; background:linear-gradient(to bottom, transparent, var(--well) 80%); }
+  #bpBody .gpSel .selRow{ flex:none; height:26px; box-sizing:border-box; background:var(--win); box-shadow:none; border-radius:var(--rS); cursor:pointer; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .gpSel .selRow.qpOn{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--warn); }
+  #bpBody .gpSel .selRow.paired{ box-shadow:inset 3px 0 0 var(--acc); }
+  #bpBody .gpSel .selRow.qpCan{ box-shadow:inset 0 0 0 2px rgb(var(--accRGB) / .7); } #bpBody .gpSel .selRow.qpNo{ opacity:.45; }
+  #bpBody .gpSel .selRow .slOvr.at{ color:var(--good); }
+  #bpBody .gpSel .selRow.dropOver{ background:var(--acc); } #bpBody .gpSel .selRow.dropNo{ background:var(--bad); }
+  #bpBody .gpSub{ flex:none; height:18px; display:flex; align-items:flex-end; padding:0 4px; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
+  #bpBody .gpQsList{ flex:none; display:flex; flex-direction:column; gap:2px; }
+  #bpBody .gpQs{ flex:none; height:26px; box-sizing:border-box; background:var(--win); box-shadow:none; border-radius:var(--rS); padding:0 6px; gap:5px; cursor:pointer; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; touch-action:none; }
+  #bpBody .gpQs:not(.empty){ box-shadow:inset 3px 0 0 var(--acc); } #bpBody .gpQs.empty{ cursor:default; } #bpBody .gpQs.empty .slNm{ color:var(--dim2); }
+  #bpBody .gpQs.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); } #bpBody .gpQs.dropOver{ background:var(--acc); color:var(--accInk); } #bpBody .gpQs.lifted{ opacity:.35; }
+  #bpBody .gpQs .qpGrip{ flex:none; width:10px; font-style:normal; font-size:11px; color:var(--dim); text-align:center; }
+  #bpBody .gpQs .qpWhen{ flex:none; font-style:normal; font-size:10px; color:var(--warn); white-space:nowrap; }
+  #bpBody .gpSelT{ position:relative; }
+  #bpBody .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
+  #bpBody .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
+  #bpBody .gpPopHd{ flex:none; justify-content:space-between; } #bpBody .gpPopHd b{ color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .gpPopRow{ height:32px; display:flex; align-items:center; gap:8px; padding:0 6px; border-radius:var(--rS); background:var(--win); }
+  #bpBody .gpTog{ flex:none; width:40px; height:22px; border:0; border-radius:var(--rS); background:var(--well); color:var(--dim); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; cursor:pointer; }
+  #bpBody .gpTog.on{ background:var(--acc); color:var(--accInk); }
+  #bpBody .gpPopL{ flex:1 1 auto; min-width:0; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .gpStep{ flex:none; display:flex; align-items:center; gap:4px; } #bpBody .gpStep b{ min-width:38px; text-align:center; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
+  #bpBody .gpStep.off b{ color:var(--dim); } #bpBody .gpStep .mgAdj{ width:26px; height:22px; min-height:22px; padding:0; }
+  #bpBody .gpBoth{ flex:none; } #bpBody .gpPopNone{ height:26px; display:flex; align-items:center; justify-content:center; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  #bpBody .gpPopFoot{ display:flex; gap:6px; } #bpBody .gpPopFoot .tplBtn{ flex:1 1 0; height:30px; }
+  /* (v274) THE NEWS, THE FIXTURES AND THE LEAGUE SCROLL under their heads, "N MORE" on a fade at the foot (they went over pages) */
+  #bpBody .tplScrolls > .tplScroll{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:22px; box-sizing:border-box; }
+  #bpBody .tplScrolls > .tplScroll > *{ flex:none; }
+  #bpBody .tplScrolls > .tplScroll .mgTbl thead th{ position:sticky; top:0; z-index:1; background:var(--boxBg); }   /* (the table's heads stay up as it scrolls) */
+  #bpBody .tplScrolls > .plFade{ left:4px; right:4px; bottom:4px; background:linear-gradient(to bottom, transparent, var(--boxBg) 80%); }
   #bpBody .stBox .bpSect{ flex:none; height:24px; box-sizing:border-box; display:flex; align-items:center; gap:6px; margin:0; padding:0 8px; border:0; border-radius:var(--rS); background:var(--well); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); }
   #bpBody .stBox .tkTbl{ flex:none; display:flex; flex-direction:column; gap:4px; margin:0; padding:0; border:0; }
   #bpBody .stBox .tkRow{ height:40px; box-sizing:border-box; margin:0; padding:0 8px 0 12px; display:flex; align-items:center; gap:8px; border:0; border-radius:var(--rS); background:var(--win); }
@@ -2652,7 +2706,12 @@
   #bpBody .tplPanes .mkFilters .mkDrop i{ font:inherit; font-style:normal; }
   #bpBody .tplPanes .mkFilters .mkDrop:not(.set) b, #bpBody .tplPanes .mkFilters .mkDrop.set i{ display:none; }
   #bpBody .tplPanes .mkFilters .mgTierStep{ flex:none; margin:0; } #bpBody .tplPanes .mkFilters .mgTierStep .mgAdj{ height:28px; min-height:28px; }
+  #bpBody .tplPanes .mkFilters .mkSort{ flex:0 0 32px; width:32px; margin-left:auto; padding:0; } #bpBody .tplPanes .mkFilters .mkSort .hic{ display:block; width:14px; height:14px; }   /* (v274: SORT an icon, on the right) */
+  #bpBody .tplPanes .mkFilters .mkDrop:not(.mkSort){ max-width:calc(var(--tplC) * 2 + 8px); }
+  #bpBody .tplPanes .mkTypes{ flex:none; display:flex; gap:4px; margin:4px 0 0; overflow-x:auto; scrollbar-width:none; } #bpBody .tplPanes .mkTypes::-webkit-scrollbar{ display:none; }
+  #bpBody .tplPanes .mkTypes .mgChip{ flex:none; height:24px; min-height:24px; padding:0 8px; display:flex; align-items:center; border-radius:var(--rS); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; }
   #bpBody .tplPanes .mkMenu{ padding:2px 0 4px; }
+  #bpBody .tplPanes .mkMenu .tbOpt b{ color:var(--btnInk); } #bpBody .tplPanes .mkMenu .tbOpt.on b{ color:var(--accInk); }   /* (v274: a menu's choices in the buttons' ink, the one it's on readable on its orange) */
   #bpBody .tplPanes .mkSub{ flex:none; margin:0; padding:0 4px; font-size:10px; }
   #bpBody .mkSum .sqFoot.one{ grid-template-columns:1fr; }
   #bpBody .mkSum .mkBudRow b{ font-size:12px; }
@@ -2805,6 +2864,16 @@
      next clubhouse unlocks -- a row of 28 a building, its icon, its name, NEW for one it lets you put up, the level it
      can go to -- and UPGRADE bottom right */
   #bpBody .bpTpl .thWell{ flex:none; justify-content:space-between; }
+  /* (v274) its levels buttons, the one picked lit; each one's cost under it (red for the next while it's more than you
+     have; NOW and BUILT dim); the bank in the head, top right */
+  #bpBody .thTpl .clNode{ border:0; padding:0; cursor:pointer; font:inherit; }
+  #bpBody .thTpl .clNode.pick{ box-shadow:inset 0 0 0 2px var(--acc); color:var(--ink); } #bpBody .thTpl .clNode.now.pick{ box-shadow:inset 3px 0 0 var(--acc), inset 0 0 0 2px var(--acc); }
+  #bpBody .thTpl .thCosts{ margin-top:-2px; }
+  #bpBody .thTpl .thCost{ height:14px; display:flex; align-items:center; justify-content:center; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--acc); }
+  #bpBody .thTpl .thCost.dim{ color:var(--dim); font-weight:600; } #bpBody .thTpl .thCost.short{ color:var(--bad); }
+  #bldgPanel .bpBank{ height:36px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 12px; border-radius:var(--r); background:var(--boxBg); box-shadow:var(--pxWin);
+    font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); cursor:help; }
+  #bldgPanel .bpBank .hic{ width:14px; height:14px; } #bldgPanel .bpBank b{ font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.02em; color:var(--ink); } #bldgPanel .bpBank.red b{ color:var(--bad); }
   #bpBody .bpTpl .thWell span{ display:flex; align-items:center; gap:6px; } #bpBody .bpTpl .thWell .hic{ width:14px; height:14px; }
   #bpBody .bpTpl .thWell b{ font-weight:700; color:var(--ink); letter-spacing:.04em; }
   #bpBody .bpTpl .thRow{ flex:none; height:28px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 8px; border-radius:var(--rS); background:var(--win); cursor:help; }
@@ -2927,11 +2996,11 @@
     <nav class="cpNav" aria-label="Buildings">
       <div class="cpBldgs" id="chCampus">
         <button class="bldg" data-bldg="club"><i class="hic" data-ic="clubhouse"></i><span class="bn">CLUBHOUSE</span><span class="bBadge"></span><span class="bPrice"></span></button>
+        <button class="bldg" data-bldg="plan"><i class="hic" data-ic="formation"></i><span class="bn">GAMEPLAN</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="train"><i class="hic" data-ic="training"></i><span class="bn">TRAINING</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="squad"><i class="hic" data-ic="squad"></i><span class="bn">SQUAD</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="stadium"><i class="hic" data-ic="stadium"></i><span class="bn">STADIUM</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="market"><i class="hic" data-ic="transfers"></i><span class="bn">TRANSFERS</span><span class="bBadge"></span><span class="bPrice"></span></button>
-        <button class="bldg" data-bldg="finance"><i class="hic" data-ic="funds"></i><span class="bn">FINANCES</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="physio"><i class="hic" data-ic="physio"></i><span class="bn">PHYSIO</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="scouting"><i class="hic" data-ic="scouting"></i><span class="bn">SCOUTING</span><span class="bBadge"></span><span class="bPrice"></span></button>
         <button class="bldg" data-bldg="academy"><i class="hic" data-ic="academy"></i><span class="bn">ACADEMY</span><span class="bBadge"></span><span class="bPrice"></span></button>
@@ -2970,7 +3039,7 @@
   </div>
   <div id="readout">
     <div class="chip" id="rBox"><span class="xplUI" id="rClockChip" data-xpl="clock"><b id="rClock">0:00</b><i id="rHalf"></i></span><span class="xplUI" id="rScore" data-xpl="score"><span class="sbTeams"><span class="sbTeam"><img id="crG" class="sbCrest" alt=""><span id="tnG" class="sbCode">GRN</span></span><span class="sbTeam"><img id="crR" class="sbCrest" alt=""><span id="tnR" class="sbCode">RED</span></span></span><span class="sbNums"><b id="sG">0</b><s></s><b class="r" id="sR">0</b></span></span></div>
-    <span id="qsWrap" class="qsUI"><button id="qsBtn" class="chip" aria-expanded="false" aria-controls="qsDrop"><span class="hW"><small>SUBS</small><b id="qsLeft"></b></span><span class="hP"><i>▾</i></span></button><div id="qsDrop"></div><div id="qsMsg"></div></span>
+    <span id="qsWrap" class="qsUI"><button id="qsBtn" class="chip" aria-expanded="false" aria-controls="qsDrop"><span class="hP"><i>▾</i></span><span class="hW"><small>SUBS</small><b id="qsLeft"></b></span></button><div id="qsDrop"></div><div id="qsMsg"></div></span>
     <span class="chip xplUI" id="rDir" data-xpl="dir">▶</span>
     <div class="chip xplUI" id="rTheir" data-xpl="their"><span class="hW"><b id="rtNum"></b><small id="rtPos"></small></span><span class="hP"><span id="rtName"></span><span class="statBar"><i id="rtSt"></i></span></span></div>
     <div class="chip xplUI" id="rPlayer" data-xpl="hud"><span class="hW"><b id="rpNum"></b><small id="rpPos"></small></span><span class="hP"><span class="hRow"><span id="rpName"></span><span id="rpStars"></span></span><span class="hRow hLegs"><small>STAMINA</small><span class="statBar"><i id="rpSt"></i><s id="rpCap"></s></span></span></span></div>
@@ -3222,8 +3291,9 @@
   function plFootAll(root){ for(const b of (root||document).querySelectorAll('.plPane')) plFoot(b); }
   function plFoot(b){ const f=b.parentElement&&b.parentElement.querySelector(':scope > .plFade'); if(!f) return;
     if(!b.dataset.plOn){ b.dataset.plOn=1; const k=b.dataset.pl; if(k&&PLSCR[k]) b.scrollTop=PLSCR[k];   // (redrawn: where it was)
+      else if(b.dataset.plat){ const at=b.querySelector(b.dataset.plat); if(at) b.scrollTop=Math.max(0,at.getBoundingClientRect().top-b.getBoundingClientRect().top-52); }   // (v274: first shown, from its mark: the fixtures from two games before the next)
       b.addEventListener('scroll',()=>{ if(k) PLSCR[k]=b.scrollTop; plFoot(b); },{passive:true}); }
-    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
+    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine,.nwRow,.mgFx,.mgTbl tr')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
     f.classList.toggle('end',!n); const m=f.querySelector('.plMore'); if(m) m.textContent=n?n+' MORE':''; }
   // THE BENCH ON ONE LINE, under the pitch: its five (a match's: who's left on it). If they don't all fit, they go a page
   // at a time with a small button that turns to the next (1/2 ▶, round to the first again) rather than a second line that
@@ -18056,9 +18126,16 @@
   function qsSlot(si){ const k=LINEUP.G.atk.indexOf(si), sl=k>=0?slotsFor('G',formFor('G','atk'),'atk')[k]:null; return sl?{role:sl.role,pos:sl.pos,fit:sl.fit}:null; }   // (v127: its fit too -- a back three's outside spot takes a full-back)
   // your planned subs (a career's Selection tab: d.qsubs, pairs of roster ids) as this match has them: the man to come off
   // still on the pitch, the one to come on still on the bench
-  function qsPlanned(){ const d=careerFix&&CAREER&&CAREER.data; if(!d||!Array.isArray(d.qsubs)) return [];
+  // (v274) each with its when, if it has one (GAMEPLAN's pop-up): his stamina's ceiling under q.st, the match past minute
+  // q.min, either or (q.both) both -- it's on the list, and lights the chip (trig), only then; all (any when) for a man hurt
+  const matchMin=()=>((half===1?0:2700)+clamp(matchClock/halfLenSec(),0,1)*2700)/60;   // (the clock's minute: see the readout)
+  function qsWhenMet(q,p){ const a=q.st!=null?(p.staminaCap??1)<q.st:null, b=q.min!=null?matchMin()>=q.min:null;
+    return a==null&&b==null?true:a==null?b:b==null?a:q.both?a&&b:a||b; }
+  function qsPlanned(all){ const d=careerFix&&CAREER&&CAREER.data; if(!d||!Array.isArray(d.qsubs)) return [];
     const siOf=id=>SQUAD.G.findIndex(e=>e&&e.ri!=null&&d.roster[e.ri]&&d.roster[e.ri].id===id), bench=mtBench('G');
-    return d.qsubs.map(q=>({out:siOf(q.off), inn:siOf(q.on)})).filter(s=>s.out>=0&&s.inn>=0&&bench.includes(s.inn)&&players.some(p=>p.team==='G'&&p.squadIdx===s.out)); }
+    return d.qsubs.map(q=>{ const out=siOf(q.off), inn=siOf(q.on), p=players.find(x=>x.team==='G'&&x.squadIdx===out), when=q.st!=null||q.min!=null;
+      return {out, inn, p, when, met:!!p&&qsWhenMet(q,p)}; })
+      .filter(s=>s.out>=0&&s.inn>=0&&bench.includes(s.inn)&&s.p&&(all||s.met)).map(s=>({out:s.out, inn:s.inn, trig:s.when&&s.met})); }
   function qsSuggest(){
     const left=subsLeft(), n=Math.min(3-SUBS.G.q.length,left); if(n<=0) return [];   // (three lines at most, those waiting among them)
     const out=[], usedIn=new Set(), usedOut=new Set();
@@ -18071,10 +18148,10 @@
     const bestFor=si=>{ const sl=qsSlot(si); if(!sl) return null; let best=null, bv=-1;
       for(const b of bench){ if(usedIn.has(b)) continue; const e=SQUAD.G[b], v=mtRating(e,sl.role,spotFit(sl))*qsLegs(e.cond??1); if(v>bv){ bv=v; best=b; } } return best; };
     for(const p of players){ if(out.length>=n) break; if(p.team!=='G'||!isHurt(p)||usedOut.has(p.squadIdx)) continue;
-      const plan=qsPlanned().find(s=>s.out===p.squadIdx&&!usedIn.has(s.inn)), inn=plan?plan.inn:bestFor(p.squadIdx);
+      const plan=qsPlanned(true).find(s=>s.out===p.squadIdx&&!usedIn.has(s.inn)), inn=plan?plan.inn:bestFor(p.squadIdx);
       if(inn!=null){ const r=line(p,inn,!!plan); if(r) out.push(r); } }
     for(const s of qsPlanned()){ if(out.length>=n) break; if(usedIn.has(s.inn)||usedOut.has(s.out)) continue;   // (yours next, tired or not)
-      const p=players.find(q=>q.team==='G'&&q.squadIdx===s.out), r=p&&line(p,s.inn,true); if(r) out.push(r); }
+      const p=players.find(q=>q.team==='G'&&q.squadIdx===s.out), r=p&&line(p,s.inn,true); if(r){ r.trig=s.trig; out.push(r); } }
     const men=players.filter(p=>p.team==='G'&&p.squadIdx!=null&&!usedOut.has(p.squadIdx)).sort((a,b)=>(a.staminaCap??1)-(b.staminaCap??1));
     for(const p of men){ const cap=p.staminaCap??1; if(out.length>=n||cap>=QS_LIST) break;   // (nobody fresh needs taking off)
       const sl=qsSlot(p.squadIdx), eo=SQUAD.G[p.squadIdx]; if(!sl||!eo) continue;
@@ -18091,7 +18168,7 @@
     subQ('G',s); QS.open=false; QS.msgT=2.5; QS.key='';
     const ei=SQUAD.G[s.inn]; document.getElementById('qsMsg').innerHTML=(ei?surname(ei.name):'')+' ON AT THE BREAK'; }
   function qsRender(sug){ const w=document.getElementById('qsWrap'), left=subsLeft();
-    w.classList.toggle('open',QS.open); w.classList.toggle('hot',sug.some(s=>s.tired)||SUBS.G.q.length>0); document.getElementById('qsBtn').disabled=!qsLive();
+    w.classList.toggle('open',QS.open); w.classList.toggle('hot',sug.some(s=>s.tired||s.trig)||SUBS.G.q.length>0); document.getElementById('qsBtn').disabled=!qsLive();   // (v274: hot too when a planned sub's when has come)
     document.getElementById('qsBtn').setAttribute('aria-expanded',QS.open?'true':'false');
     document.getElementById('qsLeft').textContent=left;
     document.getElementById('qsMsg').classList.toggle('on',QS.msgT>0&&!QS.open);
@@ -20315,7 +20392,7 @@
     if(a==='yrs'){ MGUI.years=clamp((MGUI.years||2)+(+b.dataset.dir),1,4); pilePaint(d); return; }
     if(a==='ofr'){ const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) cOfferStep(d,q,+b.dataset.dir); pilePaint(d); return; }
     if(a==='cfee'){ const Bq=mgBidOf(d,+b.dataset.pid); if(Bq&&Bq.st==='more') mgCounterStep(d,Bq,+b.dataset.dir); pilePaint(d); return; }
-    if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=f.club.tier; paintBuilding(); return; }
+    if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=d.pile.list.find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
@@ -20339,7 +20416,7 @@
       case 'meetc': if(P){ const pre=signPre(d,P.id); err=mgMeetC(d,P.id); if(!err){ x.done=true; MGUI.offer=null; showNote(P.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } break;
       case 'erenew': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q){ const pre=signPre(d,q.id); err=mgRenew(d,d.roster.indexOf(q),MGUI.years||2); if(!err){ showNote(q.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } if(!pileLive(d,x)) x.done=true; break; }
       case 'ego': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) mgLetGo(d,q); if(!pileLive(d,x)) x.done=true; break; }
-      case 'eterms': { const q=mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=q?q.id:null; mgSide='deal'; paintBuilding(); return; }   // (to his card, its deal side)
+      case 'eterms': { const q=mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q?q.id:null; mgSide='deal'; paintBuilding(); return; }   // (to his card, its deal side)
       case 'list': if(P&&lvOf(d,'market')&&!P.hometown){ d.listed[P.id]=mgValue(d,P); P.mor=clamp((P.mor??MOR0)+0.5,1,10); mgNews(d,P.name+' is on the transfer list, as he wanted.'); } x.done=true; break;   // (what he asked for: it lifts him a little)
       case 'round': if(P){ const m0=P.mor??MOR0; P.mor=clamp(Math.round((m0+1.2+hvOf(P).rs*0.06)*100)/100,1,10);   // (the steadier he is, the more he hears)
           if(P.mor>=5.5){ delete P.wantsOut; mgNews(d,P.name+' has settled: he wants to stay.'); x.res=['You talked him round: he wants to stay.']; }
@@ -21265,7 +21342,7 @@
     const c=m.querySelector('.signCard'); c.innerHTML=h; tpIcons(c); m.classList.add('on'); }
   document.getElementById('signModal').addEventListener('click',ev=>{ const d=CAREER&&CAREER.data, m=document.getElementById('signModal'); if(!d){ m.classList.remove('on'); return; }
     const b=ev.target.closest('[data-sg]');
-    if(b&&b.dataset.sg==='see'){ const e0=(MGUI.signQ||[])[0]; MGUI.signQ=[]; m.classList.remove('on'); if(e0){ pileHide(); curTab.finance='Contracts'; openBuilding('finance'); MGUI.sel=e0.pid; mgSide='rate'; paintBuilding(); } return; }
+    if(b&&b.dataset.sg==='see'){ const e0=(MGUI.signQ||[])[0]; MGUI.signQ=[]; m.classList.remove('on'); if(e0){ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=e0.pid; mgSide='rate'; paintBuilding(); } return; }
     if(ev.target===ev.currentTarget||(b&&b.dataset.sg==='done')){ (MGUI.signQ||[]).shift(); if((MGUI.signQ||[]).length) signPaint(d); else m.classList.remove('on'); } });
   // THE WEEK'S MONEY (v151): every dollar in and out of the bank this week, by what it was -- the gate, the TV, the
   // partners, the sponsors, the shirts, prizes, transfers and loans, wages, building, scouting, the week's events -- and
@@ -21838,10 +21915,13 @@
     return D.map((_,i)=>{ const t=[down(i)]; for(let j=i+1;j<R;j++) t.push('calc('+down(j)+' - '+(j-i)+' * '+s+')'); t.push('calc(100% - '+hh+' - '+(R-1-i)+' * '+s+')'); return 'min('+t.join(', ')+')'; }); }
   const ptkShadows=(st,keys)=>st.map((s,i)=>keys[i]==null?'':'<i class="ptkSh" data-shk="'+keys[i]+'"'+s+'></i>').join('');   // (v245: each card's shadow, under every card -- see .ptkSh)
   const ptkBody=(face,ovr,pos,name,num)=>(face||'')+'<span class="ptkTxt"><span class="ptkOvr">'+ovr+'<i class="ptkPos">'+pos+'</i></span><span class="ptkNm"><span class="ptkName">'+name+'</span>'+shirtNo(num)+'</span></span>';
+  // (v274) TOKMARK: a class for a man's card by his roster index (GAMEPLAN's picks); TOKFIT: the man picked, every other
+  // spot showing what he'd be worth there, as while he's carried
+  let TOKMARK=null, TOKFIT=null;
   function tbTok(d, ri, st, kind, phase, slotRole, pos){ const p=d.roster[ri]; if(!p) return '';   // (pos: the spot's fit -- spotFit; st: where he stands, tvPlace)
-    const r=slotRole?ovrAt(p,slotRole,pos):p.ovr;
-    return '<button class="ptk'+fitCls(fitPos(p),slotRole,pos)+(ri===statViewRi?' statview':'')+(TARM===ri?' armed':'')+(p.inj?' inj':'')+'"'
-      +(kind==='bench'?'':st||'')+' data-tac="'+kind+'" data-ri="'+ri+'" data-phase="'+phase+'"'+(slotRole?' data-role="'+slotRole+'"':'')+(pos?' data-pos="'+pos+'"':'')+'>'
+    const r=slotRole?ovrAt(p,slotRole,pos):p.ovr, F=TOKFIT&&TOKFIT!==p&&slotRole?TOKFIT:null, fc=F?fitCls(fitPos(F),slotRole,pos):'';
+    return '<button class="ptk'+fitCls(fitPos(p),slotRole,pos)+(ri===statViewRi?' statview':'')+(TARM===ri?' armed':'')+(p.inj?' inj':'')+(TOKMARK&&TOKMARK[ri]?' '+TOKMARK[ri]:'')+(F?' canswap'+(fc===' oop'?' fitOop':fc===' sec'?' fitSec':''):'')+'"'
+      +(kind==='bench'?'':st||'')+' data-tac="'+kind+'" data-ri="'+ri+'" data-phase="'+phase+'"'+(slotRole?' data-role="'+slotRole+'"':'')+(pos?' data-pos="'+pos+'"':'')+(F?' data-fit="'+ovrShownOf(F,ovrAt(F,slotRole,pos))+'"':'')+'>'
       +ptkBody(kind==='bench'?'':faceImg({lookKey:p.id},kind==='gk'?keeperKit(careerKit(d)):careerKit(d)),r==null||r===''?r:ovrShownOf(p,r),natPos(p),surname(p.name),p.num)+condBar(p,'ptkCond')+'</button>'; }
   // THE MEN MOVE (v161): WITH BALL or WITHOUT tapped, each man's card slides from where he stood to where he goes -- in
   // place of the small lit box that sat off each spot with the other phase's man in it (gone). tokSpots: each card's
@@ -21881,9 +21961,27 @@
   // INSTRUCTIONS, lit, along its top), as in a match. A man tapped: his card has the well, ◀ TACTICS over it (a tap on him
   // again, or on that, and the tactics are back). Hold a man and drop him on another to swap them, as ever; the bench is
   // Selection's. (v260-v264: three boxes -- the pitch, the nine or the bench as rows, his card under the menus)
-  let tacMan=false;   // (v265: a man tapped, his card in the well)
-  function renderTactics(d, phase){ ensureForms(d); const lu=ensureLineup(d);
-    if(statViewRi!=null&&!d.roster[statViewRi]) statViewRi=null; if(statViewRi==null) tacMan=false;
+  // (v274) GAMEPLAN: the same box on all three tabs, the pitch on the left at the same size. FORMATION (mode 'form'): WITH
+  // BALL / WITHOUT, the shape, and a well with the man picked -- where he is now and his rating there, and where he'd go
+  // (the spot under the finger or the mouse, his rating there) or, once moved, where he went -- every other spot showing
+  // what he'd be worth there; BEST 9 small at the foot, on the right. TACTICS (mode 'tac'): WITH BALL / WITHOUT, the width,
+  // the style and INSTRUCTIONS, a man tapped his card (as v265's Training had them)
+  let tacMan=false;   // (v265: a man tapped, his card in the well -- the Tactics tab)
+  function gpSpot(d,ri,phase){ const lu=ensureLineup(d); if(ri===lu.gk) return {pos:'GK',r:ovrShownOf(d.roster[ri],ovrAt(d.roster[ri],'GK','GK'))};
+    const form=phase==='def'?d.formDef:d.formation, slots=careerSlots(form,phase,widthSnap(d.width[phase])), k=lu[phase].indexOf(ri), sl=slots[k], p=d.roster[ri];
+    return sl&&p?{pos:sl.pos,r:ovrShownOf(p,ovrAt(p,sl.role,spotFit(sl))),role:sl.role,fit:spotFit(sl)}:null; }
+  function gpMoveHtml(d,phase){ const M=MGUI.gpLast, ri=MGUI.gpPick!=null?MGUI.gpPick:M?M.ri:null, p=ri!=null&&d.roster[ri];
+    const line=(lbl,x,cls)=>'<div class="gpMvRow'+(cls?' '+cls:'')+'"><i>'+lbl+'</i><b>'+(x?x.pos:'–')+'</b><em>'+(x?x.r:'')+'</em>'+(x&&x.with?'<small>'+mgEsc(x.with)+'</small>':'')+'</div>';
+    if(!p) return '<div class="gpMove" id="gpMove"><div class="gpMvHd dim">POSITION</div>'+line('NOW',null)+line('TO',null,'to')+'</div>';
+    const now=MGUI.gpPick!=null?gpSpot(d,ri,phase):M.from, to=MGUI.gpPick!=null?null:M.to;
+    return '<div class="gpMove on" id="gpMove" data-ri="'+ri+'"><div class="gpMvHd">#'+(p.num||'')+' '+mgEsc(surname(p.name)).toUpperCase()+'</div>'+line(MGUI.gpPick!=null?'NOW':'WAS',now)+line(MGUI.gpPick!=null?'TO':'NOW',to,'to')+'</div>'; }
+  // the well's TO line, as the finger or the mouse goes over a man (el: his card, or null)
+  function gpMoveTo(ri,el){ const box=document.getElementById('gpMove'), d=CAREER&&CAREER.data; if(!box||!d||ri==null) return; const p=d.roster[ri], row=box.querySelector('.gpMvRow.to'); if(!p||!row) return;
+    const role=el&&el.dataset.role, pos=el&&el.dataset.pos, q=el&&d.roster[+el.dataset.ri], sp=el&&gpSpot(d,+el.dataset.ri,tacPhase);
+    row.querySelector('b').textContent=el&&sp?sp.pos:'–'; row.querySelector('em').textContent=el&&role?ovrShownOf(p,ovrAt(p,role,pos)):'';
+    let sm=row.querySelector('small'); if(!sm){ sm=document.createElement('small'); row.appendChild(sm); } sm.textContent=q&&q!==p?'for '+surname(q.name):''; }
+  function renderTactics(d, phase, mode){ ensureForms(d); const lu=ensureLineup(d); mode=mode||'tac';
+    if(statViewRi!=null&&!d.roster[statViewRi]) statViewRi=null; if(statViewRi==null||mode!=='tac') tacMan=false;
     tacPhase=phase;
     const form=phase==='def'?d.formDef:d.formation, w=widthSnap(d.width[phase]), slots=careerSlots(form,phase,w), order=lu[phase];
     const drop=(k,label)=>'<span class="tbDropW"><button class="tbDrop'+(tacDrop===k?' on':'')+'" data-tdrop="'+k+'"><i>'+{form:'SHAPE',width:'WIDTH',style:'STYLE'}[k]+'</i>'+label+' ▾</button>'+(tacDrop===k?tbMenuHtml(d,phase):'')+'</span>';
@@ -21891,18 +21989,31 @@
     const sl=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1];   // (one style, with the ball and without it)
     const seg='<div class="tbSeg"><button class="phTab'+(phase==='atk'?' on':'')+'" data-ctphase="atk">WITH BALL</button><button class="phTab'+(phase==='def'?' on':'')+'" data-ctphase="def">WITHOUT</button></div>';
     const warn=tacNote?'<div class="tacWarn">'+tacNote+'</div>':'';
-    const panel=tacMan?'<div class="mtPanel tacManV"><button class="tplBtn tacBack" data-tman="0"><i class="hic" data-ic="back"></i>TACTICS</button><div class="tacCard" id="cTacRight">'+warn+tbCard(d, statViewRi, phase)+'</div></div>'
+    let panel;
+    if(mode==='form'){ if(MGUI.gpPick!=null&&!d.roster[MGUI.gpPick]) MGUI.gpPick=null;
+      panel='<div class="mtPanel gpForm">'+seg+drop('form',form)+gpMoveHtml(d,phase)+warn+'<span class="mtGap"></span><div class="gpFoot"><button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div></div>'; }
+    else panel=tacMan?'<div class="mtPanel tacManV"><button class="tplBtn tacBack" data-tman="0"><i class="hic" data-ic="back"></i>TACTICS</button><div class="tacCard" id="cTacRight">'+warn+tbCard(d, statViewRi, phase)+'</div></div>'
       :cardSide==='instr'?'<div class="mtPanel mtInsV"><div class="mtInsTop">'+seg+insBtn()+'</div><div class="tacCard" id="cTacRight">'+tbCard(d, statViewRi, phase)+'</div></div>'
-      :'<div class="mtPanel">'+seg+drop('form',form)+drop('width',wl)+drop('style',sl)+insBtn()+warn+'<span class="mtGap"></span><button class="mgBtn go mtGo tbBest" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>';
-    return '<div class="tacB1 tacMt tplPage"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="'+phase+'"><div class="tvF">'+tbMen(d, lu.gk, order, slots, phase)+'</div></div></div>'
+      :'<div class="mtPanel">'+seg+drop('width',wl)+drop('style',sl)+insBtn()+warn+'<span class="mtGap"></span></div>';
+    TOKMARK=null; TOKFIT=mode==='form'&&MGUI.gpPick!=null?d.roster[MGUI.gpPick]:null; if(TOKFIT) TOKMARK={[MGUI.gpPick]:'sel'};
+    const men=tbMen(d, lu.gk, order, slots, phase); TOKMARK=null; TOKFIT=null;
+    return '<div class="tacB1 tacMt tplPage gp'+mode+'"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="'+phase+'"><div class="tvF">'+men+'</div></div></div>'
       +'<div class="tbRight">'+panel+'</div></div></div>'; }
   function setCareerForm(d, phase, form){ ensureForms(d);
     if(phase==='def'){ if(ATK_ONLY.includes(form)||!FORMS[form]) return; d.formDef=form; } else { if(DEF_ONLY.includes(form)||!FORMS[form]) return; d.formation=form; }
     const lu=ensureLineup(d); lu.def=careerMapDef(d);
     tacNote=''; mgSave(d); rerenderOffice(); }
   function setCareerWidth(d, phase, w){ ensureForms(d); d.width[phase]=widthSnap(w); mgSave(d); rerenderOffice(); }
-  // a tap shows his card and instructions on the right (moving him is a drag: see pxDrag below)
+  // a tap shows his card and instructions on the right (moving him is a drag: see pxDrag below). (v274) On GAMEPLAN's
+  // Formation a tap picks him (the well has where he is), a tap on another man moves him there, the two changing places;
+  // on its Selection it picks him or puts him with the man picked (gpSelTap)
+  function gpMoved(d,ri,from){ const to=gpSpot(d,ri,tacPhase); MGUI.gpLast=from&&to?{ri,from,to}:null; MGUI.gpPick=null; }
   function tacticTap(el){ const d=CAREER&&CAREER.data; if(!d)return; ensureLineup(d); const ri=+el.dataset.ri;
+    if(curBldg==='plan'&&curTab.plan==='Selection'){ const k=selList(ensureLineup(d)).indexOf(ri); if(k>=0) gpSelTap(d,k); return; }
+    if(curBldg==='plan'&&curTab.plan!=='Tactics'){ const a=MGUI.gpPick;
+      if(a==null||a===ri){ MGUI.gpPick=a===ri?null:ri; MGUI.gpLast=null; rerenderOffice(); return; }
+      const ae=document.querySelector('#bpBody .ptk[data-tac][data-ri="'+a+'"]'), from=gpSpot(d,a,tacPhase);
+      if(ae){ careerSwap(d,{ri:a,kind:ae.dataset.tac},{ri,kind:el.dataset.tac},tacPhase); mgSave(d); } gpMoved(d,a,from); rerenderOffice(); return; }
     if(tacMan&&statViewRi===ri){ tacMan=false; rerenderOffice(); return; }   // (v265: him again, the tactics again)
     statViewRi=ri; tacMan=true; cardToRate(document.getElementById('bpBody')); rerenderOffice(); }   // (v265: his card has the well; v260-v264 it was always up, under the menus)
   // two men change places (a: the one picked up, b: the one he's put on), as the career's lineup has them
@@ -21938,27 +22049,57 @@
   function qpPlans(d){ const lu=ensureLineup(d), R=d.roster, id=ri=>R[ri]&&R[ri].id, xi=new Set(lu.atk.map(id)), bn=new Set(lu.bench.slice(0,BENCH_N).map(id));
     const ok=q=>q&&xi.has(q.off)&&bn.has(q.on)&&(R.find(p=>p.id===q.on)||{}).role!=='GK';
     return d.qsubs=(Array.isArray(d.qsubs)?d.qsubs:[]).filter(ok).slice(0,SUB_MAX); }
-  function mgSelectTab(d){ const lu=ensureLineup(d), R=d.roster, A=careerSlots(d.formation,'atk'), n8=1+lu.atk.length, L=selList(lu), nb=Math.min(L.length,n8+BENCH_N);
+  // (v274) GAMEPLAN'S SELECTION: the pitch on the left as on its other tabs; on the right THE BENCH, then the men NOT
+  // TAKEN, in a list that scrolls, and under it your QUICK SUBS -- three rows, + to plan one: then a man on the pitch and
+  // one on the bench, either first, and the pair fills the first free row (the last, when all three are planned). Tap a man
+  // (on the pitch or in the list) and then another: they change places, as a drag of one onto the other does. A planned
+  // sub's row dragged onto another changes their order; tapped, its pop-up: when it's suggested in the match (his stamina
+  // under a mark, the match past a minute, either or both), CHANGE (pick the pair again), REMOVE. No words of how
+  function qpTarget(d){ const n=qpPlans(d).length; return MGUI.qpAt!=null?MGUI.qpAt:n<SUB_MAX?n:SUB_MAX-1; }
+  function qpWhen(q){ const a=q.st!=null?'≤'+Math.round(q.st*100)+'%':'', b=q.min!=null?q.min+'′':''; return a&&b?a+(q.both?' & ':' / ')+b:a||b; }
+  function mgSelectTab(d){ const lu=ensureLineup(d), R=d.roster, n8=1+lu.atk.length, L=selList(lu), nb=Math.min(L.length,n8+BENCH_N);
     const plans=qpPlans(d), sel=MGUI.qpSel, byId=id=>R.find(p=>p.id===id), tag=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
-    const pgs=Math.max(1,Math.ceil((L.length-nb)/SEL_RPG)), pg=MGUI.selPg=clamp(MGUI.selPg||0,0,pgs-1);   // (v256: the men not taken, three to a page)
-    const row=k=>{ const p=R[L[k]]; if(!p) return ''; const sl=k===0?{role:'GK',pos:'GK'}:k<n8?A[k-1]:null;
-      const side=k>0&&k<n8?'xi':k>=n8&&k<nb&&p.role!=='GK'?'bench':null, pair=side==='xi'?plans.find(q=>q.off===p.id):side==='bench'?plans.find(q=>q.on===p.id):null;
-      const on=!!(side&&sel&&sel.side===side&&sel.id===p.id)||MGUI.selPick===k;   // (v158: or picked to move, A TAP TO MOVE A MAN)
-      return '<div class="selRow'+(sl?' slot'+fitCls(fitPos(p),sl.role,spotFit(sl)):'')+(p.inj?' inj':'')+(on?' qpOn':'')+(pair?' paired':'')+(k>=nb&&Math.floor((k-nb)/SEL_RPG)!==pg?' selOff':'')+'" data-k="'+k+'"'
-        +(side?' data-mg="qpick" data-side="'+side+'" data-qid="'+p.id+'"':'')+'><span class="slK">'+(k+1)+'</span><span class="slNm">'+(p.inj?'<b class="injX">✚</b>':'')+mgEsc(initName(p.name))+'</span>'
-        +(pair?'<span class="qpTo">'+(side==='xi'?'▸ '+tag(pair.on).split(' ')[0]:'◂ '+tag(pair.off).split(' ')[0])+'</span>':'')
-        +'<span class="slPos">'+(sl?sl.pos:natPos(p))+'</span><span class="slOvr">'+ovrShownOf(p,sl?ovrAt(p,sl.role,spotFit(sl)):p.ovr)+'</span>'+condBar(p,'slCond')+'</div>'; };
-    const hd=t=>'<div class="selHd tplLbl">'+t+'</div>', col=(g,top,a,b)=>{ let h='<div class="selCol" data-grp="'+g+'">'+top; for(let k=a;k<b;k++) h+=row(k); return h+'</div>'; };
-    const pager=pgs<2?'':'<span class="selPg"><button class="selPgB" data-mg="selpg" data-d="-1"'+(pg<=0?' disabled':'')+' aria-label="the men before">◀</button><b>'+(pg+1)+' / '+pgs+'</b>'
-      +'<button class="selPgB" data-mg="selpg" data-d="1"'+(pg>=pgs-1?' disabled':'')+' aria-label="the men after">▶</button></span>';
-    let plan=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k];
-      plan+=q?'<div class="qpRow qpPair"><span class="slK">'+(k+1)+'</span><span class="slNm">'+tag(q.off)+' ▸ '+tag(q.on)+'</span><button class="qpX" data-mg="qpdel" data-k="'+k+'" aria-label="take this sub off the plan">✕</button></div>'
-        :'<div class="qpRow qpPair empty"><span class="slK">'+(k+1)+'</span><span class="slNm">–</span></div>'; }
-    const now=MGUI.selPick!=null?'Now the man to swap him with (him again: let go).':sel?'Now a man '+(sel.side==='xi'?'on the bench':'on the pitch')+' to pair him with.':'';
-    return '<div class="selB selTpl tplPage"><div class="tplBox selBox">'+col('xi',hd('ON THE PITCH'),0,n8)+'</div>'
-      +'<div class="tplBox selBox">'+col('bench',hd('THE BENCH'),n8,nb)+col('rest','<div class="selRestHd">'+hd('NOT TAKEN')+pager+'</div>',nb,L.length)+'</div>'
-      +'<div class="tplBox selBox"><div class="selCol qpCol" data-grp="qs">'+hd('QUICK SUBS · '+plans.length+' OF '+SUB_MAX)+plan+'</div>'+(now?'<div class="tplWell qpNow">'+now+'</div>':'')
-      +'<div class="tplLbl qpHowL"><span class="qpHow" data-xpl="Tap a man on the pitch, then one on the bench: in the match they\u2019re first on your quick subs. Your keeper or a man not taken, tapped, then anyone: they swap.">HOW IT WORKS</span></div></div></div>'; }   // (v177's how, a tap away: J1, no sentence on the page)
+    const qm=!!MGUI.qpMode, tgt=qm?qpTarget(d):-1, pick=MGUI.selPick!=null?R[L[MGUI.selPick]]:null, psl=MGUI.selPick>0&&MGUI.selPick<n8?careerSlots(d.formation,'atk')[MGUI.selPick-1]:null;   // (a man of the eight picked: the list's ratings at his spot)
+    const row=k=>{ const p=R[L[k]]; if(!p) return ''; const bench=k<nb, pl=bench?plans.findIndex(q=>q.on===p.id):-1;
+      const on=MGUI.selPick===k||(qm&&sel&&sel.side==='bench'&&sel.id===p.id), can=qm&&bench&&p.role!=='GK';
+      return '<div class="selRow gpRow'+(p.inj?' inj':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+'" data-k="'+k+'"><span class="slK">'+(k+1)+'</span><span class="slNm">'+(p.inj?'<b class="injX">✚</b>':'')+mgEsc(initName(p.name))+'</span>'
+        +(pl>=0?'<span class="qpTo">QS'+(pl+1)+'</span>':'')+'<span class="slPos">'+natPos(p)+'</span><span class="slOvr'+(psl?' at':'')+'">'+ovrShownOf(p,psl?ovrAt(p,psl.role,spotFit(psl)):p.ovr)+'</span>'+condBar(p,'slCond')+'</div>'; };
+    let list=''; for(let k=n8;k<nb;k++) list+=row(k); if(L.length>nb){ list+='<div class="gpSub">NOT TAKEN</div>'; for(let k=nb;k<L.length;k++) list+=row(k); }
+    let plan=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k], lit=k===tgt, part=lit&&sel?(sel.side==='xi'?tag(sel.id)+' ▸ ?':'? ▸ '+tag(sel.id)):'';
+      plan+=q&&!part?'<div class="qpRow gpQs'+(lit?' on':'')+'" data-qk="'+k+'"><i class="qpGrip">≡</i><span class="slK">'+(k+1)+'</span><span class="slNm">'+tag(q.off)+' ▸ '+tag(q.on)+'</span>'+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
+        :'<div class="qpRow gpQs empty'+(lit?' on':'')+'"><i class="qpGrip"></i><span class="slK">'+(k+1)+'</span><span class="slNm">'+(part||'–')+'</span></div>'; }
+    // the pitch, as on the other tabs: the man picked lit, and every spot what he'd be worth there; for a quick sub, the man to come off
+    TOKMARK={}; if(MGUI.selPick!=null&&L[MGUI.selPick]!=null) TOKMARK[L[MGUI.selPick]]='sel'; if(qm&&sel&&sel.side==='xi'){ const ri=R.findIndex(p=>p.id===sel.id); if(ri>=0) TOKMARK[ri]='offSel'; }
+    if(qm) for(const ri of lu.atk) if(!TOKMARK[ri]) TOKMARK[ri]='qpCan';
+    TOKFIT=pick&&MGUI.selPick>=n8?pick:null;
+    const form=d.formation, slots=careerSlots(form,'atk',widthSnap(d.width.atk)), men=tbMen(d,lu.gk,lu.atk,slots,'atk'); TOKMARK=null; TOKFIT=null;
+    const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tag):'';
+    return '<div class="tacB1 tacMt tplPage gpSelT"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="atk"><div class="tvF">'+men+'</div></div></div>'
+      +'<div class="tbRight"><div class="mtPanel gpSel"><div class="gpHd"><span>THE BENCH</span><b>'+Math.max(0,nb-n8)+'</b></div>'
+      +'<div class="gpListW"><div class="gpList plPane" data-pl="GP:plan/Selection">'+list+'</div><div class="plFade end"><b class="plMore"></b></div></div>'
+      +'<div class="gpHd qs"><span>QUICK SUBS · '+plans.length+' OF '+SUB_MAX+'</span><button class="gpAdd'+(qm?' on':'')+'" data-mg="qpmode" aria-label="'+(qm?'stop planning a quick sub':'plan a quick sub')+'">'+(qm?'✕':'+')+'</button></div>'
+      +'<div class="gpQsList">'+plan+'</div></div></div></div>'+pop+'</div>'; }
+  // a quick sub's pop-up: when the match suggests it
+  function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
+    const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
+    const step=(a,v,txt,on)=>'<span class="gpStep'+(on?'':' off')+'"><button class="mgAdj" data-mg="'+a+'" data-d="-1"'+(on?'':' disabled')+' aria-label="less">−</button><b>'+txt+'</b><button class="mgAdj" data-mg="'+a+'" data-d="1"'+(on?'':' disabled')+' aria-label="more">+</button></span>';
+    return '<div class="gpPop" data-mg="qpclose"><div class="gpPopC tplBox" data-mg="qpstay" role="dialog" aria-label="quick sub '+(k+1)+'"><div class="tplWell gpPopHd"><span>QUICK SUB '+(k+1)+'</span><b>'+tag(q.off)+' ▸ '+tag(q.on)+'</b></div>'
+      +'<span class="tplLbl">SUGGEST IT WHEN</span>'
+      +'<div class="gpPopRow">'+tg(st,'qpst')+'<span class="gpPopL">HIS STAMINA UNDER</span>'+step('qpstd',q.st,st?Math.round(q.st*100)+'%':'–',st)+'</div>'
+      +'<div class="gpPopRow">'+tg(mn,'qpmn')+'<span class="gpPopL">THE MATCH PAST</span>'+step('qpmnd',q.min,mn?q.min+'′':'–',mn)+'</div>'
+      +(st&&mn?'<div class="tplSeg gpBoth"><button class="tplSegB'+(q.both?'':' lit')+'" data-mg="qpboth" data-v="0">EITHER</button><button class="tplSegB'+(q.both?' lit':'')+'" data-mg="qpboth" data-v="1">BOTH</button></div>'
+        :'<div class="gpPopNone">'+(st||mn?'':'ALWAYS FIRST ON THE LIST')+'</div>')
+      +'<div class="gpPopFoot"><button class="tplBtn" data-mg="qpchg" data-k="'+k+'">CHANGE</button><button class="tplBtn" data-mg="qpdel" data-k="'+k+'">REMOVE</button><button class="tplBtn pri" data-mg="qpclose">DONE</button></div></div></div>'; }
+  // a man of the list (k: his place in selList) or of the pitch tapped on the Selection tab
+  function gpSelTap(d,k){ const lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), p=d.roster[L[k]]; if(!p) return;
+    if(MGUI.qpMode){ const side=k>0&&k<n8?'xi':k>=n8&&k<nb&&p.role!=='GK'?'bench':null;
+      if(!side){ showNote(k===0?'Not your keeper: a man of the eight on the pitch.':k>=nb?surname(p.name)+' isn’t on the bench.':'Not a keeper: one of the bench.','var(--warn)'); return; }
+      const sel=MGUI.qpSel; if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===p.id?null:{side,id:p.id}; rerenderOffice(); return; }
+      const off=side==='xi'?p.id:sel.id, on=side==='bench'?p.id:sel.id; qpPairAt(d,off,on,qpTarget(d)); MGUI.qpMode=false; MGUI.qpSel=null; MGUI.qpAt=null; mgSave(d); rerenderOffice(); return; }
+    selTap(d,k); }
+  // the pair into row k of the plan (each man out of any other row he was in)
+  function qpPairAt(d,off,on,k){ const plans=qpPlans(d), keep=plans[k]&&plans[k].off===off&&plans[k].on===on?plans[k]:null, rest=plans.filter((x,i)=>i!==k&&x.off!==off&&x.on!==on);
+    rest.splice(Math.min(k,rest.length),0,keep||{off,on}); d.qsubs=rest.slice(0,SUB_MAX); }
   const SEL_RPG=3;   // (v256: three men not taken to a page, under the bench's five: every phone has room for them at 28 high, 26 on a short one)
   // a man moved by a drag onto a place among the men not taken: that page shows, him on it
   function selShowK(d,k){ const lu=ensureLineup(d), L=selList(lu), nb=Math.min(L.length,1+lu.atk.length+BENCH_N); if(k>=nb) MGUI.selPg=Math.floor((k-nb)/SEL_RPG); }
@@ -21983,10 +22124,10 @@
   // (v262) a swap that would put a man who's hurt in the nine or on the bench: him, else null
   function selHurtIn(d,from,to){ const lu=ensureLineup(d), L=selList(lu), nb=Math.min(L.length,1+lu.atk.length+BENCH_N), R=d.roster, a=R[L[from]], b=R[L[to]];
     return to<nb&&a&&a.inj?a:from<nb&&b&&b.inj?b:null; }
-  function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }
+  function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }   // (v274: GAMEPLAN's Selection, the pitch's men too: see gpSelTap)
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); rerenderOffice(); }
-  function rerenderOffice(){ if(curBldg==='train'||curBldg==='finance') paintBuilding(); }
+  function rerenderOffice(){ if(curBldg==='plan'||curBldg==='squad') paintBuilding(); }
   function showNote(msg,color){ const el=document.getElementById('chNote'); if(!el)return; el.textContent=msg; el.style.color=color||'var(--warn)'; el.style.display='block'; clearTimeout(showNote._t); showNote._t=setTimeout(()=>{ el.style.display='none'; },6000); }
   // ---- Stadium screen ----
   function stadPrice(d){ const ft=FIN_TIER[d.tier]||FIN_TIER[1]; return d.ticketPrice!=null?d.ticketPrice:ft.price; }
@@ -22046,7 +22187,7 @@
     h+=row('seats','SEATS',k?(E.seats?'<em>+'+E.seats.toLocaleString()+'</em>':'')+'<b>'+cap.toLocaleString()+'</b>':'<b class="warn">NOT BUILT</b>',k?capFirst(the)+': '+cap.toLocaleString()+' seats'+(prem?' ('+prem+' among them)':'')+(E.seats?'; '+E.seats.toLocaleString()+' built on.':'.'):capFirst(the)+' isn’t built yet: it comes with the covered stands, or build it now (STAND LEVEL).');
     h+=row('fans','LAST CROWD',G.length?'<b class="'+(pct>=95?'good':pct<50?'warn':'')+'">'+att.toLocaleString()+' · '+pct+'%</b>':'<b>—</b>',G.length?'The last home game: '+att.toLocaleString()+' in '+the+', '+pct+'% of its '+gcap.toLocaleString()+' seats.':'Nobody’s sat in '+the+' at a home game yet.');
     h+=row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+kMoney(deal.wk)+'/WK · S'+deal.until+'</b>':k<3?'<b class="warn">COVERED STAND</b>':'<b class="good">FREE</b>',
-      deal?deal.sp.name+' pay '+money(deal.wk)+' a week for its name, till the end of season '+deal.until+'.':k<3?'Its name is open to sponsors once it’s a covered stand (its level 3).':'Its name is open to sponsors: they call in Monday’s papers (Finances, Sponsors).');
+      deal?deal.sp.name+' pay '+money(deal.wk)+' a week for its name, till the end of season '+deal.until+'.':k<3?'Its name is open to sponsors once it’s a covered stand (its level 3).':'Its name is open to sponsors: they call in Monday’s papers (the Stadium’s Sponsors).');
     h+=row('ticket','BOARDS','<div class="sgAds">'+ads.map(a=>spChip(a.sp)).join('')+Array.from({length:Math.max(0,nb-ads.length)},()=>'<span class="sgFree">FREE</span>').join('')+'</div><b>'+ads.length+' OF '+nb+'</b>',
       'Ad boards along it: '+ads.length+' of '+nb+' taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+money(a.wk)+' a week').join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in Monday’s papers.');
     // a card: its pips, then its button (what it brings and costs; greyed with why it can't) or what it waits for (off)
@@ -22065,7 +22206,7 @@
   function renderStadiumTab(d, tab){ const f=computeFinance(d), S=stadOf(d), L=STAD_LEVELS[S.lvl]; let h='';
     if(tab==='Stands'){ h+=stadPlan(d,f);   // (v175: a plan of the ground, its levels a path -- J4; it was two pictures and four sentences)
     } else if(tab==='Sponsors'){
-      // (v264) SPONSORS, in Finances: what they pay up top, as before; then a box of two views. YOUR SPONSORS: each deal
+      // (v264) SPONSORS, the Stadium's (v274; Finances' v263-v273): what they pay up top, as before; then a box of two views. YOUR SPONSORS: each deal
       // the club has, a row each (what it's for -- a board says which stand it's along -- the firm, its size, what it
       // pays and till when; its bonus under it), and a row of what's OPEN to them and what waits for a bigger ground or
       // the cabin. OFFERS: who calls now (the size of firm the club's got to), and the offers waiting, SIGN or NO (they
@@ -22079,7 +22220,7 @@
       for(const x of STANDS) if(S.deals[x.id]) mine.push([x.id,x.n.toUpperCase(),S.deals[x.id]]);
       if(S.deals.ground) mine.push(['ground','GROUND',S.deals.ground]);
       for(const a of S.ads) mine.push(['board','BOARD',a]);
-      h+='<div class="tplBox tplRows stBox" data-pages="ST:finance/'+(view==='now'?'Sponsors':'Offers')+'">';   // (v259: in a box, paged)
+      h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/'+(view==='now'?'Sponsors':'Offers')+'">';   // (v259: in a box, paged)
       h+='<div class="spSeg"><button class="spSegB'+(view==='now'?' on':'')+'" data-stad="spview" data-v="now"><i class="hic" data-ic="sponsor"></i>YOUR SPONSORS · '+mine.length+'</button>'
         +'<button class="spSegB'+(view==='offers'?' on':'')+(off.length?' new':'')+'" data-stad="spview" data-v="offers"><i class="hic" data-ic="mail"></i>OFFERS · '+off.length+'</button></div>';
       if(view==='now'){
@@ -22490,14 +22631,14 @@
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
     club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
-    train:   {title:'TRAINING', sub:'the training pitch: your tactics, who you take and your subs, the pitch and your coaches', tabs:['Tactics','Selection','Pitch','Staff']},   // (v269: Staff its tab again -- v263-v268 a page of its own on the rail)
-    squad:   {title:'SQUAD', sub:'how your players feel: their moods, their characters and the armband', tabs:null},   // (v269: on the rail in STAFF's place)
+    plan:    {title:'GAMEPLAN', sub:'your formation, who you take and your subs, and your tactics', tabs:['Formation','Selection','Tactics']},   // (v274: Training's Tactics and Selection, a page of their own)
+    train:   {title:'TRAINING', sub:'the training pitch and your coaches', tabs:['Pitch','Staff']},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN)
+    squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
     physio:  {title:'PHYSIO', sub:'stamina on match day, and injuries', tabs:null},
     scouting:{title:'SCOUTING', sub:'what a player is really worth', tabs:['Reports','Assignments','Network']},
     academy: {title:'ACADEMY', sub:'your own youngsters, and their coach', tabs:['Prospects','Coach','Facilities']},
-    stadium: {title:'STADIUM', sub:'tickets and stands', tabs:['Ticket','Stands']},   // (v263: Money as TICKET, its books to Finances; Sponsors to Finances)
-    finance: {title:'FINANCES', sub:'the money, contracts and sponsors', tabs:['Overview','Contracts','Sponsors']},   // (v263)
+    stadium: {title:'STADIUM', sub:'tickets, stands and sponsors', tabs:['Ticket','Stands','Sponsors']},   // (v263: Money as TICKET; v274: Sponsors back, and FINANCES gone: its Contracts to the Squad, its Overview with it)
     review:  {title:'SEASON REVIEW', sub:'how the season went', tabs:null},
     decor:   {title:'DECORATE', sub:'trees, flowers and things for the campus', tabs:['Trees','Garden','Plaza']},
     news:    {title:'NEWS', sub:'the club’s news', tabs:null},   // (v263: the hub's NEWS box -- the Clubhouse's News before)
@@ -22635,35 +22776,32 @@
     if(DECOR_CL===k) L.push(['decorate','DECORATIONS',true,'TREES, GARDEN, PLAZA',by+' opens DECORATE: trees, flowers and things for the campus.']);
     if(k===2) L.push(['shirt','SHIRT SPONSOR',true,'ON OFFER',by+' opens the shirt to sponsors: their offers come in the Monday papers.']);
     return L; }
-  function mgTownHall(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, top=L>=mx, nx=L+1, N=top?null:CLUB_LV[nx], b=Math.round(d.budget||0), why=top?null:bldBlock(d,'club');
+  // (v274) THE LEVELS TAP: on the left each level a button, its cost under it (BUILT for one you have), no money
+  // against the next (the bank's top right, in the head); on the right what the level picked has -- the one you're at
+  // first: everything open at it -- and a level to come, what it would unlock, NEW by what it puts up, UPGRADE under
+  // them for the next one
+  function thHave(k){ const L=[];   // everything open at clubhouse k: [icon, NAME, new?, what, in words] a row
+    for(const id of TH_IDS){ const c=bldCapAt(id,k); if(!c) continue; const nm=id==='stadium'?'the stadium':BLD_NAME[id], lv=id==='stadium'&&STAD_LEVELS[c]?' ('+STAD_LEVELS[c].n.toLowerCase()+')':'';
+      L.push([BLD_IC[id],TH_NM[id],false,c===1?'LEVEL 1':'UP TO LEVEL '+c,capFirst(nm)+' can go up to level '+c+lv+' with clubhouse '+k+'.']); }
+    if(k>=DECOR_CL) L.push(['decorate','DECORATIONS',false,'OPEN','DECORATE is open: trees, flowers and things for the campus.']);
+    if(k>=2) L.push(['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors: their offers come in the Monday papers.']);
+    return L; }
+  function mgTownHall(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, top=L>=mx, nx=L+1, b=Math.round(d.budget||0), why=top?null:bldBlock(d,'club');
+    const sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:L, S=CLUB_LV[sel];
     let l='<div class="bpPic">'+bldPic(d,CAMPUS_META.club[L],'club'+L)+'</div><div class="clId bpLvl'+(top?' lit':'')+'"><span class="clChip" data-xpl="'+xq(CLUB_LV[L].n+': clubhouse '+L+' of '+mx+'.')+'">'+CLUB_LV[L].n.toUpperCase()+'</span><span class="clChip">LEVEL '+L+' OF '+mx+'</span></div>';
-    const node=k=>{ const st=k<L?'done':k===L?'now':k===nx?'next':'later', C=CLUB_LV[k], B=thBrings(k);
-      return '<span class="clNode '+st+'" data-xpl="'+xq('Level '+k+', '+C.n.toLowerCase()+(k>L&&C.cost?': '+money(C.cost):'')+'. '+(k===1?'Where every club starts.':'It unlocks '+andList(B.map(x=>x[1].toLowerCase()))+'.'))+'"><b>'+(st==='done'?'✓ ':'')+'LEVEL '+k+'</b>'
-        +(st==='next'?'<em>'+kPrice(C.cost)+'</em>':'')+'</span>'; };
-    l+='<span class="tplLbl">LEVELS</span><div class="clNodes">'+Array.from({length:mx},(_,i)=>node(i+1)).join('')+'</div>';
-    l+=top?'<div class="clGo"><span class="clHave" data-xpl="The hall: the best clubhouse there is.">Nothing more to build</span></div>'
-      :'<div class="clGo"><span class="clHave'+(b<N.cost?' short':'')+'" data-xpl="'+xq(capFirst(N.n.toLowerCase())+' (clubhouse '+nx+') costs '+money(N.cost)+'; you have '+money(b)+'.')+'">'+kMoney(Math.max(0,b))+' / '+kPrice(N.cost)+'</span></div>';
-    const row=x=>'<div class="thRow'+(top?' top':'')+'" data-xpl="'+xq(x[4])+'"><i class="hic" data-ic="'+x[0]+'"></i><span>'+x[1]+'</span>'+(x[2]&&!top?'<em>NEW</em>':'')+'<b>'+x[3]+'</b></div>';
+    const node=k=>{ const st=k<L?'done':k===L?'now':k===nx?'next':'later';
+      return '<button class="clNode '+st+(k===sel?' pick':'')+'" data-mg="thlv" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><b>'+(st==='done'?'✓ ':'')+'LEVEL '+k+'</b></button>'; };
+    const cost=k=>{ const C=CLUB_LV[k]; return k<=L?'<span class="thCost dim">'+(k===L?'NOW':'BUILT')+'</span>'
+      :'<span class="thCost'+(k===nx&&b<C.cost?' short':'')+'" data-xpl="'+xq(capFirst(C.n.toLowerCase())+' (clubhouse '+k+') costs '+money(C.cost)+(k===nx?'; you have '+money(b)+'.':'.'))+'">'+kPrice(C.cost)+'</span>'; };
+    l+='<span class="tplLbl">LEVELS</span><div class="clNodes">'+Array.from({length:mx},(_,i)=>node(i+1)).join('')+'</div><div class="clNodes thCosts">'+Array.from({length:mx},(_,i)=>cost(i+1)).join('')+'</div>';
+    const row=(x,have)=>'<div class="thRow'+(have?' top':'')+'" data-xpl="'+xq(x[4])+'"><i class="hic" data-ic="'+x[0]+'"></i><span>'+x[1]+'</span>'+(x[2]&&!have?'<em>NEW</em>':'')+'<b>'+x[3]+'</b></div>';
     let r;
-    if(top){ const all=TH_IDS.map(id=>{ const c=bldCapAt(id,L), nm=id==='stadium'?'the stadium':BLD_NAME[id]; return [BLD_IC[id],TH_NM[id],false,'UP TO LEVEL '+c,capFirst(nm)+' can go up to level '+c+', as far as it goes.']; })
-        .concat([['decorate','DECORATIONS',false,'OPEN','DECORATE is open: trees, flowers and things for the campus.'],['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors.']]);
-      r='<div class="tplWell thWell"><span><i class="hic" data-ic="yes"></i>EVERYTHING OPEN</span><b>'+CLUB_LV[L].n.toUpperCase()+'</b></div>'+all.map(row).join(''); }   // (no button: seven rows and it fill the page at 340 high)
-    else r='<div class="tplWell thWell"><span><i class="hic" data-ic="upgrade"></i>LEVEL '+nx+' UNLOCKS</span><b>'+N.n.toUpperCase()+'</b></div>'+thBrings(nx).map(row).join('')
-      +'<div class="clGo bpAct"><button class="tplBtn pri" data-mg="up" data-b="club"'+(why?' disabled data-xpl="'+xq(why)+'"':'')+'><i class="hic" data-ic="upgrade"></i>UPGRADE · '+kPrice(N.cost)+'</button></div>';
+    if(sel===L) r='<div class="tplWell thWell"><span><i class="hic" data-ic="yes"></i>'+(top?'EVERYTHING OPEN':'OPEN AT LEVEL '+L)+'</span><b>'+S.n.toUpperCase()+'</b></div>'+thHave(L).map(x=>row(x,true)).join('');
+    else if(sel<L) r='<div class="tplWell thWell"><span><i class="hic" data-ic="yes"></i>LEVEL '+sel+' OPENED</span><b>'+S.n.toUpperCase()+'</b></div>'+thBrings(sel).map(x=>row(x,true)).join('');
+    else r='<div class="tplWell thWell"><span><i class="hic" data-ic="upgrade"></i>LEVEL '+sel+' WOULD UNLOCK</span><b>'+S.n.toUpperCase()+'</b></div>'+thBrings(sel).map(x=>row(x,false)).join('')
+      +'<div class="clGo bpAct">'+(sel===nx?'<button class="tplBtn pri" data-mg="up" data-b="club"'+(why?' disabled data-xpl="'+xq(why)+'"':'')+'><i class="hic" data-ic="upgrade"></i>UPGRADE · '+kPrice(S.cost)+'</button>'
+        :'<span class="tplBtn off" data-xpl="'+xq('Level '+sel+' comes after level '+(sel-1)+': build '+CLUB_LV[nx].n.toLowerCase()+' (level '+nx+') first.')+'">LEVEL '+nx+' FIRST</span>')+'</div>';
     return '<div class="bpTpl tplPage thTpl"><div class="tplBox bpL">'+l+'</div><div class="tplBox bpR">'+r+'</div></div>'; }
-  // (v263) FINANCES' OVERVIEW: four tiles across the top -- the bank, a week's money (pre-season, what the shirts bring),
-  // the wages a week, the season's transfers, in and out -- then the books in a box that scrolls, N MORE at its foot as a
-  // list has it (v263-v264: paged; the Stadium's Money had them, v259-v262, under the tickets)
-  function mgFinanceOverview(d){ const f=computeFinance(d), b=Math.round(d.budget||0), pre=d.phase==='summer'||d.phase==='winter', nv=pre?shirtSales(d).wk:weekNetNow(d,f);
-    const T=(d.tx||[]).filter(x=>x.s===d.season), spent=T.filter(x=>x.dir==='in').reduce((a,x)=>a+x.fee,0), got=T.filter(x=>x.dir==='out').reduce((a,x)=>a+x.fee,0), net=got-spent;
-    const sg=v=>(v<0?'−':'+')+money(Math.abs(Math.round(v)));
-    const tile=(l,v,x,col)=>'<div class="clTile" data-xpl="'+xq(x)+'"><i class="clLbl">'+l+'</i><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
-    return '<div class="stTpl tplPage fnTpl"><div class="stTiles">'
-      +tile('BANK',(b<0?'−':'')+money(Math.abs(b)),'Budget: '+money(b)+(b<0?', in the red: you can’t buy or sign anyone until you’re back in the black. Selling still works.':'.'),b<0?'var(--bad)':'')
-      +tile(pre?'A WEEK, PRE-SEASON':'A WEEK',sg(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+sg(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
-      +tile('WAGES','−'+money(Math.round(f.wageWk)),'The wages: '+money(Math.round(f.wageWk))+' a week, your players’ and your coaches’.')
-      +tile('TRANSFERS',T.length?sg(net):'–','This season’s transfers: '+money(spent)+' spent, '+money(got)+' received.',T.length?(net>=0?'var(--good)':'var(--bad)'):'')
-      +'</div><div class="tplBox tplRows stBox fnBooks"><div class="fnScroll plPane" data-pl="FN:finance/Overview">'+mgFinanceTab(d,true)+'</div><div class="plFade end"><b class="plMore"></b></div></div></div>'; }   // (v265: it scrolls)
   // A BUILDING'S SCREEN (v173, the handoff's J4): one screen for the training pitch, the physio, the scouts' network
   // and the academy's facilities -- and for one not yet up. Its picture; its name and its level as pips (or NOT BUILT,
   // or the clubhouse it waits for, as a chip); what it does as the numbers it changes, a tile each (o.tiles(level):
@@ -22802,8 +22940,6 @@
   function mgChipBtns(key,opts,cur){ return opts.map(o=>'<button class="mgChip'+(String(o[0])===String(cur)?' on':'')+'" data-mg="filt" data-k="'+key+'" data-v="'+o[0]+'">'+o[1]+'</button>').join(''); }
   function mgChips(key,opts,cur){ return '<div class="mgFilters fitKeep">'+mgChipBtns(key,opts,cur)+'</div>'; }
   // ...the league to look in, a step at a time (one line with the positions: more of the list on each page)
-  function mgTierStep(t){ return '<span class="mgTierStep"><button class="mgAdj" data-mg="filt" data-k="tier" data-v="'+Math.max(1,t-1)+'"'+(t<=1?' disabled':'')+'>◀</button>'
-    +'<b>'+MG_LEAGUE[t]+'</b><button class="mgAdj" data-mg="filt" data-k="tier" data-v="'+Math.min(4,t+1)+'"'+(t>=4?' disabled':'')+'>▶</button></span>'; }
   function mgStep(act,label){ return '<div class="mgStep"><button class="mgAdj" data-mg="'+act+'" data-dir="-1">−</button><b>'+label+'</b><button class="mgAdj" data-mg="'+act+'" data-dir="1">+</button></div>'; }
   function mgYears(){ const y=MGUI.years||2; return mgStep('yrs',y+' season'+(y>1?'s':'')); }
   function mgBars(p){ const st=mgStats(p); let h='<div class="mgBars">';
@@ -23043,8 +23179,8 @@
     const row=(cls,md,nm,right,home)=>'<div class="mgFx'+(cls?' '+cls:'')+'"><span class="md">'+md+'</span><span class="nm">'+(home?'<i class="hic" data-ic="home"></i>':'')+nm+'</span>'+right+'</div>';
     const rate=id=>'<span class="fxR">'+clubRating(d,id,true)+'</span>', NEXT='<span class="fxNext">NEXT</span>';
     const none=mine.length?'':'<span class="tplPanel fxNone" data-xpl="'+xq(!cur?'The cups start with next season.':d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">'+(cur?'NO CUPS':'NO CUPS YET')+'</span>';
-    let h='<div class="tplBox fxBox tplRows tplPage" data-pages="FX:fixtures/Fixtures"><div class="fxTop fitKeep">'+tplSeg('fxc',[['lg',MG_LEAGUE[d.tier].toUpperCase()]].concat(mine.map(k=>[k,CUP[k].name.toUpperCase()])),on)+none+'</div>'
-      +'<div class="fxCols fitKeep"><span class="md">WEEK</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div>';
+    let h='<div class="tplBox fxBox tplRows tplPage tplScrolls"><div class="fxTop">'+tplSeg('fxc',[['lg',MG_LEAGUE[d.tier].toUpperCase()]].concat(mine.map(k=>[k,CUP[k].name.toUpperCase()])),on)+none+'</div>'
+      +'<div class="fxCols"><span class="md">WEEK</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div><div class="tplScroll plPane" data-pl="FX:fixtures/Fixtures" data-plat=".next">';   // (v274: the games scroll under their heads, from the next one; they went over pages)
     if(on==='lg') L.fx.forEach((day,i)=>{ const m=day.find(x=>x[0]===d.clubId||x[1]===d.clubId);
       if(m){ const home=m[0]===d.clubId, opp=home?m[1]:m[0], next=nx&&nx.kind==='league'&&i===d.md;
         h+=row(next?'next':'',i+1,(home?'vs ':'at ')+mgEsc(mgNameOf(d,opp)),m[2]!=null?res(home?m[2]:m[3],home?m[3]:m[2]):next?NEXT:rate(opp),home); }
@@ -23063,8 +23199,8 @@
         else if(on!=='cl'&&((CC.r[r]||{}).byes||[]).includes(d.clubId)) h+=row('cup',K.rs[r],'a bye: through to the '+K.rounds[r+1].toLowerCase(),'<span></span>');
         else if(/^IN THE/.test(run)&&!drawnNext&&(on!=='cl'||r>=6)){ drawnNext=true; h+=row('cup',K.rs[r],rn.toLowerCase()+', not drawn yet','<span></span>'); } });
       if(on==='cl'){ const G=CC.gr.find(g=>g.ids.includes(d.clubId));
-        if(G) h+='<div class="bpSect fitBreak">YOUR GROUP</div>'+mgTableOf(G.ids,G.fx).map((r,i)=>'<div class="mgFx'+(r.id===d.clubId?' you':'')+'"><span class="md">'+(i+1)+'</span><span class="nm">'+mgEsc(mgNameOf(d,r.id))+'</span><span>'+r.p+' played · '+r.pts+' pts</span></div>').join(''); } }
-    return h+'</div>'; }
+        if(G) h+='<div class="bpSect">YOUR GROUP</div>'+mgTableOf(G.ids,G.fx).map((r,i)=>'<div class="mgFx'+(r.id===d.clubId?' you':'')+'"><span class="md">'+(i+1)+'</span><span class="nm">'+mgEsc(mgNameOf(d,r.id))+'</span><span>'+r.p+' played · '+r.pts+' pts</span></div>').join(''); } }
+    return h+'</div><div class="plFade end"><b class="plMore"></b></div></div>'; }
   // the cups this season, a line each: how far you've gone in each you're in (your Champions League group's table too)
   function mgCupsSum(d){ const C=d.cup, cur=C&&!C.off&&C.s===d.season; let h='';
     if(!cur) return '<div class="mgSum"><span class="clChip dim" data-xpl="The cups start with next season.">NO CUPS YET</span></div>';   // (v177: J1 -- a chip, the why a tap away)
@@ -23102,7 +23238,17 @@
   const mkArchOpts=pos=>[['ALL','ALL']].concat(Object.keys(STYLES).filter(k=>pos==='ALL'||STYLES[k].sub===pos).map(k=>[k,STYLES[k].name,STYLES[k].sub]));
   // (v262) the TEAM filter's choices: ALL, then the league's clubs (yours not among them) by name
   // (each [id, name, code, code]: the menu has the name, its code before it; the button, set, the code, as the rows have it)
-  const mkClubOpts=(d,t)=>[['ALL','ALL']].concat((d.div[t]||[]).filter(id=>id!==d.clubId&&d.world.clubs[id]).map(id=>{ const c=d.world.clubs[id], k=c.code||c.name.slice(0,3).toUpperCase(); return [String(id),c.name,k,k]; }).sort((a,b)=>a[1].localeCompare(b[1])));
+  const mkClubOpts=(d,t)=>[['ALL','ALL']].concat(mkDivIds(d,t).filter(id=>id!==d.clubId&&d.world.clubs[id]).map(id=>{ const c=d.world.clubs[id], k=c.code||c.name.slice(0,3).toUpperCase(); return [String(id),c.name,k,k]; }).sort((a,b)=>a[1].localeCompare(b[1])));
+  // (v274) THE LIST'S FILTERS: DIVISION a menu (the four, and the Champions Cup while you're in it -- it starts on that,
+  // else on your own), POS and TEAM, from the left; SORT an icon on the right, its menu as the others; a position
+  // picked, its types a row of chips under them, none lit till one's tapped (IN BUDGET gone)
+  const mkInCL=d=>{ const C=d.cup; return !!(C&&!C.off&&C.s===d.season&&C.cl&&C.cl.in.includes(d.clubId)); };
+  const mkDivOpts=d=>[1,2,3,4].map(t=>[t,MG_LEAGUE[t].toUpperCase()]).concat(mkInCL(d)?[['cl',CUP.cl.name.toUpperCase(),undefined,'CHAMPIONS CUP']]:[]);
+  const mkDivIds=(d,t)=>t==='cl'?(mkInCL(d)?d.cup.cl.in:[]):(d.div[t]||[]);
+  const mkDivFor=(d,c)=>c.tier>=1&&c.tier<=4&&(d.div[c.tier]||[]).includes(c.id)?c.tier:mkInCL(d)&&d.cup.cl.in.includes(c.id)?'cl':c.tier;   // (v274: the list a man's club is in: a club from abroad, the Champions Cup's)
+  const mkDivOf=d=>MGUI.tier!=null&&(MGUI.tier==='cl'?mkInCL(d):MGUI.tier>=1&&MGUI.tier<=4)?MGUI.tier:mkInCL(d)?'cl':d.tier;
+  const mkSortBtn=(opts,cur)=>{ const o=opts.find(x=>x[0]===cur)||opts[0]; return '<button class="tbDrop mkDrop mkSort'+(MGUI.drop==='sort'?' on':'')+'" data-mg="mdrop" data-k="sort" aria-label="sort: '+o[1]+'"><i class="hic" data-ic="sort"></i></button>'; };
+  const mkTypes=(pos,arch)=>pos==='ALL'?'':'<div class="mkTypes">'+mkArchOpts(pos).slice(1).map(x=>'<button class="mgChip'+(x[0]===arch?' on':'')+'" data-mg="filt" data-k="arch" data-v="'+(x[0]===arch?'ALL':x[0])+'">'+mgEsc(x[1]).toUpperCase()+'</button>').join('')+'</div>';
   function mkDrop(key,label,opts,cur){ const o=opts.find(x=>String(x[0])===String(cur))||opts[0];
     const set=key==='sort'||o!==opts[0];   // (v257: on the template's one line, the label till it's set, then what it's set to; SORT always what it sorts on)
     return '<button class="tbDrop mkDrop'+(MGUI.drop===key?' on':'')+(set?' set':'')+'" data-mg="mdrop" data-k="'+key+'" aria-label="'+label+'"><i>'+label+'</i><b>'+mgEsc(o[3]||o[1])+'</b> ▾</button>'; }
@@ -23154,25 +23300,24 @@
       else foot=O.length?btn(true,'data-mside="deal"','bid',O.length+' BID'+(O.length>1?'S':'')+' FOR HIM'):L?btn(false,'data-mg="unlist" data-pid="'+p.id+'"','','TAKE HIM OFF')
         :btn(false,'data-mside="deal"','price','SET A PRICE')+btn(true,'data-mg="list" data-pid="'+p.id+'"','','PUT UP FOR SALE'); }
     return '<div class="mgCard sqSum mkSum" data-side="sum">'+h+(foot?'<div class="sqFoot'+(foot.split('<button').length>2?'':' one')+'">'+foot+'</div>':'')+'</div>'; }
-  function mgSearchTab(d){ const t=MGUI.tier||d.tier, pos=MGUI.mpos||'ALL', arch=MGUI.arch||'ALL', srt=MGUI.sort||'ovr', bud=!!MGUI.cheap;
+  function mgSearchTab(d){ const t=mkDivOf(d), pos=MGUI.mpos||'ALL', arch=mkArchOpts(pos).some(x=>x[0]===MGUI.arch)?MGUI.arch:'ALL', srt=MGUI.sort||'ovr', divs=mkDivOpts(d);
     const clubs=mkClubOpts(d,t), club=clubs.some(x=>x[0]===MGUI.mclub)?MGUI.mclub:'ALL';   // (v262: one club's men)
-    const fl='<div class="mgFilters mkFilters">'+mgTierStep(t)+mkDrop('mclub','TEAM',clubs,club)+mkDrop('mpos','POSITION',MK_POS,pos)+mkDrop('arch','TYPE',mkArchOpts(pos),arch)+mkDrop('sort','SORT',MK_SORT,srt)
-      +'<button class="mgChip'+(bud?' on':'')+'" data-mg="cheap">IN BUDGET</button></div>';
+    const fl='<div class="mgFilters mkFilters">'+mkDrop('tier','DIVISION',divs,t)+mkDrop('mpos','POS',MK_POS,pos)+mkDrop('mclub','TEAM',clubs,club)+mkSortBtn(MK_SORT,srt)+'</div>'+mkTypes(pos,arch);   // (v274)
     let card=''; if(MGUI.sel){ const f=mgFind(d,MGUI.sel); if(f&&f.club&&!f.mine) card=mgCard(d,MGUI.sel,'buy'); }
-    const D={mclub:[clubs,club],mpos:[MK_POS,pos],arch:[mkArchOpts(pos),arch],sort:[MK_SORT,srt]}[MGUI.drop];
+    const D={tier:[divs,t],mclub:[clubs,club],mpos:[MK_POS,pos],sort:[MK_SORT,srt]}[MGUI.drop];
     if(D&&D[0].length>24) return mgPaneWide(mgWindowLine(d)+fl+mkMenu(MGUI.drop,D[0],D[1]));
-    const L=[]; for(const id of d.div[t]){ if(id===d.clubId||(club!=='ALL'&&String(id)!==club)) continue; const c=d.world.clubs[id];
-      for(const p of c.players){ if(pos!=='ALL'&&natPos(p)!==pos) continue; if(arch!=='ALL'&&p.style!==arch) continue; const ask=mgAsk(d,p,c); if(bud&&ask>d.budget) continue; L.push([p,c,ask]); } }
+    const L=[]; for(const id of mkDivIds(d,t)){ if(id===d.clubId||(club!=='ALL'&&String(id)!==club)) continue; const c=d.world.clubs[id]; if(!c) continue;
+      for(const p of c.players){ if(pos!=='ALL'&&natPos(p)!==pos) continue; if(arch!=='ALL'&&p.style!==arch) continue; L.push([p,c,mgAsk(d,p,c)]); } }
     mkSorted(d,L,srt);
-    let r='<div class="mgList plList plOther">'+(L.length?'':'<div class="mgHint">Nobody in '+lgThe(t)+' fits that.</div>')+mkPotHint(d,L,srt);
+    let r='<div class="mgList plList plOther">'+(L.length?'':'<div class="mgHint">Nobody in '+(t==='cl'?'the '+CUP.cl.name:lgThe(t))+' fits that.</div>')+mkPotHint(d,L,srt);
     for(const [p,c,ask] of L){ const B=mgBidOf(d,p.id); r+=mgRow(d,p,{ovr:mgOvrTxt(d,p), pot:srt==='pot'?potTxt(d,p,{club:c},true):null, club:c.code, right:money(ask), sel:MGUI.sel===p.id,
       tags:knTag(d,p)+mgTooBig(d,p)+(B?'<span class="mgTag'+(B.st==='more'?' bad':' on')+'">'+({yes:'AGREED',wait:'BID IN',more:'THEY WANT MORE'}[B.st]||'')+'</span>':'')}); }
     return mgTplPanes(mkWell(d,plCount(L.length))+fl+(D?'':mkCols('ASKING',true,srt==='pot')), D?mkMenu(MGUI.drop,D[0],D[1]):r+'</div>', card||mkPick0(d)); }
   // FREE AGENTS: POSITION, TYPE and SORT as the Search has them (v117), the price the wage he'd ask
-  function mgFreeTab(d){ const pos=MGUI.mpos||'ALL', arch=MGUI.arch||'ALL', srt=MGUI.sort||'ovr';
-    const fl='<div class="mgFilters mkFilters">'+mkDrop('mpos','POSITION',MK_POS,pos)+mkDrop('arch','TYPE',mkArchOpts(pos),arch)+mkDrop('sort','SORT',MK_SORT_FREE,srt)+'</div>';
+  function mgFreeTab(d){ const pos=MGUI.mpos||'ALL', arch=mkArchOpts(pos).some(x=>x[0]===MGUI.arch)?MGUI.arch:'ALL', srt=MGUI.sort||'ovr';
+    const fl='<div class="mgFilters mkFilters">'+mkDrop('mpos','POS',MK_POS,pos)+mkSortBtn(MK_SORT_FREE,srt)+'</div>'+mkTypes(pos,arch);   // (v274: as the Search's)
     let card=''; if(MGUI.sel){ const f=mgFind(d,MGUI.sel); if(f&&f.free) card=mgCard(d,MGUI.sel,'free'); }
-    const D={mpos:[MK_POS,pos],arch:[mkArchOpts(pos),arch],sort:[MK_SORT_FREE,srt]}[MGUI.drop];
+    const D={mpos:[MK_POS,pos],sort:[MK_SORT_FREE,srt]}[MGUI.drop];
     if(D&&D[0].length>24) return mgPaneWide(mgWindowLine(d)+fl+mkMenu(MGUI.drop,D[0],D[1]));
     const L=mkSorted(d,d.world.free.filter(p=>(pos==='ALL'||natPos(p)===pos)&&(arch==='ALL'||p.style===arch)).map(p=>[p,null,mgFreeAskSeen(d,p).wage]),srt);
     const r='<div class="mgList plList plOther">'+(L.length?'':'<div class="mgHint">No free agent fits that.</div>')+mkPotHint(d,L,srt)
@@ -23251,20 +23396,20 @@
   // (v253) THE CLUBHOUSE'S NEWS AS ITS TEMPLATE: a box across the page, the season and the week in its well (on every
   // page), the news a row each, newest first -- the week small over the story -- the pages at its foot
   function mgHeadlinesTab(d){ const N=(d.news||[]).slice(0,45);
-    return '<div class="tplBox nwBox tplRows tplPage" data-pages="NW:news/"><div class="tplWell fitKeep"><i class="hic" data-ic="news"></i>SEASON '+d.season+' · '+mgEsc(mgWeekShort(d)).toUpperCase()+'</div>'
-      +(N.length?N.map(n=>'<div class="mgNews nwRow"><i>S'+n.s+' · '+mgEsc(n.w).toUpperCase()+'</i><b>'+mgEsc(n.t)+'</b></div>').join(''):'<div class="mgNews nwRow"><b>No news yet.</b></div>')+'</div>'; }
+    return '<div class="tplBox nwBox tplRows tplPage tplScrolls"><div class="tplWell"><i class="hic" data-ic="news"></i>SEASON '+d.season+' · '+mgEsc(mgWeekShort(d)).toUpperCase()+'</div><div class="tplScroll plPane" data-pl="NW:news/">'   // (v274: the news scrolls under the well; it went over pages)
+      +(N.length?N.map(n=>'<div class="mgNews nwRow"><i>S'+n.s+' · '+mgEsc(n.w).toUpperCase()+'</i><b>'+mgEsc(n.t)+'</b></div>').join(''):'<div class="mgNews nwRow"><b>No news yet.</b></div>')+'</div><div class="plFade end"><b class="plMore"></b></div></div>'; }
   function mgTableHtml(d,t){ const T=mgTable(d,t);
     let h='<table class="mgTbl"><thead><tr><th>#</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead>';
     T.forEach((r,i)=>{ const z=(t<4&&i<2)?'up':(t<4&&i<6)?'po':(t>1&&i>=MG_CLUBS-3)?'dn':'';
       h+='<tr class="'+z+(r.id===d.clubId?' you':'')+'"><td>'+(i+1)+'</td><td>'+mgEsc(mgNameOf(d,r.id))+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+(r.gd>0?'+':'')+r.gd+'</td><td>'+r.pts+'</td></tr>'; });
-    return h+'</table><div class="mgHint">'+(t<4?'Top 2 go up · 3rd–6th play off for one more place':'The top league: no promotion')+(t>1?' · bottom 3 go down':'')+'</div>'; }
+    return h+'</table><div class="mgHint">'+(t<4?'Top 2 up · 3rd–6th play off':'The top league: no promotion')+(t>1?' · bottom 3 down':'')+'</div>'; }
   // (v253) THE CLUBHOUSE'S LEAGUE AS ITS TEMPLATE: a box across the page, the four divisions a row of choices at its top
   // (on every page), the table in rows of 24 with your club lit, what the places mean under it; then, each from a page of
   // its own, the division's top scorers and its last results (the playoffs' too) -- the pages at its foot
   const tplSeg=(key,opts,cur)=>'<div class="tplSeg fitKeep">'+opts.map(([v,l])=>'<button class="tplSegB'+(String(v)===String(cur)?' lit':'')+'" data-mg="filt" data-k="'+key+'" data-v="'+v+'">'+l+'</button>').join('')+'</div>';
   function mgTablesTab(d){ const t=MGUI.ntier||d.tier;
-    return '<div class="tplBox lgBox tplRows tplPage" data-pages="LG:fixtures/League">'+tplSeg('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x].toUpperCase()]),t)+mgTableHtml(d,t)
-      +'<div class="fitBreak lgMore">'+mgScorersTab(d)+'</div><div class="fitBreak lgMore">'+mgResultsTab(d,true)+'</div></div>'; }
+    return '<div class="tplBox lgBox tplRows tplPage tplScrolls">'+tplSeg('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x].toUpperCase()]),t)+'<div class="tplScroll plPane" data-pl="LG:fixtures/League">'+mgTableHtml(d,t)   // (v274: the table, the scorers and the results scroll under the divisions; they went over pages)
+      +'<div class="lgMore">'+mgScorersTab(d)+'</div><div class="lgMore">'+mgResultsTab(d,true)+'</div></div><div class="plFade end"><b class="plMore"></b></div></div>'; }
   function mgResultsTab(d,inBox){ const t=MGUI.ntier||d.tier, last=Math.min(d.md,MG_MD)-1; let h=inBox?'':mgChips('ntier',[1,2,3,4].map(x=>[x,MG_LEAGUE[x]]),t);   // (v253: in the League's box, its row of choices above)
     const P=d.po&&d.po[t];
     if(P){ h+='<div class="bpSect">PLAYOFFS</div>';
@@ -23275,7 +23420,7 @@
     return h; }
   function mgScorersTab(d){ const t=MGUI.ntier||d.tier, L=[]; for(const id of d.div[t]) for(const p of mgPlayersOf(d,id)) if(p.goals) L.push([p,id]);   // (v253: the division shown)
     L.sort((a,b)=>b[0].goals-a[0].goals);
-    return '<div class="bpSect">'+MG_LEAGUE[t].toUpperCase()+' · TOP SCORERS</div>'+(L.slice(0,12).map(([p,id],i)=>finRow((i+1)+'. '+mgEsc(p.name)+' ('+mgEsc(d.world.clubs[id].code)+')',p.goals+' goal'+(p.goals>1?'s':''),id===d.clubId,id===d.clubId?'var(--good)':'#cfe7d2')).join('')||'<div class="mgHint">Nobody has scored yet: the top scorers start with the league’s first matchday.</div>'); }
+    return '<div class="bpSect">'+MG_LEAGUE[t].toUpperCase()+' · TOP SCORERS</div>'+(L.slice(0,12).map(([p,id],i)=>finRow((i+1)+'. '+mgEsc(p.name)+' ('+mgEsc(d.world.clubs[id].code)+')',p.goals+' goal'+(p.goals>1?'s':''),id===d.clubId,id===d.clubId?'var(--good)':'#cfe7d2')).join('')||'<div class="mgHint">No goals yet: the scorers start on matchday 1.</div>'); }
 
   // ---- your house ----
 
@@ -23344,16 +23489,16 @@
     if(!gk||gk.role!=='GK') w.push(bad('No goalkeeper in goal — pick one in Training'));
     // (v153) WHAT HAS A DEADLINE: when a bid for one of yours lapses, a club's answer to yours stands, a sponsor's offer
     // lapses, the window shuts (two weeks or less), and the deals that end with the season (its last eight weeks; it was six)
-    if((d.phase==='league'&&d.md>=MG_MD-8)||d.phase==='playoffs'){ const n=d.roster.filter(p=>(p.until||0)<=d.season&&p.cGo!==d.season&&!p.loan).length; if(n) w.push(info(n+' contract'+(n>1?'s end':' ends')+' this season: renew in Finances')); }
+    if((d.phase==='league'&&d.md>=MG_MD-8)||d.phase==='playoffs'){ const n=d.roster.filter(p=>(p.until||0)<=d.season&&p.cGo!==d.season&&!p.loan).length; if(n) w.push(info(n+' contract'+(n>1?'s end':' ends')+' this season: renew in the Squad’s Contracts')); }
     const lapse=(n,last)=>last?' — '+(n===1?'it lapses':last===n?'they lapse':last>1?last+' lapse':'one lapses')+' this week':' — two weeks to answer';
     if(mgWindowOpen(d)&&lvOf(d,'market')&&(d.offers||[]).length){ const O=d.offers, last=O.filter(o=>(d.wkN||0)-(o.wk??(d.wkN||0))>=1).length;
       w.push(info(O.length+' bid'+(O.length>1?'s':'')+' for your players'+lapse(O.length,last)+' · Transfers')); }
     for(const B of (d.bids||[]).filter(B=>B.st==='yes'||B.st==='more')){ const f=mgFind(d,B.pid); if(!f||!f.club) continue;
       w.push(info(B.st==='yes'?mgEsc(f.club.name)+' say yes for '+mgEsc(surname(f.p.name))+' — sign him before the window shuts · Transfers':mgEsc(f.club.name)+' want more for '+mgEsc(surname(f.p.name))+' — answer this week or they give up · Transfers')); }
     { const S=(d.spOff||[]); if(S.length){ const last=S.filter(o=>(d.weeks||0)-(o.at??(d.weeks||0))>=1).length;
-      w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Finances')); } }
+      w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Stadium')); } }
     if(mgWindowOpen(d)&&lvOf(d,'market')&&!isDeadline(d)){ const wl=mgWindowWeeks(d); if(wl<=2) w.push(info('The transfer window shuts '+(wl<=1?'this week':'in two weeks'))); }
-    { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Finances')); }
+    { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Squad')); }
     { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Training')); }
     { const tm=d.tm??MOR0; if(tm<4.5||tm>=8) w.push((tm<4.5?bad:info)('The dressing room is '+tmWord(tm))); }
     { const out=d.roster.filter(p=>p.wantsOut); if(out.length) w.push(info(out.map(p=>surname(p.name)).join(', ')+(out.length>1?' want':' wants')+' to leave')); }
@@ -23362,9 +23507,10 @@
     const wEl=document.getElementById('chWarn'), many=w.length>4&&!MGUI.warnAll;   // (v153: four at most, the rest a tap away)
     wEl.style.display=w.length?'block':'none'; wEl.innerHTML=(many?w.slice(0,3):w).join('  ·  ')+(w.length>4?'  <button class="chMore" data-hub="warnall">'+(many?'+'+(w.length-3)+' MORE':'LESS')+'</button>':'');
     const badge=(id,n,t)=>{ const el=document.querySelector('#chCampus [data-bldg="'+id+'"] .bBadge'); if(el){ el.textContent=n||''; el.style.display=n?'block':'none'; el.title=t||''; } };
-    { const H=hubWaiting(d); badge('club',0,''); badge('train',H.train.n,H.train.t); badge('stadium',0,''); badge('market',H.market.n,H.market.t);   // (v153: WHAT'S WAITING ON YOU)
-      { const n=sqLow(d); badge('squad',n,n?(n>1?n+' of your men are':'One of your men is')+' unhappy or want'+(n>1?'':'s')+' to leave':''); }   // (v269: the SQUAD's unhappy)
-      const ask=d.roster.filter(p=>p.cAsk).length; badge('finance',ask+H.stad.n,[ask?ask+(ask>1?' men want':' man wants')+' a new deal':'',H.stad.t].filter(Boolean).join(' · ')); }   // (v263: a man asking for a new deal, a sponsor's offer waiting -- Finances'; not every deal that ends this season)
+    { const H=hubWaiting(d); badge('club',0,''); badge('plan',H.train.n,H.train.t);   // (v274: the nine's keeper, hurt and tired: GAMEPLAN's)
+      badge('market',H.market.n,H.market.t);   // (v153: WHAT'S WAITING ON YOU)
+      { const n=sqLow(d), ask=d.roster.filter(p=>p.cAsk).length; badge('squad',n+ask,[n?(n>1?n+' of your men are':'One of your men is')+' unhappy or want'+(n>1?'':'s')+' to leave':'',ask?ask+(ask>1?' men want':' man wants')+' a new deal':''].filter(Boolean).join(' · ')); }   // (v269: the SQUAD's unhappy; v274: and a man asking for a new deal, Finances' before)
+      badge('stadium',H.stad.n,H.stad.t); }   // (v274: a sponsor's offer waiting: the Stadium's Sponsors, Finances' before; not every deal that ends this season)
     { const el=document.querySelector('#careerHub .cpDecor'), lk=lvOf(d,'club')<DECOR_CL;   // (v263: DECORATE, locked till clubhouse 3)
       if(el){ el.classList.toggle('lock',lk); const ic=el.querySelector('.hic'); if(ic&&ic.dataset.ic!==(lk?'lock':'decorate')){ ic.dataset.ic=lk?'lock':'decorate'; hubIcons(); } } }
     badge('academy',lvOf(d,'academy')?(d.youth||[]).length:0);
@@ -23491,7 +23637,7 @@
   function tpIcons(root){ (root||document).querySelectorAll('.hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }   // (v246: any screen's icons)
   try{ tpIcons(document); }catch(e){}   // (v247: what's written into the page from the start -- EXIT LAB's mark among them)
   function hubIcons(){ document.querySelectorAll('#careerHub .hic[data-ic]').forEach(el=>{ if(el.dataset.done!==el.dataset.ic){ el.innerHTML=hubIc(el.dataset.ic); el.dataset.done=el.dataset.ic; } }); }
-  const BLD_IC={club:'clubhouse', train:'training', squad:'squad', stadium:'stadium', market:'transfers', finance:'funds', physio:'physio', scouting:'scouting', academy:'academy'};
+  const BLD_IC={club:'clubhouse', plan:'formation', train:'training', squad:'squad', stadium:'stadium', market:'transfers', physio:'physio', scouting:'scouting', academy:'academy'};
   function hubBldIc(el,k){ const ic=el.querySelector('.hic'); if(!ic) return; const want=k||BLD_IC[el.dataset.bldg]; if(ic.dataset.ic!==want){ ic.dataset.ic=want; hubIcons(); } }
   // (v244) THE BOXES ROUND THE CAMPUS. The news: its two latest headlines, and how many have come in since you last read
   // it (the Clubhouse's News). The fixtures: your next three games, each marked home, a derby or a cup tie. The next
@@ -23528,7 +23674,7 @@
   // middle of it in the middle -- and its buildings to tap; a building opens with the camera going in on it, and coming
   // back out to the campus closes it the same way
   const CPV={s:1, tx:0, ty:0, busy:false, zoomed:null, key:''};
-  const CP_NAMES={club:'CLUBHOUSE', train:'TRAINING', squad:'SQUAD', market:'TRANSFERS', finance:'FINANCES', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
+  const CP_NAMES={club:'CLUBHOUSE', plan:'GAMEPLAN', train:'TRAINING', squad:'SQUAD', market:'TRANSFERS', physio:'PHYSIO', scouting:'SCOUTING', academy:'ACADEMY', stadium:'STADIUM'};
   // what stands on the campus: the clubhouse and the training pitch at their levels, each building or its plot (a plot
   // once its clubhouse is up), as the meta has them, with the building each is
   function cpPieces(d){ const M=CAMPUS_META, cl=Math.max(1,lvOf(d,'club')), P=[Object.assign({id:'club'},M.club[cl]), Object.assign({id:'train'},M.train[Math.max(1,lvOf(d,'train'))])];
@@ -23717,7 +23863,9 @@
     { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
-    document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'">'+x+'</button>').join(''):'';
+    document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'">'+x+'</button>').join('')
+      :id==='club'&&D?'<span class="bpBank'+(D.budget<0?' red':'')+'" data-xpl="'+xq('Budget: '+money(Math.round(D.budget||0))+'.')+'"><i class="hic" data-ic="funds"></i>BANK<b>'+(D.budget<0?'−':'')+kMoney(Math.abs(Math.round(D.budget||0)))+'</b></span>':'';   // (v274: the clubhouse's head, the bank top right)
+    if(id==='club') tpIcons(document.getElementById('bpTabs'));
     const body=document.getElementById('bpBody');
     if(top) fitForget(':'+id+'/');
     body.innerHTML=renderBuildingBody(id); tpIcons(body); const panes=!!body.querySelector('.mgPanes,.tacB1,.selB'); body.classList.toggle('panes',panes); body.classList.toggle('tplBody',id==='review'||!!body.querySelector('.tplPage'));   // (v250: its marks; the review's boxes on the page itself)
@@ -23740,9 +23888,9 @@
     else if(id==='history') h+=mgClubTab(d);
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='train') h+=t==='Staff'?mgStaffTab(d):t==='Pitch'?mgTrainTab(d):t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase);   // (v269: Staff its tab again)
-    else if(id==='squad') h+=mgSquadMood(d);   // (v269)
-    else if(id==='finance') h+=t==='Contracts'?mgSquadTab(d):t==='Sponsors'?renderStadiumTab(d,'Sponsors'):mgFinanceOverview(d);
+    else if(id==='plan') h+=t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase,t==='Tactics'?'tac':'form');   // (v274: GAMEPLAN, Training's before)
+    else if(id==='train') h+=t==='Staff'?mgStaffTab(d):mgTrainTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches)
+    else if(id==='squad') h+=t==='Contracts'?mgSquadTab(d):mgSquadMood(d);   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=mgPhysioBody(d);
     else if(id==='market') h+=t==='Free agents'?mgFreeTab(d):t==='Offers'?mgOffersTab(d):t==='Selling'?mgSellingTab(d):t==='Bids'?mgBidsTab(d):mgSearchTab(d);
     else if(id==='scouting') h+=t==='Assignments'?mgAssignTab(d):t==='Network'?mgNetworkTab(d):mgReportsTab(d);
@@ -23769,7 +23917,7 @@
       case 'papers': pileShow(d,true); return;
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
-      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='finance'&&curTab.finance==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
+      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='squad'&&curTab.squad==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
       case 'talkcard': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(talkedThisWeek(d,p)){ say(TALK_AGAIN); break; }   // (v152: A WORD WITH HIM, from his card)
         const m0=p.mor??MOR0, L=mgTalk(d,p), up=Math.round(((p.mor??MOR0)-m0)*10)/10; MGUI.talk={pid, w:d.weeks||0, L:L.concat(up>0?['mood +'+up.toFixed(1)]:[])}; mgSave(d); break; }
       case 'bidset': { const f=mgFind(d,pid); if(!f||!f.club) break; const ask=mgAsk(d,f.p,f.club), want=ds.v!=null?+ds.v:mgRound(ask*(+ds.k));   // (v151: a quick figure, or one typed)
@@ -23783,7 +23931,7 @@
         const fee=a==='meet'&&B0&&B0.ask?B0.ask:MGUI.bid&&MGUI.bid.pid===pid?MGUI.bid.fee:mgAsk(d,f.p,f.club), r=mgBid(d,pid,fee); MGUI.bid=null;
         if(r.ok){ MGUI.years=2; say(f.club.name+' accept '+money(fee)+'. Now agree his contract.','var(--good)'); }
         else if(r.wait) say('Bid in: '+f.club.name+' will answer on Monday.','var(--warn)'); else say(r.msg,r.more?'var(--warn)':'var(--bad)'); break; }
-      case 'bidgo': { const f=mgFind(d,pid); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=f.club.tier; paintBuilding(); return; }
+      case 'bidgo': { const f=mgFind(d,pid); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
       case 'walk': { const Bw=mgBidOf(d,pid); if(Bw) bidLog(d,Bw,'walked'); d.bids=(d.bids||[]).filter(b=>b.pid!==pid); MGUI.bid=null; say('You walk away.',''); break; }
       case 'yrs': MGUI.years=clamp((MGUI.years||2)+(+ds.dir),1,4); break;
       case 'sign': { const B=mgBidOf(d,pid); if(!B||B.st!=='yes') break; const pre=signPre(d,pid), err=mgSignDeal(d,pid,B.fee,MGUI.years||2); MGUI.bid=null;
@@ -23818,13 +23966,12 @@
       case 'reject': { const msg=mgRejectOffer(d,+ds.oid); if(msg) say(msg); break; }   // (v156: HE HEARS OF IT)
       case 'promote': { const err=mgPromoteYouth(d,pid); say(err||'Promoted to the first team.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
       case 'ryouth': mgReleaseYouth(d,pid); MGUI.sel=null; break;
-      case 'filt': MGUI[ds.k]=ds.k==='tier'||ds.k==='ntier'?+ds.v:ds.v; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); if(ds.k==='fxc'||ds.k==='ntier') fitForget(':'+curBldg+'/'+curTab[curBldg]);   // (v253: a new competition or division, its first page)
+      case 'filt': MGUI[ds.k]=ds.k==='tier'&&ds.v==='cl'?'cl':ds.k==='tier'||ds.k==='ntier'?+ds.v:ds.v; if(ds.k==='mpos') MGUI.arch='ALL'; if(ds.k==='tier') MGUI.mclub='ALL'; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); if(ds.k==='fxc'||ds.k==='ntier') fitForget(':'+curBldg+'/'+curTab[curBldg]);   // (v253: a new competition or division, its first page)   // (v274: the Champions Cup a division; a new position, its types from none)
         if(ds.k==='arch'&&STYLES[ds.v]) MGUI.mpos=STYLES[ds.v].sub;                                    // (a type is a position's)
         if(ds.k==='mpos'&&ds.v!=='ALL'&&STYLES[MGUI.arch]&&STYLES[MGUI.arch].sub!==ds.v) MGUI.arch='ALL';   // (a position: only its own types)
         if(ds.k==='mpos'&&ds.v==='GK') MGUI.arch='ALL';
         if(ds.k==='tier') MGUI.mclub='ALL'; break;                                                     // (v262: another league, its clubs)
       case 'mdrop': MGUI.drop=MGUI.drop===ds.k?null:ds.k; break;                                      // (the Search's drop-downs)
-      case 'cheap': MGUI.cheap=!MGUI.cheap; MGUI.sel=null; fitForget('L:'+curBldg+'/'); break;
       case 'up': { const id=ds.b, was=lvOf(d,id), err=bldUp(d,id);
         say(err||(id==='club'?'You’ve moved into '+CLUB_LV[lvOf(d,'club')].n.toLowerCase()+'.':was?BLD_NAME[id].charAt(0).toUpperCase()+BLD_NAME[id].slice(1)+' is at level '+lvOf(d,id)+'.':BLD_NAME[id].charAt(0).toUpperCase()+BLD_NAME[id].slice(1)+(id==='market'?': you’re on it.':' is open.')),err?'var(--bad)':'var(--good)');
         if(!err&&!was&&BLD_LV[id]&&MG_BLDGS[id].tabs) curTab[id]=MG_BLDGS[id].tabs[0]; break; }
@@ -23833,6 +23980,7 @@
         if(why){ say(why,'var(--warn)'); break; }
         curTab.market='Selling'; MGUI.sel=p.id; mgSide='sum'; openBuilding('market'); return; }
       case 'sqback': mgSide='sum'; break;   // (v252: his card's ◀, back to him in short)
+      case 'thlv': MGUI.thLv=+ds.k; break;   // (v274: the clubhouse's level picked: what it has, or would unlock)
       case 'goclub': openBuilding('club'); return;
       case 'goto': if(MG_BLDGS[ds.b]) openBuilding(ds.b); return;   // (v172: a tile on the Clubhouse's campus strip)
       case 'dbuy': case 'dout': { const err=placeStart(d,ds.id,a==='dbuy'); if(err) say(err,'var(--bad)'); else return; break; }
@@ -23842,7 +23990,18 @@
         const side=ds.side, id=+ds.qid, sel=MGUI.qpSel;            // (the Selection tab's quick subs: see mgSelectTab)
         if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===id?null:{side,id}; break; }
         const err=qpPair(d,side==='xi'?id:sel.id,side==='bench'?id:sel.id); MGUI.qpSel=null; if(err) say(err); break; }
-      case 'qpdel': { const plans=qpPlans(d); plans.splice(+ds.k,1); d.qsubs=plans; MGUI.qpSel=null; break; }
+      case 'qpdel': { const plans=qpPlans(d); plans.splice(+ds.k,1); d.qsubs=plans; MGUI.qpSel=null; MGUI.qpEdit=null; break; }
+      // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
+      case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; break;
+      case 'qpclose': MGUI.qpEdit=null; break;
+      case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
+      case 'qpchg': MGUI.qpEdit=null; MGUI.qpMode=true; MGUI.qpSel=null; MGUI.qpAt=+ds.k; MGUI.selPick=null; break;
+      case 'qpst': case 'qpmn': case 'qpstd': case 'qpmnd': case 'qpboth': { const q=qpPlans(d)[MGUI.qpEdit]; if(!q) break;
+        if(a==='qpst') q.st=q.st!=null?null:QS_TIRED; else if(a==='qpmn') q.min=q.min!=null?null:60;
+        else if(a==='qpstd'&&q.st!=null) q.st=clamp(Math.round(q.st*100+5*(+ds.d))/100,0.3,0.95);
+        else if(a==='qpmnd'&&q.min!=null) q.min=clamp(q.min+5*(+ds.d),5,85);
+        else if(a==='qpboth') q.both=ds.v==='1';
+        if(q.st==null) delete q.st; if(q.min==null) delete q.min; if(!(q.st!=null&&q.min!=null)) delete q.both; break; }
       case 'selpg': MGUI.selPg=(MGUI.selPg||0)+(+ds.d||0); break;   // (v256: the men not taken, a page on or back)
     }
     mgRerender();
@@ -23918,7 +24077,7 @@
   document.getElementById('careerHub').addEventListener('click',e=>{
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){
-      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null}); paintBuilding(true); } return; }
+      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
     if(e.target.closest('#bpMsg')){ document.getElementById('bpMsg').classList.remove('on'); return; }
     const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; paintBuilding(); return; }
     const cd=e.target.closest('[data-cside]'); if(cd){ cardSide=cd.dataset.cside; paintBuilding(); return; }
@@ -23971,9 +24130,15 @@
         if(o.panY&&!st.mouse&&Math.abs(dy)>Math.abs(dx)){ st=null; return; }   // (v171: a finger up or down a list that scrolls is a swipe -- it's left to scroll; across, it carries him)
         start(st.x0,st.y0); }   // (from where he was picked up: the copy then moves as far as the finger has)
       e.preventDefault(); st.ghost.style.left=(e.clientX-st.dx)+'px'; st.ghost.style.top=(e.clientY-st.dy)+'px';
-      const u=document.elementFromPoint(e.clientX,e.clientY), t=u&&u.closest(o.target||sel), over=(t&&t!==st.el&&root.contains(t))?t:null;
-      if(over!==st.over){ if(st.over) st.over.classList.remove('dropOver'); st.over=over; if(over) over.classList.add('dropOver'); if(o.over) o.over(over); } },{passive:false});
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(!s.live) return;
+      st.px=e.clientX; st.py=e.clientY; aimAt(); if(o.roll&&!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
+    function aimAt(){ const u=document.elementFromPoint(st.px,st.py), t=u&&u.closest(o.target||sel), over=(t&&t!==st.el&&root.contains(t))?t:null;
+      if(over!==st.over){ if(st.over) st.over.classList.remove('dropOver'); st.over=over; if(over) over.classList.add('dropOver'); if(o.over) o.over(over); } }
+    // (v274) o.roll: a list that scrolls (GAMEPLAN's bench) -- a man carried to its top or its bottom edge rolls it on
+    function roll(){ if(!st||!st.live) return; st.raf=0; const L=document.querySelector(o.roll); if(!L) return;
+      const r=L.getBoundingClientRect(), x=st.px, y=st.py, E=26; if(x<r.left-30||x>r.right+30||y<r.top-60||y>r.bottom+60) return;
+      const v=y<r.top+E?-Math.min(9,Math.ceil((r.top+E-y)/5)):y>r.bottom-E?Math.min(9,Math.ceil((y-r.bottom+E)/5)):0; if(!v) return;
+      const was=L.scrollTop; L.scrollTop+=v; if(L.scrollTop!==was) aimAt(); st.raf=requestAnimationFrame(roll); }
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf); if(!s.live) return;
       s.ghost.remove(); s.el.classList.remove('lifted'); if(s.over) s.over.classList.remove('dropOver'); quiet();
       if(s.over&&e.type==='pointerup') o.drop(s.el,s.over); else if(o.cancel) o.cancel(s.el); };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); }
@@ -23992,14 +24157,24 @@
       else { TAC.G.def=tiPosture('G'); keepTI('G'); renderMatchTac(); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there
+  let gpDragRi=null, gpDragFrom=null;   // (v274: the man carried on GAMEPLAN, and where he was)
+  // (v274) with a mouse, the man picked on Formation: the well's TO is the spot it's over
+  document.getElementById('bldgPanel').addEventListener('pointerover',e=>{ if(MGUI.gpPick==null||gpDragRi!=null||e.pointerType!=='mouse') return; const t=e.target.closest&&e.target.closest('#bpBody .gpform .tpitch .ptk[data-ri]');
+    gpMoveTo(MGUI.gpPick,t&&+t.dataset.ri!==MGUI.gpPick?t:null); });
   pxDrag(document.getElementById('bldgPanel'), '.tacB1 .ptk[data-ri]', {
     can(){ return !tacDrop; },
+    target:'.tacB1 .ptk[data-ri], .gpSel .selRow', roll:'#bpBody .gpSel .gpList',
+    over(el){ if(gpDragRi!=null) gpMoveTo(gpDragRi,el&&el.matches('.ptk')?el:null); },
     lift(el){ const d=CAREER&&CAREER.data, p=d&&d.roster[+el.dataset.ri]; if(!p) return;
+      gpDragRi=+el.dataset.ri; gpDragFrom=curBldg==='plan'?gpSpot(d,gpDragRi,tacPhase):null;
+      if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics'){ MGUI.gpPick=gpDragRi; MGUI.gpLast=null; const box=document.getElementById('gpMove'); if(box){ const tmp=document.createElement('div'); tmp.innerHTML=gpMoveHtml(d,tacPhase); box.replaceWith(tmp.firstChild); } }
       for(const t of document.querySelectorAll('#bpBody .tacB1 .ptk[data-ri]')){ if(t===el) continue; t.classList.add('canswap');
         const role=t.dataset.role, pos=t.dataset.pos; if(role){ const fc=fitCls(fitPos(p),role,pos); t.dataset.fit=ovrAt(p,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitSec',fc===' sec'); } } },
-    drop(a,b){ const d=CAREER&&CAREER.data; if(!d) return;
-      careerSwap(d,{ri:+a.dataset.ri,kind:a.dataset.tac},{ri:+b.dataset.ri,kind:b.dataset.tac},tacPhase); statViewRi=+a.dataset.ri; mgSave(d); rerenderOffice(); },
-    cancel(){ rerenderOffice(); } });
+    drop(a,b){ const d=CAREER&&CAREER.data, ri=gpDragRi, from=gpDragFrom; gpDragRi=null; if(!d) return;
+      if(b.matches('.selRow')){ const L=selList(ensureLineup(d)), k=L.indexOf(+a.dataset.ri); if(k>=0&&selMove(d,k,+b.dataset.k,true)) mgSave(d); MGUI.selPick=null; rerenderOffice(); return; }   // (v274: a man of the nine put on one of the bench, or one not taken: they change places)
+      careerSwap(d,{ri:+a.dataset.ri,kind:a.dataset.tac},{ri:+b.dataset.ri,kind:b.dataset.tac},tacPhase); mgSave(d);
+      if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics') gpMoved(d,ri,from); else statViewRi=+a.dataset.ri; rerenderOffice(); },
+    cancel(){ gpDragRi=null; if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics') MGUI.gpPick=null; rerenderOffice(); } });
 
 
   // THE SELECTION LIST BY HAND: a finger that moves on a man's bar lifts it, and a copy follows the finger. The bar under
@@ -24008,9 +24183,10 @@
   // the nine or on the bench: the bar lights red, and nothing moves
   (function(){ const root=document.getElementById('bldgPanel'); let st=null;
     const quiet=()=>{ const f=e=>{ e.stopPropagation(); e.preventDefault(); }; addEventListener('click',f,{capture:true}); setTimeout(()=>removeEventListener('click',f,{capture:true}),60); };
-    const unmark=()=>document.querySelectorAll('#bpBody .selRow.dropOver,#bpBody .selRow.dropNo').forEach(e=>e.classList.remove('dropOver','dropNo'));
+    const unmark=()=>document.querySelectorAll('#bpBody .selRow.dropOver,#bpBody .selRow.dropNo,#bpBody .ptk.dropOver,#bpBody .ptk.dropNo').forEach(e=>e.classList.remove('dropOver','dropNo'));
     function aim(x,y){ const d=CAREER&&CAREER.data; if(!d) return null; const lu=ensureLineup(d), n8=1+lu.atk.length, n=n8+lu.bench.length, from=st.k;
-      const u=document.elementFromPoint(x,y), r=u&&u.closest('.selRow'), c=u&&u.closest('.selCol');
+      const u=document.elementFromPoint(x,y), r=u&&u.closest('.selRow'), c=u&&u.closest('.selCol'), t=u&&u.closest('#bpBody .tpitch .ptk[data-ri]');
+      if(t&&root.contains(t)){ const k=selList(lu).indexOf(+t.dataset.ri); if(k>=0&&k!==from) return {k,swap:true,el:t,cls:selHurtIn(d,from,k)?'dropNo':'dropOver'}; }   // (v274: a man of the bench put on one on the pitch)
       if(r&&root.contains(r)){ const k=+r.dataset.k; if(k===from) return null;
         return {k,swap:true,el:r,cls:selHurtIn(d,from,k)?'dropNo':'dropOver'}; }   // (v262: always the two change places)
       return null; }
@@ -24023,12 +24199,42 @@
         g.classList.add('pxGhost'); g.style.cssText='left:'+r0.left+'px;top:'+r0.top+'px;width:'+r0.width+'px;height:'+r0.height+'px';
         document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted'); }
       e.preventDefault(); st.ghost.style.left=(e.clientX-st.dx)+'px'; st.ghost.style.top=(e.clientY-st.dy)+'px';
-      const a=aim(e.clientX,e.clientY);
-      if((!a)!==(!st.aim)||(a&&(a.el!==st.aim.el||a.cls!==st.aim.cls))){ unmark(); st.aim=a; if(a) a.el.classList.add(a.cls); } },{passive:false});
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null;
-      if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d) selTap(d,s.k); } return; }   // (v158: A TAP TO MOVE A MAN)
+      st.px=e.clientX; st.py=e.clientY; reaim(); if(!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
+    function reaim(){ const a=aim(st.px,st.py);
+      if((!a)!==(!st.aim)||(a&&(a.el!==st.aim.el||a.cls!==st.aim.cls))){ unmark(); st.aim=a; if(a) a.el.classList.add(a.cls); } }
+    // (v274) the bench's list scrolls: a bar carried to its top or its bottom edge rolls it on, faster the further in
+    function roll(){ if(!st||!st.live) return; st.raf=0; const L=document.querySelector('#bpBody .gpList'); if(!L) return;
+      const r=L.getBoundingClientRect(), x=st.px, y=st.py, E=26; if(x<r.left-30||x>r.right+30||y<r.top-60||y>r.bottom+60) return;
+      const v=y<r.top+E?-Math.min(9,Math.ceil((r.top+E-y)/5)):y>r.bottom-E?Math.min(9,Math.ceil((y-r.bottom+E)/5)):0; if(!v) return;
+      const was=L.scrollTop; L.scrollTop+=v; if(L.scrollTop!==was) reaim(); st.raf=requestAnimationFrame(roll); }
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf);
+      if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d) gpSelTap(d,s.k); } return; }   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
       s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet();
       const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&selMove(d,s.k,s.aim.k,s.aim.swap)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } };
+    addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
+
+  // (v274) GAMEPLAN'S QUICK SUBS BY HAND: a planned sub's row tapped opens its pop-up; moved, a copy follows the finger,
+  // and put down on another row it takes that place in the order (the others move along)
+  (function(){ const root=document.getElementById('bldgPanel'); let st=null;
+    const quiet=()=>{ const f=e=>{ e.stopPropagation(); e.preventDefault(); }; addEventListener('click',f,{capture:true}); setTimeout(()=>removeEventListener('click',f,{capture:true}),60); };
+    const unmark=()=>document.querySelectorAll('#bpBody .gpQs.dropOver').forEach(e=>e.classList.remove('dropOver'));
+    root.addEventListener('pointerdown',e=>{ const el=e.target.closest('#bpBody .gpQs[data-qk]'); if(!el||e.button>0) return;
+      st={el, k:+el.dataset.qk, id:e.pointerId, x0:e.clientX, y0:e.clientY, live:false, mouse:e.pointerType==='mouse'&&!window.__FTC_PHONE, to:null}; });
+    root.addEventListener('touchmove',e=>{ if(st&&st.live) e.preventDefault(); },{passive:false});
+    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return;
+      if(!st.live){ if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)<(st.mouse?6:8)) return;
+        const r0=st.el.getBoundingClientRect(), g=st.el.cloneNode(true); st.dx=st.x0-r0.left; st.dy=st.y0-r0.top;
+        g.classList.add('pxGhost'); g.style.cssText='left:'+r0.left+'px;top:'+r0.top+'px;width:'+r0.width+'px;height:'+r0.height+'px';
+        document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted'); }
+      e.preventDefault(); st.ghost.style.left=(e.clientX-st.dx)+'px'; st.ghost.style.top=(e.clientY-st.dy)+'px';
+      const u=document.elementFromPoint(e.clientX,e.clientY), r=u&&u.closest('#bpBody .gpQs'), to=r&&r!==st.el&&root.contains(r)?r:null;
+      if(to!==st.to){ unmark(); st.to=to; if(to) to.classList.add('dropOver'); } },{passive:false});
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; const d=CAREER&&CAREER.data; if(!d) return;
+      if(!s.live){ if(e.type==='pointerup'){ quiet(); MGUI.qpEdit=s.k; MGUI.qpMode=false; MGUI.qpSel=null; rerenderOffice(); } return; }   // (a tap: its pop-up)
+      s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet();
+      if(s.to&&e.type==='pointerup'){ const plans=qpPlans(d), m=plans.splice(s.k,1)[0], j=Math.min(+(s.to.dataset.qk??(plans.length)),plans.length);
+        if(m){ plans.splice(j,0,m); d.qsubs=plans; mgSave(d); } }
+      rerenderOffice(); };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
 
   // ---- a new career: you, your club, its colours ----

@@ -191,7 +191,7 @@ ok(a.rows[2] === 'NAME|FREE' && /^SEATS\|1,190$/.test(a.rows[0]) && a.ups[0] ===
   'the West End: its name FREE, 1,190 seats, a level up for +2,010 and $1.4M once there\'s clubhouse 3 (' + a.ups[0] + ')');
 
 // --- FINANCES' SPONSORS: the money, YOUR SPONSORS, OFFERS ---------------------------------------------------------------------------
-await back(); await open_('finance'); await tab('Sponsors');
+await back(); await open_('stadium'); await tab('Sponsors');
 const sp = () => page.evaluate(() => { const B = document.getElementById('bpBody'), t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : null;
   return { tiles: [...B.querySelectorAll('.spTiles .clLbl')].map(t).join(','), seg: [...B.querySelectorAll('.spSegB')].map(e => t(e) + (e.classList.contains('on') ? '*' : '') + (e.classList.contains('new') ? '!' : '')).join(' / '),
     rows: [...B.querySelectorAll('.stBox .spRow')].filter(r => r.querySelector('.k')).map(r => t(r.querySelector('.k')) + (r.querySelector('.sub') ? t(r.querySelector('.sub')) : '')).join(' / '),
@@ -214,8 +214,8 @@ ok(signed === 'YOUR SPONSORS · 7 / OFFERS · 1*!' && v.seg === 'YOUR SPONSORS �
   'SIGN: the deal to YOUR SPONSORS (7), OFFERS still open; NO: NO OFFERS WAITING, WHO CALLS still there');
 await tap('#bpBody [data-stad="spview"][data-v="now"]'); v = await sp();
 ok(v.seg === 'YOUR SPONSORS · 7* / OFFERS · 0' && /^SHIRT \/ EAST END \/ BOARD/.test(v.rows) && !/SHIRT,|SHIRT$/.test(v.open), 'YOUR SPONSORS again: the shirt\'s deal first, the shirt no longer OPEN');
-await back(); await open_('finance'); await tab('Sponsors'); v = await sp();
-ok(/^YOUR SPONSORS · 7\*/.test(v.seg), 'Finances opened again: YOUR SPONSORS');
+await back(); await open_('stadium'); await tab('Sponsors'); v = await sp();
+ok(/^YOUR SPONSORS · 7\*/.test(v.seg), 'the Stadium\'s Sponsors opened again: YOUR SPONSORS');
 
 // --- saves --------------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=JSON.parse(JSON.stringify(d)), b=JSON.parse(JSON.stringify(d)), c=JSON.parse(JSON.stringify(d)); delete b.stadium.ex; delete b.stadium.sl; for(const x of b.stadium.ads) delete x.at;

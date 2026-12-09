@@ -43,7 +43,7 @@ ok(b === '2|2 of your men are unhappy or want to leave', 'the rail: SQUAD counts
 // --- THE PAGE, NOBODY PICKED ---------------------------------------------------------------------------------------------------
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 const page0 = () => page.evaluate(() => { const B = document.getElementById('bpBody'), rows = [...B.querySelectorAll('.sqMoodL .mgRow')];
-  return { title: document.getElementById('bpTitle').textContent, tabs: document.querySelectorAll('#bpTabs .bpTab').length,
+  return { title: document.getElementById('bpTitle').textContent, tabs: [...document.querySelectorAll('#bpTabs .bpTab')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '')).join(),
     head: (B.querySelector('.sqHead span') || {}).textContent || '', badges: [...B.querySelectorAll('.sqHead .tplBadge')].map(e => e.textContent).join(','),
     moods: rows.map(r => +r.querySelector('.ovr').textContent), ids: rows.map(r => +r.dataset.pid), tags: rows.map(r => [...r.querySelectorAll('.plSt')].map(e => e.textContent).join('+')),
     why: rows.map(r => (r.querySelector('.sub') || {}).textContent || ''),
@@ -53,8 +53,8 @@ const page0 = () => page.evaluate(() => { const B = document.getElementById('bpB
 let r = await page0();
 info('the SQUAD page: ' + JSON.stringify({ head: r.head, badges: r.badges, moods: r.moods, tags: r.tags.slice(0, 4), why: r.why.slice(0, 4), kv: r.kv, grid: r.grid }));
 const sorted = r.moods.every((m, i) => !i || m >= r.moods[i - 1]);
-ok(/SQUAD/.test(r.title) && !r.tabs && /^DRESSING ROOM · SETTLED 5\.8$/.test(r.head.trim()) && r.badges === '2 UNHAPPY,1 WANTS OUT',
-  'SQUAD: a page of its own, no tabs -- ' + r.head.trim() + ', and a badge each for the unhappy and the man who wants out (' + r.badges + ')');
+ok(/SQUAD/.test(r.title) && r.tabs === 'Mood*,Contracts' && /^DRESSING ROOM · SETTLED 5\.8$/.test(r.head.trim()) && r.badges === '2 UNHAPPY,1 WANTS OUT',
+  'SQUAD: Mood first, Contracts its second tab (v274: Finances gone) -- ' + r.head.trim() + ', and a badge each for the unhappy and the man who wants out (' + r.badges + ')');
 ok(r.moods.length === N && sorted && r.ids.slice(0, 3).join() === [ID[0], ID[1], ID[2]].join() && r.ids[N - 1] === ID[3] && r.moods[0] === 3.2,
   'a row a man (' + r.moods.length + '), the unhappiest first (' + r.moods.slice(0, 3).join(', ') + ' ... ' + r.moods[N - 1] + ')');
 ok(/leave/.test(r.why[0]) && !/WANTS OUT/.test(r.tags[0]) && r.why.every(w => w.length > 0),
