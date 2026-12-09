@@ -93,7 +93,7 @@ ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
   ok(cr.s === 1 && cr.p === 3 && cr.e === 2 && String(cr.c) === '#1d4fa3,#f2d23c,#ffb43c' && cr.l === 'F', 'your crest as you made it: ' + JSON.stringify(cr));
   ok(/^data:image\/png/.test(await page.getAttribute('#chCrest', 'src')), 'and over the club\'s name in town'); }
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
-ok(d.roster.length === 15 && d.budget === 250000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $250,000 (v149: $20,000 before), the first Monday of pre-season');
+ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');
 ok(!d.roster.some(p => p.stats) && d.roster.every(p => /^[a-s]{28}$/.test(p.at) && /^[a-s]{28}$/.test(p.cl) && /^[a-s]{9}$/.test(p.hv)), 'each man\'s own attributes in the save, a letter a half point -- 28 since v163 (and his ceilings, his hidden values)');
 ok((await page.textContent('#chMeta')).includes('Division 2'), 'the hub: ' + await page.textContent('#chMeta'));
 
@@ -128,8 +128,8 @@ for(const b of ['club', 'train', 'squad', 'stadium', 'market', 'finance', 'physi
 await page.evaluate(() => { const M = __MG, d = M.d; M.mgMarketOpen(d); M.mgSave(d); M.renderHub(); });   // (the call: see THE FIRST SEASON'S TWO ARRIVALS)
 await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
 d = await save();
-ok(d.lv.market === 1 && d.budget === 250000 && await page.isVisible('#bldgPanel .bpTab:text-is("Search")'), 'the phone\'s rung: on the transfer market, nothing paid, its tabs open up');
-await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 2000000; M.mgSave(d); });   // (v149: a season's money to spend -- a new club's $250,000 buys one cheap man, if that, at today's prices)
+ok(d.lv.market === 1 && d.budget === 350000 && await page.isVisible('#bldgPanel .bpTab:text-is("Search")'), 'the phone\'s rung: on the transfer market, nothing paid, its tabs open up');
+await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 2000000; M.mgSave(d); });   // (v149: a season's money to spend -- a new club's $350,000 buys one cheap man, if that, at today's prices)
 await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
 let signed = false;
 for(let i = 0; i < 10 && !signed; i++){                          // the first man who'd come and whom we can afford (page 1: ten men)

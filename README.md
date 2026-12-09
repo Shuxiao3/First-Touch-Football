@@ -515,6 +515,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **$350,000 TO START (v271).** A new career's club has $350,000 in the bank, not $250,000. A career already
+  under way keeps the money it has.
 - **REFRESH LIST (v270).** The button under the men to hire (NEW MEN NOW since v265) reads REFRESH LIST, with a
   circular arrow on it, on Training's Staff tab and the academy's COACH tab. It works as before: an agency's fee for a
   new list now, once every three weeks, the six weeks to the next list starting again.
@@ -2437,7 +2439,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   you name yourself and your club and give it a three-letter short name (it suggests one from the club's name,
   shown on a scoreboard as you type); KIT, its colours; and CREST, its badge. START works from any of them. You
   start in Division 2, the bottom of four 14-club leagues (Division 2, Division 1, National Division,
-  Premier Division), with a weak squad of 15 and $250,000 (v149; it was $20,000). A squad is twenty-one at most (every club's), thirteen at
+  Premier Division), with a weak squad of 15 and $350,000 (v271; $250,000 from v149, $20,000 before). A squad is twenty-one at most (every club's), thirteen at
   least; nine start, five are on the bench, and the rest aren't taken (the training pitch's Selection tab: see
   **Selection**). It was fifteen at most, with a bench of four, then twenty with eight starting (v124: a man more
   each for nine a side, a fifth defender among a new squad's fifteen). The game is buying and selling players:
@@ -3858,6 +3860,7 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v271: $350,000 to start.** mgNewCareer's budget is 350000 (250000 since v149); a saved career isn't touched.
 - **v270: REFRESH LIST.** mgStaffTab's .stfAnew reads REFRESH LIST · its fee (or AGAIN IN n WKS) with data-ic
   refresh, a circular arrow new to HUB_IC (a ring with a gap at the top right, an arrowhead on its end); staffAgain and
   the words on the button and on .stfNext say the list is refreshed.

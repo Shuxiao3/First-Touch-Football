@@ -3,7 +3,7 @@
 // over the most the real game has paid for one ($200M a striker ... $70M a keeper), the veteran's slide steeper; an
 // asking price never more than a quarter over that; a wage $2,000 a week at 55, each point 16% more; a coach's twenty
 // times what it was. The money round it rescaled: the TV, the partners, the gate, the prizes, the cups, the computer
-// clubs' budgets, what the buildings, the scouts and the decorations cost, a new club's $250,000 -- so a mid-table
+// clubs' budgets, what the buildings, the scouts and the decorations cost, a new club's $350,000 (v271) -- so a mid-table
 // club's season nets what the change list reckons (within a quarter) in every league, and a new club's first season
 // about $1.8M. A league game's TV money is the week's broadcast, no more; a cup tie brings more. The hometown hero
 // is never sold. And a career kept from before is put into the new money once. On a copy the test can reach.
@@ -49,7 +49,7 @@ ok(Math.abs(r.age[1] / r.age[0] - 0.3) < 0.02 && Math.abs(r.age[2] / r.age[0] - 
 ok(Math.abs(r.wage[0] - 1100) <= 30 && r.wage[1] === 2000 && Math.abs(r.wage[4] - 69000) <= 1000 && Math.abs(r.wage[7] - 627000) <= 3000 && r.staff[0] === 1000,
   'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was)');
 // (v230: a new club's men vary -- 46 to 52 on average -- so the bill does, about $8,000 to $17,000)
-ok(r.start === 250000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.start.toLocaleString() + ' in the bank, its ' + r.n + ' men (rated ' + r.avg + ') on $' + r.bill.toLocaleString() + ' a week');
+ok(r.start === 350000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.start.toLocaleString() + ' in the bank, its ' + r.n + ' men (rated ' + r.avg + ') on $' + r.bill.toLocaleString() + ' a week');
 
 // --- THE MONEY ROUND IT ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, out={};
