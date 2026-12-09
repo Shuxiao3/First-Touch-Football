@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, SETTINGS (v242), on the iPhone 15 held sideways (852x393, touch): one list that scrolls -- MATCH
 // LENGTH, HALF-TIME, TIPS (v272: no CAMPUS MENU), then BUTTON LAYOUT, SKILL MOVES and LABS -- with no pages; no GRAPHICS (pixel art,
-// always), no EXHIBITION OPPONENTS (ELITE, always) and no TEXT SIZE, even for settings kept from before with other choices
+// always), no EXHIBITION OPPONENTS (their own stats, always: v278; ELITE till then) and no TEXT SIZE, even for settings kept from before with other choices
 // in them. LABS opens a page of its own, the five labs and BACK to SETTINGS; SKILL MOVES comes back to SETTINGS too. From a
 // match's menu, SETTINGS has no SKILL MOVES and no LABS (the menu has its own SKILL MOVES). Served over http, as the real
 // page, so what's kept is there after a reload.
@@ -22,12 +22,16 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 852, height: 393 }, isMobile: true, hasTouch: true }); await ctx.addInitScript(STAR);
 const page = await ctx.newPage();
 page.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
-// settings kept from before v242, with the choices that are gone in them: ELITE's opposite, plain shapes, large text
+// settings kept from before v242, with the choices that are gone in them: a pub team, plain shapes, large text; then
+// settings kept from v242 to v277, with their ELITE (+3): both open with the opponents at their own stats (v278)
 await page.goto(URL_); await page.waitForTimeout(400);
-await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}'); Object.assign(o, { oppShift: -3, art: false, text: 'l', ev: 0 }); localStorage.setItem('ftc_prefs', JSON.stringify(o)); });
-await page.reload(); await page.waitForTimeout(900);
-let r = await page.evaluate(() => ({ opp: __S.PREFS.oppShift, art: __S.PREFS.art, text: __S.PREFS.text, val: __S.P().oppShift.val, big: document.documentElement.dataset.text || '' }));
-ok(r.opp === 3 && r.val === 3 && r.art === true && r.text === 'n' && !r.big, 'settings kept with -3, plain shapes and large text open as ELITE, pixel art and the text as it is: no choice of them now (' + JSON.stringify(r) + ')');
+let r;
+for (const kept of [{ oppShift: -3, art: false, text: 'l', ev: 0 }, { oppShift: 3, ev: 1 }]) {
+  await page.evaluate(k => { const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}'); Object.assign(o, k); localStorage.setItem('ftc_prefs', JSON.stringify(o)); }, kept);
+  await page.reload(); await page.waitForTimeout(900);
+  r = await page.evaluate(() => ({ opp: __S.PREFS.oppShift, art: __S.PREFS.art, text: __S.PREFS.text, val: __S.P().oppShift.val, big: document.documentElement.dataset.text || '' }));
+  ok(r.opp === 0 && r.val === 0 && r.art === true && r.text === 'n' && !r.big, 'settings kept with ' + kept.oppShift + (kept.art === false ? ', plain shapes and large text' : ' (ELITE)') + ' open with the opponents at their own stats, pixel art and the text as it is: no choice of them now (' + JSON.stringify(r) + ')');
+}
 
 // --- the list ---------------------------------------------------------------------------------------------------------------------
 await page.tap('#smItems [data-act="settings"]'); await page.waitForTimeout(300);

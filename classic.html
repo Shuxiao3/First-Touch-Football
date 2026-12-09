@@ -3667,12 +3667,12 @@
   function setDev(v){ DEV=!!v; try{ localStorage.setItem('ftc_dev',DEV?'1':'0'); }catch(e){} document.body.classList.toggle('dev',DEV); }
   document.body.classList.toggle('dev',DEV);
   // ===== A PLAYER'S SETTINGS: the match length, how good exhibition opponents are, the look -- kept in this browser
-  const PREFS={halfMin:4, oppShift:3, art:true, side:'left', diff:'champion', pv:1, dk:1, cornerBox:4, cornerBack:2, ht:'wait', tips:1, tipsSeen:'', seenCtl:0};   // (v142: cornerBox, cornerBack -- your corners' set-up; v148: ht -- a break at half-time or PLAY ON; tips, tipsSeen -- a word on the controls the first time each comes up; seenCtl -- the controls card seen before a first career match)
+  const PREFS={halfMin:4, oppShift:0, art:true, side:'left', diff:'champion', pv:1, dk:1, cornerBox:4, cornerBack:2, ht:'wait', tips:1, tipsSeen:'', seenCtl:0};   // (v142: cornerBox, cornerBack -- your corners' set-up; v148: ht -- a break at half-time or PLAY ON; tips, tipsSeen -- a word on the controls the first time each comes up; seenCtl -- the controls card seen before a first career match)
   // (v136: 4 minutes a half unless you pick another -- it was 3. Settings kept from before kept the old 3 along with
   // everything else, picked or not, so a kept 3 from then is the new 4; pv marks settings kept since)
   // (v228: CHAMPION the one level for now -- no choice in SETTINGS or on the exhibition screen -- so a level kept from when
   // there was one goes; dk marks settings kept since)
-  try{ const sp=JSON.parse(localStorage.getItem('ftc_prefs')||'{}')||{}; if(!sp.pv&&+sp.halfMin===3) delete sp.halfMin; if(sp.dk!==1) delete sp.diff; if(sp.ev!==1) sp.oppShift=3; Object.assign(PREFS, sp, {pv:1, dk:1, ev:1, art:true, text:'n'}); }catch(e){}   // (v242: no choice of these any more -- the exhibition's opponents ELITE, kept from before or not (ev marks settings kept since), pixel art, the career's text as it is)
+  try{ const sp=JSON.parse(localStorage.getItem('ftc_prefs')||'{}')||{}; if(!sp.pv&&+sp.halfMin===3) delete sp.halfMin; if(sp.dk!==1) delete sp.diff; Object.assign(PREFS, sp, {pv:1, dk:1, ev:1, oppShift:0, art:true, text:'n'}); }catch(e){}   // (v278: the exhibition's opponents at their own stats, kept from before or not -- v242's ELITE gave them all +3; v242: no choice of these any more -- pixel art, the career's text as it is)
   function savePrefs(){ try{ localStorage.setItem('ftc_prefs',JSON.stringify(PREFS)); }catch(e){} }
   // DIFFICULTY (v89): how well the computer plays -- RELAXED, NORMAL, PRO, STAR (the computer at full strength, as it always
   // played) and CHAMPION (a notch past that). (v228: CHAMPION's the level, with no choice for now; the others stay here.) Its side only: the other side to yours (R); your own team-mates play as they
@@ -18425,7 +18425,7 @@
   let _dialsHome=null, _dialsAnchor=null;
   // SETTINGS: what a player sets, one row each (see PREFS); a developer can open the feel dials under it (see DEV)
   // (v242: one list that scrolls, no pages; GRAPHICS, EXHIBITION OPPONENTS and TEXT SIZE gone -- pixel art, the exhibition's
-  // opponents at ELITE and the career's text as it is, always; SKILL MOVES and LABS open from here, but not in a match)
+  // opponents at their own stats (v278; ELITE, +3 each, till then) and the career's text as it is, always; SKILL MOVES and LABS open from here, but not in a match)
   // (v272: no CAMPUS MENU -- the buildings are always down the hub's left, as your note on the templates has it)
   const SET_ROWS=[
     ['halfMin','MATCH LENGTH',[[3,'3 MIN'],[4,'4 MIN'],[5,'5 MIN']],'a half; the clock still reads 1–90'],

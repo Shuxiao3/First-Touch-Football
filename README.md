@@ -515,6 +515,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **EXHIBITION OPPONENTS AT THEIR OWN STATS (v278).** An exhibition's opponents play with the stats their players
+  have, as in the career. Since v242 every one of them had +3 on every stat (ELITE), which made them too hard to beat.
+  The computer still plays at CHAMPION; only the boost is gone, for settings kept from before too.
 - **THE SKILL MOVES IN ONE COLUMN (v277).** The SKILL MOVES page lists the fourteen moves in one column on the right
   again, nine in view; the list scrolls to the rest. Picking a move leaves the list where you scrolled it, and opening
   the page brings the move last picked into view.
@@ -809,7 +812,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   running total that ends as what the gate took. And no button's words have a shadow under them now.
 - **Your notes on the screen templates (v242).** SETTINGS is one list that scrolls, with no pages: MATCH LENGTH, CAMPUS
   MENU, HALF-TIME and TIPS, then BUTTON LAYOUT, SKILL MOVES and LABS. GRAPHICS, EXHIBITION OPPONENTS and TEXT SIZE are
-  gone: the game is pixel art, an exhibition's opponents are ELITE and the text is its usual size, even for settings kept
+  gone: the game is pixel art, an exhibition's opponents are ELITE (v278: at their own stats again) and the text is its usual size, even for settings kept
   from before with other choices in them. LABS opens a page of the five labs whose BACK goes to SETTINGS, and SKILL MOVES
   comes back to SETTINGS too; from a match's menu SETTINGS has neither (the menu has its own SKILL MOVES). Careers save
   themselves, so the slots have no export and LOAD GAME no IMPORT A CAREER, and the hub's NET/WK opens nothing now. A new
@@ -3903,6 +3906,9 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v278: no ELITE.** PREFS.oppShift is 0 and the load sets it to 0 whatever was kept (v242 to v277 kept 3 with `ev`
+  1), so exhibOppShift adds nothing to the R side's stats; the dev dial still moves it for the session. classic-settings
+  checks kept -3 and kept +3 both open at 0.
 - **v277: the skill moves list scrolls.** #skList is a flex column again with overflow-y:auto (v276's two-column
   grid is gone). renderSkills keeps its scrollTop across the innerHTML rebuild; openSkills starts it at the top and
   skShowPicked brings the lit row into view. classic-ui lets .skList scroll (with .plPane and .setScroll), checks the
