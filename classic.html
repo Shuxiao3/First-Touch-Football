@@ -21208,8 +21208,8 @@
     const W=d.roster.map(p=>[p.id,Math.pow(popOf(d,p),2)]).sort((a,b)=>b[1]-a[1]), sum=W.reduce((a,x)=>a+x[1],0)||1;
     d.shirtSeason=(d.shirtSeason&&d.shirtSeason.s===d.season?d.shirtSeason:{s:d.season,n:0}); d.shirtSeason.n+=s.wk;
     return {wk:s.wk, top:W.slice(0,3).map(([id,v])=>[id,Math.round(v/sum*100)]), season:d.shirtSeason.n}; }
-  // TICKETS (v108). The going rate for a seat in a league is FIN_TIER's price: $7 in League 2, $10, $14, $20 (it was $3,
-  // $5, $8 and $14). The field and bleachers: one price for the lot (d.ticketPrice). From the big bleachers on, each stand
+  // TICKETS (v108). The going rate for a seat in a league is FIN_TIER's price: $25 in Division 2, $30, $40, $60 (v149;
+  // $7, $10, $14 and $20 before, and $3, $5, $8 and $14 before that). The field and bleachers: one price for the lot (d.ticketPrice). From the big bleachers on, each stand
   // its own (d.seats): the main stand (North) at a fifth over the going rate, the South at it, the ends at four-fifths
   // (three-quarters while they're open terraces) -- and seats sold at a premium come with the ground: VIP seats in the
   // main stand (60 with the big bleachers, 150 covered, 300 with four stands, 600 in the grand stadium) at four times the
@@ -21456,7 +21456,7 @@
     {n:'local', what:'a local business', many:'local businesses',
      a:['Mario’s','Bev’s','Hilltop','Station Road','Corner','Village','Old Mill','Market St','Kev’s','Sunny’s','Bridge','High Street','Park Lane','Sandra’s','Golden','Green Lane','Abbey','Church St','Mill Lane','Tony’s','Rosie’s','Harbour','Kingsway','Dot’s'],
      b:['Coffee','Tyres','Bakery','Barbers','Butchers','Fish & Chips','Garage','Florist','Hardware','Pizza','Launderette','Driving School','Plumbing','Bike Shop','Pet Shop','Car Wash','Kebabs','Dry Cleaners','Opticians','Taxis','Cafe','Newsagents','Hair Salon','Ironmongers'],
-     fee:{board:[2250,6000], kit:[9000,24000], stand:[4500,10500], ground:[9000,22500]}, yrs:[1,1]},
+     fee:{board:[2250,6000], kit:[9000,24000], stand:[4500,10500]}, yrs:[1,1]},   // (no ground: no corner shop names one -- spOfferFor; v275: its fee, never paid, gone)
     {n:'town', what:'a firm from the town', many:'the town’s firms',
      a:['Northgate','Copperfield','Westfield','Oakridge','Meadowvale','Stonegate','Kingsgate','Ashford','Lakeside','Fairway','Hillcrest','Brookside'],
      b:['Motors','Builders','Estate Agents','Solicitors','Hotel','Garden Centre','Carpets','Kitchens','Removals','Accountants','Car Sales','Windows','Roofing','Furniture','Vets','Dental Care'],
@@ -21474,7 +21474,7 @@
   const SP_KINDS=['board','kit','N','S','E','W','ground'];
   const AD_EMPTY={short:'YOUR AD HERE', col:['#f8f8f8','#313852']};   // (a board nobody's taken, as it's drawn)
   // (v264) A STAND'S OWN: each stand can be given more ad boards along it, two at most (SPOT_MAX, eight weeks of the
-  // least a board pays now). The ground's own boards are shared out round its stands (STAND_BOARDS) and each board's
+  // least a board pays now, $20,000 at the least: spotCost). The ground's own boards are shared out round its stands (STAND_BOARDS) and each board's
   // along one (ad.at: the first stand with a bare place, as it's signed). S.ex[id]: {seats, spots, n} -- the seats are
   // what was built on with MORE SEATS (v264-v265: a tenth more, three times a ground), kept for good.
   // (v266) STAND LEVELS: each stand has a level of its own, S.sl[id] -- the North and South from the big bleachers on,
@@ -22200,7 +22200,7 @@
       :t>lv+1?['A LEVEL AHEAD',capFirst(the)+' is a level ahead of the ground: it goes no further till the ground catches up.']:null;
     const lvXpl=(k?capFirst(the)+', level '+k+': '+standWhat(id,k)+'.':capFirst(the)+' isn’t built yet.')+' A stand can go a level ahead of the ground on its own'+(lvOff?'':', '+standWhat(id,t)+' for '+money(sc))+'. When the ground goes up, every stand short of it comes up too, and the ground costs that much less for each one already there. Nothing ever comes down.';
     h+='<div class="sgUps">'+card('seats','STAND LEVEL',k,STAD_MAX,lvXpl,'standup',k?'+'+more.toLocaleString()+' SEATS':'BUILD IT',sc,lvOff,lvOff?'':standBlock(d,id))
-      +card('sponsor','MORE BOARDS',E.spots,SPOT_MAX,'Another ad board along '+the+', two at most: a place a sponsor can take. It costs eight weeks of the least a board pays now.','spot','+1 BOARD',spotCost(d),
+      +card('sponsor','MORE BOARDS',E.spots,SPOT_MAX,'Another ad board along '+the+', two at most: a place a sponsor can take. It costs eight weeks of the least a board pays now, and $20,000 at the least.','spot','+1 BOARD',spotCost(d),
         !k?['BUILD IT FIRST','Boards go along '+the+' once it’s built.']:E.spots>=SPOT_MAX?['NO ROOM FOR MORE','Two boards added along '+the+': no room for more.']:null,debtOver(d)?BOARD_NO:b<spotCost(d)?'Not enough budget: it costs '+money(spotCost(d))+'.':'')+'</div>';
     return h; }
   function renderStadiumTab(d, tab){ const f=computeFinance(d), S=stadOf(d), L=STAD_LEVELS[S.lvl]; let h='';
@@ -22212,8 +22212,9 @@
       // the cabin. OFFERS: who calls now (the size of firm the club's got to), and the offers waiting, SIGN or NO (they
       // come in the Monday papers: see SPONSORS). (v259-v263: one list, the boards' count, every place, then the offers)
       const off=d.spOff||[], sz=spSizeNow(d), st=spStanding(d), nxt=sz<SP_SIZES.length-1?22*(sz+1):null, fee=(z,k)=>{ const F=SP_SIZES[z].fee[k==='kit'?'kit':k==='ground'?'ground':k==='board'?'board':'stand']; return kPrice(F[0])+'–'+kPrice(F[1]); };
-      const tier=(x,k)=>'<span class="spTier" data-xpl="'+xq((x?'This deal: '+SP_SIZES[x.sp.sz||0].what+'.':'Who calls for it now: '+SP_SIZES[sz].many+', '+fee(sz,k)+' a week.')+(nxt!=null?' '+capFirst(SP_SIZES[sz+1].many)+' would pay '+fee(sz+1,k)+'.':''))+'">'+SP_SIZES.map((z,i)=>'<i class="'+(x?(i===(x.sp.sz||0)?'on':''):(i===sz?'call':''))+'"></i>').join('')+'</span>';
-      h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: '+money(f.dealsWk+f.boardsWk)+' a week, the boards and the deals.'],['PARTNERS',money(f.sponsorWk)+'/wk','The club’s partners pay '+money(f.sponsorWk)+' a week, more the higher the league and your place in it.'],
+      const szOf=k=>k==='ground'?Math.max(sz,1):sz;   // (v275: the ground's name a town firm's at the least, as spOfferFor has it)
+      const tier=(x,k)=>'<span class="spTier" data-xpl="'+xq((x?'This deal: '+SP_SIZES[x.sp.sz||0].what+'.':'Who calls for it now: '+SP_SIZES[szOf(k)].many+', '+fee(szOf(k),k)+' a week.')+(szOf(k)<SP_SIZES.length-1?' '+capFirst(SP_SIZES[szOf(k)+1].many)+' would pay '+fee(szOf(k)+1,k)+'.':''))+'">'+SP_SIZES.map((z,i)=>'<i class="'+(x?(i===(x.sp.sz||0)?'on':''):(i===szOf(k)?'call':''))+'"></i>').join('')+'</span>';
+      h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: '+money(f.dealsWk+f.boardsWk)+' a week, the boards and the deals.'],['PARTNERS',money(f.sponsorWk)+'/wk','The club’s partners pay '+money(f.sponsorWk)+' a week: the same all season, more the higher the league.'],
         ['TV',money(f.broadcastWk)+'/wk','TV pays '+money(f.broadcastWk)+' a week, more the higher the league and your place in it.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b></div>').join('')+'</div>';
       const view=MGUI.spView==='offers'?'offers':'now', mine=[];
       if(S.deals.kit) mine.push(['kit','SHIRT',S.deals.kit]);
