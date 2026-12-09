@@ -1,5 +1,5 @@
 // FOOTBALL CLASSIC, SETTINGS (v242), on the iPhone 15 held sideways (852x393, touch): one list that scrolls -- MATCH
-// LENGTH, CAMPUS MENU, HALF-TIME, TIPS, then BUTTON LAYOUT, SKILL MOVES and LABS -- with no pages; no GRAPHICS (pixel art,
+// LENGTH, HALF-TIME, TIPS (v272: no CAMPUS MENU), then BUTTON LAYOUT, SKILL MOVES and LABS -- with no pages; no GRAPHICS (pixel art,
 // always), no EXHIBITION OPPONENTS (ELITE, always) and no TEXT SIZE, even for settings kept from before with other choices
 // in them. LABS opens a page of its own, the five labs and BACK to SETTINGS; SKILL MOVES comes back to SETTINGS too. From a
 // match's menu, SETTINGS has no SKILL MOVES and no LABS (the menu has its own SKILL MOVES). Served over http, as the real
@@ -36,7 +36,7 @@ const list = () => page.evaluate(() => { const ov = document.getElementById('set
     layout: !!ov.querySelector('[data-setlayout]'), skills: vis('[data-setskills]'), labs: vis('[data-setlabs]'), fromMatch: ov.classList.contains('fromMatch') }; });
 r = await list();
 info('SETTINGS: ' + JSON.stringify(r));
-ok(r.on && r.rows.join() === 'MATCH LENGTH,CAMPUS MENU,HALF-TIME,TIPS', 'SETTINGS: MATCH LENGTH, CAMPUS MENU, HALF-TIME, TIPS -- no GRAPHICS, no EXHIBITION OPPONENTS, no TEXT SIZE');
+ok(r.on && r.rows.join() === 'MATCH LENGTH,HALF-TIME,TIPS', 'SETTINGS: MATCH LENGTH, HALF-TIME, TIPS -- no GRAPHICS, no EXHIBITION OPPONENTS, no TEXT SIZE, and (v272) no CAMPUS MENU');
 ok(!r.pager && r.layout && r.skills && r.labs && !r.fromMatch, 'one list, no pages; BUTTON LAYOUT, SKILL MOVES and LABS in it (from the title page)');
 const tpl = await page.evaluate(() => { const ov = document.getElementById('settingsOverlay'), R = e => e.getBoundingClientRect(), b = R(ov.querySelector('.tplBack')), t = R(ov.querySelector('.tplTitle')), box = R(ov.querySelector('.setBox'));
   const rows = [...ov.querySelectorAll('.setScroll .setRow')].filter(e => e.getClientRects().length).map(R), gaps = rows.slice(1).map((q, i) => Math.round(q.top - rows[i].top));
@@ -47,7 +47,7 @@ ok(tpl.back[1] === 8 && tpl.back[3] === 36 && Math.abs(tpl.back[2] - 112) <= 1 &
   'as its template (v246): BACK top left (112 x 36, 8 down), SETTINGS beside it, one box under them the width of the grid, a setting every 48 px with its choices in a column 340 wide; BUTTON LAYOUT, SKILL MOVES and LABS rows of their own');
 await page.evaluate(() => document.querySelector('#settingsOverlay [data-setlabs]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(150);
 const r2 = await list(), labsBox = await page.locator('#settingsOverlay [data-setlabs]').boundingBox(), scBox = await page.locator('#settingsOverlay .setScroll').boundingBox();
-ok(r.sh > r.ch && r2.st > 0 && labsBox.y >= scBox.y - 1 && labsBox.y + labsBox.height <= scBox.y + scBox.height + 1, 'too long for the card: it scrolls (' + r.sh + ' px in ' + r.ch + '), LABS scrolled into it');
+ok(r.sh > r.ch && labsBox.y >= scBox.y - 1 && labsBox.y + labsBox.height <= scBox.y + scBox.height + 1, 'too long for the card: it scrolls (' + r.sh + ' px in ' + r.ch + '), LABS in it (scrolled ' + r2.st + ', v272: a row fewer)');
 
 // --- SKILL MOVES, and back to SETTINGS ----------------------------------------------------------------------------------------------
 await page.tap('#settingsOverlay [data-setskills]'); await page.waitForTimeout(300);

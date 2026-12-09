@@ -628,11 +628,10 @@
      the club, the week, the season and the division, MENU) and the week's button over the last three; the seven
      buildings down columns 1 and 2; the campus in a box over 3 to 9, with the news (3 to 6) and the fixtures (7 to 9)
      under it; the next game and the club at a glance down 10 to 12; the grass along the foot, as on every career page.
-     CAMPUS MENU on the right puts the buildings on the right and the next game and the club on the left. */
+     (v272: no CAMPUS MENU setting now: the buildings are always down the left.) */
   #careerHub{ grid-template-columns:minmax(58px,1fr) minmax(58px,1fr) repeat(10,minmax(0,1fr)); grid-template-rows:36px minmax(0,128fr) minmax(0,32fr) minmax(0,128fr); gap:8px;
     grid-template-areas:"top top top top top top top top top btn btn btn" "nav nav cam cam cam cam cam cam cam nxt nxt nxt" "nav nav cam cam cam cam cam cam cam ovr ovr ovr" "nav nav nws nws nws nws fix fix fix ovr ovr ovr";
     padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
-  #careerHub.cpRight{ grid-template-columns:repeat(10,minmax(0,1fr)) minmax(58px,1fr) minmax(58px,1fr); grid-template-areas:"top top top top top top top top top btn btn btn" "nxt nxt nxt cam cam cam cam cam cam cam nav nav" "ovr ovr ovr cam cam cam cam cam cam cam nav nav" "ovr ovr ovr nws nws nws nws fix fix fix nav nav"; }
   .chTop{ grid-area:top; min-width:0; display:flex; align-items:center; gap:6px; padding:4px; background:var(--boxBg); border-radius:var(--rWin); box-shadow:var(--pxWin); }
   .chId{ flex:0 1 auto; display:flex; align-items:center; gap:8px; min-width:0; margin:0 6px 0 4px; }
   .chIdT{ min-width:0; }
@@ -825,7 +824,7 @@
   .mrStatsBox{ flex:1 1 auto; min-height:0; overflow:hidden; background:var(--boxBg); box-shadow:var(--pxWin); padding:6px 10px; }
   .mrStats{ width:100%; border-collapse:collapse; font-size:12px; } .mrStats th{ font:10px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); font-weight:400; padding:3px 4px; text-align:center; }
   .mrStats td{ padding:2px 4px; text-align:center; color:var(--ink2); border-top:1px solid var(--well); font-family:'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; } .mrStats .l{ text-align:left; }
-  .mrStats td.l{ color:var(--ink); } .mrStats td i{ font-style:normal; color:var(--dim); } .mrStats .sub{ font-size:9px; color:var(--warn); } .mrStats .st{ color:#ffcf3f; font-weight:400; }
+  .mrStats td.l{ color:var(--ink); } .mrStats td i{ font-style:normal; color:var(--dim); } .mrStats .sub{ font-size:9px; color:var(--warn); } .mrStats .st{ color:#ffcf3f; font-weight:400; } .mrStats td i.pos{ font-size:10px; letter-spacing:.04em; }
   .mrStats tr.motm td{ background:rgb(255 207 63 / .08); }
   .mrStats tfoot td{ color:var(--dim); } .mrStats tfoot tr:first-child td{ border-top:2px solid var(--well); }   /* (v147: both sides' totals) */
   @media (max-height:400px){ .mrStats{ font-size:11px; } .mrStats td{ padding:1px 4px; } #matchReport .mrBoard .mrScore{ font-size:34px; } }
@@ -2312,6 +2311,13 @@
   #moneyModal .mnCard:not(.mnWide) .mnList{ flex:0 1 auto; } #moneyModal .mnCard:not(.mnWide) .mnGo{ margin-top:auto; }
   #moneyModal .mnCard.mnWide .mnGo{ align-self:flex-end; width:calc(var(--tplC) * 3 + 16px); margin-top:6px; }
   #moneyModal .mnGo .hic{ width:16px; height:16px; }
+  /* (v272) SKIP and NEXT side by side along the foot, SKIP on the left; with every line in, CONTINUE alone: across the
+     narrow card, three columns at the wide one's right */
+  #moneyModal .mnFoot{ flex:none; display:flex; justify-content:flex-end; gap:8px; margin-top:auto; padding-top:8px; }
+  #moneyModal .mnFoot .mnGo, #moneyModal .mnFoot .mnSkip{ margin:0; padding:0 8px; box-sizing:border-box; }
+  #moneyModal .mnCard:not(.mnWide) .mnFoot > *{ flex:1 1 0; width:auto; min-width:0; }
+  #moneyModal .mnCard.mnWide .mnFoot{ padding-top:6px; } #moneyModal .mnCard.mnWide .mnFoot > *{ flex:none; width:calc(var(--tplC) * 3 + 16px); align-self:auto; }
+  #moneyModal .mnSkip{ font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #moneyModal .mnSkip[hidden]{ display:none; }
   /* (v248) THE PAPERS AS THEIR TEMPLATE, over the hub darkened: the cutting on top from the third column (4 in) nine
      columns wide less 12, 60 down to 54 over the foot, tilted 0.6 degrees, its foot torn, pinned at the middle of its top;
      the next three under it, each 20 further right and 16 higher, only their stamps showing; the sticky note 96 x 80 at the
@@ -3625,7 +3631,7 @@
   const cpu=p=>cpuT(p&&p.team);
   function applyPrefs(){ P.halfMin.val=clamp(Math.round(+PREFS.halfMin||4),3,5); P.oppShift.val=clamp(+PREFS.oppShift||0,-3,3);
     try{ SPRITE.enable(PREFS.art!==false); PITCH.enable(PREFS.art!==false); }catch(e){}
-    applyTheme(); try{ document.getElementById('careerHub').classList.toggle('cpRight',PREFS.side==='right'); }catch(e){}
+    PREFS.side='left'; applyTheme();   // (v272: no CAMPUS MENU in SETTINGS -- the buildings down the hub's left, a RIGHT kept from before too)
     try{ if(PREFS.text==='l') document.documentElement.dataset.text='large'; else delete document.documentElement.dataset.text; }catch(e){} }   // (v158: TEXT SIZE)
   // the colours: one scheme, the PIXEL THEME's (v221: a player picked one of four in Settings -- COLOURS -- and a saved pick is
   // no longer read); the canvas reads its few colours from it (TC)
@@ -18244,9 +18250,9 @@
   // SETTINGS: what a player sets, one row each (see PREFS); a developer can open the feel dials under it (see DEV)
   // (v242: one list that scrolls, no pages; GRAPHICS, EXHIBITION OPPONENTS and TEXT SIZE gone -- pixel art, the exhibition's
   // opponents at ELITE and the career's text as it is, always; SKILL MOVES and LABS open from here, but not in a match)
+  // (v272: no CAMPUS MENU -- the buildings are always down the hub's left, as your note on the templates has it)
   const SET_ROWS=[
     ['halfMin','MATCH LENGTH',[[3,'3 MIN'],[4,'4 MIN'],[5,'5 MIN']],'a half; the clock still reads 1–90'],
-    ['side','CAMPUS MENU',[['left','LEFT'],['right','RIGHT']],'the side of the campus its buildings are listed down'],
     ['ht','HALF-TIME',[['wait','A BREAK'],['on','PLAY ON']],'a break for subs and tactics, or straight on'],
     ['tips','TIPS',[[1,'ON'],[0,'OFF']],'a word on the controls the first time each comes up']];   // (v246: the lines as the template has them, each on one line)
   function renderSetRows(){ const el=document.getElementById('setRows'); if(!el) return;
@@ -20083,20 +20089,20 @@
     d.pile.opened=true; MGUI.years=2; pilePaint(d); m.classList.add('on'); }
   function pileHide(){ const m=document.getElementById('pileModal'); if(m) m.classList.remove('on'); MGUI.seq=null; }   // (v148: the papers are the run's last)
   // (v241) THE PAPERS LEFT UNREAD: on with papers still on the desk, a word first -- what's still there, a row each, the ones
-  // that need an answer marked. READ THEM opens the pile; GO ON ANYWAY goes on (a decision left waits in next Monday's
+  // that need an answer marked. READ THEM opens the pile; CONTINUE WITHOUT READING (v272; GO ON ANYWAY before) goes on (a decision left waits in next Monday's
   // papers while it stands, as before); a tap off it leaves things as they were. -> whether it's shown
   const PW_ROWS=4;
   function paperWarnShow(d){ const m=document.getElementById('paperWarn'), left=pileLeft(d); if(!m||!left.length) return false;
     const rows=left.map(x=>{ const [title,,B]=pileBody(d,x); return { st:pileStamp(d,x), t:String(title).replace(/<[^>]*>/g,''), dec:B.some(([,a])=>a!=='next') }; }), nd=rows.filter(r=>r.dec).length;
     const shown=rows.filter(r=>r.dec).concat(rows.filter(r=>!r.dec)).slice(0,PW_ROWS), more=rows.length-shown.length, moreDec=nd-shown.filter(r=>r.dec).length;   // (those that need an answer first; four at most, so it fits a phone held sideways)
-    const card=m.querySelector('.pwCard');   // (v248: a cutting on top of the pile, the papers left under it, the note counting them, GO ON ANYWAY and READ THEM on slips)
+    const card=m.querySelector('.pwCard');   // (v248: a cutting on top of the pile, the papers left under it, the note counting them, READ THEM and CONTINUE WITHOUT READING on slips -- v272)
     card.innerHTML=plNote(left.length)+plUnder(rows.map(r=>r.st))
       +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE YOU GO ON</span></div>'
       +'<div class="plTitle">You haven’t read '+(left.length===1?'one of this week’s papers':left.length+' of this week’s papers')+'</div>'
       +'<div class="pwRows">'+shown.map(r=>'<div class="pwRow"><i>'+r.st+'</i><b>'+r.t+'</b><em'+(r.dec?' class="dec"':'')+'>'+(r.dec?'NEEDS AN ANSWER':'TO READ')+'</em></div>').join('')
       +(more?'<div class="pwRow more"><i></i><b>and '+more+' more</b><em'+(moreDec?' class="dec"':'')+'>'+(moreDec?moreDec+' NEED'+(moreDec>1?'':'S')+' AN ANSWER':'TO READ')+'</em></div>':'')+'</div>'
       +(nd?'<div class="plLine"><span class="dim">A decision you leave waits in next Monday’s papers, while it stands.</span></div>':'')+'</div></div><i class="plPin"></i>'
-      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="read">'+plSlipTx('READ THEM ▶')+'</button><button class="pauseBtn plSlip" data-pw="go">GO ON ANYWAY</button></div></div>';
+      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="go">'+plSlipTx('CONTINUE WITHOUT READING ▶')+'</button><button class="pauseBtn plSlip" data-pw="read">READ THEM</button></div></div>';   // (v272: READ THEM on the left, CONTINUE WITHOUT READING on the right -- GO ON ANYWAY before)
     m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
   const pileNm=(d,pid)=>{ const p=d.roster.find(q=>q.id===pid); return p?mgEsc(p.name):'—'; };
   const pileDelta=v=>(v>0?'<span class="up">+':'<span class="dn">')+v.toFixed(1)+'</span>';
@@ -20296,7 +20302,7 @@
     card.innerHTML=plNote(left.length)+plUnder(left.slice(1).map(y=>pileStamp(d,y)))
       +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>'+pileStamp(d,x)+'</span>'+fresh+'</div>'
       +'<div class="plTitle">'+title+'</div>'+L.map(t=>/^<div/.test(t)?t:'<div class="plLine">'+t+'</div>').join('')+'</div></div><i class="plPin"></i>'
-      +'<div class="plSlips"><button class="plSlip plClose" data-pile="close">'+(B.length>1?'PUT DOWN':'PUT THEM DOWN')+'</button>'
+      +'<div class="plSlips"><button class="plSlip plClose" data-pile="close">BACK</button>'   // (v272: BACK -- PUT THEM DOWN, or PUT DOWN by more than one answer, before)
       +'<div class="plBtns">'+B.map(([t,a,w],i)=>'<button class="pauseBtn plSlip'+(i?'':' main')+(w===0?' late':'')+'" data-pile="'+a+'" data-x="'+x.id+'">'+plSlipTx(t)+'</button>').join('')+'</div></div>';
     tpIcons(card); pileFit(card); }
   document.getElementById('paperWarn').addEventListener('click',e=>{ const m=e.currentTarget, b=e.target.closest('[data-pw]'), d=CAREER&&CAREER.data;
@@ -22214,22 +22220,24 @@
       const rt=(rep.rat||[]).find(x=>p&&x.name===p.name); rows.push({name:p?p.name:e.name, num:p?p.num:e.num, pos:p?natPos(p):e.role, gk:(p?p.role:e.role)==='GK', r:rt?rt.r:null, o, sub:S.on.includes(si)}); });
     const ord=r=>r.gk?0:r.sub?2:1; rows.sort((a,b)=>ord(a)-ord(b)||(b.r||0)-(a.r||0));
     const best=rows.reduce((a,r)=>r.r!=null&&(!a||r.r>a.r)?r:a,null), n=(o,k)=>o[k]||0, pct=o=>n(o,'pa')?Math.round(n(o,'pc')/n(o,'pa')*100)+'%':'—';
-    // (v147: passes tried, the share found, shots, on target -- each its own column. It was found/tried and on target/all,
+    // (v147: passes tried, the share found, shots -- each its own column. It was found/tried and on target/all,
     // read the other way round as often as not: a keeper's 10/0 looked like ten tried and none found. Under them both
     // sides' totals -- theirs from the whole match, not just the men listed)
     const tot=S0=>{ const o={}; for(const x of Object.values(S0||{})) for(const k in x) o[k]=(o[k]||0)+x[k]; return o; }, totG=tot(MSTAT.G), totR=tot(MSTAT.R);
-    const totRow=(lbl,o,sv)=>'<tr class="tot mrLine"><td class="l">'+lbl+'</td><td></td><td></td><td>'+(n(o,'g')||'·')+'</td><td>'+(n(o,'a')||'·')+'</td><td>'+n(o,'pa')+'</td><td>'+pct(o)+'</td><td>'+n(o,'sh')+'</td><td>'+n(o,'son')+'</td><td>'+(n(o,'tk')||'·')+'</td><td>'+(n(o,'int')||'·')+'</td><td>'+sv+'</td></tr>';
-    const kpOf=t=>{ const lu=LINEUP[t]; return lu?((MSTAT[t]||{})[lu.gk]||{}):{}; };
+    // (v272) THE COLUMNS AS YOUR NOTE HAS THEM: the man (his number, name and place in one), then his rating, goals, shots,
+    // assists, passes, the share of them found, tackles and interceptions. (v147-v271: PLAYER, POS, RATING, G, A, PASSES,
+    // %, SHOTS, ON TGT, TACKLES, INT, SAVES)
+    const totRow=(lbl,o)=>'<tr class="tot mrLine"><td class="l">'+lbl+'</td><td></td><td>'+(n(o,'g')||'·')+'</td><td>'+n(o,'sh')+'</td><td>'+(n(o,'a')||'·')+'</td><td>'+n(o,'pa')+'</td><td>'+pct(o)+'</td><td>'+(n(o,'tk')||'·')+'</td><td>'+(n(o,'int')||'·')+'</td></tr>';
     // (v248) YOUR PLAYERS AS ITS TEMPLATE: YOUR PLAYERS along the top, then a box across the page -- the columns' heads in
     // its well, a row of 24 for each man, your best on the day lit and starred, both sides' totals under them in the well's
     // colour -- and CONTINUE bottom right (v147-v247: the score and YOUR BEST in a line over the table). (v265) One list
     // that scrolls, the heads staying put, "N MORE" on a fade at its foot till the totals are up (v248-v264: in pages)
     h+='<div class="mrPage" data-mrp="1" style="display:none"><div class="tplHead"><div class="tplTitle">YOUR PLAYERS</div></div>'
-      +'<div class="mrStatsBox tplBox"><div class="mrScroll plPane"><table class="mrStats"><thead><tr><th class="l">PLAYER</th><th>POS</th><th>RATING</th><th title="Goals">G</th><th title="Assists">A</th><th title="Passes he tried">PASSES</th><th title="The share of them that found one of ours">%</th><th title="Shots he took, blocked and off target included">SHOTS</th><th title="Of his shots, the ones on target">ON TGT</th><th>TACKLES</th><th title="Interceptions">INT</th><th>SAVES</th></tr></thead><tbody>'
-      +rows.map(r=>'<tr class="mrLine'+(r===best?' motm':'')+'"><td class="l">'+(r.num?'<i>#'+r.num+'</i> ':'')+mgEsc(surname(r.name))+(r===best?' <b class="st">★</b>':'')+(r.sub?' <i class="sub">SUB</i>':'')+'</td><td>'+mgEsc(r.pos)+'</td>'
-        +'<td class="rt" style="color:'+(r.r==null?'var(--dim)':r.r>=7.5?'var(--good)':r.r<6?'var(--bad)':'var(--ink)')+'">'+(r.r!=null?r.r.toFixed(1):'—')+'</td><td>'+(n(r.o,'g')||'·')+'</td><td>'+(n(r.o,'a')||'·')+'</td>'
-        +'<td>'+n(r.o,'pa')+'</td><td>'+pct(r.o)+'</td><td>'+n(r.o,'sh')+'</td><td>'+n(r.o,'son')+'</td><td>'+(n(r.o,'tk')||'·')+'</td><td>'+(n(r.o,'int')||'·')+'</td><td>'+(r.gk?n(r.o,'sav'):'·')+'</td></tr>').join('')
-      +'</tbody><tfoot>'+totRow(mgEsc(d.clubName.toUpperCase()),totG,n(kpOf('G'),'sav'))+totRow(mgEsc(opp.toUpperCase()),totR,n(kpOf('R'),'sav'))+'</tfoot></table></div><div class="plFade end"><b class="plMore"></b></div></div><button class="mrContinue" id="mrContinueBtn"><span>CONTINUE</span><i class="hic" data-ic="next"></i></button></div></div>'
+      +'<div class="mrStatsBox tplBox"><div class="mrScroll plPane"><table class="mrStats"><thead><tr><th class="l" title="His number, his name and where he played">PLAYER</th><th>RATING</th><th>GOALS</th><th title="Shots he took, blocked and off target included">SHOTS</th><th>ASSISTS</th><th title="Passes he tried">PASSES</th><th title="The share of his passes that found one of ours">PASS %</th><th>TACKLES</th><th>INTERCEPTIONS</th></tr></thead><tbody>'
+      +rows.map(r=>'<tr class="mrLine'+(r===best?' motm':'')+'"><td class="l">'+(r.num?'<i>#'+r.num+'</i> ':'')+mgEsc(surname(r.name))+' <i class="pos">'+mgEsc(r.pos)+'</i>'+(r===best?' <b class="st">★</b>':'')+(r.sub?' <i class="sub">SUB</i>':'')+'</td>'
+        +'<td class="rt" style="color:'+(r.r==null?'var(--dim)':r.r>=7.5?'var(--good)':r.r<6?'var(--bad)':'var(--ink)')+'">'+(r.r!=null?r.r.toFixed(1):'—')+'</td><td>'+(n(r.o,'g')||'·')+'</td><td>'+n(r.o,'sh')+'</td><td>'+(n(r.o,'a')||'·')+'</td>'
+        +'<td>'+n(r.o,'pa')+'</td><td>'+pct(r.o)+'</td><td>'+(n(r.o,'tk')||'·')+'</td><td>'+(n(r.o,'int')||'·')+'</td></tr>').join('')
+      +'</tbody><tfoot>'+totRow(mgEsc(d.clubName.toUpperCase()),totG)+totRow(mgEsc(opp.toUpperCase()),totR)+'</tfoot></table></div><div class="plFade end"><b class="plMore"></b></div></div><button class="mrContinue" id="mrContinueBtn"><span>CONTINUE</span><i class="hic" data-ic="next"></i></button></div></div>'
       +'<div class="cfFoot" aria-hidden="true"><i class="cfL"></i><i class="cfM"></i><i class="cfR"></i></div>';
     el.innerHTML=h; el.style.display='block'; el.scrollTop=0; tpIcons(el);
     const pg=k=>{ el.querySelectorAll('.mrPage').forEach(x=>{ x.style.display=x.dataset.mrp===String(k)?'':'none'; }); fitNow(); };   // (v147: measured as it shows -- a page shown by its style wasn't, and on a short screen the table ran off its foot)
@@ -22276,17 +22284,22 @@
       lines.push(row('tot','Now in the bank'+(M.fans?'<i class="mnFans"> · '+(M.fans>0?'+':'−')+Math.abs(M.fans).toLocaleString()+' fans, '+Math.round(M.fansNow).toLocaleString()+' now</i>':''),money(now)));   // (v248: the fans gained or lost after its words; v242-v247 a line of their own)
       done=()=>{ el.classList.remove('on'); renderHub(); }; }
     card.classList.toggle('mnWide',!!body);
-    card.innerHTML='<div class="mnTitle">'+title+'</div>'+(body||'<div class="mnList">'+lines.join('')+'</div>')+'<button class="mrContinue mnGo" data-mn="go"><span>NEXT</span><i class="hic" data-ic="next"></i></button>';
+    // (v272) SKIP on the left and NEXT on the right while the lines come in -- SKIP brings in every line still to come at
+    // once -- then the one button, CONTINUE (v242-v271: NEXT alone, CONTINUE once they were all in)
+    card.innerHTML='<div class="mnTitle">'+title+'</div>'+(body||'<div class="mnList">'+lines.join('')+'</div>')
+      +'<div class="mnFoot"><button class="tplBtn mnSkip" data-mn="skip"><span>SKIP</span></button><button class="mrContinue mnGo" data-mn="go"><span>NEXT</span><i class="hic" data-ic="next"></i></button></div>';
     el.classList.add('on'); tpIcons(card);
     // a line a press, in the order they read (v243: the Stadium Summary's crowd under the ground, its stands' lines
     // lighting their stands as they come, then the running total turning into what the gate took)
-    const items=[...card.querySelectorAll('.mnStep')], go=card.querySelector('[data-mn="go"]'), tot=card.querySelector('.mnSoFar'); let shown=0, sofar=0;
-    go.onclick=()=>{ if(shown>=items.length){ done(); return; }
-      const it=items[shown++]; it.classList.add('on');
+    const items=[...card.querySelectorAll('.mnStep')], go=card.querySelector('[data-mn="go"]'), skip=card.querySelector('[data-mn="skip"]'), tot=card.querySelector('.mnSoFar'); let shown=0, sofar=0;
+    const step=()=>{ const it=items[shown++]; it.classList.add('on');
       if(it.dataset.seat){ card.querySelectorAll('.mnSt[data-st="'+it.dataset.seat+'"]').forEach(b=>b.classList.add('on')); sofar+=+it.dataset.v||0; if(tot) tot.querySelector('b').textContent=money(sofar); }
       if(it===tot) tot.querySelector('b').textContent=money(+tot.dataset.tot||sofar);
-      if(it.parentNode&&it.parentNode.classList.contains('mnList')) try{ it.scrollIntoView({block:'nearest'}); }catch(e){}
-      go.querySelector('span').textContent=shown>=items.length?'CONTINUE':'NEXT'; }; }
+      if(it.parentNode&&it.parentNode.classList.contains('mnList')) try{ it.scrollIntoView({block:'nearest'}); }catch(e){} };
+    const foot=()=>{ const all=shown>=items.length; go.querySelector('span').textContent=all?'CONTINUE':'NEXT'; skip.hidden=all; card.classList.toggle('mnAll',all); };
+    go.onclick=()=>{ if(shown>=items.length){ done(); return; } step(); foot(); };
+    skip.onclick=()=>{ while(shown<items.length) step(); foot(); };
+    foot(); }
 
   // (v151) a figure typed into a bid or a price: on Enter, or when the field's left -- digits only ($, commas, k and m
   // allowed: '2.5m', '750k')

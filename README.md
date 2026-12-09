@@ -515,6 +515,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **YOUR NOTES ON THE TEMPLATES (v272).** The STADIUM SUMMARY and FUND SUMMARY have SKIP and NEXT side by side
+  along the foot (SKIP brings in every line still to come at once), then CONTINUE alone. The paper warning's slips read
+  READ THEM and CONTINUE WITHOUT READING (GO ON ANYWAY before), and the papers' slip reads BACK (PUT THEM DOWN before).
+  YOUR PLAYERS' columns are PLAYER (his number, name and place together), RATING, GOALS, SHOTS, ASSISTS, PASSES,
+  PASS %, TACKLES and INTERCEPTIONS: ON TGT and SAVES are gone. SETTINGS has no CAMPUS MENU: the buildings are always
+  down the left.
 - **$350,000 TO START (v271).** A new career's club has $350,000 in the bank, not $250,000. A career already
   under way keeps the money it has.
 - **REFRESH LIST (v270).** The button under the men to hire (NEW MEN NOW since v265) reads REFRESH LIST, with a
@@ -3860,6 +3866,14 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v272: your notes on the templates.** moneyShow's card ends in .mnFoot: .mnSkip (data-mn skip, a tplBtn) and
+  .mnGo; step() brings in one .mnStep, foot() sets NEXT or CONTINUE, hides SKIP once every line is in and marks the card
+  .mnAll; skip runs step() to the end. Narrow, the two share the foot (flex 1 1 0, padding 0 8px each so they come out
+  equal); wide, each is three grid columns at the right. paperWarnShow's slips are data-pw go (main, CONTINUE WITHOUT
+  READING) then data-pw read (READ THEM); the row reverse puts READ THEM at the left. pileShow's .plClose reads BACK.
+  The players' table has nine columns (PLAYER with <i class="pos">, RATING, GOALS, SHOTS, ASSISTS, PASSES, PASS %,
+  TACKLES, INTERCEPTIONS); totRow takes no saves and kpOf is gone. SET_ROWS has no side row, applyPrefs sets
+  PREFS.side to left, and #careerHub.cpRight's grid is gone.
 - **v271: $350,000 to start.** mgNewCareer's budget is 350000 (250000 since v149); a saved career isn't touched.
 - **v270: REFRESH LIST.** mgStaffTab's .stfAnew reads REFRESH LIST · its fee (or AGAIN IN n WKS) with data-ic
   refresh, a circular arrow new to HUB_IC (a ring with a gap at the top right, an arrowhead on its end); staffAgain and

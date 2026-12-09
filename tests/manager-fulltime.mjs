@@ -76,8 +76,8 @@ const lay2 = await page.evaluate(() => { const box = document.querySelector('#ma
 info('YOUR PLAYERS on the grid: ' + JSON.stringify(lay2));
 ok(lay2.title === 'YOUR PLAYERS' && lay2.top === 44 && lay2.cbR === 0 && lay2.cbY === 8 && lay2.cbH === 36 && lay2.thH === 24 && lay2.tdH === 22 && lay2.thBg !== lay2.tdBg && lay2.litBg && lay2.litBg !== lay2.tdBg && /inset/.test(lay2.litBar),
   'v248: YOUR PLAYERS as its template -- the table in a box 8 under the header, its heads in the well (24 high), a row of 22 for each man, your best lit with the orange bar; CONTINUE under the box at its right, 8 lower');
-ok(rows.length === r.n && rows.every(x => x.t.length === 12) && motm.length === 1 && +motm[0].t[2] === r.best && /★/.test(motm[0].t[0]),
-  'YOUR PLAYERS: a row for each of the ' + r.n + ' who played -- rating, goals, assists, passes, the share found, shots, on target (v147: its own column), tackles, interceptions, saves -- and your best on the day starred (' + motm[0].t[0] + ', ' + motm[0].t[2] + ')');
+ok(rows.length === r.n && rows.every(x => x.t.length === 9) && motm.length === 1 && +motm[0].t[1] === r.best && /★/.test(motm[0].t[0]),
+  'YOUR PLAYERS: a row for each of the ' + r.n + ' who played -- (v272) the man, his rating, goals, shots, assists, passes, pass %, tackles, interceptions -- and your best on the day starred (' + motm[0].t[0] + ', ' + motm[0].t[1] + ')');
 
 // (v265) YOUR PLAYERS one list that scrolls: no pages; its heads stay put; "N MORE" on a fade at its foot till the end
 const sc0 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade');
@@ -117,19 +117,22 @@ if(gate){ info('THE STADIUM SUMMARY: ' + gate.first + ' · ' + gate.rows);
 const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'); if(!c||!/FUND SUMMARY/.test(c.textContent)) return null;
   const num=t=>(/[−-]/.test(t)?-1:1)*(+t.replace(/[^0-9]/g,'')), rows=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>({ l:r.querySelector('span').childNodes[0].textContent, v:num(r.querySelector('b').textContent), cls:r.className }));
   const game=W=>!!(W&&W.L&&['gate','tv','partners','wages'].some(k=>W.L[k])), wk=game(d.wl)?d.wl:game(d.wlPrev)?d.wlPrev:null;   // (the week the game was in)
-  const cr=c.getBoundingClientRect(), rr=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height)), go=c.querySelector('[data-mn="go"]').getBoundingClientRect(), pr=document.createElement('i'); pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--tplC)'; document.body.appendChild(pr); const col=pr.getBoundingClientRect().width; pr.remove();   // (a column's width, as the grid has it)
+  const cr=c.getBoundingClientRect(), rr=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height)), go=c.querySelector('[data-mn="go"]').getBoundingClientRect(), sk=c.querySelector('[data-mn="skip"]').getBoundingClientRect(), pr=document.createElement('i'); pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--tplC)'; document.body.appendChild(pr); const col=pr.getBoundingClientRect().width; pr.remove();   // (a column's width, as the grid has it)
   const tot=c.querySelector('.mnRow.tot');
   return { rows, b0:wk?Math.round(wk.b0):null, bank:Math.round(d.budget), n:c.querySelectorAll('.mnList > *').length, fans:!!c.querySelector('.mnFans')&&/ · [+−]\\d[\\d,]* fans, [\\d,]+ now/.test(tot?tot.textContent:''),
-    lay:{ x:Math.round(cr.left), w:Math.round(cr.width), col:Math.round(col*10)/10, rows:rr, goW:Math.round(go.width), inW:Math.round(cr.width-8), title:getComputedStyle(c.querySelector('.mnTitle')).color } }; })()`);
+    lay:{ x:Math.round(cr.left), w:Math.round(cr.width), col:Math.round(col*10)/10, rows:rr, goW:Math.round(go.width), skW:Math.round(sk.width), skLeft:sk.right<=go.left, inW:Math.round(cr.width-8), title:getComputedStyle(c.querySelector('.mnTitle')).color } }; })()`);
 { const R = fund ? fund.rows : [], first = R[0] || {}, now = R.find(x => /^Now in the bank/.test(x.l)) || {}, net = R.find(x => /^This week/.test(x.l)) || {}, mid = R.filter(x => x !== first && x !== now && x !== net), wages = R.find(x => /^Wages/.test(x.l));
   info('the fund summary: ' + R.map(x => x.l + ' ' + x.v).join(' | '));
   ok(!!fund && first.v === fund.b0 && now.v === fund.bank && mid.reduce((a, x) => a + x.v, 0) === now.v - first.v && net.v === now.v - first.v && fund.fans,
     'v242: THE FUND SUMMARY -- from ' + first.v + ' at the start of the week the game was in, its lines (' + mid.map(x => x.l).join(', ') + ') to ' + now.v + ' now: they add up, the net ' + net.v + '; and the fans');
   ok(!wages || (wages.v < 0 && / dn/.test(wages.cls) && R.indexOf(wages) > R.findIndex(x => /^The gate|^The TV/.test(x.l))), 'v242: the wages after what came in, in red (' + (wages ? wages.v : 'none') + ')');
   { const L = fund && fund.lay; info('the fund summary on the grid: ' + JSON.stringify(L));
-    ok(!!L && Math.abs(L.w - (L.col * 8 + 56)) <= 2 && L.rows.slice(0, -1).every(h => h === 24) && L.rows[L.rows.length - 1] === 26 && Math.abs(L.goW - L.inW) <= 1,
-      'v248: THE FUND SUMMARY as its template -- a box eight columns wide, its lines in rows of 24 (the bank now 26, the fans gained or lost after its words), CONTINUE the width of the box'); }
-  await press(fund ? fund.n : 0); }
+    ok(!!L && Math.abs(L.w - (L.col * 8 + 56)) <= 2 && L.rows.slice(0, -1).every(h => h === 24) && L.rows[L.rows.length - 1] === 26 && L.skLeft && Math.abs(L.goW + L.skW + 8 - L.inW) <= 2 && Math.abs(L.goW - L.skW) <= 1,
+      'v248: THE FUND SUMMARY as its template -- a box eight columns wide, its lines in rows of 24 (the bank now 26, the fans gained or lost after its words); v272: SKIP and NEXT side by side across its foot, SKIP on the left'); }
+  await press(fund ? fund.n : 0);
+  const end = await K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'), go=c.querySelector('[data-mn="go"]'), sk=c.querySelector('[data-mn="skip"]');
+    return { t:go.textContent.trim(), w:Math.round(go.getBoundingClientRect().width), inW:Math.round(c.getBoundingClientRect().width-8), skip:!!sk.getClientRects().length }; })()`);
+  ok(end.t === 'CONTINUE' && !end.skip && Math.abs(end.w - end.inW) <= 1, 'v272: with every line in, the one button, CONTINUE, the width of the box (' + JSON.stringify(end) + ')'); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(250);
 // --- the press conference, in its room -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, cv=document.querySelector('#pressModal .prScene'); if(!cv) return null; const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, cols=new Set();

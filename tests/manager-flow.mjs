@@ -121,15 +121,16 @@ ok(u.L.length === 1 && !u.of && u.L[0] === 'moneyModal' && (!pressDue || u.seq.i
 // a summary: its title alone at first, NEXT bringing up a line a press, CONTINUE once they're all up
 const card = () => K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'); return { title:c.querySelector('.mnTitle').textContent, shown:[...c.querySelectorAll('.mnStep.on')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()),
   all:c.querySelectorAll('.mnStep').length, btn:c.querySelector('[data-mn="go"]').textContent.trim(), red:[...c.querySelectorAll('.mnStep.on.dn')].map(e=>e.innerText.split('\\n')[0]),
-  lit:[...c.querySelectorAll('.mnSt.on')].map(b=>b.dataset.st), boxes:c.querySelectorAll('.mnSt').length, sofar:((c.querySelector('.mnSoFar b')||{}).textContent||'') }; })()`);
+  lit:[...c.querySelectorAll('.mnSt.on')].map(b=>b.dataset.st), boxes:c.querySelectorAll('.mnSt').length, sofar:((c.querySelector('.mnSoFar b')||{}).textContent||''),
+  skip:(()=>{ const k=c.querySelector('[data-mn="skip"]'), g=c.querySelector('[data-mn="go"]'); return !!k&&!!k.getClientRects().length&&k.getBoundingClientRect().right<=g.getBoundingClientRect().left&&k.textContent.trim()==='SKIP'; })() }; })()`);
 const through = async () => { const first = await card(), seen = [first]; for(let i = 0; i < first.all; i++){ await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(40); seen.push(await card()); } return seen; };
 ok(u.L.length === 1 && u.L[0] === 'moneyModal' && !u.of, 'then the money, alone, no "4 OF 5"');
 let c0 = await card();
 if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
   const S = await through(), end = S[S.length - 1], money = t => +t.replace(/[^0-9]/g, '');
   const stands = end.shown.slice(1, -1), prices = stands.map(t => +((t.match(/× \$(\d+)/) || [])[1] || 0));
-  ok(S[0].shown.length === 0 && /^NEXT/.test(S[0].btn) && S.slice(1, -1).every((x, i) => x.shown.length === i + 1 && /^NEXT/.test(x.btn)) && /^CONTINUE/.test(end.btn),
-    'v242: THE STADIUM SUMMARY starts with its title alone; NEXT brings up a line a press (' + (S.length - 1) + ' lines), and with the last up it reads CONTINUE');
+  ok(S[0].shown.length === 0 && /^NEXT/.test(S[0].btn) && S.slice(1, -1).every((x, i) => x.shown.length === i + 1 && /^NEXT/.test(x.btn) && x.skip) && S[0].skip && /^CONTINUE/.test(end.btn) && !end.skip,
+    'v242: THE STADIUM SUMMARY starts with its title alone; NEXT brings up a line a press (' + (S.length - 1) + ' lines), SKIP on its left (v272), and with the last up the one button, CONTINUE');
   ok(/^[\d,]+ in · (full|\d+% full)/.test(end.shown[0]) && prices.length >= 1 && prices.every((p, i) => !i || p >= prices[i - 1]) && /^taken at the gate/i.test(end.shown[end.shown.length - 1]),
     'v242: the fans first, then each part of the ground, its fans and its price, cheapest first ($' + prices.join(', $') + '), then the gate in all (v243: "' + end.shown[0] + '" under the ground)');
   // v243: the ground from above -- every stand an empty box at first; a stand's line lights its box (the bleachers' two)
@@ -139,7 +140,12 @@ if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
   ok(S[0].boxes >= 2 && S[0].lit.length === 0 && S[1].lit.length === 0 && add && end.lit.length === end.boxes && /^taken at the gate/i.test(end.shown[end.shown.length - 1]) && money(end.sofar) === money(end.shown[end.shown.length - 1]),
     'v243: the ground fills up -- ' + S[0].boxes + ' stands, all empty till their lines come; each line lights its stand and adds to the running total; the last turns it into the gate (' + end.sofar + ')');
   await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u); c0 = await card(); }
-{ const S = await through(), end = S[S.length - 1], iG = end.shown.findIndex(t => /^The gate/.test(t)), iW = end.shown.findIndex(t => /^Wages/.test(t));
+// (v272) SKIP: the lines still to come all in at once, and the one button, CONTINUE
+{ const S = [await card()]; await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(40); S.push(await card());
+  await page.click('#moneyModal [data-mn="skip"]'); await page.waitForTimeout(40); S.push(await card());
+  const end = S[2], iG = end.shown.findIndex(t => /^The gate/.test(t)), iW = end.shown.findIndex(t => /^Wages/.test(t));
+  ok(S[0].skip && S[1].shown.length === 1 && S[1].skip && /^NEXT/.test(S[1].btn) && end.shown.length === end.all && !end.skip,
+    'v272: SKIP on the left of NEXT while lines are still to come (one in, ' + (S[0].all - 1) + ' to come); SKIP brings them all in at once, and leaves CONTINUE alone');
   info('the fund summary: ' + end.shown.join(' | '));
   ok(c0.title === 'FUND SUMMARY' && S[0].shown.length === 0 && /^CONTINUE/.test(end.btn) && /^At the start of the week/.test(end.shown[0]) && end.shown.some(t => /^This week/.test(t)) && end.shown.some(t => /^Now in the bank/.test(t)),
     'v242: THE FUND SUMMARY (THE MONEY till now): from the start of the week, a line a press, to this week\'s net and the bank now, then CONTINUE');

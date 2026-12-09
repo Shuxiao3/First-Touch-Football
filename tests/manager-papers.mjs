@@ -59,19 +59,19 @@ ok(await modal() && r.kinds[0] === 'mor' && /THE DRESSING ROOM/.test(first) && /
   && !r.head && r.note === r.n + 'to go' && !r.fresh,
   'PAPERS pressed (' + r.wk + '): the dressing room on top ("' + first.split('\n')[1] + '"), the side\'s morale on it by the week\'s change, ' + r.n + ' to go on the sticky note (v248: nothing over the pile), and the button\'s glow gone');
 // (v248) THE PILE AS ITS TEMPLATE: the cutting on top tilted, its foot torn; the next three under it, nearest first, only their
-// stamps showing; the note at the left in marker, tilted; the slips along the cutting's foot, PUT THEM DOWN first, the main
+// stamps showing; the note at the left in marker, tilted; the slips along the cutting's foot, BACK first (v272; PUT THEM DOWN before), the main
 // answer last and in red, the last one's right edge at the cutting's
 { const pl = await K(`(()=>{ const d=CAREER.data, M=document.getElementById('pileModal'), R=e=>{ const r=e.getBoundingClientRect(); return { x:Math.round(r.left), y:Math.round(r.top), r:Math.round(r.right), b:Math.round(r.bottom) }; };
     const sheet=M.querySelector('.plSheet'), paper=M.querySelector('.plPaper'), note=M.querySelector('.plNote');
     return { sheet:R(sheet), sheetRot:getComputedStyle(sheet).transform, note:R(note), font:getComputedStyle(note.querySelector('b')).fontFamily, noteRot:getComputedStyle(note).transform, clip:getComputedStyle(paper).clipPath,
       unders:[...M.querySelectorAll('.plUnder')].map(u=>({ ...R(u), t:u.textContent })).sort((a,b)=>b.y-a.y).map(u=>u.t), want:pileLeft(d).slice(1,4).map(x=>pileStamp(d,x).replace(/<[^>]*>/g,'')),
-      slips:[...M.querySelectorAll('.plSlip')].map(e=>({ ...R(e), main:e.classList.contains('main'), a:e.dataset.pile })).sort((a,b)=>a.x-b.x) }; })()`);
+      slips:[...M.querySelectorAll('.plSlip')].map(e=>({ ...R(e), main:e.classList.contains('main'), a:e.dataset.pile, t:e.textContent.trim() })).sort((a,b)=>a.x-b.x) }; })()`);
   const S = pl.slips, last = S[S.length - 1];
   info('the pile: ' + JSON.stringify({ sheet: pl.sheet, note: pl.note, unders: pl.unders, slips: S.map(x => x.a + (x.main ? '*' : '')) }));
   ok(pl.sheetRot !== 'none' && /polygon/.test(pl.clip) && /FTC Marker/.test(pl.font) && pl.noteRot !== 'none' && pl.note.r < pl.sheet.x && pl.note.y > pl.sheet.y
-    && JSON.stringify(pl.unders) === JSON.stringify(pl.want) && S.length >= 2 && S[0].a === 'close' && last.main && S.filter(x => x.main).length === 1 && Math.abs(last.r - pl.sheet.r) <= 6
+    && JSON.stringify(pl.unders) === JSON.stringify(pl.want) && S.length >= 2 && S[0].a === 'close' && S[0].t === 'BACK' && last.main && S.filter(x => x.main).length === 1 && Math.abs(last.r - pl.sheet.r) <= 6
     && S.every(x => Math.abs(x.b - S[0].b) <= 4 && x.y > pl.sheet.b),
-    'v248: THE PILE AS ITS TEMPLATE -- the cutting tilted and torn at its foot, the next ' + pl.unders.length + ' under it nearest first (' + pl.unders.join(', ') + '), the note at the left in marker, the slips along its foot from PUT THEM DOWN to the main answer at its right edge'); }
+    'v248: THE PILE AS ITS TEMPLATE -- the cutting tilted and torn at its foot, the next ' + pl.unders.length + ' under it nearest first (' + pl.unders.join(', ') + '), the note at the left in marker, the slips along its foot from BACK (v272) to the main answer at its right edge'); }
 await press('close');
 r = await K(`(()=>{ const d=CAREER.data; renderHub(); return { modal:document.getElementById('pileModal').classList.contains('on'), left:pileLeft(d).length }; })()`);
 await page.click('#careerHub .cpPapers'); await page.waitForTimeout(120);
@@ -197,7 +197,7 @@ for(let i = 0; i < 6 && await modal(); i++){
 ok(fits.length >= 2 && fits.every(Boolean), 'on a phone held sideways (844x390), each paper and its buttons on the screen (' + fits.length + ' papers)');
 
 // --- (v241) ON WITH PAPERS UNREAD: a word first -- what's still on the desk, the decisions marked; a tap off it as it was, READ
-// THEM opens the pile, GO ON ANYWAY goes on ---------------------------------------------------------------------------------------
+// THEM (on the left, v272) opens the pile, CONTINUE WITHOUT READING goes on ---------------------------------------------------------------------------------------
 await page.setViewportSize({ width: 1100, height: 1000 });
 await K(`(()=>{ const d=CAREER.data, cl=d.div[1].filter(id=>id!==d.clubId); d.spOff=[spOfferFor(d,'board',new Set())]; d.offers=[{id:++d.offerSeq,pid:d.roster[3].id,club:cl[0],fee:2000,wk:d.wkN}]; pileBuild(d,{dev:null}); d.pile.opened=true; pileHide(); renderHub(); return 1; })()`);
 await page.waitForTimeout(100);
@@ -208,11 +208,11 @@ const d0 = await day();
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
 const w1 = await page.evaluate(() => { const c = document.querySelector('#paperWarn .pwCard'), R = [...c.querySelectorAll('.pwRow:not(.more)')];
   return { on: document.getElementById('paperWarn').classList.contains('on'), rows: R.length, dec: R.filter(r => r.querySelector('em.dec')).length, decFirst: R.every((r, i) => i === 0 || !r.querySelector('em.dec') || R[i - 1].querySelector('em.dec')), more: (c.querySelector('.pwRow.more b') || {}).textContent || '', text: c.innerText,
-  note: (c.querySelector('.plNote') || {}).textContent, slips: [...c.querySelectorAll('.plSlip')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => (e.classList.contains('main') ? '*' : '') + e.dataset.pw) }; });
+  note: (c.querySelector('.plNote') || {}).textContent, slips: [...c.querySelectorAll('.plSlip')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => (e.classList.contains('main') ? '*' : '') + e.dataset.pw), words: [...c.querySelectorAll('.plSlip')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => e.textContent.trim()).join(' | ') }; });
 const d1 = await day();
 info('the warning: ' + JSON.stringify({ unread, w1: { on: w1.on, rows: w1.rows, dec: w1.dec, head: w1.text.split('\n').slice(0, 3).join(' / ') } }));
 ok(unread.fwd && unread.n >= 2 && w1.on && w1.rows === Math.min(unread.n, 4) && w1.dec === Math.min(unread.dec, 4) && w1.decFirst && (unread.n > 4 ? w1.more === 'and ' + (unread.n - 4) + ' more' : !w1.more)
-  && w1.note === unread.n + 'to go' && w1.slips.join() === 'go,*read' && new RegExp('You haven’t read ' + unread.n + ' of this week’s papers').test(w1.text) && /BEFORE YOU GO ON/.test(w1.text) && d1 === d0,
+  && w1.note === unread.n + 'to go' && w1.slips.join() === 'read,*go' && w1.words === 'READ THEM | CONTINUE WITHOUT READING' && new RegExp('You haven’t read ' + unread.n + ' of this week’s papers').test(w1.text) && /BEFORE YOU GO ON/.test(w1.text) && d1 === d0,
   'on with ' + unread.n + ' papers unread (' + unread.dec + ' needing an answer): a word first, those that need an answer listed first, four at most (' + w1.rows + ', then "' + w1.more + '"), and the day not gone on');
 await page.mouse.click(6, 6); await page.waitForTimeout(100);
 ok(!(await warnOn()) && (await day()) === d0, 'a tap off it: gone, and nothing else changed');
@@ -225,7 +225,7 @@ const again = await warnOn();
 await page.click('#paperWarn [data-pw="go"]'); await page.waitForTimeout(250);
 await page.waitForFunction(() => !document.getElementById('careerHub').classList.contains('dayscene'), null, { timeout: 8000 }).catch(() => {});
 const d2 = await day();
-ok(again && !(await warnOn()) && d2 !== d0, 'put down again, and on: the word again, then GO ON ANYWAY goes on (' + d0 + ' → ' + d2 + ')');
+ok(again && !(await warnOn()) && d2 !== d0, 'put down again, and on: the word again, then CONTINUE WITHOUT READING goes on (' + d0 + ' → ' + d2 + ')');
 
 function money0(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
 process.exitCode = rep.finish() ? 1 : 0;
