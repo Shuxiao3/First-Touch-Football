@@ -3,7 +3,8 @@
 // theirs 3 m ahead (who stands his ground, watching the ball: a man closing him down is on top of him, and the move can't
 // be seen) -- the sombrero standing, his back to the man 1.5 m behind him, as it's done -- the move, and on: once it's done
 // the stick is held the way the move sends him, and left alone while he goes to a ball of his own. (v276) The sprint
-// croqueta and the sprint roulette from a run-up at a sprint; the juggle and the sombrero off a ball pop first (seq: the
+// croqueta and the sprint roulette from a run-up at a sprint; the juggle and the sombrero off a ball pop first, the rainbow
+// off a back pop (v279; the back pop's own clip with the stick left alone after it: stay) (seq: the
 // next move once the ball's at his knee, or at the top); the shield standing, SKILL held still, the man coming round him. Every 1/30 s: where the
 // two men are, their sprites' animation, frame and way, and where the ball is. The frames are stepped at a steady 60 a second and the computer's dice
 // are seeded, so a recording comes out the same every time. Run it after changing a move and the page shows the change:
@@ -22,7 +23,7 @@ const FILE = path.join(__dirname, '..', '..', 'classic.html');
 const MOVES = [['shield', { shield: true }], ['knock', { d: [0.87, -0.5], go: [0.87, -0.5] }], ['dragback', { d: [-0.94, 0.33] }], ['vdrag', { side: -1, go: [0.75, -0.66] }],
   ['pop', { noDef: true }], ['croq', { d: [0, 1], go: [1, 0] }], ['spin', { sense: 1 }], ['dragturn', { d: [0, 1], go: [0, 1] }],
   ['juggle', { noDef: true, seq: [{ kind: 'pop' }, { kind: 'juggle', when: 'knee' }] }], ['scroq', { d: [0, 1], go: [1, 0], sprint: true }],
-  ['elastico', { side: -1, go: [0.8, -0.6] }], ['rainbow', { go: [1, 0], dy: 14 }],
+  ['elastico', { side: -1, go: [0.8, -0.6] }], ['bpop', { noDef: true, stay: true }], ['rainbow', { go: [1, 0], dy: 14, seq: [{ kind: 'bpop' }, { kind: 'rainbow', when: 'top' }] }],
   ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }]];
 
 const src = fs.readFileSync(FILE, 'utf8');
@@ -31,7 +32,7 @@ if(!/^  const SKILL_CLIPS = .*;$/m.test(src)) throw new Error('no SKILL_CLIPS li
 let rec = src;
 const patch = (a, b) => { if(rec.split(a).length !== 2) throw new Error('anchor not found once: ' + a.slice(0, 60)); rec = rec.replace(a, b); };
 patch('  const LAB_TITLE=', '  window.__T={mkSkill, sig:()=>hashStr(String(mkSkill)+String(skillStep)), setSkill:s=>{ skill=s; }, skill:()=>skill, recv:()=>recvAuto, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, SK_KNEE, sprintSpeedOf, hold:on=>{ skillG=on?{t0:simNow-1,pts:[{x:0,y:0}],drawn:false}:null; if(!on) holdMode=null; }, '
-  + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; }};\n  const LAB_TITLE=');
+  + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; bpLate=null; }};\n  const LAB_TITLE=');
 patch('  function checkOffsideTouch(t){\n', '  function checkOffsideTouch(t){\n    return false;\n');
 patch('  function humanIntent(){\n', '  function humanIntent(){\n    if(window.__stick) return {ix:window.__stick.x, iy:window.__stick.y};\n');
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ftf-clips-')), 'classic.html');
@@ -76,7 +77,7 @@ fs.writeFileSync(tmp, rec);
             : it.when === 'knee' ? !b.ownedBy && b.vz < 0 && b.z <= T.SK_KNEE + 1 : it.when === 'top' ? !b.ownedBy && b.z > 10 && b.vz < 40 : true;
           if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side;
             T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; b.popBy = null; if(started == null) started = t; si++; } }
-        if(started != null) window.__stick = o.shield || T.skill() || T.recv() || (still && si < seq.length) ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it -- nor between a pop and a sombrero)
+        if(started != null) window.__stick = o.shield || o.stay || T.skill() || T.recv() || (still && si < seq.length) ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it -- nor between a pop and a sombrero)
         if(tick++ % 2 === 0){ const m = rel(p.x, p.y), q = rel(d.x, d.y), w = rel(b.x, b.y); f.push(m[0], m[1], ...spr(p), q[0], q[1], ...spr(d), w[0], w[1], R(b.z)); }
         if(started != null && !o.shield && si >= seq.length && !T.skill() && t > started + 0.05){ if(b.ownedBy !== p) back = null; else if(back == null) back = t; }   // (on it, and staying on it)
         if(t < (o.shield ? (started != null ? started + 2.7 : 9) : back != null ? back + 0.55 : started != null ? started + 2.8 : 9)) return requestAnimationFrame(step);

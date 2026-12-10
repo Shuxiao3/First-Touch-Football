@@ -175,8 +175,8 @@ for(const [w, h] of SIZES){
   await page.$eval('#smItems [data-act="skills"]', b => b.click()); await page.waitForTimeout(300);
   await check('skill moves', ['#skillsOverlay .tplTitle', '#skillsOverlay .skHint', '#skGrid .skCard', '#skList', '[data-skclose]']);   // (v277: the list scrolls -- its rows below aren't on the screen till it's scrolled)
   { const sk = await skillsPage(page);
-    ok(sk.all.length === 14 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving && sk.one && sk.reach && sk.kept,
-      w + 'x' + h + ': SKILL MOVES as its template (v246; v277 fourteen in one column on the right that scrolls: the last scrolled to, ' + (sk.kept ? 'and picked where it is' : 'BUT picking it jumps the list') + '): all the moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
+    ok(sk.all.length === 15 && sk.seen.join() === sk.all.join() && !sk.cut.length && sk.drawn && sk.moving && sk.one && sk.reach && sk.kept,
+      w + 'x' + h + ': SKILL MOVES as its template (v246; v279 fifteen in one column on the right that scrolls: the last scrolled to, ' + (sk.kept ? 'and picked where it is' : 'BUT picking it jumps the list') + '): all the moves as rows, each name whole and each picked in turn into the box on the left, what to draw drawn and its clip playing' + (sk.cut.length ? ' -- cut: ' + sk.cut.join(', ') : '') + (sk.seen.join() !== sk.all.join() ? ' -- seen ' + sk.seen.join(' ') : '') + (!sk.drawn ? ' -- not drawn' : '') + (!sk.moving ? ' -- clips still' : '')); }
   await page.tap('[data-skclose]'); await page.waitForTimeout(100);
   // (v246) THE START SECTION AS ITS TEMPLATES: on the grid (twelve columns 8 apart between the margins, C one column) --
   // NEW CAREER's slots in a box from the third column to the tenth, 56 high and 8 apart, BACK top left (two columns by 36,

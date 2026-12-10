@@ -515,6 +515,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **THE BACK POP, AND THE RAINBOW OFF IT (v279).** The drag turn is a right angle now: a stroke back, then a
+  turn of about 90 degrees (65 to 115) to the side, and he goes out mostly sideways. A wider corner is the rainbow's or
+  the V drag's, so the two no longer get mixed up. A new move at four stars, the BACK POP: tap SKILL while he drags the
+  ball back (or just after, a quarter of a second), and he rolls it to his heel and pops it up behind him, about chest
+  high. The rainbow is drawn off that ball only (back, then ahead, while it's up), and flicks it over his head and the
+  man's; drawn off a ball at his feet it says RAINBOW: BACK POP FIRST. The computer's men still do the rainbow in one
+  go. The SKILL MOVES page lists fifteen moves; the back pop's drawing is the drag-back's stroke with a ring and TAP at
+  its end. The drawings under the clips are the right way up again: since v246 they were drawn upside down and cut
+  off at the top, so the drag-back seemed to go ahead.
 - **EXHIBITION OPPONENTS AT THEIR OWN STATS (v278).** An exhibition's opponents play with the stats their players
   have, as in the career. Since v242 every one of them had +3 on every stat (ELITE), which made them too hard to beat.
   The computer still plays at CHAMPION; only the boost is gone, for settings kept from before too.
@@ -524,7 +533,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **THE SKILL MOVES SHEET, IN THE GAME (v276).** Fourteen moves now, in order of the stars they need. One star: the
   knock-on and the shield (SKILL held still), so every man has them. Two: the drag-back, the V drag (a sharp V back
   behind him and out ahead the other side) and the ball pop (a tap on SKILL: up to about his waist, on with him). Three:
-  the croqueta and the roulette (both slow him now), the drag turn (an L back, then to the side) and the juggle (a tap
+  the croqueta and the roulette (both slow him now), the drag turn (an L back, then to the side; v279: a right angle) and the juggle (a tap
   with the ball up in his reach, truest at his knee). Four: the sprint croqueta (the L at a sprint, hardly any pace lost)
   and the elastico (one curl now: out to one side, round behind and out the other). Five: the rainbow, the sombrero
   (drawn off a ball pop, his back to the man) and the sprint roulette (the circle at a sprint). The Cruyff turn and the
@@ -3906,6 +3915,24 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v279: the back pop.** SK_RIGHT (65 to 115 degrees) is the drag turn's corner in skillFor's back branch;
+  readSkill's el and vee give `ang`, and toSide(u,f,0.45) keeps the exit within 0.45 of his heading so it goes out to
+  the side. A corner past 115 with a long second leg is the V drag or the rainbow. SKILL_STARS bpop:4, SKILL_NAME BACK
+  POP (fifteen moves), SKILL_TAP bpop. skillTap starts a bpop during a dragback, or within BP_LATE (0.25 s) after one
+  (bpLate, set at the dragback's end for the controlled man; skillCd is not checked there). mkSkill's bpop: T 0.3/k,
+  he eases to 30% of his pace and turns back to f, the ball rolls to -0.75 of his reach along f, then skillPopOff lifts it
+  from WAIST*1.3. The loose ball carries `kind`, so ball.popKind is 'bpop' and p.bpF holds his way; skillHeading keeps
+  bpF while the back pop is up, and humanIntent holds him still (no magnetPull or ownTouchTurn) unless the stick moves.
+  startSkill refuses a rainbow (RAINBOW: BACK POP FIRST) unless the ball is up, popped by him, popKind 'bpop'; the
+  rainbow's air branch meets it behind him and lifts it to 18; the computer keeps the ground wind-up. SKILL_DRAWS bpop
+  is the drag-back's line with tap:1 (skDrawGesture draws a dashed ring and TAP). Clips re-recorded (fifteen; bpop, and
+  the rainbow off a bpop). classic-moves: turnLean, turnLeanL and turnWide shapes, the gate back-pops the rainbow's
+  ball, RAINBOW: BACK POP FIRST from the ground or a plain pop, a late tap a bpop, scenes rainbow (bpop then rainbow at
+  the top) and bpop (the ball behind him and up), clip ends within 34 px of him (it was 32; the croqueta's ends 33 off
+  since v278's opponents), the rainbow's clip two peaks and the bpop's top 15 to 45. classic-ui expects fifteen moves.
+  skDrawGesture's r is min(W/50, H/22): the strip is 56 px high, and at W/50 its box (6r to H-13r) ran upside down;
+  the way he's going is along the foot (H-3r) and the box is 4r to H-9r. The tap's ring is 4.6r, TAP on the side the
+  stroke ends going.
 - **v278: no ELITE.** PREFS.oppShift is 0 and the load sets it to 0 whatever was kept (v242 to v277 kept 3 with `ev`
   1), so exhibOppShift adds nothing to the R side's stats; the dev dial still moves it for the session. classic-settings
   checks kept -3 and kept +3 both open at 0.
