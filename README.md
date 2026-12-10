@@ -515,6 +515,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **THE ELASTICO IS AN S (v280).** Draw an S: out to one side, then back across to the other, and he goes out the
+  side it swings to last (an S ahead that bulges right then left takes him out to his left). Drawn across him, he goes
+  the way it runs. The curl round behind him that was the elastico since v276 is nothing now, so a roulette's circle
+  not quite closed is never taken for one. A flat S still counts; a stroke ahead with a wobble in it is still a knock-on.
+  The SKILL MOVES page draws the S.
 - **THE BACK POP, AND THE RAINBOW OFF IT (v279).** The drag turn is a right angle now: a stroke back, then a
   turn of about 90 degrees (65 to 115) to the side, and he goes out mostly sideways. A wider corner is the rainbow's or
   the V drag's, so the two no longer get mixed up. A new move at four stars, the BACK POP: tap SKILL while he drags the
@@ -3915,6 +3920,13 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v280: the elastico's S.** readSkill reads an `ess` {dx,dy,nx,ny} after the circle and before the corners: the
+  stroke goes somewhere (D at least 0.4 of its length), gets out over the line from its start to its end by
+  max(8, 0.12 D) on both sides, and its heading swings at least 0.8 rad one way and 0.8 the other (cumT's rise and fall).
+  n is the way out to the side it's on last. skillFor gives the elastico, side across(n) (or, for an S across him,
+  across of its line); a `hook` gives null. SKILL_DRAWS elastico is a sine S ahead, 64 by 13, out right then left.
+  classic-moves: sRight, sLeft and sLetter are elasticos (side -1, 1, -1), curlRight and curlLeft nothing, lineWobble a
+  knock-on; the gate draws sRight. mkSkill and skillStep are untouched, so the clips stand.
 - **v279: the back pop.** SK_RIGHT (65 to 115 degrees) is the drag turn's corner in skillFor's back branch;
   readSkill's el and vee give `ang`, and toSide(u,f,0.45) keeps the exit within 0.45 of his heading so it goes out to
   the side. A corner past 115 with a long second leg is the V drag or the rainbow. SKILL_STARS bpop:4, SKILL_NAME BACK

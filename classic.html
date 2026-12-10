@@ -6062,7 +6062,10 @@
   //                        and how far it turns at the corner: v279, the drag turn's a right angle)
   //                        (a vee has its second stroke's way as dx,dy too)
   //   hook {ax,ay,dx,dy,sx,sy,sense}  a curl round 125 degrees or more, open: its first way, the way it ends up going, and
-  //                        from where it starts to where it ends (v276: the elastico's -- it was the Cruyff turn's)
+  //                        from where it starts to where it ends (v276: the elastico's -- it was the Cruyff turn's; v280: nothing)
+  //   ess {dx,dy,nx,ny}    an S (v280, the elastico's): out a good way to one side of the line from where it starts to where
+  //                        it ends, then to the other, turning one way then back the other: that line's way, and the way
+  //                        out to the side it swings to last
   //   circle {sense}       round 205 degrees or more and nearly closed (sense +1: clockwise) (v276: a loop with a line
   //                        out of it, the heel flick's, isn't read now)
   // A corner is a corner when most of the turning is at it; drawn round (a U) it's a hook, however straight its sides look.
@@ -6079,6 +6082,11 @@
     const a=pts[0], z=pts[n-1], D=Math.hypot(z.x-a.x,z.y-a.y);
     let w=0; for(const q of pts) w=Math.max(w,Math.hypot(q.x-a.x,q.y-a.y));   // (how far out from where it starts it gets)
     if(Math.abs(turn)>3.6&&D<0.4*w) return {kind:'circle',sense:Math.sign(turn)};   // round, and back near where it started
+    if(D>=0.4*L){ const ux=(z.x-a.x)/D, uy=(z.y-a.y)/D; let pos=0, neg=0, ip=0, ineg=0;   // (v280) AN S: it goes somewhere (not out and back), out over
+      for(let i=0;i<n;i++){ const c=ux*(pts[i].y-a.y)-uy*(pts[i].x-a.x); if(c>pos){ pos=c; ip=i; } if(-c>neg){ neg=-c; ineg=i; } }   // the line to its end on both sides,
+      let lo=0, hi=0, up=0, dn=0; for(const t of cumT){ up=Math.max(up,t-lo); dn=Math.max(dn,hi-t); lo=Math.min(lo,t); hi=Math.max(hi,t); }   // turning one way then back
+      const m=Math.max(8,0.12*D);                                     // the other by 45 degrees or more each way (a wobble isn't)
+      if(pos>=m&&neg>=m&&up>=0.8&&dn>=0.8){ const s2=ip>ineg?1:-1; return {kind:'ess',dx:ux,dy:uy,nx:-uy*s2,ny:ux*s2}; } }
     let best=null;
     if(Math.abs(turn)<=4.4) for(let k=1;k<n-1;k++){
       const v1x=pts[k].x-a.x, v1y=pts[k].y-a.y, v2x=z.x-pts[k].x, v2y=z.y-pts[k].y;
@@ -6122,8 +6130,9 @@
     const fast=skillSprinting(p), st=p.stars||1;                      // (v276: at a sprint, the sprint croqueta and the sprint roulette, his stars allowing)
     if(g.kind==='line'){ const u=dir(g.dx,g.dy); return ahead(g.dx,g.dy)>=0?{kind:'knock',d:u}:{kind:'dragback',d:u}; }
     if(g.kind==='circle') return {kind:fast&&st>=SKILL_STARS.sspin?'sspin':'spin',sense:g.sense};
-    if(g.kind==='hook'){ const la=across(g.ax,g.ay);                  // ELASTICO: out to one side first; it goes the other
-      return {kind:'elastico',side:Math.abs(la)>0.35?-Math.sign(la):(Math.sign(across(g.sx,g.sy))||1)}; }
+    if(g.kind==='ess'){ const s2=across(g.nx,g.ny);                  // ELASTICO (v280: an S): out to one side first; it goes out the side the S swings to last
+      return {kind:'elastico',side:Math.abs(s2)>0.3?Math.sign(s2):(Math.sign(across(g.dx,g.dy))||1)}; }   // (an S drawn across his way: the way it goes)
+    if(g.kind==='hook') return null;                                  // (v280: a curl is nothing now -- it was the elastico, and taken for a roulette)
     if(g.kind==='el'||g.kind==='vee'){
       const fa=ahead(g.ax,g.ay), fb=ahead(g.dx,g.dy), la=across(g.ax,g.ay), lb=across(g.dx,g.dy);
       if(Math.abs(fa)<0.6&&fb>0.45) return {kind:fast&&st>=SKILL_STARS.scroq?'scroq':'croq',d:dir(g.ax,g.ay)};   // to the side, then on: the side it goes
@@ -18486,13 +18495,13 @@
   // head). A tap on SKILL, or SKILL held still, is a ring. (v276: the skill moves sheet's drawings)
   const SKILL_DRAWS=(()=>{ const arc=(r,turn,n,sg)=>{ const a=[]; for(let i=0;i<=n;i++){ const t=i/n*turn; a.push([r*Math.sin(t),sg*(r-r*Math.cos(t))]); } return a; };
     const croq=[[0,0],[0,30],[34,30]], spin=arc(22,Math.PI*1.9,30,1);
-    const ela=[[15,6],[15,25],[14,26],[8,27],[2,27],[-4,27],[-10,26],[-16,24],[-22,22],[-26,19],[-30,14],[-32,8],[-33,2],[-33,-4],[-30,-9],[-26,-13],[-21,-17],[-16,-20],[-10,-22],[-6,-23]];   // (out to his right, round behind and out on his left)
+    const ela=[]; for(let i=0;i<=24;i++){ const t=i/24; ela.push([Math.round(-32+64*t),Math.round(13*Math.sin(2*Math.PI*t))]); }   // (v280: an S, ahead -- out to his right, then across to his left)
     return { shield:'hold', knock:[[0,0],[40,-23]], dragback:[[0,0],[-40,14]], vdrag:[[25,31],[-37,0],[25,-23]], pop:'tap', croq, spin,
       dragturn:[[32,-1],[-12,1],[-12,26]], juggle:'tap', scroq:croq, elastico:ela, bpop:Object.assign([[0,0],[-40,14]],{tap:1}), rainbow:[[0,0],[-34,-5],[6,9]], sombrero:[[0,0],[34,-5],[-6,9]], sspin:spin }; })();   // (v279: the back pop, the drag-back's stroke and a tap)
   // how to do it, in a line under its name
   const SKILL_HOW={shield:'Hold SKILL still (with the stick: strafe)', knock:'A stroke ahead', dragback:'A stroke back', vdrag:'A sharp V: back, then out to the other side',
     pop:'Tap SKILL, the ball at his feet', croq:'An L: to the side, then ahead', spin:'A circle', dragturn:'A right angle: back, then to the side', juggle:'Tap SKILL, the ball up in his reach',
-    scroq:'The croqueta’s L, at a sprint', elastico:'Out to one side, round behind, out the other', bpop:'A stroke back, then tap SKILL', rainbow:'Back-popped: back, then ahead', sombrero:'Ball popped up: ahead, then back',
+    scroq:'The croqueta’s L, at a sprint', elastico:'An S, one side then the other: he goes out the second', bpop:'A stroke back, then tap SKILL', rainbow:'Back-popped: back, then ahead', sombrero:'Ball popped up: ahead, then back',
     sspin:'The roulette’s circle, at a sprint'};
   const SKILL_HOW2={shield:'Draw from it instead and it\'s a move.', pop:'Nothing to draw. Tap again as it drops to juggle it.', juggle:'Nothing to draw. Truest met at his knee.', bpop:'Tap SKILL as he drags it back. Then draw the rainbow off it.'};
   const SK_SPEED=0.8, SK_DEPTH=0.55, SK_MAN={team:'G',lookKey:'skill-clip-man'}, SK_DEF={team:'R',lookKey:'skill-clip-def'}, SK_ANIMS=['idle','run','shoot','pass','slide'];

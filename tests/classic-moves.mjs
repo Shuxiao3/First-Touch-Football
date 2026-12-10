@@ -79,7 +79,12 @@ const SHAPES = `(() => {
   S.turnLeanL = S.turnLean.map(([u, v]) => [u, -v]);
   S.turnWide = seg(seg([[0, 0]], 0, 0, -40, 0, 7), -40, 0, -40 + 0.5 * 32, 0.87 * 32, 8);   // (back, then out to his right at 120 degrees: too wide for a drag turn)
   S.curlRight = seg([[15, 6]], 15, 6, 15, 25); for(let i = 1; i <= 30; i++){ const t = i / 30 * Math.PI * 1.15; S.curlRight.push([-9 + 24 * Math.cos(t), 25 * Math.cos(t * 0.87)]); }   // (out to his right, round behind him, out on his left)
-  S.curlLeft = S.curlRight.map(([u, v]) => [u, -v]);
+  S.curlLeft = S.curlRight.map(([u, v]) => [u, -v]);   // (the elastico till v279: nothing now)
+  S.sRight = []; for(let i = 0; i <= 40; i++){ const t = i / 40; S.sRight.push([-35 + 70 * t, 14 * Math.sin(2 * Math.PI * t)]); }   // (v280: an S ahead, out to his right, then across to his left)
+  S.sLeft = S.sRight.map(([u, v]) => [u, -v]);
+  S.sLetter = []; for(let i = 0; i <= 24; i++){ const t = i / 24 * Math.PI; S.sLetter.push([15 - 15 * Math.cos(t), 15 * Math.sin(t)]); }   // (round, as the letter: a half circle to his right, one to his left)
+  for(let i = 1; i <= 24; i++){ const t = i / 24 * Math.PI; S.sLetter.push([45 - 15 * Math.cos(t), -15 * Math.sin(t)]); }
+  S.lineWobble = []; for(let i = 0; i <= 18; i++){ const t = i / 18; S.lineWobble.push([45 * t, 3 * Math.sin(4 * Math.PI * t)]); }   // (a stroke ahead, a finger's wobble in it)
   S.backAhead = seg(seg([[0, 0]], 0, 0, -35, 0, 7), -35, 0, 5, 4, 8);
   S.aheadBack = seg(seg([[0, 0]], 0, 0, 35, 0, 7), 35, 0, -5, 4, 8);
   S.rightLeft = seg(seg([[0, 0]], 0, 0, 4, 35, 7), 4, 35, 8, -5, 8);   // (out to one side and straight back: the old elastico -- nothing now)
@@ -122,7 +127,10 @@ ok(all('vRight', m => m.kind === 'vdrag' && m.side === -1) && all('vLeft', m => 
 ok(all('turnRight', m => m.kind === 'dragturn' && m.across > 0.8) && all('turnLeft', m => m.kind === 'dragturn' && m.across < -0.8), 'a right angle, back then to the side, is a DRAG TURN, out that way: ' + show('turnRight'));
 ok(all('turnLean', m => m.kind === 'dragturn' && m.across > 0.75) && all('turnLeanL', m => m.kind === 'dragturn' && m.across < -0.75) && W.every(w => !gest[w + ' turnWide'] || gest[w + ' turnWide'].kind !== 'dragturn'),
   'a right angle whose back stroke leans is still a DRAG TURN (not a V drag), out the way drawn: ' + show('turnLean') + ' / ' + show('turnLeanL') + '; a corner of 120 degrees is not: ' + show('turnWide'));
-ok(all('curlRight', m => m.kind === 'elastico' && m.side === -1) && all('curlLeft', m => m.kind === 'elastico' && m.side === 1), 'a curl out to one side, round behind and out the other is an ELASTICO, to the side it ends on: ' + show('curlRight') + ' / ' + show('curlLeft'));
+ok(all('sRight', m => m.kind === 'elastico' && m.side === -1) && all('sLeft', m => m.kind === 'elastico' && m.side === 1) && all('sLetter', m => m.kind === 'elastico' && m.side === -1),
+  'an S, out to one side then across to the other, is an ELASTICO, out the side it swings to last (a lazy S or one round as the letter): ' + show('sRight') + ' / ' + show('sLeft') + ' / ' + show('sLetter') + ' (v280)');
+ok(W.every(w => !gest[w + ' curlRight'] && !gest[w + ' curlLeft']) && all('lineWobble', m => m.kind === 'knock' && m.ahead > 0.9),
+  'a curl out to one side and round behind (the elastico till v279) is nothing now, so a roulette not quite closed is never an elastico; a stroke ahead with a wobble in it still a KNOCK-ON: ' + show('curlRight') + ' / ' + show('lineWobble') + ' (v280)');
 ok(all('backAhead', m => m.kind === 'rainbow') && all('aheadBack', m => m.kind === 'sombrero'), 'back then straight ahead again is a RAINBOW, ahead then back a SOMBRERO: ' + show('aheadBack'));
 ok(W.every(w => !gest[w + ' rightLeft']), 'out to one side and straight back is nothing now (the elastico is a curl): ' + show('rightLeft'));
 ok(gest.worst < 1, 'a way on the screen is read back as the way on the pitch it shows, the camera off to one side of him or not (out by ' + gest.worst + ' degrees at worst)');
@@ -132,7 +140,7 @@ ok(gest.standing === 'dragback' && gest.strokeGoingThatWay === 'knock' && gest.s
 // --- HIS STARS: a move above them doesn't happen -------------------------------------------------------------------
 // (the sprint croqueta and the sprint roulette drawn at a sprint; the ball pop and the juggle a tap; the sombrero off a pop)
 const gate = await page.evaluate(() => { const T = window.__T, p = T.controlled(), b = T.ball(), out = {};
-  const shape = { knock: 'lineAhead', dragback: 'lineBack', vdrag: 'vRight', croq: 'L', spin: 'circleCW', dragturn: 'turnRight', scroq: 'L', elastico: 'curlRight', rainbow: 'backAhead', sombrero: 'aheadBack', sspin: 'circleCW' };
+  const shape = { knock: 'lineAhead', dragback: 'lineBack', vdrag: 'vRight', croq: 'L', spin: 'circleCW', dragturn: 'turnRight', scroq: 'L', elastico: 'sRight', rainbow: 'backAhead', sombrero: 'aheadBack', sspin: 'circleCW' };
   const set = (st, kind) => { T.freeze(); p.state = 'normal'; p.stars = st; p.x = T.FW / 2; p.y = T.YC; p.facing = { x: 1, y: 0 }; p.noTouchT = 0;
     const fast = kind === 'scroq' || kind === 'sspin'; p.sprint = fast; p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0;
     b.ownedBy = p; b.x = p.x + 14; b.y = p.y; b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = 0; b.popBy = null; b.dribbler = null; b.dribbleGrace = 0;
