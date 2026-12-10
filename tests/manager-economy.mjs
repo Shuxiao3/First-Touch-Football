@@ -53,10 +53,10 @@ ok(r.start === 350000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.
 
 // --- THE MONEY ROUND IT ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, out={};
-  for(const t of [1,2,3,4]){ const c=JSON.parse(JSON.stringify(d)); c.tier=t; c.loyalty=LOYALTY_BASE[t]; c.sponsorWk=null; if(c.stadium) c.stadium.lvl=Math.min(STAD_MAX,t); c.lg=null; c.staff=[];
+  for(const t of [1,2,3,4]){ const c=JSON.parse(JSON.stringify(d)); c.tier=t; c.fans=FAN_USUAL[t]; c.loy=LOY0; c.pres=PRES_USUAL[t]; c.sponsorWk=null; c.stadium={lvl:Math.min(STAD_MAX,t), ads:[], deals:{}}; c.lg=null; c.staff=[];   /* (v281: its league's usual fans, loyalty and presence; a ground of its level, what it needs built) */
     const L=MG_LEVEL[t]; c.roster=[]; for(let i=0;i<19;i++){ const o=L+(i%5)-2; c.roster.push({id:9e6+i,name:'X'+i,role:'MID',ovr:o,wage:mgWage(o),age:26}); }
     const f=computeFinance(c), fh=computeFinance(c,{home:true,competition:'league',oppOvr:L}), bc=f.broadcastWk*(1+(MG_CLUBS-7)/MG_CLUBS*0.8);
-    out[t]={partners:f.sponsorWk, tv:f.broadcastWk, rate:goingRate(c), net:Math.round(26*(f.sponsorWk+bc+f.commercialWk+f.shirtWk-f.wageWk)+13*fh.homeGate+13*f.awayGate)}; }
+    out[t]={partners:f.sponsorWk, tv:f.broadcastWk, rate:goingBase(c), going:goingRate(c), cap:f.capacity, att:fh.attendance, gate:fh.homeGate, shirts:f.shirtWk, net:Math.round(26*(f.sponsorWk+bc+f.commercialWk+f.shirtWk-f.wageWk)+13*fh.homeGate+13*f.awayGate)}; }
   const B=(k,l)=>BLD_LV[k][l].cost;
   return { mid:out, prize:MG_PRIZE, ai:MG_AI_BUDGET, cl:[CUP.cl.entry,CUP.cl.prize[0],CUP.cl.prize[6],CUP.cl.prize[8]], fa:[CUP.fashion.prize[0],CUP.fashion.prize[4]], coco:[CUP.coco.prize[0],CUP.coco.prize[5]],
     club:CLUB_LV.slice(2).map(x=>x.cost), train:[B('train',2),B('train',3),B('train',4)], physio:[1,2,3,4].map(l=>B('physio',l)), scout:[1,2,3].map(l=>B('scouting',l)), acad:[1,2,3].map(l=>B('academy',l)),
@@ -64,25 +64,25 @@ r = await K(`(()=>{ const d=CAREER.data, out={};
     tvLeague:broadcastGameBump(d,{competition:'league',oppOvr:90,home:true}), tvCup:broadcastGameBump(d,{competition:'cup',oppOvr:60,home:true}), week:broadcastFor(d) }; })()`);
 info('the money: ' + JSON.stringify(r));
 const want = { 1: 1.5e6, 2: 10e6, 3: 38e6, 4: 162e6 };
-ok([1, 2, 3, 4].every(t => r.mid[t].partners === [0, 15000, 60000, 250000, 1500000][t] && r.mid[t].tv === [0, 45000, 250000, 900000, 3200000][t] && r.mid[t].rate === [0, 25, 30, 40, 60][t]),
-  'each league\'s TV ($45k, $250k, $900k, $3.2M a week), partners ($15k to $1.5M) and going rate for a seat ($25, $30, $40, $60)');
+ok([1, 2, 3, 4].every(t => r.mid[t].partners === [0, 15000, 60000, 250000, 1500000][t] && r.mid[t].tv === [0, 45000, 250000, 900000, 3200000][t] && r.mid[t].rate === [0, 25, 30, 40, 60][t] && r.mid[t].going >= r.mid[t].rate && r.mid[t].going <= Math.round(r.mid[t].rate * 1.5)),
+  'each league\'s TV ($45k, $250k, $900k, $3.2M a week), partners ($15k to $1.5M) and going rate for a seat ($25, $30, $40, $60; v281: up to half as much again when more want in than there are seats -- $' + [1, 2, 3, 4].map(t => r.mid[t].going).join(', $') + ' for a usual club)');
 ok([1, 2, 3, 4].every(t => Math.abs(r.mid[t].net / want[t] - 1) <= 0.25),
   'a mid-table club\'s season before prizes and transfers: ' + [1, 2, 3, 4].map(t => '$' + M(r.mid[t].net) + 'M (the change list: ~$' + M(want[t]) + 'M)').join(', ') + ' -- each within a quarter');
 ok(r.prize[1] === 500000 && r.prize[4] === 60e6 && r.ai[1] === 400000 && r.ai[4] === 150e6 && r.cl.join() === '12000000,2500000,8000000,15000000' && r.fa.join() === '500000,5000000' && r.coco.join() === '50000,400000',
   'the league prizes ($0.5M to $60M), the computer clubs\' budgets ($0.4M to $150M), the Continental Champions Cup ($12M in it, $2.5M a group game won, $8M to $15M a knockout round), the cups ($0.5M to $5M a round, $50k to $400k)');
 // (v170) THE HANDOFF'S TUNING: the Player of the Month's prize, the shirts, the league prize's floor and its own line,
 // and the computer clubs' dearest deals
-const T = await K(`(()=>{ return { potm:[1,2,3,4].map(t=>POTM_PRIZE[t]), shirt:[1,2,3,4].map(t=>SHIRT_FAN[t]), share:[1,2,7,13,14].map(p=>+lgPrizeShare(p).toFixed(3)), last:mgRound(MG_PRIZE[1]*lgPrizeShare(MG_CLUBS)),
+const T = await K(`(()=>{ return { potm:[1,2,3,4].map(t=>POTM_PRIZE[t]), shirt:[SHIRT_NEAR,SHIRT_FAR], share:[1,2,7,13,14].map(p=>+lgPrizeShare(p).toFixed(3)), last:mgRound(MG_PRIZE[1]*lgPrizeShare(MG_CLUBS)),
   lname:LDG_NAME.league, top:+(AI_DEAL_SHARE[1]*345e6/1e6).toFixed(1), floor:+(AI_SETTLE*250e6/1e6).toFixed(1), clubs:MG_CLUBS }; })()`);
 info('the handoff\'s tuning: ' + JSON.stringify(T));
 ok(T.potm.join() === '25000,100000,300000,1000000', 'the Player of the Month\'s prize: $25k, $100k, $300k, $1M by the league (v170: $2,500 to $40,000) -- the Player of the Year four times it, the Golden Boot and Glove twice');
-ok(T.shirt.join() === '3.3,3.9,4.5,5.4', 'shirts: $3.30 to $5.40 a fan a week (v170: 22 to 36 cents)');
+ok(T.shirt.join() === '0.33,0.06', 'shirts: every fan buys, 33 cents a week near the ground and 6 abroad, times the loyalty (v281; v170-v280: $3.30 to $5.40 a fan who\'d come, by the league)');
 ok(T.clubs === 14 && T.share[0] === 1 && T.share[4] === 0.1 && T.share[3] === 0.1 && T.share[2] > 0.1 && T.last === 50000 && T.lname === 'League prize money',
   'the league\'s prize money never under a tenth of the champions\' (' + T.share.join(', ') + ' for 1st, 2nd, 7th, 13th, 14th): 14th in Division 2 $' + T.last + ' (v170: $7,300), on a line of its own in the week\'s money ("' + T.lname + '")');
 ok(T.top >= T.floor, 'the richest Premier Division club ($345M) can go for a man asking $250M: what his club would settle for ($' + T.floor + 'M) is within the 65% it spends on one man ($' + T.top + 'M; v170: only an ask under 60% of its money, $207M)');
 ok(r.club.join() === '400000,2000000,8000000' && r.train.join() === '150000,700000,2500000' && r.physio.join() === '75000,300000,1000000,3000000' && r.scout.join() === '200000,250000,1200000'
-  && r.acad.join() === '400000,400000,2500000' && r.stad.join() === '800000,3000000,10000000,35000000' && r.scoutOne[1] === 3000 && r.scoutOne[4] === 100000 && r.deco[0] === 2500 && r.deco[1] === 200000,
-  'what it costs: the clubhouse $0.4M, $2M, $8M; the stadium $0.8M to $35M; the rest as the change list has them; scouting a man $3k to $100k; the decorations $2,500 to $200,000');
+  && r.acad.join() === '400000,400000,2500000' && r.stad.join() === '500000,900000,7000000,35000000' && r.scoutOne[1] === 3000 && r.scoutOne[4] === 100000 && r.deco[0] === 2500 && r.deco[1] === 200000,
+  'what it costs: the clubhouse $0.4M, $2M, $8M; the stadium\'s levels $0.5M, $0.9M, $7M, $35M (v281: and their parts); the rest as the change list has them; scouting a man $3k to $100k; the decorations $2,500 to $200,000');
 ok(r.tvLeague === 0 && r.tvCup > r.week * 0.5, 'a league game\'s TV money is the week\'s broadcast and no more (even against the best: +$' + r.tvLeague + '); a cup tie brings $' + r.tvCup.toLocaleString() + ' more');
 
 // --- HOME TO STAY ---------------------------------------------------------------------------------------------------------------------

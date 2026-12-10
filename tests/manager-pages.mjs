@@ -91,10 +91,10 @@ await back();
 
 // --- THE STADIUM: TICKET, STANDS AND SPONSORS (v274) ------------------------------------------------------------------------
 p = await rail('stadium');
-r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { tk:B.querySelectorAll('.tkRow').length, rate:!!B.querySelector('[data-stad="seatrate"]')||/GOING RATE/.test(B.textContent), books:B.querySelectorAll('.finRow').length,
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { tk:B.querySelectorAll('.tkRow').length, rate:!!B.querySelector('[data-stad="seatrate"]')||/BACK TO THE GOING RATE/.test(B.textContent), head:(B.querySelector('.bpSect')||{}).textContent, books:B.querySelectorAll('.finRow').length,
   tiles:[...B.querySelectorAll('.stTiles .clLbl')].map(e=>e.textContent).join(',') }; })()`);
-ok(p.tabs === 'Ticket,Stands,Sponsors' && p.on === 'Ticket' && r.tk >= 1 && !r.rate && !r.books,
-  'the Stadium: Ticket, Stands and Sponsors (v274); TICKET a price a stand (' + r.tk + ' rows), no BACK TO THE GOING RATE, no books (tiles: ' + r.tiles + ')');
+ok(p.tabs === 'Ticket,Stands,Sponsors' && p.on === 'Ticket' && r.tk >= 1 && !r.rate && !r.books && r.tiles === 'FANS,LOYALTY,PRESENCE,LAST CROWD' && /^TICKETS · GOING RATE \$\d+/.test(r.head),
+  'the Stadium: Ticket, Stands and Sponsors (v274); TICKET a price a stand (' + r.tk + ' rows), no BACK TO THE GOING RATE (v281: the going rate on its head), no books (tiles: ' + r.tiles + ')');
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
 r = await K(`(()=>({ seg:[...document.querySelectorAll('#bpBody .spSegB')].map(e=>e.textContent+(e.classList.contains('on')?'*':'')).join(' / '), calls:/WHO CALLS/.test(document.getElementById('bpBody').textContent), rows:document.querySelectorAll('#bpBody .spRow').length }))()`);
 await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: YOUR SPONSORS, then OFFERS)

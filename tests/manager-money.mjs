@@ -31,27 +31,28 @@ await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById(
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgSave(d); return 1; })()`);
 
 // --- shirt sales ---------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=shirtSales(d), L0=d.loyalty, tm0=d.tm;
-  const at=o=>{ Object.assign(d,o); const v=shirtSales(d).wk; d.loyalty=L0; d.tm=tm0; return v; };
+r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=shirtSales(d), F0=d.fans, tm0=d.tm;
+  const at=o=>{ Object.assign(d,o); const v=shirtSales(d).wk; d.fans=F0; d.tm=tm0; return v; };
   const best=popTop(d,1)[0], p0=best.pop; best.pop=95; const star=shirtSales(d).wk; best.pop=p0;   // (v105: a star is a man the fans love -- his popularity)
-  return { wk:f.shirtWk, s, more:at({loyalty:L0*2}), happy:at({tm:9}), low:at({tm:2}), star, pool:f.poolWk===f.sponsorWk+f.broadcastWk+f.commercialWk+f.shirtWk }; })()`);
+  return { wk:f.shirtWk, s, more:at({fans:F0*2}), happy:at({tm:9}), low:at({tm:2}), star, pool:f.poolWk===f.sponsorWk+f.broadcastWk+f.commercialWk+f.shirtWk }; })()`);
 info('shirt sales: ' + JSON.stringify(r));
 ok(r.wk > 0 && r.wk === r.s.wk && r.pool && Math.abs(r.more - 2 * r.wk) <= 2, 'shirt sales: ' + r.wk + ' a week from ' + Math.round(r.s.fans) + ' fans, counted in a typical week (paid each Monday since v105: see manager-deadline); twice the fans, twice the sales (' + r.more + ')');
 ok(r.star > r.wk && r.happy > r.wk && r.low < r.wk, 'a star sells shirts (' + r.star + ' with a man the fans idolise, popularity 95), a happy club more (' + r.happy + '), an unhappy one fewer (' + r.low + ')');
 
 // --- the boards come with the stands: one round a new ground, bare, and nobody calling yet (v103) -------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), b0=S.boards, ads0=S.ads.length, offers0=(d.spOff||[]).length, deals0=Object.keys(S.deals).length, buy=boardBuy(d), wk0=computeFinance(d).boardsWk, drawn=groundOfYours(d).boards.map(b=>b.short);
-  d.budget=1e6; const up=stadUpgrade(d); const S2=stadOf(d); return { b0, ads0, offers0, deals0, buy, wk0, drawn, kit:spOpen(d,'kit'), stand:spOpen(d,'N'), ground:spOpen(d,'ground'), up, b1:S2.boards, ads1:S2.ads.length, lvl:S2.lvl, drawn1:groundOfYours(d).boards.length }; })()`);
+  d.budget=1e6; const blocked=stadUpgrade(d); for(const id of ['S1','N1x','S1x']) partBuy(d,id); const up=stadUpgrade(d), b1=stadOf(d).boards, pb=partBuy(d,'S1b'); const S2=stadOf(d);
+  return { b0, ads0, offers0, deals0, buy, wk0, drawn, kit:spOpen(d,'kit'), stand:spOpen(d,'N'), ground:spOpen(d,'ground'), blocked, up, b1, pb, b2:S2.boards, ads1:S2.ads.length, lvl:S2.lvl, drawn1:groundOfYours(d).boards.length }; })()`);
 info('the boards: ' + JSON.stringify(r));
-ok(r.b0 === 1 && r.ads0 === 0 && r.offers0 === 0 && r.deals0 === 0 && r.wk0 === 0 && r.drawn.join() === 'YOUR AD HERE' && /come with the stands/.test(r.buy),
+ok(r.b0 === 1 && r.ads0 === 0 && r.offers0 === 0 && r.deals0 === 0 && r.wk0 === 0 && r.drawn.join() === 'YOUR AD HERE' && /part by part/.test(r.buy),
   'a new career\'s ground: one board round the pitch, bare ("' + r.drawn[0] + '"), nothing coming in from it, no sponsors and no offers; none to buy');
-ok(!r.kit && !r.stand && !r.ground && r.up === null && r.lvl === 2 && r.b1 === 3 && r.ads1 === 0 && r.drawn1 === 3,
-  'the shirt, the stands\' names and the ground\'s not open to sponsors yet; a bigger ground, more boards (3 at level 2), bare till someone takes them');
+ok(!r.kit && !r.stand && !r.ground && /^First build 3 more parts/.test(r.blocked) && r.up === null && r.lvl === 2 && r.b1 === 1 && r.pb === null && r.b2 === 2 && r.ads1 === 0 && r.drawn1 === 2,
+  'the shirt, the stands\' names and the ground\'s not open to sponsors yet; the next level waits for the parts it needs, and brings no board itself; a board is a part to buy (the South bleachers\' $50K): 2 round the pitch, bare till someone takes them');
 
 // --- who calls: the club's size -- local businesses first, then bigger and bigger ----------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), was={tier:d.tier, lvl:S.lvl, loy:d.loyalty, md:d.md};
+r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), was={tier:d.tier, lvl:S.lvl, fans:d.fans, pres:d.pres, md:d.md};
   const gen=(k,n)=>{ const L=[]; for(let i=0;i<n;i++){ const o=spOfferFor(d,k,new Set()); if(o) L.push(o); } return L; }, out={};
-  const at=(tier,lvl,fans)=>{ d.tier=tier; S.lvl=lvl; d.loyalty=Math.round((LOYALTY_BASE[tier]||1000)*fans); d.md=0; return Math.round(spStanding(d)*10)/10; };
+  const at=(tier,lvl,fans)=>{ d.tier=tier; S.lvl=lvl; d.fans=Math.round(FAN_USUAL[tier]*fans); d.pres=PRES_USUAL[tier]; d.md=0; return Math.round(spStanding(d)*10)/10; };
   out.st=[at(1,1,1)]; const loc=gen('board',80); out.loc={sz:[...new Set(loc.map(o=>o.sz))].join(), names:loc.slice(0,4).map(o=>o.sp.name+' $'+o.wk), fee:loc.every(o=>o.wk>=2250&&o.wk<=6000), bonus:loc.some(o=>o.m), yrs:loc.every(o=>o.yrs===1),
     trades:loc.every(o=>SP_SIZES[0].b.some(t=>o.sp.name.endsWith(' '+t))), short:loc.every(o=>o.sp.short.length<=12)};
   out.st.push(at(2,2,1)); const town=gen('board',80); out.town={sz:town.filter(o=>o.sz===1).length, n:town.length};
@@ -63,7 +64,7 @@ r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), was={tier:d.tier, lvl:S.lv
   out.harder=all.every(([k,o])=>o.m.t.every((x,i,A)=>!i||(x[1]>A[i-1][1]&&(o.m.k==='pos'?x[0]<A[i-1][0]:x[0]>A[i-1][0]))));
   out.kinds=[...new Set(all.map(([k,o])=>o.m.k))].sort().join(); out.base=all.every(([k,o])=>o.wk>0); out.gname=all.filter(([k])=>k==='ground').every(([k,o])=>o.ground&&o.sz>=1);
   const kit=all.find(([k,o])=>k==='kit'&&o.m.t.length===3)[1]; out.kit={wk:kit.wk, t:kit.m.t, txt:dealMetTxt(kit.m)};
-  d.tier=was.tier; S.lvl=was.lvl; d.loyalty=was.loy; d.md=was.md; return out; })()`);
+  d.tier=was.tier; S.lvl=was.lvl; d.fans=was.fans; d.pres=was.pres; d.md=was.md; return out; })()`);
 info('who calls: ' + JSON.stringify(r));
 ok(r.st[0] === 0 && r.loc.sz === '0' && r.loc.fee && !r.loc.bonus && r.loc.yrs && r.loc.trades && r.loc.short,
   'a new club: only local businesses call (' + r.loc.names.join(', ') + '), $2,250 to $6,000 a week for a board (v149: the real game\'s money -- it was $45 to $120, and $15 to $40 before v130), to the season\'s end, no bonus');

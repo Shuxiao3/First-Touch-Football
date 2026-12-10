@@ -515,6 +515,39 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **THE GROUND PART BY PART, AND THE FANS' THREE NUMBERS (v281).** The stadium is built part by part. Five levels:
+  the Bleachers (free), Four stands ($500K), the Park ($900K), Covered stands ($7M) and the Grand stadium ($35M), each
+  with its parts: the stands and their tiers, extensions, ad boards, the corners, the away sections, two VIP sections,
+  the owner's box and a roof. A level's NEEDED parts are built before the next level (BUILD THE n NEEDED FIRST), then
+  its clubhouse and its price; what comes with a level is built at once. A new club has 900 seats (2,400 with the
+  bleachers' parts), the grand stadium 45,300. From the Park each stand has its own price and its name is open to
+  sponsors once it has its second tier, and the East or West can be a terrace: 35% fewer seats, three-quarters of the
+  price, the fans' loyalty 3 higher; the first change free, every change after $50 a seat; a terrace brings a tifo to
+  a cup tie, a playoff or a derby at home. Covered stands bring the corners, 300-seat away sections in the North and
+  South (the visitors' fans at the going rate, six in ten of them, every seat for a cup tie or a derby), a 600-seat
+  North VIP section to buy at four times the rate, and the ground's name for a sponsor; the grand stadium a South VIP
+  section, the owner's box (global presence +4), ads by the goals and at the corners, and a roof (for the look of it:
+  the game has no weather yet). The Stands tab lists the level's parts, the NEEDED first, two to a row; a stand tapped
+  lists its own. The executive boxes and the members' club are gone. A save keeps its level, with every part it needs
+  built, its VIP seats and roof, and at least as many boards as it had.
+  The fans are three numbers now: FANS (everyone who follows the club, 10,000 for a new one, a million for a usual
+  Premier Division side), LOYALTY (0 to 100, 55 to start) and GLOBAL PRESENCE (0 to 100, the league's usual 5, 12, 25,
+  45). Presence says how many fans live abroad and how far the following grows (it doubles for every 12 points over
+  the league's usual), and moves the TV money (70% to 160% of the league's) and the sponsors who call. Loyalty says how
+  many of the fans near the ground would ever come, what they'll pay (at most 1.5 times a section's rate and its
+  hundredth: $51 for a $25 seat at 55), how little a dear ticket puts them off, and the shirts they buy (every fan
+  buys: 33 cents a week near the ground, 6 abroad). It settles by the table (45 to 65), the terraces and the hometown
+  and academy men in the side, rises with wins (more at home and on a run), falls with defeats and dear tickets after a
+  loss, and swings more in a derby. A title brings 10% more fans and presence, a cup 5%, promotion 30% and 5 loyalty,
+  relegation costs 8; a favourite sold costs 5 loyalty, a star signed brings 1% more fans; the Player of the Year 4%,
+  the Golden Boot and Glove 2%, the Player of the Month 1%; the press conference and the community move loyalty. The
+  going rate rises up to half as much again when more want in than there are seats.
+  THE HOME CROWD: a loyal crowd lifts the side at home. Loyalty 40 to 60: +0.5 stamina and final third composure; 60
+  to 80: +1 to both, +0.5 composure in traffic and defensive IQ; 80 to 100: +1 to all four and +0.5 to tackling, slide
+  tackling and interceptions. The computer's clubs get the same by how full their ground is (40%, 60%, 80%), the
+  Premier Division's no higher than the middle band, a club abroad the middle band.
+  The Ticket tab's tiles are FANS, LOYALTY, PRESENCE and LAST CROWD (the gate a tap on it), its head the going rate, and
+  each section its rate and the most it can cost. A save from before has its fans worked out from its old count.
 - **THE ELASTICO IS AN S (v280).** Draw an S: out to one side, then back across to the other, and he goes out the
   side it swings to last (an S ahead that bulges right then left takes him out to his left). Drawn across him, he goes
   the way it runs. The curl round behind him that was the elastico since v276 is nothing now, so a roulette's circle
@@ -3920,6 +3953,26 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v281: the ground part by part; fans, loyalty, presence; the home crowd.** STAD_PLAN[1..5] {n, short, cost, what,
+  parts}; a part {id, st (N S E W, C the corners, G the ground), n, seats, boards, cost, need, w (comes with the level),
+  base, req, k (terr, vip, away, box, roof, name), cn}; PARTS/PART, and STAD_LEVELS derived (cap: the w and need parts'
+  seats; boards: every board part). S.got[id], S.terr[st], S.tf[st]; partHas, standRaw/standSeats (TERR_KEEP .65),
+  standBoards, stadCapOf, vipSecOf, awaySecOf, stadHomeSeats, stadNeeds, stadCapNext, partBlock/partBuy, terrCost
+  (TERR_FEE $50 a raw seat after the first), terrBlock/terrFlip, stadBlock (needs, STAD_CL, debt, budget). stadOf
+  migrates a save without S.v281 (needed parts to its level, N4v from 4, S5v and G5r at 5, board parts to its old count;
+  sl and ex dropped; d.seats.vip to vipN, box and club dropped); OLD_CAPS/OLD_BOARDS for saves from before v103.
+  Tickets: SEAT_RATE, TERR_RATE, SEAT_VIP (vipN, vipS), VIP_SEATS 600, VIP_X 4, AWAY_SEATS 300; goingRate (base times
+  clamp((fansAll x TURN_BASE x popDraw / home seats)^.25, 1, 1.5)); seatTop (priceTop(loyalty)); seatSecs (B below the
+  Park, else each stand less its cuts, then VIP, then away); seatPlan (priceElas; the away fill .6, 1 for a cup, derby or
+  playoff). Fans: FAN_USUAL, PRES_USUAL, LOY0, POP_USUAL; fanAbroad, fanShare, fansNear, fansAll; presTarget, fanWeek
+  (mgWeekStart), fanBump, loyBump, presHonour, fanMigrate (mgMigrate, from d.loyalty against LOYALTY_BASE); presTv on
+  broadcastFor; shirtSales (SHIRT_NEAR .33, SHIRT_FAR .06); loySettle, applyLoyalty in points; d.clKo, d.presH, d.topYrs.
+  CROWD_BOOST bands 1-3, crowdBandOf (40/60/80), AI_SEATS, aiFill, crowdBand, crowdStats (10 at most), crowdLift;
+  mgSimHome at the league, playoff and cup call sites, and mgPlay boosts the home side's SQUAD stats. UI: partRow,
+  partXpl, kPartWhat; stadPlan's .sgParts[data-pages] (two columns, .sgLvHd.fitKeep, sorted NEEDED, to buy, built),
+  .sgC corners from level 4, the go row; standSide's .sgRows2 and ITS PARTS; applyStadium part, terr, upgrade, seat±
+  (clamped to seatTop, a note at the most; away ignored). A home cup tie, playoff or derby with a terrace puts a tifo
+  in the news.
 - **v280: the elastico's S.** readSkill reads an `ess` {dx,dy,nx,ny} after the circle and before the corners: the
   stroke goes somewhere (D at least 0.4 of its length), gets out over the line from its start to its end by
   max(8, 0.12 D) on both sides, and its heading swings at least 0.8 rad one way and 0.8 the other (cumT's rise and fall).

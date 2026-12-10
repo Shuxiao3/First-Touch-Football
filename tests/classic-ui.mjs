@@ -440,21 +440,22 @@ for(const [w, h] of SIZES){
     // against the next, BUILD IT. (v264) A tap on a stand lights it and opens its own panel: its name, four rows, two cards
     const plan = async stand => { await page.tap('#chCampus [data-bldg="stadium"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Stands")'); await page.waitForTimeout(150);
       const r = await page.evaluate(() => { const B = document.getElementById('bpBody'), q = s => [...B.querySelectorAll(s)];
-        return { stands: q('.sgS:not(.none)').map(e => e.className.replace('sgS ', '') + ':' + e.querySelector('b').textContent + ':' + e.querySelectorAll('.bsPips i.on').length + ':' + (e.querySelector('.sgPrice') || {}).textContent + ':' + !!e.querySelector('.sgFill i') + ':' + (e.dataset.stad === 'stand')).join(' '),
-          ends: q('.sgS.none').length, pitch: !!B.querySelector('.sgPitch'), tiles: q('.sgSide .clTile .clLbl').map(e => e.textContent).join(' '), nodes: q('.sgSide .clNode').length, build: !!B.querySelector('.sgSide [data-stad="upgrade"]'), paged: !!B.querySelector('.fitPager') }; });
+        return { stands: q('.sgS:not(.none)').map(e => e.className.replace('sgS ', '') + ':' + e.querySelector('b').textContent + ':' + (e.querySelector('.sgPrice') || {}).textContent + ':' + !!e.querySelector('.sgFill i') + ':' + (e.dataset.stad === 'stand')).join(' '),
+          ends: q('.sgS.none').length, pitch: !!B.querySelector('.sgPitch'), tiles: q('.sgSide .clTile .clLbl').map(e => e.textContent).join(' '), nodes: q('.sgSide .clNode').length, build: !!B.querySelector('.sgSide [data-stad="upgrade"]'), need: /NEEDED FIRST/.test((B.querySelector('.clGo') || {}).textContent || ''), corners: q('.sgC').length,
+          paged: !!B.querySelector('.fitPager'), pagedParts: q('.fitPager').every(x => x.parentElement.matches('.sgParts')) }; });
       if(stand){ await page.tap('#bpBody .sgS.n'); await page.waitForTimeout(120);   // (v264: the North Stand tapped -- lit, its panel)
         r.pn = await page.evaluate(() => { const B = document.getElementById('bpBody'), P = B.querySelector('.sgSide.sgOne'), t = e => e ? e.textContent.trim() : null;
           return P && { lit: [...B.querySelectorAll('.sgS.on')].map(e => e.className.replace(/\b(sgS|on)\b/g, '').trim()).join(' '), name: t(P.querySelector('.sgWell > span')), back: !!P.querySelector('.sgBack'), tap: !!B.querySelector('.sgHd em'),
-            rows: [...P.querySelectorAll('.sgRow .sgK')].map(t).join(' '), ups: [...P.querySelectorAll('.sgUpHd')].map(t).join(' / '), btns: P.querySelectorAll('.sgUp .tplBtn').length }; }); }
+            rows: [...P.querySelectorAll('.sgRow .sgK')].map(t).join(' '), hd: t(P.querySelector('.sgParts .sgLvHd')), parts: P.querySelectorAll('.sgParts .sgPart').length }; }); }
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); return r; };
     const lv0 = await page.evaluate(() => { const d = __MG.d, v = d.stadium.lvl; d.stadium.lvl = 1; __MG.mgSave(d); return v; }), p1 = await plan();
     await page.evaluate(() => { const d = __MG.d; d.stadium.lvl = 4; __MG.mgSave(d); }); const p4 = await plan(true);
     await page.evaluate(lv => { const d = __MG.d; d.stadium.lvl = lv; delete d.stadium.sl; __MG.mgSave(d); }, lv0);   // (v266: each stand back at the ground's level)
     info('the ground from above: ' + JSON.stringify({ p1, p4 }));
-    ok(/^n:BLEACHERS:1:\$\d+:true:true s:BLEACHERS:1:\$\d+:true:true$/.test(p1.stands) && p1.ends === 2 && p1.pitch && p1.tiles === 'SEATS LAST CROWD BOARDS' && p1.nodes === 5 && p1.build && !p1.paged
-       && /^n:NORTH STAND:4:\$\d+:true:true w:WEST END:4:\$\d+:true:true e:EAST END:4:\$\d+:true:true s:SOUTH STAND:4:\$\d+:true:true$/.test(p4.stands) && p4.ends === 0 && !p4.paged
-       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME BOARDS' && p4.pn.ups === 'STAND LEVEL / MORE BOARDS' && p4.pn.btns === 2,
-      'the Stands tab, the ground from above: at level 1 the bleachers down both sides and no ends, at 4 four stands, each with its name, the level as pips, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS, STAND LEVEL (v266) and MORE BOARDS); SEATS, LAST CROWD (v186: not a projected FULL), BOARDS (v264: no FANS); the five levels and BUILD IT; no pages'); }
+    ok(/^n:NORTH BLEACHERS:\$\d+:true:true$/.test(p1.stands) && p1.ends === 3 && p1.pitch && p1.tiles === 'SEATS LAST CROWD BOARDS' && p1.nodes === 5 && !p1.build && p1.need && p1.corners === 0 && !p1.paged
+       && /^n:NORTH STAND:\$\d+:true:true w:WEST STAND:\$\d+:true:true e:EAST STAND:\$\d+:true:true s:SOUTH STAND:\$\d+:true:true$/.test(p4.stands) && p4.ends === 0 && p4.corners === 4 && p4.pagedParts
+       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME BOARDS' && /^ITS PARTS/.test(p4.pn.hd) && p4.pn.parts === 11,
+      'the Stands tab, the ground from above: at level 1 the North bleachers, the rest to build, and its parts NEEDED FIRST; at 4 four stands and the corners, each stand with its name, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS; v281 ITS PARTS); SEATS, LAST CROWD (v186: not a projected FULL), BOARDS (v264: no FANS); the five levels; only the parts list paged'); }
   // a match: the pause menu, the match's tactics, the report
   const mf = [], mcheck = async (what, sels) => { const bad = await onScreen(page, sels); if(bad.length) mf.push(what + ': ' + bad.slice(0, 2).join('; ')); };
   for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)

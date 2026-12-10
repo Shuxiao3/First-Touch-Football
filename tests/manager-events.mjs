@@ -36,8 +36,8 @@ r = await K(`(()=>{ const d=CAREER.data; return { rival:d.rival, inLeague:d.div[
 ok(r.rival != null && r.inLeague, 'a new career has a rival in its league, the club down the road (' + r.name + ')');
 r = await K(`(()=>{ const d=CAREER.data, mine={win:true, oppOvr:mgStrength(d,d.clubId)}, run=dby=>{ d.tm=6.5; morAfterGame(d,Object.assign({derby:dby},mine)); return d.tm-6.5; };
   const a=run(false), b=run(true); d.tm=6.5; const g0=applyWeek(d,{home:true}).gate, g1=applyWeek(d,{home:true,derby:true}).gate, ga=applyWeek(d,{home:false,derby:true}).gate, gaw=applyWeek(d,{home:false}).gate;
-  const fd=computeFinance(d,{home:true,derby:true}), fl=computeFinance(d,{home:true}), all=Math.min(fd.capacity,Math.round(fd.loyalty));   // (v120: a derby brings every fan -- THE TURNOUT)
-  return { a:+a.toFixed(3), b:+b.toFixed(3), g0, g1, ga, gaw, turn:fd.turn, lturn:+fl.turn.toFixed(2), att:fd.attendance, latt:fl.attendance, all, fans:Math.round(fd.loyalty) }; })()`);
+  const fd=computeFinance(d,{home:true,derby:true}), fl=computeFinance(d,{home:true}), all=Math.min(fd.capacity,Math.round(fansAll(d)));   // (v120: a derby brings every fan -- THE TURNOUT; v281 every one who'd ever come)
+  return { a:+a.toFixed(3), b:+b.toFixed(3), g0, g1, ga, gaw, turn:fd.turn, lturn:+fl.turn.toFixed(2), att:fd.attendance, latt:fl.attendance, all, fans:Math.round(fansAll(d)) }; })()`);
 ok(Math.abs(r.b - r.a * 1.6) < 0.02 && r.turn === 1 && r.lturn < 1 && Math.abs(r.att - r.all) <= 2 && r.latt < r.att && r.g1 > r.g0 && r.ga === r.gaw,
   'a derby win lifts the dressing room more (' + r.b + ' against ' + r.a + '), and a home derby brings every fan: ' + r.att + ' of ' + r.fans + ' (a league game ' + r.latt + ', ' + Math.round(r.lturn * 100) + '% of them), the gate ' + r.g0 + ' -> ' + r.g1 + ' (away, as ever)');
 
@@ -46,28 +46,27 @@ await K(`(()=>{ const d=CAREER.data; for(let i=0;i<3;i++) mgForward(d); d.rival=
 r = await K(`(()=>{ const d=CAREER.data; return pileLeft(d).map(x=>x.k); })()`);
 const dbyPaper = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='derby'); return x?pileBody(d,x)[0]+' / '+pileBody(d,x)[1].join(' / '):''; })()`);
 ok(r.includes('derby') && !r.includes('next') && /^Derby week: (at home to|away at) /.test(dbyPaper) && /talking about nothing else/.test(dbyPaper), 'the derby\'s week: the papers build it up ("' + dbyPaper.slice(0, 80) + '...")');
-const before = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loyalty }; })()`);
+const before = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loy }; })()`);
 await K(`(()=>{ const d=CAREER.data; d.pile=null; mgSim(d); return 1; })()`); await page.waitForTimeout(150);
 const pq = await page.innerText('#pressModal .prCard').catch(() => '');
 r = await K(`(()=>{ const d=CAREER.data; return { derby:!!(d.press&&d.press.derby), n:d.press&&d.press.qs.length, first:d.press&&d.press.qs[0].q, pile:document.getElementById('pileModal').classList.contains('on'), rec:d.derbyRec,
-  fx:d.press&&d.press.qs[0].a[0].fx, tm:d.tm, fans:d.loyalty }; })()`);
+  fx:d.press&&d.press.qs[0].a[0].fx, tm:d.tm, fans:d.loy }; })()`);
 info('the press after the derby: ' + JSON.stringify({ r, pq: pq.split('\n').slice(0, 3) }));
 ok(await on('pressModal') && !r.pile && r.derby && /THE PRESS CONFERENCE/.test(pq) && /THE DERBY/.test(pq) && /(beaten|Honours even|Beaten by)/.test(r.first) && r.rec.w + r.rec.d + r.rec.l === 1,
   'after the game, the press conference -- the papers wait -- and the derby\'s question first ("' + r.first + '"); the derby\'s result kept');
 const tm0 = r.tm, fans0 = r.fans, fx = r.fx;
 await page.click('#pressModal [data-pr="ans"] >> nth=0'); await page.waitForTimeout(100);
 const said = await page.innerText('#pressModal .prSaid').catch(() => '');
-r = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loyalty, i:d.press.i }; })()`);
-const base = await K('LOYALTY_BASE[CAREER.data.tier]');
-ok(Math.abs((r.tm - tm0) - (fx.tm || 0)) < 0.011 && Math.abs((r.fans - fans0) - Math.round(base * (fx.fans || 0) / 100)) < 0.01 && /^You said “/.test(said),
-  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', fans ' + fans0 + ' -> ' + r.fans + '), and the paper says how it went down ("' + said.slice(0, 70) + '...")');
+r = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loy, i:d.press.i }; })()`);
+ok(Math.abs((r.tm - tm0) - (fx.tm || 0)) < 0.011 && Math.abs((r.fans - fans0) - Math.round((fx.fans || 0) * 5) / 10) < 0.011 && /^You said “/.test(said),
+  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', loyalty ' + fans0 + ' -> ' + r.fans + ', half its figure in points), and the paper says how it went down ("' + said.slice(0, 70) + '...")');
 for(let i = 0; i < 6 && await on('pressModal'); i++){ const b = await page.$('#pressModal [data-pr="next"]') || await page.$('#pressModal [data-pr="ans"]'); await b.click(); await page.waitForTimeout(80); }
 r = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'); return { press:d.press, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', left:pileLeft(d).length }; })()`);
 ok(!(await on('pressModal')) && r.press === null && !r.pile && r.side && r.left > 0, 'that\'s all: the press conference over, and the Monday papers wait off to the side (PAPERS, ' + r.left + ')');
 await K(`(()=>{ pileHide(); const d=CAREER.data; d.pile=null; d.rival=d.div[d.tier].find(id=>id!==d.clubId&&id!==mgNextGame(d).opp); return 1; })()`);
-const s0 = await K(`(()=>{ const d=CAREER.data; mgSim(d); return { tm:d.tm, fans:d.loyalty, q:d.press&&d.press.qs.length }; })()`); await page.waitForTimeout(100);
+const s0 = await K(`(()=>{ const d=CAREER.data; mgSim(d); return { tm:d.tm, fans:d.loy, q:d.press&&d.press.qs.length }; })()`); await page.waitForTimeout(100);
 await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(80);
-r = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loyalty, press:d.press }; })()`);
+r = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loy, press:d.press }; })()`);
 ok(s0.q >= 1 && r.tm === s0.tm && r.fans === s0.fans && r.press === null && !(await on('pressModal')), 'SEND THE ASSISTANT: nothing said, nothing moves');
 
 // --- A WINDFALL, THE COMMUNITY --------------------------------------------------------------------------------------------------
@@ -76,11 +75,11 @@ ok(r.w && r.b1 - r.b0 === r.w.amt && r.w.amt >= r.range[0] && r.w.amt <= r.range
 await K(`(()=>{ const d=CAREER.data; d.budget=50000; pileBuild(d,{dev:null, comm:{ck:'kits', cost:600}}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`); await page.waitForTimeout(120);
 for(let i = 0; i < 12 && !/THE COMMUNITY/.test(await page.innerText('#pileModal .plStamp').catch(() => '')); i++){ const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
 const commTxt = await page.innerText('#pileModal .plPaper').catch(() => '');
-const c0 = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loyalty, n:commFans(d,COMMUNITY.find(c=>c.k==='kits')) }; })()`);
+const c0 = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loy, n:commFans(d,COMMUNITY.find(c=>c.k==='kits')) }; })()`);
 await page.click('#pileModal [data-pile="commyes"]'); await page.waitForTimeout(80);
-r = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loyalty }; })()`);
-ok(/youth club/.test(commTxt) && /FANS\s*\+\d+/.test(commTxt) && /COSTS\s*\$600/.test(commTxt)   /* (v176: the numbers first, a chip each) */ && r.b === c0.b - 600 && r.f === c0.f + c0.n,
-  'the community asks (a youth club\'s kits): YES costs what it said ($600) and the fans think more of the club (+' + c0.n + ')');
+r = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loy }; })()`);
+ok(/youth club/.test(commTxt) && /LOYALTY\s*\+[\d.]+/.test(commTxt) && /COSTS\s*\$600/.test(commTxt)   /* (v176: the numbers first, a chip each) */ && r.b === c0.b - 600 && Math.abs(r.f - (c0.f + c0.n)) < 0.011,
+  'the community asks (a youth club\'s kits): YES costs what it said ($600) and the fans\' loyalty goes up (+' + c0.n + ')');
 await K('pileHide()');
 
 // --- THE CUPS' DRAWS, in the papers ---------------------------------------------------------------------------------------------
@@ -150,19 +149,19 @@ await K(`(()=>{ hideBldg(); return 1; })()`);
 // --- THE PLAYER OF THE MONTH, THE PLAYER OF THE YEAR -------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.potm={s:d.season, snap:{}}; for(const id of d.div[d.tier]) for(const p of mgPlayersOf(d,id)){ p.rn=0; p.rs=0; p.goals=0; }
   const me=d.roster.find(p=>!p.loan), q=mgPlayersOf(d,d.div[d.tier].find(id=>id!==d.clubId))[0]; me.rn=4; me.rs=32.8; me.goals=3; q.rn=4; q.rs=30; me.mor=6; d.wkLog={};
-  const b0=d.budget, f0=d.loyalty; mgPotm(d); const x=d.wkLog.potm; return { you:x.you, name:x.name===me.name, prize:d.budget-b0, fans:d.loyalty-f0, want:[POTM_PRIZE[d.tier], Math.round(LOYALTY_BASE[d.tier]*0.03)], mor:me.mor, avg:x.avg }; })()`);
+  const b0=d.budget, f0=d.fans; mgPotm(d); const x=d.wkLog.potm; return { you:x.you, name:x.name===me.name, prize:d.budget-b0, fans:d.fans-f0, want:[POTM_PRIZE[d.tier], Math.round(f0*0.01)], mor:me.mor, avg:x.avg }; })()`);
 ok(r.you && r.name && r.prize === r.want[0] && r.fans === r.want[1] && r.mor === 7 && r.avg === 8.2,
-  'the Player of the Month, yours (8.2 over four games): the league pays the club ' + r.prize + ', the fans love it (+' + r.fans + '), and he\'s lifted');
+  'the Player of the Month, yours (8.2 over four games): the league pays the club ' + r.prize + ', 1% more fans (+' + r.fans + '), and he\'s lifted');
 r = await K(`(()=>{ const d=CAREER.data; for(const id of d.div[d.tier]) for(const p of mgPlayersOf(d,id)){ p.rn=4; p.rs=24; p.goals=0; } d.potm={s:d.season, snap:{}};
   const q=mgPlayersOf(d,d.div[d.tier].find(id=>id!==d.clubId))[1]; q.rs=31; d.wkLog={}; const b0=d.budget; mgPotm(d); const x=d.wkLog.potm; pileBuild(d,{dev:null}); const p=pileLeft(d).find(y=>y.k==='potm');
   return { you:x.you, paid:d.budget-b0, best:x.best, title:p&&pileBody(d,p)[0] }; })()`);
 ok(!r.you && r.paid === 0 && r.best && /^Player of the Month: /.test(r.title), 'another club\'s: the papers say who ("' + r.title + '") and your best (' + r.best.name + ', ' + r.best.avg + '), and nothing\'s paid');
 await K('pileHide()');
 r = await K(`(()=>{ const d=CAREER.data; for(const id of d.div[d.tier]) for(const p of mgPlayersOf(d,id)){ p.rn=12; p.rs=72; } const me=d.roster.find(p=>!p.loan); me.rn=20; me.rs=170; me.mor=6;
-  d.wkLog={}; d.phase='league'; d.md=26; const b0=d.budget, f0=d.loyalty; mgSeasonEnd(d); const R=d.review;
-  return { aw:R.awards[0], poty:R.poty, paid:d.budget-b0-R.prize, fans:d.loyalty-f0, want:[POTM_PRIZE[d.tier]*4, Math.round(LOYALTY_BASE[d.tier]*0.08)], mor:me.mor, log:!!(d.wkLog.poty&&d.wkLog.poty.you) }; })()`);
+  d.wkLog={}; d.phase='league'; d.md=26; const b0=d.budget, f0=d.fans; mgSeasonEnd(d); const R=d.review;
+  return { aw:R.awards[0], poty:R.poty, paid:d.budget-b0-R.prize, fans:d.fans-f0, want:[POTM_PRIZE[d.tier]*4, Math.round(f0*0.04)], mor:me.mor, log:!!(d.wkLog.poty&&d.wkLog.poty.you) }; })()`);
 ok(r.aw.t === 'Player of the Year' && r.aw.you && r.poty && r.poty.prize === r.want[0] && r.poty.fans === r.want[1] && r.mor === 7.5 && r.log,
-  'the Player of the Year, yours (8.5): four times the month\'s prize (' + (r.poty && r.poty.prize) + '), 8% more fans (+' + (r.poty && r.poty.fans) + '), and his mood; the papers will say so');
+  'the Player of the Year, yours (8.5): four times the month\'s prize (' + (r.poty && r.poty.prize) + '), 4% more fans (+' + (r.poty && r.poty.fans) + '), and his mood; the papers will say so');
 const rv = await K(`(()=>{ openBuilding('review'); return 1; })()`).then(() => page.waitForTimeout(150)).then(() => page.textContent('#bpBody'));
 ok(/Player of the Year/.test(rv) && /Player of the Year’s prize\s*\$[\d,]+ · \+\d+ fans/.test(rv), 'the review: the award and its prize');
 

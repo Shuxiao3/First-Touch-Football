@@ -76,7 +76,7 @@ ok(/costs \$[\d,]+ up front/.test(r.poor) && /board won’t let you spend/.test(
 
 // --- THE BOARD'S LIMIT ------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d); d.budget=-lim+50000; renderHub(); const red=document.getElementById('chWarn').innerText, b1=bldUp(d,'physio');
-  d.budget=-lim-200000; renderHub(); const over=document.getElementById('chWarn').innerText, b2=bldUp(d,'physio'), s2=stadUpgrade(d);
+  d.budget=-lim-200000; renderHub(); const over=document.getElementById('chWarn').innerText, b2=bldUp(d,'physio'), s2=partBuy(d,'S1');   /* (v281: a part of the ground; the next level waits for its parts first) */
   const club=mgAiClubs(d).find(c=>c.tier===d.tier), q=club.players[0], bid=mgBid(d,q.id,mgAsk(d,q,club));
   return { lim, red, over, b1, b2, s2, bid:bid&&bid.msg }; })()`);
 info('the limit: ' + JSON.stringify(r));
