@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Football Classic">
 <meta name="theme-color" content="#0a120b">
 <title>Football Classic</title>
+<meta name="claude:search" content="A pixel-art football game played sideways on a phone: a nine-a-side match you control with touch, and a manager career where you name a club, pick its kit, crest and starting formation, and climb four leagues by building the ground and buying players. Careers save themselves and are kept with your account. Like a retro soccer manager crossed with an arcade football game.">
 <script>/* ON A COMPUTER, AN IPHONE HELD SIDEWAYS (v166). The game is an iPhone app played sideways, and that's how a computer
    shows it: in a phone's screen, 852 x 393 (an iPhone 15 or 16 held sideways), as big as the window takes, with the
    mouse a finger on it. The page puts the phone up and runs the game in it, laid out and played as on the phone. A
@@ -3703,7 +3704,8 @@
   // everything else, picked or not, so a kept 3 from then is the new 4; pv marks settings kept since)
   // (v228: CHAMPION the one level for now -- no choice in SETTINGS or on the exhibition screen -- so a level kept from when
   // there was one goes; dk marks settings kept since)
-  try{ const sp=JSON.parse(localStorage.getItem('ftc_prefs')||'{}')||{}; if(!sp.pv&&+sp.halfMin===3) delete sp.halfMin; if(sp.dk!==1) delete sp.diff; Object.assign(PREFS, sp, {pv:1, dk:1, ev:1, oppShift:0, art:true, text:'n'}); }catch(e){}   // (v278: the exhibition's opponents at their own stats, kept from before or not -- v242's ELITE gave them all +3; v242: no choice of these any more -- pixel art, the career's text as it is)
+  function prefsFrom(raw){ const sp=JSON.parse(raw||'{}')||{}; if(!sp.pv&&+sp.halfMin===3) delete sp.halfMin; if(sp.dk!==1) delete sp.diff; Object.assign(PREFS, sp, {pv:1, dk:1, ev:1, oppShift:0, art:true, text:'n'}); }   // (v283: and a copy from your account -- cloudKeysIn)
+  try{ prefsFrom(localStorage.getItem('ftc_prefs')); }catch(e){}   // (v278: the exhibition's opponents at their own stats, kept from before or not -- v242's ELITE gave them all +3; v242: no choice of these any more -- pixel art, the career's text as it is)
   function savePrefs(){ try{ localStorage.setItem('ftc_prefs',JSON.stringify(PREFS)); }catch(e){} }
   // DIFFICULTY (v89): how well the computer plays -- RELAXED, NORMAL, PRO, STAR (the computer at full strength, as it always
   // played) and CHAMPION (a notch past that). (v228: CHAMPION's the level, with no choice for now; the others stay here.) Its side only: the other side to yours (R); your own team-mates play as they
@@ -18763,8 +18765,82 @@
   const SAVE_LAST='ft_mgr_last';
   const SAVE_ORDER=[SAVE_KEYS['1'],SAVE_KEYS['2'],SAVE_KEYS['3']];
   function readSave(k){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):null; }catch(e){ return null; } }
-  function writeSave(k,d){ try{ d.updated=Date.now(); localStorage.setItem(k,JSON.stringify(d)); localStorage.setItem(SAVE_LAST,k); return true; }catch(e){ return false; } }
-  function deleteSave(k){ try{ localStorage.removeItem(k); if(localStorage.getItem(SAVE_LAST)===k)localStorage.removeItem(SAVE_LAST); }catch(e){} }
+  function writeSave(k,d){ try{ d.updated=Date.now(); localStorage.setItem(k,JSON.stringify(d)); localStorage.setItem(SAVE_LAST,k); cloudMark(k); return true; }catch(e){ return false; } }
+  function deleteSave(k){ try{ localStorage.removeItem(k); if(localStorage.getItem(SAVE_LAST)===k)localStorage.removeItem(SAVE_LAST); }catch(e){} cloudMark(k,true); }
+  // KEPT WITH YOUR ACCOUNT (v283). The browser's own storage, where the slots live, can come back empty -- after an
+  // update of the published game, a cleared browser, another device -- so on the published page every slot is copied
+  // to the game's database as well, into the player's own part of it (data/users/<id>: private, nobody else on the
+  // game can read it, its owner included). A slot there is a head (s1: u, the save's updated stamp; n, its pieces; v)
+  // and its text in pieces (s1.0, s1.1 ...: the save gzipped as saveToText makes it, CLOUD_PIECE characters a
+  // document, each stamped with u; a document holds 256 KB at most). When the game opens, a slot the browser hasn't
+  // got, or has an older copy of, comes back (cloudPull: LOAD GAME says which); one it has newer goes up. A save goes
+  // up CLOUD_WAIT after the last change, CLOUD_MAX at most after the first, and at once when the page is hidden; a
+  // slot deleted leaves its head marked gone, so it doesn't come back. The settings, the controls' layout, the
+  // exhibition's sides and the squads kept with a club (CLOUD_KEYS) go up together (prefs) and come into a browser
+  // that has never had the account's copies (no ft_cloud). Off the published page (no window.claude, no db, no id),
+  // or once a write is refused, it is all off and the game keeps to the browser, as before.
+  const CLOUD={on:false, pulled:false, col:null, dirty:new Set(), busy:false, t:0, first:0, heads:{}, back:[], keysAt:''};
+  const CLOUD_PIECE=200000, CLOUD_WAIT=12000, CLOUD_MAX=60000, CLOUD_KEYS=['ftc_prefs','ft_btnlayout','ft_exh','ft7_squads','ft_clubsq','ft_mgr_last'];
+  const cloudId=k=>'s'+String(k).slice(-1);   // (ft_mgr_slot1: s1)
+  function cloudMark(k,now){ if(!CLOUD.on) return; if(!CLOUD.dirty.size) CLOUD.first=Date.now(); CLOUD.dirty.add(k);
+    clearTimeout(CLOUD.t); CLOUD.t=setTimeout(cloudPush, now?500:Date.now()-CLOUD.first>CLOUD_MAX?0:CLOUD_WAIT); }
+  async function cloudPush(){ clearTimeout(CLOUD.t); if(!CLOUD.on||CLOUD.busy||!CLOUD.pulled) return; CLOUD.busy=true;   // (nothing up before the account's copies are read: cloudStart pushes then)
+    try{ for(const k of [...CLOUD.dirty]){ CLOUD.dirty.delete(k); let raw=null; try{ raw=localStorage.getItem(k); }catch(e){}
+        try{ if(raw) await cloudUp(k,raw); else await cloudGone(k); }
+        catch(e){ if(e&&(e.code==='unavailable'||e.code==='resource_exhausted')){ CLOUD.dirty.add(k); break; } cloudOff(e); return; } }
+      if(CLOUD.on&&!CLOUD.dirty.size) await cloudKeysUp(); }
+    catch(e){ if(!(e&&(e.code==='unavailable'||e.code==='resource_exhausted'))) cloudOff(e); }
+    finally{ CLOUD.busy=false; if(CLOUD.on&&CLOUD.dirty.size){ clearTimeout(CLOUD.t); CLOUD.t=setTimeout(cloudPush,CLOUD_WAIT); } } }
+  function cloudOff(e){ CLOUD.on=false; clearTimeout(CLOUD.t); try{ console.warn('Saves kept in this browser only:',(e&&(e.code||e.message))||e); }catch(x){} }
+  async function cloudUp(k,raw){ let d; try{ d=JSON.parse(raw); }catch(e){ return; } if(!d||d.kind!=='manager') return;
+    const u=+d.updated||0, h=CLOUD.heads[k]; if(h&&!h.gone&&h.u===u) return;                  // (there already)
+    const t=await saveToText(raw), n=Math.max(1,Math.ceil(t.length/CLOUD_PIECE)), id=cloudId(k);
+    for(let i=0;i<n;i++) await CLOUD.col.doc(id+'.'+i).set({u, i, t:t.slice(i*CLOUD_PIECE,(i+1)*CLOUD_PIECE)});
+    const head={u, n, v:d.v||0, len:t.length}; await CLOUD.col.doc(id).set(head);            // (the head last: it names pieces all there)
+    for(let i=n;i<((h&&h.n)||0);i++) await CLOUD.col.doc(id+'.'+i).delete();                  // (pieces it no longer has)
+    CLOUD.heads[k]=head; }
+  async function cloudGone(k){ const h=CLOUD.heads[k]; if(!h||h.gone) return; const id=cloudId(k), head={gone:true, u:Date.now(), n:0};
+    await CLOUD.col.doc(id).set(head); for(let i=0;i<(h.n||0);i++) await CLOUD.col.doc(id+'.'+i).delete(); CLOUD.heads[k]=head; }
+  function cloudKeysNow(){ const o={}; for(const k of CLOUD_KEYS){ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} } return o; }
+  async function cloudKeysUp(){ const o=cloudKeysNow(), j=JSON.stringify(o); if(j===CLOUD.keysAt||j.length>CLOUD_PIECE) return;
+    await CLOUD.col.doc('prefs').set({u:Date.now(), keys:o}); CLOUD.keysAt=j; }
+  // (a slot's text from its pieces, all of them its head's: else null -- caught between two writes, it waits)
+  async function cloudFetch(k,h){ const id=cloudId(k); let t='';
+    for(let i=0;i<h.n;i++){ const s=await CLOUD.col.doc(id+'.'+i).get(), x=s.exists?s.data():null; if(!x||x.u!==h.u||typeof x.t!=='string') return null; t+=x.t; }
+    const raw=await textToRaw(t), d=JSON.parse(raw); return d&&d.kind==='manager'&&+d.updated===h.u?raw:null; }
+  // (the account's copies of the settings and the rest, into a browser that's never had them: into the game too, if
+  // it's on its menu -- else from the next time it opens)
+  function cloudKeysIn(keys){ for(const k of CLOUD_KEYS) if(typeof keys[k]==='string') try{ localStorage.setItem(k,keys[k]); }catch(e){}
+    if(SCREEN!=='menu'||resumable||CAREER) return;
+    try{ if(keys.ftc_prefs){ prefsFrom(keys.ftc_prefs); applyPrefs(); } }catch(e){}
+    try{ const o=JSON.parse(keys.ft_btnlayout||'null'); if(o&&typeof o==='object') btnLayout=o; }catch(e){}
+    try{ const o=JSON.parse(keys.ft_exh||'null'); if(o&&clubById(o.you)&&clubById(o.opp)&&o.you!==o.opp){ EXH.you=o.you; EXH.opp=o.opp; } }catch(e){}
+    try{ if(keys.ft7_squads) loadSquads(); }catch(e){} }
+  async function cloudPull(){ const back=[];
+    for(const label of Object.keys(SAVE_KEYS)){ const k=SAVE_KEYS[label], hs=await CLOUD.col.doc(cloudId(k)).get(), h=hs.exists?hs.data():null;
+      CLOUD.heads[k]=h&&typeof h.u==='number'?h:null; const H=CLOUD.heads[k], loc=readSave(k), lu=loc?(+loc.updated||0):0;
+      if(CAREER&&CAREER.key===k){ if(loc&&(!H||H.gone||lu>H.u)) CLOUD.dirty.add(k); continue; }   // (open already: the browser's)
+      if(H&&H.gone){ if(loc&&lu>H.u) CLOUD.dirty.add(k); else if(loc){ try{ localStorage.removeItem(k); }catch(e){} } continue; }   // (deleted since, elsewhere)
+      if(H&&H.u>lu){ let raw=null; try{ raw=await cloudFetch(k,H); }catch(e){} if(raw){ try{ localStorage.setItem(k,raw); back.push(label); }catch(e){} } }
+      else if(loc&&(!H||lu>H.u)) CLOUD.dirty.add(k); }
+    let fresh=false; try{ fresh=!localStorage.getItem('ft_cloud'); localStorage.setItem('ft_cloud','1'); }catch(e){}
+    const ps=await CLOUD.col.doc('prefs').get(), p=ps.exists?ps.data():null;
+    if(p&&p.keys&&typeof p.keys==='object'){ if(fresh) cloudKeysIn(p.keys); CLOUD.keysAt=JSON.stringify(fresh?cloudKeysNow():p.keys); }
+    return back; }
+  async function cloudStart(){ try{ const C=window.claude; if(!C||typeof C.use!=='function') return;
+      const [db,user]=await Promise.all([C.use('db'),C.use('user')]); if(!db||!user) return;
+      const uid=await user.id(); if(!uid) return;
+      CLOUD.col=db.collection('data/users/'+uid); CLOUD.on=true;
+      const back=await cloudPull(); CLOUD.back=back; CLOUD.pulled=true;
+      if(back.length&&SCREEN==='menu'&&!CAREER){ refreshMenuButtons();
+        if(document.getElementById('loadPanel').classList.contains('show')) renderSlots('slotList',false);
+        if(document.getElementById('newPanel').classList.contains('show')) renderSlots('newSlotList',true); }
+      smVerPaint();
+      if(CLOUD.dirty.size){ CLOUD.first=Date.now(); CLOUD.t=setTimeout(cloudPush,1500); } else cloudPush(); }
+    catch(e){ CLOUD.pulled=true; cloudOff(e); } }
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') cloudPush(); });
+  addEventListener('pagehide',()=>cloudPush());
+  setInterval(()=>{ if(CLOUD.on&&!CLOUD.busy&&!CLOUD.dirty.size&&JSON.stringify(cloudKeysNow())!==CLOUD.keysAt) cloudPush(); },45000);   // (a setting changed: up, only if it did)
   function anySaves(){ return SAVE_ORDER.some(k=>readSave(k)); }
   function mostRecentKey(){ const k=localStorage.getItem(SAVE_LAST); if(k&&readSave(k))return k; for(const key of SAVE_ORDER)if(readSave(key))return key; return null; }
   // ============================================================================================
@@ -22870,10 +22946,11 @@
   async function saveToText(raw){ const u=new TextEncoder().encode(raw);
     if(window.CompressionStream){ const z=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); return 'FTC1:'+b64(z); }
     return 'FTC0:'+b64(u); }
-  async function textToSave(t){ t=String(t||'').replace(/\s+/g,''); let raw;
-    if(/^FTC1:/.test(t)){ if(!window.DecompressionStream) throw new Error('This browser can’t open a compressed career.'); raw=await new Response(new Blob([unb64(t.slice(5))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
-    else if(/^FTC0:/.test(t)) raw=new TextDecoder().decode(unb64(t.slice(5)));
-    else if(/^\{/.test(t)) raw=t; else throw new Error('That isn’t a career: it starts FTC1: or FTC0:.');
+  async function textToRaw(t){ t=String(t||'').replace(/\s+/g,'');
+    if(/^FTC1:/.test(t)){ if(!window.DecompressionStream) throw new Error('This browser can’t open a compressed career.'); return await new Response(new Blob([unb64(t.slice(5))]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+    if(/^FTC0:/.test(t)) return new TextDecoder().decode(unb64(t.slice(5)));
+    if(/^\{/.test(t)) return t; throw new Error('That isn’t a career: it starts FTC1: or FTC0:.'); }
+  async function textToSave(t){ const raw=await textToRaw(t);
     const d=JSON.parse(raw); if(!d||d.kind!=='manager') throw new Error('That isn’t a career.');
     const c=JSON.parse(JSON.stringify(d)); if((c.v||0)<MG_SAVE_V) mgOldShape(c); mgMigrate(c); mgCheck(c); c.v=MG_SAVE_V; return c; }
   const IO={};   // (the export or import being shown)
@@ -22920,9 +22997,10 @@
     document.querySelectorAll('#smItems .smBtn[data-needsave]').forEach(b=>b.classList.toggle('disabled',!has));
     document.getElementById('smResume').style.display=resumable?'block':'none';
     document.getElementById('smResume').innerHTML='<span class="mk">▶</span>'+(LAB.on?'RESUME '+LAB_TITLE[LAB.kind]:'RESUME MATCH');
-    document.getElementById('smVer').textContent='build '+SETTINGS_V+(DEV?' · dev':'');
+    smVerPaint();
     smSel=0; smHighlight();
   }
+  function smVerPaint(){ document.getElementById('smVer').textContent='build '+SETTINGS_V+(DEV?' · dev':'')+(CLOUD.on&&CLOUD.pulled?' · saves kept with your account':''); }   // (v283)
   function smEnabledBtns(){ return [...document.querySelectorAll('#smItems .smBtn')].filter(b=>b.style.display!=='none'&&!b.classList.contains('disabled')&&!b.closest('[hidden]')); }   // (v224: not the labs, off the title page)
   function smHighlight(){ const all=[...document.querySelectorAll('#smItems .smBtn')]; const en=smEnabledBtns(); if(en.length){ smSel=((smSel%en.length)+en.length)%en.length; } all.forEach(b=>b.classList.remove('sel')); if(en[smSel])en[smSel].classList.add('sel'); }
   function showStartMenu(){ SCREEN='menu'; clearInputs(); hideHub(); document.getElementById('stageWrap').classList.add('menuMode'); sm.classList.add('show'); hideSubs(); refreshMenuButtons(); }
@@ -24651,7 +24729,7 @@
   function mmReady(){ return !!(MM.name.trim()&&MM.club.trim()&&/^[A-Z]{3}$/.test(MM.code)); }
   function openMgrMaker(key,label){ const c=mgPick(MG_PALETTE.filter(p=>p.c!=='#f4f4f4')), sec=kitApart(c.c,'#f4f4f4')>=0.55?'#f4f4f4':'#161616';
     const R=n=>Math.floor(Math.random()*n);
-    Object.assign(MM,{key,label,name:'',club:'',code:'',codeSet:false,pri:c.c,sec,crestCols:false,tab:'club',seen:0,part:0,form:'3-3-2',
+    Object.assign(MM,{key,label,had:!!readSave(key),name:'',club:'',code:'',codeSet:false,pri:c.c,sec,crestCols:false,tab:'club',seen:0,part:0,form:'3-3-2',
       crest:{s:R(CREST_SHAPES.length),p:R(CREST_PATTERNS.length),e:1+R(CREST_EMBLEMS.length-1),c:[c.c,sec,'#f4f4f4'],l:'A'}});
     hideStartMenu(); renderMgrMaker(); document.getElementById('mgrMaker').classList.add('on');
     if(!isTouch) document.getElementById('mgName').focus(); }   // (on a phone the keyboard waits for a tap)
@@ -24711,7 +24789,8 @@
   function mmCanNext(){ return MM.tab!=='club'||mmReady(); }
   function mmNext(){ mmSync(); const i=MM_STEPS.indexOf(MM.tab); if(i<0||i>=MM_STEPS.length-1){ mgCreate(); return; }
     if(!mmCanNext()) return; MM.tab=MM_STEPS[i+1]; MM.seen=Math.max(MM.seen||0,i+1); renderMgrMaker(); }
-  function mgCreate(){ mmSync(); if(!mmReady()) return;
+  function mgCreate(sure){ mmSync(); if(!mmReady()) return;
+    if(!sure&&!MM.had&&readSave(MM.key)){ showConfirm('A career came back into slot '+MM.label+' from your account while you were making this one. Start the new one there anyway?',()=>mgCreate(true),{q:'Slot '+MM.label+' has a career again',yes:'Start here',danger:true}); return; }   // (v283: cloudPull)
     const d=mgNewCareer({slot:MM.label, manager:MM.name.trim(), clubName:MM.club.trim(), colors:[MM.pri,MM.sec], code:MM.code, crest:Object.assign({},MM.crest,{c:MM.crest.c.slice()}), form:MM.form});
     if(!writeSave(MM.key,d)){ showConfirm('Couldn’t save the new career: the browser’s storage is full. Delete an old save and try again.',()=>{},{yes:'OK'}); return; }
     document.getElementById('mgrMaker').classList.remove('on'); openHub(MM.key); }
@@ -24733,6 +24812,7 @@
     let cleared=false, moved=''; try{ cleared=!!localStorage.getItem('ft_mgr_cleared'); moved=localStorage.getItem('ft_mgr_moved')||''; }catch(e){}
     if(cleared){ const n=document.createElement('div'); n.className='slotNote'; n.textContent='A career from an older build couldn’t be brought up to date, and was cleared.'; cont.appendChild(n); }
     if(moved){ const n=document.createElement('div'); n.className='slotNote'; n.style.color='var(--good)'; n.textContent='Brought up to date from an older build: SLOT '+moved.split(',').join(', SLOT ')+'.'; cont.appendChild(n); }   // (v154)
+    if(CLOUD.back.length){ const n=document.createElement('div'); n.className='slotNote'; n.style.color='var(--good)'; n.textContent='Brought back from your account: SLOT '+CLOUD.back.join(', SLOT ')+'.'; cont.appendChild(n); }   // (v283: cloudPull)
     for(const label of ['1','2','3']){
       const key=SAVE_KEYS[label], d=readSave(key), ok=!!(d&&d.kind==='manager'), name='SLOT '+label;
       const row=document.createElement('div'); row.className='slotRow';
@@ -24794,6 +24874,7 @@
   Promise.resolve(loadSettings()).then(()=>{
     newMatch();                    // build a match (ready for Exhibition / frozen backdrop)
     showStartMenu();               // ...but open the start menu first
+    cloudStart();                  // (v283: the slots kept with your account, on the published page)
   });
   requestAnimationFrame(frame);
 })();

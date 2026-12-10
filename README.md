@@ -515,6 +515,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **SAVES KEPT WITH YOUR ACCOUNT (v283).** On the published game your careers are kept with your account as well as
+  in the browser, so an update, a cleared browser or another device doesn't lose them. When the game opens, a slot the
+  browser hasn't got, or has an older copy of, comes back (LOAD GAME says which: Brought back from your account), and
+  one it has newer goes up. A career goes up a few seconds after you stop changing it (a minute at most while you
+  play on) and as you leave the page; a career you delete stays deleted everywhere. Your settings, the controls'
+  layout, the exhibition's sides and the squads kept with a club come back too, into a browser that hasn't had them.
+  The title screen says so by the build number: saves kept with your account. Your copy is private: nobody else on
+  the game can read it. Played from a file, the game keeps to the browser, as before.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -3958,6 +3966,22 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v283: saves kept with your account.** CLOUD {on, pulled, col, dirty, busy, t, first, heads, back, keysAt}, by
+  SAVE_KEYS. cloudStart (after showStartMenu): claude.use('db') and ('user'), user.id(), the collection
+  data/users/<id> (each viewer's own, private); cloudPull reads each slot's head (s1..s3: u = the save's updated, n
+  pieces, v, len; or gone + u) and brings back a slot whose head is newer than the browser's copy (cloudFetch: pieces
+  s1.0..: {u, i, t}, all with the head's u, joined, textToRaw, its updated checked) into localStorage as it was; a
+  newer local copy, or one the account hasn't got, is marked dirty; a gone head newer than the local copy removes
+  it; an open career keeps the browser's. ft_cloud marks a browser that has synced: one that hasn't takes the prefs
+  doc's keys (CLOUD_KEYS: ftc_prefs, ft_btnlayout, ft_exh, ft7_squads, ft_clubsq, ft_mgr_last) and, on the menu, puts
+  them into the game (prefsFrom + applyPrefs, btnLayout, EXH, loadSquads). writeSave and deleteSave call cloudMark;
+  cloudPush (CLOUD_WAIT 12 s after the last mark, CLOUD_MAX 60 s after the first, 0.5 s for a delete, and on
+  visibilitychange hidden and pagehide) writes one document at a time: cloudUp (saveToText, CLOUD_PIECE 200,000
+  characters a piece, the head last, pieces past n deleted), cloudGone (head {gone, u}, pieces deleted), then
+  cloudKeysUp (prefs {u, keys}, only on a change; a 45 s check). unavailable or resource_exhausted: tried again
+  later; any other refusal: cloudOff, the browser only. textToRaw split out of textToSave; prefsFrom out of the
+  PREFS boot line. smVerPaint adds "saves kept with your account". renderSlots notes CLOUD.back. Published with the
+  db and user capabilities (and downloads). Test: manager-cloud.mjs, a stand-in window.claude with a store in memory.
 - **v282: the starting formation.** MM.form ('3-3-2', reset in openMgrMaker), MM_STEPS ['club','kit','crest','form'],
   mmLast() (START CAREER, data-mm go, on the last step). renderMgrMaker's form step: .mkForms, a grid of .formBtn
   (data-mm form, data-f) four across; mmPitch() draws .mkPitch, careerSlots(MM.form,'atk') on its side (left 100 - y x .96,
