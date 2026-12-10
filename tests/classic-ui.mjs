@@ -97,7 +97,7 @@ async function skillsPage(page){   // (v246: as its template -- the moves as row
   return { all, seen, cut, ...col, pages: 1, drawn: a.length === 1 && a.every(x => x.drawn > 50), moving: a.some((x, i) => b[i] && x.clip !== b[i].clip) }; }
 async function newCareer(page){
   await page.tap('#smItems [data-act="new"]'); await page.waitForTimeout(200); await page.tap('#newSlotList .slotBtn >> nth=1'); await page.waitForTimeout(300);
-  await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor Athletic'); await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
+  await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor Athletic'); await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
   await page.evaluate(() => { const d = __MG.d; d.story = { vet: 2, kid: 2, phone: 2 }; __MG.mgSave(d); __MG.renderHub(); }); }   // (the first season's two arrivals: manager-career's)
 
 for(const [w, h] of SIZES){
@@ -194,7 +194,7 @@ for(const [w, h] of SIZES){
     await page.tap('#newSlotList .slotBtn >> nth=2'); await page.waitForSelector('#mgrMaker.on', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200);
     const mk = await page.evaluate(() => { const R = e => e.getBoundingClientRect(), l = R(document.querySelector('#mgrMaker .mkL')), r = R(document.querySelector('#mgrMaker .mkR')), tabs = [...document.querySelectorAll('#mgrMaker .tplTabs .mkTab')].map(R), go = R(document.getElementById('mgGo'));
       return { l: [l.left, l.top, l.width], r: [r.left, r.width, innerWidth - r.right], tabsEnd: innerWidth - tabs[tabs.length - 1].right, tabs: tabs.map(q => Math.round(q.width) + 'x' + Math.round(q.height)), goIn: go.left >= r.left && go.right <= r.right && go.bottom <= r.bottom, wells: [...document.querySelectorAll('#mgrMaker .tplWell')].map(w => w.textContent) }; });
-    const mkOk = near(mk.l[0], G.L) && mk.l[1] === 52 && near(mk.l[2], 7 * G.C + 48) && near(mk.r[1], 5 * G.C + 32) && near(mk.r[2], G.L) && near(mk.tabsEnd, G.L) && mk.tabs.join() === '60x36,60x36,60x36' && mk.goIn && mk.wells.join() === 'YOU AND YOUR CLUB,ON THE SCOREBOARD';
+    const mkOk = near(mk.l[0], G.L) && mk.l[1] === 52 && near(mk.l[2], 7 * G.C + 48) && near(mk.r[1], 5 * G.C + 32) && near(mk.r[2], G.L) && near(mk.tabsEnd, G.L) && mk.tabs.join() === '60x36,60x36,60x36,60x36' && mk.goIn && mk.wells.join() === 'YOU AND YOUR CLUB,ON THE SCOREBOARD';
     await page.tap('#mgrMaker [data-mm="cancel"]'); await page.waitForTimeout(200);
     await page.evaluate(() => { const b = document.querySelector('#newPanel [data-act="back"]'); if(b && b.offsetParent) b.click(); }); await page.waitForTimeout(150);
     await page.evaluate(() => window.__T && window.__T.ctlShow ? window.__T.ctlShow({}) : null);

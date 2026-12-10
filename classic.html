@@ -2119,6 +2119,18 @@
   #mgrMaker .mkR canvas{ image-rendering:pixelated; }
   #mgrMaker .mkR #mgKitCv{ width:120px; height:120px; }
   #mgrMaker .mkR #mgCrestCv{ width:96px; height:108px; }
+  /* (v282) FORMATION: the sixteen shapes four by four, and yours on a pitch in your kit */
+  #mgrMaker .mkL .mkForms{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 4px 0; }
+  #mgrMaker .mkL .mkForms .formBtn{ height:28px; padding:0 4px; white-space:nowrap; }
+  #mgrMaker .mkR .mkPitch{ position:relative; flex:none; width:100%; aspect-ratio:105/68; max-height:calc(100% - 40px); border-radius:var(--rS); overflow:hidden;
+    background:repeating-linear-gradient(90deg,#6ec88b 0 10%,#5cbc7c 10% 20%); box-shadow:inset 0 0 0 2px #f4fbf2; }
+  #mgrMaker .mkPitch i{ position:absolute; pointer-events:none; }
+  #mgrMaker .mkPitch .mkPHalf{ left:50%; top:0; bottom:0; width:2px; margin-left:-1px; background:#f4fbf2; }
+  #mgrMaker .mkPitch .mkPCirc{ left:50%; top:50%; height:26%; aspect-ratio:1; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #f4fbf2; border-radius:50%; }
+  #mgrMaker .mkPitch .mkPBox{ left:0; top:22%; bottom:22%; width:14%; box-shadow:inset 0 0 0 2px #f4fbf2; margin-left:-2px; }
+  #mgrMaker .mkPitch .mkPBox.r{ left:auto; right:0; margin:0 -2px 0 0; }
+  #mgrMaker .mkPitch b{ position:absolute; width:26px; height:26px; transform:translate(-50%,-50%); border-radius:50%; background:var(--kitP); box-shadow:0 0 0 2px var(--kitS), 0 2px 0 2px rgb(0 0 0 / .25);
+    color:var(--kitI); font:700 9px/26px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; letter-spacing:.02em; }
   /* settings: BACK and SETTINGS along the top, then one box the width of the grid with the list scrolling inside it --
      each setting what it is and a line on what it does on the left (six columns), its choices on the right (the one in use
      lit), the pages it opens as buttons in that column, the credits at the foot */
@@ -18859,9 +18871,17 @@
     // the rest drawn -- MID3_DRAW: weighted so that over a world of clubs there are about twice as many central
     // midfielders as there are of either of the others, as a man drawn on his own has it (cwSubRole). (Most shapes have
     // a CM's spot or two and few a DM's or an AM's, so what's left to draw is mostly DMs and AMs.)
-    const mid=[]; for(const k of ['DM','AM','CM']) for(let i=0;i<(need[k]||0)&&mid.length<3;i++) mid.push(k);
-    while(mid.length<3){ const x=Math.random(); mid.push(x<MID3_DRAW[0]?'CM':x<MID3_DRAW[1]?'DM':'AM'); }
-    return ['GK','GK', ...(def?['CB','CB','CB','FB','FB']:['CB','CB','CB','CB','FB']), ...mid, 'WM', ...(att?['STK','STK','WNG','WNG']:['STK','STK','STK','WNG'])]; }
+    const draw=()=>{ const x=Math.random(); return x<MID3_DRAW[0]?'CM':x<MID3_DRAW[1]?'DM':'AM'; }, mid=[];
+    if(form){ mid.push(...mgMidsFor(form)); if(!mid.includes('WM')&&mid.length<4) mid.push('WM'); while(mid.length<4) mid.push(draw()); }   // (yours, v282: a wide man still if the shape has none)
+    else { for(const k of ['DM','AM','CM']) for(let i=0;i<(need[k]||0)&&mid.length<3;i++) mid.push(k); while(mid.length<3) mid.push(draw()); mid.push('WM'); }
+    return ['GK','GK', ...(def?['CB','CB','CB','FB','FB']:['CB','CB','CB','CB','FB']), ...mid, ...(att?['STK','STK','WNG','WNG']:['STK','STK','STK','WNG'])]; }
+  // YOUR MIDFIELD (v282): the shape you start in is the one you picked, and your four midfielders are dealt for it -- a
+  // man for each midfield spot it has with the ball (two wide men for a 3-3-2, two holding men for the 3-2-3 (2)), then
+  // any its shape without the ball has as well, four at most; the rest drawn as a computer club's are (mgSquadSubs)
+  function mgMidsFor(form){ const out=[], n={}, M=['DM','AM','CM','WM'];
+    for(const F of [form, defFormFor(form,'neutral')]){ const c={}; for(const s of POS_OF[F]||[]) if(M.includes(s)) c[s]=(c[s]||0)+1;
+      for(const s of M) while((n[s]||0)<(c[s]||0)&&out.length<4){ out.push(s); n[s]=(n[s]||0)+1; } }
+    return out; }
   // a squad's men made at a level: MG_ROLES, their positions dealt (mgSquadSubs)
   function mgFillSquad(d,c,lvl,form){ const subs=mgSquadSubs(c,form); MG_ROLES.forEach((role,i)=>{ const age=mgAge(); c.players.push(mgNewPlayer(d,role,mgAgeOvr(lvl-1+mgGauss()*3.2,age),age,{sub:subs[i]})); }); }
   const MG_FIRST=['Leo','Marco','Tariq','Samuel','Dani','Iker','Bruno','Kemar','Yuki','Lars','Pavel','Andre','Felix','Oskar','Diego','Sven',
@@ -19591,7 +19611,7 @@
       const biases=mgShuffle([-4,-3,-2,-1,-1,0,0,0,1,1,2,3,4,4]);
       names[t].forEach((nm,i)=>{ const b=(t===4&&CW_PL_BIAS[nm]!=null)?CW_PL_BIAS[nm]*0.8:biases[i]; d.div[t].push(mgMakeClub(d,nm,t,b,{set:cwClubSet(nm)}).id); });
     }
-    const you=mgMakeClub(d,o.clubName,1,-4,{colors:o.colors,budget:0,code:o.code,crest:o.crest,form:'3-3-2'});   // (dealt for the 3-3-2 you start in: v127)
+    const you=mgMakeClub(d,o.clubName,1,-4,{colors:o.colors,budget:0,code:o.code,crest:o.crest,form:formOKAtk(o.form,'3-3-2')});   // (dealt for the shape you start in: v127's 3-3-2, the one you pick since v282)
     d.clubId=you.id; d.div[1].push(you.id);
     d.roster=you.players; you.players=[];                // your men live in d.roster; the club entry keeps no copy
     for(const p of d.roster) p.until=d.season+Math.floor(Math.random()*3);
@@ -24609,10 +24629,10 @@
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
       budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:FAN_USUAL[1], loy:LOY0, pres:PRES_USUAL[1], streak:0,
-      formation:'3-3-2', width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,
+      formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
-    mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest});
+    mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest,form:d.formation});   // (v282: your squad dealt for it)
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);
     mgNews(d,o.manager+' takes charge of '+o.clubName+' in '+lgThe(1)+'. '+MG_WINDOW.summer+' weeks of pre-season; the transfer window is open to the end of the winter break.');
@@ -24621,8 +24641,9 @@
     try{ localStorage.removeItem('ft_mgr_cleared'); }catch(e){}
     return d; }
   // the card: CLUB (your name, the club's, its short name for the scoreboard), KIT (its colours), CREST (shape,
-  // pattern, emblem and their colours -- the kit's until you pick your own). START works from any of them.
-  const MM={key:null,label:'',name:'',club:'',code:'',codeSet:false,pri:'#d4202a',sec:'#f4f4f4',crest:null,crestCols:false,tab:'club',part:0};
+  // pattern, emblem and their colours -- the kit's until you pick your own), FORMATION (v282: the shape you start in,
+  // your first squad dealt for it -- mgMidsFor; 3-3-2 unless you pick another). START CAREER is on the last.
+  const MM={key:null,label:'',name:'',club:'',code:'',codeSet:false,pri:'#d4202a',sec:'#f4f4f4',crest:null,crestCols:false,tab:'club',part:0,form:'3-3-2'};
   function mmInk(c0,c1){ return ['#f4f4f4','#ffd84a','#161616',c1].map(x=>({x,v:Math.min(kitApart(x,c0),kitApart(x,c1))})).sort((a,b)=>b.v-a.v)[0].x; }
   function mmLetter(){ const w=String(MM.club).trim().replace(/^(the|fc|afc|ac|real)\s+/i,''); return (w.match(/[A-Za-z]/)||['A'])[0].toUpperCase(); }
   function mmSync(){ if(!MM.codeSet) MM.code=MM.club.trim()?mgCodeSuggest(MM.club):'';
@@ -24630,7 +24651,7 @@
   function mmReady(){ return !!(MM.name.trim()&&MM.club.trim()&&/^[A-Z]{3}$/.test(MM.code)); }
   function openMgrMaker(key,label){ const c=mgPick(MG_PALETTE.filter(p=>p.c!=='#f4f4f4')), sec=kitApart(c.c,'#f4f4f4')>=0.55?'#f4f4f4':'#161616';
     const R=n=>Math.floor(Math.random()*n);
-    Object.assign(MM,{key,label,name:'',club:'',code:'',codeSet:false,pri:c.c,sec,crestCols:false,tab:'club',seen:0,part:0,
+    Object.assign(MM,{key,label,name:'',club:'',code:'',codeSet:false,pri:c.c,sec,crestCols:false,tab:'club',seen:0,part:0,form:'3-3-2',
       crest:{s:R(CREST_SHAPES.length),p:R(CREST_PATTERNS.length),e:1+R(CREST_EMBLEMS.length-1),c:[c.c,sec,'#f4f4f4'],l:'A'}});
     hideStartMenu(); renderMgrMaker(); document.getElementById('mgrMaker').classList.add('on');
     if(!isTouch) document.getElementById('mgName').focus(); }   // (on a phone the keyboard waits for a tap)
@@ -24640,7 +24661,7 @@
     const sw=(which,cur)=>'<div class="mgSw">'+MG_PALETTE.map(p=>'<button class="hsSw'+(p.c===cur?' on':'')+'" style="background:'+p.c+'" data-mm="'+which+'" data-c="'+p.c+'" title="'+p.n+'" aria-label="'+p.n+'"></button>').join('')+'</div>';
     const tab=(k,n)=>'<button class="mkTab'+(MM.tab===k?' on':'')+'" data-mm="tab" data-t="'+k+'"'+(MM_STEPS.indexOf(k)>(MM.seen||0)?' disabled':'')+'>'+n+'</button>';   // (v242: a step not reached yet, locked)
     // (v246) as its template: CANCEL, NEW CAREER and the steps along the top; the step's choices in the box on the left,
-    // how it'll look in the box on the right with NEXT (START CAREER on the crest) at its foot
+    // how it'll look in the box on the right with NEXT (START CAREER on the last step, FORMATION since v282) at its foot
     let L='', R='';
     const sb='<div class="mkSbBox" id="mkSbBox"><span class="mkSbClk"><b>0:00</b><i>1ST HALF</i></span>'
       +'<span class="mkSbTeams"><span><img id="mkSbCrest" alt=""><em id="mkSbCode"></em></span><span><i class="mkSbOpp"></i><em>OPP</em></span></span>'
@@ -24652,6 +24673,10 @@
         +'<div class="mkCrRow"><span class="mgLbl">COLOUR</span>'+['FIELD','PATTERN','EMBLEM'].map((n,i)=>'<button class="mkPart'+(MM.part===i?' on':'')+'" data-mm="part" data-i="'+i+'"><i style="background:'+cr.c[i]+'"></i>'+n+'</button>').join('')+'</div>'
         +sw('crc',cr.c[MM.part]);
       R='<div class="tplWell">ON THE SCOREBOARD</div><div class="mkRBody"><canvas id="mgCrestCv" width="80" height="90"></canvas>'+sb+'</div>'; }
+    else if(MM.tab==='form'){   // (v282) the sixteen shapes, four by four as the match's SHAPE menu has them; on the right, yours on a pitch in your kit
+      L='<div class="tplWell">YOUR FORMATION</div><div class="mkForms">'+Object.keys(FORMS).filter(f=>!DEF_ONLY.includes(f)).map(f=>'<button class="formBtn'+(MM.form===f?' on':'')+'" data-mm="form" data-f="'+f+'">'+f+'</button>').join('')+'</div>'
+        +'<div class="mkStep">The shape you start in. Your first squad is picked for it, with a man for every spot. You can change it any time in GAMEPLAN.</div>';
+      R='<div class="tplWell">WITH THE BALL</div><div class="mkRBody">'+mmPitch()+'<div class="mkCap">'+MM.form+' · your first squad is picked for it</div></div>'; }
     else { L='<div class="tplWell">YOU AND YOUR CLUB</div>'
         +'<label class="mgLbl" for="mgName">YOUR NAME</label><input class="mkInput" id="mgName" maxlength="22" autocomplete="off" placeholder="Manager name" value="'+mgEsc(MM.name)+'">'
         +'<label class="mgLbl" for="mgClubIn">YOUR CLUB · 20 LETTERS AT MOST</label><input class="mkInput" id="mgClubIn" maxlength="20" autocomplete="off" placeholder="Club name" value="'+mgEsc(MM.club)+'">'
@@ -24659,9 +24684,9 @@
         +'<div class="mkStep">You are the manager. You start in '+MG_LEAGUE[1]+', the bottom of four leagues, with a weak squad and '+money(MG_START_BANK)+'.</div>';   // (v273: the bank a career starts with -- it read $20,000, the money of long before)
       R='<div class="tplWell">ON THE SCOREBOARD</div><div class="mkRBody"><img class="mkCrestBig" id="mkCrestBig" alt="">'+sb+'<div class="mkCap">your crest and short name as they will read in a match</div></div>'; }
     card.innerHTML='<div class="tplHead"><button class="smBtn tplBack" data-mm="cancel"><i class="hic" data-ic="back"></i>CANCEL</button><h3 class="tplTitle">NEW CAREER</h3>'
-      +'<div class="tplTabs mkTabs">'+tab('club','CLUB')+tab('kit','KIT')+tab('crest','CREST')+'</div></div>'
+      +'<div class="tplTabs mkTabs">'+tab('club','CLUB')+tab('kit','KIT')+tab('crest','CREST')+tab('form','FORMATION')+'</div></div>'
       +'<div class="mkL tplBox">'+L+'</div>'
-      +'<div class="mkR tplBox">'+R+(MM.tab==='crest'
+      +'<div class="mkR tplBox">'+R+(mmLast()
         ?'<button class="pauseBtn mkGo" data-mm="go" id="mgGo"'+(mmReady()?'':' disabled')+'>START CAREER</button>'
         :'<button class="pauseBtn mkGo" data-mm="next" id="mgGo"'+(mmCanNext()?'':' disabled')+'>NEXT ›</button>')+'</div>';
     tpIcons(card);
@@ -24674,15 +24699,20 @@
     const im=document.getElementById('mkSbCrest'); if(im) im.src=crestURL(MM.crest);
     const big=document.getElementById('mkCrestBig'); if(big) big.src=crestURL(MM.crest);   // (v246: the crest over the scoreboard)
     const bx=document.getElementById('mkSbBox'); if(bx) bx.style.setProperty('--kitG',MM.pri);
-    const g=document.getElementById('mgGo'); if(g) g.disabled=MM.tab==='crest'?!mmReady():!mmCanNext(); }
+    const g=document.getElementById('mgGo'); if(g) g.disabled=mmLast()?!mmReady():!mmCanNext(); }
+  // (v282) your shape on a pitch, your goal on the left: the keeper and the eight, each in your shirt with his position on it
+  function mmPitch(){ const ink=mmInk(MM.pri,MM.sec), dot=(l,t,pos)=>'<b style="left:'+l+'%;top:'+t+'%">'+pos+'</b>';
+    return '<div class="mkPitch" style="--kitP:'+MM.pri+';--kitS:'+MM.sec+';--kitI:'+ink+'"><i class="mkPHalf"></i><i class="mkPCirc"></i><i class="mkPBox"></i><i class="mkPBox r"></i>'
+      +dot(7,50,'GK')+careerSlots(MM.form,'atk').map(s=>dot(Math.round(100-s.y*0.96),Math.round(8+s.x*0.84),s.pos)).join('')+'</div>'; }
   // (v242) the steps, in order: you can go back to one you've been through, not on past the one you're on -- NEXT takes
-  // you on (from CLUB once your name, the club's and its letters are in), and START CAREER is on the last
-  const MM_STEPS=['club','kit','crest'];
+  // you on (from CLUB once your name, the club's and its letters are in), and START CAREER is on the last (FORMATION: v282)
+  const MM_STEPS=['club','kit','crest','form'];
+  const mmLast=()=>MM.tab===MM_STEPS[MM_STEPS.length-1];
   function mmCanNext(){ return MM.tab!=='club'||mmReady(); }
   function mmNext(){ mmSync(); const i=MM_STEPS.indexOf(MM.tab); if(i<0||i>=MM_STEPS.length-1){ mgCreate(); return; }
     if(!mmCanNext()) return; MM.tab=MM_STEPS[i+1]; MM.seen=Math.max(MM.seen||0,i+1); renderMgrMaker(); }
   function mgCreate(){ mmSync(); if(!mmReady()) return;
-    const d=mgNewCareer({slot:MM.label, manager:MM.name.trim(), clubName:MM.club.trim(), colors:[MM.pri,MM.sec], code:MM.code, crest:Object.assign({},MM.crest,{c:MM.crest.c.slice()})});
+    const d=mgNewCareer({slot:MM.label, manager:MM.name.trim(), clubName:MM.club.trim(), colors:[MM.pri,MM.sec], code:MM.code, crest:Object.assign({},MM.crest,{c:MM.crest.c.slice()}), form:MM.form});
     if(!writeSave(MM.key,d)){ showConfirm('Couldn’t save the new career: the browser’s storage is full. Delete an old save and try again.',()=>{},{yes:'OK'}); return; }
     document.getElementById('mgrMaker').classList.remove('on'); openHub(MM.key); }
   document.getElementById('mgrMaker').addEventListener('click',e=>{ const b=e.target.closest('[data-mm]'); if(!b||b.disabled) return; const a=b.dataset.mm;
@@ -24691,6 +24721,7 @@
     else if(a==='pri'||a==='sec'){ MM[a]=b.dataset.c; renderMgrMaker(); }
     else if(a==='cr'){ const k=b.dataset.k, n=(k==='s'?CREST_SHAPES:k==='p'?CREST_PATTERNS:CREST_EMBLEMS).length; MM.crest[k]=((MM.crest[k]|0)+(+b.dataset.d)+n)%n; renderMgrMaker(); }
     else if(a==='part'){ MM.part=+b.dataset.i; renderMgrMaker(); }
+    else if(a==='form'){ if(FORMS[b.dataset.f]) MM.form=b.dataset.f; renderMgrMaker(); }
     else if(a==='crc'){ mmSync(); MM.crest.c[MM.part]=b.dataset.c; MM.crestCols=true; renderMgrMaker(); } });
   document.getElementById('mgrMaker').addEventListener('input',e=>{ const t=e.target;
     if(t.id==='mgName') MM.name=t.value; else if(t.id==='mgClubIn') MM.club=t.value;

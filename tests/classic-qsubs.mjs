@@ -146,7 +146,7 @@ const { browser: b4, page: pc, rep: r4 } = await open({ url: 'file://' + copy, p
 pc.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
 await pc.click('#smItems [data-act="new"]'); await pc.waitForTimeout(150); await pc.click('#newSlotList .slotBtn >> nth=0');
 await pc.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await pc.fill('#mgName', 'Sam Okafor'); await pc.fill('#mgClubIn', 'Fenmoor Athletic');
-await pc.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
+await pc.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
 if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="answer"]'); await pc.waitForTimeout(40); await pc.click('#storyModal [data-st="phone"]'); await pc.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 // (v274) GAMEPLAN's Selection: the nine on the pitch, THE BENCH beside them, QUICK SUBS under it. + and a man of each (the
 // pitch and the bench, either first) into the next free row -- the last when all three are planned; a row tapped, its

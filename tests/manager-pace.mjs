@@ -32,7 +32,7 @@ await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
 await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Pace Town');
-await page.evaluate(() => { for(let i = 0; i < 3; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
+await page.evaluate(() => { for(let i = 0; i < 4; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
 await page.waitForSelector('#careerHub.show', { timeout: 5000 });
 r = await K(`(()=>{ const d=CAREER.data, W=d.world, all=[...d.roster,...(W.free||[]),...Object.values(W.clubs).flatMap(c=>c.players||[])].filter(p=>p.role!=='GK'&&!p.star);
   const sp=all.map(p=>mgStats(p).speed), ac=all.map(p=>mgStats(p).acceleration), med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];

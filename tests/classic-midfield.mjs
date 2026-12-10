@@ -146,7 +146,7 @@ await page.click('#smItems [data-act="new"]').catch(async () => { await page.rel
 await page.waitForTimeout(150); await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
 if(await page.isVisible('#confirmModal.on')) await page.click('#confirmModal [data-cf="yes"]');
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor Athletic');
-await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
+await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 const wd = await page.evaluate(() => { const M = window.__M, d = M.d, n = { CM: 0, DM: 0, AM: 0 }, short = [];
   for(const c of Object.values(d.world.clubs)){ if(c.id === d.clubId) continue; const have = {};
     for(const p of c.players){ const s = M.natPos(p); have[s] = (have[s] || 0) + 1; if(n[s] != null) n[s]++; }
@@ -162,7 +162,8 @@ ok(/CM/.test(wd.yours), 'your own squad has a central midfielder for the 3-3-2 y
 ok(/ DM CM AM /.test(' ' + wd.kid + ' ') && / DM CM AM /.test(' ' + wd.mk + ' '), 'the wonderkid\'s POSITION and the market\'s have DM and AM (' + wd.kid + ' / ' + wd.mk + ')');
 const kept = await page.evaluate(() => { const M = window.__M, d0 = M.d, R = d0.roster;
   // a career saved before: its central midfielders all CMs (v118 to v126), whatever their archetypes
-  const d = JSON.parse(JSON.stringify(d0)), mids = d.roster.filter(p => p.role === 'MID' && p.subRole !== 'WM').slice(0, 3);
+  // (v282: any three of your midfielders made CMs -- a 3-3-2 squad has two wide men now, dealt for its two WM spots)
+  const d = JSON.parse(JSON.stringify(d0)), mids = d.roster.filter(p => p.role === 'MID').slice(0, 3);
   ['anchor', 'shadow', 'playmaker'].forEach((k, i) => { if(mids[i]){ mids[i].style = k; mids[i].subRole = 'CM'; } });
   M.mgMigrate(d); const pos = mids.map(p => p.style + ' ' + p.subRole).join(', ');
   // ...and one in 2-4-2, its men in its spots: read as 3-4-1, each man to the spot nearest his old one

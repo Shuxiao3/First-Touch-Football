@@ -49,7 +49,7 @@ async function create(club){
   if(await page.isVisible('#confirmModal.on')) await page.click('#confirmModal [data-cf="yes"]');
   await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
   await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', club);
-  await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
+  await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
   if(club !== 'Story Town') await page.evaluate(() => { const d = __MG.d; d.story = { vet: 2, kid: 2, phone: 2 }; __MG.mgSave(d); __MG.renderHub(); });   // (its two arrivals: only Story Town's)
 }
 const msg = () => page.$eval('#bpMsg', e => e.classList.contains('on') ? e.textContent : '').catch(() => '');   // (a toast along the bottom)
@@ -69,22 +69,26 @@ await page.fill('#mgCode', 'fm'); await page.waitForTimeout(30);
 ok(await page.isDisabled('#mgGo'), 'two letters: START waits for a third');
 await page.fill('#mgCode', 'fmr'); await page.waitForTimeout(30);
 ok(await page.inputValue('#mgCode') === 'FMR' && !(await page.isDisabled('#mgGo')) && await page.textContent('#mkSbCode') === 'FMR', 'three letters, in capitals: FMR');
-// (v242) the three steps in order: KIT and CREST locked till NEXT has got you there; START CAREER only on the last
+// (v242) the steps in order: KIT, CREST and FORMATION (v282) locked till NEXT has got you there; START CAREER only on the last
 { const r = await page.evaluate(() => { const t = k => document.querySelector('#mgrMaker [data-mm="tab"][data-t="'+k+'"]'), g = document.getElementById('mgGo');
-    return { kit: t('kit').disabled, crest: t('crest').disabled, btn: g.textContent.trim(), act: g.dataset.mm, sb: !!document.querySelector('#mkSbBox .mkSbClk') && !!document.querySelector('#mkSbBox .mkSbNums') }; });
-  ok(r.kit && r.crest && /^Next/i.test(r.btn) && r.act === 'next', 'v242: on CLUB, KIT and CREST are locked and the button is NEXT (' + JSON.stringify(r) + ')');
+    return { kit: t('kit').disabled, crest: t('crest').disabled, form: t('form').disabled, btn: g.textContent.trim(), act: g.dataset.mm, sb: !!document.querySelector('#mkSbBox .mkSbClk') && !!document.querySelector('#mkSbBox .mkSbNums') }; });
+  ok(r.kit && r.crest && r.form && /^Next/i.test(r.btn) && r.act === 'next', 'v242: on CLUB, KIT, CREST and FORMATION are locked and the button is NEXT (' + JSON.stringify(r) + ')');
   ok(r.sb, 'v242: ON THE SCOREBOARD is a mock of the match\'s score box: the clock in its well, the crests and letters, the score by the strips'); }
 await page.click('#mgGo');
 { const r = await page.evaluate(() => ({ tab: (document.querySelector('#mgrMaker .mkTab.on')||{}).dataset.t, crest: document.querySelector('#mgrMaker [data-mm="tab"][data-t="crest"]').disabled, club: document.querySelector('#mgrMaker [data-mm="tab"][data-t="club"]').disabled, btn: document.getElementById('mgGo').textContent.trim() }));
   ok((r.tab === 'kit' && r.crest && !r.club && /^Next/i.test(r.btn)), 'v242: NEXT took you to KIT -- CLUB open to go back to, CREST still locked, NEXT again (' + JSON.stringify(r) + ')'); }
 await page.click('#mgrMaker [data-mm="pri"][data-c="#1d4fa3"]'); await page.click('#mgrMaker [data-mm="sec"][data-c="#f2d23c"]');
 await page.click('#mgGo');
-ok(/Start career/i.test(await page.textContent('#mgGo')) && (await page.getAttribute('#mgGo', 'data-mm')) === 'go', 'v242: on CREST, the last, the button is START CAREER');
+ok(/^Next/i.test(await page.textContent('#mgGo')) && (await page.getAttribute('#mgGo', 'data-mm')) === 'next' && await page.isDisabled('#mgrMaker [data-mm="tab"][data-t="form"]'), 'v282: on CREST the button is NEXT, FORMATION still locked');
 const crestTo = async (k, want) => { for(let i = 0; i < 12; i++){ const v = await page.$$eval('#mgrMaker .mkCrVal', ns => ns.map(n => n.textContent));
   if(v[{ s: 0, p: 1, e: 2 }[k]] === want) return true; await page.click(`#mgrMaker [data-mm="cr"][data-k="${k}"][data-d="1"]`); } return false; };
 ok(await crestTo('s', 'ROUND') && await crestTo('p', 'HOOPS') && await crestTo('e', 'STAR'), 'the crest: round, hooped, a star');
 await page.click('#mgrMaker [data-mm="part"][data-i="2"]'); await page.click('#mgrMaker [data-mm="crc"][data-c="#ffb43c"]');
-await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
+await page.click('#mgGo');   // (v282: on to FORMATION, the last step -- 3-3-2 unless you pick another; manager-formation.mjs picks others)
+{ const r = await page.evaluate(() => ({ tab: (document.querySelector('#mgrMaker .mkTab.on')||{}).dataset.t, on: [...document.querySelectorAll('#mgrMaker .mkForms .formBtn.on')].map(b => b.dataset.f), n: document.querySelectorAll('#mgrMaker .mkForms .formBtn').length,
+    dots: [...document.querySelectorAll('#mgrMaker .mkPitch b')].map(b => b.textContent).join(' '), btn: document.getElementById('mgGo').textContent.trim(), act: document.getElementById('mgGo').dataset.mm }));
+  ok(r.tab === 'form' && r.n === 16 && String(r.on) === '3-3-2' && r.dots === 'GK CB CB CB WM CM WM ST ST' && /Start career/i.test(r.btn) && r.act === 'go', 'v282: FORMATION, the last: the sixteen shapes, 3-3-2 picked, it on the pitch, and START CAREER (' + JSON.stringify(r) + ')'); }
+await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
 ok(await page.evaluate(() => JSON.stringify(__MG.d.story)) === '{"vet":0,"kid":0,"phone":1}', 'a new career has its first season\'s two arrivals to come, and the phone ringing (the window\'s first day)');
 await page.evaluate(() => { const d = __MG.d; d.story = { vet: 2, kid: 2, phone: 2 }; __MG.mgSave(d); __MG.renderHub(); });   // (they're Story Town's, below)
 let d = await save();

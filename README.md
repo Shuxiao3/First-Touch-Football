@@ -515,6 +515,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   After a match you played, YOUR PLAYERS is one list that scrolls (the heads stay put, N MORE on a fade until the totals
   are up), and the press conference comes last: THE RESULT, YOUR PLAYERS, the STADIUM SUMMARY after a home game, the
   FUND SUMMARY, then the press, then the papers.
+- **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
+  four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
+  starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
+  wide midfielders, the 3-2-3 (2) two holding men, a back four two full-backs. It is 3-3-2 unless you pick another, and
+  you can change it any time in GAMEPLAN. The computer's clubs are dealt as before.
 - **THE GROUND PART BY PART, AND THE FANS' THREE NUMBERS (v281).** The stadium is built part by part. Five levels:
   the Bleachers (free), Four stands ($500K), the Park ($900K), Covered stands ($7M) and the Grand stadium ($35M), each
   with its parts: the stands and their tiers, extensions, ad boards, the corners, the away sections, two VIP sections,
@@ -3953,6 +3958,15 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v282: the starting formation.** MM.form ('3-3-2', reset in openMgrMaker), MM_STEPS ['club','kit','crest','form'],
+  mmLast() (START CAREER, data-mm go, on the last step). renderMgrMaker's form step: .mkForms, a grid of .formBtn
+  (data-mm form, data-f) four across; mmPitch() draws .mkPitch, careerSlots(MM.form,'atk') on its side (left 100 - y x .96,
+  top 8 + x x .84, the keeper at 7/50), each man a dot in the kit (--kitP, --kitS, --kitI from mmInk) with his position.
+  mgCreate passes form; mgNewCareer sets formation formOKAtk(o.form,'3-3-2') and passes it to mgBuildWorld, which makes
+  your club with it. mgSquadSubs with a form (only yours has one): the four midfielders are mgMidsFor(form) (each
+  midfield position as often as the shape has it with the ball, then any more defFormFor(form,'neutral') has, four at
+  most), a WM if there is none, the rest drawn by MID3_DRAW; without one (the computer's clubs) the middle three and a WM
+  as before. Tests: manager-formation.mjs; the career tests click #mgGo four times.
 - **v281: the ground part by part; fans, loyalty, presence; the home crowd.** STAD_PLAN[1..5] {n, short, cost, what,
   parts}; a part {id, st (N S E W, C the corners, G the ground), n, seats, boards, cost, need, w (comes with the level),
   base, req, k (terr, vip, away, box, roof, name), cn}; PARTS/PART, and STAD_LEVELS derived (cap: the w and need parts'

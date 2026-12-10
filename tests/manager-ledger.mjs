@@ -37,7 +37,7 @@ const outside = sel => page.evaluate(sel => { const r = document.querySelector(s
 await page.tap('#smItems [data-act="new"]'); await page.waitForTimeout(200);
 await page.tap('#newSlotList .slotBtn >> nth=0'); await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Ledger Town');
-await page.evaluate(()=>{ for(let i=0;i<3;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, START CAREER) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
+await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 const wk = await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); if(d.fw) d.fw.off=true; let i=0;
   while(i<80&&(d.phase!=='league'||(d.weeks||0)<4)){ if(mgNextGame(d)&&d.wday!=='mon') mgSim(d); else mgForward(d); i++; }
   MGUI.noPile=true; pileHide(); for(const id of ['pressModal','moneyModal','pileModal','storyModal']) document.getElementById(id).classList.remove('on');
