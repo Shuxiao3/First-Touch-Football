@@ -51,23 +51,20 @@ const r3 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { inX
 ok(r3.inXi && r3.outXi && r3.plans === 0, 'a man not taken, tapped, then one of your nine: he\'s in, the other out (and no quick sub planned by it)');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
-// --- A TAP TO SWAP, on Training's pitch ---------------------------------------------------------------------------------------------
+// --- A TAP TO SWAP, on GAMEPLAN's Tactics (v285: Formation's tap there, Tactics and Formation one tab again) --------------------
+// a man tapped: lit, the well his, his card in the right column (no SWAP on it: the next man tapped is the swap); another
+// tapped -- he goes there, the two changing places, the well WAS / NOW, the instructions back on the right
 await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(200);
 const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.atk[1], f:lu.atk[3] }; })()`);   // (v265: two of the nine -- the bench is Selection's now)
 await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(150);
-await page.tap('#bpBody [data-tarm]'); await page.waitForTimeout(150);
+const fw = await page.evaluate(() => ({ on: !!document.querySelector('#bpBody .gpMove.on'), hd: (document.querySelector('#bpBody .gpMvHd') || {}).textContent || '', lit: document.querySelectorAll('#bpBody .ptk.sel').length,
+  card: !!document.querySelector('#bpBody .tbRight #cTacRight .mgCardHead'), swap: !!document.querySelector('#bpBody [data-tarm]') }));
 await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(200);
-const tb2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f} }; })()`);
-ok(tb2.inXi && tb2.outXi, 'GAMEPLAN\'s Tactics: a man of your nine tapped, SWAP on his card, another tapped -- they change places, no drag');
-// (v274) GAMEPLAN's Formation: a man tapped (the well has where he is), another tapped -- he goes there, the two changing places
-await page.tap('#bpTabs .bpTab:text-is("Formation")'); await page.waitForTimeout(200);
-await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(150);
-const fw = await page.evaluate(() => ({ on: !!document.querySelector('#bpBody .gpMove.on'), hd: (document.querySelector('#bpBody .gpMvHd') || {}).textContent || '', lit: document.querySelectorAll('#bpBody .ptk.sel').length }));
-await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(200);
-const fw2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { back:lu.atk[1]===${tb.b}&&lu.atk[3]===${tb.f}, last:!!MGUI.gpLast, pick:MGUI.gpPick }; })()`);
-const well2 = await page.evaluate(() => [...document.querySelectorAll('#bpBody .gpMvRow i')].map(e => e.textContent).join());
-ok(fw.on && /^#\d* /.test(fw.hd) && fw.lit === 1 && fw2.back && fw2.last && fw2.pick == null && well2 === 'WAS,NOW', 'GAMEPLAN\'s Formation: a man tapped, lit, the well his (' + fw.hd + '); another tapped -- they change places, the well WAS / NOW');
+const fw2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f}, last:!!MGUI.gpLast, pick:MGUI.gpPick }; })()`);
+const well2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#bpBody .gpMvRow i')].map(e => e.textContent).join(), ins: !!document.querySelector('#bpBody .tbRight #cTacRight .tiPanel') }));
+ok(fw.on && /^#\d* /.test(fw.hd) && fw.lit === 1 && fw.card && !fw.swap && fw2.inXi && fw2.outXi && fw2.last && fw2.pick == null && well2.rows === 'WAS,NOW' && well2.ins,
+  'GAMEPLAN\'s Tactics (v285): a man tapped, lit, the well his (' + fw.hd + '), his card on the right with no SWAP; another tapped -- they change places, no drag, the well WAS / NOW, the instructions back');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------

@@ -125,6 +125,8 @@ for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio',
     const well = await page.textContent('#bpBody .thWell'), rows = await page.$$eval('#bpBody .thRow', ns => ns.length), btn = await page.textContent('#bpBody .clGo.bpAct .tplBtn');
     ok(!tabs.length && now === 'OPEN AT LEVEL 1THE SHED' && /^BANK\$/.test(bank) && well === 'LEVEL 2 WOULD UNLOCKTHE CABIN' && rows >= 3 && /^UPGRADE · \$400K$/.test(btn) && !(await page.$('#bpBody [data-mg="up"]:not([data-b="club"])')),
       'club: ' + (await page.textContent('#bpTitle')) + ' -- one page, no tabs, the bank top right (' + bank + '): ' + now + '; LEVEL 2 tapped: ' + well + ', ' + rows + ' rows, ' + btn); }
+  else if(b === 'train'){ const head = (await page.textContent('#bpBody .stfHead span')).trim(), posts = await page.$$eval('#bpBody .coPost', ns => ns.length);   // (v285: its staff, no tabs -- the pitch's tab gone, its level the clubhouse's)
+    ok(!tabs.length && /^YOUR STAFF · \d OF 5$/.test(head) && posts === 5 && !(await page.$('#bpBody [data-mg="up"]')), 'train: ' + (await page.textContent('#bpTitle')) + ' -- its staff, no tabs (v285): ' + head + ', a tile a post, nothing to build'); }
   else if(b === 'squad'){ const rows = await page.$$eval('#bpBody .sqMoodL .mgRow', ns => ns.length), room = await page.$$eval('#bpBody .sqRoom', ns => ns.length);
     ok(tabs.join() === 'Mood,Contracts' && rows === d.roster.length && room === 1, 'squad: ' + (await page.textContent('#bpTitle')) + ' -- Mood and Contracts (v274), a row a man (' + rows + '), the dressing room beside them'); }
   else { for(const t of tabs){ await page.click(`#bldgPanel .bpTab:text-is("${t}")`); await page.waitForTimeout(60); }
@@ -330,11 +332,11 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, him = d.world.clubs[d.d
   d.budget = 1000; out.club2poor = M.bldUp(d, 'club'); d.budget = 1e9; out.tier = d.tier; out.top = d.top || d.tier;
   out.club2b = spend(() => M.bldUp(d, 'club')); out.scout = spend(() => M.bldUp(d, 'scouting')); out.scouted = M.mgScout(d, him);
   out.phys1 = spend(() => M.bldUp(d, 'physio')); out.phys2 = spend(() => M.bldUp(d, 'physio')); out.phys3 = M.bldUp(d, 'physio');
-  out.train2 = spend(() => M.bldUp(d, 'train')); out.train3 = M.bldUp(d, 'train'); out.stad3b = stadUp(); out.acad1 = M.bldUp(d, 'academy');
+  out.train2 = [M.lvOf(d, 'train'), d.lv.club]; out.train3 = spend(() => M.bldUp(d, 'train')); out.stad3b = stadUp(); out.acad1 = M.bldUp(d, 'academy');   // (v285: the training pitch comes with the clubhouse, nothing to buy)
   out.club3 = spend(() => M.bldUp(d, 'club')); out.acad = spend(() => M.bldUp(d, 'academy')); out.youth = d.youth.length; out.acad2 = M.bldUp(d, 'academy');
   out.club4 = spend(() => M.bldUp(d, 'club')); out.club5 = M.bldUp(d, 'club');
   for(const id of ['train', 'train', 'physio', 'physio', 'physio', 'scouting', 'scouting', 'academy', 'academy']) M.bldUp(d, id); stadUp(); stadUp();
-  out.full = lv() + ' stadium ' + M.stadOf(d).lvl; out.more = ['train', 'physio', 'scouting', 'academy', 'stadium'].map(id => M.bldUp(d, id)).filter(Boolean).length;
+  out.full = lv() + ' train ' + M.lvOf(d, 'train') + ' stadium ' + M.stadOf(d).lvl; out.more = ['train', 'physio', 'scouting', 'academy', 'stadium'].map(id => M.bldUp(d, id)).filter(Boolean).length;
   out.news = d.news.slice(0, 40).map(n => n.t).filter(t => /move into|open the|build up/.test(t)).length;
   // careers from before: one built up (everything as it was, and a clubhouse that holds it all), one that had only begun
   const pre = JSON.parse(JSON.stringify(d)); delete pre.lv; delete pre.deco; delete pre.store; pre.scoutLvl = 2; pre.academy = 3; M.mgMigrate(pre);
@@ -349,22 +351,23 @@ ok(/phone rings on the first day of pre-season/.test(r.market[0]) && r.market[1]
 ok(/budget/.test(r.club2poor) && r.club2b[0] === null && r.club2b[1] === 400000 && r.tier === 1 && r.top === 1,
   'the cabin: for the money alone, in Division 2 (never promoted) -- $400,000 (v149; it was $30,000. v108: it used to wait for Division 1)');
 ok(r.phys1[0] === null && r.phys1[1] === 75000 && r.phys2[1] === 300000 && /clubhouse 3/.test(r.phys3), 'the cabin brings the physio ($75,000) and its level 2 ($300,000); its 3rd waits for clubhouse 3');
-ok(r.scout[0] === null && r.scout[1] === 200000 && r.scouted === null && r.train2[1] === 150000 && /clubhouse 3/.test(r.train3) && r.stad3b === null && /clubhouse 3/.test(r.acad1),
-  'with the cabin: the scouts\' house ($200,000) and scouting, the training pitch to level 2 ($150,000), the stadium to 3; not yet the academy');
+ok(r.scout[0] === null && r.scout[1] === 200000 && r.scouted === null && String(r.train2) === '2,2' && /clubhouse 3/.test(r.train3[0]) && r.train3[1] === 0 && r.stad3b === null && /clubhouse 3/.test(r.acad1),
+  'with the cabin: the scouts\' house ($200,000) and scouting, the training pitch at level 2 with it (v285: nothing to pay; v274 $150,000), the stadium to 3; not yet the academy');
 ok(r.club3[1] === 2000000 && r.acad[0] === null && r.acad[1] === 400000 && r.youth > 0 && /clubhouse 4/.test(r.acad2),
   'the clubhouse ($2M): the academy ($400,000), its first ' + r.youth + ' youngsters in at once; its next level waits for the hall');
-ok(r.club4[1] === 8000000 && /as good as it gets/.test(r.club5) && r.full === '{"club":4,"train":4,"physio":4,"market":1,"scouting":3,"academy":3} stadium 5' && r.more === 5 && r.news >= 8,
-  'the hall ($8M): everything to its last level, the stadium to 5, and no further; the news says so as it goes');
+ok(r.club4[1] === 8000000 && /as good as it gets/.test(r.club5) && r.full === '{"club":4,"train":1,"physio":4,"market":1,"scouting":3,"academy":3} train 4 stadium 5' && r.more === 5 && r.news >= 8,
+  'the hall ($8M): everything to its last level, the training pitch at 4 with it (v285: never bought, its own level left at 1), the stadium to 5, and no further; the news says so as it goes');
 ok(r.pre === '{"club":4,"train":4,"physio":0,"market":1,"scouting":2,"academy":3}' && r.v49[0] === '{"club":1,"train":1,"physio":0,"market":1,"scouting":1,"academy":0}' && r.v49[1] === 2400,
   'careers from before: one built up keeps it all (the hall, its scouting and academy as they were); one that had only begun starts in the shed, its plants\' money back ($2,400)');
 
 // --- THE TRAINING PITCH: nothing locked at any level (v130: its level locked shapes and styles before); the instructions
-// all open (v106) -- and its Pitch tab says so ---------------------------------------------------------------------------
-await page.evaluate(() => { const d = __MG.d; d.lv.train = 1; __MG.mgSave(d); });
-await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Formation")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)
-const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Formation")'); await page.waitForTimeout(80);
+// all open (v106) -- and the clubhouse says its level (v285) ------------------------------------------------------------------------
+const clubLv = await page.evaluate(() => { const d = __MG.d, c = d.lv.club; d.lv.club = 1; d.lv.train = 1; __MG.mgSave(d); return c; });   // (v285: the training pitch's level the clubhouse's -- the shed's for level 1)
+const tl1 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v285: the shape on its Tactics)
+const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); o.forms = await page.$$eval('#bpBody .formBtn.locked, #bpBody .formBtn[disabled]', ns => ns.map(n => n.dataset.cform)); o.open = await page.$$eval('#bpBody .formBtn:not([disabled])', ns => ns.length);
-  await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
+  await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
   if(await page.$('#bpBody .tbRight .tacBack')){ await page.click('#bpBody .tbRight .tacBack'); await page.waitForTimeout(60); }   // (v265: a man's card shut -- the menus in its place)
   if(await page.$('#bpBody .tbRight .tbIns[data-cside="rate"]')){ await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); }   // (v260: the side's instructions shut first -- SHAPE, WIDTH and STYLE step aside while they're up)
   await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60); o.styles = await page.$$eval('#bpBody .tbOpt.locked, #bpBody .tbOpt[disabled]', ns => ns.length);
@@ -375,16 +378,19 @@ const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:te
   await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
   return o; };
 const l1 = await locks(), nForms = await page.evaluate(() => Object.keys(__MG.FORMS).length);
-await page.evaluate(() => { const d = __MG.d; d.lv.train = 4; __MG.mgSave(d); }); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(80);
-const l4 = await locks();
+await page.evaluate(c => { const d = __MG.d; d.lv.club = c; __MG.mgSave(d); }, clubLv); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(80);
+const l4 = await locks(), tl4 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 info('training locks: ' + JSON.stringify({ l1, l4, nForms }));
-ok(!l1.forms.length && l1.open === nForms && nForms === 16 && !l1.styles && /GEGENPRESS/.test(l1.free) && /CONTROL POSSESSION/.test(l1.free) && !/locked/.test(l1.instr) && l1.instr.length > 0,
-  'training pitch level 1: all ' + l1.open + ' shapes and every style open from the start (v130: they were locked by its level), and every team instruction (v106, the team\'s from v112: ' + l1.instr + ')');
-ok(!l4.forms.length && l4.open === nForms && !l4.styles && !/locked/.test(l4.instr), 'built up to level 4: the same');
-await page.evaluate(() => { const d = __MG.d; d.lv.train = 1; __MG.mgSave(d); }); await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Pitch")'); await page.waitForTimeout(80);
-const pitchTxt = await page.evaluate(() => { const b = document.getElementById('bpBody'); return b.innerText.replace(/\s+/g, ' ') + ' ' + [...b.querySelectorAll('[data-xpl]')].map(e => e.dataset.xpl).join(' '); }); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v173: its numbers in tiles, its words a tap away)
-ok(/Every shape, style and team instruction is yours from the start/.test(pitchTxt) && /TRAINING ×0\.65/.test(pitchTxt) && /TACTICS ALL/.test(pitchTxt) && !/opens more shapes/.test(pitchTxt), 'the training pitch says so, and what each level trains (×0.65 at 1)');
+ok(tl1 === 1 && !l1.forms.length && l1.open === nForms && nForms === 16 && !l1.styles && /GEGENPRESS/.test(l1.free) && /CONTROL POSSESSION/.test(l1.free) && !/locked/.test(l1.instr) && l1.instr.length > 0,
+  'training pitch level 1 (the shed\'s): all ' + l1.open + ' shapes and every style open from the start (v130: they were locked by its level), and every team instruction (v106, the team\'s from v112: ' + l1.instr + ')');
+ok(tl4 === 4 && !l4.forms.length && l4.open === nForms && !l4.styles && !/locked/.test(l4.instr), 'level 4 (the hall\'s): the same');
+// (v285: the Pitch tab gone -- the clubhouse says what level the training pitch is at with it, and what it trains)
+await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
+await page.click('#bpBody .clNode.now'); await page.waitForTimeout(60);   // (the level it's at: an earlier tap on another level is remembered)
+const pitchRow = await page.evaluate(() => { const r = [...document.querySelectorAll('#bpBody .thRow')].find(e => /TRAINING/.test(e.querySelector('span').textContent)); return r ? r.querySelector('b').textContent + ' | ' + r.dataset.xpl : ''; });
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
+ok(/^LEVEL 4 \| The training pitch is at level 4 with clubhouse 4: training ×0\.86\.$/.test(pitchRow), 'the clubhouse says where the training pitch is with it, and what it trains (v285: the Pitch tab gone): ' + pitchRow);
 
 // --- WHO YOU TAKE: the training pitch's Selection tab -- the squad (twenty-one at most) as one list, wrapped in three columns:
 // the keeper and the eight on the pitch, the bench's five, the rest not taken. A bar dragged onto another and the two
@@ -409,8 +415,8 @@ const selDrag = async (a, b) => { const at = async k => page.$eval(await selAt(k
   const mark = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), L = [l.gk, ...l.atk, ...l.bench];
     return [...document.querySelectorAll('#bpBody .selRow.dropOver, #bpBody .ptk.dropOver')].map(n => (n.dataset.k != null ? n.dataset.k : L.indexOf(+n.dataset.ri)) + ' swap').join(); });
   await page.mouse.up(); await page.waitForTimeout(80); return mark; };
-const lay = await page.evaluate(() => { const rows = [...document.querySelector('#bpBody .gpList').children], sub = rows.findIndex(r => r.classList.contains('gpSub')), k = a => a.filter(r => r.dataset.k).map(r => r.dataset.k).join(' ');
-  return { cols: ['xi ' + document.querySelectorAll('#bpBody .tpitch .ptk').length, 'bench ' + k(rows.slice(0, sub)), 'rest ' + k(rows.slice(sub + 1))],
+const lay = await page.evaluate(() => { const k = q => [...document.querySelectorAll(q + ' .selRow[data-k]')].map(r => r.dataset.k).join(' ');   // (v285: the bench the middle column's list, the men not taken the right column's)
+  return { cols: ['xi ' + document.querySelectorAll('#bpBody .tpitch .ptk').length, 'bench ' + k('#bpBody .tbMid .gpList'), 'rest ' + k('#bpBody .tbRight .gpList')],
     imgs: document.querySelectorAll('#bpBody .gpList img').length, top: document.querySelector('#bpBody .tpitch .ptk[data-tac="gk"]') ? 'GK' : '' }; });
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places
 const m2 = await selDrag(12, 9), S2 = await selLu();                                 // the bench's fourth to its first: the others along one
@@ -433,7 +439,7 @@ const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(
 ok(r.n === 21 && r.max === 21 && /21 PLAYERS OF 21/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 21, fewest 14" a tap on it)
   'a squad is twenty-one at most (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
 ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && !lay.imgs && lay.top === 'GK',
-  'the Selection tab (v274: GAMEPLAN\'s): the nine on the pitch, the keeper among them; beside it the bench\'s five, then the seven not taken, one list, no faces');
+  'the Selection tab (v274: GAMEPLAN\'s): the nine on the pitch, the keeper among them; beside it the bench\'s five, then (v285: a column of their own) the seven not taken, no faces');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
 ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.bench.slice(5).join() === S1.bench.slice(5).join(),

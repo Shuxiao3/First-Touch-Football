@@ -48,11 +48,12 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once, the days just turn)
 await page.evaluate(() => { const d = window.__S.d; d.lv.train = 4; window.__S.mgSave(d); });   // (every shape, style and instruction: the training pitch's locks are manager-career.mjs's)
-await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Formation")'); await page.waitForTimeout(100);
-// (v274: GAMEPLAN -- the shape on its Formation tab, BEST 9 there too; the width, the style and INSTRUCTIONS on its Tactics tab)
+await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);
+// (v285: GAMEPLAN's TACTICS in three columns -- the pitch; WITH BALL / WITHOUT, the shape, the width and the style in the middle;
+// the team's instructions on the right. BEST 9 is on SELECTION now, at the foot of its right column)
 const tab = async t => { if(!(await page.$(`#bpTabs .bpTab.on[data-tab="${t}"]`))){ await page.click(`#bpTabs .bpTab[data-tab="${t}"]`); await page.waitForTimeout(100); } };
 // the shape, the width and the style are menus on the top row: open one, pick from it (it closes)
-const menu = async k => { await tab(k === 'form' ? 'Formation' : 'Tactics'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
+const menu = async k => { await tab('Tactics'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
 const shut = async () => { if(await page.$('#bpBody .tbDrop.on')){ await page.click('#bpBody .tbDrop.on'); await page.waitForTimeout(60); } };
 const pick = async (k, sel) => { await menu(k); await page.click('#bpBody ' + sel); await page.waitForTimeout(80); };
 ok(await page.isVisible('#bpBody [data-ctphase="atk"]') && await page.isVisible('#bpBody [data-ctphase="def"]'), 'WITH THE BALL / WITHOUT THE BALL');
@@ -113,16 +114,16 @@ d = await save();
 ok(d.lineup.gk === field && d.lineup.atk.includes(gkBefore) && d.lineup.def.includes(gkBefore), 'an outfielder in goal, the keeper outfield (both phases)');
 const tok = await page.$eval(`#bpBody .tpitch .ptk[data-ri="${field}"]`, e => ({ oop: e.classList.contains('oop'), ovr: parseInt(e.querySelector('.ptkOvr').textContent, 10) }));   // (his rating, then his own position)
 ok(tok.oop && tok.ovr < d.roster[field].ovr, 'out of position he plays below his rating: ' + tok.ovr + ' in goal, ' + d.roster[field].ovr + ' as a ' + d.roster[field].role);
-await tab('Formation'); await page.click('#bpBody [data-mg="best8"]'); await page.waitForTimeout(80);
+await tab('Selection'); await page.click('#bpBody .tbRight [data-mg="best8"]'); await page.waitForTimeout(80);
 d = await save();
-ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 puts a keeper back in goal');
+ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 (v285: at the foot of SELECTION\'s right column) puts a keeper back in goal');
 
-// THE TEAM'S INSTRUCTIONS (v112: no man's own, nor a spot's; v161: without the ball only): INSTRUCTIONS, up in the top
-// row left of BEST 9 (v116), puts the team's for the phase where his card was, and lights up. With the ball (v161) there's
-// nothing to set: each man plays to his own style and the side to its, the panel says so, with a button over to WITHOUT
-// THE BALL. Without it the lines' own pitch (the defensive line and the line of engagement, to drag: in range, never
-// closer than 14 m), then ENGAGE WITH, DEFENDERS, DEF TACKLES, MID TACKLES and FORWARDS. A man tapped: his card again.
-// Kept with the career, a style's own when it's picked -- and nothing with the ball kept among them
+// THE TEAM'S INSTRUCTIONS (v112: no man's own, nor a spot's; v161: without the ball only; v284: with the ball the wingers'
+// and the overlaps). v285: they are always in TACTICS' right column, for the phase picked in the middle one (no INSTRUCTIONS
+// button). A man tapped is picked: his card takes the right column, with ◀ INSTRUCTIONS over it; him again, or ◀ INSTRUCTIONS,
+// and the instructions are back. Without the ball the lines' own pitch (the defensive line and the line of engagement, to drag:
+// in range, never closer than 14 m), then ENGAGE WITH, DEFENDERS, DEF TACKLES, MID TACKLES, FORWARDS and FWD SPRINT.
+// Kept with the career, a style's own when it's picked
 const tap = async ri => { await page.click(`#bpBody .tpitch .ptk[data-ri="${ri}"]`); await page.waitForTimeout(60); };
 const panel = () => page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { head: P.querySelector('.tiHead').textContent,
   rows: [...P.querySelectorAll('.tiRow .tiLbl')].map(n => n.textContent), on: [...P.querySelectorAll('.tiOpt.on')].map(n => n.dataset.cti + '=' + n.dataset.v),
@@ -130,16 +131,18 @@ const panel = () => page.evaluate(() => { const P = document.querySelector('#cTa
 const cti = async (k, v) => { await page.click(`#cTacRight [data-cti="${k}"][data-v="${v}"]`); await page.waitForTimeout(60); };
 await tab('Tactics'); await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
 let lu = d.lineup;
-const insB = () => page.evaluate(() => { const R = document.querySelector('#bpBody .tbRight'), b = R && R.querySelector('.tbIns'), bs = R && R.querySelector('.tbBest');   /* (v265: as the match's TACTICS: the menus, INSTRUCTIONS among them, BEST 9 at the foot; a man's card in their place, with ◀ TACTICS) */
-  return { lit: !!(b && b.classList.contains('go')), has: !!b, best: !!bs, above: !!(b && bs && b.getBoundingClientRect().bottom <= bs.getBoundingClientRect().top), back: !!(R && R.querySelector('.tacBack[data-tman="0"]')),
-    flips: document.querySelectorAll('#cTacRight [data-cside]').length, card: !!document.querySelector('#cTacRight .mgCardHead') }; });
+const insB = () => page.evaluate(() => { const R = document.querySelector('#bpBody .tbRight'), M = document.querySelector('#bpBody .tbMid');
+  return { ins: !!(R && R.querySelector('#cTacRight .tiPanel')), btn: !!document.querySelector('#bpBody .tbIns'), best: !!document.querySelector('#bpBody [data-mg="best8"]'),
+    back: !!(R && R.querySelector('.tacBack[data-mg="gpunpick"]')), menus: !!(M && M.querySelector('[data-tdrop="form"]') && M.querySelector('[data-tdrop="width"]') && M.querySelector('[data-tdrop="style"]') && M.querySelector('[data-ctphase="def"]')),
+    flips: document.querySelectorAll('#cTacRight [data-cside]').length, card: !!document.querySelector('#bpBody .tbRight #cTacRight .mgCardHead'), lit: !!document.querySelector('#bpBody .tpitch .ptk.sel') }; });
 const tacBack = async () => { await page.click('#bpBody .tbRight .tacBack'); await page.waitForTimeout(60); };
-await tap(lu.atk[5]); const ib0 = await insB(); await tacBack(); const ibB = await insB(); await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60);
-let pn = await panel(); const ib1 = await insB();
+const ib0 = await insB(); await tap(lu.atk[5]); const ib1 = await insB(); await tacBack(); const ibB = await insB();
+let pn = await panel();
 const wb = await page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { text: P.innerText.replace(/\s+/g, ' '), opts: P.querySelectorAll('[data-cti]').length, go: !!P.querySelector('.tiGoDef[data-ctphase="def"]') } : null; });
 info('with the ball: ' + (wb && wb.text));
-ok(ib0.card && ib0.back && !ib0.has && !ib0.flips && !ibB.card && ibB.has && !ibB.best && !ibB.lit && ib1.lit && pn && /WITH THE BALL/.test(pn.head) && !pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
-  'a man tapped: his card in the menus\' place, with ◀ TACTICS (nothing on it turns it over); ◀ TACTICS: the menus and INSTRUCTIONS (v274: BEST 9 on Formation); INSTRUCTIONS: lit -- and with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP: ' + (pn && pn.rows.join(', ')) + ' -- ' + (pn && pn.on.join(' ')));
+ok(ib0.ins && ib0.menus && !ib0.btn && !ib0.best && !ib0.card && ib1.card && ib1.back && ib1.lit && !ib1.ins && ib1.menus && !ib1.flips && ibB.ins && !ibB.card && !ibB.lit
+   && pn && /WITH THE BALL/.test(pn.head) && !pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
+  'v285: the instructions in the right column from the start (no INSTRUCTIONS button, no BEST 9 here), the menus in the middle; a man tapped: his card in their place, ◀ INSTRUCTIONS over it (nothing on it turns it over), the man lit; ◀ INSTRUCTIONS: they\'re back -- with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP: ' + (pn && pn.rows.join(', ')) + ' -- ' + (pn && pn.on.join(' ')));
 await cti('wmove', 'feet'); await cti('dover', 'build'); d = await save();
 ok(d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
 await page.click('#bpBody [data-ctphase="def"]'); await page.waitForTimeout(60);
@@ -160,15 +163,13 @@ ok(l1.join() === '46,74' && l2.join() === '50,74' && l3.join() === '50,64' && St
 await cti('eng', 'mid'); await cti('dline', 'trap'); await cti('dtk', 'front');
 pn = await panel();
 ok(/^DEF TACKLES: /.test(pn.note), 'the note under them is the last one touched: ' + pn.note);
-await tap(lu.atk[4]); const ib2 = await insB(), pn2 = await panel(); await tap(lu.atk[4]); const ib2b = await insB(); await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); pn = await panel();
-ok(!ib2.lit && ib2.card && ib2.back && !pn2 && !ib2b.card && ib2b.has && !ib2b.lit && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'a man tapped: his card, the instructions gone; tapped again: the menus, INSTRUCTIONS unlit; INSTRUCTIONS again: the same set, the team\'s -- ' + (pn && pn.on.join(' ')));
+await tap(lu.atk[4]); const ib2 = await insB(), pn2 = await panel(); await tap(lu.atk[4]); const ib2b = await insB(); pn = await panel();
+ok(ib2.card && ib2.back && !pn2 && !ib2b.card && ib2b.ins && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'without the ball, a man tapped: his card, the instructions gone; tapped again: the same set back, the team\'s -- ' + (pn && pn.on.join(' ')));
 d = await save();
 const tiKeep = d.ti;
 ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
   'kept with the career, and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
-await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); const ib3 = await insB();
-ok(!ib3.lit && !ib3.card && ib3.has && !ib3.best && !(await panel()), 'INSTRUCTIONS tapped again: the menus back, the button unlit');
 await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);   // (back to the shape with the ball)
 
 // a drag's fits and swaps
@@ -185,7 +186,7 @@ lu = d.lineup;
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="squad"]'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(100);
 const ctr = await page.evaluate(() => ({ list: document.querySelectorAll('#bpBody .sqList .mgRow').length, pitch: document.querySelectorAll('#bpBody .sqPitch, #bpBody .tpitch, #bpBody .ptk').length }));
 ok(ctr.list >= 14 && !ctr.pitch, 'Contracts: the list (' + ctr.list + ' men), no pitch beside it');
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Formation")'); await page.waitForTimeout(80);
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
 
 // --- POSITIONS: his own, his second ones, the rest ------------------------------------------------------------------
 const fit = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};

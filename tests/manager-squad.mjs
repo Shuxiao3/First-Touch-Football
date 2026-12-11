@@ -3,9 +3,11 @@
 // room's mood in its well, a badge for the unhappy and one for those who want out; a row a man, the unhappiest first,
 // his mood's number, why under his name, C or VC and SPOKEN as tags (WANTS OUT when his why doesn't say it). Beside them,
 // nobody picked, the dressing room: its mood, what it's worth on the day, the captain and his vice, how many at each mood,
-// who wants out and who's waiting for a word. A man tapped: his card on its PERSONALITY side -- his mood and why, TALK TO
-// HIM, his character, the ARMBAND; a word with him and he's SPOKEN for the week; C on his card and the armband's his;
-// tapped again, the dressing room back. And on a phone it all fits. On a copy the test can reach.
+// who wants out and who's waiting for a word. A man tapped: his card on its PERSONALITY side (v285: BACK, RATINGS and
+// PERSONALITY over it) -- his mood and why, TALK TO HIM, his character, the ARMBAND. v285: PLAYER TALKS, two a month (TALKS
+// n / 2 in the well): TALK TO HIM opens HOW TO PUT IT (COMFORT, CHALLENGE, PROMISE GAMES, REPRIMAND); one picked and he's
+// SPOKEN, the count down one; him again so soon, a quarter of the effect; none left, NO TALKS LEFT. C on his card and the
+// armband's his; tapped again, the dressing room back. And on a phone it all fits. On a copy the test can reach.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -67,19 +69,34 @@ ok(r.room && kv['Mood'] === 'SETTLED 5.8' && /^[+-]?\d\.\d$/.test(kv['On the day
 // --- A MAN TAPPED: HIS PERSONALITY -----------------------------------------------------------------------------------------------
 await page.evaluate(id => document.querySelector(`#bpBody .sqMoodL .mgRow[data-pid="${id}"]`).click(), ID[1]); await page.waitForTimeout(200);
 const card = () => page.evaluate(() => { const B = document.getElementById('bpBody'), c = B.querySelector('.mgPaneR .mgCard'); return c ? { side: (c.querySelector('.mgSideT.on') || {}).textContent || '',
-  talk: !!c.querySelector('[data-mg="talkcard"]'), done: (c.querySelector('.mindDone') || {}).textContent || '', mood: (c.querySelector('.mindTalk .mgActL') || {}).textContent || '',
+  sides: [...c.querySelectorAll('.mgSideT')].map(e => e.textContent).join(','), talk: !!c.querySelector('[data-mg="talkopen"]'), cancel: !!c.querySelector('[data-mg="talkx"]'),
+  opts: [...c.querySelectorAll('.tkPanel .tkOpt b')].map(e => e.textContent).join(','), grace: (c.querySelector('.tkHd em') || {}).textContent || '', said: (c.querySelector('.mindSaid') || {}).textContent || '',
+  pill: ((B.querySelector('.sqHead .sqTalks') || {}).textContent || '') + ((B.querySelector('.sqHead .sqTalks.none')) ? '*' : ''), done: (c.querySelector('.mindDone') || {}).textContent || '', mood: (c.querySelector('.mindTalk .mgActL') || {}).textContent || '',
   arm: !!c.querySelector('[data-mg="cap"]'), facts: c.querySelectorAll('.mgFact').length, room: !!B.querySelector('.sqRoom'), on: (B.querySelector('.sqMoodL .mgRow.on') || {}).dataset?.pid } : null; });
 let c = await card();
 info('his card: ' + JSON.stringify(c));
-ok(c && /PERSONALITY/.test(c.side) && c.talk && /^UNHAPPY · /.test(c.mood) && c.arm && c.facts >= 10 && !c.room && +c.on === ID[1],
-  'a man tapped: his card on its PERSONALITY side -- ' + (c && c.mood) + ', TALK TO HIM, his character and the ARMBAND (' + (c && c.facts) + ' facts); his row lit');
+ok(c && /PERSONALITY/.test(c.side) && c.sides === 'BACK,RATINGS,PERSONALITY' && c.talk && /^UNHAPPY · /.test(c.mood) && c.arm && c.facts >= 10 && !c.room && +c.on === ID[1] && c.pill === 'TALKS 2 / 2',
+  'a man tapped: his card on its PERSONALITY side (v285: ' + (c && c.sides) + ') -- ' + (c && c.mood) + ', TALK TO HIM, his character and the ARMBAND (' + (c && c.facts) + ' facts); his row lit; ' + (c && c.pill) + ' in the well');
 const m0 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`);
-await page.click('#bpBody [data-mg="talkcard"]'); await page.waitForTimeout(250);
+await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(200);
+c = await card();
+ok(c && c.cancel && !c.talk && c.opts === 'COMFORT HIM,CHALLENGE HIM,PROMISE GAMES,REPRIMAND HIM' && c.grace === 'FULL EFFECT' && c.facts === 0,
+  'TALK TO HIM (v285): HOW TO PUT IT in his character\'s place, ' + (c && c.opts) + ', ' + (c && c.grace) + ', CANCEL where the button was');
+await page.click('#bpBody [data-mg="talkx"]'); await page.waitForTimeout(150); c = await card();
+ok(c && c.talk && !c.opts && c.facts >= 10 && c.pill === 'TALKS 2 / 2', 'CANCEL: his card as it was, no talk spent (' + (c && c.pill) + ')');
+await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(150);
+await page.click('#bpBody .tkOpt[data-k="comfort"]'); await page.waitForTimeout(250);
 c = await card(); r = await page0();
 const m1 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`), i1 = r.ids.indexOf(ID[1]);
-info('after a word: ' + JSON.stringify({ m0, m1, done: c && c.done, tags: r.tags[i1] }));
-ok(c && !c.talk && c.done === 'SPOKEN THIS WEEK' && /SPOKEN/.test(r.tags[i1]) && m1 !== m0,
-  'TALK TO HIM: a word with him (his mood ' + m0 + ' to ' + m1 + '), SPOKEN THIS WEEK on his card and SPOKEN on his row');
+info('after a word: ' + JSON.stringify({ m0, m1, said: c && c.said, pill: c && c.pill, tags: r.tags[i1] }));
+ok(c && c.talk && !c.opts && /Mood \+\d\.\d/.test(c.said) && c.pill === 'TALKS 1 / 2' && /SPOKEN/.test(r.tags[i1]) && m1 > m0,
+  'COMFORT HIM, an unhappy man: his mood up (' + m0 + ' to ' + m1 + '), what he said on his card (' + (c && c.said) + '), ' + (c && c.pill) + ', SPOKEN on his row');
+await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(150); c = await card();
+const g2 = c && c.grace;
+await page.click('#bpBody .tkOpt[data-k="comfort"]'); await page.waitForTimeout(250);
+c = await card(); const m2 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`);
+ok(g2 === 'LAST TALK THIS WEEK · A QUARTER' && /a talk so soon: a quarter/.test(c.said) && m2 > m1 && m2 - m1 < m1 - m0 && c.pill === 'TALKS 0 / 2*' && !c.talk && c.done === 'NO TALKS LEFT',
+  'him again the same week: ' + g2 + ' (' + m1 + ' to ' + m2 + '); then ' + (c && c.pill) + ' and NO TALKS LEFT on his card');
 await page.click('#bpBody .mgPaneR [data-mg="cap"]'); await page.waitForTimeout(200);
 r = await page0(); const cap = await K('CAREER.data.cap');
 ok(cap === ID[1] && /^C\b/.test(r.tags[r.ids.indexOf(ID[1])]), 'C on his card: the armband is his (C on his row)');

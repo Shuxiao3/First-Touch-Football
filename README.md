@@ -4028,7 +4028,11 @@ test, and like the Trap Lab the values are the game's settings.
   sides are mgSideTabs(back, MG_SIDES_MOOD): BACK (sel), RATINGS, PERSONALITY; talkopen, talkx and talkdo replace
   talkcard (.tkPanel, .tkGrid, .tkOpt); .sqTalks on the dressing room's head; SPOKEN and To talk to mean a talk within
   four weeks. The hub: HUB_IC loyalty (a heart) and presence (a globe); #chLoy and #chPres (loyTxt, presTxt) replace
-  #chCap; mgClubTab's THE CLUB NOW adds both. CSS: .sgPitch is 70px high at aspect-ratio 105 / 68.
+  #chCap; mgClubTab's THE CLUB NOW adds both. CSS: .sgPitch is 70px high at aspect-ratio 105 / 68. gpFitName (from
+  paintBuilding on plan and paintCareerRight, which now shows MGUI.gpPick on Tactics) steps a long .mgCardName in
+  .gp3's right column down by up to 3px (12px at least), then gives the first name's initial. tiPanelHtml's .tiNote, in
+  the career (attr cti), waits for a tap (tiNoteK); openMatchTac sets cardSide 'rate', which GAMEPLAN leaves at
+  'instr'. TALK_KINDS' lines are two at most and .tkOpt pads 4px, so the card's tabs stay on it.
 - **v284: with the ball, the wide men and the overlap; FWD SPRINT.** TI_OPTS gains fsprint (def: sprint, jog) and four
   with-the-ball keys, ph 'atk': wmove (bal, run, feet; need 'W'), wwidth (inside, bal, wide; need 'W'), wmmove (invert,
   bal, wide, run; need 'WM') and dover (build, final, never). tiPanelHtml(o,phase,attr,ro,ctx,back,has) shows a row

@@ -1750,8 +1750,8 @@
   .tkPanel{ display:flex; flex-direction:column; gap:4px; }
   .tkHd{ display:flex; align-items:center; justify-content:space-between; gap:6px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); }
   .tkHd em{ font-style:normal; font-weight:600; font-size:9px; color:var(--good); white-space:nowrap; } .tkHd em.soon{ color:var(--warn); }
-  .tkGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
-  .tkOpt{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:6px 7px; border:0; border-radius:var(--rS,4px); background:var(--win); color:var(--ink); text-align:left; cursor:pointer; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  .tkGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  .tkOpt{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:4px 7px; border:0; border-radius:var(--rS,4px); background:var(--win); color:var(--ink); text-align:left; cursor:pointer; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
   .tkOpt b{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--acc); } .tkOpt span{ font-size:9.5px; line-height:1.25; color:var(--ink2); }
   .tkOpt:hover{ background:var(--rowOn); }
   #bpBody .tplPanes .sqHead .sqTalks{ margin-left:auto; display:flex; align-items:center; gap:4px; padding:2px 6px; border-radius:3px; background:var(--win); color:var(--ink); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; white-space:nowrap; }
@@ -4734,8 +4734,8 @@
     for(const k of ks){ const I=TI_OPTS[k], v=o[k]||I.dflt;
       h+='<div class="tiRow" data-tirow="'+k+'"><span class="tiLbl">'+I.lbl+'</span><span class="tiOpts'+(I.opts.length>3?' four':'')+'">'
         +I.opts.map(op=>'<button class="tiOpt'+(op[0]===v?' on':'')+'" data-'+attr+'="'+k+'" data-v="'+op[0]+'"'+(ro?' disabled':'')+'>'+op[1]+'</button>').join('')+'</span></div>'; }
-    const nk=ks.includes(tiNoteK)?tiNoteK:ks[0], nI=TI_OPTS[nk];
-    return h+'<div class="tiNote"><b>'+nI.lbl+':</b> '+nI.tip[o[nk]||nI.dflt]+'</div></div>'; }
+    const nk=ks.includes(tiNoteK)?tiNoteK:attr==='cti'?null:ks[0], nI=nk&&TI_OPTS[nk];   // (v285: GAMEPLAN's Tactics shows them from the start -- its note waits for a tap, as J1 has it)
+    return h+(nI?'<div class="tiNote"><b>'+nI.lbl+':</b> '+nI.tip[o[nk]||nI.dflt]+'</div>':'')+'</div>'; }
   // a fresh stat block for a role and style: the role's averages plus the style, with a random spread (half
   // as much on pace). R: a 0..1 random source; shift: added to everything (a club's strength).
   function genStyledStats(role,style,R,shift){
@@ -18284,7 +18284,7 @@
     document.getElementById('mtSubs').textContent=MT.pre?'BEFORE KICK-OFF':mtBench('G').length||SUBS.G.used?'SUBS LEFT '+subsLeft()+(SUBS.G.q.length?' · '+SUBS.G.q.length+' AT THE BREAK':''):''; }
   // pre: before an exhibition's kick-off (kickOffExhibition) -- ◀ CLUBS back to the setup screen, KICK OFF ▶ to play, and a
   // man off the bench for one in the team a change of team, not a sub (mtLineup)
-  function openMatchTac(pre,view){ MT.team='G'; MT.phase='atk'; MT.drop=null; MT.sel=null; MT.arm=null; MT.off=null; MT.on=null; MT.view=view==='swap'?'swap':'tac'; MT.pre=!!pre; menuOpen=true;
+  function openMatchTac(pre,view){ MT.team='G'; MT.phase='atk'; MT.drop=null; MT.sel=null; MT.arm=null; MT.off=null; MT.on=null; MT.view=view==='swap'?'swap':'tac'; MT.pre=!!pre; menuOpen=true; cardSide='rate';   // (v285: on its tactics -- GAMEPLAN's Tactics leaves the instructions up)
     const ov=document.getElementById('mtacOv'); ov.classList.add('on'); ov.classList.toggle('pre',MT.pre);
     ov.querySelector('.bpTopBack').textContent=MT.pre?'◀ CLUBS':'◀ BACK'; renderMatchTac(); }
   // (v243) BACK TO THE GAME: the match again -- straight to it, or to half-time's card if it opened from there
@@ -19639,10 +19639,10 @@
   const FORM_OFF=6, talkSoft=p=>hvLvl(hvOf(p).rs)<=1, talkHard=p=>hvLvl(hvOf(p).rs)>=3, talkOff=p=>(p.fm??FORM_BASE)<FORM_OFF;
   const talkToxic=(d,p)=>!!p.wantsOut||((p.mor??MOR0)<4.5&&(hvOf(p).te<4.5||hasTrait(p,d,'hot')||hasTrait(p,d,'frust')));
   const talkLiked=(d,p)=>d.cap===p.id||d.vice===p.id||hvOf(p).ch>=6.5||hasTrait(p,d,'leader')||hasTrait(p,d,'charis');
-  const TALK_KINDS=[['comfort','COMFORT HIM','An arm round him: the safe one. Best when he’s low and sensitive.'],
-    ['challenge','CHALLENGE HIM','Off form and thick-skinned: it lifts him, and more if he plays well after.'],
-    ['promise','PROMISE GAMES','A lift now; start him in two of the next four weeks, or he takes it badly.'],
-    ['reprimand','REPRIMAND HIM','He’s angrier for it. The room likes it if he’s toxic, hates it if he’s liked.']];
+  const TALK_KINDS=[['comfort','COMFORT HIM','The safe one: best when he’s low and sensitive.'],   // (two lines each at most: the card's tabs stay on it)
+    ['challenge','CHALLENGE HIM','Off form, thick-skinned: it lifts him, more if he plays well.'],
+    ['promise','PROMISE GAMES','A lift now; start him in two of the next four weeks.'],
+    ['reprimand','REPRIMAND HIM','He’s angrier. The room likes it if he’s toxic, not if he’s liked.']];
   const morAdd=(p,v)=>{ p.mor=clamp(Math.round(((p.mor??MOR0)+v)*100)/100,1,10); };
   // a talk: an error, or what came of it (lines)
   function mgTalkDo(d,p,k){ if(!TALK_KINDS.some(t=>t[0]===k)) return {err:'Not a way to talk to him.'};
@@ -22445,7 +22445,14 @@
   function tiSideHtml(o,phase,attr,ro,has){ return '<div class="tbCard tiCard">'+tiPanelHtml(o,phase,attr,ro,null,'',has)+'</div>'; }
   // a man tapped while the instructions are up: his card, and INSTRUCTIONS unlit (root: the screen it's on)
   function cardToRate(root){ if(cardSide==='rate') return; cardSide='rate'; const b=root&&root.querySelector('.tbIns'); if(b){ b.classList.remove('go'); b.dataset.cside='instr'; } }
-  function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; rp.innerHTML=tbCard(d, statViewRi, tacPhase, curBldg==='plan'); }
+  function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; const gp=curBldg==='plan'&&curTab.plan!=='Selection'&&MGUI.gpPick!=null;
+    rp.innerHTML=tbCard(d, gp?MGUI.gpPick:statViewRi, tacPhase, curBldg==='plan'); gpFitName(); }
+  // (v285) GAMEPLAN's card is in its narrower right column: a long name a size or two smaller, then with his first name's
+  // initial, as the match's window has it -- never cut
+  function gpFitName(){ const nm=document.querySelector('#bpBody .gp3 #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
+    let fs=parseFloat(getComputedStyle(nm).fontSize); const min=Math.max(12,fs-3);
+    while(nm.scrollWidth>nm.clientWidth&&fs>min){ fs-=1; nm.style.fontSize=fs+'px'; }
+    if(nm.scrollWidth>nm.clientWidth){ const m=nm.textContent.match(/^(#\d+ )?(\S)\S* (.+)$/); if(m) nm.textContent=(m[1]||'')+m[2]+'. '+m[3]; } }
   // THE MAN YOU TAPPED: his rating where he's playing and his six -- or, turned over, the team's instructions
   function tbCard(d, ri, phase, noSwap){ if(cardSide==='instr') return tiSideHtml(d.ti||(d.ti=tiDefault(d.style)),phase,'cti',false,tiHas(formForCareer(d,'atk')));
     const p=d.roster[ri]; if(!p) return '<div class="mgPick0">Tap a player for his card.</div>';
@@ -24504,6 +24511,7 @@
     const foot=document.getElementById('bpFoot'); foot.innerHTML=''; body.querySelectorAll('.bpPin').forEach(el=>foot.appendChild(el));   // its main button(s) stay put
     foot.classList.toggle('on',foot.children.length>0); foot.dataset.rv='';
     if(id==='review'){ fitNow(); rvFoot(); }   // (v242: the review's NEXT, from its pages)
+    if(id==='plan') gpFitName();
     paintBpMsg(); }
   let _bpMsgShown='', _bpMsgT=null;
   function paintBpMsg(){ const el=document.getElementById('bpMsg'); if(!el) return; const m=MGUI.msg||'';

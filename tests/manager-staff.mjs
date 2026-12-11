@@ -7,7 +7,7 @@
 // the pitch's and its coach's (a strength half as well again, a weak spot nothing); coaches develop players and nothing
 // else (injuries and stamina on the day are the physio's); the youth coach a better academy. A man's FOCUS (his card)
 // puts his training on one coach's field. A career saved before: the tactics coach is the defending coach, every coach
-// his strengths and weak spots. The Staff tab and the cards fit a phone. On a copy of the game that lets the test reach it.
+// his strengths and weak spots. The staff (v285: TRAINING's page, no tabs) and the cards fit a phone. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -135,13 +135,13 @@ r = await K(`(()=>{ const d=CAREER.data, S=d.staff, C=d.cand, p=d.roster[0], q=d
   d.staff=S; d.cand=C; p.fo=f0[0]; q.fo=f0[1]; return out; })()`);
 ok(r.kinds === 'def,tec' && r.spec === '2/0,0/1' && r.own && r.cand && r.fo === 'fit,null', 'a career saved before: its tactics coach is the defending coach, every coach his strengths and weak spots (' + r.spec + '), new men to hire; a focus on the old kinds moved over (' + r.fo + ')');
 
-// --- the Staff tab -----------------------------------------------------------------------------------------------------------------------
+// --- the staff (v285: TRAINING's page, no tabs) --------------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.train=2; d.lv.academy=1; d.staff=[]; d.cand=null; d.budget=1e6; const L=staffCands(d), c=L.find(x=>x.k==='fin');
   c.r=5; delete c.up; delete c.dn; coachSpec(c); c.name='Bartholomew Featherstonehaugh'; window.FIN=c.id; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
-await page.click('#bpTabs .bpTab:text-is("Staff")'); await page.waitForTimeout(150);   // (v269: Training's fourth tab again -- v263-v268 its own button on the rail; v274: its second)
-const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length), on: await page.textContent('#bpTabs .bpTab.on') };
+// (v285: TRAINING is its staff, no tabs -- the Pitch tab gone; v274-v284 Staff its second tab, v269 its fourth, v263-v268 its own button on the rail)
+const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length) };
 const posts = () => page.evaluate(() => ({ hint: document.querySelector('#bpBody .stfHead span').textContent.trim(), vac: document.querySelectorAll('#bpBody .coPost.vac').length, tiles: [...document.querySelectorAll('#bpBody .coPost')].map(e => e.querySelector('.clLbl').textContent + ':' + e.querySelector('b').textContent).join(' '), rows: document.querySelectorAll('#bpBody .coRow').length }));   // (v174: the posts as tiles, the men to hire as rows)
 const s0 = await posts();
 const fin = await K('FIN');
@@ -151,9 +151,9 @@ await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(150);
 r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k }; })()`);
 const s1 = await posts();
 info('the Staff tab: ' + JSON.stringify({ s0, card: cardTxt.split('\n').join(' / '), s1 }));
-ok(tabs.join() === 'Pitch,Staff' && /TRAINING/.test(stf.title) && stf.tabs === 2 && stf.on === 'Staff' && s0.hint === 'YOUR STAFF · 0 OF 5' && s0.vac === 5 && s0.tiles === 'FIT:VACANT TEC:VACANT FIN:VACANT DEF:VACANT GK:VACANT' && s0.rows === 10 && /Finishing coach/.test(cardTxt) && /Rating\s+5\.0/.test(cardTxt) && /GOOD AT/.test(cardTxt) && /POOR AT/.test(cardTxt) && /HIRE/.test(cardTxt)
+ok(tabs.join() === '' && /TRAINING/.test(stf.title) && stf.tabs === 0 && s0.hint === 'YOUR STAFF · 0 OF 5' && s0.vac === 5 && s0.tiles === 'FIT:VACANT TEC:VACANT FIN:VACANT DEF:VACANT GK:VACANT' && s0.rows === 10 && /Finishing coach/.test(cardTxt) && /Rating\s+5\.0/.test(cardTxt) && /WHAT HE TRAINS/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE/.test(cardTxt)
    && r.n === 1 && r.k === 'fin' && s1.hint === 'YOUR STAFF · 1 OF 5' && s1.vac === 4 && /FIN:FEATHERSTONEHAUGH/.test(s1.tiles) && s1.rows === 9,
-  'the Staff tab (v274: Training\'s second, after Pitch; the tactics and the selection GAMEPLAN\'s): ' + s0.hint + ', a tile a post (VACANT till filled), the ten men to hire a row each; a man\'s card says what he\'s good and poor at; HIRE, and the post is his (' + s1.hint + ': ' + s1.tiles + ')');
+  'the staff (v285: TRAINING\'s page itself, no tabs; v274-v284 its second tab, after Pitch): ' + s0.hint + ', a tile a post (VACANT till filled), the ten men to hire a row each; a man\'s card says what he trains (v285: WHAT HE TRAINS, each of his six a word, POOR to GREAT; GOOD AT and POOR AT before); HIRE, and the post is his (' + s1.hint + ': ' + s1.tiles + ')');
 // (v265) NEW MEN NOW under the men to hire: its fee on it, when the next come over it; tapped, new men and the fee paid
 // (v270: REFRESH LIST its name, a circular arrow on it)
 const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .stfAnew[data-mg="canew"]'), n = document.querySelector('#bpBody .stfNext span'), r = b && b.getBoundingClientRect();
@@ -188,9 +188,9 @@ const yf = await fit(), ycard = await page.innerText('#bpBody .mgPaneR .mgCard')
 await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(150);
 const y1 = await page.$eval('#bpBody .stfHead span', e => e.textContent + ' ' + e.dataset.xpl), y1t = await ytile(), yk = await K(`CAREER.data.staff.filter(c=>c.k==='youth').length`);
 info('the academy\'s coach: ' + JSON.stringify({ atabs, y0, card: ycard.split('\n').join(' / '), y1, yf }));
-ok(atabs.join() === 'Prospects,Coach,Facilities' && /^YOUTHVACANT/.test(y0) && /No youth coach/.test(y0) && !/VACANT/.test(y1t) && /Youth coach/.test(ycard) && /Rating\s+5\.0/.test(ycard) && /GOOD AT/.test(ycard) && /POOR AT/.test(ycard) && /(Fitness|Technical|Finishing|Defending|Keeping)/.test(ycard)
+ok(atabs.join() === 'Prospects,Coach,Facilities' && /^YOUTHVACANT/.test(y0) && /No youth coach/.test(y0) && !/VACANT/.test(y1t) && /Youth coach/.test(ycard) && /Rating\s+5\.0/.test(ycard) && /WHAT HE TRAINS/.test(ycard) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(ycard) === 5 && /(Fitness|Technical|Finishing|Defending|Keeping)/.test(ycard)
    && /^YOUTH COACH · 1 OF 1 /.test(y1) && /trains the academy/.test(y1) && yk === 1 && yf.fits && !yf.long.length && !yf.cut.length,
-  'the academy\'s COACH tab: its own youth coach (' + y0.trim() + '), his card -- good and poor at whole fields -- fitting a phone, HIRE (' + y1.trim() + ')');
+  'the academy\'s COACH tab: its own youth coach (' + y0.trim() + '), his card -- what he trains, a word a whole field (v285; GOOD AT and POOR AT before) -- fitting a phone, HIRE (' + y1.trim() + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
 const ids = await K(`(()=>{ const d=CAREER.data, m=d.roster.find(p=>p.role==='MID'), g=d.roster.find(p=>p.role==='GK'); m.fo=null; g.fo=null; mgSave(d); return [m.id,g.id]; })()`);

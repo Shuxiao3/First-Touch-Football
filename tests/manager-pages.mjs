@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE CAREER'S PAGES REARRANGED (v263; v274: GAMEPLAN, and FINANCES gone -- its Contracts the
 // SQUAD's, its Sponsors the Stadium's). The rail: CLUBHOUSE, GAMEPLAN, TRAINING, SQUAD, STADIUM, TRANSFERS, then the
 // physio, the scouts and the academy. The Clubhouse one page, the club's town hall: what's open at the level it's at, a
-// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it. GAMEPLAN: Formation, Selection and
-// Tactics. TRAINING: Pitch and Staff. SQUAD: Mood (the dressing room's mood in its well, a row a man, the dressing room
+// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it. GAMEPLAN: Tactics and Selection
+// (v285: Formation and Tactics one tab again). TRAINING: its staff, no tabs (v285: the pitch's tab gone). SQUAD: Mood (the dressing room's mood in its well, a row a man, the dressing room
 // beside them) and Contracts (the squad and their deals). The Stadium: Ticket (a price a stand, no BACK TO THE GOING
 // RATE), Stands and Sponsors. NEWS, FIXTURES (and the League) and THE CLUB from the hub's boxes; DECORATE a button on the
 // campus, a padlock on it till clubhouse 3. The SQUAD counts the men asking for a new deal, the Stadium the sponsors'
@@ -65,16 +65,20 @@ ok(r.lv === 2 && r.budget === 600000 && r.lvl === 'THE CABINLEVEL 2 OF 4' && r.w
   'UPGRADE with $1M: the cabin ($400K paid), the page now what the cabin has open (v274: the next a tap away); the physio\'s plot open on the rail');
 await back();
 
-// --- GAMEPLAN (v274), TRAINING (STAFF ITS SECOND TAB) AND THE SQUAD (v269) ----------------------------------------------------
+// --- GAMEPLAN (v274; v285 two tabs), TRAINING (v285: its staff, no tabs) AND THE SQUAD (v269) ---------------------------------
 p = await rail('plan');
-ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Formation,Selection,Tactics' && p.on === 'Formation', 'GAMEPLAN (v274): Formation, Selection and Tactics (' + p.tabs + ')');
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.tbLeft .tpitch','.tbMid','.tbRight'].map(q=>!!B.querySelector('.gp3 '+q)).join(), ins:!!B.querySelector('.tbRight #cTacRight .tiPanel'), best:!!B.querySelector('[data-mg="best8"]') }; })()`);
+ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Tactics,Selection' && p.on === 'Tactics' && r.cols === 'true,true,true' && r.ins && !r.best,
+  'GAMEPLAN (v285): Tactics and Selection, Tactics first in three columns (the pitch, the menus, the instructions; no BEST 9 there) -- ' + p.tabs + ' ' + JSON.stringify(r));
+await page.click('#bpTabs .bpTab:text-is("Selection")'); await page.waitForTimeout(150);
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.tbLeft .tpitch','.tbMid .gpSel','.tbRight .gpSel'].map(q=>!!B.querySelector('.gp3 '+q)).join(), heads:[...B.querySelectorAll('.gpHd span')].map(n=>n.textContent).join('|'), best:!!B.querySelector('.tbRight .gpFoot [data-mg="best8"]') }; })()`);
+ok(r.cols === 'true,true,true' && /^THE BENCH\|QUICK SUBS · \d\/3\|NOT TAKEN$/.test(r.heads) && r.best,
+  'GAMEPLAN\'s Selection (v285): the pitch; THE BENCH and QUICK SUBS in the middle; NOT TAKEN on the right with BEST 9 at its foot -- ' + JSON.stringify(r));
 await back();
 p = await rail('train');
-ok(/TRAINING/.test(p.title) && p.tabs === 'Pitch,Staff', 'TRAINING: Pitch and Staff (' + p.tabs + '; v274: the tactics and the selection GAMEPLAN\'s)');
-await page.click('#bpTabs .bpTab:text-is("Staff")'); await page.waitForTimeout(150);
-r = await K(`(()=>({ on:(document.querySelector('#bpTabs .bpTab.on')||{}).textContent||'', head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
-ok(r.on === 'Staff' && /^YOUR STAFF · \d OF 5$/.test(r.head.trim()) && r.posts === 5 && !r.up, 'Training\'s Staff tab (v269): ' + r.head.trim() + ', a tile a post, no building to put up on it');
-await page.click('#bpTabs .bpTab:text-is("Pitch")'); await page.waitForTimeout(100);
+r = await K(`(()=>({ head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
+ok(/TRAINING/.test(p.title) && p.tabs === '' && /^YOUR STAFF · \d OF 5$/.test(r.head.trim()) && r.posts === 5 && !r.up,
+  'TRAINING (v285): its staff and no tabs (the pitch\'s tab gone; its level the clubhouse\'s) -- ' + r.head.trim() + ', a tile a post, no building to put up on it');
 await back();
 p = await rail('squad');
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { head:(B.querySelector('.sqHead span')||{}).textContent||'', rows:B.querySelectorAll('.sqMoodL .mgRow').length, n:CAREER.data.roster.length,
@@ -113,6 +117,11 @@ await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeo
 const lg = !!(await page.$('#bpBody .lgBox'));
 ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s FIXTURES box: Fixtures (' + fx + ' games) and the League, a page of their own');
 await back();
+// (v285) the hub's CLUB OVERVIEW box: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place
+const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chOver .chKv')]; return { rows: R.map(e=>e.querySelector('span').textContent).join(','),
+  loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap') }; })()`);
+ok(ov.rows === 'League position,Record,Funds,Fans,Loyalty,Global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap,
+  'the hub\'s CLUB OVERVIEW box (v285): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' under Fans, the club\'s own, no Capacity (' + ov.rows + ')');
 p = await box('#careerHub .chOver');
 const wells = await page.$$eval('#bpBody .clTpl .tplWell', ns => ns.map(n => n.textContent).join(' | '));
 ok(/THE CLUB/.test(p.title) && p.tabs === '' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s CLUB OVERVIEW (MORE ›): THE CLUB, the club now, its history and its records (' + wells + ')');

@@ -1,7 +1,7 @@
 // FOOTBALL CLASSIC, EVERY NUMBER EXPLAINED (v152): which way a man's going -- ▲ coming on, ▼ going back -- by his rating
 // on his card and in your lists, from his rating to the hundredth tick on tick (a man who comes on over a season shows ▲
 // by his first month, nearly always, and almost never one who goes back); a word with him from his card (his mood and
-// why, TALK TO HIM once a week, and what he said); one figure for one thing (the papers' head and body give the same
+// why, TALK TO HIM -- v285: two talks a month, a way to put it picked, a second so soon a quarter of the lift -- and what he said); one figure for one thing (the papers' head and body give the same
 // team morale; a club's rating in the fixtures is the same all week, not its fitness on the day); his number named when
 // it isn't his rating ("52 → 50 · second position", "today 47 · tired"); a tap on his stars, his arrow, his potential
 // ("not scouted", not "?"), his popularity or the match's top right says what it is; and the ▽ over the man the top right
@@ -69,19 +69,25 @@ ok(r.row && r.card && /COMING ON/.test(tTrend) && /\+0\.4/.test(tTrend) && /shar
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&q.id!==MGUI.sel); p.mor=5; delete p.talkWk; MGUI.sel=p.id; mgSide='mind'; paintBuilding(); return { pid:p.id, why:mgWhy(d,p) }; })()`);
 await page.waitForTimeout(120);
 const pid = r.pid;
-const mind = () => page.evaluate(() => { const t = document.querySelector('#bpBody .mindTalk'); return t ? { txt: t.textContent, btn: !!t.querySelector('[data-mg="talkcard"]'), said: (document.querySelector('#bpBody .mindSaid') || {}).textContent || '' } : null; });
-const m0 = await mind();
-await page.click('#bpBody .mindTalk [data-mg="talkcard"]'); await page.waitForTimeout(100);
+const mind = () => page.evaluate(() => { const t = document.querySelector('#bpBody .mindTalk'); return t ? { txt: t.textContent, btn: !!t.querySelector('[data-mg="talkopen"]'), said: (document.querySelector('#bpBody .mindSaid') || {}).textContent || '' } : null; });
+const m0 = await mind(), up = await K(`talkSoft(CAREER.data.roster.find(q=>q.id===${pid}))?1:0.6`);
+await page.click('#bpBody .mindTalk [data-mg="talkopen"]'); await page.waitForTimeout(100);
+await page.click('#bpBody .tkOpt[data-k="comfort"]'); await page.waitForTimeout(100);
 const m1 = await mind(), mor1 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`);
-await K(`mgAct('talkcard',{pid:'${pid}'})`); await page.waitForTimeout(60);
-const mor2 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`), again = await K('MGUI.msg');
-info('his card, PERSONALITY: "' + (m0 && m0.txt) + '" -> talked: "' + (m1 && m1.txt) + '" / "' + (m1 && m1.said) + '"; again: "' + again + '"');
-ok(m0 && m0.btn && /UNSETTLED/.test(m0.txt) && m0.txt.includes(r.why) && m1 && !m1.btn && /SPOKEN THIS WEEK/.test(m1.txt) && /Unsettled/.test(m1.said) && /mood \+0\.3/.test(m1.said)
-  && Math.abs(mor1 - 5.3) < 1e-6 && mor2 === mor1 && /spoken to him this week/.test(again),
-  'a word with him from his card: his mood and why ("' + r.why + '"), TALK TO HIM -- and what he said (' + (m1 && m1.said) + '); a second word the same week does nothing');
-await K(`(()=>{ const d=CAREER.data; mgWeekStart(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
+const up2 = await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${pid}); return (p.mor<5.5||talkOff(p)?(talkSoft(p)?1:0.6):0.2)*0.25; })()`);   // (him again, now he's happier: a quarter of what comfort does for him now)
+await K(`mgAct('talkdo',{pid:'${pid}',k:'comfort'})`); await page.waitForTimeout(60);
+const mor2 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`), m2 = await mind();
+await K(`mgAct('talkdo',{pid:'${pid}',k:'comfort'})`); await page.waitForTimeout(60);
+const mor3 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`), none = await K('MGUI.msg');
+info('his card, PERSONALITY: "' + (m0 && m0.txt) + '" -> talked: "' + (m1 && m1.txt) + '" / "' + (m1 && m1.said) + '"; again: "' + (m2 && m2.said) + '"; a third: "' + none + '"');
+ok(m0 && m0.btn && /UNSETTLED/.test(m0.txt) && m0.txt.includes(r.why) && m1 && m1.btn && /^(It meant a lot to him|He appreciated it)\. · Mood \+\d\.\d$/.test(m1.said)
+  && Math.abs(mor1 - (5 + up)) < 1e-6,
+  'a word with him from his card: his mood and why ("' + r.why + '"), TALK TO HIM, COMFORT HIM (v285) -- and what he said (' + (m1 && m1.said) + '), his mood up ' + up);
+ok(Math.abs(mor2 - (mor1 + up2)) < 1e-6 && /a talk so soon: a quarter/.test(m2 && m2.said) && m2 && !m2.btn && /NO TALKS LEFT/.test(m2.txt) && mor3 === mor2 && /^No talks left this month/.test(none),
+  'v285: a second word the same week a quarter of the lift (' + mor1 + ' to ' + mor2 + ', "' + (m2 && m2.said) + '"); two a month: NO TALKS LEFT on his card, and a third does nothing ("' + none + '")');
+await K(`(()=>{ const d=CAREER.data; for(let n=talkNewIn(d);n>0;n--) mgWeekStart(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 const m3 = await mind();
-ok(m3 && m3.btn, 'the next week, TALK TO HIM again');
+ok(m3 && m3.btn && (await K('talksLeft(CAREER.data)')) === 2, 'the next month, TALK TO HIM again, two talks left');
 
 // --- ONE FIGURE FOR ONE THING ---------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; hideBldg(); mgWeekStart(d); const was=d.tm; d.tm=Math.round((was+0.7)*100)/100;   // (a game or a word since the papers came: the side's mood moved)
