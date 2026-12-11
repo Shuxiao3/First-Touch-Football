@@ -1747,13 +1747,18 @@
   .mindDone{ font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); letter-spacing:1px; white-space:nowrap; }
   .mindSaid{ font-size:11px; line-height:1.4; color:var(--ink2); margin:-2px 0 8px; padding:5px 8px; border-left:2px solid var(--well); }
   /* (v285) PLAYER TALKS: how to put it, four ways two by two, and the grace period over them; the count over the squad */
-  .tkPanel{ display:flex; flex-direction:column; gap:4px; }
+  .tkPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  .tkWrap{ position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }   /* (v286: ten ways to talk to him -- a list that scrolls, "N MORE" on its fade) */
+  .tkWrap > .plFade{ left:0; right:0; bottom:0; height:24px; } .tkWrap .plMore{ font-size:7.5px; }
+  #bpBody .tplPanes .mgCard:has(.tkPanel){ flex:1 1 0; min-height:0; }   /* (his card holds the list: it scrolls, the card's tabs stay on it) */
   .tkHd{ display:flex; align-items:center; justify-content:space-between; gap:6px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); }
   .tkHd em{ font-style:normal; font-weight:600; font-size:9px; color:var(--good); white-space:nowrap; } .tkHd em.soon{ color:var(--warn); }
-  .tkGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  .tkGrid{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:min-content; align-content:start; gap:3px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:14px; }
+  .tkGrid::-webkit-scrollbar{ display:none; }
   .tkOpt{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:4px 7px; border:0; border-radius:var(--rS,4px); background:var(--win); color:var(--ink); text-align:left; cursor:pointer; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
   .tkOpt b{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--acc); } .tkOpt span{ font-size:9.5px; line-height:1.25; color:var(--ink2); }
   .tkOpt:hover{ background:var(--rowOn); }
+  .tkOpt.off{ cursor:default; opacity:.5; } .tkOpt.off:hover{ background:var(--win); } .tkOpt.off b{ color:var(--ink2); }
   #bpBody .tplPanes .sqHead .sqTalks{ margin-left:auto; display:flex; align-items:center; gap:4px; padding:2px 6px; border-radius:3px; background:var(--win); color:var(--ink); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; white-space:nowrap; }
   #bpBody .tplPanes .sqHead .sqTalks .hic{ width:11px; height:11px; } #bpBody .tplPanes .sqHead .sqTalks.none{ color:var(--dim); }
   .mgActC{ display:flex; align-items:center; gap:4px 6px; margin-left:auto; }
@@ -3358,7 +3363,7 @@
     if(!b.dataset.plOn){ b.dataset.plOn=1; const k=b.dataset.pl; if(k&&PLSCR[k]) b.scrollTop=PLSCR[k];   // (redrawn: where it was)
       else if(b.dataset.plat){ const at=b.querySelector(b.dataset.plat); if(at) b.scrollTop=Math.max(0,at.getBoundingClientRect().top-b.getBoundingClientRect().top-52); }   // (v274: first shown, from its mark: the fixtures from two games before the next)
       b.addEventListener('scroll',()=>{ if(k) PLSCR[k]=b.scrollTop; plFoot(b); },{passive:true}); }
-    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine,.nwRow,.mgFx,.mgTbl tr')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
+    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine,.nwRow,.mgFx,.mgTbl tr,.tkOpt')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
     f.classList.toggle('end',!n); const m=f.querySelector('.plMore'); if(m) m.textContent=n?n+' MORE':''; }
   // THE BENCH ON ONE LINE, under the pitch: its five (a match's: who's left on it). If they don't all fit, they go a page
   // at a time with a small button that turns to the next (1/2 ▶, round to the first again) rather than a second line that
@@ -19141,15 +19146,17 @@
     const r=cwMul(cwHash((p.seed>>>0)||1,'dev'+d.season+'.'+(d.weeks||0))), z=()=>(r()+r()+r()+r()-2)/0.577;
     p.mo=Math.round(clamp(0.75*(p.mo||0)+0.35*z(),-2,2)*100)/100; const momF=Math.exp(0.3*p.mo);
     const M=x.M!=null?x.M:x.gw>0?devMinutes((p.mw||0)/x.gw):0.6;
-    const tc=(0.75+0.05*h.pro+(r()-0.5)*(10.5-h.pro)*0.04)*(p.mor!=null?0.85+0.03*p.mor:1);   // (a professional trains as well every week; the others come and go; his mood steadies or upsets it)
+    const pro=Math.min(10,h.pro+(d&&p.jolt>(d.weeks||0)?2:0));   // (v286: a hint at the transfer list -- a lazy man trains like a worker for a while)
+    const mentF=d&&p.ment&&p.ment.until>(d.weeks||0)&&d.roster&&d.roster.some(q=>q.id===p.ment.by)?1.2:1;   // (v286: a leader mentoring him)
+    const tc=(0.75+0.05*pro+(r()-0.5)*(10.5-pro)*0.04)*(p.mor!=null?0.85+0.03*p.mor:1);   // (a professional trains as well every week; the others come and go; his mood steadies or upsets it)
     const Tk=k=>clamp((x.Tk?(x.Tk[k]??0.65):x.T)*tc,0,1.5);   // (his training, attribute by attribute: yours by the pitch and its coach -- see THE STAFF)
-    const fm=p.fm??FORM_BASE, P=h.pro/10, F=clamp((fm-5)/3,0,1);   // (his form: see MATCH RATINGS)
+    const fm=p.fm??FORM_BASE, P=pro/10, F=clamp((fm-5)/3,0,1);   // (his form: see MATCH RATINGS)
     const amb=M>=0.75&&d&&hasTrait(p,d,'ambit')?1.1:1, Wk=k=>0.375*Tk(k)+0.3125*M+0.1875*P+0.125*F;
     const fo=p.fo&&DEV_FOCUS[p.fo]?p.fo:null, lrF=0.55+0.09*h.lr, ageE=devLate(p)?p.age-3:p.age, pg0=pg.reduce((a,v)=>a+v,0)+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0);
     for(let i=0;i<DEV_KEYS.length;i++){ const k=DEV_KEYS[i], g=devGroup(k), room=(cl[k]-st[k])*2, W=Wk(k);
       let gain=0;
       if(room>0){ const back=st[k]<bs[k], ag=back?Math.max(devAgeGrow(g,g==='men'?p.age:ageE),0.6):devAgeGrow(g,g==='men'?p.age:ageE);
-        gain=DEV_RATE*(room+1)*ag*(W/0.69*amb)*lrF*momF*rel[k]*(0.8+0.4*r())*(back?DEV_BACK:1)*(fo?(areaOf(k)===fo?1.25:0.9):1)*settle; }   // (his focus: more in that coach's field, a little less elsewhere)
+        gain=DEV_RATE*(room+1)*ag*(W/0.69*amb)*lrF*momF*rel[k]*(0.8+0.4*r())*(back?DEV_BACK:1)*(fo?(areaOf(k)===fo?1.25:0.9):1)*settle*mentF; }   // (his focus: more in that coach's field, a little less elsewhere)
       if(p.inj&&(g==='phy'||g==='tec')) gain*=0.3;   // (injured: rehab, not training)
       if(room>0&&k==='shotAcc'&&p.wg) gain+=0.05*Math.sqrt(p.wg);            // (his goals: a little more finishing, each worth less)
       if(room>0&&(k==='composure'||k==='compFinal')&&p.wb) gain+=0.04*Math.min(p.wb,4);         // (big games: a little more composure, both kinds)
@@ -19238,7 +19245,8 @@
     p.fm=p.fm==null?r:Math.round(((1-a)*p.fm+a*r)*100)/100; p.rs=Math.round(((p.rs||0)+r)*10)/10; p.rn=(p.rn||0)+1;
     if(g) p.wg=(p.wg||0)+g; if(big) p.wb=(p.wb||0)+1; if(gc===0&&(p.role==='GK'||p.role==='DEF')) p.cs=(p.cs||0)+1;
     if(yours){ RAT_NOW.push({name:p.name,num:p.num,r}); clubApp(d,p,g||0);
-      if(p.chal&&r>=7&&(d.weeks||0)-p.chal.w<=4&&p.chal.n<2){ p.chal.n++; p.mor=clamp(Math.round(((p.mor??MOR0)+0.4*p.chal.k)*100)/100,1,10); p.fm=Math.round((p.fm+0.15*p.chal.k)*100)/100; } } }   // (v285: CHALLENGE HIM, answered)
+      if(p.chal&&r>=7&&(d.weeks||0)-p.chal.w<=4&&p.chal.n<2){ p.chal.n++; p.mor=clamp(Math.round(((p.mor??MOR0)+0.4*p.chal.k)*100)/100,1,10); p.fm=Math.round((p.fm+0.15*p.chal.k)*100)/100; }   // (v285: CHALLENGE HIM, answered)
+      if(p.tgt){ p.tgt.n++; p.tgt.got+=p.tgt.gl?(g||0):(r>=7?1:0); if(p.tgt.got>=TGT_N) talkTgtEnd(d,p,true); else if(p.tgt.n>=TGT_GAMES) talkTgtEnd(d,p,false); } } }   // (v286: SET A TARGET, counted)
   // a game's ratings, both sides (m: [home, away, their goals, ...]; live: the one you played)
   function mgRateGame(d,m,xh,xa,live,big){
     const side=(id,xi,gf,gc)=>{ const res=gf>gc?1:gf<gc?-1:0, yours=id===d.clubId, vs=!yours&&(m[0]===d.clubId||m[1]===d.clubId);   // (vs: against you -- you learn about him)
@@ -19331,12 +19339,15 @@
       h+='<div class="mgAct mindTalk"><span class="mgActL"><b style="color:'+morCol(mor)+'">'+morWord(mor).toUpperCase()+'</b> · '+mgEsc(mgWhy(d,p))+'</span>'
         +'<span class="mgActC">'+(open?'<button class="mgBtn" data-mg="talkx">CANCEL</button>'
           :left?'<button class="mgBtn" data-mg="talkopen" data-pid="'+p.id+'">TALK TO HIM</button>'
+          :!talkCan(d,p,'captain')?'<button class="mgBtn" data-mg="talkopen" data-pid="'+p.id+'" data-xpl="'+xq('No talks left this month (the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'): the captain can still have a word.')+'">CAPTAIN’S WORD</button>'   // (v286: it costs no talk)
           :'<span class="mindDone" data-xpl="'+xq('Two talks a month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.')+'">NO TALKS LEFT</span>')+'</span></div>'
         +(said&&!open?'<div class="mindSaid">'+said.map(mgEsc).join(' · ')+'</div>':'');
       if(open){ const g=talkGrace(d,p), ago=talkAgo(d,p);   // (v285: PLAYER TALKS -- how to put it, in his card's place)
-        return h+'<div class="tkPanel"><div class="tkHd"><span>HOW TO PUT IT</span><em'+(g<1?' class="soon"':'')+' data-xpl="'+xq(g<1?'You last talked to him '+(ago?ago+' week'+(ago>1?'s':'')+' ago':'this week')+': a lift now is '+graceWord(g)+' of what it would be. Three months on, all of it.':'No talk with him in the last three months: a lift is all it can be.')+'">'
-          +(g<1?'LAST TALK '+(ago?ago+' WK'+(ago>1?'S':'')+' AGO':'THIS WEEK')+' · '+graceWord(g).toUpperCase():'FULL EFFECT')+'</em></div>'
-          +'<div class="tkGrid">'+TALK_KINDS.map(([k,n,t])=>'<button class="tkOpt" data-mg="talkdo" data-k="'+k+'" data-pid="'+p.id+'"><b>'+n+'</b><span>'+t+'</span></button>').join('')+'</div></div>'; } }
+        const opt=([k,n,t])=>{ const why=talkCan(d,p,k), spent=!left&&!TALK_FREE(k), no=why||spent;   // (v286: ten ways; one that doesn't apply says why -- none left, greyed as they are)
+          return '<button class="tkOpt'+(no?' off':'')+'"'+(no?' disabled':'')+' data-mg="talkdo" data-k="'+k+'" data-pid="'+p.id+'"><b>'+n+'</b><span>'+mgEsc(why||t)+'</span></button>'; };
+        return h+'<div class="tkPanel"><div class="tkHd"><span>HOW TO PUT IT</span>'+(!left?'<em class="soon" data-xpl="'+xq('Two talks a month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'. The captain’s word costs none.')+'">NO TALKS LEFT</em>':'<em'+(g<1?' class="soon"':'')+' data-xpl="'+xq(g<1?'You last talked to him '+(ago?ago+' week'+(ago>1?'s':'')+' ago':'this week')+': a lift now is '+graceWord(g)+' of what it would be. Three months on, all of it.':'No talk with him in the last three months: a lift is all it can be.')+'">'
+          +(g<1?'LAST TALK '+(ago?ago+' WK'+(ago>1?'S':'')+' AGO':'THIS WEEK')+' · '+graceWord(g).toUpperCase():'FULL EFFECT')+'</em>')+'</div>'
+          +'<div class="tkWrap"><div class="tkGrid plPane">'+TALK_KINDS.map(opt).join('')+'</div><div class="plFade end"><b class="plMore"></b></div></div></div>'; } }
     h+='<div class="mgFacts">'
       +Object.keys(HV_WORDS).map(k=>{ const l=hvLvl(hv[k]); return mgFact(HV_WORDS[k][0],HV_WORDS[k][1][l],HV_PLAIN[k]?'var(--ink)':HV_COL[l]).replace('<div class="mgFact','<div data-xpl="'+mgEsc(HV_DOES[k])+'" class="mgFact'); }).join('')
       +(f.mine?mgArmband(d,p):'')+'</div>';   // (v269: the armband here too, beside his VOICE)   // (v155: a tap says what it does)
@@ -19594,7 +19605,7 @@
   function morWeek(d){ const R=d.roster; if(!R.length) return; const avg=R.reduce((a,p)=>a+p.ovr,0)/R.length, gw=d.mgw||0;
     for(const p of R){ const h=hvOf(p), m=p.mor??MOR0;
       const expect=clamp(0.55+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect;
-      let dm=(share-expect)*(share<expect&&hasTrait(p,d,'frust')?0.9:0.6)+((p.fm??FORM_BASE)-FORM_BASE)*0.2+((d.tm??MOR0)-m)*0.12-(p.inj?0.05:0);
+      let dm=(share-expect)*(share<expect&&hasTrait(p,d,'frust')?0.9:0.6)+((p.fm??FORM_BASE)-FORM_BASE)*0.2+((d.tm??MOR0)-m)*0.12-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
       dm*=morSwing(p,d);
       const back=(MOR0-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
       p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
@@ -19606,8 +19617,9 @@
   // A WORD WITH HIM (v103; v70's check-ins before): an unhappy man asks to see you, in the Monday papers (two at most a
   // week: see THE MONDAY PAPERS). Talk to him and you hear how he's feeling and why, his fitness, the coaches' word on
   // how he's coming on, and a little more of his character; it lifts him a little (more if he needs it) -> the lines
+  const talkFret=(d,p)=>(p.until||0)<=d.season&&!(p.fut>(d.weeks||0));   // (his contract's last season, and you've not talked about his future -- v286)
   function mgWhy(d,p){ const h=hvOf(p), m=p.mor??MOR0, lu=ensureLineup(d), inXI=[lu.gk,...lu.atk].some(ri=>d.roster[ri]===p);
-    return p.wantsOut?'wants to leave':p.inj?'hates being injured':m<5.5&&!inXI&&h.am>=6?'wants more games':(p.fm??FORM_BASE)<5.8?'his form gets to him':(d.tm??MOR0)<4.5?'results get to him':(p.until||0)<=d.season?'his contract':m>=7?'loving his football':m<5.5?'something on his mind':'all’s well'; }
+    return p.wantsOut?'wants to leave':p.inj?'hates being injured':m<5.5&&!inXI&&h.am>=6?'wants more games':(p.fm??FORM_BASE)<5.8?'his form gets to him':(d.tm??MOR0)<4.5?'results get to him':talkFret(d,p)?'his contract':m>=7?'loving his football':m<5.5?'something on his mind':'all’s well'; }
   // (v150: once a week -- a second word the same week does nothing: "You've spoken to him this week". It lifted him every
   // time, so his mood was yours to pump)
   const TALK_AGAIN='You’ve spoken to him this week.', talkedThisWeek=(d,p)=>p.talkWk!=null&&p.talkWk===(d.weeks||0);
@@ -19628,6 +19640,22 @@
   // little).
   // REPRIMAND HIM: he's angrier for it; if he's toxic (wants out, or low and hot-headed or easily frustrated) the rest of
   // the room is glad of it; if he's liked (the armband, a strong voice, a leader) it's a disaster for him and the room.
+  // (v286) SIX MORE, ten in a list that scrolls on his card (what doesn't apply greyed, saying why):
+  // PRAISE HIM, in front of the squad: a lift (most when he's in form, little when he's off it) -- and his rivals for a
+  // place (his position's men) sulk, the driven most; half as much if he's liked.
+  // SET A TARGET: three goals in his next five games (a forward), three rated 7 or better (anyone else). A lift now if
+  // he's driven, little if not; met, a lift and form; missed, it backfires (the driven harder). One at a time; it lapses
+  // if he doesn't get the games.
+  // HIS FUTURE: a man in his contract's last season frets a little each week ("his contract"); talking about it settles
+  // him (a lift) and takes it off his mind for twelve weeks. Anyone else, a little.
+  // MENTOR A KID: a man of 24 or more takes the youngest in his position (21 or under, else the youngest there is) under
+  // his wing -- if he's a leader (as the room likes: the armband, a strong voice, the trait), both are lifted and the kid
+  // comes on a fifth faster for twelve weeks; if not, nothing comes of it. One kid a man.
+  // CAPTAIN'S WORD: costs none of your two -- the captain has the word, once a week for the squad, never to himself. A
+  // captain the room likes (a strong voice or a leader, and not toxic) lifts the man, more if he's low; one it doesn't,
+  // makes it a little worse.
+  // HINT AT THE LIST: an unsettled man (low, or wanting games) who's driven or very low hands in a transfer request; a
+  // lazy one (WORK poor) is jolted -- form up, and he trains like a worker for six weeks; anyone else is worried.
   // THE GRACE PERIOD: a talk to a man you've talked to lately does less -- a quarter within a month of the last, a half
   // within two, three-quarters within three, all of it after that (a lift, never a blow: a backfire is as bad as ever).
   // (v152-v284: TALK TO HIM, one kind, once a week a man and as often as you liked: it always lifted him.)
@@ -19639,39 +19667,94 @@
   const FORM_OFF=6, talkSoft=p=>hvLvl(hvOf(p).rs)<=1, talkHard=p=>hvLvl(hvOf(p).rs)>=3, talkOff=p=>(p.fm??FORM_BASE)<FORM_OFF;
   const talkToxic=(d,p)=>!!p.wantsOut||((p.mor??MOR0)<4.5&&(hvOf(p).te<4.5||hasTrait(p,d,'hot')||hasTrait(p,d,'frust')));
   const talkLiked=(d,p)=>d.cap===p.id||d.vice===p.id||hvOf(p).ch>=6.5||hasTrait(p,d,'leader')||hasTrait(p,d,'charis');
-  const TALK_KINDS=[['comfort','COMFORT HIM','The safe one: best when he’s low and sensitive.'],   // (two lines each at most: the card's tabs stay on it)
+  const TALK_KINDS=[['comfort','COMFORT HIM','The safe one: best when he’s low and sensitive.'],   // (two lines each at most; v286: ten, in a list that scrolls)
+    ['praise','PRAISE HIM','A lift in front of the squad; his rivals for a place sulk.'],
     ['challenge','CHALLENGE HIM','Off form, thick-skinned: it lifts him, more if he plays well.'],
+    ['target','SET A TARGET','A driven man rises to it; if he misses, it backfires.'],
     ['promise','PROMISE GAMES','A lift now; start him in two of the next four weeks.'],
-    ['reprimand','REPRIMAND HIM','He’s angrier. The room likes it if he’s toxic, not if he’s liked.']];
+    ['future','HIS FUTURE','Settles a man worried about his contract, for a while.'],
+    ['mentor','MENTOR A KID','A leader lifts them both and brings the kid on; else wasted.'],
+    ['captain','CAPTAIN’S WORD','Uses no talk; works only if the room likes the captain.'],
+    ['reprimand','REPRIMAND HIM','He’s angrier. The room likes it if he’s toxic, not if he’s liked.'],
+    ['listhint','HINT AT THE LIST','Jolts a lazy man; an unsettled one may ask to leave.']];
+  const TALK_FREE=k=>k==='captain';   // (v286: the captain's word costs you none of your two)
+  const MENTOR_AGE=24, KID_AGE=21, MENTOR_WKS=12, FUTURE_WKS=12, TGT_N=3, TGT_GAMES=5, JOLT_WKS=6;
+  const capOf=d=>d.roster.find(q=>q.id===d.cap)||null;
+  const capLiked=(d,c)=>!!c&&!talkToxic(d,c)&&(hvOf(c).ch>=6||hasTrait(c,d,'leader')||hasTrait(c,d,'charis'));
+  const talkDriven=p=>hvOf(p).am>=6.5, talkLazy=p=>hvLvl(hvOf(p).pro)<=1;
+  // his rivals for a place: the men in his position (his role's, if he's the only one)
+  function talkRivals(d,p){ const pos=p.subRole||p.role, R=d.roster.filter(q=>q!==p&&(q.subRole||q.role)===pos); return R.length?R:d.roster.filter(q=>q!==p&&q.role===p.role); }
+  // the youngster he'd take on: 21 or under, no mentor already -- in his position if there is one, else the youngest
+  function talkKid(d,p){ const w=d.weeks||0, K=d.roster.filter(q=>q!==p&&(q.age||99)<=KID_AGE&&!(q.ment&&q.ment.until>w&&d.roster.some(m=>m.id===q.ment.by)));
+    const by=(a,b)=>(a.age||0)-(b.age||0)||(b.pot||0)-(a.pot||0); return K.filter(q=>(q.subRole||q.role)===(p.subRole||p.role)).sort(by)[0]||K.filter(q=>q.role===p.role).sort(by)[0]||K.sort(by)[0]||null; }
+  // why a way of talking to him doesn't apply (null: it does) -- the month's count is checked apart
+  function talkCan(d,p,k){ const w=d.weeks||0;
+    if(k==='captain'){ const c=capOf(d); if(!c) return 'You haven’t named a captain.'; if(c===p) return 'He’s the captain himself.'; if(d.capWk===w) return 'The captain’s had a word this week.'; return null; }
+    if(k==='mentor'){ if((p.age||0)<MENTOR_AGE) return 'He’s '+(p.age||0)+': too young to mentor.';
+      const on=d.roster.find(q=>q.ment&&q.ment.by===p.id&&q.ment.until>w); if(on) return 'He’s mentoring '+on.name+' already.';
+      if(!talkKid(d,p)) return 'No one '+KID_AGE+' or under to take on.'; }
+    if(k==='target'&&p.tgt) return 'He’s chasing one: '+p.tgt.got+' of '+TGT_N+', '+(TGT_GAMES-p.tgt.n)+' game'+(TGT_GAMES-p.tgt.n===1?'':'s')+' left.';
+    if(k==='listhint'&&p.wantsOut) return 'He wants to leave already.';
+    return null; }
   const morAdd=(p,v)=>{ p.mor=clamp(Math.round(((p.mor??MOR0)+v)*100)/100,1,10); };
   // a talk: an error, or what came of it (lines)
   function mgTalkDo(d,p,k){ if(!TALK_KINDS.some(t=>t[0]===k)) return {err:'Not a way to talk to him.'};
-    if(!talksLeft(d)) return {err:'No talks left this month: '+TALKS_MONTH+' a month, new in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'};
-    const g=talkGrace(d,p), m0=p.mor??MOR0, low=m0<5.5, off=talkOff(p), soft=talkSoft(p), hard=talkHard(p), h=hvOf(p), L=[], tm0=d.tm??MOR0;
-    let dm=0, room=0;
+    const free=TALK_FREE(k);
+    if(!free&&!talksLeft(d)) return {err:'No talks left this month: '+TALKS_MONTH+' a month, new in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'};
+    { const no=talkCan(d,p,k); if(no) return {err:no}; }
+    const w=d.weeks||0, g=free?1:talkGrace(d,p), m0=p.mor??MOR0, low=m0<5.5, off=talkOff(p), soft=talkSoft(p), hard=talkHard(p), h=hvOf(p), L=[], tm0=d.tm??MOR0;
+    const sgn=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1), moved=(q,v)=>{ const a=q.mor??MOR0; morAdd(q,v); return Math.round(((q.mor??MOR0)-a)*10)/10; };
+    let dm=0, room=0, after=[];
     if(k==='comfort'){ dm=(low||off?(soft?1:0.6):0.2)*g; L.push(low||off?(soft?'It meant a lot to him.':'He appreciated it.'):'He’s fine, but thanks you.'); }
-    else if(k==='challenge'){ if(off&&!soft){ dm=(hard?0.7:0.4)*g; p.chal={w:d.weeks||0, k:g, n:0}; L.push(hard?'He took it head on: he wants to prove you right.':'He took it on board.'); }
+    else if(k==='challenge'){ if(off&&!soft){ dm=(hard?0.7:0.4)*g; p.chal={w, k:g, n:0}; L.push(hard?'He took it head on: he wants to prove you right.':'He took it on board.'); }
       else if(soft){ dm=off?-0.8:-0.4; L.push('He took it to heart, and badly.'); }
       else { dm=h.am>=6.5?0.3*g:-0.1; L.push(h.am>=6.5?'He liked being pushed.':'He wasn’t sure what he’d done wrong.'); } }
     else if(k==='promise'){ if(p.prom){ dm=0.1*g; L.push('He’s heard that already: he’s waiting to see it.'); }
-      else { dm=(h.am>=6.5||/more games/.test(mgWhy(d,p))?0.9:0.5)*g; p.prom={w:d.weeks||0, k:0, n:0}; L.push('He’s holding you to it: two of the next four weeks.'); } }
+      else { dm=(h.am>=6.5||/more games/.test(mgWhy(d,p))?0.9:0.5)*g; p.prom={w, k:0, n:0}; L.push('He’s holding you to it: two of the next four weeks.'); } }
+    else if(k==='praise'){ const fm=p.fm??FORM_BASE, R=talkRivals(d,p), lik=talkLiked(d,p);   // (v286)
+      dm=(fm>=7?0.8:off?0.2:0.5)*g; L.push(fm>=7?'He’s earned it, and he knows it.':off?'He knows he’s off form: it rang a little hollow.':'He enjoyed that.');
+      let sum=0; for(const q of R) sum+=moved(q,-(talkDriven(q)?0.4:0.25)*(lik?0.5:1));
+      if(R.length) after.push((R.length===1?R[0].name:R.length+' rivals for his place')+' '+sgn(Math.round(sum/R.length*10)/10)+(lik?' (he’s liked: less)':'')); }
+    else if(k==='target'){ const gl=p.role==='ATT', dr=talkDriven(p); p.tgt={w, gl:gl?1:0, got:0, n:0, k:g, dr:dr?1:0};
+      dm=(dr?0.5:0.1)*g; L.push((gl?'Three goals':'Three games rated 7 or better')+' in his next five: '+(dr?'he’s fired up.':'he’ll see what he can do.')); }
+    else if(k==='future'){ const worry=(p.until||0)<=d.season;
+      if(p.fut>w){ dm=0.1*g; L.push('You’ve said it already: he’s settled for now.'); }
+      else if(worry){ dm=0.8*g; p.fut=w+FUTURE_WKS; L.push('His contract’s off his mind, for now.'); }
+      else { dm=0.15*g; L.push('He’s not worried about it, but thanks you.'); } }
+    else if(k==='mentor'){ const q=talkKid(d,p);
+      if(talkLiked(d,p)){ dm=0.4*g; q.ment={by:p.id, w, until:w+MENTOR_WKS}; L.push('He’s taken '+q.name+' under his wing.'); after.push(q.name+' '+sgn(moved(q,0.5*g))); }
+      else L.push('He tried with '+q.name+', but he’s no teacher: it came to nothing.'); }
+    else if(k==='captain'){ const c=capOf(d); d.capWk=w;
+      if(capLiked(d,c)){ dm=low||off?0.6:0.25; L.push(c.name+' had a word: it went down well.'); }
+      else { dm=-0.2; L.push(c.name+' had a word: he didn’t want to hear it from him.'); } }
+    else if(k==='listhint'){ const uns=m0<5||/more games/.test(mgWhy(d,p));
+      if(uns&&(h.am>=6||m0<4.5)&&!p.loan&&!p.hometown){ dm=-0.8; p.wantsOut=true; mgNews(d,p.name+' has handed in a transfer request.'); L.push('He took it as a door: he’s handed in a transfer request.'); }
+      else if(talkLazy(p)){ dm=-0.2; p.fm=Math.min(10,Math.round(((p.fm??FORM_BASE)+0.3)*100)/100); p.jolt=w+JOLT_WKS; L.push('That woke him up: he’ll train harder for a while.'); after.push('Form +0.3'); }
+      else { dm=-0.5; L.push(uns?'He’s more unsettled than ever.':'He’s worried now, and didn’t deserve it.'); } }
     else { const tox=talkToxic(d,p), lik=talkLiked(d,p);
       if(lik){ dm=-1.5; room=-0.3; L.push('He’s furious, and the dressing room is on his side.'); }
       else if(tox){ dm=-0.8; room=0.15*g; L.push('He’s angry; the rest of the room is glad you said it.'); }
       else { dm=-1; room=-0.05; L.push('He’s angry, and didn’t see it coming.'); }
       if(room) for(const q of d.roster) if(q!==p) morAdd(q,room);
       d.tm=clamp(Math.round((tm0+room*2)*100)/100,1,10); }
-    morAdd(p,dm); p.talkWk=d.weeks||0; d.tk=d.tk&&d.tk.m===talkMonth(d)?d.tk:{m:talkMonth(d),n:0}; d.tk.n++;
+    morAdd(p,dm); if(!free){ p.talkWk=w; d.tk=d.tk&&d.tk.m===talkMonth(d)?d.tk:{m:talkMonth(d),n:0}; d.tk.n++; }
     const up=Math.round(((p.mor??MOR0)-m0)*10)/10;
-    L.push('Mood '+(up>0?'+':up<0?'−':'±')+Math.abs(up).toFixed(1)+(g<1&&dm>0?' (a talk so soon: '+graceWord(g)+')':''));
-    if(room){ const r=Math.round(((d.tm??MOR0)-tm0)*10)/10; L.push('The room '+(r>0?'+':r<0?'−':'±')+Math.abs(r).toFixed(1)); }
+    L.push('Mood '+sgn(up)+(!free&&g<1&&dm>0?' (a talk so soon: '+graceWord(g)+')':''));
+    L.push(...after);
+    if(room){ const r=Math.round(((d.tm??MOR0)-tm0)*10)/10; L.push('The room '+sgn(r)); }
     return {L}; }
+  // a target met or missed (v286): met, a lift (more for a driven man) and form; missed, it backfires
+  function talkTgtEnd(d,p,met){ const t=p.tgt; delete p.tgt; if(!t) return;
+    if(met){ morAdd(p,(t.dr?0.8:0.5)*t.k); p.fm=Math.min(10,Math.round(((p.fm??FORM_BASE)+0.2)*100)/100); mgNews(d,p.name+' hit the target you set him.'); }
+    else { morAdd(p,t.dr?-0.8:-0.5); mgNews(d,p.name+' missed the target you set him, and he feels it.'); } }
   // each Monday (from morWeek): a promise kept or broken over four weeks with a game in them; a challenge's four weeks over
   function talkWeek(d,p,gw,share){ const w=d.weeks||0;
     if(p.prom&&gw){ p.prom.k++; if(share>=0.5) p.prom.n++;
       if(p.prom.n>=2){ morAdd(p,0.3); delete p.prom; }
       else if(p.prom.k>=4){ morAdd(p,-1.5); delete p.prom; mgNews(d,p.name+' says '+d.clubName+' broke a promise to him.'); } }
-    if(p.chal&&w-p.chal.w>4) delete p.chal; }
+    if(p.chal&&w-p.chal.w>4) delete p.chal;
+    if(p.tgt&&w-p.tgt.w>10) delete p.tgt;   // (v286: a target he never got the games for lapses)
+    if(p.ment&&w>=p.ment.until) delete p.ment; if(p.fut!=null&&w>=p.fut) delete p.fut; if(p.jolt!=null&&w>=p.jolt) delete p.jolt; }
 
   // ===== INJURIES =========================================================================================================
   // A man can get hurt: mostly in a game, now and then in training. A full game's risk (INJ_GAME) goes up when he's tired,
@@ -24557,7 +24640,7 @@
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
       case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='squad'&&curTab.squad==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
-      case 'talkopen': if(!talksLeft(d)){ say('No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'); break; } MGUI.talkOpen=pid; mgSide='mind'; break;   // (v285: PLAYER TALKS, from his card -- v152-v284 TALK TO HIM, one kind)
+      case 'talkopen': if(!talksLeft(d)&&talkCan(d,d.roster.find(x=>x.id===pid)||{},'captain')){ say('No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'); break; } MGUI.talkOpen=pid; mgSide='mind'; break;   // (v285: PLAYER TALKS, from his card -- v152-v284 TALK TO HIM, one kind)
       case 'talkx': MGUI.talkOpen=null; break;
       case 'talkdo': { const p=d.roster.find(x=>x.id===pid); if(!p) break; const r=mgTalkDo(d,p,ds.k); if(r.err){ say(r.err); break; }
         MGUI.talkOpen=null; MGUI.talk={pid, w:d.weeks||0, L:r.L}; mgSave(d); break; }

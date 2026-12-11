@@ -5,9 +5,10 @@
 // nobody picked, the dressing room: its mood, what it's worth on the day, the captain and his vice, how many at each mood,
 // who wants out and who's waiting for a word. A man tapped: his card on its PERSONALITY side (v285: BACK, RATINGS and
 // PERSONALITY over it) -- his mood and why, TALK TO HIM, his character, the ARMBAND. v285: PLAYER TALKS, two a month (TALKS
-// n / 2 in the well): TALK TO HIM opens HOW TO PUT IT (COMFORT, CHALLENGE, PROMISE GAMES, REPRIMAND); one picked and he's
-// SPOKEN, the count down one; him again so soon, a quarter of the effect; none left, NO TALKS LEFT. C on his card and the
-// armband's his; tapped again, the dressing room back. And on a phone it all fits. On a copy the test can reach.
+// n / 2 in the well): TALK TO HIM opens HOW TO PUT IT (v286: ten ways, see manager-talks.mjs); one picked and he's
+// SPOKEN, the count down one; him again so soon, a quarter of the effect; none left, only the captain's word (it costs
+// none), and once he's had it, NO TALKS LEFT. C on his card and the armband's his; tapped again, the dressing room
+// back. And on a phone it all fits. On a copy the test can reach.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -33,6 +34,7 @@ await page.waitForSelector('#careerHub.show', { timeout: 5000 });
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); window.__pwOff=true;
   d.offers=[]; d.bids=[]; d.spOff=[]; for(const p of d.roster){ delete p.cAsk; delete p.inj; delete p.wantsOut; delete p.talkWk; p.mor=MOR0; }
   const R=d.roster; R[0].mor=3.2; R[0].wantsOut=true; R[1].mor=3.6; R[2].mor=4.6; R[3].mor=8.9; d.tm=5.8;
+  d.cap=R[5].id; d.vice=R[6].id;   // (the armbands on men the test leaves be: the captain's word is for the four)
   window.ID=R.slice(0,4).map(p=>p.id); mgSave(d); renderHub(); return 1; })()`);
 await page.waitForTimeout(150);
 const ID = await K('ID'), N = await K('CAREER.data.roster.length');
@@ -80,8 +82,8 @@ ok(c && /PERSONALITY/.test(c.side) && c.sides === 'BACK,RATINGS,PERSONALITY' && 
 const m0 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`);
 await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(200);
 c = await card();
-ok(c && c.cancel && !c.talk && c.opts === 'COMFORT HIM,CHALLENGE HIM,PROMISE GAMES,REPRIMAND HIM' && c.grace === 'FULL EFFECT' && c.facts === 0,
-  'TALK TO HIM (v285): HOW TO PUT IT in his character\'s place, ' + (c && c.opts) + ', ' + (c && c.grace) + ', CANCEL where the button was');
+ok(c && c.cancel && !c.talk && c.opts === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST' && c.grace === 'FULL EFFECT' && c.facts === 0,
+  'TALK TO HIM (v285; v286 ten): HOW TO PUT IT in his character\'s place, ' + (c && c.opts) + ', ' + (c && c.grace) + ', CANCEL where the button was');
 await page.click('#bpBody [data-mg="talkx"]'); await page.waitForTimeout(150); c = await card();
 ok(c && c.talk && !c.opts && c.facts >= 10 && c.pill === 'TALKS 2 / 2', 'CANCEL: his card as it was, no talk spent (' + (c && c.pill) + ')');
 await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(150);
@@ -95,8 +97,12 @@ await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(150)
 const g2 = c && c.grace;
 await page.click('#bpBody .tkOpt[data-k="comfort"]'); await page.waitForTimeout(250);
 c = await card(); const m2 = await K(`CAREER.data.roster.find(p=>p.id===${ID[1]}).mor`);
-ok(g2 === 'LAST TALK THIS WEEK · A QUARTER' && /a talk so soon: a quarter/.test(c.said) && m2 > m1 && m2 - m1 < m1 - m0 && c.pill === 'TALKS 0 / 2*' && !c.talk && c.done === 'NO TALKS LEFT',
-  'him again the same week: ' + g2 + ' (' + m1 + ' to ' + m2 + '); then ' + (c && c.pill) + ' and NO TALKS LEFT on his card');
+const capBtn = await page.evaluate(() => (document.querySelector('#bpBody .mindTalk [data-mg="talkopen"]') || {}).textContent || '');
+ok(g2 === 'LAST TALK THIS WEEK · A QUARTER' && /a talk so soon: a quarter/.test(c.said) && m2 > m1 && m2 - m1 < m1 - m0 && c.pill === 'TALKS 0 / 2*' && capBtn === 'CAPTAIN’S WORD',
+  'him again the same week: ' + g2 + ' (' + m1 + ' to ' + m2 + '); then ' + (c && c.pill) + ', and on his card only the captain\'s word (v286: ' + capBtn + ', it costs no talk)');
+await K('CAREER.data.capWk=CAREER.data.weeks||0'); await K('paintBuilding()'); await page.waitForTimeout(150); c = await card();
+ok(c && !c.talk && c.done === 'NO TALKS LEFT', 'the captain\'s had his word this week too: NO TALKS LEFT on his card');
+await K('delete CAREER.data.capWk');
 await page.click('#bpBody .mgPaneR [data-mg="cap"]'); await page.waitForTimeout(200);
 r = await page0(); const cap = await K('CAREER.data.cap');
 ok(cap === ID[1] && /^C\b/.test(r.tags[r.ids.indexOf(ID[1])]), 'C on his card: the armband is his (C on his row)');

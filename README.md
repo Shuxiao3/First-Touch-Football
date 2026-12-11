@@ -557,6 +557,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   training pitch's level following the clubhouse's (up to 4). A coach's card says WHAT HE TRAINS, each stat as POOR,
   AVG, GOOD or GREAT, never a number. The match's SUBS chip, the stadium's ground plan (the pitch keeps its shape on
   any screen) and the Contracts and Transfers lists (in columns) match their templates.
+- **SIX MORE PLAYER TALKS (v286).** TALK TO HIM now offers ten ways to put it, in a list that scrolls on his card
+  (what doesn't apply is greyed, saying why). PRAISE HIM: a lift in front of the squad, most when he's in form, but his
+  rivals for a place sulk (half as much if he's liked). SET A TARGET: three goals in his next five games for a forward,
+  three games rated 7 or better for anyone else; a driven man is lifted now, and meeting it lifts him again and his
+  form, while missing it backfires. HIS FUTURE: a man in the last season of his contract now frets a little each week;
+  talking about his future settles him and takes it off his mind for twelve weeks. MENTOR A KID: a man of 24 or more
+  takes the youngest in his position (21 or under) under his wing; if he's a leader both are lifted and the kid comes on
+  faster for twelve weeks, and if he isn't, nothing comes of it. CAPTAIN'S WORD: uses none of your two talks, once a
+  week, and works only if the room likes the captain (one it doesn't makes things a little worse); with no talks left,
+  his card offers CAPTAIN'S WORD in TALK TO HIM's place. HINT AT THE LIST: a lazy man is jolted (form up, and he trains
+  harder for six weeks), an unsettled and driven one hands in a transfer request, anyone else is worried.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4005,6 +4016,22 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v286: six more player talks.** TALK_KINDS has ten (comfort, praise, challenge, target, promise, future, mentor,
+  captain, reprimand, listhint); TALK_FREE (captain) costs no talk and sets no p.talkWk, only d.capWk (once a week).
+  talkCan(d,p,k) gives why one doesn't apply (no captain or him, the captain's word this week; mentor under MENTOR_AGE 24,
+  mentoring already, or no talkKid; a target open; wants out already), shown on the .tkOpt.off button (disabled) in its
+  line's place; with no talks left the rest are greyed as they are and .tkHd says NO TALKS LEFT. talkRivals (his
+  subRole's men, else his role's), talkKid (21 or under, no live mentor, his subRole, then role, then youngest),
+  capLiked (not talkToxic, voice 6 or a leader or charismatic), talkDriven (am 6.5), talkLazy (hvLvl pro 1 or less).
+  mgTalkDo: praise moves rivals -0.25 (driven -0.4), half if talkLiked; target sets p.tgt {w,gl,got,n,k,dr}, counted in
+  mgRated (goals for ATT, else ratings of 7+) and ended by talkTgtEnd (met +0.8/+0.5 x k and form +0.2; missed -0.8/-0.5;
+  news either way); future sets p.fut (FUTURE_WKS 12) when talkFret (until <= season, no live p.fut), which mgWhy uses
+  for "his contract" and morWeek for -0.02 a week; mentor sets the kid's p.ment {by,w,until} (12 weeks) when talkLiked,
+  and devTick's gain is x1.2 (mentF) while the mentor is still in the squad; listhint sets wantsOut (and news) for an
+  unsettled man who's driven or under 4.5, else for a lazy man p.jolt (JOLT_WKS 6: devTick trains him at pro+2) and form
+  +0.3. talkWeek drops a lapsed target (10 weeks) and spent ment, fut and jolt. The talk panel: .tkWrap holds .tkGrid
+  (a .plPane, scrolling) and its .plFade; plFoot counts .tkOpt; .mgCard:has(.tkPanel) shrinks to the box so the card's
+  tabs stay on it. tests/manager-talks.mjs.
 - **v285: GAMEPLAN in three columns; player talks; quick subs by themselves; loyalty and presence on the hub.**
   MG_BLDGS plan tabs are Tactics and Selection (Formation's tab gone; renderBuildingBody sends Tactics to
   renderTactics(d,tacPhase,'gp')). renderTactics' mode 'gp' builds .tacB1.tacMt.tplPage.gp3.gpform: .tbLeft the tvP

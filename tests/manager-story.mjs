@@ -166,15 +166,14 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   ok(mind.side === 'mind' && mind.lit === 'PERSONALITY' && mind.facts.length === 10 && mind.facts.some(f => /^ARMBAND:/.test(f)) && /^(DELIGHTED|CONTENT|SETTLED|UNSETTLED|UNHAPPY) · ./.test(mind.mood) && mind.talk && ['TEMPER', 'WORK', 'LEARNS', 'DRIVE', 'LOYALTY', 'VOICE', 'GRIT', 'BODY', 'SETTLES'].every(k => mind.facts.some(f => f.startsWith(k + ':')))
      && !mind.facts.some(f => /\d/.test(f.split(':')[1])) && (mind.tr.length > 0 || mind.ev.length === 1) && !mind.tags && /^PLAYS/.test(mind.pos) && mind.fits && !mind.cut.length,
     w + 'x' + h + ': PERSONALITY: his mood and why with TALK TO HIM (v152: "' + mind.mood + '"), his character in words, never numbers (' + mind.facts.slice(0, 4).join(', ') + '...), the ARMBAND (v269), his traits (' + (mind.tr.join(' / ') || mind.ev[0]) + '), all on the card');
-  // (v285) TALK TO HIM opens HOW TO PUT IT on the card: four ways, and it fits as the card does; CANCEL and he's as he was
+  // (v285) TALK TO HIM opens HOW TO PUT IT on the card (v286: ten, in a list that scrolls), and it fits as the card does; CANCEL and he's as he was
   await page.click('.mgPaneR [data-mg="talkopen"]'); await page.waitForTimeout(120);
   const tk = await page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
     return { n: c.querySelectorAll('.tkPanel .tkOpt').length, x: !!c.querySelector('[data-mg="talkx"]'), fits: P.scrollHeight <= P.clientHeight + 1 && P.scrollWidth <= P.clientWidth + 1,
       cut: [...c.querySelectorAll('.tkOpt b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }; });
   await page.click('.mgPaneR [data-mg="talkx"]'); await page.waitForTimeout(100); const tk2 = await mindOf();
-  if(!tk.fits) info(w + 'x' + h + ': KNOWN (v285): HOW TO PUT IT runs past the card\'s foot here, over its tabs');
-  ok(tk.n === 4 && tk.x && !tk.cut.length && tk2.talk && tk2.facts.length === 10,
-    w + 'x' + h + ': TALK TO HIM (v285): HOW TO PUT IT, four ways on the card, CANCEL (' + JSON.stringify(tk) + '); CANCEL: his character back');
+  ok(tk.n === 10 && tk.x && tk.fits && !tk.cut.length && tk2.talk && tk2.facts.length === 10,
+    w + 'x' + h + ': TALK TO HIM (v285): HOW TO PUT IT, the ten ways (v286) in a list on the card, nothing past its foot, CANCEL (' + JSON.stringify(tk) + '); CANCEL: his character back');
   await page.click('.mgPaneR .sqMan, .mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(100); const back = await page.$eval('.mgPaneR .mgCard', c => c.dataset.side);
   ok(back === 'rate', '...and RATINGS turns it back to his ratings');
   await page.click('.mgPaneR .mgSides [data-mside="career"]'); await page.waitForTimeout(80);   // (back to his career, for the checks below)
