@@ -573,6 +573,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
+- **YOU GO ROUND THE BALL, NOT THE BALL ROUND YOU (v288).** That ball beside or behind your man now stays where it is
+  (on the run it stops with him) and he steps round it, facing it, to the side of it you're pushing from, then goes
+  with it in front of him. Not pushing, he turns where he stands to face it. How quickly he gets round is his Agility
+  (round one behind him in about 0.55 s at 5.5, 1.1 s at 1, 0.45 s at 10). In v287 he stood still and the ball came
+  round him to his front. The computer's men settle as they did.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4021,6 +4026,21 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v288: round the ball.** stepOutfield: with ballFirst, roundBall sets his velocity and facing instead of the stick's
+  steering (and returns MAX: sprintSpeedOf x capFatigue). Pushing, his angle round the ball's spot this frame (its pace
+  cut by exp(-SETTLE_BRAKE x dt)) turns toward the side opposite the stick at settleRateOf (the settleTurn dial, back from
+  gone at 6 rad/s, Agility 1 half, 10 1.5 times) x capFatigue, eased below ROUND_EASE 0.6 rad of the way to 0.35 of it;
+  nearly opposite already (over 2.6 rad), the way he was going round (p.roundDir, 0.1 s) or the way he faces. His
+  distance comes in to p.r+ball.r+5 at ROUND_IN 10/s, and he faces the ball turning at max(0.6+16 ag, 1.5 ballTurnOf,
+  1.5 settleRateOf). Sets p.roundT; carry then, for the controlled man with withBall and roundT===simNow, only cuts the
+  ball's pace by exp(-SETTLE_BRAKE x dt), sets carryAngle to the ball's angle, zeroes carrySpin, stepPhase and
+  touchKnock, and sets touchOff to the gap past p.r+ball.r+5, so the carry takes it from where it is once he's let go.
+  settleOf's front is SETTLE_FRONT_YOU (10 deg) for the controlled man withBall, SETTLE_FRONT (30) for the rest, in the
+  return value too. On the frame he's let go (p.roundWas), his velocity is cut to its part along the stick (0 without
+  it). The v287 MAX cap and the zero acceleration are gone. tests/classic-settle.mjs measures away by pace up the pitch.
+  ownFront(p) hands him the ball at his feet the way he faces (then own): the labs' serves, the practices' feeds, feed()
+  and free play's kick-off used own() with the ball wherever it last was, so it could land behind him, and the Crossing
+  Lab's 24 m serve then sat just past CROSS_MAX.
 - **v287: ball in place first.** stepOutfield: ballFirst (the controlled man, withBall, settleOf above 0, so a fresh ball
   more than SETTLE_FRONT off the way he's pushing) caps MAX at his speed times exp(-SETTLE_BRAKE x dt), SETTLE_BRAKE 14,
   and takes his acceleration to 0; his facing and the carry bring the ball round as before (ballLeash, ballTurnOf), and
