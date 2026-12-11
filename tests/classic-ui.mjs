@@ -596,7 +596,7 @@ for(const [w, h] of SIZES){
   // TEAM's instructions (v112: no man's own) -- no ratings, a row a setting and the one note for the row last touched
   const side = () => page.evaluate(() => { const flips = [...document.querySelectorAll('#cTacRight button[data-cside]')], f = flips[0], fr = f && f.getBoundingClientRect(), o = document.querySelector('#cTacRight .mgCardOvr');
     return { six: document.querySelectorAll('#cTacRight .sixC').length, det: document.querySelectorAll('#cTacRight .sixOpen .statRow').length,
-      instr: document.querySelectorAll('#cTacRight .tiRow').length, withP: !!document.querySelector('#cTacRight .tiWith .tiGoDef'), head: (document.querySelector('#cTacRight .tiHead') || {}).textContent || '', notes: document.querySelectorAll('#cTacRight .tiNote').length, ovr: !!o, body: !!document.querySelector('#cTacRight .mgCardHead img.cardBody'),
+      instr: document.querySelectorAll('#cTacRight .tiRow').length, withP: !document.querySelector('#cTacRight .tiPitch') && !!document.querySelector('#cTacRight [data-cti="dover"]'), head: (document.querySelector('#cTacRight .tiHead') || {}).textContent || '', notes: document.querySelectorAll('#cTacRight .tiNote').length, ovr: !!o, body: !!document.querySelector('#cTacRight .mgCardHead img.cardBody'),
       stars: !!document.querySelector('#cTacRight .stars'), name: (document.querySelector('#cTacRight .mgCardName') || {}).textContent || '',
       flips: flips.length, flip: f ? f.textContent : '', small: !!f && fr.height <= 24 && fr.width <= 90, under: !!f && !!o && fr.top >= o.getBoundingClientRect().bottom - 1,
       seen: [...document.querySelectorAll('#cTacRight .sixOpen .statRow')].every(e => e.getClientRects().length),
@@ -615,8 +615,8 @@ for(const [w, h] of SIZES){
   ok(s1.flips === 0 && !i1.there && i1.back && s1.six === 6 && !s1.instr && s1.body && s1.ovr && s1.stars && i2.there && i2.left && i2.inside && !i2.lit && !i2.back && !s2b.six,
     'his card: his figure, rating and stars, the six, in the menus\' place with ◀ TACTICS over it (v265, as in a match) -- nothing on it to turn it over; ◀ TACTICS: the menus, INSTRUCTIONS over BEST 9');
   ok(s2.six === 6 && s2.det === 4 && s2.seen && s2.bars === 4 && /DEFENDING/.test(s2.hd) && !s2.paged && s2.fits, '...tap one and what it\'s made of opens under the six, its name and a coloured bar for each rating, all of it on the card, no pages (DEF: ' + s2.det + ' ratings, ' + s2.bars + ' bars)');
-  ok(i3.lit && s3.flips === 0 && s3.six === 0 && !s3.det && s3.instr === 0 && s3.withP && /^TEAM · WITH THE BALL/.test(s3.head) && s3.notes === 0 && !i4.lit && i4.there && !s4.six,
-    'INSTRUCTIONS, lit: the team\'s where his card was -- with the ball (v161) nothing to set, what the side does instead and a button over to WITHOUT THE BALL (' + s3.head + '), no ratings; tapped again, the menus (v265)');
+  ok(i3.lit && s3.flips === 0 && s3.six === 0 && !s3.det && s3.instr >= 1 && s3.withP && /^TEAM · WITH THE BALL/.test(s3.head) && s3.notes === 1 && !i4.lit && i4.there && !s4.six,
+    'INSTRUCTIONS, lit: the team\'s where his card was -- with the ball (v284) its rows, DEF OVERLAP among them (' + s3.instr + ' rows), and the note, no lines\' pitch (' + s3.head + '), no ratings; tapped again, the menus (v265)');
   ok(!s1.paged && !s3.paged && s1.fits && s3.fits && !s3.desc, 'neither side goes over pages: all of it on the screen');
   ok(!tv.move, 'no MOVE / SWAP button: a man is moved by dragging him');
   // ROOM IN THE TOKENS: the number clear of the top edge, the name of the bottom -- the glyphs themselves, measured off
@@ -675,7 +675,7 @@ for(const [w, h] of SIZES){
   const wo = await walk('#cTacRight', '#bpBody .tpitch .ptk[data-tac]', '#bpBody .tbRight .tbIns');
   // (and the team's instructions, as in a match: ◀ TACTICS, then INSTRUCTIONS with the ball and without -- the lines' pitch above the rows, the tallest of them)
   await page.tap('#bpBody .tbRight .tacBack'); await page.waitForTimeout(80); await page.tap('#bpBody .tbRight .tbIns'); await page.waitForTimeout(150);
-  if(!await fits('#cTacRight') || !(await page.$('#cTacRight .tiGoDef'))) wo.bad.push('team with the ball'); else wo.views++;
+  if(!await fits('#cTacRight') || !(await page.$('#cTacRight [data-cti="dover"]'))) wo.bad.push('team with the ball'); else wo.views++;
   await page.tap('#bpBody [data-ctphase="def"]'); await page.waitForTimeout(150);
   if(!await fits('#cTacRight') || !(await page.$('#cTacRight .tiPitch'))) wo.bad.push('team without the ball'); else wo.views++;
   await page.tap('#bpBody .tbRight .tbIns'); await page.waitForTimeout(80); await page.tap('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(100);

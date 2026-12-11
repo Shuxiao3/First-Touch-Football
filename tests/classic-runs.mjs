@@ -142,7 +142,7 @@ r = await page.evaluate(() => { const T = window.__T; const go = runIns => { T.r
     const cb = window.__by('G', 'CB', 'atk', 0), st = window.__by('G', 'ST'), wl = window.__by('G', 'W', 'atk', 0), wr = window.__by('G', 'W', 'atk', 1);
     const h = T.holderOf('G'), all = window.__men('G').filter(q => T.posOf(q, 'atk') === 'CM'), cms = [all.find(q => q === h) || all[0], all.find(q => q !== h) || all[1]];   // (the holder plays it; the other's the third man)
     window.__at(cb, 36, 0); window.__at(cms[0], 52, -6); window.__at(cms[1], 60, 12); window.__at(st, 66, 19); window.__at(wl, 50, -28); window.__at(wr, 50, 30);
-    window.__ti('aruns', 'run'); window.__ti('wide', 'feet');   // (the forwards IN BEHIND, the wide men TO FEET)
+    window.__ti('aruns', 'run'); window.__ti('wmove', 'feet');   // (the forwards IN BEHIND, the wingers BALL AT FEET -- v284: WINGER RUNS, the one on the ball's side)
     if(runIns) window.__ti('mruns', 'fwd');                      // (the midfield told to GET FORWARD: the one who isn't holding goes)
     window.__give(cms[0]); const p = window.__plan(); return { runs: p.runs, jobs: p.jobs.filter(j => j.job === 'RUN'), cm: window.__nm(cms[1]), st: window.__nm(st), stAt: 19 }; };
   return { run: go(true), bal: go(false) }; });

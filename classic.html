@@ -1583,8 +1583,6 @@
   .tiOpt.on{ color:var(--accInk); background:var(--acc); border-color:var(--acc); }
   .tiPanel.ro .tiOpt{ cursor:default; } .tiPanel.ro .tiOpt:not(.on){ opacity:.55; }
   .tiNote{ font:8px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  .tiWith{ display:flex; flex-direction:column; gap:6px; margin-top:3px; font-size:11px; line-height:1.35; color:var(--ink2); } .tiWith p{ margin:0; }   /* (v161: with the ball, nothing to set) */
-  .tiWith b{ font:11px 'Roboto Condensed','FTC Dot',sans-serif; font-weight:400; color:var(--acc); letter-spacing:.5px; } .tiWith .tiGoDef{ flex:none; align-self:stretch; margin-top:2px; padding:8px; font-size:12px; }   /* (an .mgBtn grows to 130px in a column: not here) */
   .tiNote b{ color:var(--acc); font-weight:400; }
   .tiPitch{ position:relative; flex:none; height:40px; border-radius:var(--rS); background:repeating-linear-gradient(90deg,#6ec88b 0 8.333%,#5cbc7c 8.333% 16.667%);
     box-shadow:inset 0 0 0 2px #f4fbf2; touch-action:none; cursor:ew-resize; overflow:hidden; }
@@ -4553,21 +4551,34 @@
            tip:{front:'The midfield jockeys: goal-side, a yard off, in only when the ball’s there to win.', bal:'The midfield picks its moment.', tackle:'The midfield gets tight and goes in for the ball.'}},
     aline:{ph:'def', lbl:'FORWARDS', dflt:'line', opts:[['conserve','CONSERVE'],['line','DEFEND THE LINE'],['press','PRESS UP']],
            tip:{conserve:'Stay up the pitch for the ball out, and save their legs.', line:'Hold the line of engagement, in the way of the passes into midfield.', press:'Go at the ball beyond the line of engagement, and mark the men it could go to.'}},
+    fsprint:{ph:'def', lbl:'FWD SPRINT', dflt:'sprint', opts:[['sprint','SPRINT'],['jog','JOG']],
+           tip:{sprint:'The forwards sprint when it matters: to close a man down, or to get back when they’re caught upfield.', jog:'The forwards never sprint while the other side has the ball: they jog to where they’re told and keep their legs for when it’s won.'}},
+    // WITH THE BALL (v284): the wide men and the back line's outside men (need: a row shown only for a shape with that spot
+    // in it, WITH THE BALL -- see tiPanelHtml)
+    wmove:{ph:'atk', need:'W', lbl:'WINGER RUNS', dflt:'bal', opts:[['bal','BALANCED'],['run','RUN IN BEHIND'],['feet','BALL AT FEET']],
+           tip:{bal:'With the ball on their side, the wingers stay high and go in behind when the run’s on.', run:'With the ball on their side, the wingers look to run in behind every time.', feet:'With the ball on their side, the wingers come to it for the ball to feet, level with it or behind it.'}},
+    wwidth:{ph:'atk', need:'W', lbl:'WINGER WIDTH', dflt:'bal', opts:[['inside','CUT INSIDE'],['bal','BALANCED'],['wide','STAY WIDE']],
+           tip:{inside:'The wingers play in the channel inside the full-back and run in towards goal.', bal:'The wingers hold the width, and go in at the back post with the ball near the box.', wide:'The wingers stay out on the touchline, all the way up.'}},
+    wmmove:{ph:'atk', need:'WM', lbl:'WIDE MIDS', dflt:'bal', opts:[['invert','INVERT'],['bal','BALANCED'],['wide','WIDE'],['run','RUN IN BEHIND']],
+           tip:{invert:'The wide midfielders come in and play as attacking midfielders do, between their lines, just wider.', bal:'The wide midfielders hold the width, and help in the build-up.', wide:'The wide midfielders stay out on the touchline.', run:'The wide midfielders help build it from the channel, then go up with the forwards and run in behind.'}},
+    dover:{ph:'atk', lbl:'DEF OVERLAP', dflt:'final', opts:[['build','IN BUILD-UP'],['final','FINAL THIRD'],['never','NEVER']],
+           tip:{build:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from about halfway on.', final:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it in their third.', never:'The back line never goes past the ball: its outside men stay with it.'}},
   };
   const TI_KEYS=Object.keys(TI_OPTS);
-  // WITH THE BALL (v161: no longer yours to set -- the instructions are for without it): how far each line goes forward
-  // and what the wide men look for, the same for every side and every style -- a full-back supports, the midfield one
-  // holding and the rest between their lines, a forward pinning their line and one coming short, the wide men high and
-  // wide. What makes a side's play its own with the ball is its style (STYLE_PLAN: WING PLAY's full-backs overlap,
-  // DIRECT goes over the top, a counter breaks...) and each man's habit (INS_LEAN: a wing-back gets forward, a poacher
-  // runs in behind, a false nine drops in). (Before, DEFENDERS, MIDFIELD, FORWARDS and WIDE MEN were set WITH THE BALL;
-  // a career's or a club's settings are dropped as it's loaded: tiClean keeps only TI_KEYS.)
-  const TI_RUNS={druns:'support', mruns:'bal', aruns:'bal', wide:'bal'};
+  // WITH THE BALL, THE REST (v161: not yours to set): how far the centre-backs, the midfield and the forwards go forward,
+  // the same for every side and every style -- the midfield one holding and the rest between their lines, a forward
+  // pinning their line and one coming short. What makes a side's play its own with the ball is its style (STYLE_PLAN:
+  // DIRECT goes over the top, a counter breaks...), each man's habit (INS_LEAN: a wing-back gets forward, a poacher runs
+  // in behind, a false nine drops in) and, since v284, what its wide men and its back line's outside men are told (WINGER
+  // RUNS, WINGER WIDTH, WIDE MIDS, DEF OVERLAP). (Before v161, DEFENDERS, MIDFIELD, FORWARDS and WIDE MEN were set WITH THE
+  // BALL; a career's or a club's settings are dropped as it's loaded: tiClean keeps only TI_KEYS.)
+  const TI_RUNS={druns:'support', mruns:'bal', aruns:'bal'};
   // what each style plays to, over the defaults: GEGENPRESS high and at them; a COUNTER-ATTACK a little deep, the midfield
-  // on its line of engagement
-  const TI_STYLE={neutral:{}, control:{}, wing:{}, direct:{},
+  // on its line of engagement, its back line never past the ball; WING PLAY's outside men overlapping from the build-up
+  // (v284: STYLE_PLAN's fbOver, as was)
+  const TI_STYLE={neutral:{}, control:{}, wing:{dover:'build'}, direct:{},
     gegen:{dl:46, loe:68, dtk:'tackle', mtk:'tackle', aline:'press'},
-    counter:{dl:24, loe:42, eng:'mid'}};   // (v204: COUNTER-ATTACK between where FLUID COUNTER, 32 and 54, and DIRECT COUNTER, 20 and 34, sat)
+    counter:{dl:24, loe:42, eng:'mid', dover:'never'}};   // (v204: COUNTER-ATTACK between where FLUID COUNTER, 32 and 54, and DIRECT COUNTER, 20 and 34, sat)
   // HOW A SIDE PLAYS OUT FROM THE BACK comes with its style: CONTROL POSSESSION short (the keeper to the nearest man who's
   // free, the back line split wide for it), DIRECT long (the keeper launches it up to the forwards, the back line looks for
   // them), the rest mixed (short when it's on, long when it isn't) -- a COUNTER-ATTACK too (v204; DIRECT COUNTER's was long)
@@ -4602,33 +4613,42 @@
   // a side's line settings as its men play them (ROLE: the man's line in the phase -- see roleIn)
   const roleIn=(p,ph)=>{ const s=ph==='atk'?p.slotAtk:p.slotDef; return s?s.role:p.role; };
   // what the old per-spot settings the plan was built on come to now, from the side's lines
-  const fbRunsOf=t=>({stay:'back',support:'support',push:'attack'})[ti(t,'druns')]||'support';
+  const fbRunsOf=t=>({never:'back',final:'support',build:'attack'})[ti(t,'dover')]||'support';   // (v284: DEF OVERLAP -- before, the hidden druns)
   const cbSupOf=t=>({stay:'back',support:'normal',push:'up'})[ti(t,'druns')]||'normal';
   const cmSupOf=t=>({behind:'back',bal:'bal',fwd:'run'})[ti(t,'mruns')]||'bal';
   const cmCrossOf=t=>({behind:'edge',bal:'bal',fwd:'box'})[ti(t,'mruns')]||'bal';
-  const wideSupOf=(t,ps)=>({feet:'short',bal:'bal',run:ps==='WM'?'fwd':'run'})[ti(t,'wide')]||'bal';
+  // (v284) a wide man's runs: a wide midfielder's by WIDE MIDS (RUN IN BEHIND his FORWARD), a winger's by WINGER RUNS --
+  // with the ball on his side; on the far side, BALANCED (high, and in at the back post)
+  const wideSupOf=(t,ps,q)=>ps==='WM' ? ({run:'fwd'})[ti(t,'wmmove')]||'bal'
+    : q&&wideSide(q)!==ballSideFor(t) ? 'bal' : ({feet:'short',bal:'bal',run:'run'})[ti(t,'wmove')]||'bal';
+  // (v284) and his width: a winger's by WINGER WIDTH, a wide midfielder's by WIDE MIDS (INVERT: in off the line, as an
+  // attacking midfielder -- see teamPlan)
+  const wideWdOf=(t,ps)=>ps==='WM' ? ({invert:'narrow',wide:'wide'})[ti(t,'wmmove')]||'bal' : ({inside:'inside',wide:'wide'})[ti(t,'wwidth')]||'bal';
+  const wmInvert=q=>posOf(q,'atk')==='WM' && ti(q.team,'wmmove')==='invert';
   const stRunsOf=t=>({short:'short',bal:'bal',run:'run'})[ti(t,'aruns')]||'bal';
   // a man's setting by the old per-spot key the plan's code reads: his line's now (the widths, a centre-back's split, the
   // covering and intercepting midfielder have no line setting: the old default) -- then HIS ARCHETYPE'S HABIT (v118,
   // INS_LEAN): a step one way or the other along the setting's scale from his line's (a wing-back a step further up
   // than the full-backs are told to go; a defensive full-back a step back), or a setting of its own (a target man
   // always holds it up, a false nine always drops in; an inverted winger narrower. v143: the Cover midfielder and the
-  // Mezzala as the Anchor and the Box-to-box, for now)
+  // Mezzala as the Anchor and the Box-to-box, for now. v284: an inverted winger and a wide playmaker a step in from
+  // their width, not always narrow -- a winger told to STAY WIDE as one told BALANCED, one told to CUT INSIDE still in)
   const INS_SCALE={fbRuns:['back','support','attack'], cbSupport:['back','normal','up'], cmSupport:['back','bal','run'], cmCross:['edge','bal','box'],
-    wSupport:['short','bal','run'], wmSupport:['short','bal','fwd'], stRuns:['short','bal','run']};
+    wSupport:['short','bal','run'], wmSupport:['short','bal','fwd'], stRuns:['short','bal','run'], wWidth:['inside','narrow','bal','wide'], wmWidth:['narrow','bal','wide']};
   const INS_LEAN={
     wingback:{fbRuns:1}, deffb:{fbRuns:-1},
     libero:{cbSupport:1}, cover:{cbSupport:-1}, widecb:{cbWidth:'wide'},
     boxtobox:{cmSupport:1, cmCross:1}, shadow:{cmSupport:2, cmCross:2}, anchor:{cmSupport:-1}, deepcreator:{cmSupport:-1},   // (a holder stays the way back: not off to the edge of their box)
     covermid:{cmSupport:-1}, mezzala:{cmSupport:1, cmCross:1},   // (v143: new -- as the Anchor and the Box-to-box, till their own habits come)
     paceywinger:{wSupport:1},   // (v144: on their last man and in behind, whatever the wide men are told -- for now)
-    wideplaymaker:{wmWidth:'narrow', wmSupport:-1},
-    invwinger:{wWidth:'narrow'},   // (a winger and a wide runner: their line's -- out wide, and in at the back post with the ball near their box; v143: the Inside forward, in the channel, gone)
+    wideplaymaker:{wmWidth:-1, wmSupport:-1},
+    invwinger:{wWidth:-1},   // (a winger and a wide runner: their line's -- out wide, and in at the back post with the ball near their box; v143: the Inside forward, in the channel, gone)
     poacher:{stRuns:1}, speedster:{stRuns:1}, target:{stRuns:'target'}, falsenine:{stRuns:'false9'}
   };
   function insOf(q,k){ const t=q&&q.team; let v;
     switch(k){ case 'fbRuns': v=fbRunsOf(t); break; case 'cbSupport': v=cbSupOf(t); break; case 'cmSupport': v=cmSupOf(t); break; case 'cmCross': v=cmCrossOf(t); break;
-      case 'wSupport': v=wideSupOf(t,'W'); break; case 'wmSupport': v=wideSupOf(t,'WM'); break; case 'stRuns': v=stRunsOf(t); break;
+      case 'wSupport': v=wideSupOf(t,'W',q); break; case 'wmSupport': v=wideSupOf(t,'WM',q); break; case 'stRuns': v=stRunsOf(t); break;
+      case 'wWidth': v=wideWdOf(t,'W'); break; case 'wmWidth': v=wideWdOf(t,'WM'); break;
       case 'cbWidth': v='normal'; break; case 'cmCover': v='center'; break; default: v='bal'; }
     const L=q&&INS_LEAN[q.style], n=L&&L[k]; if(n==null) return v;
     if(typeof n==='string') return n;
@@ -4670,21 +4690,12 @@
   function tiPitchPaint(el,o){ const pc=m=>(m/PITCH_LEN*100).toFixed(1)+'%', B=tiBlockAt(o);
     for(const k of ['dl','loe']){ const l=el.querySelector('[data-til="'+k+'"]'), t=el.querySelector('[data-titag="'+k+'"]'); if(l) l.style.left=pc(o[k]); if(t){ t.style.left=pc(o[k]); t.textContent=(k==='dl'?'DEF ':'ENGAGE ')+Math.round(o[k])+' m'; } }
     for(const d of el.querySelectorAll('[data-tidot]')) d.style.left=pc(B[{def:'D',mid:'M',att:'F'}[d.dataset.tidot]]); }
-  // (v161: WITH THE BALL there's nothing to set -- the panel says what the side does instead: its style's way, each man's
-  // own, and a button over to the instructions, without it)
-  const STYLE_WITH={neutral:'positional play -- wide men on the touchlines, two men always open for a pass, runs in behind when they’re on',
-    gegen:'quick and forward, men running in behind, and straight back at the ball for five seconds when it’s lost',
-    control:'short passes and patience -- three men always close for a pass, few long balls, few runs in behind till the chance is clear',
-    wing:'get it wide and get it in -- wingers high on the touchlines, full-backs overlapping, early crosses for the posts',
-    direct:'long balls up to the forwards on their last line, the midfield up behind them for the second ball',
-    counter:'the moment it’s won it goes -- in behind when the run’s on, else forward on the carry and in quick, short passes, the wide men and a midfielder sprinting past the ball'};
-  function tiWithHtml(attr,style){ const k=styleKey(style||'neutral');
-    return '<div class="tiWith"><p>Nothing to set with the ball: each man plays to his own style -- a wing-back gets forward, a poacher runs in behind -- and the side to its style.</p>'
-      +'<p><b>'+styleName(k)+':</b> '+(STYLE_WITH[k]||STYLE_WITH.neutral)+'.</p>'
-      +'<button class="mgBtn tiGoDef" '+(attr==='mti'?'data-mtph':'data-ctphase')+'="def">WITHOUT THE BALL ▸</button></div>'; }
-  function tiPanelHtml(o,phase,attr,ro,ctx,back,style){ const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===phase);
+  // (v161 to v283 WITH THE BALL had nothing to set: the panel said what the side did instead, by its style. v284: the wide
+  // men's rows and DEF OVERLAP -- a row with a need only for a shape with that spot in it, WITH THE BALL: has, the spots
+  // in that shape -- tiHas)
+  const tiHas=f=>new Set(POS_OF[f]||[]);
+  function tiPanelHtml(o,phase,attr,ro,ctx,back,has){ const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===phase&&(!TI_OPTS[k].need||!has||has.has(TI_OPTS[k].need)));
     let h='<div class="tiPanel'+(ro?' ro':'')+'"><div class="tiHead"><span>TEAM · '+(phase==='atk'?'WITH THE BALL':'WITHOUT THE BALL')+'</span>'+(back||'')+'</div>';
-    if(!ks.length) return h+tiWithHtml(attr,style)+'</div>';
     if(phase==='def') h+=tiPitchHtml(o,ctx||attr,ro);
     for(const k of ks){ const I=TI_OPTS[k], v=o[k]||I.dflt;
       h+='<div class="tiRow" data-tirow="'+k+'"><span class="tiLbl">'+I.lbl+'</span><span class="tiOpts'+(I.opts.length>3?' four':'')+'">'
@@ -11326,7 +11337,7 @@
     const ballSide = ballSideFor(p.team);
     let x=a.x, y=a.y; const sideSign = p.wide || (y<YC?-1:1);
     p._fbOverlap=false;
-    if(p.subRole==='FB' && weAttack && TAC[p.team].off==='wing'){   // WING PLAY: fullbacks bomb on
+    if(p.subRole==='FB' && weAttack && ti(p.team,'dover')==='build'){   // OVERLAPS IN BUILD-UP (WING PLAY's, v284: DEF OVERLAP's): fullbacks bomb on
       const c=heldBy();
       const advanced = c && c.team===p.team && (c.role==='MID'||c.role==='ATT') && ballFrac>=0.34;
       if(advanced){
@@ -12605,13 +12616,14 @@
   //  wideY: how far out the wide men stand (x FH, before the width setting); wideAdv: how far ahead of the ball
   //  restK: the back line's gap behind the ball (x the plan's); pivotK: the holder's gap behind it
   //  runK: how readily men go in behind; box: how far up (x FW) a ball out wide sends the forwards to the posts
-  //  pocket: how far off their line the second forward drops (x the plan's); fbOver: the full-back on the ball's side
-  //  overlaps; second: the midfielders push up behind the forwards for the knock-down; restMid: a midfielder holds too
+  //  pocket: how far off their line the second forward drops (x the plan's); second: the midfielders push up behind the
+  //  forwards for the knock-down; restMid: a midfielder holds too (v284: fbOver, WING PLAY's overlap, is its DEF OVERLAP now:
+  //  IN BUILD-UP -- TI_STYLE)
   const STYLE_PLAN={
     neutral:{sup:2, ring:[250,320,400,480], wideY:0.41, wideAdv:60,  restK:1,    pivotK:1,    runK:1,    box:0.70, pocket:1},
     control:{sup:3, ring:[205,265,330,405], wideY:0.41, wideAdv:10,  restK:0.85, pivotK:0.8,  runK:0.8,  box:0.73, pocket:0.88},
     gegen:  {sup:2, ring:[230,300,380,460], wideY:0.41, wideAdv:90,  restK:0.9,  pivotK:0.95, runK:1.3,  box:0.70, pocket:0.9},
-    wing:   {sup:2, ring:[250,320,400,480], wideY:0.44, wideAdv:140, restK:1,    pivotK:1,    runK:1.15, box:0.64, pocket:1, fbOver:true},
+    wing:   {sup:2, ring:[250,320,400,480], wideY:0.44, wideAdv:140, restK:1,    pivotK:1,    runK:1.15, box:0.64, pocket:1},
     direct: {sup:1, ring:[260,380,470],     wideY:0.41, wideAdv:140, restK:1.15, pivotK:1.1,  runK:1.6,  box:0.66, pocket:0.55, second:true},
     counter:{sup:1, ring:[250,320,400],     wideY:0.38, wideAdv:20,  restK:1.3,  pivotK:1.1,  runK:0.9,  box:0.70, pocket:1, restMid:true},
   };
@@ -12639,20 +12651,27 @@
     const h=holderOf(team), pivot=(h&&h.role==='MID')?h:null;
     const wides=mates.filter(q=>q!==pivot&&isWideMan(q));
     // FULL-BACKS (the outside men of a back four or five: see POS_OF) go up their flank as
-    // they're told: SUPPORT joins the midfield once we're in their third (on a wing side, the ball's side from halfway, and
-    // overlapping), ATTACKING is up in midfield from the build-up and overlaps nearer their goal, STAY BACK stays. One man
-    // always stays back.
+    // they're told (DEF OVERLAP, v284 -- fbRunsOf; before, the style's): FINAL THIRD joins the midfield once we're in their
+    // third, behind the ball; IN BUILD-UP is up in midfield from the build-up; NEVER stays. One man always stays back.
+    // THE OVERLAP (v284): the outside man of the back line on the ball's side -- a full-back, or a back three's outside
+    // centre-back -- goes on past the ball down his touchline with it out near that touchline (ovOut: in the wide channel,
+    // on his side -- held a little further in once he's going), as high up as he's told: IN BUILD-UP from near halfway on
+    // (ovU), FINAL THIRD from their third. A back three's outside man is otherwise in the back line.
     // THE INVERTED FULL-BACK (v118) doesn't go up his flank: once we're out of our first quarter, he steps in off it into
     // midfield, beside the pivot (INVERT, below) -- unless his side's full-backs are told to STAY BACK
-    const wbs=[], invs=[];
-    if(!kpPhase){
-      for(const q of defs){ if(posOf(q,'atk')!=='FB') continue; const R=insOf(q,'fbRuns');
+    const wbs=[], invs=[], ovs=new Set();
+    const ovOut=q=>{ const sd=wideSide(q), j=S.last&&S.last.get(q); return sd===bs && Math.sign(B.y-YC)===sd && Math.abs(B.y-YC)>FH*(j&&j.job==='OVERLAP'?0.10:0.17); };
+    const ovU=R=>R==='attack'?FW*0.42:FW*0.65;
+    if(!kpPhase && defs.length>=3){
+      for(const q of [defs[0],defs[defs.length-1]]){ const fb=posOf(q,'atk')==='FB', R=insOf(q,'fbRuns');
         if(R==='back') continue;
-        if(q.style==='invfb'){ if(uB>FW*0.27) invs.push(q); continue; }
-        if(R==='attack' ? uB>FW*0.36 : (uB>FW*0.66 || (SP.fbOver && wideSide(q)===bs && uB>FW*0.45))) wbs.push(q); }
-      while(wbs.length+invs.length && defs.length-wbs.length-invs.length<1) (invs.length?invs:wbs).pop();
+        if(fb && q.style==='invfb'){ if(uB>FW*0.27) invs.push(q); continue; }
+        if(ovOut(q) && uB>ovU(R)){ wbs.push(q); ovs.add(q); }
+        else if(fb && (R==='attack' ? uB>FW*0.36 : uB>FW*0.66)) wbs.push(q); }
+      while(wbs.length+invs.length && defs.length-wbs.length-invs.length<1){ const g=(invs.length?invs:wbs).pop(); ovs.delete(g); }
       defs=defs.filter(q=>!wbs.includes(q)&&!invs.includes(q)); wides.push(...wbs);
     }
+    const ovSide=new Set([...ovs].map(wideSide));   // (a flank with a man overlapping: its wide man, unless told to stay wide, comes in off the line for him)
     const sts=mates.filter(q=>q.role==='ATT'&&!isWideMan(q));
     let inside=mates.filter(q=>q.role==='MID'&&q!==pivot&&!isWideMan(q));
     // HOLDING WITH THE PIVOT: a midfielder told to stay back -- and, in a counter-attacking side's settled play, the
@@ -12728,9 +12747,14 @@
     S.nearBox=nearBox;
     for(const side of [-1,1]){
       wides.filter(q=>wideSide(q)===side).sort((a,b)=>(a.role==='ATT'?0:1)-(b.role==='ATT'?0:1)).forEach((q,k)=>{
-        if(wbs.includes(q)){ const R=insOf(q,'fbRuns'), over=(R==='attack'||SP.fbOver)&&wideSide(q)===bs&&uB>FW*0.55;
-          set(q, clamp(over?uBk+150:R==='attack'?uB-60:uB-170, uCB+300, uOn), YC+side*FH*wy(0.42), over?'OVERLAP':'WIDTH'); return; }
+        if(wbs.includes(q)){ const R=insOf(q,'fbRuns'), over=ovs.has(q), cw=Math.sign(c.y-YC)===side && Math.abs(c.y-YC)>FH*0.18;
+          set(q, clamp(over?uBk+150:R==='attack'?uB-60:uB-170, uCB+300, uOn), over&&cw?overlapY(c,side):YC+side*FH*wy(0.42), over?'OVERLAP':'WIDTH'); return; }   // (overlapping the man on the ball out wide: past him -- overlapY)
         const ps=posOf(q,'atk'), wd=ps==='W'?insOf(q,'wWidth'):ps==='WM'?insOf(q,'wmWidth'):'bal', sp=ps==='W'?insOf(q,'wSupport'):ps==='WM'?insOf(q,'wmSupport'):'bal';
+        // (v284) WIDE MIDS: INVERT -- once we're out of our first part of the pitch, he plays as an attacking midfielder does
+        // (HOLE: between their lines, behind the forwards, leaning to the ball), just wider: in the channel, not the middle
+        if(ps==='WM' && wmInvert(q) && !kpPhase && uB>FW*0.3){ set(q, clamp(uol-250, uP+200, uOn-60), clamp(YC+(B.y-YC)*0.25+side*FH*0.20*wf, YC-FH*0.32, YC+FH*0.32), 'HOLE'); return; }
+        // (v284) a man of ours overlapping on his flank: he comes in off the line to make room for him, into the channel
+        if(k===0 && ovSide.has(side) && wd!=='wide' && !kpPhase && !nearBox){ set(q, clamp(Math.max(uBk+SP.wideAdv*0.5,(ps==='W'?FW*0.46:FW*0.38)), uCB+380, uOn), YC+side*FH*wy(0.22), 'INSIDE'); return; }
         if(k===0 && wd!=='wide' && !kpPhase && uB>FW*0.68 && Math.abs(B.y-YC)>FH*0.16 && Math.sign(B.y-YC)!==side){
           set(q, Math.min(FW-230,uOn), YC+side*FH*0.15, 'BACKPOST'); return; }
         if(k===0 && wd!=='wide' && sp!=='short' && nearBox && (Math.abs(nb.y-YC)<FH*0.08 || Math.sign(nb.y-YC)!==side)){
@@ -12741,8 +12765,9 @@
         if(ps==='WM' && sp==='fwd' && uB<FW*0.55 && !kpPhase){ set(q, clamp(uB+100, uCB+380, uOn), YC+side*FH*wy(0.22), 'INSIDE'); return; }
         const adv=sp==='short'?-60 : sp==='fwd'?SP.wideAdv+140 : sp==='run'?SP.wideAdv+80 : SP.wideAdv;
         const lift=sp==='short'?0:(ps==='W'?FW*0.46:FW*0.38)-k*170;            // (building up: no lower than this -- a winger's spot, or a wide midfielder's)
-        if(k===0 && (wd==='inside'||wd==='narrow')){ set(q, clamp(Math.max(uBk+adv+40,lift), uCB+380, uOn), YC+side*FH*wy(wd==='inside'?0.20:0.26), 'INSIDE'); return; }
-        set(q, clamp(Math.max(uBk+adv-k*170,lift), uCB+380, uOn), YC+side*FH*(k===0?wy(wd==='wide'?0.45:SP.wideY):wy(wd==='narrow'?0.18:wd==='wide'?0.30:0.22)), k===0?'WIDTH':'INSIDE');
+        const flr=uCB+(sp==='short'?200:380);                                   // (v284: one told BALL AT FEET can stand level with the ball, not 17 m off the back line at least)
+        if(k===0 && (wd==='inside'||wd==='narrow')){ set(q, clamp(Math.max(uBk+adv+40,lift), flr, uOn), YC+side*FH*wy(wd==='inside'?0.20:0.26), 'INSIDE'); return; }
+        set(q, clamp(Math.max(uBk+adv-k*170,lift), flr, uOn), YC+side*FH*(k===0?wy(wd==='wide'?0.45:SP.wideY):wy(wd==='narrow'?0.18:wd==='wide'?0.30:0.22)), k===0?'WIDTH':'INSIDE');
       });
     }
     // DEPTH: the strikers keep to their own channels -- CENTRAL ones the middle, WIDE ones out in the wide channels -- the
@@ -12851,7 +12876,7 @@
       if(cbs==='back' && uF>FW/3) return 99;                                    // a centre-back told to stay back stays back
       if((q.role==='DEF'&&!upCB&&!(j&&j.job==='INVERT'))||(cenMid(pa)&&insOf(q,'cmSupport')==='back')){ if(u>uF-40) return 99; pen+=uF<FW/3?0:0.45; }   // the back line (and a midfielder told to stay back) only ever offers a way back (an inverted full-back in midfield offers what a midfielder does)
       if(upCB) pen+=u>uF+100?0.5:0.15;                                          // (one told to push up offers himself, level with it or a touch ahead)
-      if(isWideMan(q)){ if(Math.abs(y-YC)<FH*0.20) pen+=0.9; if(Math.sign(y-YC)!==wideSide(q)) pen+=2; }   // wide men stay wide
+      if(isWideMan(q)){ if(Math.abs(y-YC)<FH*(wmInvert(q)?0.08:0.20)) pen+=0.9; if(Math.sign(y-YC)!==wideSide(q)) pen+=2; }   // wide men stay wide (v284: one told to INVERT, in the channel too -- not the middle)
       if(isWideMan(q) && (pa==='W'||pa==='WM') && insOf(q,pa==='WM'?'wmSupport':'wSupport')!=='short'){   // ... and up: not back in our third for it (the build-up's depth), unless told to COME SHORT
         const lo=pa==='W'?FW*0.30:FW*0.22; if(u<lo) return 99; if(u<lo+FW*0.06) pen+=1.2; }
       if(q.role==='ATT' && !isWideMan(q) && u<uF-60) pen+=0.8;                 // forwards don't come back behind the ball
@@ -12863,6 +12888,7 @@
       if(q.role==='MID' && !isWideMan(q) && (uF<FW/3 || (c.role==='DEF' && uF<FW*0.55))){ if(u<uF+130) return 99; if(u<uF+250) pen+=SUP_MID; }
       if(j && S.box && BOX_SPOT.has(j.job)) return 99;                         // waiting in the box for the cross: he stays there
       if(j && S.nearBox && j.job==='BACKPOST') return 99;                       // (in at the back post with the ball through near the box: the same)
+      if(j && j.job==='OVERLAP' && q.role==='DEF') return 99;                   // (v284: a man of the back line on his overlap: not back for a pass behind it)
       if(j && (j.job==='BACKPOST'||j.job==='CUTBACK')) pen+=1.2;
       if(j && (j.job==='PIN'||j.job==='TARGET')) pen+=1.5;                      // the man pinning their line stays on it
       if(q===hold && Math.abs(y-YC)>FH*0.30) pen+=0.6;
@@ -16044,6 +16070,8 @@
         if(!critical && sta<0.40) doSprint=false;          // conserve when not critical
 
         if(p.planned) doSprint = (critical && sta>critMin) || (p.planSprint && sta>0.25 && (fresh || (p.planUp && sta>0.45)));   // on the plan: only its runs (see teamPlan) -- and a midfielder a long way short of his spot building up, his legs going or not, while he has some left (v132)
+        // (v284) FWD SPRINT: told to JOG, a forward -- his line without the ball -- never sprints while the other side has it
+        if(doSprint && roleIn(p,'def')==='ATT' && oppHasBallTeam(p.team) && ti(p.team,'fsprint')==='jog') doSprint=false;
         p.sprint = reacting ? false : (doSprint && (ai.ix||ai.iy));
         if(!reacting) p.preTouchAi=ai;
         stepOutfield(p,ai.ix,ai.iy,dt);
@@ -18158,7 +18186,7 @@
     return '<button class="ptk'+fitCls(fitPos(e),role,pos)+(sw?(MT.off===si?' offSel':MT.on===si?' onSel':''):(MT.arm===si?' sel':''))+(t==='G'&&SUBS.G.q.some(x=>x.out===si||x.inn===si)?' qWait':'')+(kind==='bench'&&!mtBenchOK(t)&&!SUBS.G.q.some(x=>x.inn===si)?' dim':'')+'"'+(kind==='bench'?'':st||'')
       +' data-mtk="'+kind+'" data-si="'+si+'"'+(role?' data-role="'+role+'"':'')+(pos?' data-pos="'+pos+'"':'')+'>'+ptkBody(kind==='bench'?'':faceImg(mtWho(t,si),kind==='gk'?mtKeeperKit(t):teamKit(t)),r==null||r===''?r:ovrShownOf(e,r),natPos(e),surname(e.name),e.num)
       +(sw?'<span class="ptkSt"><i style="width:'+Math.round(v*100)+'%;background:'+legCol(v)+'"></i></span>':'')+'</button>'; }
-  function mtCard(t,si,phase){ if(t==='G'&&cardSide==='instr') return tiSideHtml(TI.G,phase,'mti',false,TAC.G&&TAC.G.style);   // (theirs are theirs: their men show their ratings)
+  function mtCard(t,si,phase){ if(t==='G'&&cardSide==='instr') return tiSideHtml(TI.G,phase,'mti',false,tiHas(formFor('G','atk')));   // (theirs are theirs: their men show their ratings)
     const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return '<div class="mgPick0">Tap a player for his card.</div>';
     const li=LINEUP[t], form=formFor(t,phase), slots=slotsFor(t,form,phase), k=li[phase].indexOf(si), sl=k>=0?slots[k]:null, role=si===li.gk?'GK':sl?sl.role:null;
     const pos=si===li.gk?'GK':sl?spotFit(sl):null, at=mtRating(e,role,pos), fc=fitCls(fitPos(e),role,pos), sty=styleOf(e), p=si===li.gk?keepers.find(q=>q.team===t):players.find(q=>q.team===t&&q.squadIdx===si);
@@ -18184,7 +18212,7 @@
   // TACTICS' right side: with the ball or without it; the shape, the width, the style; INSTRUCTIONS (up in this side, in their place); and back to the game
   function mtTacPanel(t,phase,drop,form,wl,sl,mine){
     const seg='<div class="tbSeg"><button class="phTab'+(phase==='atk'?' on':'')+'" data-mtph="atk">WITH BALL</button><button class="phTab'+(phase==='def'?' on':'')+'" data-mtph="def">WITHOUT</button></div>';
-    if(mine&&cardSide==='instr') return '<div class="mtPanel mtInsV"><div class="mtInsTop">'+seg+insBtn()+'</div>'+tiSideHtml(TI.G,phase,'mti',false,TAC.G&&TAC.G.style)+'</div>';
+    if(mine&&cardSide==='instr') return '<div class="mtPanel mtInsV"><div class="mtInsTop">'+seg+insBtn()+'</div>'+tiSideHtml(TI.G,phase,'mti',false,tiHas(formFor('G','atk')))+'</div>';
     return '<div class="mtPanel">'+seg+drop('form',form)+drop('width',wl)+drop('style',sl)+(mine?insBtn():'')+'<span class="mtGap"></span>'+mtGoBtn()+'</div>'; }
   // PLAYER SWAP's right side: the man coming off (tapped on the pitch) and the man going on (off the bench), each his face, his
   // rating and his legs, then their six face to face in the stats' colours (sixCol); MAKE THE SWAP, and back to the game
@@ -22304,12 +22332,12 @@
   // up: a tap on it again, or on a man, and it's his card (v116: before, a button on his card turned it over)
   let cardSide='rate', TARM=null;   // (TARM, v158: the man whose SWAP was tapped -- the next man tapped changes places with him)
   const insBtn=()=>'<button class="mgBtn tbIns'+(cardSide==='instr'?' go':'')+'" data-cside="'+(cardSide==='instr'?'rate':'instr')+'">INSTRUCTIONS</button>';
-  function tiSideHtml(o,phase,attr,ro,style){ return '<div class="tbCard tiCard">'+tiPanelHtml(o,phase,attr,ro,null,'',style)+'</div>'; }
+  function tiSideHtml(o,phase,attr,ro,has){ return '<div class="tbCard tiCard">'+tiPanelHtml(o,phase,attr,ro,null,'',has)+'</div>'; }
   // a man tapped while the instructions are up: his card, and INSTRUCTIONS unlit (root: the screen it's on)
   function cardToRate(root){ if(cardSide==='rate') return; cardSide='rate'; const b=root&&root.querySelector('.tbIns'); if(b){ b.classList.remove('go'); b.dataset.cside='instr'; } }
   function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; rp.innerHTML=tbCard(d, statViewRi, tacPhase); }
   // THE MAN YOU TAPPED: his rating where he's playing and his six -- or, turned over, the team's instructions
-  function tbCard(d, ri, phase){ if(cardSide==='instr') return tiSideHtml(d.ti||(d.ti=tiDefault(d.style)),phase,'cti',false,d.style);
+  function tbCard(d, ri, phase){ if(cardSide==='instr') return tiSideHtml(d.ti||(d.ti=tiDefault(d.style)),phase,'cti',false,tiHas(formForCareer(d,'atk')));
     const p=d.roster[ri]; if(!p) return '<div class="mgPick0">Tap a player for his card.</div>';
     const lu=d.lineup, f=phase==='def'?d.formDef:d.formation, si=lu[phase].indexOf(ri), sl=si>=0?careerSlots(f,phase)[si]:null;
     const role=ri===lu.gk?'GK':sl?sl.role:null, pos=ri===lu.gk?'GK':sl?spotFit(sl):null, at=role?ovrAt(p,role,pos):p.ovr, fc=fitCls(fitPos(p),role,pos), sty=styleOf(p), st=mgStats(p);

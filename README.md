@@ -523,6 +523,21 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   layout, the exhibition's sides and the squads kept with a club come back too, into a browser that hasn't had them.
   The title screen says so by the build number: saves kept with your account. Your copy is private: nobody else on
   the game can read it. Played from a file, the game keeps to the browser, as before.
+- **WITH THE BALL, SOMETHING TO SET AGAIN (v284).** INSTRUCTIONS with the ball has rows for the wide men and the back
+  line, shown by your shape with the ball: WINGER RUNS and WINGER WIDTH when it has wingers, WIDE MIDS when it has wide
+  midfielders, and DEF OVERLAP always. WINGER RUNS is what the winger on the ball's side does (the far one plays
+  BALANCED): BALANCED stays high and goes in behind when the run's on, RUN IN BEHIND looks to go every time, BALL AT
+  FEET comes to it, level with the ball or behind it, and makes no runs. WINGER WIDTH: CUT INSIDE plays in the channel
+  and runs in towards goal, BALANCED holds the width and goes in at the back post, STAY WIDE stays on the touchline all
+  the way up. WIDE MIDS: INVERT comes in off the line and plays as an attacking midfielder does, between their lines,
+  just wider; BALANCED holds the width and helps build; WIDE stays on the touchline; RUN IN BEHIND builds from the
+  channel, then goes up with the forwards and runs in behind. DEF OVERLAP is for the outside man of the back line on
+  the ball's side (a full-back, or a back three's outside centre-back): with the ball out near his touchline he goes on
+  past it, IN BUILD-UP from about halfway, FINAL THIRD from their third, NEVER not at all; the wide man on his flank
+  comes in off the line to make room. A style sets its own: WING PLAY overlaps IN BUILD-UP (its full-backs always
+  did), COUNTER-ATTACK NEVER, the rest FINAL THIRD. WITHOUT THE BALL has a sixth row, FWD SPRINT: told to JOG, the
+  forwards never sprint while the other side has the ball (SPRINT, the default, as before). An inverted winger and a
+  wide playmaker still play a step narrower than they're told.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -1855,7 +1870,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       a yard further off, and in only when the ball's there to win -- not at a man running at him; BALANCED: as before;
       TACKLE: tighter, and in for it half as often again); FORWARDS (CONSERVE: up the pitch for the ball out, no sprint
       back; DEFEND THE LINE: on the line of engagement, in the way of the passes into midfield; PRESS UP: at the ball
-      beyond the line, and on the men it could go to).
+      beyond the line, and on the men it could go to); FWD SPRINT (v284: SPRINT, as before; JOG, the forwards never
+      sprint while the other side has it, whatever the moment).
     - **The line of engagement, in the match.** With the ball beyond it (and a stride, 10 m), nobody goes and gets it:
       the man nearest waits on his line, in the lane between his place in it and the man on the ball, and the block
       waits with him; the ball coming over it springs the block, all of it at once (it used to be the middle third,
@@ -1864,7 +1880,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       sits on it for free: a man who keeps the ball within 5 m of where he had it for 3 s gets the nearest of theirs
       out to him wherever their line is (about 1 to 8 s more, by how deep they sit) -- without it, a man stood still
       on the ball in his own half kept it all day.
-    - **With the ball: nothing to set (v161).** The instructions are for without the ball. With it, each line's runs
+    - **With the ball (v284).** WINGER RUNS and WINGER WIDTH (a shape with wingers), WIDE MIDS (one with wide
+      midfielders) and DEF OVERLAP: see **WITH THE BALL, SOMETHING TO SET AGAIN (v284)**. The centre-backs, the midfield
+      and the forwards still play as below.
+    - **With the ball: nothing to set (v161 to v283).** The instructions were for without the ball. With it, each line's runs
       are the same for every side -- the full-backs support, one central midfielder holds and the others play between
       their lines, one forward pins their last line and one comes short, the wide men stay high and wide -- and what
       makes a side's attacking its own is its style (WING PLAY's full-backs overlap and the crosses come early, DIRECT
@@ -1878,7 +1897,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       CONTROL POSSESSION short, DIRECT long, the rest mixed (DIRECT COUNTER's was long till v204).
     - **What a style sets.** BALANCED and WING PLAY (and FLUID COUNTER, till v204): the back line at 32 m and the line of engagement at
       54 m (where the old mid block stood), everything else BALANCED (and the defenders HOLD THE LINE, the forwards
-      DEFEND THE LINE, the full-backs SUPPORT). GEGENPRESS: 46 m and 68 m, both lines TACKLE, the forwards PRESS UP.
+      DEFEND THE LINE, the full-backs SUPPORT; v284: the wide men BALANCED, the forwards SPRINT, DEF OVERLAP FINAL
+      THIRD but WING PLAY's IN BUILD-UP and COUNTER-ATTACK's NEVER). GEGENPRESS: 46 m and 68 m, both lines TACKLE, the forwards PRESS UP.
       COUNTER-ATTACK (v204): 24 m and 42 m, the midfield on the line of engagement (DIRECT COUNTER's were 20 m and 34 m,
       and long from the back, as DIRECT;
       CONTROL POSSESSION short: the style's own, no instruction since v116). The computer's clubs play their style's -- they used to have no
@@ -3966,6 +3986,27 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v284: with the ball, the wide men and the overlap; FWD SPRINT.** TI_OPTS gains fsprint (def: sprint, jog) and four
+  with-the-ball keys, ph 'atk': wmove (bal, run, feet; need 'W'), wwidth (inside, bal, wide; need 'W'), wmmove (invert,
+  bal, wide, run; need 'WM') and dover (build, final, never). tiPanelHtml(o,phase,attr,ro,ctx,back,has) shows a row
+  with a need only when has (tiHas(form): POS_OF's spots in the shape with the ball) holds it; tiWithHtml and
+  STYLE_WITH are gone, and the career's and the match's INSTRUCTIONS pass tiHas of the shape with the ball. TI_RUNS
+  loses wide; TI_STYLE: wing {dover:'build'}, counter {dover:'never'}; STYLE_PLAN loses fbOver. insOf: fbRuns from dover
+  (never back, final support, build attack: fbRunsOf); wSupport from wmove (feet short, run run) for the winger on the
+  ball's side (wideSide against ballSideFor), else bal; wmSupport from wmmove (run fwd); wWidth from wwidth and wmWidth
+  from wmmove (invert narrow, wide wide) -- wideWdOf -- with INS_SCALE wWidth [inside, narrow, bal, wide] and wmWidth
+  [narrow, bal, wide], invwinger and wideplaymaker a step in (-1; they were 'narrow' whatever). teamPlan: the outside
+  men of a back line of three or more (defs[0] and the last, sorted across) -- ovOut (on the ball's side, B out past
+  0.17 FH on it, 0.10 once he's overlapping) and uB past ovU (attack 0.42 FW, support 0.65 FW) puts him in wbs and ovs,
+  an OVERLAP at uBk+150 (overlapY past the man on the ball when he's out wide on that flank); a full-back otherwise up
+  as before (attack past 0.36 FW, support past 0.66), a back three's outside man not; one man always stays back. A
+  flank in ovSide: its first wide man, not told STAY WIDE and not near their box, comes INSIDE at wy(0.22). wmInvert(q)
+  (a WM told INVERT): past 0.3 FW and not on the keeper's ball, HOLE at clamp(uol-250, uP+200, uOn-60), across
+  YC+(B.y-YC)*0.25+side*FH*0.20*wf; planSupport's wide-men-stay-wide cost from 0.08 FH for him (0.20 for the rest), and
+  a DEF on OVERLAP is never a support (99). A wide man told short stands from uCB+200 (the rest uCB+380), so BALL AT
+  FEET can be level with the ball. applyInstrAnchor's full-back bombing on reads dover 'build' (it read WING PLAY). The
+  sprint call: doSprint false for roleIn(p,'def') ATT while oppHasBallTeam, fsprint 'jog'. Tests:
+  classic-wideins.mjs (new); classic-tactics, classic-teamins, classic-ui and classic-runs to the new panel and keys.
 - **v283: saves kept with your account.** CLOUD {on, pulled, col, dirty, busy, t, first, heads, back, keysAt}, by
   SAVE_KEYS. cloudStart (after showStartMenu): claude.use('db') and ('user'), user.id(), the collection
   data/users/<id> (each viewer's own, private); cloudPull reads each slot's head (s1..s3: u = the save's updated, n

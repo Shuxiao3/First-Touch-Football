@@ -119,7 +119,7 @@ info('the computer\'s keeper, three balls each way (kicked, thrown): DIRECT ' + 
 ok(bu.long.join() === '3,0' && bu.short.join() === '0,3', 'the build-up by the style: DIRECT, the keeper kicks it long every time (' + bu.long + '); CONTROL POSSESSION, he plays it short every time (' + bu.short + ')');
 // (WIDE MEN TO FEET or IN BEHIND, told, and their runs in behind a match: gone with the instruction, v161)
 const kept = await page.evaluate(() => { const T = window.__T; T.setTI('G', { wide: 'feet', aruns: 'run', mruns: 'fwd', druns: 'push' }); const o = T.TI().G; return ['druns', 'mruns', 'aruns', 'wide'].filter(k => k in o); });
-ok(!kept.length, 'nothing with the ball can be told any more: a set with WIDE MEN, FORWARDS, MIDFIELD or DEFENDERS in it keeps none of them (' + (kept.join(', ') || 'none kept') + ')');
+ok(!kept.length, 'the old with-the-ball settings are gone: a set with WIDE MEN, FORWARDS, MIDFIELD or DEFENDERS in it keeps none of them (' + (kept.join(', ') || 'none kept') + ') -- v284\'s are the wide men\'s and DEF OVERLAP: classic-wideins.mjs');
 
 // --- THE PANEL, WITHOUT THE BALL, ON THE SMALLEST PHONES: the lines' pitch and every row on the screen, in a match ----------
 for(const [w, h] of [[640, 360], [844, 340]]){
@@ -132,7 +132,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   const f = await pg.evaluate(() => { const R = document.querySelector('#mtacOv .tbRight'), P = R.querySelector('.tiPanel'), all = [...R.querySelectorAll('.tiOpt, .tiPitch, .tiNote')];
     const r0 = R.getBoundingClientRect(); return { rows: P ? P.querySelectorAll('.tiRow').length : 0, pitch: !!R.querySelector('.tiPitch'), fits: R.scrollHeight <= R.clientHeight + 1,
       inside: all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= r0.bottom + 1 && r.right <= innerWidth + 1; }) }; });
-  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the lines' pitch and its ${f.rows} rows, all of it on the screen`);
+  ok(f.rows === 6 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the lines' pitch and its ${f.rows} rows, all of it on the screen`);
   await ctx.close();
 }
 

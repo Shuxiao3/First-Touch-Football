@@ -138,12 +138,14 @@ await tap(lu.atk[5]); const ib0 = await insB(); await tacBack(); const ibB = awa
 let pn = await panel(); const ib1 = await insB();
 const wb = await page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { text: P.innerText.replace(/\s+/g, ' '), opts: P.querySelectorAll('[data-cti]').length, go: !!P.querySelector('.tiGoDef[data-ctphase="def"]') } : null; });
 info('with the ball: ' + (wb && wb.text));
-ok(ib0.card && ib0.back && !ib0.has && !ib0.flips && !ibB.card && ibB.has && !ibB.best && !ibB.lit && ib1.lit && pn && /WITH THE BALL/.test(pn.head) && !pn.pitch && !pn.rows.length && wb && !wb.opts && /Nothing to set with the ball/.test(wb.text) && /GEGENPRESS:/.test(wb.text) && wb.go,
-  'a man tapped: his card in the menus\' place, with ◀ TACTICS (nothing on it turns it over); ◀ TACTICS: the menus and INSTRUCTIONS (v274: BEST 9 on Formation); INSTRUCTIONS: lit -- and with the ball nothing to set: each man to his own style, the side to its (GEGENPRESS), and a button over to WITHOUT THE BALL');
-await page.click('#cTacRight .tiGoDef'); await page.waitForTimeout(60);
+ok(ib0.card && ib0.back && !ib0.has && !ib0.flips && !ibB.card && ibB.has && !ibB.best && !ibB.lit && ib1.lit && pn && /WITH THE BALL/.test(pn.head) && !pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
+  'a man tapped: his card in the menus\' place, with ◀ TACTICS (nothing on it turns it over); ◀ TACTICS: the menus and INSTRUCTIONS (v274: BEST 9 on Formation); INSTRUCTIONS: lit -- and with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP: ' + (pn && pn.rows.join(', ')) + ' -- ' + (pn && pn.on.join(' ')));
+await cti('wmove', 'feet'); await cti('dover', 'build'); d = await save();
+ok(d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
+await page.click('#bpBody [data-ctphase="def"]'); await page.waitForTimeout(60);
 pn = await panel();
-ok(pn && String(pn.rows) === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS' && pn.pitch && /WITHOUT THE BALL/.test(pn.head) && (await page.$eval('#bpBody .phTab.on', e => e.dataset.ctphase)) === 'def',
-  'its button: WITHOUT, the lines\' pitch, then ' + (pn && pn.rows.join(', ')));
+ok(pn && String(pn.rows) === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT' && pn.pitch && /WITHOUT THE BALL/.test(pn.head) && (await page.$eval('#bpBody .phTab.on', e => e.dataset.ctphase)) === 'def',
+  'WITHOUT: the lines\' pitch, then ' + (pn && pn.rows.join(', ')));
 ok(String(pn.tags) === 'DEF 46 m,ENGAGE 68 m' && pn.on.includes('dtk=tackle') && pn.on.includes('mtk=tackle') && pn.on.includes('aline=press'), 'GEGENPRESS picked, its instructions came with it: ' + pn.tags.join(', ') + ' -- ' + pn.on.join(' '));
 // the lines dragged: the line of engagement up to 74 m; the back line up into it stops at 50 m (as high as it goes); the line
 // of engagement back down into it stops 14 m in front of it
@@ -162,8 +164,8 @@ await tap(lu.atk[4]); const ib2 = await insB(), pn2 = await panel(); await tap(l
 ok(!ib2.lit && ib2.card && ib2.back && !pn2 && !ib2b.card && ib2b.has && !ib2b.lit && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'a man tapped: his card, the instructions gone; tapped again: the menus, INSTRUCTIONS unlit; INSTRUCTIONS again: the same set, the team\'s -- ' + (pn && pn.on.join(' ')));
 d = await save();
 const tiKeep = d.ti;
-ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
-  'kept with the career, and nothing with the ball among it: ' + JSON.stringify(tiKeep));
+ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
+  'kept with the career, and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
 await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); const ib3 = await insB();
 ok(!ib3.lit && !ib3.card && ib3.has && !ib3.best && !(await panel()), 'INSTRUCTIONS tapped again: the menus back, the button unlit');
