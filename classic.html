@@ -3470,7 +3470,7 @@
     // closing, and how many of them -- one number, 0 to 1, that every touch, pass, cross, dribble and shot reads
     // (v210) AGILITY, RECEIVING: a ball he's just received beside or behind him -- he has to get round it before he can go
     settleTurn:{val:6,min:1,max:15,step:0.5,label:'Agility: round the ball to go (rad/s)',hint:'(v210) A ball he has just received beside or behind him: how fast he gets round it, to have it in front of him going the way he wants, at Agility 5.5 (half as fast at 1, 1.5 times at 10). Ball control is how cleanly he took it; this is his body. (v218: gone -- the ball round to his front is his Ball control now, just received or not: Ball control: the ball round to his front.)',gone:true},
-    settleSlow:{val:0.45,min:0,max:1,step:0.05,label:'Agility: going before it\'s in front',hint:'(v210) ...and till he has, how much of his pace and his acceleration he has: this share with it right behind him, more as it comes round, all of it once it is within 30° of the way he is going. Not frozen: never less than this; and on the run already, he keeps the pace he has -- no quicker till it is round.'},
+    settleSlow:{val:0.45,min:0,max:1,step:0.05,label:'Agility: going before it\'s in front',hint:'(v210) ...and till he has, how much of his pace and his acceleration he has: this share with it right behind him, more as it comes round, all of it once it is within 30° of the way he is going. Not frozen: never less than this; and on the run already, he keeps the pace he has -- no quicker till it is round. (v287: the computer\'s men only -- the man you control stands till it is round, and pulls up if he was running.)'},
     turnBack:{val:0.25,min:0,max:0.6,step:0.01,label:'Agility: getting going the other way',hint:'(v210) How much of his acceleration a man has going the opposite way to how he is moving, at Agility 5.5 (0.15 at 1, 0.35 at 10): turning and going again after a turn. It was 0.25 for everyone.'},
     // (v210) OFF IQ, GETTING A PASS READY: after he's received it, settled it or turned, a pass is the truer the readier he is
     prepErr:{val:6,min:0,max:20,step:0.5,label:'Off IQ: a pass before he\'s ready (°)',hint:'(v210) A pass played the moment he has the ball (just received, or just round it) goes up to this far off line, the worst of it, less and less as he gets it ready.'},
@@ -14434,7 +14434,9 @@
     if(hasBall) MAX *= (1 - dribSpeedPenOf(p));
     const settle=hasBall?settleOf(p,ix,iy):0, settleK=1-(1-P.settleSlow.val)*settle;   // (v210: round the ball first -- settleOf)
     p.settleNow=settle;   // (v211: still getting round it -- a run waiting on his pass waits on that too: passReadyAt)
+    const ballFirst=p===controlled&&settle>0&&withBall(p);   // (v287: BALL IN PLACE FIRST -- see SETTLE_BRAKE)
     if(settle>0) MAX=Math.max(MAX*settleK,Math.min(MAX,Math.hypot(p.vx,p.vy)));   // (no quicker till it's round: the pace he has, on the run, he keeps)
+    if(ballFirst) MAX=Math.min(MAX,Math.hypot(p.vx,p.vy)*Math.exp(-SETTLE_BRAKE*dt));   // (yours: he stops where he is, the ball comes round, then he goes)
     if(p.stamina>p.staminaCap)p.stamina=p.staminaCap;
     if(p===controlled&&(kickHeld||shootHeld)&&ball.ownedBy===controlled)MAX*=0.7;
 
@@ -14471,7 +14473,7 @@
       const turnFactor=clamp((align+1)/2, 0, 1);        // 0 reversing .. 1 forward
       const ACC=(900+1700*acc)*accelMul*capFatigue*accLowOf(p);   // base accel scales with ACCELERATION, sprint & wear (v180: and a slow starter's a touch slower -- accLowOf)
       const back=P.turnBack.val*statLerp(statOf(p,'agility',P.agility.val),0.6,1.4);   // (v210: going again the other way is Agility's -- 0.25 for everyone before)
-      let eff=ACC*(back+(1-back)*turnFactor)*settleK;      // reversing accelerates slowly (v210: and round the ball first)
+      let eff=ACC*(back+(1-back)*turnFactor)*(ballFirst?0:settleK);      // reversing accelerates slowly (v210: and round the ball first; v287: yours not at all till it is)
       // SPRINT MOMENTUM makes a turn sluggish: while you still carry sprint momentum, your
       // steering authority into a new direction is cut — the harder the turn, the less you can
       // push, so you mostly just decelerate until your speed drops. Eases as you slow down.
@@ -15028,7 +15030,12 @@
   // him; on the run already, he keeps the pace he has, he just goes no quicker). Already in front of him, nothing
   // changes. Ball control is how cleanly he took it, Dribbling how close he keeps it once he's going. settleOf: 0
   // settled .. 1 right behind him, this frame (ix,iy: the way he means to go).
-  const SETTLE_FRONT=30*Math.PI/180, SETTLE_MAX=1.5;
+  // (v287) BALL IN PLACE FIRST: the man you control doesn't go at all till it is -- he pulls up (SETTLE_BRAKE: his pace
+  // gone in about a fifth of a second), turns where he stands as the ball comes round to his front at his Ball control's
+  // pace, and goes once it's within SETTLE_FRONT of the way you push. Before, he set off at settleSlow of his pace (on the
+  // run, kept the pace he had) and the ball, beside or behind him, was dragged after him and swung round, snapping into
+  // place in front of him. The computer's men settle as before.
+  const SETTLE_FRONT=30*Math.PI/180, SETTLE_MAX=1.5, SETTLE_BRAKE=14;
   function settleRateOf(p){ const a=clamp((statOf(p,'agility',P.agility.val)-1)/9,0,1); return P.settleTurn.val*(a<0.5?0.5+a:1+(a-0.5)); }
   function settleOf(p,ix,iy){
     if(!(p.settleT>0)||ball.ownedBy!==p) return 0;

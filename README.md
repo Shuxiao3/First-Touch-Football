@@ -568,6 +568,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   week, and works only if the room likes the captain (one it doesn't makes things a little worse); with no talks left,
   his card offers CAPTAIN'S WORD in TALK TO HIM's place. HINT AT THE LIST: a lazy man is jolted (form up, and he trains
   harder for six weeks), an unsettled and driven one hands in a transfer request, anyone else is worried.
+- **THE BALL IN PLACE BEFORE YOU GO (v287).** A ball you've just received (a pass, your first touch, a loose ball or
+  one won in a tackle) that isn't in front of your man, the way you're pushing, holds him where he is: he pulls up if he
+  was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
+  moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
+  in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4016,6 +4021,12 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v287: ball in place first.** stepOutfield: ballFirst (the controlled man, withBall, settleOf above 0, so a fresh ball
+  more than SETTLE_FRONT off the way he's pushing) caps MAX at his speed times exp(-SETTLE_BRAKE x dt), SETTLE_BRAKE 14,
+  and takes his acceleration to 0; his facing and the carry bring the ball round as before (ballLeash, ballTurnOf), and
+  settleOf clearing settleT (or SETTLE_MAX, 1.5 s) lets him go. The computer's men keep v210's settleSlow. settleSlow's
+  hint says so. tests/classic-settle.mjs compares yours with one of theirs (a man of ours receiving it is handed the
+  control by own, so the computer's man there is now the other side's).
 - **v286: six more player talks.** TALK_KINDS has ten (comfort, praise, challenge, target, promise, future, mentor,
   captain, reprimand, listhint); TALK_FREE (captain) costs no talk and sets no p.talkWk, only d.capWk (once a week).
   talkCan(d,p,k) gives why one doesn't apply (no captain or him, the captain's word this week; mentor under MENTOR_AGE 24,
