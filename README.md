@@ -538,6 +538,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   did), COUNTER-ATTACK NEVER, the rest FINAL THIRD. WITHOUT THE BALL has a sixth row, FWD SPRINT: told to JOG, the
   forwards never sprint while the other side has the ball (SPRINT, the default, as before). An inverted winger and a
   wide playmaker still play a step narrower than they're told.
+- **GAMEPLAN IN TWO TABS, PLAYER TALKS, AND THE CLUB'S FANS AT A GLANCE (v285).** GAMEPLAN has two tabs now, TACTICS
+  and SELECTION, each in three columns with the pitch on the left. TACTICS is the formation and the tactics in one: in
+  the middle WITH BALL and WITHOUT, SHAPE, WIDTH and STYLE, and the POSITION well; on the right the instructions, which
+  follow WITH BALL and WITHOUT. SELECTION has THE BENCH and your QUICK SUBS in the middle, and the men NOT TAKEN on the
+  right with BEST 9 at its foot (it is no longer on the tactics). Tap a man on either tab and his card takes the right
+  column, a back button over it (◀ INSTRUCTIONS or ◀ NOT TAKEN); tap it, or him again, to go back. A quick sub's pop-up
+  has MAKE IT BY ITSELF: on, the sub is made at the next break in play once its when has come, with no tap (cancel it
+  in the match and it waits for your tap); CHANGE is gone. In the dressing room a man's card has BACK, RATINGS and
+  PERSONALITY along its foot (deals are the Contracts tab's), and TALK TO HIM offers four ways to put it: COMFORT HIM
+  (the safe one, most for a man low or off form and sensitive), CHALLENGE HIM (for a man off form and thick-skinned,
+  with more if he rates 7 or better in the four weeks after; a sensitive man takes it badly), PROMISE GAMES (a lift
+  now, kept if he plays two of the next four game weeks, a blow if not) and REPRIMAND HIM (he's angrier; the rest are
+  happier if he's toxic, unhappier if he's liked). You get two talks a month for the squad (TALKS 2 / 2 on the
+  dressing room), and a talk within four weeks of his last counts a quarter, then a half to eight weeks, three-quarters
+  to twelve, then in full. The hub's CLUB OVERVIEW shows the fans' LOYALTY and the club's GLOBAL PRESENCE (the
+  ground's capacity is the Stadium's), as THE CLUB does. TRAINING is its staff alone: the PITCH tab is gone, the
+  training pitch's level following the clubhouse's (up to 4). A coach's card says WHAT HE TRAINS, each stat as POOR,
+  AVG, GOOD or GREAT, never a number. The match's SUBS chip, the stadium's ground plan (the pitch keeps its shape on
+  any screen) and the Contracts and Transfers lists (in columns) match their templates.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -3986,6 +4005,30 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v285: GAMEPLAN in three columns; player talks; quick subs by themselves; loyalty and presence on the hub.**
+  MG_BLDGS plan tabs are Tactics and Selection (Formation's tab gone; renderBuildingBody sends Tactics to
+  renderTactics(d,tacPhase,'gp')). renderTactics' mode 'gp' builds .tacB1.tacMt.tplPage.gp3.gpform: .tbLeft the tvP
+  pitch, .tbMid (.mtPanel.gpForm: the phase seg, drop form, width and style, gpMoveHtml), .tbRight (.mtPanel.gpR: the
+  instructions in .tacCard.gpIns#cTacRight with cardSide 'instr', or with MGUI.gpPick set a .tacBack data-mg gpunpick
+  and tbCard(d,ri,phase,true), noSwap hiding SWAP). tacticTap on plan's Tactics picks and swaps through MGUI.gpPick
+  (careerSwap, gpMoved). mgSelectTab is .gp3.gpSelT: .tbMid THE BENCH (data-pl GP:plan/Selection) and the quick subs,
+  .tbRight NOT TAKEN (GP:plan/Selection/R) with BEST 9 (best8) in .gpFoot, or a man picked (not qpMode) his card
+  under ◀ NOT TAKEN; cardSide is set to rate before tbCard. Quick subs: qpPopHtml loses CHANGE (qpchg) and gains
+  .gpAuto (qpauto toggles q.auto, setting q.st=QS_TIRED when there's no when; no when, no auto); qpWhen adds · AUTO;
+  QS.noAuto (a Set of out>in, cleared by qsReset) holds a waiting sub cancelled in the match; qsPlanned returns auto,
+  and qsTick makes the first planned auto sub whose trigger has come (qsMake), then closes the panel. Training:
+  MG_BLDGS train has no tabs and renders mgStaffTab; lvOf('train') is max(lv.train, min(4, lv.club)); BS.train,
+  trainAdds and mgTrainTab are gone; clubBrings skips train, thBrings and thHave list the pitch's level. coachTrains(c)
+  replaces coachChips: CO_WORD bands (under .08 POOR, .18 AVG, .3 GOOD, else GREAT) on coachHelp, or the youth coach's
+  0.04 x rating; .coTrains/.coGrid/.coT. Talks: TALKS_MONTH 2 by talkMonth (weeks/4) in d.tk {m,n}; talkGrace by
+  weeks since p.talkWk (under 4 .25, 8 .5, 12 .75, else 1); TALK_KINDS and mgTalkDo(d,p,k) (comfort, challenge setting
+  p.chal, promise setting p.prom {w,k,n}, reprimand moving every other man and d.tm); talkWeek, from morWeek, keeps or
+  breaks a promise (+0.3 at two games of half a match or more; at four game weeks -1.5 and a news item); mgRated adds a
+  challenge's lift for a 7 or better (twice at most). mgTalk's lift for the papers is times talkGrace. The mood card's
+  sides are mgSideTabs(back, MG_SIDES_MOOD): BACK (sel), RATINGS, PERSONALITY; talkopen, talkx and talkdo replace
+  talkcard (.tkPanel, .tkGrid, .tkOpt); .sqTalks on the dressing room's head; SPOKEN and To talk to mean a talk within
+  four weeks. The hub: HUB_IC loyalty (a heart) and presence (a globe); #chLoy and #chPres (loyTxt, presTxt) replace
+  #chCap; mgClubTab's THE CLUB NOW adds both. CSS: .sgPitch is 70px high at aspect-ratio 105 / 68.
 - **v284: with the ball, the wide men and the overlap; FWD SPRINT.** TI_OPTS gains fsprint (def: sprint, jog) and four
   with-the-ball keys, ph 'atk': wmove (bal, run, feet; need 'W'), wwidth (inside, bal, wide; need 'W'), wmmove (invert,
   bal, wide, run; need 'WM') and dover (build, final, never). tiPanelHtml(o,phase,attr,ro,ctx,back,has) shows a row

@@ -1746,6 +1746,16 @@
   .mindTalk .mgActL{ white-space:normal; letter-spacing:0; font-size:11px; color:var(--ink); } .mindTalk .mgActL b{ font-size:11px; letter-spacing:1px; }   /* (v152: A WORD WITH HIM, on his card) */
   .mindDone{ font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); letter-spacing:1px; white-space:nowrap; }
   .mindSaid{ font-size:11px; line-height:1.4; color:var(--ink2); margin:-2px 0 8px; padding:5px 8px; border-left:2px solid var(--well); }
+  /* (v285) PLAYER TALKS: how to put it, four ways two by two, and the grace period over them; the count over the squad */
+  .tkPanel{ display:flex; flex-direction:column; gap:4px; }
+  .tkHd{ display:flex; align-items:center; justify-content:space-between; gap:6px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); }
+  .tkHd em{ font-style:normal; font-weight:600; font-size:9px; color:var(--good); white-space:nowrap; } .tkHd em.soon{ color:var(--warn); }
+  .tkGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  .tkOpt{ min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:6px 7px; border:0; border-radius:var(--rS,4px); background:var(--win); color:var(--ink); text-align:left; cursor:pointer; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  .tkOpt b{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--acc); } .tkOpt span{ font-size:9.5px; line-height:1.25; color:var(--ink2); }
+  .tkOpt:hover{ background:var(--rowOn); }
+  #bpBody .tplPanes .sqHead .sqTalks{ margin-left:auto; display:flex; align-items:center; gap:4px; padding:2px 6px; border-radius:3px; background:var(--win); color:var(--ink); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; white-space:nowrap; }
+  #bpBody .tplPanes .sqHead .sqTalks .hic{ width:11px; height:11px; } #bpBody .tplPanes .sqHead .sqTalks.none{ color:var(--dim); }
   .mgActC{ display:flex; align-items:center; gap:4px 6px; margin-left:auto; }
   .mgAct .mgBtn{ flex:0 0 auto; min-height:28px; padding:3px 10px; font-size:11px; } .mgAct .mgBtn:only-child{ flex:1 1 auto; }   /* (28 px, as his tactics card's) */
   .mgQuick{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; justify-content:flex-end; margin:2px 0 4px; } .mgQuick .mgMini{ margin:0; padding:3px 6px; }   /* (v151) */
@@ -1883,7 +1893,7 @@
   #bpBody .sgWrap{ display:flex; gap:14px; height:100%; min-height:0; font-size:11px; line-height:1.2; color:var(--ink2); }
   #bpBody .sgLeft{ flex:1 1 52%; min-width:0; display:flex; flex-direction:column; gap:8px; }
   #bpBody .sgPic{ width:100%; max-width:380px; } @media (max-height:360px){ #bpBody .sgPic{ display:none; } }
-  #bpBody .sgPlan{ min-width:0; display:grid; grid-template-columns:72px minmax(0,1fr) 72px; grid-template-rows:auto minmax(70px,1fr) auto; gap:4px; align-self:flex-start; }
+  #bpBody .sgPlan{ min-width:0; display:grid; grid-template-columns:minmax(64px,110px) auto minmax(64px,110px); grid-template-rows:auto auto auto; justify-content:center; gap:4px; align-self:stretch; }
   #bpBody .sgS{ min-width:0; display:flex; flex-direction:column; gap:2px; padding:3px 6px 5px; border-radius:var(--rS,4px); background:var(--row); box-shadow:inset 0 -2px 0 0 var(--well); }
   #bpBody .sgS.n{ grid-column:2; grid-row:1; } #bpBody .sgS.s{ grid-column:2; grid-row:3; } #bpBody .sgS.w{ grid-column:1; grid-row:2; justify-content:center; } #bpBody .sgS.e{ grid-column:3; grid-row:2; justify-content:center; }
   #bpBody .sgS.none{ background:transparent; box-shadow:inset 0 0 0 1px var(--well); opacity:.5; justify-content:center; align-items:center; }
@@ -1891,7 +1901,7 @@
   #bpBody .sgS .sgL{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
   #bpBody .sgPrice{ font-size:10px; padding:0 5px; border-radius:3px; color:var(--warn); background:rgb(255 170 60 / .12); white-space:nowrap; }
   #bpBody .sgFill{ height:3px; border-radius:2px; background:var(--well); overflow:hidden; } #bpBody .sgFill i{ display:block; height:100%; }
-  #bpBody .sgPitch{ grid-column:2; grid-row:2; position:relative; border-radius:3px; background:#3c8d47; box-shadow:inset 0 0 0 2px rgb(255 255 255 / .55); min-height:70px; }
+  #bpBody .sgPitch{ grid-column:2; grid-row:2; position:relative; border-radius:3px; background:#3c8d47; box-shadow:inset 0 0 0 2px rgb(255 255 255 / .55); height:70px; aspect-ratio:105 / 68; }   /* (v285: a pitch's shape, 105 by 68, whatever the room: it was as wide as the stands left it) */
   #bpBody .sgPitch::before{ content:''; position:absolute; left:50%; top:2px; bottom:2px; width:2px; margin-left:-1px; background:rgb(255 255 255 / .55); }
   #bpBody .sgPitch::after{ content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; box-shadow:inset 0 0 0 2px rgb(255 255 255 / .55); }
   #bpBody .sgPrem{ grid-column:1 / 4; grid-row:4; display:flex; gap:4px; flex-wrap:wrap; }
@@ -2621,6 +2631,20 @@
   #bpBody .gpQs .qpGrip{ flex:none; width:10px; font-style:normal; font-size:11px; color:var(--dim); text-align:center; }
   #bpBody .gpQs .qpWhen{ flex:none; font-style:normal; font-size:10px; color:var(--warn); white-space:nowrap; }
   #bpBody .gpSelT{ position:relative; }
+  /* (v285) GAMEPLAN IN THREE COLUMNS: the pitch (5 of the page's 12), the middle (3), the right (4) */
+  #bpBody .tacMt.gp3 .tbLeft{ flex:5 1 0; min-width:0; padding:4px 2px 6px 8px; }
+  #bpBody .tacMt.gp3 .tbMid{ flex:3 1 0; min-width:0; position:relative; display:flex; flex-direction:column; padding:4px 0 8px; }
+  #bpBody .tacMt.gp3 .tbRight{ flex:4 1 0; min-width:0; padding:4px 8px 8px 0; }
+  #bpBody .tacMt.gp3 .tbMid .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:var(--r); background:var(--well); }
+  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbSeg{ display:flex; gap:4px; } #bpBody .tacMt.gp3 .tbMid .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; min-width:0; padding:0 4px; font-size:10px; }
+  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbDropW{ position:static; display:block; } #bpBody .tacMt.gp3 .tbMid .mtPanel .tbDrop{ width:100%; min-height:36px; }
+  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 6px); }
+  #bpBody .tacMt.gp3 .gpR{ padding:6px; gap:4px; }
+  #bpBody .tacMt.gp3 .gpIns{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  #bpBody .tacMt.gp3 .gpIns > .tbCard{ flex:none; }
+  #bpBody .tacMt.gp3 .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  #bpBody .tacMt.gp3 .gpNone{ padding:10px 4px; text-align:center; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  #bpBody .tacMt.gp3 .gpR .gpFoot{ margin-top:2px; }
   #bpBody .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
   #bpBody .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
   #bpBody .gpPopHd{ flex:none; justify-content:space-between; } #bpBody .gpPopHd b{ color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -2632,6 +2656,8 @@
   #bpBody .gpStep.off b{ color:var(--dim); } #bpBody .gpStep .mgAdj{ width:26px; height:22px; min-height:22px; padding:0; }
   #bpBody .gpBoth{ flex:none; } #bpBody .gpPopNone{ height:26px; display:flex; align-items:center; justify-content:center; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
   #bpBody .gpPopFoot{ display:flex; gap:6px; } #bpBody .gpPopFoot .tplBtn{ flex:1 1 0; height:30px; }
+  #bpBody .gpPopX{ flex:none; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }   /* (v285: AUTO's line) */
+  #bpBody .gpAuto .gpTog.on ~ .gpPopX{ color:var(--acc); }
   /* (v274) THE NEWS, THE FIXTURES AND THE LEAGUE SCROLL under their heads, "N MORE" on a fade at the foot (they went over pages) */
   #bpBody .tplScrolls > .tplScroll{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:22px; box-sizing:border-box; }
   #bpBody .tplScrolls > .tplScroll > *{ flex:none; }
@@ -2820,6 +2846,13 @@
   #bpBody .stfTpl .sqKv b{ flex:none; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; }
   #bpBody .stfTpl .sqKv .coPips{ flex:none; }
   #bpBody .stfTpl .stfCard .coChips{ margin:2px 4px 0; }
+  /* (v285) WHAT HE TRAINS: his field's attributes two to a row, each its word */
+  #bpBody .coTrains{ display:flex; flex-direction:column; gap:3px; margin:4px 0 0; }
+  #bpBody .coGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+  #bpBody .coT{ min-width:0; height:24px; display:flex; align-items:center; justify-content:space-between; gap:3px; padding:0 3px 0 5px; border-radius:var(--rS); background:var(--win); font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  #bpBody .coT span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bpBody .coT b{ flex:none; font-weight:700; font-size:8.5px; letter-spacing:.04em; padding:2px 3px; border-radius:3px; background:var(--well); }
+  #bpBody .coT b.bad{ color:var(--bad); } #bpBody .coT b.avg{ color:var(--dim); } #bpBody .coT b.good{ color:var(--good); } #bpBody .coT b.great{ color:var(--accInk); background:var(--acc); }
   #bpBody .stfTpl .stfFoot{ margin-top:auto; flex:none; display:grid; }
   .tplSeg{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:4px; height:28px; }
   .tplSegB{ min-width:0; height:28px; margin:0; padding:0 6px; border:0; border-radius:var(--rS); background:var(--win); color:var(--dim); cursor:pointer;
@@ -3053,8 +3086,9 @@
       <div class="chKv"><i class="hic" data-ic="leaguepos"></i><span>League position</span><b id="chPos"></b></div>
       <div class="chKv"><i class="hic" data-ic="formation"></i><span>Record</span><b id="chRec"></b></div>
       <div class="chKv"><i class="hic" data-ic="funds"></i><span>Funds</span><b id="chBudget">$0</b></div>
-      <div class="chKv"><i class="hic" data-ic="seats"></i><span>Capacity</span><b id="chCap"></b></div>
       <div class="chKv"><i class="hic" data-ic="fans"></i><span>Fans</span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></div>
+      <div class="chKv"><i class="hic" data-ic="loyalty"></i><span>Loyalty</span><b id="chLoy">55</b></div>
+      <div class="chKv"><i class="hic" data-ic="presence"></i><span>Global presence</span><b id="chPres">5</b></div>
     </div></div>
     <div class="cfFoot" aria-hidden="true"><i class="cfL"></i><i class="cfM"></i><i class="cfR"></i></div>
     <div id="bldgPanel"><div class="bpInner">
@@ -18326,7 +18360,7 @@
   function hurtInMatch(p){ HURT[p.team].add(p.squadIdx); p.staminaCap=Math.min(p.staminaCap??1,0.4); p.stamina=Math.min(p.stamina??1,p.staminaCap); p.sprint=false;
     if(p.team==='G'){ const e=SQUAD.G[p.squadIdx]; QS.msgT=3; QS.key=''; const m=document.getElementById('qsMsg'); if(m) m.innerHTML='✚ '+(e?surname(e.name):'')+' IS HURT'; } }
   const isHurt=p=>!!p&&p.squadIdx!=null&&!!HURT[p.team]&&HURT[p.team].has(p.squadIdx);
-  const QS={open:false, msgT:0, key:''};
+  const QS={open:false, msgT:0, key:'', noAuto:new Set()};
   const qsLegs=c=>0.74+0.26*c;                                        // what his ceiling leaves of his top speed (stepOutfield's capFatigue)
   function qsLive(){ return SCREEN==='match'&&!LAB.on&&!practice&&!matchOver&&!!LINEUP.G&&!!SQUAD.G&&((mtCanSub('G')&&mtBench('G').length>0)||SUBS.G.q.length>0); }   // (v179: or one waiting)
   function qsSlot(si){ const k=LINEUP.G.atk.indexOf(si), sl=k>=0?slotsFor('G',formFor('G','atk'),'atk')[k]:null; return sl?{role:sl.role,pos:sl.pos,fit:sl.fit}:null; }   // (v127: its fit too -- a back three's outside spot takes a full-back)
@@ -18340,8 +18374,8 @@
   function qsPlanned(all){ const d=careerFix&&CAREER&&CAREER.data; if(!d||!Array.isArray(d.qsubs)) return [];
     const siOf=id=>SQUAD.G.findIndex(e=>e&&e.ri!=null&&d.roster[e.ri]&&d.roster[e.ri].id===id), bench=mtBench('G');
     return d.qsubs.map(q=>{ const out=siOf(q.off), inn=siOf(q.on), p=players.find(x=>x.team==='G'&&x.squadIdx===out), when=q.st!=null||q.min!=null;
-      return {out, inn, p, when, met:!!p&&qsWhenMet(q,p)}; })
-      .filter(s=>s.out>=0&&s.inn>=0&&bench.includes(s.inn)&&s.p&&(all||s.met)).map(s=>({out:s.out, inn:s.inn, trig:s.when&&s.met})); }
+      return {out, inn, p, when, met:!!p&&qsWhenMet(q,p), auto:!!q.auto&&when}; })
+      .filter(s=>s.out>=0&&s.inn>=0&&bench.includes(s.inn)&&s.p&&(all||s.met)).map(s=>({out:s.out, inn:s.inn, trig:s.when&&s.met, auto:s.auto})); }
   function qsSuggest(){
     const left=subsLeft(), n=Math.min(3-SUBS.G.q.length,left); if(n<=0) return [];   // (three lines at most, those waiting among them)
     const out=[], usedIn=new Set(), usedOut=new Set();
@@ -18357,7 +18391,7 @@
       const plan=qsPlanned(true).find(s=>s.out===p.squadIdx&&!usedIn.has(s.inn)), inn=plan?plan.inn:bestFor(p.squadIdx);
       if(inn!=null){ const r=line(p,inn,!!plan); if(r) out.push(r); } }
     for(const s of qsPlanned()){ if(out.length>=n) break; if(usedIn.has(s.inn)||usedOut.has(s.out)) continue;   // (yours next, tired or not)
-      const p=players.find(q=>q.team==='G'&&q.squadIdx===s.out), r=p&&line(p,s.inn,true); if(r){ r.trig=s.trig; out.push(r); } }
+      const p=players.find(q=>q.team==='G'&&q.squadIdx===s.out), r=p&&line(p,s.inn,true); if(r){ r.trig=s.trig; r.auto=s.auto; out.push(r); } }
     const men=players.filter(p=>p.team==='G'&&p.squadIdx!=null&&!usedOut.has(p.squadIdx)).sort((a,b)=>(a.staminaCap??1)-(b.staminaCap??1));
     for(const p of men){ const cap=p.staminaCap??1; if(out.length>=n||cap>=QS_LIST) break;   // (nobody fresh needs taking off)
       const sl=qsSlot(p.squadIdx), eo=SQUAD.G[p.squadIdx]; if(!sl||!eo) continue;
@@ -18406,17 +18440,21 @@
     if(QS.msgT>0) QS.msgT-=dt;
     w.classList.toggle('on',live||QS.msgT>0);                         // (the last sub's word on who's on stays up its while)
     if(!live){ QS.open=false; const key='off|'+(QS.msgT>0); if(key!==QS.key){ QS.key=key; qsRender([]); } return; }
-    const sug=qsSuggest();
+    let sug=qsSuggest();
+    // (v285) A QUICK SUB BY ITSELF: one planned with AUTO on is made once its when comes, at the next break in play as a
+    // tapped one is -- unless you've stopped it (tapped it while it waited): then it's yours to tap
+    const au=sug.find(s=>s.planned&&s.auto&&s.trig&&!QS.noAuto.has(s.out+'>'+s.inn));
+    if(au){ qsMake(au); QS.open=false; sug=qsSuggest(); }
     const key=[QS.open,SUBS.G.q.map(s=>s.out+'>'+s.inn).join(','),QS.msgT>0,SUBS.G.used,...sug.map(s=>s.out+'>'+s.inn+'@'+Math.round(s.cap*100))].join('|');
     if(key!==QS.key){ QS.key=key; qsRender(sug); } }
-  function qsReset(){ QS.open=false; QS.msgT=0; QS.key=''; }
+  function qsReset(){ QS.open=false; QS.msgT=0; QS.key=''; QS.noAuto.clear(); }
   document.getElementById('qsWrap').addEventListener('click',e=>{
     const b=e.target.closest('#qsBtn,[data-qs]'); if(!b) return; b.blur();
     if(b.id==='qsBtn') QS.open=!QS.open;                               // (only ever opened, and shut, by a press)
     else if(b.dataset.qs==='all'){ QS.open=false; closePause(); openMatchTac(false,'swap'); }   // (v243: on PLAYER SWAP)
     else if(b.dataset.qs==='force'){ const s=qsForce(); if(s) qsMake(s); }   // (v242)
     else { const [out,inn]=b.dataset.qs.split(':').map(Number), w=SUBS.G.q.findIndex(x=>x.out===out&&x.inn===inn);
-      if(w>=0) SUBS.G.q.splice(w,1);                                    // (one waiting for the break: tap it again, and he stays on)
+      if(w>=0){ SUBS.G.q.splice(w,1); QS.noAuto.add(out+'>'+inn); }   // (one waiting for the break: tap it again, and he stays on -- an AUTO one too, v285)
       else { const s=qsSuggest().find(x=>x.out===out&&x.inn===inn); if(s) qsMake(s); } }
     QS.key=''; qsRender(qsLive()?qsSuggest():[]); });                  // (drawn now: with a menu up, the match -- and qsTick -- has stopped)
   function mtSwap(a,b){ const t=MT.team, li=LINEUP[t]; if(t!=='G'||a.si===b.si) return; const kinds=[a.kind,b.kind].sort().join('+');
@@ -19199,7 +19237,8 @@
   function mgRated(d,p,r,g,big,gc,yours){ const a=yours&&hasTrait(p,d,'incon')?0.45:0.3;   // (the inconsistent: his form swings more)
     p.fm=p.fm==null?r:Math.round(((1-a)*p.fm+a*r)*100)/100; p.rs=Math.round(((p.rs||0)+r)*10)/10; p.rn=(p.rn||0)+1;
     if(g) p.wg=(p.wg||0)+g; if(big) p.wb=(p.wb||0)+1; if(gc===0&&(p.role==='GK'||p.role==='DEF')) p.cs=(p.cs||0)+1;
-    if(yours){ RAT_NOW.push({name:p.name,num:p.num,r}); clubApp(d,p,g||0); } }
+    if(yours){ RAT_NOW.push({name:p.name,num:p.num,r}); clubApp(d,p,g||0);
+      if(p.chal&&r>=7&&(d.weeks||0)-p.chal.w<=4&&p.chal.n<2){ p.chal.n++; p.mor=clamp(Math.round(((p.mor??MOR0)+0.4*p.chal.k)*100)/100,1,10); p.fm=Math.round((p.fm+0.15*p.chal.k)*100)/100; } } }   // (v285: CHALLENGE HIM, answered)
   // a game's ratings, both sides (m: [home, away, their goals, ...]; live: the one you played)
   function mgRateGame(d,m,xh,xa,live,big){
     const side=(id,xi,gf,gc)=>{ const res=gf>gc?1:gf<gc?-1:0, yours=id===d.clubId, vs=!yours&&(m[0]===d.clubId||m[1]===d.clubId);   // (vs: against you -- you learn about him)
@@ -19288,10 +19327,16 @@
     // what he said, under it, for the rest of the week. It was only in the papers, for the two unhappiest each Monday:
     // an unsettled man of yours had no remedy you could find
     let h='';
-    if(f.mine){ const said=MGUI.talk&&MGUI.talk.pid===p.id&&MGUI.talk.w===(d.weeks||0)?MGUI.talk.L:null;
+    if(f.mine){ const said=MGUI.talk&&MGUI.talk.pid===p.id&&MGUI.talk.w===(d.weeks||0)?MGUI.talk.L:null, left=talksLeft(d), open=MGUI.talkOpen===p.id;
       h+='<div class="mgAct mindTalk"><span class="mgActL"><b style="color:'+morCol(mor)+'">'+morWord(mor).toUpperCase()+'</b> · '+mgEsc(mgWhy(d,p))+'</span>'
-        +(talkedThisWeek(d,p)?'<span class="mgActC mindDone">SPOKEN THIS WEEK</span>':'<span class="mgActC"><button class="mgBtn" data-mg="talkcard" data-pid="'+p.id+'">TALK TO HIM</button></span>')+'</div>'
-        +(said?'<div class="mindSaid">'+said.map(mgEsc).join(' · ')+'</div>':''); }
+        +'<span class="mgActC">'+(open?'<button class="mgBtn" data-mg="talkx">CANCEL</button>'
+          :left?'<button class="mgBtn" data-mg="talkopen" data-pid="'+p.id+'">TALK TO HIM</button>'
+          :'<span class="mindDone" data-xpl="'+xq('Two talks a month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.')+'">NO TALKS LEFT</span>')+'</span></div>'
+        +(said&&!open?'<div class="mindSaid">'+said.map(mgEsc).join(' · ')+'</div>':'');
+      if(open){ const g=talkGrace(d,p), ago=talkAgo(d,p);   // (v285: PLAYER TALKS -- how to put it, in his card's place)
+        return h+'<div class="tkPanel"><div class="tkHd"><span>HOW TO PUT IT</span><em'+(g<1?' class="soon"':'')+' data-xpl="'+xq(g<1?'You last talked to him '+(ago?ago+' week'+(ago>1?'s':'')+' ago':'this week')+': a lift now is '+graceWord(g)+' of what it would be. Three months on, all of it.':'No talk with him in the last three months: a lift is all it can be.')+'">'
+          +(g<1?'LAST TALK '+(ago?ago+' WK'+(ago>1?'S':'')+' AGO':'THIS WEEK')+' · '+graceWord(g).toUpperCase():'FULL EFFECT')+'</em></div>'
+          +'<div class="tkGrid">'+TALK_KINDS.map(([k,n,t])=>'<button class="tkOpt" data-mg="talkdo" data-k="'+k+'" data-pid="'+p.id+'"><b>'+n+'</b><span>'+t+'</span></button>').join('')+'</div></div>'; } }
     h+='<div class="mgFacts">'
       +Object.keys(HV_WORDS).map(k=>{ const l=hvLvl(hv[k]); return mgFact(HV_WORDS[k][0],HV_WORDS[k][1][l],HV_PLAIN[k]?'var(--ink)':HV_COL[l]).replace('<div class="mgFact','<div data-xpl="'+mgEsc(HV_DOES[k])+'" class="mgFact'); }).join('')
       +(f.mine?mgArmband(d,p):'')+'</div>';   // (v269: the armband here too, beside his VOICE)   // (v155: a tap says what it does)
@@ -19423,6 +19468,15 @@
   // tab (youth), the same for its youth coach; the one picked on the right, with what he's good and poor at
   const FIELD_LBL={fit:'Fitness',tec:'Technical',fin:'Finishing',def:'Defending',gk:'Keeping'};
   const coachChips=(lbl,L,cls,youth)=>L&&L.length?'<div class="coChips '+cls+'"><span>'+lbl+'</span>'+L.map(k=>'<b>'+(youth?FIELD_LBL[k]:STAT_LABEL[k]||k)+'</b>').join('')+'</div>':'';
+  // (v285) WHAT HE TRAINS, on his card: every attribute of his field (the youth coach's, every field), each a word for what he
+  // adds to it -- POOR, AVG, GOOD or GREAT, never a number: nothing (a weak spot) or a little is poor; then by what he
+  // adds, his strengths half as much again. (It was GOOD AT and POOR AT, his strengths and weak spots as chips.)
+  const CO_WORD=[[0.08,'POOR','bad'],[0.18,'AVG','avg'],[0.3,'GOOD','good'],[9,'GREAT','great']];
+  const coWordOf=v=>CO_WORD.find(w=>v<w[0]);
+  function coachTrains(c){ const youth=c.k==='youth', L=youth?STAFF_ORDER:(COACH_AREA[c.k]||[]);
+    const v=k=>youth?0.04*c.r*((c.up||[]).includes(k)?1.5:(c.dn||[]).includes(k)?0:1):coachHelp(c,k);
+    return '<div class="coTrains"><span class="tplLbl">WHAT HE TRAINS</span><div class="coGrid">'+L.map(k=>{ const w=coWordOf(v(k)), nm=youth?FIELD_LBL[k]:STAT_LABEL[k]||k, sp=(c.up||[]).includes(k)?' (his strength)':(c.dn||[]).includes(k)?' (his weak spot: he adds nothing to it)':'';
+      return '<div class="coT" data-xpl="'+xq(nm+': '+w[1].toLowerCase().replace('avg','average')+sp+'.')+'"><span>'+nm+'</span><b class="'+w[2]+'">'+w[1]+'</b></div>'; }).join('')+'</div></div>'; }
   // THE COACHES (v174, the handoff's J4): the posts as tiles over the list -- each its line (FIT, TEC, FIN, DEF, GK; the
   // academy's YOUTH), who holds it or VACANT, his rating as five pips (half a pip a point), NEW on it in the week new
   // men come for it -- then the men to hire, a dense row each as a list of players has them (his post on a chip, his
@@ -19448,7 +19502,7 @@
     const card=c?'<div class="mgCard stfCard"><div class="tplWell stfWho"><i class="hic" data-ic="coach"></i><span class="sqWho"><b>'+mgEsc(c.name)+'</b><i>'+STAFF_KIND[c.k].n[0].toUpperCase()+STAFF_KIND[c.k].n.slice(1)+' coach</i></span></div>'
       +'<div class="sqKv" data-xpl="'+xq('Rated '+c.r.toFixed(1)+' of 10: the better he is, the more his post does.')+'"><i class="hic" data-ic="star"></i><span>Rating</span><b>'+c.r.toFixed(1)+'</b>'+coPips(c.r)+'</div>'
       +'<div class="sqKv" data-xpl="'+xq(mine?'His wage, every week; to let him go costs four of them.':'His wage, every week, once he starts.')+'"><i class="hic" data-ic="wage"></i><span>Wage</span><b>'+money(c.wage)+'/wk</b></div>'
-      +coachChips('GOOD AT',c.up,'up',youth)+coachChips('POOR AT',c.dn,'dn',youth)
+      +coachTrains(c)
       +'<div class="stfFoot">'+(mine?'<button class="tplBtn" data-mg="cfire" data-cid="'+c.id+'">RELEASE ('+money(c.wage*4)+')</button>':'<button class="tplBtn pri" data-mg="chire" data-cid="'+c.id+'"><i class="hic" data-ic="contract"></i>HIRE</button>')+'</div></div>':'';
     return '<div class="mgPanes tplPanes stfTpl tplPage">'+posts+list+'<div class="mgPane mgPaneR tplBox"><div class="mgPaneScroll">'+(card||'<div class="mgPick0">Tap a coach to see him here.</div>')+'</div></div></div>'; }
 
@@ -19543,7 +19597,7 @@
       let dm=(share-expect)*(share<expect&&hasTrait(p,d,'frust')?0.9:0.6)+((p.fm??FORM_BASE)-FORM_BASE)*0.2+((d.tm??MOR0)-m)*0.12-(p.inj?0.05:0);
       dm*=morSwing(p,d);
       const back=(MOR0-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
-      p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
+      p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
       if(p.mor<=3.5&&h.am>=7&&!p.wantsOut&&!p.loan&&!p.hometown&&Math.random()<0.25){ p.wantsOut=true; mgNews(d,p.name+' wants to leave '+d.clubName+'.'); }
       else if(p.wantsOut&&p.mor>=5.5){ delete p.wantsOut; mgNews(d,p.name+' has settled: he wants to stay.'); } }
     d.mgw=0;
@@ -19560,8 +19614,64 @@
   function mgTalk(d,p){ if(talkedThisWeek(d,p)) return [TALK_AGAIN];
     p.talkWk=d.weeks||0; const m=p.mor??MOR0, why=mgWhy(d,p), ld=p.ld??0, coach=ld>=1.2?'Sharp in training':ld<=-0.6?'Off the pace in training':'Steady in training';
     const tr=traitsOf(p,d), known=p.kt||0; let trait=null; if(known<tr.length){ p.kt=known+1; trait=tr[known]; }
-    p.mor=clamp(Math.round((m+(m<4?0.8:0.3))*100)/100,1,10);
+    p.mor=clamp(Math.round((m+(m<4?0.8:0.3)*talkGrace(d,p,true))*100)/100,1,10);
     return [morWord(m)+' · '+why, p.inj?'Injured · '+injWeeks(p.inj.d)+' to go':'Fitness '+Math.round(condOf(p)*100)+'%', coach].concat(trait?['✓ '+trait.n]:[]); }
+  // (v285) PLAYER TALKS, from his card's PERSONALITY side: two a month (a month the game's four weeks, as the player of
+  // the month's), the count over the squad's list. Four ways to talk to him, each for a different man:
+  // COMFORT HIM, the safe one: a lift for a man who's low or off form, most of all a sensitive one (his GRIT brittle or
+  // fragile); a little for anyone else.
+  // CHALLENGE HIM: for a man off form who can take it (GRIT ordinary or better, most if resilient) -- a lift now, and more
+  // with each good game (7 or better) in the next four weeks, two at most; a sensitive man takes it badly; a man in form
+  // only minds it less if he's driven.
+  // PROMISE HIM GAMES: a lift now (more if he's driven, or wants games) -- then you have to deliver: he plays at least
+  // half of two of the next four weeks with a game in them, or he takes it badly (and a promise while one's open does
+  // little).
+  // REPRIMAND HIM: he's angrier for it; if he's toxic (wants out, or low and hot-headed or easily frustrated) the rest of
+  // the room is glad of it; if he's liked (the armband, a strong voice, a leader) it's a disaster for him and the room.
+  // THE GRACE PERIOD: a talk to a man you've talked to lately does less -- a quarter within a month of the last, a half
+  // within two, three-quarters within three, all of it after that (a lift, never a blow: a backfire is as bad as ever).
+  // (v152-v284: TALK TO HIM, one kind, once a week a man and as often as you liked: it always lifted him.)
+  const TALKS_MONTH=2, talkMonth=d=>Math.floor((d.weeks||0)/4), talksLeft=d=>d.tk&&d.tk.m===talkMonth(d)?Math.max(0,TALKS_MONTH-d.tk.n):TALKS_MONTH;
+  const talkNewIn=d=>4-((d.weeks||0)%4);
+  const talkAgo=(d,p)=>p.talkWk==null?null:Math.max(0,(d.weeks||0)-p.talkWk);
+  function talkGrace(d,p,now){ const w=talkAgo(d,p); if(w==null) return 1; if(now&&w===0) return 1; return w<4?0.25:w<8?0.5:w<12?0.75:1; }   // (now: the papers' word, which sets talkWk itself)
+  const graceWord=g=>g>=1?'all of it':g>=0.75?'three-quarters':g>=0.5?'half':'a quarter';
+  const FORM_OFF=6, talkSoft=p=>hvLvl(hvOf(p).rs)<=1, talkHard=p=>hvLvl(hvOf(p).rs)>=3, talkOff=p=>(p.fm??FORM_BASE)<FORM_OFF;
+  const talkToxic=(d,p)=>!!p.wantsOut||((p.mor??MOR0)<4.5&&(hvOf(p).te<4.5||hasTrait(p,d,'hot')||hasTrait(p,d,'frust')));
+  const talkLiked=(d,p)=>d.cap===p.id||d.vice===p.id||hvOf(p).ch>=6.5||hasTrait(p,d,'leader')||hasTrait(p,d,'charis');
+  const TALK_KINDS=[['comfort','COMFORT HIM','An arm round him: the safe one. Best when he’s low and sensitive.'],
+    ['challenge','CHALLENGE HIM','Off form and thick-skinned: it lifts him, and more if he plays well after.'],
+    ['promise','PROMISE GAMES','A lift now; start him in two of the next four weeks, or he takes it badly.'],
+    ['reprimand','REPRIMAND HIM','He’s angrier for it. The room likes it if he’s toxic, hates it if he’s liked.']];
+  const morAdd=(p,v)=>{ p.mor=clamp(Math.round(((p.mor??MOR0)+v)*100)/100,1,10); };
+  // a talk: an error, or what came of it (lines)
+  function mgTalkDo(d,p,k){ if(!TALK_KINDS.some(t=>t[0]===k)) return {err:'Not a way to talk to him.'};
+    if(!talksLeft(d)) return {err:'No talks left this month: '+TALKS_MONTH+' a month, new in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'};
+    const g=talkGrace(d,p), m0=p.mor??MOR0, low=m0<5.5, off=talkOff(p), soft=talkSoft(p), hard=talkHard(p), h=hvOf(p), L=[], tm0=d.tm??MOR0;
+    let dm=0, room=0;
+    if(k==='comfort'){ dm=(low||off?(soft?1:0.6):0.2)*g; L.push(low||off?(soft?'It meant a lot to him.':'He appreciated it.'):'He’s fine, but thanks you.'); }
+    else if(k==='challenge'){ if(off&&!soft){ dm=(hard?0.7:0.4)*g; p.chal={w:d.weeks||0, k:g, n:0}; L.push(hard?'He took it head on: he wants to prove you right.':'He took it on board.'); }
+      else if(soft){ dm=off?-0.8:-0.4; L.push('He took it to heart, and badly.'); }
+      else { dm=h.am>=6.5?0.3*g:-0.1; L.push(h.am>=6.5?'He liked being pushed.':'He wasn’t sure what he’d done wrong.'); } }
+    else if(k==='promise'){ if(p.prom){ dm=0.1*g; L.push('He’s heard that already: he’s waiting to see it.'); }
+      else { dm=(h.am>=6.5||/more games/.test(mgWhy(d,p))?0.9:0.5)*g; p.prom={w:d.weeks||0, k:0, n:0}; L.push('He’s holding you to it: two of the next four weeks.'); } }
+    else { const tox=talkToxic(d,p), lik=talkLiked(d,p);
+      if(lik){ dm=-1.5; room=-0.3; L.push('He’s furious, and the dressing room is on his side.'); }
+      else if(tox){ dm=-0.8; room=0.15*g; L.push('He’s angry; the rest of the room is glad you said it.'); }
+      else { dm=-1; room=-0.05; L.push('He’s angry, and didn’t see it coming.'); }
+      if(room) for(const q of d.roster) if(q!==p) morAdd(q,room);
+      d.tm=clamp(Math.round((tm0+room*2)*100)/100,1,10); }
+    morAdd(p,dm); p.talkWk=d.weeks||0; d.tk=d.tk&&d.tk.m===talkMonth(d)?d.tk:{m:talkMonth(d),n:0}; d.tk.n++;
+    const up=Math.round(((p.mor??MOR0)-m0)*10)/10;
+    L.push('Mood '+(up>0?'+':up<0?'−':'±')+Math.abs(up).toFixed(1)+(g<1&&dm>0?' (a talk so soon: '+graceWord(g)+')':''));
+    if(room){ const r=Math.round(((d.tm??MOR0)-tm0)*10)/10; L.push('The room '+(r>0?'+':r<0?'−':'±')+Math.abs(r).toFixed(1)); }
+    return {L}; }
+  // each Monday (from morWeek): a promise kept or broken over four weeks with a game in them; a challenge's four weeks over
+  function talkWeek(d,p,gw,share){ const w=d.weeks||0;
+    if(p.prom&&gw){ p.prom.k++; if(share>=0.5) p.prom.n++;
+      if(p.prom.n>=2){ morAdd(p,0.3); delete p.prom; }
+      else if(p.prom.k>=4){ morAdd(p,-1.5); delete p.prom; mgNews(d,p.name+' says '+d.clubName+' broke a promise to him.'); } }
+    if(p.chal&&w-p.chal.w>4) delete p.chal; }
 
   // ===== INJURIES =========================================================================================================
   // A man can get hurt: mostly in a game, now and then in training. A full game's risk (INJ_GAME) goes up when he's tired,
@@ -22335,9 +22445,9 @@
   function tiSideHtml(o,phase,attr,ro,has){ return '<div class="tbCard tiCard">'+tiPanelHtml(o,phase,attr,ro,null,'',has)+'</div>'; }
   // a man tapped while the instructions are up: his card, and INSTRUCTIONS unlit (root: the screen it's on)
   function cardToRate(root){ if(cardSide==='rate') return; cardSide='rate'; const b=root&&root.querySelector('.tbIns'); if(b){ b.classList.remove('go'); b.dataset.cside='instr'; } }
-  function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; rp.innerHTML=tbCard(d, statViewRi, tacPhase); }
+  function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; rp.innerHTML=tbCard(d, statViewRi, tacPhase, curBldg==='plan'); }
   // THE MAN YOU TAPPED: his rating where he's playing and his six -- or, turned over, the team's instructions
-  function tbCard(d, ri, phase){ if(cardSide==='instr') return tiSideHtml(d.ti||(d.ti=tiDefault(d.style)),phase,'cti',false,tiHas(formForCareer(d,'atk')));
+  function tbCard(d, ri, phase, noSwap){ if(cardSide==='instr') return tiSideHtml(d.ti||(d.ti=tiDefault(d.style)),phase,'cti',false,tiHas(formForCareer(d,'atk')));
     const p=d.roster[ri]; if(!p) return '<div class="mgPick0">Tap a player for his card.</div>';
     const lu=d.lineup, f=phase==='def'?d.formDef:d.formation, si=lu[phase].indexOf(ri), sl=si>=0?careerSlots(f,phase)[si]:null;
     const role=ri===lu.gk?'GK':sl?sl.role:null, pos=ri===lu.gk?'GK':sl?spotFit(sl):null, at=role?ovrAt(p,role,pos):p.ovr, fc=fitCls(fitPos(p),role,pos), sty=styleOf(p), st=mgStats(p);
@@ -22347,7 +22457,7 @@
     return '<div class="tbCard"><div class="mgCardHead hasLegs">'+bodyImg({lookKey:p.id},ri===lu.gk||p.role==='GK'?keeperKit(careerKit(d)):careerKit(d))+'<div><div class="mgCardName">'+(p.num?'#'+p.num+' ':'')+mgEsc(p.name)+'</div>'
       +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+(p.role!=='GK'?' · '+starsHtml(careerStars(p)):'')+'</div>'
       +posRowHtml(p)+legs+perkChips(careerPerks(p))+ratingWhy(p.ovr,at,fc,today,why.join(', '),p)+'</div>'   // (v265: why his number isn't his rating along the head's foot, not under the number, where it squeezed his name)
-      +'<div class="cardEnd"><div class="mgCardOvr"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,at)+trendHtml(p)+'</div><button class="mgMini tSwap" data-tarm="'+ri+'">'+(TARM===ri?'NOW THE OTHER MAN':'SWAP')+'</button></div></div>'
+      +'<div class="cardEnd"><div class="mgCardOvr"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,at)+trendHtml(p)+'</div>'+(noSwap?'':'<button class="mgMini tSwap" data-tarm="'+ri+'">'+(TARM===ri?'NOW THE OTHER MAN':'SWAP')+'</button>')+'</div></div>'
       +sixHtml(st,p.role)+'</div>'; }
   // TACTICS: the pitch first, on its side as in a match (your goal on the left) -- the shape, width and style in one row of
   // menus above it, the bench under it, the man you tapped on the right. Hold a man and drag him onto another to swap them
@@ -22467,6 +22577,18 @@
     const seg='<div class="tbSeg"><button class="phTab'+(phase==='atk'?' on':'')+'" data-ctphase="atk">WITH BALL</button><button class="phTab'+(phase==='def'?' on':'')+'" data-ctphase="def">WITHOUT</button></div>';
     const warn=tacNote?'<div class="tacWarn">'+tacNote+'</div>':'';
     let panel;
+    if(mode==='gp'){ if(MGUI.gpPick!=null&&!d.roster[MGUI.gpPick]) MGUI.gpPick=null;
+      // (v285) GAMEPLAN'S TACTICS, three columns: the pitch; WITH BALL / WITHOUT, the shape, the width and the style, and the
+      // well with the man picked; on the right the team's instructions for the phase picked -- or, a man tapped, his card
+      // (◀ INSTRUCTIONS, or him again, and they're back). A tap on another man moves him there, the two changing places.
+      const pk=MGUI.gpPick; if(pk==null) cardSide='instr';
+      const right=pk!=null?'<div class="gpRightV"><button class="tplBtn tacBack" data-mg="gpunpick"><i class="hic" data-ic="back"></i>INSTRUCTIONS</button><div class="tacCard" id="cTacRight">'+(cardSide='rate',tbCard(d,pk,phase,true))+'</div></div>'
+        :'<div class="tacCard gpIns" id="cTacRight">'+tbCard(d,null,phase,true)+'</div>';
+      TOKMARK=null; TOKFIT=pk!=null?d.roster[pk]:null; if(TOKFIT) TOKMARK={[pk]:'sel'};
+      const men=tbMen(d, lu.gk, order, slots, phase); TOKMARK=null; TOKFIT=null;
+      return '<div class="tacB1 tacMt tplPage gp3 gpform"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="'+phase+'"><div class="tvF">'+men+'</div></div></div>'
+        +'<div class="tbMid"><div class="mtPanel gpForm">'+seg+drop('form',form)+drop('width',wl)+drop('style',sl)+gpMoveHtml(d,phase)+warn+'</div></div>'
+        +'<div class="tbRight"><div class="mtPanel gpR">'+right+'</div></div></div></div>'; }
     if(mode==='form'){ if(MGUI.gpPick!=null&&!d.roster[MGUI.gpPick]) MGUI.gpPick=null;
       panel='<div class="mtPanel gpForm">'+seg+drop('form',form)+gpMoveHtml(d,phase)+warn+'<span class="mtGap"></span><div class="gpFoot"><button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div></div>'; }
     else panel=tacMan?'<div class="mtPanel tacManV"><button class="tplBtn tacBack" data-tman="0"><i class="hic" data-ic="back"></i>TACTICS</button><div class="tacCard" id="cTacRight">'+warn+tbCard(d, statViewRi, phase)+'</div></div>'
@@ -22487,7 +22609,7 @@
   function gpMoved(d,ri,from){ const to=gpSpot(d,ri,tacPhase); MGUI.gpLast=from&&to?{ri,from,to}:null; MGUI.gpPick=null; }
   function tacticTap(el){ const d=CAREER&&CAREER.data; if(!d)return; ensureLineup(d); const ri=+el.dataset.ri;
     if(curBldg==='plan'&&curTab.plan==='Selection'){ const k=selList(ensureLineup(d)).indexOf(ri); if(k>=0) gpSelTap(d,k); return; }
-    if(curBldg==='plan'&&curTab.plan!=='Tactics'){ const a=MGUI.gpPick;
+    if(curBldg==='plan'){ const a=MGUI.gpPick;   // (v285: GAMEPLAN's TACTICS -- a man picked, his card on the right)
       if(a==null||a===ri){ MGUI.gpPick=a===ri?null:ri; MGUI.gpLast=null; rerenderOffice(); return; }
       const ae=document.querySelector('#bpBody .ptk[data-tac][data-ri="'+a+'"]'), from=gpSpot(d,a,tacPhase);
       if(ae){ careerSwap(d,{ri:a,kind:ae.dataset.tac},{ri,kind:el.dataset.tac},tacPhase); mgSave(d); } gpMoved(d,a,from); rerenderOffice(); return; }
@@ -22533,7 +22655,7 @@
   // sub's row dragged onto another changes their order; tapped, its pop-up: when it's suggested in the match (his stamina
   // under a mark, the match past a minute, either or both), CHANGE (pick the pair again), REMOVE. No words of how
   function qpTarget(d){ const n=qpPlans(d).length; return MGUI.qpAt!=null?MGUI.qpAt:n<SUB_MAX?n:SUB_MAX-1; }
-  function qpWhen(q){ const a=q.st!=null?'≤'+Math.round(q.st*100)+'%':'', b=q.min!=null?q.min+'′':''; return a&&b?a+(q.both?' & ':' / ')+b:a||b; }
+  function qpWhen(q){ const a=q.st!=null?'≤'+Math.round(q.st*100)+'%':'', b=q.min!=null?q.min+'′':'', w=a&&b?a+(q.both?' & ':' / ')+b:a||b; return w&&q.auto?w+' · AUTO':w; }
   function mgSelectTab(d){ const lu=ensureLineup(d), R=d.roster, n8=1+lu.atk.length, L=selList(lu), nb=Math.min(L.length,n8+BENCH_N);
     const plans=qpPlans(d), sel=MGUI.qpSel, byId=id=>R.find(p=>p.id===id), tag=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
     const qm=!!MGUI.qpMode, tgt=qm?qpTarget(d):-1, pick=MGUI.selPick!=null?R[L[MGUI.selPick]]:null, psl=MGUI.selPick>0&&MGUI.selPick<n8?careerSlots(d.formation,'atk')[MGUI.selPick-1]:null;   // (a man of the eight picked: the list's ratings at his spot)
@@ -22541,7 +22663,7 @@
       const on=MGUI.selPick===k||(qm&&sel&&sel.side==='bench'&&sel.id===p.id), can=qm&&bench&&p.role!=='GK';
       return '<div class="selRow gpRow'+(p.inj?' inj':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+'" data-k="'+k+'"><span class="slK">'+(k+1)+'</span><span class="slNm">'+(p.inj?'<b class="injX">✚</b>':'')+mgEsc(initName(p.name))+'</span>'
         +(pl>=0?'<span class="qpTo">QS'+(pl+1)+'</span>':'')+'<span class="slPos">'+natPos(p)+'</span><span class="slOvr'+(psl?' at':'')+'">'+ovrShownOf(p,psl?ovrAt(p,psl.role,spotFit(psl)):p.ovr)+'</span>'+condBar(p,'slCond')+'</div>'; };
-    let list=''; for(let k=n8;k<nb;k++) list+=row(k); if(L.length>nb){ list+='<div class="gpSub">NOT TAKEN</div>'; for(let k=nb;k<L.length;k++) list+=row(k); }
+    let list='', rest=''; for(let k=n8;k<nb;k++) list+=row(k); for(let k=nb;k<L.length;k++) rest+=row(k);   // (v285: the bench in the middle, the men not taken on the right)
     let plan=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k], lit=k===tgt, part=lit&&sel?(sel.side==='xi'?tag(sel.id)+' ▸ ?':'? ▸ '+tag(sel.id)):'';
       plan+=q&&!part?'<div class="qpRow gpQs'+(lit?' on':'')+'" data-qk="'+k+'"><i class="qpGrip">≡</i><span class="slK">'+(k+1)+'</span><span class="slNm">'+tag(q.off)+' ▸ '+tag(q.on)+'</span>'+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
         :'<div class="qpRow gpQs empty'+(lit?' on':'')+'"><i class="qpGrip"></i><span class="slK">'+(k+1)+'</span><span class="slNm">'+(part||'–')+'</span></div>'; }
@@ -22551,11 +22673,20 @@
     TOKFIT=pick&&MGUI.selPick>=n8?pick:null;
     const form=d.formation, slots=careerSlots(form,'atk',widthSnap(d.width.atk)), men=tbMen(d,lu.gk,lu.atk,slots,'atk'); TOKMARK=null; TOKFIT=null;
     const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tag):'';
-    return '<div class="tacB1 tacMt tplPage gpSelT"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="atk"><div class="tvF">'+men+'</div></div></div>'
-      +'<div class="tbRight"><div class="mtPanel gpSel"><div class="gpHd"><span>THE BENCH</span><b>'+Math.max(0,nb-n8)+'</b></div>'
+    // (v285) THREE COLUMNS: the pitch; THE BENCH and your QUICK SUBS; the men NOT TAKEN, BEST 9 at the foot -- or, a man
+    // tapped, his card there (◀ NOT TAKEN, or him again, and the list is back; a tap on another man and they change places)
+    const pr=MGUI.selPick!=null&&!qm?L[MGUI.selPick]:null, card=pr!=null&&d.roster[pr];
+    if(card) cardSide='rate';
+    const right=card?'<div class="gpRightV"><button class="tplBtn tacBack" data-mg="gpunpick"><i class="hic" data-ic="back"></i>NOT TAKEN</button><div class="tacCard" id="cTacRight">'+tbCard(d,pr,'atk',true)+'</div></div>'
+      :'<div class="gpHd"><span>NOT TAKEN</span><b>'+Math.max(0,L.length-nb)+'</b></div>'
+        +'<div class="gpListW"><div class="gpList plPane" data-pl="GP:plan/Selection/R">'+(rest||'<div class="gpNone">Everyone’s taken</div>')+'</div><div class="plFade end"><b class="plMore"></b></div></div>'
+        +'<div class="gpFoot"><button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>';
+    return '<div class="tacB1 tacMt tplPage gp3 gpSelT"><div class="tbMain tplBox"><div class="tbLeft"><div class="tpitch tvP" data-phase="atk"><div class="tvF">'+men+'</div></div></div>'
+      +'<div class="tbMid"><div class="mtPanel gpSel"><div class="gpHd"><span>THE BENCH</span><b>'+Math.max(0,nb-n8)+'</b></div>'
       +'<div class="gpListW"><div class="gpList plPane" data-pl="GP:plan/Selection">'+list+'</div><div class="plFade end"><b class="plMore"></b></div></div>'
-      +'<div class="gpHd qs"><span>QUICK SUBS · '+plans.length+' OF '+SUB_MAX+'</span><button class="gpAdd'+(qm?' on':'')+'" data-mg="qpmode" aria-label="'+(qm?'stop planning a quick sub':'plan a quick sub')+'">'+(qm?'✕':'+')+'</button></div>'
-      +'<div class="gpQsList">'+plan+'</div></div></div></div>'+pop+'</div>'; }
+      +'<div class="gpHd qs"><span>QUICK SUBS · '+plans.length+'/'+SUB_MAX+'</span><button class="gpAdd'+(qm?' on':'')+'" data-mg="qpmode" aria-label="'+(qm?'stop planning a quick sub':'plan a quick sub')+'">'+(qm?'✕':'+')+'</button></div>'
+      +'<div class="gpQsList">'+plan+'</div></div></div>'
+      +'<div class="tbRight"><div class="mtPanel gpSel gpR">'+right+'</div></div></div>'+pop+'</div>'; }
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
     const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
@@ -22566,7 +22697,8 @@
       +'<div class="gpPopRow">'+tg(mn,'qpmn')+'<span class="gpPopL">THE MATCH PAST</span>'+step('qpmnd',q.min,mn?q.min+'′':'–',mn)+'</div>'
       +(st&&mn?'<div class="tplSeg gpBoth"><button class="tplSegB'+(q.both?'':' lit')+'" data-mg="qpboth" data-v="0">EITHER</button><button class="tplSegB'+(q.both?' lit':'')+'" data-mg="qpboth" data-v="1">BOTH</button></div>'
         :'<div class="gpPopNone">'+(st||mn?'':'ALWAYS FIRST ON THE LIST')+'</div>')
-      +'<div class="gpPopFoot"><button class="tplBtn" data-mg="qpchg" data-k="'+k+'">CHANGE</button><button class="tplBtn" data-mg="qpdel" data-k="'+k+'">REMOVE</button><button class="tplBtn pri" data-mg="qpclose">DONE</button></div></div></div>'; }
+      +'<div class="gpPopRow gpAuto">'+tg(!!q.auto,'qpauto')+'<span class="gpPopL">MAKE IT BY ITSELF</span><em class="gpPopX">'+(q.auto?'AT THE NEXT BREAK':'YOU TAP IT')+'</em></div>'   // (v285: AUTO)
+      +'<div class="gpPopFoot"><button class="tplBtn" data-mg="qpdel" data-k="'+k+'">REMOVE</button><button class="tplBtn pri" data-mg="qpclose">DONE</button></div></div></div>'; }   // (v285: no CHANGE -- REMOVE and plan it again)
   // a man of the list (k: his place in selList) or of the pitch tapped on the Selection tab
   function gpSelTap(d,k){ const lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), p=d.roster[L[k]]; if(!p) return;
     if(MGUI.qpMode){ const side=k>0&&k<n8?'xi':k>=n8&&k<nb&&p.role!=='GK'?'bench':null;
@@ -23120,8 +23252,8 @@
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
     club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
-    plan:    {title:'GAMEPLAN', sub:'your formation, who you take and your subs, and your tactics', tabs:['Formation','Selection','Tactics']},   // (v274: Training's Tactics and Selection, a page of their own)
-    train:   {title:'TRAINING', sub:'the training pitch and your coaches', tabs:['Pitch','Staff']},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN)
+    plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Tactics','Selection']},   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
+    train:   {title:'TRAINING', sub:'your coaches, and what each trains'},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
     physio:  {title:'PHYSIO', sub:'stamina on match day, and injuries', tabs:null},
@@ -23158,7 +23290,9 @@
     scouting:'Send scouts round a league to find out what its players are really worth, and grow the network. Till it’s up, a player at another club is a range of ratings, and you can’t scout him.',
     academy:'Youngsters of your own: a new intake every summer (the first the day it opens), and facilities to build up.'};
   const LOCK_SVG='<svg class="lkI" viewBox="0 0 8 10" aria-hidden="true"><path d="M2 4.5V3a2 2 0 0 1 4 0v1.5"/><rect x="1" y="4.5" width="6" height="5" rx="1"/></svg>';
-  function lvOf(d,id){ return id==='stadium'?stadOf(d).lvl:((d.lv||{})[id]||0); }
+  // (v285) THE TRAINING PITCH COMES WITH THE CLUBHOUSE: its level is the clubhouse's (4 at most), nothing to buy -- a save that
+  // had built it up keeps what it had (a level always needed its clubhouse, so none is higher)
+  function lvOf(d,id){ return id==='stadium'?stadOf(d).lvl:id==='train'?Math.max((d.lv||{}).train||0,Math.min(4,(d.lv||{}).club||1)):((d.lv||{})[id]||0); }
   function bldMax(id){ return id==='stadium'?STAD_MAX:id==='club'?CLUB_LV.length-1:BLD_LV[id].length-1; }
   function bldCost(id,lv){ return id==='club'?CLUB_LV[lv].cost:id==='stadium'?STAD_LEVELS[lv].cost:BLD_LV[id][lv].cost; }
   function clubNeed(id,lv){ return id==='stadium'?(STAD_CL[lv]||0):id==='decor'?DECOR_CL:id==='club'?0:(BLD_LV[id][lv]?BLD_LV[id][lv].cl:0); }
@@ -23179,8 +23313,8 @@
   const kPrice=c=>c>=1e6?'$'+(c/1e6).toFixed(c%1e6?1:0)+'M':c>=1000?'$'+(c/1000%1?(c/1000).toFixed(1):c/1000)+'K':'$'+c;
   // what a clubhouse brings: the buildings it lets you put up, the ones it lets you build up (and how far), the ground's
   // next level, the decorations
-  function clubBrings(lv){ const put=[], more=[];
-    for(const id in BLD_LV) BLD_LV[id].forEach((x,k)=>{ if(!x||x.cl!==lv||x.call||(id==='train'&&k===1)) return; if(k===1) put.push(BLD_NAME[id]); else if(!more.some(m=>m[0]===id)) more.push([id,k]); });
+  function clubBrings(lv){ const put=[], more=[];   // (v285: not the training pitch, which comes with it: see thBrings)
+    for(const id in BLD_LV) BLD_LV[id].forEach((x,k)=>{ if(!x||x.cl!==lv||x.call||id==='train') return; if(k===1) put.push(BLD_NAME[id]); else if(!more.some(m=>m[0]===id)) more.push([id,k]); });
     for(const m of more){ let k=m[1]; while(BLD_LV[m[0]][k+1]&&BLD_LV[m[0]][k+1].cl===lv) k++; m[1]=k; }
     const st=STAD_LEVELS.map((x,k)=>k>1&&STAD_CL[k]===lv?k:0).filter(Boolean);
     return {put, more:more.map(([id,k])=>BLD_NAME[id].replace(/^the /,'')+' to '+k), stad:st, decor:DECOR_CL===lv}; }
@@ -23229,6 +23363,8 @@
     const now='<div class="tplBox clBox"><div class="tplWell">THE CLUB NOW</div>'
       +kv('funds','Bank',kMoney(b),'Budget: '+money(b)+(b<0?', in the red.':'.'),b<0?'var(--bad)':'')
       +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three.')
+      +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100: how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.')
+      +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, the TV money and the biggest sponsors.')
       +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
       +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
@@ -23261,6 +23397,7 @@
   function thBrings(k){ const C=CLUB_LV[k], by='Clubhouse '+k+' ('+C.n.toLowerCase()+')', L=[];
     for(const id of TH_IDS){ const a=bldCapAt(id,k-1), c=bldCapAt(id,k); if(c<=a) continue;
       const nm=id==='stadium'?'the stadium':BLD_NAME[id], lv=id==='stadium'&&STAD_LEVELS[c]?' ('+STAD_LEVELS[c].n.toLowerCase()+')':'';
+      if(id==='train'){ L.push([BLD_IC[id],TH_NM[id],false,'LEVEL '+c,by+' brings the training pitch to level '+c+' with it: training ×'+(0.58+0.07*c).toFixed(2)+'.']); continue; }   // (v285: nothing to buy)
       L.push([BLD_IC[id],TH_NM[id],!a,c===1?'LEVEL 1':'UP TO LEVEL '+c,
         a?by+' lets you build '+nm+' up to level '+c+lv+' (up to level '+a+' now).':by+' lets you put up '+nm+(c>1?' and build it up to level '+c:'')+'.']); }
     if(DECOR_CL===k) L.push(['decorate','DECORATIONS',true,'TREES, GARDEN, PLAZA',by+' opens DECORATE: trees, flowers and things for the campus.']);
@@ -23272,6 +23409,7 @@
   // them for the next one
   function thHave(k){ const L=[];   // everything open at clubhouse k: [icon, NAME, new?, what, in words] a row
     for(const id of TH_IDS){ const c=bldCapAt(id,k); if(!c) continue; const nm=id==='stadium'?'the stadium':BLD_NAME[id], lv=id==='stadium'&&STAD_LEVELS[c]?' ('+STAD_LEVELS[c].n.toLowerCase()+')':'';
+      if(id==='train'){ L.push([BLD_IC[id],TH_NM[id],false,'LEVEL '+c,'The training pitch is at level '+c+' with clubhouse '+k+': training ×'+(0.58+0.07*c).toFixed(2)+'.']); continue; }   // (v285: it comes with the clubhouse)
       L.push([BLD_IC[id],TH_NM[id],false,c===1?'LEVEL 1':'UP TO LEVEL '+c,capFirst(nm)+' can go up to level '+c+lv+' with clubhouse '+k+'.']); }
     if(k>=DECOR_CL) L.push(['decorate','DECORATIONS',false,'OPEN','DECORATE is open: trees, flowers and things for the campus.']);
     if(k>=2) L.push(['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors: their offers come in the Monday papers.']);
@@ -23330,9 +23468,6 @@
     return '<div class="bpTpl tplPage"><div class="tplBox bpL">'+l+'</div><div class="tplBox bpR">'+r+'</div>'+(o.extra||'')+'</div>'; }
   // what each building does, level by level, as numbers (bldScreen's tiles) and in words (its nodes)
   const BS={
-    train:{name:'TRAINING PITCH', verb:'BUILD IT UP', what:'The training pitch: each level trains everyone a little better. Every shape, style and team instruction is yours from the start.',
-      tiles:k=>[['TRAINING','×'+(0.58+0.07*k).toFixed(2),'How fast your men develop in training: ×'+(0.58+0.07*k).toFixed(2)+' (×0.86 at level 4).'],['TACTICS','ALL','Every shape, style and team instruction is yours from the start.']],
-      lvl:k=>trainAdds(k)},
     physio:{name:'PHYSIO', verb:'BUILD IT UP', what:BLD_WHAT.physio,
       tiles:k=>[['TIRING',PHYSIO_WEAR[k]?'−'+PHYSIO_WEAR[k]+'%':'±0','In a game they tire '+(PHYSIO_WEAR[k]?PHYSIO_WEAR[k]+'% more slowly.':'as ever.')],['HALF-TIME',PHYSIO_HT[k]+'%','At half-time '+PHYSIO_HT[k]+'% of the legs they have lost come back.'],
         ['A DAY','+'+(COND_DAY[k]*100).toFixed(1)+'%','Between games they are '+(COND_DAY[k]*100).toFixed(1)+'% fitter a day.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
@@ -23346,11 +23481,9 @@
       tiles:k=>[['INTAKE',String(2+k),(2+k)+' youngsters join every summer (eight at most in the academy).'],['RATED',(38+k*3)+'–'+(47+k*3),'They arrive rated '+(38+k*3)+' to '+(47+k*3)+' (2 more a league up).'],
         ['CEILING','+14–'+(24+k*5),'Room to grow: their potential 14 to '+(24+k*5)+' over their rating.']],
       lvl:k=>'an intake of '+(2+k)+', rated '+(38+k*3)+' to '+(47+k*3)}};
-  // ---- the training pitch's level: what each brings ----
+  // (v130-v284 the training pitch had its page and levels to buy, each training everyone a little better; v285: it comes
+  // with the clubhouse, see lvOf)
   const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-  // (v130: every shape, style and team instruction from the start -- a level trains everyone a little better, no more)
-  function trainAdds(lv){ return (lv===1?'every shape, style and team instruction · ':'')+'training ×'+(0.58+0.07*lv).toFixed(2); }
-  function mgTrainTab(d){ return bldScreen(d,'train',BS.train); }   // (v173: J4 -- it was the picture, a sentence, a line a level and the price)
   // ---- the physio ----
   // THE PHYSIO: stamina on match day (tiring more slowly through a game, more of their legs back at half-time, fitter again
   // between games) and injuries (fewer and lighter, back from one sooner and fitter: see INJURIES)
@@ -23475,7 +23608,9 @@
   // HIS CARD'S SIDES (v116): a tab each along its foot -- RATINGS, DEAL, CAREER, PERSONALITY -- the one showing lit. (They
   // were one small button under his rating, DEAL ▶ and so on, a side at a time round the four.)
   const MG_SIDES=[['rate','RATINGS'],['deal','DEAL'],['career','CAREER'],['mind','PERSONALITY']];
-  const mgSideTabs=back=>'<div class="mgSides">'+(back||'')+MG_SIDES.map(([k,t])=>'<button class="mgSideT'+(mgSide===k?' on':'')+'" data-mside="'+k+'">'+t+'</button>').join('')+'</div>';
+  const mgSideTabs=(back,sides)=>'<div class="mgSides">'+(back||'')+(sides||MG_SIDES).map(([k,t])=>'<button class="mgSideT'+(mgSide===k?' on':'')+'" data-mside="'+k+'">'+t+'</button>').join('')+'</div>';
+  // (v285) the SQUAD page's man: BACK (to the dressing room), RATINGS and PERSONALITY -- his deal is the CONTRACTS tab's
+  const MG_SIDES_MOOD=[['rate','RATINGS'],['mind','PERSONALITY']];
   const mgSixUnknown=p=>'<div class="six" data-xpl="sixNo">'+(p.role==='GK'?SIX_GK:SIX).map(([k])=>'<span class="sixC unk"><b>?</b><i>'+k+'</i></span>').join('')+'</div>';
   const mgFact=(k,v,c,wide)=>'<div class="mgFact'+(wide?' wide':'')+'"><span>'+k+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';
   const mgActRow=(label,ctl)=>'<div class="mgAct">'+(label?'<span class="mgActL">'+label+'</span>':'')+'<span class="mgActC">'+ctl+'</span></div>';   // (its controls wrap together)
@@ -23486,6 +23621,7 @@
   function mgCard(d,pid,ctx){ const f=mgFind(d,pid); if(!f) return '';
     const sumOk=ctx==='squad'||ctx==='sale'?!!f.mine:ctx==='buy'?!!f.club&&!f.mine&&!f.club.euro:ctx==='free'?!!f.free:ctx==='youth'?!!f.youth:false;   // (v257: the market's men in short too)
     if(mgSide==='sum'&&!sumOk) mgSide='rate'; if(mgSide==='sum') return ctx==='squad'?sqSum(d,f.p):mkSum(d,f,ctx);   // (v252: the squad's man in short)
+    if(ctx==='mood'&&!MG_SIDES_MOOD.some(x=>x[0]===mgSide)) mgSide='mind';
     const p=f.p, known=f.mine||f.youth||mgKnown(d,p), sty=styleOf(p), pop=popOf(d,p,f.club);
     const abroad=!!(f.club&&f.club.euro), where=f.mine?'':f.youth?'Your academy':f.free?'Free agent':f.club.name+' · '+(abroad?'abroad':MG_LEAGUE[f.club.tier]), wont=!f.mine&&!f.youth&&!abroad&&!!mgWontCome(d,p);   // (v198: a club from abroad's man -- a star, say -- isn't in a league here, nor on the market)
     const kit=f.mine||f.youth?careerKit(d):f.club?f.club.home:null;
@@ -23509,6 +23645,7 @@
       +'<div class="mgAct"><button class="mgBtn go" data-mg="promote" data-pid="'+p.id+'">PROMOTE</button><button class="mgBtn warn" data-mg="ryouth" data-pid="'+p.id+'">RELEASE</button></div>';
     else if(f.free) h+=mgFreeActions(d,p,known);
     else h+=mgBuyActions(d,p,f.club,known);
+    if(ctx==='mood') return h+mgSideTabs('<button class="mgSideT back" data-mg="sel" data-pid="'+p.id+'"><i class="hic" data-ic="back"></i>BACK</button>',MG_SIDES_MOOD)+'</div>';   // (v285)
     return h+mgSideTabs(sumOk?'<button class="mgSideT back" data-mg="sqback" aria-label="back"><i class="hic" data-ic="back"></i></button>':'')+'</div>'; }   // (v252: ◀, back to him in short -- v171-v251 ◀ TEAM, back to the little pitch)
   // THE ARMBAND, a fact on his card: CAPTAIN, or VC and C to make him vice-captain or captain (v269: on his PERSONALITY
   // side too, the SQUAD page's -- it was only on his DEAL side)
@@ -23612,9 +23749,10 @@
       un=R.filter(p=>(p.mor??MOR0)<4).length, out=R.filter(p=>p.wantsOut).length;   // (the unhappy, under 4 as morWord has it, and those who want out: a badge each)
     const head='<div class="tplWell sqHead"><span data-xpl="'+xq('The dressing room is '+tmWord(tm)+': '+tm.toFixed(1)+' of 10.')+'">DRESSING ROOM · <b style="color:'+morCol(tm)+'">'+tmWord(tm).toUpperCase()+'</b> '+tm.toFixed(1)+'</span>'
       +(un?'<b class="tplBadge" data-xpl="'+xq(un===1?'One of your men is unhappy.':un+' of your men are unhappy.')+'">'+un+' UNHAPPY</b>':'')
-      +(out?'<b class="tplBadge"'+(un?' style="margin-left:4px"':'')+' data-xpl="'+xq(out===1?'One of your men wants to leave.':out+' of your men want to leave.')+'">'+out+' WANT'+(out===1?'S':'')+' OUT</b>':'')+'</div>'
+      +(out?'<b class="tplBadge"'+(un?' style="margin-left:4px"':'')+' data-xpl="'+xq(out===1?'One of your men wants to leave.':out+' of your men want to leave.')+'">'+out+' WANT'+(out===1?'S':'')+' OUT</b>':'')
+      +'<b class="sqTalks'+(talksLeft(d)?'':' none')+'" data-xpl="'+xq('Player talks: '+TALKS_MONTH+' a month, from a man’s card (PERSONALITY). '+(talksLeft(d)?talksLeft(d)+' left; ':'None left; ')+'new in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.')+'"><i class="hic" data-ic="press"></i>TALKS '+talksLeft(d)+' / '+TALKS_MONTH+'</b></div>'
       +'<div class="plCols"><span class="pc">POS</span><span class="nm">NAME</span><span class="ovr">MOOD</span><span class="mor"></span></div>';
-    const row=p=>{ const m=p.mor??MOR0, why=mgWhy(d,p), tags=(d.cap===p.id?plSt('C','ok'):d.vice===p.id?plSt('VC'):'')+(p.wantsOut&&!/leave/.test(why)?plSt('WANTS OUT','bad'):'')+(talkedThisWeek(d,p)?plSt('SPOKEN'):'');   // (WANTS OUT when his why doesn't say it)
+    const row=p=>{ const m=p.mor??MOR0, why=mgWhy(d,p), tags=(d.cap===p.id?plSt('C','ok'):d.vice===p.id?plSt('VC'):'')+(p.wantsOut&&!/leave/.test(why)?plSt('WANTS OUT','bad'):'')+(talkAgo(d,p)!=null&&talkAgo(d,p)<4?plSt('SPOKEN'):'');   // (WANTS OUT when his why doesn't say it; v285: SPOKEN, a talk in the last four weeks)
       return '<button class="mgRow pl'+(MGUI.sel===p.id?' on':'')+'" data-mg="sel" data-pid="'+p.id+'"><span class="pos pc '+(p.role||'')+'">'+(p.subRole||p.role)+'</span>'
         +'<span class="nm">'+mgEsc(p.name)+'<span class="sub">'+mgEsc(why)+'</span>'+(p.inj?plSt('OUT '+injShort(p.inj.d).toUpperCase(),'bad inj'):'')+tags+'</span>'
         +'<span class="ovr" style="color:'+morCol(m)+'">'+m.toFixed(1)+'</span>'+plMor(p)+'</button>'; };
@@ -23622,7 +23760,7 @@
     return mgTplPanes(head,'<div class="sqMoodL plList">'+L.map(row).join('')+'</div>',sel?mgCard(d,MGUI.sel,'mood'):sqRoom(d)); }
   // THE DRESSING ROOM, nobody picked: the side's mood and what it's worth on match day, the captain and his vice, how many
   // are at each mood, who wants out, and how many unsettled or unhappy you've not spoken to this week
-  function sqRoom(d){ const R=d.roster, tm=d.tm??MOR0, cap=R.find(p=>p.id===d.cap), vc=R.find(p=>p.id===d.vice), lv=tmOvr(d), out=R.filter(p=>p.wantsOut), talk=R.filter(p=>(p.mor??MOR0)<5.5&&!talkedThisWeek(d,p));
+  function sqRoom(d){ const R=d.roster, tm=d.tm??MOR0, cap=R.find(p=>p.id===d.cap), vc=R.find(p=>p.id===d.vice), lv=tmOvr(d), out=R.filter(p=>p.wantsOut), talk=R.filter(p=>(p.mor??MOR0)<5.5&&!(talkAgo(d,p)!=null&&talkAgo(d,p)<4));
     const kv=(ic,l,v,x,col)=>'<div class="sqKv" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span>'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
     const n=w=>R.filter(p=>morWord(p.mor??MOR0)===w).length, MC={Delighted:'var(--good)',Content:'var(--good)',Settled:'var(--ink)',Unsettled:'var(--warn)',Unhappy:'var(--bad)'};
     return '<div class="mgCard sqSum sqRoom"><div class="sqMan"><i class="hic" data-ic="squad"></i><span class="sqWho"><b>THE DRESSING ROOM</b><i>'+plCount(R.length)+'</i></span></div>'
@@ -23632,7 +23770,7 @@
         (cap?cap.name+' wears the armband; a leader there steadies the side’s mood.':'Nobody has the armband.')+' '+(vc?vc.name+' has it when the captain isn’t playing.':'No vice-captain.'))
       +'<div class="sqMoods">'+SQ_MOODS.map(w=>'<span data-xpl="'+xq(n(w)+' '+(n(w)===1?'man is':'men are')+' '+w.toLowerCase()+'.')+'"><b style="color:'+MC[w]+'">'+n(w)+'</b><i>'+w.toUpperCase()+'</i></span>').join('')+'</div>'
       +kv('transfers','Want out',String(out.length),out.length?out.map(p=>p.name).join(', ')+(out.length>1?' want':' wants')+' to leave.':'Nobody wants to leave.',out.length?'var(--bad)':'')
-      +kv('press','To talk to',String(talk.length),talk.length?talk.map(p=>p.name).join(', ')+': unsettled or unhappy, and not spoken to this week.':'Nobody unsettled is waiting for a word.',talk.length?'var(--warn)':'')
+      +kv('press','To talk to',String(talk.length),talk.length?talk.map(p=>p.name).join(', ')+': unsettled or unhappy, and not spoken to in the last four weeks.':'Nobody unsettled is waiting for a word.',talk.length?'var(--warn)':'')
       +'<div class="mgPick0">Tap a player to see how he feels.</div></div>'; }
   // (v252) A LIST AND ITS MAN AS THE TEMPLATE'S TWO BOXES: the list's head (its well, its filters, its columns) over the
   // rows, which scroll in the box, N MORE at its foot; the man on the right, in a box of his own
@@ -23964,12 +24102,12 @@
     document.getElementById('chClub').textContent=d.clubName;
     { const u=crestURL(crestFor(d.world.clubs[d.clubId])), im=document.getElementById('chCrest'); if(u) im.src=u; else im.removeAttribute('src'); }
     document.getElementById('chMeta').textContent='Season '+d.season+' · '+MG_LEAGUE[d.tier];   // (v244: the top bar's -- your place in the league is the club's box)
-    // (v244) THE CLUB AT A GLANCE: where you stand, the season's record, the money, the seats and the fans (an arrow for
-    // what your last game won or lost them)
+    // (v244) THE CLUB AT A GLANCE: where you stand, the season's record, the money and the fans (an arrow for what your last
+    // game won or lost them); v285: their loyalty and the club's global presence, in place of the seats
     document.getElementById('chPos').textContent=ordinal(mgPos(d));
     { const F=mgForm(d,999), n=k=>F.filter(x=>x===k).length; document.getElementById('chRec').textContent=n('W')+'W '+n('D')+'D '+n('L')+'L'; }
     const bEl=document.getElementById('chBudget'); bEl.textContent=money(d.budget); bEl.style.color=d.budget<0?'var(--bad)':'';
-    document.getElementById('chCap').textContent=(f.capacity||0).toLocaleString();
+    document.getElementById('chLoy').textContent=loyTxt(loyOf(d)); document.getElementById('chPres').textContent=presTxt(presOf(d));   // (v285: the fans' loyalty and the club's global presence, out of 100 -- the seats, the Stadium's)
     document.getElementById('chLoyal').textContent=fansShort(fansOf(d));
     { const t=document.getElementById('chFansT'), v=d.loyD||0; t.textContent=v>0?'▲':v<0?'▼':''; t.style.color=v>0?'var(--good)':'var(--bad)'; }
     const w=[], lu=ensureLineup(d), gk=d.roster[lu.gk], bad=t=>'<span style="color:var(--bad)">'+t+'</span>', info=t=>'<span style="color:var(--warn)">'+t+'</span>';
@@ -24117,6 +24255,8 @@
     minus:{"f":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","cl":"<path d=\"M7 12h10\" stroke-width=\"2.6\"/>"},
     warning:{"f":"<path d=\"M10.3 3.2a2 2 0 0 1 3.4 0l8.6 15A2 2 0 0 1 20.6 21H3.4a2 2 0 0 1-1.7-2.8z\"/>","cl":"<path d=\"M12 9v5\" stroke-width=\"2.5\"/>","cf":"<circle cx=\"12\" cy=\"17.3\" r=\"1.4\"/>"},
     close:{"f":"<path d=\"M5.6 3.5L12 9.9l6.4-6.4 2.1 2.1-6.4 6.4 6.4 6.4-2.1 2.1-6.4-6.4-6.4 6.4-2.1-2.1 6.4-6.4-6.4-6.4z\"/>"},
+    loyalty:{"f":"<path d=\"M12 21.2C6.6 17.6 2.5 14 2.5 9.2A5 5 0 0 1 12 6.6a5 5 0 0 1 9.5 2.6c0 4.8-4.1 8.4-9.5 12z\"/>"},   /* (v285: the fans' loyalty, a heart) */
+    presence:{"f":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","cl":"<path d=\"M2.5 12h19M12 2.2c2.9 2.6 4.3 6 4.3 9.8s-1.4 7.2-4.3 9.8M12 2.2C9.1 4.8 7.7 8.2 7.7 12s1.4 7.2 4.3 9.8M4.2 6.8h15.6M4.2 17.2h15.6\" stroke-width=\"1.6\"/>"},   /* (v285: global presence, a globe) */
     fans:{"f":"<circle cx=\"12\" cy=\"5.5\" r=\"2.7\"/><path d=\"M8.3 12.5L6.7 6.4l1.9-.6 1.6 4.7h3.6l1.6-4.7 1.9.6-1.6 6.1V21H8.3z\"/><circle cx=\"4.5\" cy=\"11\" r=\"2.3\"/><path d=\"M1 21v-3.3A3.5 3.5 0 0 1 4.5 14c1 0 1.9.4 2.5 1v6z\"/><circle cx=\"19.5\" cy=\"11\" r=\"2.3\"/><path d=\"M23 21v-3.3a3.5 3.5 0 0 0-3.5-3.7c-1 0-1.9.4-2.5 1v6z\"/>"},
     info:{"f":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","cl":"<path d=\"M12 11v6\" stroke-width=\"2.5\"/>","cf":"<circle cx=\"12\" cy=\"7.6\" r=\"1.4\"/>"}};
   let HUB_ICN=0;
@@ -24379,8 +24519,8 @@
     else if(id==='history') h+=mgClubTab(d);
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='plan') h+=t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase,t==='Tactics'?'tac':'form');   // (v274: GAMEPLAN, Training's before)
-    else if(id==='train') h+=t==='Staff'?mgStaffTab(d):mgTrainTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches)
+    else if(id==='plan') h+=t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase,'gp');   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
+    else if(id==='train') h+=mgStaffTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches; v285: the coaches alone)
     else if(id==='squad') h+=t==='Contracts'?mgSquadTab(d):mgSquadMood(d);   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=mgPhysioBody(d);
     else if(id==='market') h+=t==='Free agents'?mgFreeTab(d):t==='Offers'?mgOffersTab(d):t==='Selling'?mgSellingTab(d):t==='Bids'?mgBidsTab(d):mgSearchTab(d);
@@ -24409,8 +24549,10 @@
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
       case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='squad'&&curTab.squad==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
-      case 'talkcard': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(talkedThisWeek(d,p)){ say(TALK_AGAIN); break; }   // (v152: A WORD WITH HIM, from his card)
-        const m0=p.mor??MOR0, L=mgTalk(d,p), up=Math.round(((p.mor??MOR0)-m0)*10)/10; MGUI.talk={pid, w:d.weeks||0, L:L.concat(up>0?['mood +'+up.toFixed(1)]:[])}; mgSave(d); break; }
+      case 'talkopen': if(!talksLeft(d)){ say('No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'); break; } MGUI.talkOpen=pid; mgSide='mind'; break;   // (v285: PLAYER TALKS, from his card -- v152-v284 TALK TO HIM, one kind)
+      case 'talkx': MGUI.talkOpen=null; break;
+      case 'talkdo': { const p=d.roster.find(x=>x.id===pid); if(!p) break; const r=mgTalkDo(d,p,ds.k); if(r.err){ say(r.err); break; }
+        MGUI.talkOpen=null; MGUI.talk={pid, w:d.weeks||0, L:r.L}; mgSave(d); break; }
       case 'bidset': { const f=mgFind(d,pid); if(!f||!f.club) break; const ask=mgAsk(d,f.p,f.club), want=ds.v!=null?+ds.v:mgRound(ask*(+ds.k));   // (v151: a quick figure, or one typed)
         if(!(want>0)) break; MGUI.bid={pid,fee:Math.max(mgRound(ask*0.5),mgRoundF(want))}; break; }
       case 'bidstep': { const f=mgFind(d,pid); if(!f||!f.club) break; const Bs=mgBidOf(d,pid); if(Bs&&Bs.st==='more'){ mgCounterStep(d,Bs,+ds.dir); break; }   // (haggling: between your last and theirs)
@@ -24476,7 +24618,8 @@
       case 'goto': if(MG_BLDGS[ds.b]) openBuilding(ds.b); return;   // (v172: a tile on the Clubhouse's campus strip)
       case 'dbuy': case 'dout': { const err=placeStart(d,ds.id,a==='dbuy'); if(err) say(err,'var(--bad)'); else return; break; }
       case 'scoutgrp': { const err=mgScoutGroup(d,+ds.t,ds.r); say(err||'Your scouts have reported back: see Reports.',err?'var(--bad)':'var(--good)'); break; }
-      case 'best8': mgAutoLineup(d); statViewRi=null; say('Your best nine are picked.','var(--good)'); break;
+      case 'best8': mgAutoLineup(d); statViewRi=null; MGUI.selPick=null; say('Your best nine are picked.','var(--good)'); break;
+      case 'gpunpick': MGUI.gpPick=null; MGUI.gpLast=null; MGUI.selPick=null; break;   // (v285: ◀ from a man's card on GAMEPLAN, back to the instructions or the men not taken)
       case 'qpick': { if(MGUI.selPick!=null){ const k=+ds.k; if(MGUI.selPick===k) MGUI.selPick=null; else { const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); } break; }   // (v158: a man picked to move: this is where he goes)
         const side=ds.side, id=+ds.qid, sel=MGUI.qpSel;            // (the Selection tab's quick subs: see mgSelectTab)
         if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===id?null:{side,id}; break; }
@@ -24486,13 +24629,13 @@
       case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; break;
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
-      case 'qpchg': MGUI.qpEdit=null; MGUI.qpMode=true; MGUI.qpSel=null; MGUI.qpAt=+ds.k; MGUI.selPick=null; break;
-      case 'qpst': case 'qpmn': case 'qpstd': case 'qpmnd': case 'qpboth': { const q=qpPlans(d)[MGUI.qpEdit]; if(!q) break;
+      case 'qpst': case 'qpmn': case 'qpstd': case 'qpmnd': case 'qpboth': case 'qpauto': { const q=qpPlans(d)[MGUI.qpEdit]; if(!q) break;
         if(a==='qpst') q.st=q.st!=null?null:QS_TIRED; else if(a==='qpmn') q.min=q.min!=null?null:60;
+        else if(a==='qpauto'){ q.auto=!q.auto; if(q.auto&&q.st==null&&q.min==null) q.st=QS_TIRED; }   // (v285: by itself, once its when comes -- so it needs one: his stamina, to start)
         else if(a==='qpstd'&&q.st!=null) q.st=clamp(Math.round(q.st*100+5*(+ds.d))/100,0.3,0.95);
         else if(a==='qpmnd'&&q.min!=null) q.min=clamp(q.min+5*(+ds.d),5,85);
         else if(a==='qpboth') q.both=ds.v==='1';
-        if(q.st==null) delete q.st; if(q.min==null) delete q.min; if(!(q.st!=null&&q.min!=null)) delete q.both; break; }
+        if(q.st==null) delete q.st; if(q.min==null) delete q.min; if(!(q.st!=null&&q.min!=null)) delete q.both; if(!q.auto||(q.st==null&&q.min==null)) delete q.auto; break; }
       case 'selpg': MGUI.selPg=(MGUI.selPg||0)+(+ds.d||0); break;   // (v256: the men not taken, a page on or back)
     }
     mgRerender();
