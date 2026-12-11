@@ -4,8 +4,6 @@
 // pace and acceleration cut till it's in front of him (never frozen); one already in front of him, nothing changes.
 // (v287) BALL IN PLACE FIRST: the man you control doesn't go at all till it's in front of him -- stood, he stays where
 // he is while it comes round; on the run, he pulls up -- then he's away. The computer's men settle as before.
-// (v288) ...and it's him that goes round, not the ball: it stays where it is (on the run it stops) and he steps round it,
-// facing it, at his feet's distance, as fast as his Agility has him round (not his Ball control), then goes from there.
 // Agility is also how well he gets going again the other way. And Off IQ is how soon a pass is ready, not how good it
 // is once it is: the moment he has the ball, or has just got round it, or has just turned, a pass goes less true, and
 // the better his Off IQ the sooner it's as true as it gets. Compared at 1, 5.5 and 10, everything else level, for you
@@ -44,16 +42,14 @@ const settle = await page.evaluate(() => {
     const a = th * Math.PI / 180, bx = Math.cos(a) * atk, by = Math.sin(a);
     b.ownedBy = null; b.dribbler = null; b.dribbleGrace = 0; b.x = p.x + bx * 26; b.y = p.y + by * 26; b.z = 0; b.vx = b.vy = b.vz = 0; b.touchAt = T.simNow();
     T.own(p, 26, true); p.carryAngle = Math.atan2(by, bx);
-    const x0 = p.x, bx0 = b.x, by0 = b.y, run0 = T.runSpeedOf(p); let go = null, set = null, d1 = 0, moved = 0, ballMv = 0, gapLo = 1e9, gapHi = 0, faceOff = 0;
+    const x0 = p.x, run0 = T.runSpeedOf(p); let go = null, set = null, d1 = 0, moved = 0;
     for(let t = 0; t < 1.5; t += dt){ T.adv(dt);
       T.stepOutfield(p, atk, 0, dt); T.carry(p, dt, true); b.x += b.vx * dt; b.y += b.vy * dt;
       if(b.ownedBy !== p) break;
-      const fwd = p.vx * atk; if(go == null && fwd > 0.85 * run0 * 0.875) go = +t.toFixed(2);   // (v288: away up the pitch -- going round the ball isn't going)
+      const sp = Math.hypot(p.vx, p.vy); if(go == null && sp > 0.85 * run0 * 0.875) go = +t.toFixed(2);
       if(set == null && !(p.settleT > 0)) set = +t.toFixed(2);
-      if(set == null){ ballMv = Math.max(ballMv, Math.hypot(b.x - bx0, b.y - by0));   // (v288: how far the ball goes, and him from it and how far he faces off it, while he gets round it)
-        const gx = b.x - p.x, gy = b.y - p.y, g = Math.hypot(gx, gy) || 1; if(t >= 0.1){ gapLo = Math.min(gapLo, g); gapHi = Math.max(gapHi, g); } if(t >= 0.25) faceOff = Math.max(faceOff, Math.acos(Math.max(-1, Math.min(1, (gx * p.facing.x + gy * p.facing.y) / g)))); }
       if(t <= 1) d1 = (p.x - x0) * atk; if(t <= 0.25) moved = (p.x - x0) * atk; }
-    p.stats = keep; return { go, set, m1: +(d1 / T.MK).toFixed(2), m025: +(moved / T.MK).toFixed(2), ball: +(ballMv / T.MK).toFixed(2), gap: gapHi ? [Math.round(gapLo), Math.round(gapHi)] : null, face: Math.round(faceOff * 180 / Math.PI) }; };
+    p.stats = keep; return { go, set, m1: +(d1 / T.MK).toFixed(2), m025: +(moved / T.MK).toFixed(2) }; };
   for(const who of ['you', 'mate']) for(const ag of [1, 5.5, 10]) for(const th of [0, 90, 180]) out[who + ' ' + ag + ' ' + th] = run(who === 'you' ? you : mate, ag, th);
   for(const who of ['you', 'mate']) for(const bc of [1, 10]) for(const th of [0, 90, 180]) out[who + ' bc' + bc + ' ' + th] = run(who === 'you' ? you : mate, 5.5, th, bc);   // (v218: and at Ball control 1 and 10, Agility 5.5)
   return out; });
@@ -63,18 +59,15 @@ for(const bc of [1, 10]) info('Ball control ' + bc + ' -- in front, beside, behi
 ok([1, 5.5, 10].every(ag => S(ag, 0).go === S(5.5, 0).go && S(ag, 0).m1 === S(5.5, 0).m1 && S(ag, 0).set === 0) && [1, 10].every(bc => B(bc, 0).go === S(5.5, 0).go && B(bc, 0).set === 0), 'a ball received in front of him, the way he wants to go: he\'s away as he always was, whatever his Agility or Ball control (in ' + S(5.5, 0).go + ' s, ' + S(5.5, 0).m1 + ' m in the first second)');
 ok([1, 5.5, 10].every(ag => S(ag, 90).go > S(ag, 0).go + 0.1 && S(ag, 180).go > S(ag, 90).go + 0.1 && S(ag, 180).m1 < S(ag, 0).m1 - 0.6),
   'one beside him, or behind him, he has to get round first: away in ' + [1, 5.5, 10].map(ag => S(ag, 90).go + '/' + S(ag, 180).go).join(', ') + ' s at Agility 1, 5.5, 10 (beside/behind)');
-ok(S(1, 180).set > S(5.5, 180).set + 0.15 && S(5.5, 180).set > S(10, 180).set + 0.04 && S(1, 90).set > S(10, 90).set + 0.08 && S(10, 180).m1 > S(1, 180).m1 + 0.4,
-  '...the quicker the more agile he is (v288: he steps round it): round one behind him in ' + S(1, 180).set + ' s at Agility 1, ' + S(5.5, 180).set + ' at 5.5, ' + S(10, 180).set + ' at 10 (' + S(1, 180).m1 + ', ' + S(5.5, 180).m1 + ', ' + S(10, 180).m1 + ' m in the first second)');
-ok([90, 180].every(th => Math.abs(B(1, th).set - B(10, th).set) <= 0.03 && Math.abs(B(1, th).go - B(10, th).go) <= 0.03), '...and not his Ball control: round one behind him in ' + B(1, 180).set + ' s at Ball control 1 and ' + B(10, 180).set + ' at 10 (v218 to v287 it was his Ball control, bringing the ball round to his front)');
+ok(B(1, 180).go > B(5.5, 180).go + 0.15 && B(5.5, 180).go > B(10, 180).go + 0.04 && B(1, 90).go > B(10, 90).go + 0.08 && B(10, 180).m1 > B(1, 180).m1 + 0.4,
+  '...the quicker the better his Ball control (v218: it brings the ball round to his front): round one behind him and away in ' + B(1, 180).go + ' s at Ball control 1, ' + B(5.5, 180).go + ' at 5.5, ' + B(10, 180).go + ' at 10 (' + B(1, 180).m1 + ', ' + B(5.5, 180).m1 + ', ' + B(10, 180).m1 + ' m in the first second)');
+ok(Math.abs(S(1, 180).go - S(10, 180).go) <= 0.03 && Math.abs(S(1, 90).go - S(10, 90).go) <= 0.03, '...and not his Agility any more: away in ' + S(1, 180).go + ' s at Agility 1 and ' + S(10, 180).go + ' at 10, one behind him (v210 to v217 it was his Agility that got him round)');
 const M = (ag, th) => settle['mate ' + ag + ' ' + th];
-const yoursRound = Object.keys(settle).filter(k => k.startsWith('you ') && !k.endsWith(' 0')).map(k => [k, settle[k]]);
-ok(yoursRound.every(([, r]) => r.ball <= 0.05), 'yours (v288): it\'s him that goes round, not the ball -- beside him or behind him, it stays where it is while he gets round it (moved ' + Math.max(...yoursRound.map(([, r]) => r.ball)) + ' m at most)');
-const gaps = yoursRound.filter(([, r]) => r.gap);
-ok(gaps.length >= 8 && gaps.every(([, r]) => r.gap[0] >= 21 && r.gap[1] <= 29) && yoursRound.every(([, r]) => r.face <= 15), '...he goes round it at his feet\' distance (' + Math.min(...gaps.map(([, r]) => r.gap[0])) + ' to ' + Math.max(...gaps.map(([, r]) => r.gap[1])) + ' px), facing it (never more than ' + Math.max(...yoursRound.map(([, r]) => r.face)) + '° off it once he\'s turned to it)');
-ok(yoursRound.every(([, r]) => r.go != null && r.go - r.set <= 0.12), '...and goes from there as soon as it\'s in front of him (away ' + yoursRound.map(([, r]) => +(r.go - r.set).toFixed(2)).join(', ') + ' s after)');
+ok([1, 5.5, 10].every(ag => S(ag, 180).m025 === 0 && S(ag, 90).m025 <= 0.12 && S(ag, 180).go - S(ag, 180).set <= 0.1) && [1, 10].every(bc => B(bc, 180).m025 === 0 && B(bc, 180).go - B(bc, 180).set <= 0.1),
+  'yours (v287): ball in place first -- with it behind him he hasn\'t moved in the first quarter second (' + [1, 5.5, 10].map(ag => S(ag, 180).m025).join(', ') + ' m), and he\'s away as soon as it\'s round (round at ' + S(5.5, 180).set + ' s, away at ' + S(5.5, 180).go + ')');
 ok([1, 5.5, 10].every(ag => M(ag, 180).m025 > 0.15) && [1, 10].every(bc => settle['mate bc' + bc + ' 180'].m025 > 0.1), 'the computer\'s man is never frozen, as before: even with it behind him he\'s moving off within a quarter of a second (' + [1, 5.5, 10].map(ag => M(ag, 180).m025).join(', ') + ' m; at Ball control 1 and 10, ' + [1, 10].map(bc => settle['mate bc' + bc + ' 180'].m025).join(', ') + ')');
-ok(M(5.5, 180).ball > 0.5 && settle['mate bc1 180'].set > settle['mate bc10 180'].set + 0.1 && [1, 5.5, 10].every(ag => Math.abs(M(ag, 0).go - S(ag, 0).go) <= 0.02 && Math.abs(M(ag, 0).m1 - S(ag, 0).m1) <= 0.05),
-  '...and for him the ball still comes round to his front (' + M(5.5, 180).ball + ' m it goes), at his Ball control\'s pace (round in ' + settle['mate bc1 180'].set + ' s at 1, ' + settle['mate bc10 180'].set + ' at 10); one in front of him is the same for both');
+ok(Object.keys(settle).filter(k => k.startsWith('you ')).every(k => { const a = settle[k], m = settle['mate' + k.slice(3)]; return Math.abs(a.set - m.set) <= 0.06 && (a.set > 0 || (Math.abs(a.go - m.go) <= 0.02 && Math.abs(a.m1 - m.m1) <= 0.05)); }),
+  'the ball comes round as quickly for the computer\'s men as for yours, at every Agility and every angle (within a few hundredths), and one in front of him is the same for both');
 
 // TURNING WITH THE BALL (v218): yours, stood with the ball 90 deg off to one side of the way he faces, the stick pushed
 // 135 deg round the other way -- which way round the ball goes (round his front, or his back?), how far round his body is
@@ -112,7 +105,7 @@ ok(back[1] > back[5.5] && back[5.5] > back[10] && back[1] - back[10] >= 0.08, 't
 
 // ON THE RUN: running at 3.5 m/s up the pitch, a ball received beside him -- the computer's man keeps the pace he has
 // while he gets round it, he just can't go any quicker till it's in front (one received in front of him, he's on up to his
-// running pace); (v287) yours pulls up while it comes round, then goes -- (v288) the ball stopping, him round it
+// running pace); (v287) yours pulls up while it comes round, then goes
 const onRun = await page.evaluate(() => {
   const T = window.__T, atk = T.atkOf('G'), b = T.ball(), dt = 1 / 60, res = {};
   for(const who of ['theirs', 'yours']){ const p = who === 'yours' ? T.controlled() : T.players().find(q => q.team === 'R' && q.role !== 'GK'), out = res[who] = {};
@@ -123,17 +116,17 @@ const onRun = await page.evaluate(() => {
     const a = th * Math.PI / 180, bx = Math.cos(a) * atk, by = Math.sin(a);
     b.ownedBy = null; b.dribbler = null; b.dribbleGrace = 0; b.x = p.x + bx * 26; b.y = p.y + by * 26; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.touchAt = T.simNow();
     T.own(p, 26, true); p.carryAngle = Math.atan2(by, bx);
-    let lo = 1e9, at02 = null, at01 = null, set = null, go = null, ballMv = 0; const bx0 = b.x, by0 = b.y;
+    let lo = 1e9, at02 = null, at01 = null, set = null, go = null;
     for(let t = 0; t < 0.6; t += dt){ T.adv(dt); T.stepOutfield(p, atk, 0, dt); T.carry(p, dt, true); b.x += b.vx * dt; b.y += b.vy * dt;
-      const sp = Math.hypot(p.vx, p.vy) / T.MK; if(set == null && !(p.settleT > 0)) set = +t.toFixed(2); if(set == null){ lo = Math.min(lo, sp); ballMv = Math.max(ballMv, Math.hypot(b.x - bx0, b.y - by0)); } if(set != null && go == null && p.vx * atk / T.MK >= 3.5) go = +t.toFixed(2); if(at02 == null && t >= 0.2) at02 = +sp.toFixed(2); if(at01 == null && t >= 0.1) at01 = +sp.toFixed(2); }
-    out[th] = { lo: lo === 1e9 ? null : +lo.toFixed(2), at01, at02, set, go, ball: +(ballMv / T.MK).toFixed(2) }; }
+      const sp = Math.hypot(p.vx, p.vy) / T.MK; if(set == null && !(p.settleT > 0)) set = +t.toFixed(2); if(set == null) lo = Math.min(lo, sp); if(set != null && go == null && sp >= 3.5) go = +t.toFixed(2); if(at02 == null && t >= 0.2) at02 = +sp.toFixed(2); if(at01 == null && t >= 0.1) at01 = +sp.toFixed(2); }
+    out[th] = { lo: lo === 1e9 ? null : +lo.toFixed(2), at01, at02, set, go }; }
   p.stats = keep; }
   return res; });
 info('running at 3.5 m/s, a ball received in front of him and beside him (his slowest while he gets round it, his pace at 0.1 s and 0.2 s, round at s, back to 3.5 m/s at s): ' + JSON.stringify(onRun));
 const tR = onRun.theirs, yR = onRun.yours;
 ok(tR[90].lo >= 3.4 && tR[90].at01 < tR[0].at01 - 0.5 && tR[90].set > 0.1, 'the computer\'s man on the run, a ball beside him: he keeps his pace while he gets round it (never under ' + tR[90].lo + ' m/s) but goes no quicker till it\'s in front (' + tR[90].at01 + ' m/s at 0.1 s, v218 -- his Ball control brings it round quicker than his Agility got him round; with it in front, ' + tR[0].at01 + ')');
-ok(yR[90].ball <= 0.4 && tR[90].ball > 0.6 && yR[90].set > 0.1 && yR[90].go != null && yR[90].go - yR[90].set <= 0.2 && yR[0].set === 0 && yR[0].lo === null && yR[0].at01 >= 5,
-  'yours on the run (v288): a ball beside him stops (' + yR[90].ball + ' m on, the computer\'s carried ' + tR[90].ball + ' m) and he gets round it, round at ' + yR[90].set + ' s and back up to 3.5 m/s at ' + yR[90].go + '; one in front of him, he runs straight on (' + yR[0].at01 + ' m/s at 0.1 s)');
+ok(yR[90].lo < 0.6 && yR[90].set > 0.1 && yR[90].go != null && yR[90].go - yR[90].set <= 0.2 && yR[0].set === 0 && yR[0].lo === null && yR[0].at01 >= 5,
+  'yours on the run (v287): a ball beside him, he pulls up (down to ' + yR[90].lo + ' m/s) while it comes round, round at ' + yR[90].set + ' s and back up to 3.5 m/s at ' + yR[90].go + '; one in front of him, he runs straight on (' + yR[0].at01 + ' m/s at 0.1 s)');
 
 // ONCE A RECEIVE: a ball he's received with a touch, gathered again, then knocked on and gathered again as he goes -- the
 // pass he'll play gets ready from when he first gathered it, not again each time he gathers his own knock-on
