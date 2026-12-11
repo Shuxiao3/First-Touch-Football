@@ -8715,9 +8715,14 @@
   // quarter more of the time; at 0.9 about what it did before, its legs kept)
   const CAP_SAVE=0.9;
   // STAMINA stat -> the five stamina rates. Higher stat = less drain, faster recovery.
-  function drainCarryOf(p){     return statLerp(statOf(p,'stamina',P.stamina.val),0.04,0.025); }  // jogging with the ball (a little)
+  // (v289) ON THE BALL, EASIER ON HIS LEGS: running with it and sprinting with it cost a third less than they did
+  // (BALL_DRAIN_K: 0.04 to 0.025 a second jogging, 0.19 to 0.09 flat out, Stamina 1 to 10, before); at a slow jog with it
+  // -- under CARRY_SLOW of his running pace with it -- he gets his breath back a little (CARRY_REC of what standing still
+  // gives him), and stood still with it, all of it, as before
+  const BALL_DRAIN_K=2/3, CARRY_SLOW=0.5, CARRY_REC=0.25;
+  function drainCarryOf(p){     return statLerp(statOf(p,'stamina',P.stamina.val),0.04,0.025)*BALL_DRAIN_K; }  // jogging with the ball (a little)
   function drainSprintOf(p){    return statLerp(statOf(p,'stamina',P.stamina.val),0.18,0.08); }   // sprint, no ball
-  function drainSprintBallOf(p){return statLerp(statOf(p,'stamina',P.stamina.val),0.19,0.09); }   // sprint + ball (a touch more)
+  function drainSprintBallOf(p){return statLerp(statOf(p,'stamina',P.stamina.val),0.19,0.09)*BALL_DRAIN_K; }   // sprint + ball (v289: less than without it now)
   function staminaRecOf(p){     return statLerp(statOf(p,'stamina',P.stamina.val),0.30,0.60); }   // recovery
   function staminaCapDrainOf(p){return statLerp(statOf(p,'stamina',P.stamina.val),1.50,1.00); }   // ceiling erosion
   // BALL CONTROL stat -> reach (where you first meet the ball, and take it back after a touch), clean-touch speed, and
@@ -14421,8 +14426,9 @@
       p.stamina=0;
     } else if(hasBall && moving){
       // running WITH the ball (not sprinting) tires him a little -- or a quick man could sprint, ease off, and sprint
-      // again the length of the pitch with it
-      p.stamina=clamp(p.stamina - dt*drainCarryOf(p), 0, p.staminaCap);
+      // again the length of the pitch with it (v289: a slow jog with it gives him a little back -- CARRY_SLOW)
+      if(Math.hypot(p.vx,p.vy)<CARRY_SLOW*runSpeedOf(p)*fatigue*(1-dribSpeedPenOf(p))) p.stamina=clamp(p.stamina + dt*staminaRecOf(p)*CARRY_REC, 0, p.staminaCap);
+      else p.stamina=clamp(p.stamina - dt*drainCarryOf(p), 0, p.staminaCap);
     } else if(moving){
       // jogging without the ball recovers (a bit slower than standing still)
       p.stamina=clamp(p.stamina + dt*staminaRecOf(p)*0.55, 0, p.staminaCap);

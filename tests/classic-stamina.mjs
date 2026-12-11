@@ -8,7 +8,8 @@
 // the critical ones still. THE LAST OF HIS LEGS: no slide tackle on an empty bar; one off the end of a sprint, on what's
 // left -- it takes the last of it -- and then none till a quarter of the bar is back; the computer's men the same.
 // AT A DEAD BALL (v180) a sprint costs nothing: he gets his breath back as if he stood still, the ceiling untouched, and
-// the men going to their places at a restart sprint however tired. A SLOW STARTER (v180): under Acceleration 5.5 a man
+// the men going to their places at a restart sprint however tired. ON THE BALL (v289): running and sprinting with it cost
+// a third less than they did, a slow jog with it gives a little back, and stood still with it he gets it all back. A SLOW STARTER (v180): under Acceleration 5.5 a man
 // builds speed a touch slower again (a tenth less at 1). On a copy of the game that lets the test pause it, step a man by hand, play it all on the computer, see each
 // half-time's ceilings and count the computer's sprint calls.
 import { open } from './_harness.mjs';
@@ -19,7 +20,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={players:()=>players, controlled:()=>controlled, ball:()=>ball, P, MK, FW, FH, YC, stepOutfield, statOf, drainSprintOf, staminaCapDrainOf, sprintSpeedOf, '
+patch('  const LAB_TITLE=', '  window.__T={players:()=>players, controlled:()=>controlled, ball:()=>ball, P, MK, FW, FH, YC, stepOutfield, statOf, drainSprintOf, staminaCapDrainOf, sprintSpeedOf, runSpeedOf, '
   + 'startSlide, slideAt, canSlide, resetKickoff, brk:v=>{ breakT=v; }, deadBall:()=>deadBall(), accLowOf, setAccLow:v=>{ ACC_LOW=v; }, simNow:()=>simNow, check:()=>checkOutOfPlay(), rs:()=>restartInfo, get SPRINT_TOP(){ return SPRINT_TOP; }, get CAP_WEAR(){ return CAP_WEAR; }, capRate:()=>capRate(), halfLenSec:()=>halfLenSec(), PREFS, get CAP_SAVE(){ return CAP_SAVE; }, get SLIDE_BACK(){ return SLIDE_BACK; }, grade:()=>lastGrade, half:()=>half, clock:()=>matchClock, pause:v=>{ pauseOpen=v; }, setControlled, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; }};\n  const LAB_TITLE=');
 patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }', '      if(p===controlled&&!window.__aiAll){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }');   // your man on the computer too
@@ -101,6 +102,25 @@ ok(D.dead.dead && !D.live.dead && D.dead.bar > 0.5 && D.dead.cap === 0.9 && D.li
 const A1 = D.acc[1], A3 = D.acc[3.25], A5 = D.acc[5.5], A10 = D.acc[10];
 ok(A1.k === 0.9 && A3.k === 0.95 && A5.k === 1 && A10.k === 1 && A1.now < A1.was && A3.now < A3.was && A1.was - A1.now > A3.was - A3.now && A5.now === A5.was && A10.now === A10.was,
   'a slow starter builds speed a touch slower again: half a second flat out from a standstill ' + A1.now + ' m at Acceleration 1 (' + A1.was + ' m before v180), ' + A3.now + ' at 3.25 (' + A3.was + '), ' + A5.now + ' at 5.5 and ' + A10.now + ' at 10 as they were');
+
+// --- (v289) ON THE BALL: one of ours with it, 0.3 of his bar left, stepped by hand for a second -- stood still, at a slow
+// jog (a fifth of his pace), running with it, and flat out with it (and flat out without it, to compare) -------------
+const B = await page.evaluate(() => {
+  const T = window.__T; T.pause(true); T.freeze(); T.brk(0);
+  const G = T.players().filter(q => q.team === 'G' && !q.isGK && q !== T.controlled()), p = G[0], keep = { stats: p.stats, x: p.x, y: p.y }, bl = T.ball(), dt = 1 / 60, out = {};
+  for(const [k, ball, push, sp, spr] of [['stood', true, 0, 0, false], ['slow', true, 1, 0.2, false], ['jog', true, 1, 1, false], ['sprint', true, 1, 0, true], ['sprintNoBall', false, 1, 0, true]]){
+    p.stats = Object.assign({}, keep.stats, { speed: 6.5, stamina: 5.5, dribbling: 5.5 }); p.x = 160; p.y = T.YC; p.vx = p.vy = 0; p.state = 'normal'; p.stamina = 0.3; p.staminaCap = 0.9; p.gassed = false; p.goingForBall = p.intercepting = false; p.engageCap = 1; p.settleT = 0; p.facing = { x: 1, y: 0 };
+    bl.ownedBy = ball ? p : null; if(!ball){ bl.x = 40; bl.y = 40; } bl.vx = bl.vy = 0;
+    let paceT = 0;
+    for(let i = 0; i < 60; i++){ if(sp) p.vx = sp * T.runSpeedOf(p); p.sprint = spr; paceT += Math.min(1.25, Math.max(0.25, Math.hypot(p.vx, p.vy) / T.SPRINT_TOP)) * dt; T.stepOutfield(p, push, 0, dt); if(p.x > 600) p.x = 160; }
+    out[k] = { d: +(p.stamina - 0.3).toFixed(4), perPace: +((0.3 - p.stamina) / paceT).toFixed(4) }; }
+  bl.ownedBy = null; p.stats = keep.stats; p.x = keep.x; p.y = keep.y; p.vx = p.vy = 0; p.sprint = false; p.stamina = p.staminaCap = 1;
+  return out; });
+info('a second on the ball at Stamina 5.5, his bar from 0.3 (change; flat out, per unit of sprint pace): ' + JSON.stringify(B));
+ok(B.stood.d >= 0.44 && B.slow.d > 0 && B.slow.d < B.stood.d / 3 && B.jog.d < 0 && Math.abs(-B.jog.d - 0.0325 * 2 / 3) < 0.002,
+  'with the ball: stood still he gets his breath back as ever (+' + B.stood.d + ' a second), at a slow jog a little (+' + B.slow.d + '), and running with it costs a third less than it did (' + B.jog.d + ' a second, -0.0325 before v289)');
+ok(Math.abs(B.sprint.perPace - 0.14 * 2 / 3) < 0.004 && B.sprint.perPace < B.sprintNoBall.perPace && Math.abs(B.sprintNoBall.perPace - 0.13) < 0.004,
+  '...and flat out with it a third less too: ' + B.sprint.perPace + ' a second at sprint pace (0.14 before v289), under the ' + B.sprintNoBall.perPace + ' it costs without it');
 
 // --- (v180) A RESTART, ALL OF THEM TIRED: a throw-in of ours, every man of ours with a tenth of his bar -- the one who
 // takes it goes to it flat out and gets his breath back on the way ------------------------------------------------------

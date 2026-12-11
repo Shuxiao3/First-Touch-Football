@@ -573,6 +573,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
+- **EASIER ON THE LEGS WITH THE BALL (v289).** Running with the ball costs a third less stamina than it did, and so
+  does sprinting with it (now a little less than sprinting without it). A slow jog with the ball, under half his running
+  pace with it, gets a little of his breath back (a quarter of what standing still gives), and standing still with it
+  gets it all back, as before. The same for the computer's men.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4021,6 +4025,12 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v289: on the ball, easier on his legs.** BALL_DRAIN_K (2/3) multiplies drainCarryOf (0.04 to 0.025 a second before,
+  Stamina 1 to 10) and drainSprintBallOf (0.19 to 0.09, times sprintPace); drainSprintOf (0.18 to 0.08) is as it was. In
+  stepOutfield's hasBall && moving branch, a man moving under CARRY_SLOW (0.5) of runSpeedOf x fatigue x (1 -
+  dribSpeedPenOf) gains staminaRecOf x CARRY_REC (0.25) a second instead of paying drainCarryOf; no stick input with the
+  ball is the standing-still branch, full staminaRecOf, as before. The ceiling's wear (CAP_WEAR) is unchanged.
+  tests/classic-stamina.mjs steps a man on the ball for a second each way.
 - **v287: ball in place first.** stepOutfield: ballFirst (the controlled man, withBall, settleOf above 0, so a fresh ball
   more than SETTLE_FRONT off the way he's pushing) caps MAX at his speed times exp(-SETTLE_BRAKE x dt), SETTLE_BRAKE 14,
   and takes his acceleration to 0; his facing and the carry bring the ball round as before (ballLeash, ballTurnOf), and
