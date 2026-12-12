@@ -19535,7 +19535,7 @@
       if(news) mgNews(d,p.name+' ('+clubCode(d,id)+')'+(/^Golden/.test(t)?' wins '+lgThe(d.tier)+'’s '+t:' is '+lgThe(d.tier)+'’s '+t.toLowerCase())+' ('+v+').'); };
     give(pos,'Player of the Year',lg+' Player of the Year',pos&&avg(pos[0]).toFixed(1),1);
     if(pos&&pos[1]===d.clubId){ const prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*4, fans=Math.round(fansOf(d)*0.04), p=pos[0];   // (yours: THE PLAYER OF THE YEAR's prize; v281 4% more fans)
-      d.budget+=prize; d.fans=fansOf(d)+fans; p.mor=clamp((p.mor??MOR0)+1.5,1,10); R.poty={name:p.name, prize, fans};
+      d.budget+=prize; fansTo(d,fansOf(d)+fans); p.mor=clamp((p.mor??MOR0)+1.5,1,10); R.poty={name:p.name, prize, fans};
       mgNews(d,'The league pays '+d.clubName+' '+money(prize)+' for '+p.name+'’s year, and the fans can’t get enough of him.'); }
     if(pos) popBump(d,pos[0],20,10);   // (POPULARITY: the year's best is famous for it)
     if(pos) wkLog(d).poty={pid:pos[0].id, name:pos[0].name, club:mgNameOf(d,pos[1]), avg:Math.round(avg(pos[0])*10)/10, n:pos[0].rn||0, g:pos[0].goals||0, you:pos[1]===d.clubId, prize:R.poty&&R.poty.prize, fans:R.poty&&R.poty.fans};
@@ -19544,7 +19544,7 @@
     give(glove,'Golden Glove',lg+' Golden Glove',glove&&glove[0].cs+' clean sheet'+(glove[0].cs>1?'s':''),1);
     { const gold={}; for(const [k,x,n] of [['boot',top,top&&top[0].goals],['glove',glove,glove&&glove[0].cs]]){ if(!x) continue; const [p,id]=x, you=id===d.clubId; popBump(d,p,15,8);   // (POPULARITY: famous for it)
         const g=gold[k]={pid:p.id, name:p.name, club:mgNameOf(d,id), n, you};
-        if(you){ g.prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*2; g.fans=Math.round(fansOf(d)*0.02); d.budget+=g.prize; d.fans=fansOf(d)+g.fans; p.mor=clamp((p.mor??MOR0)+1,1,10);
+        if(you){ g.prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*2; g.fans=Math.round(fansOf(d)*0.02); d.budget+=g.prize; fansTo(d,fansOf(d)+g.fans); p.mor=clamp((p.mor??MOR0)+1,1,10);
           mgNews(d,'The league pays '+d.clubName+' '+money(g.prize)+' for '+p.name+'’s '+(k==='boot'?'Golden Boot':'Golden Glove')+'.'); } }
       if(gold.boot||gold.glove) wkLog(d).gold=gold; }   // (the summer's first papers: THE LEAGUE)
     give(mine&&[mine,d.clubId],'Your Player of the Year',code+' Player of the Year',mine&&avg(mine).toFixed(1),0);
@@ -20605,7 +20605,7 @@
     for(const id of d.div[d.tier]||[]) for(const p of mgPlayersOf(d,id)){ const z=S[p.id]||[0,0,0], n=(p.rn||0)-z[1]; if(n<3) continue; L.push({p,id,n,avg:((p.rs||0)-z[0])/n,g:(p.goals||0)-z[2]}); }
     potmSnap(d); if(!L.length) return; L.sort((a,b)=>b.avg-a.avg||b.g-a.g); const w=L[0], you=w.id===d.clubId; popBump(d,w.p,10,5);   // (POPULARITY)
     const out={pid:w.p.id, name:w.p.name, club:mgNameOf(d,w.id), avg:Math.round(w.avg*10)/10, n:w.n, g:w.g, you};
-    if(you){ out.prize=POTM_PRIZE[d.tier]||POTM_PRIZE[1]; out.fans=Math.round(fansOf(d)*0.01); d.budget+=out.prize; d.fans=fansOf(d)+out.fans; w.p.mor=clamp((w.p.mor??MOR0)+1,1,10);
+    if(you){ out.prize=POTM_PRIZE[d.tier]||POTM_PRIZE[1]; out.fans=Math.round(fansOf(d)*0.01); d.budget+=out.prize; fansTo(d,fansOf(d)+out.fans); w.p.mor=clamp((w.p.mor??MOR0)+1,1,10);
       careerEv(d,w.p,LG_SHORT[d.tier]+' Player of the Month'); }
     else { const m=L.find(x=>x.id===d.clubId); if(m) out.best={name:m.p.name, avg:Math.round(m.avg*10)/10}; }
     mgNews(d,w.p.name+' ('+clubCode(d,w.id)+') is '+lgThe(d.tier)+'’s Player of the Month ('+out.avg.toFixed(1)+')'+(you?': '+money(out.prize)+' to the club.':'.'));
@@ -21540,9 +21540,9 @@
     const top=d.roster.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0]; if(top&&top.goals) R.topScorer={name:top.name,goals:top.goals};
     R.cups=['coco','fashion','cl'].map(k=>[k,mgCupRun(d,k)]).filter(x=>x[1]); R.cupWin={};
     for(const k of ['coco','fashion','cl']){ const C=d.cup&&d.cup.s===d.season&&d.cup[k]; if(C&&C.win) R.cupWin[k]=C.win; }
-    { const F0=fansOf(d), Y0=loyOf(d);   // (v281: THE FANS -- a title 10% more and a cup 5%, the global presence 8 and 5; promoted 30% more fans and loyalty +5, relegated loyalty -8)
-      if(pos===1){ fanBump(d,10); presHonour(d,8); } for(const k in R.cupWin) if(R.cupWin[k]===d.clubId){ fanBump(d,5); presHonour(d,5); }
-      if(up){ fanBump(d,30); loyBump(d,5); } else if(down) loyBump(d,-8);
+    { const F0=fansOf(d), Y0=loyOf(d);   // (v281: THE FANS -- the global presence 8 for a title and 5 for a cup; promoted loyalty +5, relegated loyalty -8. v294: a title 15% more fans, a cup 8%, promoted 40% -- they were 10, 5 and 30 -- and the new ones less loyal: fansTo)
+      if(pos===1){ fanBump(d,15); presHonour(d,8); } for(const k in R.cupWin) if(R.cupWin[k]===d.clubId){ fanBump(d,8); presHonour(d,5); }
+      if(up){ fanBump(d,40); loyBump(d,5); } else if(down) loyBump(d,-8);
       R.fans={was:F0, now:fansOf(d), loy0:Y0, loy:loyOf(d)}; }
     d.clQual=R.moves[4].table.slice(0,4);   // (the Premier Division's top four: next season's Continental Champions Cup -- v197; v196 kept the fifth and the holders too)
     mgSeasonStory(d,R);   // (the awards, what your men won, each man's season for the record: see HIS STORY)
@@ -22025,6 +22025,10 @@
   // BOOST. GLOBAL PRESENCE (d.pres, 0 to 100, 5 to start): how well known the club is beyond its town -- how many of the
   // fans live abroad (fanAbroad), how big the following can grow, the TV money and the biggest sponsors.
   const FAN_USUAL={1:10000,2:40000,3:100000,4:1000000}, PRES_USUAL={1:5,2:12,3:25,4:45}, LOY0=55;
+  // (v294) a new club starts with half its league's usual fans -- 5,000 in Division 2, about the weakest club's there. NEW
+  // FANS come in at loyalty 35, and the club's loyalty is everyone's average (fansTo): a following that grows fast is a
+  // less devoted one. And it settles lower the more of the fans live abroad (LOY_ABROAD: 20 points lower if they all did)
+  const FAN_START=0.5, LOY_NEW=35, LOY_ABROAD=20;
   const POP_USUAL={1:10,2:19,3:34,4:62};   // (a league's usual side's three most popular men: popStar)
   const fanAbroad=P=>0.9*Math.pow(clamp(P,0,100)/100,1.2);
   const fanShare=Y=>0.02+0.15*clamp(Y,0,100)/100;
@@ -22043,12 +22047,17 @@
   // owner's box (4)
   function presTarget(d){ const t=d.tier||1;
     return clamp((PRES_USUAL[t]||5)+(popCL(d,d.clubId)?10+2*(d.clKo||0):0)+clamp((popStar(d)-(POP_USUAL[t]||10))/4,0,10)+(d.presH||0)+Math.min(8,d.topYrs||0)+(d.stadium&&partHas(stadOf(d),PART.N5o)?4:0),0,100); }
-  // each Monday: the fans 1% of the way to where they head (the league's usual, doubled for every 12 points of presence
-  // over its usual) -- down more slowly the more loyal they are (0.6% a week at 100, 1.4% at 20); the presence 2% of the way
-  function fanWeek(d){ const t=d.tier||1, F=fansOf(d), Y=loyOf(d), P=presOf(d), goal=(FAN_USUAL[t]||1e4)*Math.pow(2,(P-(PRES_USUAL[t]||5))/12);
-    d.fans=Math.round(F+(goal-F)*(goal>F?0.01:(1.6-Y/100)/100)); d.loy=Y;
+  // each Monday: the fans 1.5% of the way to where they head (the league's usual, doubled for every 10 points of presence
+  // over its usual; v294, it was 1% and 12) -- down more slowly the more loyal they are (0.6% a week at 100, 1.4% at 20);
+  // the presence 2% of the way
+  function fanWeek(d){ const t=d.tier||1, F=fansOf(d), Y=loyOf(d), P=presOf(d), goal=(FAN_USUAL[t]||1e4)*Math.pow(2,(P-(PRES_USUAL[t]||5))/10);
+    d.loy=Y; fansTo(d,F+(goal-F)*(goal>F?0.015:(1.6-Y/100)/100));
     d.pres=Math.round((P+(presTarget(d)-P)*0.02)*100)/100; }
-  const fanBump=(d,pct)=>{ d.fans=Math.round(fansOf(d)*(1+pct/100)); };            // (an honour, promotion, a star signed: a share more at once)
+  // (v294) the fans to a new count: new ones come in at LOY_NEW, and the loyalty becomes everyone's average
+  function fansTo(d,n){ const F=fansOf(d), Y=loyOf(d); n=Math.round(n);
+    if(n>F&&F>0) d.loy=Math.round(clamp((F*Y+(n-F)*LOY_NEW)/n,0,100)*100)/100;
+    d.fans=n; }
+  const fanBump=(d,pct)=>fansTo(d,fansOf(d)*(1+pct/100));            // (an honour, promotion, a star signed: a share more at once)
   const loyBump=(d,n)=>{ d.loy=Math.round(clamp(loyOf(d)+n,0,100)*100)/100; };      // (loyalty points)
   const presHonour=(d,n)=>{ d.presH=(d.presH||0)+n; d.pres=Math.round(clamp(presOf(d)+n/2,0,100)*100)/100; };   // (an honour: half its points at once, the rest as the presence heads there)
   // A SAVE FROM BEFORE v281: the fans the league's usual times its count against the old usual; loyalty 55 and 20 more for
@@ -22657,16 +22666,17 @@
   function cwFixtures(names){ const t=names.slice(); if(t.length%2)t.push('(bye)'); const n=t.length,rounds=n-1,half=n/2; let arr=t.slice(1); const sched=[];
     for(let r=0;r<rounds;r++){ const list=[t[0],...arr],day=[]; for(let i=0;i<half;i++){ const a=list[i],b=list[n-1-i]; if(a!=='(bye)'&&b!=='(bye)') day.push(r%2?[b,a]:[a,b]); } sched.push(day); arr.unshift(arr.pop()); }
     return sched; }
-  // LOYALTY, a game at a time (v281: points, 0 to 100 -- it was the fans' count, by the league's): a win +1 (+0.5 more at
-  // home), the third win in a row and on +0.5 more, a loss -0.5; a cup tie or a better side beaten, up to +1 more; at home,
+  // LOYALTY, a game at a time (v281: points, 0 to 100 -- it was the fans' count, by the league's): a win +0.8 (+0.4 more at
+  // home; v294, it was +1 and +0.5), the third win in a row and on +0.5 more, a loss -0.5; a cup tie or a better side beaten, up to +1 more; at home,
   // tickets dearer than the going rate -3 for each 100% over (twice that after a loss), cheaper +2 for each 100% under.
   // And each game 5% of the way to where it settles (loySettle): 45 at the foot of the table to 65 at the top, 3 more for
-  // each terrace, 1 more for each hometown hero or academy man in the side (4 at most). A derby: all of it 1.6 times (mgPlayGame)
+  // each terrace, 1 more for each hometown hero or academy man in the side (4 at most), and (v294) lower by 20 times the share
+  // of the fans who live abroad (0.5 at presence 5, 7 at 45, 14 at 80). A derby: all of it 1.6 times (mgPlayGame)
   function loySettle(d){ const pos=d.lg&&d.md>0?mgPos(d):0, S=stadOf(d);
-    return (pos>0?45+20*(MG_CLUBS-pos)/(MG_CLUBS-1):55)+3*['E','W'].filter(st=>stTerr(S,st)).length+Math.min(4,mgStarters(d).filter(p=>p.hometown||p.hg).length); }
+    return (pos>0?45+20*(MG_CLUBS-pos)/(MG_CLUBS-1):55)+3*['E','W'].filter(st=>stTerr(S,st)).length+Math.min(4,mgStarters(d).filter(p=>p.hometown||p.hg).length)-LOY_ABROAD*fanAbroad(presOf(d)); }
   function applyLoyalty(d, mine){ let Y=loyOf(d); const won=mine.win, lost=!mine.win&&!mine.draw;
     Y+=(loySettle(d)-Y)*0.05;
-    if(won){ Y+=mine.home?1.5:1; d.streak=(d.streak||0)+1; if(d.streak>=3) Y+=0.5; }
+    if(won){ Y+=mine.home?1.2:0.8; d.streak=(d.streak||0)+1; if(d.streak>=3) Y+=0.5; }
     else { if(lost) Y-=0.5; d.streak=0; }
     d.lstreak=lost?(d.lstreak||0)+1:0; d.unb=lost?0:(d.unb||0)+1;   // (v293: defeats in a row, and games unbeaten -- for the press)
     if(mine.home){ const pr=seatPriceRatio(d); Y+=pr>1?-3*(pr-1)*(lost?2:1):2*(1-pr); }   // (v108: the stands' prices against their going rates, by their seats)
@@ -25321,7 +25331,7 @@
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
-      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:FAN_USUAL[1], loy:LOY0, pres:PRES_USUAL[1], streak:0,
+      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)

@@ -40,8 +40,8 @@ r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=f.seats;
   return { rates:[1,2,3,4].map(t=>FIN_TIER[t].price), own:d.ticketPrice, n:s.length, id:s[0].id, nm:s[0].n, price:s[0].price, cap:s[0].cap, att:f.attendance, gate:f.ticketGate, fans:d.fans, loy:d.loy, pres:d.pres, all:Math.round(fansAll(d)), going:goingRate(d) }; })()`);
 info('a new career: ' + JSON.stringify(r));
 ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === 'B' && r.nm === 'The bleachers' && r.price === 25 && r.going === 25 && r.cap === 900 && r.gate === r.att * 25
-   && r.fans === 10000 && r.loy === 55 && r.pres === 5 && r.all > 900 && r.all < 1100 && r.att > 600 && r.att < 800,
-  'a new career: 10,000 fans, loyalty 55, presence 5 -- about 1,000 of them who\'d ever come (' + r.all + '); the bleachers\' 900 seats at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 1,000 at a league game (' + r.att + ')');
+   && r.fans === 5000 && r.loy === 55 && r.pres === 5 && r.all > 450 && r.all < 550 && r.att > 300 && r.att < 400,
+  'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 55, presence 5 -- about 500 of them who\'d ever come (' + r.all + '); the bleachers\' 900 seats at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 500 at a league game (' + r.att + ')');
 r = await K(`(()=>{ const d=CAREER.data, a=F=>{ d.fans=F; return goingRate(d); }, o={ f10k:a(10000), f40k:a(40000), f100k:a(100000), f1m:a(1000000) }; d.fans=10000; return o; })()`);
 ok(r.f10k === 25 && r.f40k > 25 && r.f100k >= r.f40k && r.f1m === 38, 'the going rate rises when more want in than there are seats: $' + [r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 10K, 40K, 100K and 1M fans -- half as much again at the most');
 

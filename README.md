@@ -579,6 +579,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   sheet, a goalless draw; a hat-trick, the keeper, a youngster, a man who wants out, the captain, your best man on the
   day; a losing run, a run unbeaten, the top two, the playoff places, the drop zone, the derby or a cup tie or a big
   game next, the window open. Most are asked more than one way, never the same way twice running.
+- **NEW FANS, LESS LOYAL (v294).** A new club starts with 5,000 fans, not 10,000: about as many as the weakest club in
+  Division 2. Fans are easier to win: they grow half as fast again toward their target (1.5% of the way a week), the
+  target doubles for every 10 points of global presence over the league's usual (12 before), and a title brings 15%
+  more at once (10 before), a cup 8% (5), promotion 40% (30). Loyalty is harder to win: a win adds 0.8 (1 before),
+  1.2 at home (1.5). New fans come in at loyalty 35 and the club's loyalty is everyone's average, so a following that
+  grows fast is less devoted: 2,500 new fans joining 10,000 at loyalty 60 make it 55. And loyalty settles lower the more
+  of the fans live abroad, by 20 points times their share: half a point for a new club, 7 for a usual Premier Division
+  side, 14 for a world club at presence 80. Over six seasons of a new career, loyalty now levels off about 60
+  (about 75 before), and the home crowd's top boost (80) needs terraces and local players. Saves keep their fans.
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -638,15 +647,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   the game has no weather yet). The Stands tab lists the level's parts, the NEEDED first, two to a row; a stand tapped
   lists its own. The executive boxes and the members' club are gone. A save keeps its level, with every part it needs
   built, its VIP seats and roof, and at least as many boards as it had.
-  The fans are three numbers now: FANS (everyone who follows the club, 10,000 for a new one, a million for a usual
+  The fans are three numbers now: FANS (everyone who follows the club, 5,000 for a new one (v294), a million for a usual
   Premier Division side), LOYALTY (0 to 100, 55 to start) and GLOBAL PRESENCE (0 to 100, the league's usual 5, 12, 25,
-  45). Presence says how many fans live abroad and how far the following grows (it doubles for every 12 points over
-  the league's usual), and moves the TV money (70% to 160% of the league's) and the sponsors who call. Loyalty says how
+  45). Presence says how many fans live abroad and how far the following grows (it doubles for every 10 points over
+  the league's usual; 12 before v294), and moves the TV money (70% to 160% of the league's) and the sponsors who call. Loyalty says how
   many of the fans near the ground would ever come, what they'll pay (at most 1.5 times a section's rate and its
   hundredth: $51 for a $25 seat at 55), how little a dear ticket puts them off, and the shirts they buy (every fan
   buys: 33 cents a week near the ground, 6 abroad). It settles by the table (45 to 65), the terraces and the hometown
-  and academy men in the side, rises with wins (more at home and on a run), falls with defeats and dear tickets after a
-  loss, and swings more in a derby. A title brings 10% more fans and presence, a cup 5%, promotion 30% and 5 loyalty,
+  and academy men in the side, lower the more fans live abroad (v294), rises with wins (more at home and on a run),
+  falls with defeats and dear tickets after a loss, and swings more in a derby; new fans come in less loyal (v294). A
+  title brings 15% more fans and presence, a cup 8%, promotion 40% and 5 loyalty (10%, 5% and 30% before v294),
   relegation costs 8; a favourite sold costs 5 loyalty, a star signed brings 1% more fans; the Player of the Year 4%,
   the Golden Boot and Glove 2%, the Player of the Month 1%; the press conference and the community move loyalty. The
   going rate rises up to half as much again when more want in than there are seats.
@@ -4082,6 +4092,14 @@ test, and like the Trap Lab the values are the game's settings.
   winRun, lossRun, unbeaten, top/promo/playoffs, drop, nextDerby/nextCup/nextBig, window, next that isn't
   d.pressLastT. applyLoyalty keeps d.lstreak (defeats in a row) and d.unb (games unbeaten). Four answers fit the card's
   column as it was: at 667x375 the longest question and answers come to 315 px of 375.
+- **v294: new fans less loyal; fans easier, loyalty harder.** FAN_START 0.5 (a new career's d.fans is FAN_USUAL[1]
+  times it), LOY_NEW 35, LOY_ABROAD 20. fansTo(d,n) sets the fans and, when they rise, makes d.loy the average of the old
+  fans at their loyalty and the new ones at LOY_NEW (2 decimals); falling fans leave it. fanWeek (1.5% of the way up,
+  was 1%; the goal doubles every 10 presence points over PRES_USUAL, was 12), fanBump (a title 15%, a cup 8%, promotion
+  40%: were 10, 5, 30) and the Player of the Month, Year and Golden Boot/Glove fans all go through fansTo. loySettle
+  takes off LOY_ABROAD times fanAbroad(presence). applyLoyalty: a win +0.8, +1.2 at home (were +1, +1.5). Measured
+  with the Fans Sim Sheet over 40 runs of a new career: fans about 6.6K after a season, 8.5K after three, 36K after six
+  (29K before); loyalty's median about 60 by season 4 (74 before), 80 never reached without terraces or local men.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
