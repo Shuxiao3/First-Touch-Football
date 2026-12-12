@@ -20611,34 +20611,194 @@
     mgNews(d,w.p.name+' ('+clubCode(d,w.id)+') is '+lgThe(d.tier)+'’s Player of the Month ('+out.avg.toFixed(1)+')'+(you?': '+money(out.prize)+' to the club.':'.'));
     wkLog(d).potm=out; }
 
-  // ===== THE PRESS CONFERENCE (v104) ==================================================================================
+  // ===== THE PRESS CONFERENCE (v104) =================================================================================
   // After each of your games, played or simulated, the press want a word (d.press; it comes up on the hub before the
-  // Monday papers): two questions -- the result (a derby's, a cup tie's, a big win's or a heavy defeat's its own), then
-  // one of your men (one who went off hurt, the man of the match, one who's not been playing) or the run you're on --
-  // three answers each, moving the dressing room (tm), a man's mood (mor: [id, by]) or the fans (fans: % of the league's
-  // usual following) a little. SEND THE ASSISTANT and nothing's said, nothing moves.
-  function pressMake(d,rep){ const m=rep.mine, g=rep.g, opp=mgNameOf(d,m.opp), Q=[], A=(t,fx)=>({t,fx}), margin=m.you-m.them, cup=g.kind==='cup', K=cup&&CUP[m.cup];
-    if(m.derby){ if(m.win) Q.push({q:'You’ve beaten '+opp+'! What does it mean to you?', a:[A('This one’s for the fans.',{fans:3,tm:0.1}),A('The bragging rights are ours, for now.',{fans:2,tm:0.2}),A('It’s just three points.',{tm:0.1,fans:-1})]});
-      else if(m.draw) Q.push({q:'Honours even in the derby. Happy with that?', a:[A('We wanted the win, and so did the fans.',{fans:1}),A('A point against them is fine by me.',{tm:0.1}),A(opp+' parked the bus.',{fans:0.5,tm:-0.05})]});
-      else Q.push({q:'Beaten by '+opp+'. How do you face the fans?', a:[A('I’m sorry. We owe them one.',{fans:1.5,tm:-0.1}),A('We’ll get them next time.',{tm:0.2}),A(opp+' got lucky.',{fans:0.5,tm:-0.1})]}); }
-    else if(cup&&m.through) Q.push({q:'Through in the '+K.name+'! Can you go all the way?', a:[A('Why not us?',{fans:2,tm:0.1}),A('One game at a time.',{tm:0.2}),A('The league’s what matters.',{tm:0.1,fans:-1})]});
-    else if(cup&&!m.win&&!m.draw) Q.push({q:'Out of the '+K.name+'. Disappointed?', a:[A('Gutted. We wanted that.',{fans:1,tm:-0.1}),A('It leaves us free for the league.',{tm:0.1,fans:-1}),A('We gave it everything.',{tm:0.2})]});
-    else if(margin>=3) Q.push({q:m.you+' goals! Is this the best '+d.clubName+' side in years?', a:[A('We’re only getting started.',{fans:2,tm:0.1}),A('Let’s keep our feet on the ground.',{tm:0.2}),A(opp+' made it easy for us.',{tm:0.1,fans:-0.5})]});
-    else if(margin<=-3) Q.push({q:m.them+' goals conceded. Are you worried?', a:[A('We’ll put it right. Trust us.',{tm:0.2,fans:0.5}),A('Nobody’s place is safe after that.',{tm:-0.3,fans:1}),A('One bad day doesn’t make a season.',{tm:0.1})]});
-    else if(m.win) Q.push({q:'A good day for '+d.clubName+'. What made the difference?', a:[A('All of them. The lads were brilliant.',{tm:0.3}),A('Hard work on the training pitch.',{tm:0.2}),A('We can play a lot better than that.',{tm:-0.1,fans:1})]});
-    else if(m.draw) Q.push({q:'A point. Happy with it?', a:[A('A point’s a point. We’ll take it.',{tm:0.1}),A('We should have won that.',{tm:-0.1,fans:1}),A('The referee cost us.',{fans:1,tm:0.05})]});
-    else Q.push({q:'A tough day. What went wrong?', a:[A('That’s on me. I got it wrong.',{tm:0.3,fans:-0.5}),A('Some of the players let themselves down.',{tm:-0.3,fans:0.5}),A('We were unlucky today.',{tm:0.1,fans:-1})]});
+  // Monday papers). (v293) Three questions, four answers each: the result (a derby's, a cup tie's, a shoot-out's, a
+  // playoff's, a giant-killing's, a big win's or a heavy defeat's its own), then one of your men (one who went off hurt,
+  // a hat-trick, the keeper's clean sheet, the man of the match, a youngster, one who wants out, one who's not been
+  // playing, the captain, else your best on the day), then the season or the week ahead (the run you're on, good or bad, where you are in the
+  // table, the derby next, a cup tie next, a big game next, the window open, the next game). Each situation has its
+  // own questions, put more than one way (PRESS_BANK), and none is asked the same way twice running (d.pressLast).
+  // An answer moves the dressing room (tm), the man's mood (mor) or popularity (pop), or the fans (fans: half of it in
+  // loyalty points) a little; each of the four a different trade. SEND THE ASSISTANT and nothing's said, nothing moves.
+  // (Before v293: two questions, three answers, one way of asking each.)
+  // {opp} today's opponents, {club} yours, {s} the score (yours first), {you} {them} the goals, {cup} the cup, {name}
+  // the man, {age} his age, {n} the run, {next} the next opponents, {stage} the playoff round
+  const PRESS_BANK={
+    derbyWin:[
+      {q:'You’ve beaten {opp}! What does it mean to you?', a:[['This one’s for the fans.',{fans:3,tm:0.1}],['The bragging rights are ours, for now.',{fans:2,tm:0.2}],['It’s one game. We move on.',{tm:0.15,fans:-1}],['Ask {opp}. They’ll be hurting tonight.',{fans:2.5,tm:-0.05}]]},
+      {q:'{s} in the derby. Where does that rank in your time here?', a:[['Right at the top. Listen to that crowd.',{fans:2.5,tm:0.1}],['Up there. The lads earned every bit of it.',{tm:0.3}],['I’ll rank it when we’ve won something.',{tm:0.15,fans:-0.5}],['Ask me again after the next one.',{tm:0.05,fans:0.5}]]},
+      {q:'The town is yours this week. What do you say to the {opp} fans?', a:[['Nothing. The result says it all.',{tm:0.15,fans:1}],['Same again next time?',{fans:2.5,tm:-0.05}],['Respect. They pushed us all the way.',{tm:0.1,fans:-0.5}],['Enjoy the week. We will.',{fans:1.5,tm:0.05}]]} ],
+    derbyDraw:[
+      {q:'Honours even in the derby. Happy with that?', a:[['We wanted the win, and so did the fans.',{fans:1}],['A point against them is fine by me.',{tm:0.1}],['{opp} parked the bus.',{fans:0.5,tm:-0.05}],['Neither side deserved to lose it.',{tm:0.15,fans:-0.5}]]},
+      {q:'{s} against {opp}. Is a derby draw a good result?', a:[['Not for us. We came to win it.',{fans:1.5,tm:-0.05}],['A point against them is a point earned.',{tm:0.15}],['The fans made it feel like a win.',{fans:1,tm:0.1}],['We’ll settle it next time.',{tm:0.1,fans:0.5}]]},
+      {q:'Nobody gets the bragging rights this time. Frustrated?', a:[['Yes. I wanted them, badly.',{fans:1.5,tm:-0.05}],['No. The lads gave everything.',{tm:0.25}],['{opp} will be more relieved than us.',{fans:1,tm:0.05}],['There’s another one next season.',{tm:0.1}]]} ],
+    derbyLoss:[
+      {q:'Beaten by {opp}. How do you face the fans?', a:[['I’m sorry. We owe them one.',{fans:1.5,tm:-0.1}],['We’ll get them next time.',{tm:0.2}],['{opp} got lucky.',{fans:0.5,tm:-0.1}],['We didn’t turn up. That’s not good enough.',{fans:1,tm:-0.25}]]},
+      {q:'Losing the derby hurts. What went wrong?', a:[['I picked the wrong side. That’s on me.',{tm:0.25,fans:-0.5}],['Some of them didn’t want it enough.',{tm:-0.3,fans:1}],['A bad call from the referee.',{fans:0.5,tm:0.05}],['They took their chances. We didn’t.',{tm:0.1}]]},
+      {q:'{opp} have the town for the week. Can the fans forgive this one?', a:[['They shouldn’t have to. We’ll make it right.',{fans:1.5,tm:0.1}],['They’ve seen worse. We go again.',{tm:0.15,fans:-0.5}],['Ask the players. They know what it means.',{tm:-0.15,fans:1}],['I’m sorry. That’s all I can say.',{fans:1,tm:-0.05}]]} ],
+    poFinalWin:[
+      {q:'Promoted through the playoffs! What does it mean?', a:[['Everything. This is for the fans.',{fans:3,tm:0.1}],['The players did this. All of them.',{tm:0.3}],['A harder league next year. I can’t wait.',{tm:0.15,fans:1}],['I need a long holiday.',{fans:1,tm:0.1}]]},
+      {q:'Up at the last! Did you ever doubt it?', a:[['Never. Not for a minute.',{fans:2,tm:0.1}],['Every day. That’s football.',{tm:0.15,fans:0.5}],['The players never did. That’s what counts.',{tm:0.3}],['Ask me tomorrow. I can’t think straight.',{fans:1.5}]]} ],
+    poSemiWin:[
+      {q:'Into the playoff final! How do you prepare for the biggest game of the season?', a:[['Same as ever. Nothing changes.',{tm:0.2}],['Bring everyone. We need the noise.',{fans:2.5}],['We rest, and we enjoy it.',{tm:0.15,fans:0.5}],['By remembering we haven’t won anything yet.',{tm:0.1,fans:-0.5}]]},
+      {q:'One game from going up. Can you feel it?', a:[['I can, and so can the fans.',{fans:2,tm:0.05}],['Not yet. I’ll feel it when it’s done.',{tm:0.2}],['The pressure’s on them now.',{fans:1,tm:0.1}],['I’m trying not to think about it.',{tm:0.05,fans:0.5}]]} ],
+    poOut:[
+      {q:'Out in the playoff {stage}. How do you pick them up?', a:[['We hold our heads up. It was a good season.',{tm:0.2}],['We use the pain. Next year we go up automatically.',{fans:1.5,tm:0.05}],['Some of them won’t be here next season.',{tm:-0.3,fans:1}],['Give me a few days. It hurts.',{fans:0.5,tm:0.05}]]},
+      {q:'So close. What’s missing from this side?', a:[['Nothing that a summer won’t fix.',{fans:1,tm:0.1}],['A bit of luck, today.',{tm:0.15}],['Quality. We need two or three players.',{fans:1,tm:-0.2}],['Nothing. I’m proud of every one of them.',{tm:0.25,fans:-0.5}]]} ],
+    cupPensWin:[
+      {q:'Through on penalties. How were your nerves?', a:[['Shredded. I couldn’t watch.',{fans:1.5,tm:0.05}],['I trusted them. We practise them.',{tm:0.2}],['Penalties are a lottery. We had the ticket.',{tm:0.1}],['Our keeper is the hero tonight.',{fans:1,tm:0.15}]]},
+      {q:'All the way to spot kicks. Did you deserve to go through?', a:[['We were the better side. We earned it.',{tm:0.15,fans:0.5}],['Probably not, but we’ll take it.',{tm:0.05}],['Deserve doesn’t come into it. We’re through.',{fans:1,tm:0.1}],['The fans got us over the line.',{fans:1.5}]]} ],
+    cupPensOut:[
+      {q:'Out on penalties. Cruel?', a:[['Cruel, yes. They didn’t deserve that.',{tm:0.2}],['We should have won it before the shoot-out.',{tm:-0.1,fans:1}],['That’s football. We’ll be back.',{tm:0.1,fans:0.5}],['We’ll be practising penalties on Monday.',{fans:1,tm:-0.05}]]},
+      {q:'Knocked out from the spot. What do you say to the players who missed?', a:[['Nothing. It takes courage to step up.',{tm:0.25}],['They know. They don’t need me to tell them.',{tm:0.05}],['We win together and we lose together.',{tm:0.2,fans:0.5}],['We need players who can take a penalty.',{tm:-0.25,fans:1}]]} ],
+    cupThrough:[
+      {q:'Through in the {cup}! Can you go all the way?', a:[['Why not us?',{fans:2,tm:0.1}],['One game at a time.',{tm:0.2}],['The league’s what matters.',{tm:0.1,fans:-1}],['We’ve got the squad to do it.',{tm:0.15,fans:1}]]},
+      {q:'Into the next round of the {cup}. Who do you want in the draw?', a:[['A big club, at our place.',{fans:2,tm:0.05}],['Someone we can beat. I’m not fussy.',{tm:0.15}],['Whoever comes, we’ll be ready.',{tm:0.2}],['A trip somewhere warm.',{fans:0.5,tm:0.1}]]},
+      {q:'A good night in the {cup}. Is this competition a priority?', a:[['Every game’s a priority.',{tm:0.15}],['A cup run is what the fans dream of.',{fans:2,tm:0.05}],['The league comes first, but we’ll take it.',{tm:0.1,fans:-0.5}],['Winning things is the priority.',{fans:1,tm:0.1}]]} ],
+    cupOut:[
+      {q:'Out of the {cup}. Disappointed?', a:[['Gutted. We wanted that.',{fans:1,tm:-0.1}],['It leaves us free for the league.',{tm:0.1,fans:-1}],['We gave it everything.',{tm:0.2}],['The better side went through tonight.',{tm:0.1,fans:-0.5}]]},
+      {q:'The {cup} run is over. What do you take from it?', a:[['Nothing. I wanted to go further.',{fans:1,tm:-0.1}],['The lads on the fringes got minutes. That matters.',{tm:0.15}],['More rest for the league.',{tm:0.1,fans:-1}],['The fans deserved a longer run.',{fans:1.5,tm:-0.05}]]},
+      {q:'Knocked out by {opp}. Did you take the cup seriously?', a:[['Of course. Look at the side I picked.',{tm:0.15}],['Not as seriously as I should have.',{fans:1,tm:-0.1}],['We wanted it more than anyone.',{fans:1.5,tm:0.05}],['The league pays the bills.',{tm:0.05,fans:-1}]]} ],
+    upsetWin:[
+      {q:'Nobody gave you a chance against {opp}. What happened?', a:[['We believed, even if nobody else did.',{tm:0.3}],['Our fans believed. Listen to them.',{fans:2.5}],['They underestimated us. Big mistake.',{fans:1.5,tm:0.1}],['We rode our luck, and I’ll take it.',{tm:0.05,fans:0.5}]]},
+      {q:'A giant-killing. Is this the best result of your career?', a:[['So far. I want more of these.',{fans:1.5,tm:0.1}],['It’s the players’ result, not mine.',{tm:0.3}],['Ask me when the season’s over.',{tm:0.1}],['It’s up there. Tonight we celebrate.',{fans:2,tm:0.05}]]} ],
+    upsetLoss:[
+      {q:'Beaten by {opp}, of all teams. How did that happen?', a:[['We thought we only had to turn up.',{tm:-0.2,fans:1.5}],['Credit to them. They wanted it more.',{tm:0.05,fans:-0.5}],['It’s my fault. I got the side wrong.',{tm:0.25,fans:-0.5}],['One of those days. It won’t happen again.',{tm:0.1}]]},
+      {q:'{opp} were the underdogs. Did your side take them lightly?', a:[['Some of them did, and they’ll hear about it.',{tm:-0.25,fans:1.5}],['No. They were just better today.',{tm:0.1,fans:-0.5}],['If they did, that’s on me.',{tm:0.2}],['There are no easy games any more.',{tm:0.1}]]} ],
+    bigWin:[
+      {q:'{you} goals! Is this the best {club} side in years?', a:[['We’re only getting started.',{fans:2,tm:0.1}],['Let’s keep our feet on the ground.',{tm:0.2}],['{opp} made it easy for us.',{tm:0.1,fans:-0.5}],['Ask me in May.',{tm:0.1}]]},
+      {q:'{s}. Did that go exactly to plan?', a:[['Even better. The lads were on fire.',{tm:0.3}],['We showed the fans what we can do.',{fans:2,tm:0.1}],['We still gave away chances. I’m not happy.',{tm:-0.1,fans:1}],['Plans are easy when you score early.',{tm:0.1}]]},
+      {q:'A thrashing. Do you feel sorry for {opp}?', a:[['No. They’d do the same to us.',{fans:1.5,tm:0.1}],['A bit. Every side has days like that.',{tm:0.1}],['I feel happy for our fans.',{fans:2}],['Sorry? We should have scored more.',{fans:1,tm:-0.05}]]} ],
+    heavyLoss:[
+      {q:'{them} goals conceded. Are you worried?', a:[['We’ll put it right. Trust us.',{tm:0.2,fans:0.5}],['Nobody’s place is safe after that.',{tm:-0.3,fans:1}],['One bad day doesn’t make a season.',{tm:0.1}],['I won’t make excuses. It was embarrassing.',{fans:1.5,tm:-0.15}]]},
+      {q:'{s}. Was that the worst performance since you arrived?', a:[['Yes, and I take responsibility.',{tm:0.25,fans:-0.5}],['Some of them should be ashamed.',{tm:-0.3,fans:1.5}],['We’ll learn more from this than from any win.',{tm:0.15}],['I’ll be watching it again tonight. All of it.',{fans:0.5,tm:-0.05}]]},
+      {q:'The fans were leaving early. What do you say to them?', a:[['Sorry. You deserve better than that.',{fans:2,tm:-0.05}],['Stick with us. We’ll put it right.',{fans:1,tm:0.1}],['I don’t blame them.',{fans:1,tm:-0.1}],['The ones who stayed saw us keep going.',{tm:0.15}]]} ],
+    winNil:[
+      {q:'A win and a clean sheet. Is the defence the key?', a:[['It starts at the back. They were magnificent.',{tm:0.25}],['Everyone defended, from the striker back.',{tm:0.2}],['The fans want goals too. We’ll give them more.',{fans:1.5}],['We were a bit lucky at times.',{tm:-0.05,fans:0.5}]]},
+      {q:'{s}. Not pretty, but effective?', a:[['Pretty doesn’t win you anything.',{tm:0.15,fans:0.5}],['We can play better, and we will.',{fans:1,tm:-0.05}],['I thought it was pretty good, actually.',{tm:0.2}],['The win is all that matters.',{tm:0.1}]]} ],
+    win:[
+      {q:'A good day for {club}. What made the difference?', a:[['All of them. The lads were brilliant.',{tm:0.3}],['Hard work on the training pitch.',{tm:0.2}],['We can play a lot better than that.',{tm:-0.1,fans:1}],['Our fans. They carried us.',{fans:2}]]},
+      {q:'{s} against {opp}. Happy?', a:[['Very. The lads followed the plan.',{tm:0.25}],['Happy, but we can be better.',{tm:0.1,fans:0.5}],['Happy for the supporters. They earned it too.',{fans:1.5}],['We should have won by more.',{fans:1,tm:-0.1}]]},
+      {q:'How do you keep their feet on the ground after a win like that?', a:[['They know me. They won’t get carried away.',{tm:0.15}],['I don’t. Let them enjoy it.',{tm:0.25,fans:0.5}],['Training on Monday will sort that out.',{tm:-0.05,fans:1}],['The next game will do it for me.',{tm:0.1}]]} ],
+    draw0:[
+      {q:'Goalless. A good point or two dropped?', a:[['Two dropped. We had enough to win it.',{fans:1,tm:-0.05}],['A good point, and a clean sheet too.',{tm:0.2}],['The fans deserved a goal. I’m sorry.',{fans:1.5,tm:-0.05}],['A point’s a point.',{tm:0.1}]]},
+      {q:'Not a game to remember. Did your side lack ideas?', a:[['A bit. We’ll work on it this week.',{tm:0.1,fans:0.5}],['No. Their keeper had a great day.',{tm:0.15}],['We need a cutting edge. I’ll look at that.',{fans:1,tm:-0.1}],['Boring for you, perfect for me.',{tm:0.1,fans:-0.5}]]} ],
+    draw:[
+      {q:'A point. Happy with it?', a:[['A point’s a point. We’ll take it.',{tm:0.1}],['We should have won that.',{tm:-0.1,fans:1}],['The referee cost us.',{fans:1,tm:0.05}],['It was a good game to watch, at least.',{fans:1}]]},
+      {q:'{s}. Fair result?', a:[['Fair. Both sides gave everything.',{tm:0.15}],['No. We were the better side.',{fans:1,tm:0.05}],['We let them back in. That annoys me.',{tm:-0.1,fans:1}],['I’ll take a point against {opp}.',{tm:0.1}]]},
+      {q:'Is a draw with {opp} a step forward?', a:[['Every point is a step forward.',{tm:0.15}],['Only if we win the next one.',{fans:1,tm:0.05}],['We need wins, not draws.',{fans:1.5,tm:-0.1}],['Ask me at the end of the season.',{tm:0.05}]]} ],
+    loss:[
+      {q:'A tough day. What went wrong?', a:[['That’s on me. I got it wrong.',{tm:0.3,fans:-0.5}],['Some of the players let themselves down.',{tm:-0.3,fans:0.5}],['We were unlucky today.',{tm:0.1,fans:-1}],['They were the better side. Simple as that.',{tm:0.05,fans:-0.5}]]},
+      {q:'{s}. Was the result fair?', a:[['Yes. We weren’t good enough.',{tm:0.1}],['No. The referee had a shocker.',{fans:1,tm:0.05}],['Fair, and I’m not happy with some of them.',{tm:-0.25,fans:1}],['We’ll look at it, and we’ll learn.',{tm:0.15}]]},
+      {q:'What do you say to the supporters after that?', a:[['Sorry. We let you down today.',{fans:1.5,tm:-0.05}],['Stick with us. Things will turn.',{fans:0.5,tm:0.1}],['Thank you. You were brilliant, we weren’t.',{fans:2,tm:-0.1}],['Nothing. They saw it with their own eyes.',{tm:0.1,fans:-0.5}]]} ],
+    // ---- one of yours (mor and pop: his) ----
+    hurt:[
+      {q:'{name} went off hurt. How bad is it?', a:[['We’ll know more tomorrow.',{}],['He’ll be back stronger.',{mor:0.5}],['It doesn’t look good.',{tm:-0.1}],['We’ll miss him, but someone else gets a chance.',{tm:0.15,mor:-0.2}]]},
+      {q:'Losing {name} is a blow. Who steps in?', a:[['We’ve got a squad for days like this.',{tm:0.2}],['Nobody replaces him. He’s that good.',{mor:0.5,tm:-0.1}],['I’ll have a look at the market.',{fans:1,tm:-0.15}],['He’ll be back before you know it.',{mor:0.3}]]},
+      {q:'Was {name}’s injury avoidable?', a:[['No. It was a bad tackle.',{fans:0.5,mor:0.2}],['We’ll look at his workload.',{mor:0.3,tm:0.05}],['These things happen in football.',{tm:0.05}],['We’ve asked a lot of him. Too much, maybe.',{mor:0.4,tm:-0.05}]]} ],
+    hattrick:[
+      {q:'A hat-trick for {name}! Does he get the match ball?', a:[['He does, and he’s earned it.',{mor:0.6,pop:2}],['If he does it again next week.',{mor:0.2,tm:0.1}],['He’ll share it with the lads who set him up.',{tm:0.2,mor:0.2}],['He should have had four.',{mor:-0.2,fans:0.5}]]},
+      {q:'Three goals for {name}. Is he the best finisher in the league?', a:[['There isn’t a better one.',{mor:0.8,pop:3}],['He’s getting there.',{mor:0.3,tm:0.05}],['He scores because the team creates.',{tm:0.15,mor:0.1}],['He’ll tell you he is. Don’t encourage him.',{fans:0.5,mor:0.2}]]} ],
+    keeper:[
+      {q:'A clean sheet, and {name} made some big saves. How good was he?', a:[['He won us the game.',{mor:0.6,pop:2}],['That’s what he’s there for.',{mor:0.1,tm:0.1}],['The back line made it easy for him.',{tm:0.15}],['The best keeper in the league. I’ll say it.',{mor:0.8,pop:3,tm:-0.05}]]},
+      {q:'Nothing got past {name} today. Is he your most important player?', a:[['Some weeks, yes.',{mor:0.5,pop:1}],['Everyone’s important. He knows that.',{tm:0.15,mor:0.1}],['He’d be the first name on my team sheet.',{mor:0.7,pop:2,tm:-0.05}],['He’s had better days. He kept it simple.',{mor:-0.1,tm:0.05}]]} ],
+    star:[
+      {q:'{name} {did}. Is he the best in the league?', a:[['He’s the best I’ve worked with.',{mor:0.8,pop:3}],['He did his job, like everyone.',{tm:0.15,mor:0.2}],['He can do a lot better.',{mor:-0.3,pop:-2}],['He’s ours, and he’s not for sale.',{mor:0.5,fans:1.5}]]},
+      {q:'{name} was everywhere today. What makes him so good?', a:[['Hard work. He’s first in, last out.',{mor:0.5,tm:0.1}],['Talent like his you can’t coach.',{mor:0.7,pop:2}],['The players around him.',{tm:0.15,mor:0.1}],['He’s good. He can be great.',{mor:-0.1,pop:1}]]},
+      {q:'Bigger clubs will be watching {name}. Can you keep him?', a:[['He’s happy here. He’s going nowhere.',{mor:0.5,fans:1}],['Everyone has a price.',{mor:-0.4,fans:-1}],['If he keeps playing like that, they’ll have to pay.',{mor:0.2,pop:1}],['He’s focused on us. So am I.',{tm:0.1,mor:0.2}]]} ],
+    young:[
+      {q:'{name} is only {age}. How good can he be?', a:[['As good as he wants to be.',{mor:0.5,pop:2}],['Let’s not put pressure on him.',{mor:0.2,tm:0.1}],['He’s got a lot to learn yet.',{mor:-0.2,tm:0.05}],['The people who brought him through should be proud.',{fans:1,mor:0.3}]]},
+      {q:'Is {name} ready to start every week?', a:[['He is. He’s earned it.',{mor:0.6,tm:-0.05}],['When he’s ready, I’ll know.',{mor:0.1,tm:0.1}],['He’ll get his games, but carefully.',{mor:0.2}],['The fans would love it, I know.',{fans:1,mor:0.3}]]} ],
+    wantsOut:[
+      {q:'{name} wants to leave, we hear. Will you sell?', a:[['Nobody leaves unless it suits us.',{mor:-0.4,fans:1.5}],['If he wants out, we won’t stand in his way.',{mor:0.5,tm:-0.1}],['We’ll talk. My door’s always open.',{mor:0.3,tm:0.05}],['I don’t talk about players in public.',{tm:0.1}]]},
+      {q:'Is {name}’s head still here?', a:[['Watch him train. Of course it is.',{mor:0.4,tm:0.05}],['That’s a question for him.',{mor:-0.2}],['We’ll find out soon enough.',{mor:-0.3,fans:0.5}],['He’s a professional. He’ll give his all.',{mor:0.2,tm:0.1}]]} ],
+    sad:[
+      {q:'{name} hasn’t been playing. Is he part of your plans?', a:[['Absolutely. His chance will come.',{mor:0.7}],['He has to earn his place like everyone.',{mor:-0.2,tm:0.1}],['If the right offer comes, we’ll listen.',{mor:-0.6,fans:-0.5}],['Ask me again in a month.',{mor:-0.1}]]},
+      {q:'{name} hasn’t had a game in a while. Is he unhappy?', a:[['I’d worry if he was happy not playing.',{mor:0.3,tm:0.05}],['He’s training well. His time will come.',{mor:0.6}],['If he’s unhappy, he knows where my office is.',{mor:-0.2,tm:0.1}],['It’s hard to find a place for everyone.',{mor:0.1,tm:0.05}]]} ],
+    mom:[
+      {q:'{name} was your best player today. What did you make of him?', a:[['Different class. He never stopped.',{mor:0.6,pop:2}],['Solid. That’s what I expect from him.',{mor:0.2,tm:0.05}],['He showed the others the way.',{mor:0.4,tm:-0.1,fans:0.5}],['I don’t single players out.',{tm:0.15}]]},
+      {q:'Who impressed you most today?', a:[['{name}. He was outstanding.',{mor:0.6,pop:2}],['All of them. I won’t pick one out.',{tm:0.2}],['{name}, but he knows he can do more.',{mor:-0.1,pop:1}],['The fans, as always.',{fans:1.5}]]} ],
+    captain:[
+      {q:'How important has your captain, {name}, been?', a:[['The best captain I’ve had.',{mor:0.6,tm:0.1}],['He leads by example, every day.',{mor:0.4,tm:0.15}],['Everyone’s a leader in this squad.',{tm:0.15,mor:-0.1}],['He knows he can give more.',{mor:-0.3,fans:0.5}]]} ],
+    // ---- the season, and the week ahead ----
+    winRun:[
+      {q:'{n} wins in a row. What’s the secret?', a:[['A happy dressing room.',{tm:0.2}],['The fans. They’re our twelfth man.',{fans:1.5}],['No secret. Hard work.',{tm:0.1}],['Don’t say it. You’ll jinx it.',{fans:1,tm:0.05}]]},
+      {q:'{n} straight wins. Can anyone stop you?', a:[['Only we can stop ourselves.',{tm:0.15}],['Let them try.',{fans:2,tm:0.05}],['Every run ends. We’ll enjoy it while it lasts.',{tm:0.1}],['I’m already thinking about the next one.',{tm:0.15,fans:0.5}]]} ],
+    lossRun:[
+      {q:'{n} defeats in a row. Is your job under threat?', a:[['That’s not my concern. Fixing this is.',{tm:0.15}],['The board know what we’re building.',{tm:0.1,fans:-0.5}],['If it doesn’t change, I’ll take the blame.',{fans:1,tm:0.05}],['Some players are playing for their places.',{tm:-0.25,fans:1}]]},
+      {q:'{n} losses on the bounce. How do you stop the rot?', a:[['Back to basics. Hard work and simple football.',{tm:0.15,fans:0.5}],['Changes. Nobody is safe.',{tm:-0.2,fans:1.5}],['Belief. We’re closer than the results say.',{tm:0.2}],['One win. That’s all it takes.',{tm:0.1,fans:0.5}]]} ],
+    unbeaten:[
+      {q:'{n} games unbeaten. Is this side hard to beat now?', a:[['That’s the foundation. Now we need more wins.',{tm:0.1,fans:0.5}],['Very. And we’re only getting better.',{fans:1.5,tm:0.1}],['Unbeaten isn’t enough. Draws don’t win anything.',{fans:1,tm:-0.1}],['Touch wood.',{tm:0.05,fans:0.5}]]} ],
+    top:[
+      {q:'Top of the league. Can you win it?', a:[['We’re going to win it.',{fans:2,tm:0.1}],['There’s a long way to go.',{tm:0.15}],['Ask me at the end of the season.',{}],['We’re where we belong.',{fans:1.5,tm:0.05}]]},
+      {q:'Everyone’s chasing you now. Feel the pressure?', a:[['Pressure is a privilege.',{tm:0.15,fans:0.5}],['No. The pressure’s on them.',{fans:1.5,tm:0.05}],['A bit. That’s football.',{tm:0.1}],['I sleep like a baby.',{fans:1}]]} ],
+    promo:[
+      {q:'In the top two. Are you going up?', a:[['That’s the plan. Nothing less.',{fans:2,tm:-0.05}],['Let’s keep winning and see.',{tm:0.15}],['We’re not getting ahead of ourselves.',{tm:0.1,fans:-0.5}],['Ask the fans. They’re already singing it.',{fans:1.5,tm:0.05}]]} ],
+    playoffs:[
+      {q:'In the playoff places. Is that the target?', a:[['The target is higher.',{fans:1.5,tm:-0.05}],['Right now, yes.',{tm:0.1}],['Anyone in the playoffs can go up.',{tm:0.15,fans:0.5}],['I don’t look at the table yet.',{tm:0.05}]]} ],
+    drop:[
+      {q:'In the drop zone. Are you worried?', a:[['Worried, no. Determined, yes.',{tm:0.2}],['We’re good enough to get out of it.',{fans:1,tm:0.1}],['Some of these players have to show more.',{tm:-0.25,fans:1}],['There’s plenty of time to put it right.',{tm:0.1}]]},
+      {q:'Relegation is a real danger now. Can you survive?', a:[['We will survive. I promise you that.',{fans:2,tm:0.05}],['Every game is a cup final now.',{tm:0.2}],['We need help from the transfer market.',{fans:0.5,tm:-0.15}],['We’ll fight to the last day.',{tm:0.15,fans:1}]]} ],
+    nextDerby:[
+      {q:'The derby’s next, against {next}. Looking forward to it?', a:[['It’s the one we all look for first.',{fans:2,tm:0.05}],['It’s just another game.',{tm:0.1,fans:-1}],['We’ll be ready. They should be worried.',{fans:1.5,tm:0.1}],['Ask me after. I’ll be nervous till then.',{fans:0.5,tm:0.05}]]} ],
+    nextCup:[
+      {q:'The {cup} next. Will you rest players?', a:[['No. We pick our best side.',{fans:1,tm:0.05}],['A few. Some legs need a break.',{tm:0.15}],['It’s a chance for the lads who haven’t played.',{tm:0.2,fans:-0.5}],['I’ll pick the side that can win it.',{tm:0.1}]]} ],
+    nextBig:[
+      {q:'{next} next. Can you get anything there?', a:[['We’ll go there to win.',{fans:1.5,tm:0.1}],['It’s a free hit. No pressure.',{tm:0.15}],['We’ll need our best game of the season.',{tm:0.1}],['They should be worried about us.',{fans:1,tm:-0.05}]]} ],
+    window:[
+      {q:'The transfer window’s open. Will you be busy?', a:[['We could do with a couple of new faces.',{fans:1.5,tm:-0.15}],['I’m happy with what I’ve got.',{tm:0.25,fans:-0.5}],['Only if the right player comes along.',{tm:0.1}],['Talk to the chairman. He has the cheque book.',{fans:0.5}]]} ],
+    next:[
+      {q:'{next} next. What are you expecting?', a:[['A hard game. They all are.',{tm:0.1}],['A win. Nothing less.',{fans:1.5,tm:-0.05}],['A reaction from my players.',{tm:-0.05,fans:1},'more'],['More of the same.',{tm:0.15},'same'],['I’ll worry about {next} on Monday.',{tm:0.05}]]},
+      {q:'Where do you see {club} finishing this season?', a:[['Higher than people think.',{fans:1.5,tm:0.1}],['Wherever hard work takes us.',{tm:0.15}],['I don’t make predictions.',{tm:0.05}],['Top of the pile. Why not?',{fans:2,tm:-0.05}]]} ] };
+  // a way of asking (none the same as last time for its situation, d.pressLast), its words filled in, its four answers
+  // (an answer marked 'same' only after a win, 'more' only after a game not won), mor and pop on the man
+  function pressAsk(d,key,V,man){ const B=PRESS_BANK[key], L=d.pressLast=d.pressLast||{}; let i=Math.floor(Math.random()*B.length);
+    if(B.length>1&&i===L[key]) i=(i+1+Math.floor(Math.random()*(B.length-1)))%B.length; L[key]=i;
+    const f=s=>s.replace(/\{(\w+)\}/g,(_,k)=>V[k]!=null?V[k]:''), it=B[i];
+    const a=it.a.filter(x=>!x[2]||(x[2]==='same')===!!V.won).slice(0,4).map(([t,fx])=>{ const o={};
+      for(const k in fx){ if(k==='mor'||k==='pop'){ if(man) o[k]=[man.id,fx[k]]; } else o[k]=fx[k]; } return {t:f(t),fx:o}; });
+    return {q:f(it.q), a, key}; }
+  function pressMake(d,rep){ const m=rep.mine, g=rep.g, opp=mgNameOf(d,m.opp), Q=[], margin=m.you-m.them, cup=g.kind==='cup', K=cup&&CUP[m.cup], po=g.kind==='playoff';
+    const mine=mgStrength(d,d.clubId), up=(m.oppOvr||mine)-mine, V={opp, club:d.clubName, s:m.you+'–'+m.them, you:m.you, them:m.them, cup:K?K.name:'', won:m.win, stage:/final$/.test(m.competition||'')&&!/semi/.test(m.competition||'')?'final':'semi-final'};
+    // THE RESULT
+    const rk=m.derby?(m.win?'derbyWin':m.draw&&!po&&!cup?'derbyDraw':m.through?'derbyWin':'derbyLoss')
+      :po?(m.through?(V.stage==='final'?'poFinalWin':'poSemiWin'):'poOut')
+      :cup&&m.pens?(m.through?'cupPensWin':'cupPensOut')
+      :cup?(m.through?'cupThrough':'cupOut')
+      :m.win&&up>=PRESS_UPSET?'upsetWin':!m.win&&!m.draw&&up<=-PRESS_UPSET?'upsetLoss'
+      :margin>=3?'bigWin':margin<=-3?'heavyLoss':m.win&&m.them===0?'winNil':m.win?'win':m.draw&&m.you===0?'draw0':m.draw?'draw':'loss';
+    Q.push(pressAsk(d,rk,V));
+    // ONE OF YOURS
     const sc={}; for(const n of m.scorers||[]) sc[n]=(sc[n]||0)+1;
-    const top=(rep.rat||[])[0], brace=Object.keys(sc).find(n=>sc[n]>=2), st=d.roster.find(p=>p.name===brace)||(top&&top.r>=7.5?d.roster.find(p=>p.name===top.name):null);
-    const hurt=(rep.inj||[])[0], hp=hurt&&d.roster.find(p=>p.name===hurt.name), lu=ensureLineup(d), xi=new Set([lu.gk,...lu.atk].map(i=>d.roster[i]));
-    const sad=d.roster.filter(p=>!xi.has(p)&&!p.loan&&((p.mor??MOR0)<4.5||p.wantsOut)).sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0))[0];
-    if(hp) Q.push({q:hp.name+' went off hurt. How bad is it?', a:[A('We’ll know more tomorrow.',{}),A('He’ll be back stronger.',{mor:[hp.id,0.5]}),A('It doesn’t look good.',{tm:-0.1})]});
-    else if(st) Q.push({q:st.name+(sc[st.name]>=2?' scored '+sc[st.name]+' today':' was outstanding')+'. Is he the best in the league?', a:[A('He’s the best I’ve worked with.',{mor:[st.id,0.8],pop:[st.id,3]}),A('He did his job, like everyone.',{tm:0.15,mor:[st.id,0.2]}),A('He can do a lot better.',{mor:[st.id,-0.3],pop:[st.id,-2]})]});
-    else if(sad) Q.push({q:sad.name+' hasn’t been playing. Is he part of your plans?', a:[A('Absolutely. His chance will come.',{mor:[sad.id,0.7]}),A('He has to earn his place like everyone.',{mor:[sad.id,-0.2],tm:0.1}),A('If the right offer comes, we’ll listen.',{mor:[sad.id,sad.wantsOut?0.4:-0.6],fans:-0.5})]});
-    else if((d.streak||0)>=3) Q.push({q:d.streak+' wins in a row. What’s the secret?', a:[A('A happy dressing room.',{tm:0.2}),A('The fans. They’re our twelfth man.',{fans:1.5}),A('No secret. Hard work.',{tm:0.1})]});
-    else if(g.kind==='league'&&rep.posAfter===1) Q.push({q:'Top of the league. Can you win it?', a:[A('We’re going up, and as champions.',{fans:2,tm:0.1}),A('There’s a long way to go.',{tm:0.15}),A('Ask me at the end of the season.',{})]});
+    const R=d.roster, byName=n=>R.find(p=>p.name===n), rat=rep.rat||[], rOf=p=>{ const x=p&&rat.find(y=>y.name===p.name); return x?x.r:0; };
+    const lu=ensureLineup(d), xi=new Set([lu.gk,...lu.atk].map(i=>R[i])), gk=R[lu.gk];
+    const hurt=(rep.inj||[])[0], hp=hurt&&byName(hurt.name), hat=Object.keys(sc).find(n=>sc[n]>=3), brace=Object.keys(sc).find(n=>sc[n]>=2), top=rat[0];
+    const st=byName(brace)||(top&&top.r>=7.5?byName(top.name):null);
+    const yg=rat.map(x=>byName(x.name)).find(p=>p&&xi.has(p)&&p.age<=20&&rOf(p)>=7);
+    const wo=R.find(p=>p.wantsOut&&!p.loan), sad=R.filter(p=>!xi.has(p)&&!p.loan&&(p.mor??MOR0)<4.5).sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0))[0], cap=R.find(p=>p.id===d.cap), mom=rat.length?byName(rat[0].name):null;
+    const man=hp?['hurt',hp]:hat&&byName(hat)?['hattrick',byName(hat)]:m.them===0&&gk&&rOf(gk)>=7.2?['keeper',gk]:st?['star',st]:yg?['young',yg]:wo?['wantsOut',wo]:sad?['sad',sad]:cap&&xi.has(cap)?['captain',cap]:mom?['mom',mom]:null;
+    if(man){ const p=man[1]; Q.push(pressAsk(d,man[0],Object.assign({},V,{name:p.name, age:p.age, did:sc[p.name]>=2?'scored '+sc[p.name]+' today':'was outstanding'}),p)); }
+    // THE SEASON, OR THE WEEK AHEAD: the first that's so, after the one asked about last time
+    const nx=mgNextGame(d), pos=g.kind==='league'?rep.posAfter:0, nC=MG_CLUBS, tier=d.tier, T=[];
+    if((d.streak||0)>=3) T.push(['winRun',{n:d.streak}]);
+    if((d.lstreak||0)>=3) T.push(['lossRun',{n:d.lstreak}]);
+    if((d.streak||0)<3&&(d.unb||0)>=5) T.push(['unbeaten',{n:d.unb}]);
+    if(pos===1&&d.md>=4) T.push(['top',{}]);
+    else if(pos>0&&tier<4&&pos<=2&&d.md>=4) T.push(['promo',{}]);
+    else if(pos>0&&tier<4&&pos<=6&&d.md>=6) T.push(['playoffs',{}]);
+    if(pos>0&&tier>1&&pos>nC-3&&d.md>=4) T.push(['drop',{}]);
+    if(nx&&nx.opp!=null){ const nn=mgNameOf(d,nx.opp);
+      if(isDerby(d,nx.opp)) T.push(['nextDerby',{next:nn}]);
+      else if(nx.kind==='cup') T.push(['nextCup',{next:nn, cup:CUP[nx.key].name}]);
+      else if(mgStrength(d,nx.opp)-mine>=PRESS_UPSET) T.push(['nextBig',{next:nn}]); }
+    if(d.phase==='league'&&mgWindowOpen(d)&&d.lv&&d.lv.market) T.push(['window',{}]);
+    if(nx&&nx.opp!=null) T.push(['next',{next:mgNameOf(d,nx.opp)}]);
+    if(T.length){ const t=T.find(x=>x[0]!==d.pressLastT)||T[0]; d.pressLastT=t[0]; Q.push(pressAsk(d,t[0],Object.assign({},V,t[1]))); }
     return {label:g.label+' · '+(m.home?'vs ':'@ ')+opp, score:m.you+'–'+m.them, res:m.win?'W':m.draw?'D':'L', derby:!!m.derby, qs:Q, i:0, last:null,
       room:cup&&m.cup==='cl'?5:d.tier}; }   // (THE PRESS ROOM: the league's, or a Continental Champions Cup night's)
+  const PRESS_UPSET=8;   // (a side this much stronger or weaker on the day (mgXiStr): a giant-killing, a shock, a big game next -- a new career's
+  // side starts 1 to 12 below its league's, so at 5 most of its wins were giant-killings)
   // (v291: what the room likes to hear is worth half what it was, by its headroom -- a friendly answer after every game
   // took it to the top on its own)
   const PRESS_TM=0.5;
@@ -22508,6 +22668,7 @@
     Y+=(loySettle(d)-Y)*0.05;
     if(won){ Y+=mine.home?1.5:1; d.streak=(d.streak||0)+1; if(d.streak>=3) Y+=0.5; }
     else { if(lost) Y-=0.5; d.streak=0; }
+    d.lstreak=lost?(d.lstreak||0)+1:0; d.unb=lost?0:(d.unb||0)+1;   // (v293: defeats in a row, and games unbeaten -- for the press)
     if(mine.home){ const pr=seatPriceRatio(d); Y+=pr>1?-3*(pr-1)*(lost?2:1):2*(1-pr); }   // (v108: the stands' prices against their going rates, by their seats)
     const oppOvr=mine.oppOvr||62, comp=mine.competition||'league', weight=(comp==='cup'?2.5:1)*(1+Math.max(0,(oppOvr-mgStrength(d,d.clubId)))/30);
     if(won&&weight>1.05) Y+=Math.min(1,0.4*(weight-1));

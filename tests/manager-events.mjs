@@ -49,10 +49,10 @@ ok(r.includes('derby') && !r.includes('next') && /^Derby week: (at home to|away 
 const before = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loy }; })()`);
 await K(`(()=>{ const d=CAREER.data; d.pile=null; mgSim(d); return 1; })()`); await page.waitForTimeout(150);
 const pq = await page.innerText('#pressModal .prCard').catch(() => '');
-r = await K(`(()=>{ const d=CAREER.data; return { derby:!!(d.press&&d.press.derby), n:d.press&&d.press.qs.length, first:d.press&&d.press.qs[0].q, pile:document.getElementById('pileModal').classList.contains('on'), rec:d.derbyRec,
+r = await K(`(()=>{ const d=CAREER.data; return { derby:!!(d.press&&d.press.derby), n:d.press&&d.press.qs.length, first:d.press&&d.press.qs[0].q, key:d.press&&d.press.qs[0].key, pile:document.getElementById('pileModal').classList.contains('on'), rec:d.derbyRec,
   fx:d.press&&d.press.qs[0].a[0].fx, tm:d.tm, fans:d.loy }; })()`);
 info('the press after the derby: ' + JSON.stringify({ r, pq: pq.split('\n').slice(0, 3) }));
-ok(await on('pressModal') && !r.pile && r.derby && /THE PRESS CONFERENCE/.test(pq) && /THE DERBY/.test(pq) && /(beaten|Honours even|Beaten by)/.test(r.first) && r.rec.w + r.rec.d + r.rec.l === 1,
+ok(await on('pressModal') && !r.pile && r.derby && /THE PRESS CONFERENCE/.test(pq) && /THE DERBY/.test(pq) && /^derby(Win|Draw|Loss)$/.test(r.key) && r.rec.w + r.rec.d + r.rec.l === 1,
   'after the game, the press conference -- the papers wait -- and the derby\'s question first ("' + r.first + '"); the derby\'s result kept');
 const tm0 = r.tm, fans0 = r.fans, fx = r.fx;
 await page.click('#pressModal [data-pr="ans"] >> nth=0'); await page.waitForTimeout(100);

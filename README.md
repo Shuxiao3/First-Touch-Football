@@ -573,6 +573,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
+- **MORE TO SAY (v293).** The press conference after a game now asks three questions, not two, with four answers each,
+  not three: the result, then one of your men, then the season or the week ahead. 84 questions in 40 situations (v292
+  had 14): a derby drawn, the playoffs, a cup tie won or lost on penalties, a giant-killing, a shock defeat, a clean
+  sheet, a goalless draw; a hat-trick, the keeper, a youngster, a man who wants out, the captain, your best man on the
+  day; a losing run, a run unbeaten, the top two, the playoff places, the drop zone, the derby or a cup tie or a big
+  game next, the window open. Most are asked more than one way, never the same way twice running.
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -2839,13 +2845,19 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     colours, a cloth on the table, two microphones, four reporters with their hands up; the National Division the sponsors'
     wall, a name plate, three microphones, a TV camera and the odd flash; the Premier Division (and any Continental Champions Cup
     night, under its stars) the full room -- a long table, a row of microphones, two rows of reporters, TV cameras at
-    the sides, photographers at the front and their cameras going off (small flashes; none with reduced motion). Two
-    questions: the result's (a derby's, a cup tie's, a big win's or a heavy defeat's its own), then one of your men's
-    (one who went off hurt, two goals or the day's best rating, one who's not been playing) or the run's (three wins in
-    a row, top of the league). Three answers each, and each moves something a little: the dressing room ("All of them.
-    The lads were brilliant."), a man ("He's the best I've worked with."), the fans ("This one's for the fans."),
-    sometimes one up and another down ("I'm sorry. We owe them one.": the fans like it, the dressing room doesn't).
-    After each, what came of it. SEND THE ASSISTANT and nothing's said, nothing moves.
+    the sides, photographers at the front and their cameras going off (small flashes; none with reduced motion). Three
+    questions (v293; two before): the result's (a derby won, drawn or lost; the playoff final won, the semi-final won or
+    out; a cup tie won or lost on penalties, won or lost; a giant-killing; a shock defeat; a big win; a heavy defeat; a
+    clean sheet; a goalless draw; an ordinary win, draw or defeat), then one of your men's (one who went off hurt, a
+    hat-trick, the keeper's clean sheet, two goals or the day's best rating, a youngster who played well, one who wants
+    out, one who's not been playing, the captain, else your best man on the day), then the season's or the week
+    ahead's (a winning run, a losing run, a run unbeaten, top of the league, the top two, the playoff places, the drop
+    zone, the derby next, a cup tie next, a big game next, the window open, the next game; not the same one two weeks
+    running). 84 questions in 40 situations, most asked more than one way and never the same way twice running. Four
+    answers each (three before), and each moves something a little: the dressing room ("All of them. The lads were
+    brilliant."), a man ("He's the best I've worked with."), the fans ("This one's for the fans."), sometimes one up and
+    another down ("I'm sorry. We owe them one.": the fans like it, the dressing room doesn't). After each, what came of
+    it. SEND THE ASSISTANT and nothing's said, nothing moves.
   - **The week's events** (v104), in the Monday papers:
     - **Windfalls**, about one Monday in ten (not in a career's first weeks): money nobody planned on -- a will, a
       council grant, the supporters' lottery win, an insurance payout, the TV picking your game, a benefactor, a
@@ -4060,6 +4072,16 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v293: the press, three questions, four answers.** PRESS_BANK is keyed by situation (40 keys, 84 questions, 337
+  answers), each key a list of {q, a:[[text, fx, only?]]} wordings with {opp} {club} {s} {you} {them} {cup} {name}
+  {age} {n} {next} {stage} {did} filled in. pressAsk(d,key,V,man) picks a wording other than last time's
+  (d.pressLast[key]), keeps answers marked 'same' only after a win and 'more' only after a game not won, takes four, and
+  points mor/pop at the man. pressMake asks the result (derby, playoff, cup pens, cup, upset at PRESS_UPSET 8 (was 5: a
+  new career's side is 1 to 12 below every side in its league, so most of its wins were giant-killings), big, nil,
+  plain), then the man (hurt, hat-trick, keeper, star, young, wantsOut, sad, captain, mom: rat[0]), then the first of
+  winRun, lossRun, unbeaten, top/promo/playoffs, drop, nextDerby/nextCup/nextBig, window, next that isn't
+  d.pressLastT. applyLoyalty keeps d.lstreak (defeats in a row) and d.unb (games unbeaten). Four answers fit the card's
+  column as it was: at 667x375 the longest question and answers come to 315 px of 375.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
