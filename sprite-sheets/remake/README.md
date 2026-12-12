@@ -3,7 +3,8 @@
 Ten groups of the game's art, to be remade by an image generator. Each folder has:
 
 - `ref-*.png`: what it is in the game now. For the content only (what each thing is, what's in it), **not the style**.
-- `guide-*.png`: the exact layout: the size, where things go, the blank spots the game writes on. Not the style either.
+- `guide-*.png`: the exact layout: the size, where things go, the blank spots the game writes on, and the 32 x 32 tile grid.
+  Not the style either.
 - `brief.txt`: the words to paste.
 
 **The style comes from the tilesets** the campus was built from, the very first set you gave the image generator (the houses, offices, garden, harbour, station and
@@ -25,7 +26,9 @@ pictures attached since.
 ```text
 STYLE REFERENCE: the tilesets I gave you ORIGINALLY, the very first set of pictures at the start of this conversation (houses, offices, garden, harbour, station, trees, shop items). Not any picture attached to this message or to any recent message. Take the style from that first set and only from it: the same pixel size, palette, outlines, shading and light, so the new art looks like it was cut from the same sets. The view is their high three-quarter angle unless the brief says otherwise (flat from above, or straight on). Use them for style only: none of their branded items (no Poke Balls, shop signs or creatures).
 The pictures attached to this message are NOT style references. The ref pictures only show what each thing is and what's in it today; the guide pictures only show sizes and places. Do not copy their look, colours or pixel size.
-Everything is crisp pixel art for a football club management game, original designs, not copied from any real club, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine). Campus pieces face us, as buildings do in the tilesets.
+Everything is crisp pixel art for a football club management game, original designs, not copied from any real club, stadium or brand. Campus pieces face us, as buildings do in the tilesets.
+PIXEL GRID, STRICT: every pixel is exactly one flat colour. If the picture is bigger than the final size, every art pixel must be an exact square block of one identical colour, every block the same whole-number size, all lined up on one grid from the top-left corner. No anti-aliasing, no blur, no soft or blended edges, no in-between colours where two colours meet, no gradients or noise inside a block, no half blocks, no compression smudges. Dithering is fine, made of whole blocks. Use the tilesets' own small palette. Return PNG.
+TILES ARE 32 x 32: work at exactly the tilesets' scale, where one tile is 32 x 32 pixels. Everything is as many pixels as the same kind of thing in the tilesets (a door, a window, a fence post, a tree, a person). Ground, paths, fences and anything that repeats are built from 32 x 32 tiles on the 32-pixel grid, joining with no seams. In the guides, the brighter lines are that 32 x 32 tile grid and the faint ones mark every 4 pixels.
 Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
 The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
 ```
@@ -34,13 +37,13 @@ The guide pictures give sizes and places only: do not copy their boxes, grids, l
 
 | # | Item | Pictures | Final size (px) |
 |---|------|----------|-----------------|
-| 1 | Campus ground | ground, lawn tile | 768 x 448, 64 x 64 |
-| 2 | Match pitch | turf; goal front, side, roof; corner flag | 1280 x 960; 114 x 35, 20 x 35, 114 x 20; 8 x 20 |
+| 1 | Campus ground | ground (24 x 14 tiles), lawn tile | 768 x 448, 32 x 32 |
+| 2 | Match pitch | 6 grass tiles; goal front, side, roof; corner flag | 32 x 32 each; 114 x 35, 20 x 35, 114 x 20; 8 x 20 |
 | 3 | Press conference | 5 rooms, 5 crowds, manager (2 frames) | 128 x 80, 128 x 32, 32 x 26 |
 | 4 | Clubhouse | 4 levels; training pitch 4 levels | 72 x 99, 96 x 98, 114 x 103, 225 x 192; 184 x 112 |
 | 5 | Gameplan | top-down pitch; card frame (5 versions) | 760 x 1140; 84 x 36 |
 | 6 | Stadium on the campus | 5 levels, 5 night-lights layers, inside pitch | 768 x 232, 768 x 232, 768 x 126 |
-| 7 | Stands at the match | per level: backdrop, end, repeat, centre; fan sheet | 285 / 64 / 285 / 400 x 86; 104 x 78 (48 fans of 13 x 13) |
+| 7 | Stands at the match | per level: backdrop, end, repeat, centre; fan sheet | 288 / 64 / 288 / 416 x 86; 104 x 78 (48 fans of 13 x 13) |
 | 8 | Physio | plot + 4 levels; 4 insides | 100 x 50, 102 x 137; 400 x 100 |
 | 9 | Scouting | plot + 3 levels; 3 insides | 100 x 50, 99 x 87; 400 x 100 |
 | 10 | Academy | plot + 3 levels; 3 insides | 100 x 50, 104 x 98; 400 x 100 |
@@ -53,18 +56,18 @@ lines, the net's bulge and shadows (match pitch), everything on a player card, a
 
 ```text
 Item 1: the campus ground. What it is today (content only, not the style): ref-campus-now.png. Layout: guide-campus-768x448.png.
-One picture, ratio 12:7 (final 768 x 448): the grounds of a small football club's training campus, seen from a high three-quarter angle. Lawn, footpaths, low fences or hedges along the edges, a few flat flowerbeds by the paths.
+One picture, ratio 12:7 (final 768 x 448, which is 24 x 14 tiles of 32 x 32): the grounds of a small football club's training campus, seen from a high three-quarter angle, built from 32 x 32 tiles on the tile grid. Lawn, footpaths, low fences or hedges along the edges, a few flat flowerbeds by the paths.
 The top 30% (the band marked STADIUM) will be covered by the stadium, so keep it plain lawn.
 Keep the boxes in the guide as open, flat lawn: the buildings stand there later. Paths may lead up to the bottom edge of each box.
 Nothing tall anywhere (no trees, lamps, benches or buildings): the player decorates the campus with those.
-Second picture: one lawn tile, 64 x 64, the same grass, that repeats with no seams in both directions.
+Second picture: one lawn tile, 32 x 32 (guide-lawn-tile-32x32.png), the same grass, that repeats with no seams in both directions.
 ```
 
 ## 02 Match pitch
 
 ```text
 Item 2: the match pitch. What it is today (content only, not the style): ref-match-now.png.
-A) The turf, as guide-turf-1280x960.png: flat, seen from straight above, ratio 4:3 (1280 x 960). A well-kept grass pitch with 14 mowing stripes across its length, a run-off of the same grass round it with no stripes, and a darker verge out to the edges. No white lines, goals, flags or people: the game draws those and tilts the turf into the match camera itself, so no perspective.
+A) Grass tiles, as guide-grass-tiles-32x32.png: six tiles, each 32 x 32, flat and seen from straight above, every one joining every other with no seam: a light mowing stripe, a dark mowing stripe, the run-off round the pitch (same grass, no stripes), the darker verge beyond it, and the run-off to verge edge and corner. No white lines, goals, flags or people. The game lays the tiles out as guide-turf-1280x960.png shows, draws the lines itself and tilts it all into the match camera, so no perspective.
 B) The goal and the corner flag, as guide-goal-and-flag.png, on magenta: the goal's front (114 x 35: two white posts and a crossbar, the net behind), its side netting (20 x 35), its roof netting seen from above (114 x 20), and a corner flag on its pole (8 x 20). Every hole in the net is magenta.
 ```
 
@@ -132,10 +135,10 @@ Optional: the parts bought within a level (a second bleacher, extensions, corner
 ```text
 Item 7: the stands along the far side of the match pitch. What it is today (content only, not the style): ref-stands-now.png. Layouts: guide-stands-2110x86.png and guide-fans-13x13.png.
 Seen from the pitch, straight on, 86 pixels tall. The strip is very long (2110), so draw it in pieces, each 86 tall, that the game puts together. One set per level, on magenta:
- BACKDROP 285 x 86 (levels 1 to 4): sky, trees, a town in the distance; repeats with no seam left to right.
+ BACKDROP 288 x 86 (levels 1 to 4): sky, trees, a town in the distance; repeats with no seam left to right.
  END 64 x 86 (levels 1 to 4): the stand's left end; the game mirrors it for the right.
- REPEAT 285 x 86: a section of the stand that repeats with no seam left to right.
- CENTRE 400 x 86: the middle of the stand, with a blank white panel for the stand's name where the guide puts it.
+ REPEAT 288 x 86: a section of the stand that repeats with no seam left to right.
+ CENTRE 416 x 86: the middle of the stand, with a blank white panel for the stand's name where the guide puts it.
 The levels: 1 a low metal bleacher, three rows of benches; 2 a longer stand, four rows; 3 a two-tier stand with a roof edge; 4 a covered stand under a deep roof; 5 a huge stand across the whole width, with a VIP band in its middle tier.
 Draw every seat EMPTY, in rows 13 pixels tall where the guide shows them. Rows 70 to 84, all the way along every piece, are a plain low wall: the game hangs the sponsors' ad boards there.
 The fans: one sheet of 48 different fans, each in a 13 x 13 cell (104 x 78 in all, on magenta): sitting, head and shoulders from the front, every skin tone, many hairstyles and clothes, no club shirts. The game seats them one by one as the crowd grows.
