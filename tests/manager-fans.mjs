@@ -73,7 +73,7 @@ ok(near(r['y67.5'][0], 0.19) && near(r['y67.5'][1], 0.38) && near(r['y67.5'][2],
 r = await K(`(()=>{ const d=CAREER.data, o={}, L=t=>MG_LEVEL[t];
   o.usual=[1,2,3,4].map(t=>FAN_USUAL[t]); o.ai4=[-6,0,6,9].map(x=>Math.round(aiFans(4,L(4)+x))); o.ai3=[-3,3].map(x=>Math.round(aiFans(3,L(3)+x)));
   o.hon=[FAN_TITLE,FAN_CUP,FAN_PROMO,FAN_WIN,FAN_UP]; return o; })()`);
-ok(r.usual.join() === '10000,40000,120000,2000000' && r.ai4.join() === '620000,2000000,10000000,10000000' && r.ai3[0] > 49000 && r.ai3[0] < 120000 && r.ai3[1] > 120000 && r.ai3[1] < 840000,
+ok(r.usual.join() === '10000,40000,120000,2000000' && r.ai4.join() === '620000,2000000,30000000,30000000' && r.ai3[0] > 49000 && r.ai3[0] < 120000 && r.ai3[1] > 120000 && r.ai3[1] < 840000,
   'the leagues\' usual fans ' + r.usual.join(', ') + '; a Premier Division computer club from ' + r.ai4[0] + ' (6 under the usual side) to ' + r.ai4[2] + ' (6 over and up), the National\'s between its weakest and strongest (' + r.ai3.join(', ') + ' at 3 under and over)');
 ok(r.hon.join() === '10,8,15,1,0.025', 'a title brings 10% more fans, a cup 8%, promotion 15%, a win 1%; each week 2.5% of the gap (' + r.hon.join(', ') + ')');
 r = await K(`(()=>{ const d=CAREER.data, F0=d.fans, Y0=d.loy; d.fans=8000; d.loy=35; fanBump(d,FAN_WIN); const o={f:d.fans,y:d.loy}; d.fans=F0; d.loy=Y0; return o; })()`);

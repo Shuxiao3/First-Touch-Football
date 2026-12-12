@@ -606,7 +606,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   jumps are smaller: a title brings 10% more fans (15 before), promotion 15% (40). The leagues are bigger at the top: a
   usual National club has 120,000 fans (100,000 before), a usual Premier Division club 2 million (1 million), and the
   computer's clubs run from their league's weakest to its strongest (the Premier Division from 620,000 to 10 million,
-  the National up to 840,000). A win now adds 0.3 loyalty, 0.6 at home (0.8 and 1.2 before). Over 40 runs of a new
+  30 million from v298, the National up to 840,000). A win now adds 0.3 loyalty, 0.6 at home (0.8 and 1.2 before). Over 40 runs of a new
   career, about 7,700 fans after a season (6,600 before), 11,000 after three (8,500) and 41,000 after six (29,000).
   The dressing room: a player of the squad's average now expects 65% of the minutes (55%), a fifth fewer than he
   expects costs him 0.24 a week (0.16), his form counts for two-thirds as much, an ambitious man asks to leave only at
@@ -4151,6 +4151,8 @@ test, and like the Trap Lab the values are the game's settings.
   end (were 15, 8, 40). applyLoyalty: a win +0.3, +0.6 at home. morWeek: MOR_EXPECT 0.65 (was 0.55), MOR_MIN 1.2 (0.8),
   MOR_FORM 0.1 (0.15), MOR_OUT 2.5 (3.5), MOR_OUT_P 0.15 (0.25), MOR_SETTLE 4.5 (5.5; the talk that brings a man
   round uses it too); TM_DOWN 0.5 (0.6). The Fans sheet gains the rule "Fans from a win" (winF) in its engine.
+- **v298: the Premier Division's strongest club.** FAN_TOP[4] 30,000,000 (was 10,000,000), from the Fans sheet. It only
+  moves aiFans, so aiFill for a strong Premier Division computer club, whose ground was already full.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your

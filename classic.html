@@ -22034,9 +22034,10 @@
   // BOOST. GLOBAL PRESENCE (d.pres, 0 to 100, 5 to start): how well known the club is beyond its town -- how many of the
   // fans live abroad (fanAbroad), how big the following can grow, the TV money and the biggest sponsors.
   // (v297) the usual club's fans in each league -- the National 120,000 and the Premier Division 2 million (100,000 and 1
-  // million before) -- and the weakest and strongest computer clubs' (FAN_LOW, FAN_TOP: aiFans)
+  // million before) -- and the weakest and strongest computer clubs' (FAN_LOW, FAN_TOP: aiFans; v298 the Premier
+  // Division's strongest 30 million, 10 million in v297)
   const FAN_USUAL={1:10000,2:40000,3:120000,4:2000000}, PRES_USUAL={1:5,2:12,3:25,4:45}, LOY0=35;
-  const FAN_LOW={1:5200,2:21000,3:49000,4:620000}, FAN_TOP={1:15700,2:69000,3:840000,4:10000000};
+  const FAN_LOW={1:5200,2:21000,3:49000,4:620000}, FAN_TOP={1:15700,2:69000,3:840000,4:30000000};
   // (v297) A WIN brings 1% more fans at once (FAN_WIN, new ones: fansTo), and each week they close 2.5% of the gap to where
   // they head (FAN_UP; 1.5% before). Honours: a title 10% more (15 before), a cup 8%, promotion 15% (40 before)
   const FAN_WIN=1, FAN_UP=0.025, FAN_TITLE=10, FAN_CUP=8, FAN_PROMO=15;
