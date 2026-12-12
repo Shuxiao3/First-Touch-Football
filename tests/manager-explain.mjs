@@ -83,8 +83,8 @@ info('his card, PERSONALITY: "' + (m0 && m0.txt) + '" -> talked: "' + (m1 && m1.
 ok(m0 && m0.btn && /UNSETTLED/.test(m0.txt) && m0.txt.includes(r.why) && m1 && m1.btn && /^(It meant a lot to him|He appreciated it)\. · Mood \+\d\.\d$/.test(m1.said)
   && Math.abs(mor1 - (5 + up)) < 1e-6,
   'a word with him from his card: his mood and why ("' + r.why + '"), TALK TO HIM, COMFORT HIM (v285) -- and what he said (' + (m1 && m1.said) + '), his mood up ' + up);
-ok(Math.abs(mor2 - (mor1 + up2)) < 1e-6 && /a talk so soon: a quarter/.test(m2 && m2.said) && m2 && !m2.btn && /NO TALKS LEFT/.test(m2.txt) && mor3 === mor2 && /^No talks left this month/.test(none),
-  'v285: a second word the same week a quarter of the lift (' + mor1 + ' to ' + mor2 + ', "' + (m2 && m2.said) + '"); two a month: NO TALKS LEFT on his card, and a third does nothing ("' + none + '")');
+ok(Math.abs(mor2 - (mor1 + up2)) < 1e-6 && /a talk so soon: a quarter/.test(m2 && m2.said) && m2 && (/CAPTAIN’S WORD/.test(m2.txt) || (!m2.btn && /NO TALKS LEFT/.test(m2.txt))) && mor3 === mor2 && /^No talks left this month/.test(none),   // (v286: with none left, CAPTAIN'S WORD in TALK TO HIM's place while the captain can have one)
+  'v285: a second word the same week a quarter of the lift (' + mor1 + ' to ' + mor2 + ', "' + (m2 && m2.said) + '"); two a month: NO TALKS LEFT on his card (v286: CAPTAIN\'S WORD in its place, "' + (m2 && m2.txt) + '"), and a third does nothing ("' + none + '")');
 await K(`(()=>{ const d=CAREER.data; for(let n=talkNewIn(d);n>0;n--) mgWeekStart(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 const m3 = await mind();
 ok(m3 && m3.btn && (await K('talksLeft(CAREER.data)')) === 2, 'the next month, TALK TO HIM again, two talks left');

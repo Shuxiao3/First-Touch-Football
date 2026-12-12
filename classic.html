@@ -2570,13 +2570,13 @@
   /* (v269) THE SQUAD: why under his name; the dressing room on the right while nobody's picked */
   #bpBody .sqMoodL .mgRow.pl .sub{ margin-left:6px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .sqMoodL .mgRow.pl .ovr{ font-weight:700; }
-  #bpBody .sqRoom .sqMan{ cursor:default; padding:0 8px; }
+  #bpBody .sqRoom .sqMan{ cursor:default; padding:0 8px; height:36px; }   /* (v291: a little lower, room for RESULTS and FIT) */
   #bpBody .sqRoom .sqMan > .hic{ width:20px; height:20px; color:var(--acc); }
   #bpBody .sqRoom .sqMoods{ flex:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
   #bpBody .sqRoom .sqMoods span{ height:32px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:var(--rS); background:var(--win); cursor:help; }
   #bpBody .sqRoom .sqMoods b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; }
   #bpBody .sqRoom .sqMoods i{ max-width:100%; font:600 8px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .mgPaneR .sqRoom .mgPick0{ margin-top:auto; padding:6px 10px 14px; }   /* (the hint at the card's foot, clear of the footer: not the empty pane's padding) */
+  #bpBody .mgPaneR .sqRoom .mgPick0{ margin-top:auto; padding:4px 10px 6px; }   /* (the hint at the card's foot, clear of the footer: not the empty pane's padding) */
   #bpBody .sqSum .sqFoot{ margin-top:auto; flex:none; display:grid; grid-template-columns:2fr 3fr; gap:8px; }
   .tplBtn{ height:36px; min-height:36px; margin:0; padding:0 10px; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:var(--r); cursor:pointer;
     background:var(--fillBtn); color:var(--btnInk); box-shadow:var(--pxBtn); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; }
@@ -6491,7 +6491,7 @@
   // DIRECTIONAL FIRST TOUCH: a flick on SKILL with a ball coming to you -- or one begun as it got to you, or just after
   // (FT_LATE), and ended within FT_END of it: the ball's still on your foot, so it's the first touch that goes that way,
   // not a skill move
-  const FT_LATE=0.2, FT_END=0.6;
+  const FT_LATE=0.2, FT_LATE_STRIDE=0.3, FT_END=0.6;
   function ftAimOK(){ return !!ftAim&&ftAim.p===controlled&&simNow<ftAim.until; }
   function incomingToMe(){
     const p=controlled; if(!p||ball.ownedBy||gkHold) return false;
@@ -6574,7 +6574,7 @@
       if(L<10&&touchPass(g.mate)){ skillTrail=null; return; } }   // a click on a team-mate: pass to him
     if(!cancel&&!g.drawn){ skillTrail=null; skillTap(); return; }   // (v276: a tap -- the ball pop, or the juggle)
     const read=cancel?null:readSkill(g.pts);
-    if(read&&read.kind==='line'&&controlled&&ball.ownedBy===controlled&&g.t0<ball.gotT+FT_LATE&&simNow-ball.gotT<FT_END){   // (begun as it got to him)
+    if(read&&read.kind==='line'&&controlled&&(ball.ownedBy===controlled||strideNear(controlled))&&g.t0<ball.gotT+(ball.strideAt===ball.touchAt?FT_LATE_STRIDE:FT_LATE)&&simNow-ball.gotT<FT_END){   // (begun as it got to him -- v291: or knocked on in his stride, still by him; he meets it a moment sooner in his stride, so a little longer)
       ftAim={p:controlled,d:screenDirToPitch(read.dx,read.dy,controlled.y),until:simNow+1}; oneTouch=null;
       directionalTouch(controlled,touchQuality(controlled,false));
       if(skillTrail){ skillTrail.endT=performance.now(); skillTrail.ok=true; }
@@ -14754,9 +14754,58 @@
     const g=(Math.random()+Math.random()+Math.random()-1.5)*2;   // bell curve, sd 1
     return clamp(m+g*sd,0,1);
   }
+  // (v291) IN HIS STRIDE, COMING ON: a man on the run (STRIDE_MIN of his pace or more, going the way he faces) who meets
+  // a ball coming at him -- or one rolling slower than he is, the way he's going -- knocks it on ahead of him in his
+  // stride and runs onto it, as a player would. It goes his way at his pace and a push more (STRIDE_PUSH: a nudge off a
+  // perfect touch, a heavy one off the worst, more off a hard ball he didn't cushion) -- off line and off weight by his
+  // Ball control, as a directional touch -- from where he met it, never inside him or behind his middle: met beside him,
+  // he takes it across onto his front foot (STRIDE_PLACE of his line at most), and a good touch steers it on into his
+  // path just ahead of him; a poorer one comes off him the other way a little (into him, a bounce; going past, a
+  // glance) -- never into his body. Before, it
+  // bounced back off him at a share of its pace (or, perfect, stopped dead where he met it): running on, he went over or
+  // past it before he could take it again, then had to stop and bring it round in front of him.
+  const STRIDE_MIN=0.35, STRIDE_PUSH=[60,200], STRIDE_SIDE=[0.15,0.55], STRIDE_SIDE_MAX=140, STRIDE_AIM=0.6, STRIDE_FRONT=65*Math.PI/180, STRIDE_PLACE=40*Math.PI/180, STRIDE_IN=0.7;
+  const strideNear=p=>!ball.ownedBy&&ball.dribbler===p&&ball.strideAt!=null&&ball.strideAt===ball.touchAt&&dist(p,ball)<controlROf(p)+ball.r+12;   // (his stride touch, still by him: a flick just after it is the first touch -- see skillGEnd)
+  function strideOK(p,intercept){
+    if(p===controlled&&trapAim()) return false;   // (TRAP held and dragged: the touch goes where you aim it -- trapTouch's aimTouch)
+    const sp=Math.hypot(p.vx,p.vy); if(!p.facing||sp<STRIDE_MIN*runSpeedOf(p)||ball.z>WAIST) return false;   // (on the grass or knee high: above the waist he chests it down, as ever)
+    if(intercept&&Math.hypot(ball.vx,ball.vy)>400) return false;   // (cutting out a firm pass of theirs: a stretch, as ever -- trapTouch)
+    const ux=p.vx/sp, uy=p.vy/sp; if(p.facing.x*ux+p.facing.y*uy<0.5) return false;   // (backing off, or going sideways: not in his stride)
+    return (ball.vx-p.vx)*ux+(ball.vy-p.vy)*uy<0;   // (coming at him, or he's catching it -- not one overtaking him: inStride, trapTouch's run on top)
+  }
+  function strideTouch(p,s,intercept){
+    const sp=Math.hypot(p.vx,p.vy), ux=p.vx/sp, uy=p.vy/sp, nx=-uy, ny=ux, isp=Math.hypot(ball.vx,ball.vy), inZ=ball.z;
+    const idx=isp>1?ball.vx/isp:0, idy=isp>1?ball.vy/isp:0;
+    const rvx=ball.vx-p.vx, rvy=ball.vy-p.vy, ru=rvx*ux+rvy*uy, rl=rvx*nx+rvy*ny;   // (the ball against him: along his run, < 0 here; across it)
+    let T=null; if(p===controlled&&trapDrag&&!trapDrag.used){ const g=touchGeom(p,ball.vx,ball.vy), th0=Math.asin(g.u);   // (the touch as it came, as trapTouch's: TRAP dragged just after can still aim it -- aimLateNow)
+      T={sp:g.sp,e:null,s,damp:intercept?interceptDampOf(p):0,g,th0,side:g.u>0.02?1:g.u<-0.02?-1:(Math.random()<0.5?-1:1),inZ}; }
+    let ox=ball.x-p.x, oy=ball.y-p.y, a=ox*ux+oy*uy, l=ox*nx+oy*ny;
+    const side=Math.abs(l)>2?Math.sign(l):(Math.random()<0.5?-1:1), minD=p.r+ball.r+2;
+    { const dd=Math.max(Math.hypot(a,l),minD), th=Math.min(Math.atan2(Math.abs(l),Math.max(a,0)),STRIDE_PLACE); a=dd*Math.cos(th); l=side*dd*Math.sin(th); }   // (in front of him, not beside, behind or inside him)
+    ball.x=p.x+ux*a+nx*l; ball.y=p.y+uy*a+ny*l;
+    const bad=Math.pow(1-s,1.5), keep=(P.trapKeepGood.val+(P.trapKeepBad.val-P.trapKeepGood.val)*bad)*(intercept?1-interceptDampOf(p)*0.5:1);
+    const bcq=clamp((statOf(p,'ballControl',P.ballControl.val)-1)/9,0,1), bcw=Math.pow(1-bcq,1.5), sw=0.6+0.8*(1-s);
+    const aimSd=(P.ftAimHi.val+(P.ftAimLo.val-P.ftAimHi.val)*bcw)*sw*STRIDE_AIM, wtSd=(P.ftWtHi.val+(P.ftWtLo.val-P.ftWtHi.val)*bcw)*sw;   // (off line STRIDE_AIM of an aimed flick's: he's only knocking it on)
+    const bell=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+    const push=Math.max(STRIDE_PUSH[0]+(STRIDE_PUSH[1]-STRIDE_PUSH[0])*bad,-ru*keep)*Math.max(0.45,1+bell()*wtSd);   // (a hard ball he didn't cushion comes off him harder)
+    const e=STRIDE_SIDE[0]+(STRIDE_SIDE[1]-STRIDE_SIDE[0])*(1-s);
+    const kf=3.2*Math.log(1/(1-P.friction.val)), inPath=-l*kf*STRIDE_IN;   // (grass drag: a ball across at v drifts v/kf -- STRIDE_IN of the way to his line)
+    const off=(rl*side<0?-rl*e:rl*e*0.7)+side*30*(1-s);   // (a poorer touch: coming into him from his side, it bounces off; going past, it glances on)
+    let lat=clamp(inPath*s+off*(1-s),-STRIDE_SIDE_MAX,STRIDE_SIDE_MAX);
+    let vu=sp+push, vl=lat; const err=clamp(bell()*aimSd,-60,60)*Math.PI/180, c=Math.cos(err), sn=Math.sin(err);
+    const vu2=vu*c-vl*sn, vl2=vu*sn+vl*c; vu=Math.max(vu2,sp+STRIDE_PUSH[0]*0.5); vl=vl2;   // (off line by his Ball control -- still on ahead of him)
+    ball.vx=ux*vu+nx*vl; ball.vy=uy*vu+ny*vl;
+    ball.z=clamp(inZ,1,6); ball.vz=10+30*(1-s);   // (knocked on low, a little hop off a poorer touch: on the grass's drag -- above 12 it has none and ran on)
+    endCurve(); ball.cushBy=null; ball.lastTouch=p.team; touchedBy(p);
+    ball.dribbler=p; ball.dribbleGrace=0.85; ball.touchAt=simNow; ball.touchS=s; ball.touchSAt=simNow; ball.strideAt=simNow; ball.gotT=simNow; ball.dribEsc=null; ball.ftRound=null;   // (strideAt: taken back, it's in front within STRIDE_FRONT -- see settleOf)
+    p.noTouchT=0.1+0.12*(1-s); p.touchLagT=0;   // (his own stride: he knows where it went)
+    if(p===controlled){ p.passLockT=(P.passLock?P.passLock.val:0.25); touchGraded(s); const L=Math.hypot(ball.vx,ball.vy)||1; lastTouchDir={x:ball.vx/L,y:ball.vy/L}; aimLate=T; }
+    if(LAB.on) labOnTouch(p,s,null,{sp:isp,keep:Math.hypot(ball.vx,ball.vy)/Math.max(1,isp),u:clamp(l/(controlROf(p)+ball.r),-0.97,0.97),dx:idx,dy:idy,z:inZ});
+  }
   // the touch as it's made, along the grass: PERFECT is dead at his feet; anything less comes off him (as does any
-  // touch on their pass: see trapTouch)
+  // touch on their pass: see trapTouch) -- on the run, he knocks it on (v291: strideTouch)
   function receiveTouch(p,s,intercept){
+    if(strideOK(p,intercept)){ strideTouch(p,s,intercept); return; }
     if(s>0.8&&!intercept){
       const isp=Math.hypot(ball.vx,ball.vy), idx=isp>1?ball.vx/isp:0, idy=isp>1?ball.vy/isp:0;   // (v212: for the Trap Lab -- how it came in)
       endCurve(); gather(p); ball.vx=p.vx; ball.vy=p.vy; p.touchOff=0; ball.z=0; ball.vz=0;   // (v208: dead, and the carry brings it in from where he met it -- it used to jump to his feet)
@@ -15044,7 +15093,7 @@
     let wx=ix, wy=iy; if(!(wx||wy)){ wx=p.facing?p.facing.x:0; wy=p.facing?p.facing.y:0; }
     const wl=Math.hypot(wx,wy); if(wl<1e-6) return 0;
     const th=Math.acos(clamp((bx*wx+by*wy)/(bl*wl),-1,1));
-    if(th<=SETTLE_FRONT){ p.settleT=0; p.prepT=simNow; return 0; }   // (in front of him: settled -- and the pass he'll play starts getting ready now)
+    if(th<=(p.settleTouch!=null&&p.settleTouch===ball.strideAt?STRIDE_FRONT:SETTLE_FRONT)){ p.settleT=0; p.prepT=simNow; return 0; }   // (v291: one he knocked on in his stride, STRIDE_FRONT -- in front of him: settled -- and the pass he'll play starts getting ready now)
     return clamp((th-SETTLE_FRONT)/(Math.PI*2/3-SETTLE_FRONT),0,1);
   }
   // (v210) GETTING A PASS READY: Off IQ is how soon he's ready to play it, not how good it is once he is. From the moment
@@ -16141,7 +16190,7 @@
         if(!(c.airReachT>=0)){ c.airReachT=simNow; if(LAB.on) labOnArrive(c,true); }   // it has just come into reach
         if(headerT<=0&&defHeaderT<=0){ if(facingAway(c,!!(ball.lastTouch&&ball.lastTouch!==c.team))){ if(ball.z<PLAYER_H&&runsInto(c)&&!checkOffsideTouch(c)) deflectOff(c); }   // his back to it: off him, or over or past him
           else if(!checkOffsideTouch(c)){ if(oneTouchOK()){ endCurve(); playOneTouch(c); } else { const icp=!!(ball.lastTouch&&ball.lastTouch!==c.team); if(ftAimOK()){ endCurve(); directionalTouch(c,touchQuality(c,icp)); }
-            else { const up=ball.z>WAIST, sq=touchQuality(c,icp); trapTouch(c,up?Math.min(sq,AIR_CAP):sq,icp?interceptDampOf(c):0,null,up?airKeepOf(c):0); } } } }   // CLASSIC: chested down for you (above the waist, off you: airKeepOf; v212: in the Trap Lab too)
+            else { const up=ball.z>WAIST, sq=touchQuality(c,icp); if(!up&&strideOK(c,icp)){ endCurve(); strideTouch(c,sq,icp); } else trapTouch(c,up?Math.min(sq,AIR_CAP):sq,icp?interceptDampOf(c):0,null,up?airKeepOf(c):0); } } } }   // (v291: knee high on the run, knocked on in his stride)   // CLASSIC: chested down for you (above the waist, off you: airKeepOf; v212: in the Trap Lab too)
       }
     }
 
@@ -19552,11 +19601,12 @@
   const morCol=m=>m>=7?'var(--good)':m<4?'var(--bad)':m<5.5?'var(--warn)':'var(--ink)';   // (v152: his mood's colour, on his card)
   const tmWord=m=>m>=8?'buoyant':m>=6.5?'in good heart':m>=5?'settled':m>=3.5?'uneasy':'low';
   // A MAN'S MOOD ON THE PITCH (v150: a dial, not a cliff): every point of it either side of 6.5 counts. Up, his stamina
-  // and composure, +0.5 at 8 and +1 at 9.5 and over (+0.17 at 7, +0.83 at 9). Down (v170: harder, and all of him),
-  // MOR_DOWN[0] off every attribute he has a point under 6.5, MOR_DOWN[1] at most -- -0.75 at 5, -1.25 at 4, -1.75 at
-  // 3, -2.75 at 1: misery costs more than happiness pays. (v150-v169: only his stamina, composures and reading of the
-  // game, and much less -- -0.25 at 5, -0.42 at 4, -1.5 at 1.5 and under. Before v150, nothing at all from 3.6 to 7.9.)
-  const MOR_DOWN=[0.5,2.75];
+  // and composure, +0.5 at 8 and +1 at 9.5 and over (+0.17 at 7, +0.83 at 9). Down (v170: all of him), MOR_DOWN[0] off
+  // every attribute he has a point under 6.5, MOR_DOWN[1] at most -- -0.27 at 5, -0.45 at 4, -0.63 at 3, -0.9 at 1.5
+  // and under: misery costs more than happiness pays. (v291: a third as much. Moods now go low, and at v170's -1.25 at 4
+  // and -2.75 at 1 a losing side's sinking moods cost it fifteen points of strength in a season, and it never won
+  // again. v150-v169: only his stamina, composures and reading of the game. Before v150, nothing from 3.6 to 7.9.)
+  const MOR_DOWN=[0.18,0.9];
   function morDeltas(m){ m=m??MOR0; if(Math.abs(m-6.5)<0.005) return null;
     if(m>6.5){ const v=m>=9.5?1:m>=8?0.5+0.5*(m-8)/1.5:0.5*(m-6.5)/1.5; return {stamina:v,composure:v,compFinal:v}; }
     return {all:-Math.min(MOR_DOWN[1],MOR_DOWN[0]*(6.5-m))}; }   // (all: every attribute he has -- morStats)
@@ -19596,31 +19646,75 @@
     p.mor=clamp((p.mor??MOR0)+1,1,10);
     for(const q of d.roster) if(q!==p&&hvOf(q).am>=7&&(q.age||25)>=27&&leadOf(q,d)>=leadOf(p,d)) q.mor=clamp((q.mor??MOR0)-1,1,10);   // (an ambitious senior passed over minds)
     mgNews(d,p.name+' is '+d.clubName+'’s new captain.'); return null; }
-  // after each of your games: the side by the result against what was expected (beating a better side lifts it most),
-  // its leaders softening the falls -- and a defeat never less than DEFEAT_FLOOR of a result's worth before that (v170:
-  // losing to a stronger side was nearly free, a tenth of one)
+  // HEADROOM (v291): a lift's full worth up to settled, less the higher he is -- 0.71 at 7.5, 0.43 at 8.5, a fifth at
+  // 9.3 and over. Delighted is hard to get to and harder to stay at. And a fall slows near the floor: its full worth
+  // down to 4, 0.5 at 2.5, 0.3 at 1.9 and under (morFloor) -- low is low, but not all the way to 1 in a month
+  const morHead=m=>clamp((10-(m??MOR0))/3.5,0.2,1), morFloor=m=>clamp(((m??MOR0)-1)/3,0.3,1);
+  const morAdd=(p,v)=>{ const m=p.mor??MOR0; p.mor=clamp(Math.round((m+(v>0?v*morHead(m):v*morFloor(m)))*100)/100,1,10); };
+  const tmAdd=(d,v)=>{ const t=d.tm??MOR0; d.tm=clamp(Math.round((t+(v>0?v*morHead(t):v*morFloor(t)))*100)/100,1,10); };
+  // RESULTS AGAINST THE BAR (v291): the room wants results -- its bar for a game is a draw's worth, give or take a
+  // little by what's expected (0.38 a point against a much better side, 0.62 against a much worse one: a favourite has to
+  // win most of them, an underdog gets a little credit for a point, but losing is losing). The last ROOM_FORM_N, each got
+  // less the bar, are d.rf
+  const ROOM_FORM_N=6, roomBar=exp=>0.35+0.3*exp;
+  const roomForm=d=>{ const f=d.rf||[]; return f.length?f.reduce((a,b)=>a+b,0)/f.length:0; };
+  // after each of your games: the side by the result against the bar (beating a better side lifts it most), its leaders
+  // softening the falls -- a defeat never less than DEFEAT_FLOOR (v170: losing to a stronger side was nearly free) --
+  // and a lift by its headroom (v291: a win was worth 1.4 times what it beat the odds by, a defeat no more than the odds
+  // against it, and nothing brought the room back down -- winning half its games, a side was buoyant by the spring)
   const DEFEAT_FLOOR=0.35;
   function morAfterGame(d,mine){ if(!mine) return;
-    const exp=clamp(0.5+(mgStrength(d,d.clubId)-(mine.oppOvr||62))*0.03,0.1,0.9), got=mine.win?1:mine.draw?0.5:0;
-    let dt=(mine.win||mine.draw?got-exp:Math.min(-exp,-DEFEAT_FLOOR))*1.4*(mine.derby?DERBY_X:1); dt*=dt<0?tmSwing(d):0.9+0.1*tmSwing(d);
-    d.tm=clamp(Math.round(((d.tm??MOR0)+dt)*100)/100,1,10); }
+    const exp=clamp(0.5+(mgStrength(d,d.clubId)-(mine.oppOvr||62))*0.03,0.1,0.9), got=mine.win?1:mine.draw?0.5:0, r=got-roomBar(exp);
+    d.rf=(d.rf||[]).concat(Math.round(r*100)/100).slice(-ROOM_FORM_N);
+    let dt=(mine.win||mine.draw?r:Math.min(r,-DEFEAT_FLOOR))*(mine.derby?DERBY_X:1); dt*=dt<0?tmSwing(d):0.9+0.1*tmSwing(d);
+    tmAdd(d,dt); }
+  // HIS OWN LEVEL (v291): where a man settles with nothing going on, by his character -- the loyal and the calm a little
+  // above settled, a team player more; the ambitious never quite satisfied, the easily frustrated and the hot-headed
+  // under it (5.4 to 7.4 or so). He was always brought back to 6.5
+  function morBase(p,d){ const h=hvOf(p);
+    return clamp(MOR0+(h.lo-5.5)*0.08+(h.te-5.5)*0.06-Math.max(0,h.am-6)*0.12+(hasTrait(p,d,'team')?0.3:0)+(hasTrait(p,d,'loyal')?0.2:0)-(hasTrait(p,d,'frust')?0.3:0)-(hasTrait(p,d,'hot')?0.2:0),4.5,8); }
+  // THE ROOM'S FIT (v291): who's in it, about nothing for an ordinary squad. A captain the room likes steadies it, one it
+  // doesn't unsettles it more; two voices (Natural Leaders, the Charismatic) lift it, and each one's mood spreads (the room
+  // has his moods: a happy one lifts it, a low one drags it); team players help a little; a hot-head unsettles it, the
+  // easily frustrated a little, a toxic man (wants out, or low and hot-headed or frustrated) most; and more than three big
+  // personalities (the Charismatic and the Highly Ambitious) clash. -> {v, good:[], bad:[], hid} -- the reasons you know
+  // of (hid: a trait you've not seen yet counts too)
+  const FIT_CAP=[0.15,-0.3], FIT_VOICE=0.1, FIT_SPREAD=0.1, FIT_TEAM=0.04, FIT_HOT=-0.15, FIT_FRUST=-0.08, FIT_TOXIC=-0.25, FIT_BAD=-0.9, FIT_EGO=-0.2, FIT_EGOS=3;
+  function roomFit(d){ const R=d.roster, good=[], bad=[]; let v=0, hid=false; if(!R.length) return {v:0,good,bad,hid};
+    const known=(p,k)=>traitsOf(p,d).slice(0,p.kt||0).some(t=>t.k===k), cap=capOf(d), say=(L,p,k,s)=>{ if(k==null||known(p,k)) L.push(s); else hid=true; };
+    if(cap){ if(capLiked(d,cap)){ v+=FIT_CAP[0]; good.push('a captain the room likes'); } else { v+=FIT_CAP[1]; bad.push('a captain the room doesn’t rate'); } }
+    let voice=0, team=0, egos=0, sour=0;   // (sour: the hot-heads', the frustrated's and the toxic's, FIT_BAD at most)
+    for(const p of R){ const m=p.mor??MOR0, tox=talkToxic(d,p), ld=hasTrait(p,d,'leader'), ch=hasTrait(p,d,'charis');
+      if((ld||ch)&&!tox){ if(voice<2){ v+=FIT_VOICE; voice++; } v+=(m-MOR0)*FIT_SPREAD; say(m<5.5?bad:good,p,ld?'leader':'charis',p.name+(m<5.5?' (low, and it spreads)':m>=7.5?' (happy, and it spreads)':ld?' (a leader)':' (charismatic)')); }
+      if(hasTrait(p,d,'team')&&team<3){ v+=FIT_TEAM; team++; }
+      if(ch||hasTrait(p,d,'ambit')) egos++;
+      if(tox){ sour+=FIT_TOXIC; say(bad,p,null,p.name+(p.wantsOut?' (wants out)':' (toxic)')); }
+      else if(hasTrait(p,d,'hot')){ sour+=FIT_HOT; say(bad,p,'hot',p.name+' (hot-headed)'); }
+      else if(hasTrait(p,d,'frust')) sour+=FIT_FRUST; }
+    v+=Math.max(FIT_BAD,sour);
+    if(egos>FIT_EGOS){ v+=FIT_EGO*(egos-FIT_EGOS); bad.push((egos-FIT_EGOS)+' big personalit'+(egos-FIT_EGOS>1?'ies':'y')+' too many'); }
+    return {v:clamp(Math.round(v*100)/100,-1.2,1), good, bad, hid}; }
   // EVERY MONDAY, each of yours: the week's minutes against what he expects (the better and the more ambitious expect
-  // more, a team player less; the frustrated mind most), his form, the side's mood pulling at his, his resilience
-  // bringing him back to settled (v170: half as quick under 4) -- and the side's by its men's (an unhappy man drags it,
-  // its leaders lift it)
-  const MOR_LOW=4;
-  function morWeek(d){ const R=d.roster; if(!R.length) return; const avg=R.reduce((a,p)=>a+p.ovr,0)/R.length, gw=d.mgw||0;
+  // more, a team player less) -- less hurts (the frustrated most), more pleases only a little (v291: a regular rose every
+  // week he played, 0.6 of what he played over) -- his form, the side's mood pulling at his, results (the ambitious feel
+  // them most, the unambitious hardly), his resilience bringing him back to his own level (v170: half as quick under 4);
+  // a lift by his headroom. Then the side: a third of the way to its level, by its men's mood, its results against the
+  // bar (ROOM_FORM_X a point of them) and its fit (v291: three-quarters of the way to its men's, and a little more every
+  // week for its leaders -- it only went up)
+  const MOR_LOW=4, ROOM_FORM_X=5, ROOM_PULL=0.3;
+  const roomLevel=(d,men)=>clamp(MOR0+(men-MOR0)*0.4+roomForm(d)*ROOM_FORM_X+roomFit(d).v,1,10);
+  function morWeek(d){ const R=d.roster; if(!R.length) return; const avg=R.reduce((a,p)=>a+p.ovr,0)/R.length, gw=d.mgw||0, rf=roomForm(d);
     for(const p of R){ const h=hvOf(p), m=p.mor??MOR0;
-      const expect=clamp(0.55+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect;
-      let dm=(share-expect)*(share<expect&&hasTrait(p,d,'frust')?0.9:0.6)+((p.fm??FORM_BASE)-FORM_BASE)*0.2+((d.tm??MOR0)-m)*0.12-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
-      dm*=morSwing(p,d);
-      const back=(MOR0-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
+      const expect=clamp(0.55+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect, gap=share-expect;
+      let dm=(gap<0?gap*(hasTrait(p,d,'frust')?1.1:0.8):gap*0.25)+((p.fm??FORM_BASE)-FORM_BASE)*0.15+((d.tm??MOR0)-m)*0.08+rf*Math.max(0,h.am-4)/4*0.3-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
+      dm*=dm>0?morHead(m):morFloor(m); dm*=morSwing(p,d);
+      const back=(morBase(p,d)-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
       p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
       if(p.mor<=3.5&&h.am>=7&&!p.wantsOut&&!p.loan&&!p.hometown&&Math.random()<0.25){ p.wantsOut=true; mgNews(d,p.name+' wants to leave '+d.clubName+'.'); }
       else if(p.wantsOut&&p.mor>=5.5){ delete p.wantsOut; mgNews(d,p.name+' has settled: he wants to stay.'); } }
     d.mgw=0;
-    const men=R.reduce((a,p)=>a+(p.mor??MOR0),0)/R.length, lead=R.filter(p=>hasTrait(p,d,'leader')||hasTrait(p,d,'charis')).length, out=R.filter(p=>p.wantsOut).length;
-    d.tm=clamp(Math.round(((d.tm??MOR0)*0.75+men*0.25+Math.min(lead,3)*0.05-out*0.15)*100)/100,1,10); }
+    const men=R.reduce((a,p)=>a+(p.mor??MOR0),0)/R.length, tm=d.tm??MOR0;
+    d.tm=clamp(Math.round((tm+(roomLevel(d,men)-tm)*ROOM_PULL)*100)/100,1,10); }
   // A WORD WITH HIM (v103; v70's check-ins before): an unhappy man asks to see you, in the Monday papers (two at most a
   // week: see THE MONDAY PAPERS). Talk to him and you hear how he's feeling and why, his fitness, the coaches' word on
   // how he's coming on, and a little more of his character; it lifts him a little (more if he needs it) -> the lines
@@ -19703,7 +19797,6 @@
     if(k==='target'&&p.tgt) return 'He’s chasing one: '+p.tgt.got+' of '+TGT_N+', '+(TGT_GAMES-p.tgt.n)+' game'+(TGT_GAMES-p.tgt.n===1?'':'s')+' left.';
     if(k==='listhint'&&p.wantsOut) return 'He wants to leave already.';
     return null; }
-  const morAdd=(p,v)=>{ p.mor=clamp(Math.round(((p.mor??MOR0)+v)*100)/100,1,10); };
   // a talk: an error, or what came of it (lines)
   function mgTalkDo(d,p,k){ if(!TALK_KINDS.some(t=>t[0]===k)) return {err:'Not a way to talk to him.'};
     const free=TALK_FREE(k);
@@ -19962,16 +20055,20 @@
 
   // ---- FITNESS (his condition, p.cond): how fresh a man is from one game to the next (1: fresh). A game costs him his
   // share of condCost -- more with poor Stamina, more past 30, a sub's part of a game less -- and every day after it he
-  // gets some back: COND_DAY by your physio's level (a computer club's by its league: the bigger the club, the better
-  // its physio). He starts a live match with it as his legs' ceiling, and in a simulated one he counts COND_PEN below
-  // his rating for all he's short of fresh. With a game a week he's back by the next; with two -- the cups are
-  // midweek -- only a good physio keeps up.
-  const COND_DAY=[0.045,0.052,0.059,0.066,0.075], COND_MIN=0.35, COND_PEN=15;
+  // gets back a share of what he's short: COND_DAY by your physio's level (a computer club's by its league: the bigger
+  // the club, the better its physio). So the first days after a game give the most and the last of it comes slowly. He
+  // starts a live match with it as his legs' ceiling, and in a simulated one he counts COND_PEN below his rating for all
+  // he's short of fresh. (v291.) A man who plays every week settles short of fresh: about 87% with no physio, 95% with
+  // the best (less with poor Stamina or past 30); a week out puts him nearly back; with two games a week -- the cups are
+  // midweek -- he's soon at 70% without a rest. (v230-v290: 4.5% to 7.5% a day, as a set amount, and with a game a week
+  // every man but the least fit was fresh for every game.)
+  const COND_DAY=[0.16,0.18,0.2,0.22,0.25], COND_MIN=0.35, COND_PEN=15;
   const condOf=p=>p&&p.cond!=null?p.cond:1;
   const condOvr=(p,v)=>(v!=null?v:p.ovr)-(1-condOf(p))*COND_PEN;   // what he's worth on the day
   function condCost(p){ return clamp(0.22+0.012*(10-(mgStats(p).stamina||5))+0.01*Math.max(0,(p.age||25)-30),0.2,0.4); }
   function condTire(p,share){ if(p&&share>0) p.cond=clamp(condOf(p)-condCost(p)*share,COND_MIN,1); }
-  function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; p.cond=Math.min(1,p.cond+r*days*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1)); if(p.cond>=1) delete p.cond; };   // (v234: Reliable)
+  function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; const k=Math.min(0.9,r*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1));   // (v234: Reliable)
+      p.cond=1-(1-p.cond)*Math.pow(1-k,days); if(p.cond>=0.995) delete p.cond; };   // (v291: a share of what he's short, a day)
     const yr=COND_DAY[lvOf(d,'physio')]||COND_DAY[0]; for(const p of d.roster) back(p,yr);
     for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players) back(p,r); } }
   function mgFreshen(d){ for(const p of d.roster) delete p.cond; for(const c of Object.values(d.world.clubs)) for(const p of c.players) delete p.cond; }
@@ -20302,7 +20399,7 @@
   const commFans=(d,c)=>c.fans;   // (v281: loyalty points -- it was that share of the fans, in fans)
   function commDo(d,x){ const c=COMMUNITY.find(y=>y.k===x.ck); if(!c) return 'That has gone.'; if(x.cost>d.budget) return 'That costs '+money(x.cost)+'.';
     d.budget-=x.cost; ledg(d,'events',-x.cost); loyBump(d,commFans(d,c));
-    if(c.tm) d.tm=clamp(Math.round(((d.tm??MOR0)+c.tm)*100)/100,1,10);
+    if(c.tm) tmAdd(d,c.tm);   // (v291: by its headroom)
     if(c.tire) for(const p of mgStarters(d)) p.cond=Math.max(0.3,condOf(p)-c.tire);
     mgNews(d,d.clubName+' '+c.yes+'.'); return null; }
   // THE DERBY: a club in your league is your rival (d.rival: picked when a career starts, and again in a season they're
@@ -20463,8 +20560,11 @@
     else if(g.kind==='league'&&rep.posAfter===1) Q.push({q:'Top of the league. Can you win it?', a:[A('We’re going up, and as champions.',{fans:2,tm:0.1}),A('There’s a long way to go.',{tm:0.15}),A('Ask me at the end of the season.',{})]});
     return {label:g.label+' · '+(m.home?'vs ':'@ ')+opp, score:m.you+'–'+m.them, res:m.win?'W':m.draw?'D':'L', derby:!!m.derby, qs:Q, i:0, last:null,
       room:cup&&m.cup==='cl'?5:d.tier}; }   // (THE PRESS ROOM: the league's, or a Continental Champions Cup night's)
+  // (v291: what the room likes to hear is worth half what it was, by its headroom -- a friendly answer after every game
+  // took it to the top on its own)
+  const PRESS_TM=0.5;
   function pressAnswer(d,ai){ const P=d.press, q=P&&P.qs[P.i], a=q&&q.a[ai]; if(!a) return null; const fx=a.fx||{}, out=[];
-    if(fx.tm){ d.tm=clamp(Math.round(((d.tm??MOR0)+fx.tm)*100)/100,1,10); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
+    if(fx.tm){ tmAdd(d,fx.tm>0?fx.tm*PRESS_TM:fx.tm); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
     if(fx.fans){ const n=Math.round(fx.fans*5)/10; loyBump(d,n); out.push(n>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points)
     if(fx.mor){ const p=d.roster.find(q=>q.id===fx.mor[0]); if(p){ p.mor=clamp(Math.round(((p.mor??MOR0)+fx.mor[1])*100)/100,1,10); out.push(p.name+(fx.mor[1]>0?' was chuffed.':' read it, and wasn’t happy.')); } }
     if(fx.pop){ const p=d.roster.find(q=>q.id===fx.pop[0]); if(p){ popBump(d,p,fx.pop[1],fx.pop[1]>0?fx.pop[1]/2:0); out.push(fx.pop[1]>0?'The fans think even more of '+p.name+' (popularity '+popOf(d,p)+').':'The fans took note: '+p.name+'’s popularity is down to '+popOf(d,p)+'.'); } }
@@ -21274,7 +21374,7 @@
     for(let i=0,n=Math.max(10,60-d.world.free.length);i<n;i++) d.world.free.push(mgNewFreeAgent(d));   // (the pool kept near sixty)
     if(lvOf(d,'academy')) mgYouthIntake(d); mgTopUpYours(d); mgNewFixtures(d); mgFreshen(d); mgCupsStart(d); d.top=Math.max(d.top||1,d.tier);
     for(const p of d.roster) p.s0=p.ovr;   // (where each man starts the season: the review says how far he came)
-    d.tm=clamp((d.tm??MOR0)+(R.up?1.5:R.down?-1.5:0)+Object.values(R.cupWin||{}).filter(id=>id===d.clubId).length*0.5,1,10);
+    tmAdd(d,(R.up?1.5:R.down?-1.5:0)+Object.values(R.cupWin||{}).filter(id=>id===d.clubId).length*0.5);   // (v291: by its headroom)
     mgNews(d,'Season '+d.season+': '+d.clubName+' are in '+lgThe(d.tier)+'. '+MG_WINDOW.summer+' weeks of pre-season; the transfer window is open to the end of the winter break.');
     mgRivalPick(d); d.potm={s:d.season, snap:{}};   // (a rival in the league you're in; the month's players afresh)
     mgWeekStart(d); }
@@ -23567,7 +23667,7 @@
   const BS={
     physio:{name:'PHYSIO', verb:'BUILD IT UP', what:BLD_WHAT.physio,
       tiles:k=>[['TIRING',PHYSIO_WEAR[k]?'−'+PHYSIO_WEAR[k]+'%':'±0','In a game they tire '+(PHYSIO_WEAR[k]?PHYSIO_WEAR[k]+'% more slowly.':'as ever.')],['HALF-TIME',PHYSIO_HT[k]+'%','At half-time '+PHYSIO_HT[k]+'% of the legs they have lost come back.'],
-        ['A DAY','+'+(COND_DAY[k]*100).toFixed(1)+'%','Between games they are '+(COND_DAY[k]*100).toFixed(1)+'% fitter a day.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
+        ['A DAY',Math.round(COND_DAY[k]*100)+'%','Between games they get back '+Math.round(COND_DAY[k]*100)+'% of what they’re short of fresh each day.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
         ['BACK SOONER',Math.round(PHYSIO_HEAL*k*100)+'%','Back from an injury '+Math.round(PHYSIO_HEAL*k*100)+'% sooner.'],['BACK FIT',Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'%','Back from one '+Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'% fit.']],
       lvl:k=>PHYSIO_WEAR[k]+'% slower to tire, '+physFewer(k)+'% fewer injuries, back '+Math.round(PHYSIO_HEAL*k*100)+'% sooner'},
     scouting:{name:'SCOUTS’ HOUSE', verb:'GROW IT', what:BLD_WHAT.scouting,
@@ -23860,8 +23960,14 @@
   function sqRoom(d){ const R=d.roster, tm=d.tm??MOR0, cap=R.find(p=>p.id===d.cap), vc=R.find(p=>p.id===d.vice), lv=tmOvr(d), out=R.filter(p=>p.wantsOut), talk=R.filter(p=>(p.mor??MOR0)<5.5&&!(talkAgo(d,p)!=null&&talkAgo(d,p)<4));
     const kv=(ic,l,v,x,col)=>'<div class="sqKv" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span>'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
     const n=w=>R.filter(p=>morWord(p.mor??MOR0)===w).length, MC={Delighted:'var(--good)',Content:'var(--good)',Settled:'var(--ink)',Unsettled:'var(--warn)',Unhappy:'var(--bad)'};
+    const rf=d.rf||[], fo=Math.round(roomForm(d)*ROOM_FORM_X*10)/10, fit=roomFit(d), fv=Math.round(fit.v*10)/10, sg=v=>(v>0?'+':'')+v.toFixed(1), wdl=r=>r>0.3?'W':r<-0.3?'L':'D';   // (v291: its results against the bar, and its fit)
+    const fitX=('How the men get on. '+(fit.good.length?'For it: '+fit.good.join(', ')+'. ':'')+(fit.bad.length?'Against it: '+fit.bad.join(', ')+'. ':'')
+      +(!fit.good.length&&!fit.bad.length?'Nobody stands out either way. ':'')+(fit.hid?'Some of it is in traits you haven’t seen yet.':'')).trim();
     return '<div class="mgCard sqSum sqRoom"><div class="sqMan"><i class="hic" data-ic="squad"></i><span class="sqWho"><b>THE DRESSING ROOM</b><i>'+plCount(R.length)+'</i></span></div>'
-      +kv('morale','Mood',tmWord(tm).toUpperCase()+' '+tm.toFixed(1),'The side’s mood, 1 to 10. Results move it most; an unhappy man drags it down, a leader steadies it.',morCol(tm))
+      +kv('morale','Mood',tmWord(tm).toUpperCase()+' '+tm.toFixed(1),'The side’s mood, 1 to 10. Each week it moves a third of the way to where its men’s moods, its results and how the men get on put it.',morCol(tm))
+      +kv('leaguepos','Results',rf.length?(fo>=0.5?'GOOD RUN ':fo<=-0.5?'POOR RUN ':'MIXED ')+sg(fo):'NONE YET',
+        rf.length?'The last '+rf.length+' against what the room expected of them: '+rf.map(wdl).join(' ')+'. A win lifts it, a draw only against a better side, a defeat it didn’t expect hurts most.':'No games yet. The room judges each result against what it expected of you.',fo>=0.5?'var(--good)':fo<=-0.5?'var(--bad)':'')
+      +kv('loyalty','Fit',(fv>=0.2?'GOOD ':fv<=-0.2?'POOR ':'ORDINARY ')+sg(fv),fitX,fv>=0.2?'var(--good)':fv<=-0.2?'var(--bad)':'')
       +kv('star','On the day',(lv>0?'+':'')+lv.toFixed(1),'What the side’s mood is worth to each of your nine on match day: '+(lv>0?'+':'')+lv.toFixed(1)+' on his rating.',lv>0?'var(--good)':lv<0?'var(--bad)':'')
       +kv('shirt','Captain · vice',(cap?mgEsc(surname(cap.name)).toUpperCase():'NONE')+' · '+(vc?mgEsc(surname(vc.name)).toUpperCase():'NONE'),
         (cap?cap.name+' wears the armband; a leader there steadies the side’s mood.':'Nobody has the armband.')+' '+(vc?vc.name+' has it when the captain isn’t playing.':'No vice-captain.'))

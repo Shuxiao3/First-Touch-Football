@@ -247,7 +247,7 @@ ok(d.sponsorWk === 60000 && d.stadium.lvl === 1 && d.capacity === 900, 'the club
 
 // --- the playoffs: a top-six side, until one finishes 3rd to 6th -------------------------------------
 let po = null;
-for(let k = 0; k < 12 && !po; k++){
+for(let k = 0; k < 16 && !po; k++){   // (v291: the dressing room spreads a side of 59s from 2nd to 11th; 16 tries)
   await create('Playoff Rovers');
   po = await page.evaluate(() => { const M = __MG, d = M.d; for(const p of d.roster) M.mgSetOvr(p, 59);
     let n = 0; while(d.phase !== 'playoffs' && d.phase !== 'review' && n++ < 300){ if(d.wday === 'mon') M.mgForward(d); else M.mgPlayGame(d, null, null); }
@@ -686,8 +686,9 @@ ok(!s4.on && s5.on && /WONDERKID/.test(s5.text) && /Cuts inside from the flank/.
   'after the 5th, a wonderkid asks to join; WNG and INVERTED WINGER picked, he signs: ' + (kid ? kid.age + ', rated ' + kid.ovr + ', a ceiling of ' + kid.pot + ', ' + kid.sub + ' ' + kid.style : 'nobody'));
 
 // --- FITNESS AND THE CUPS: a man's fitness carries from one game to the next -- a game costs him a quarter of it or so,
-// a day's rest gives some back (more with a better physio) -- and a live match starts with it as his legs' ceiling.
-// Division 2 plays only the league, a game a week, and your eight are fresh for every one. Division 1 and up play the Coco
+// a day's rest gives back a share of what he's short (more with a better physio) -- and a live match starts with it as his
+// legs' ceiling. Division 2 plays only the league, a game a week, and your eight settle short of fresh (v291: fresh for
+// every one before). Division 1 and up play the Coco
 // Cup, the National Division and up the Fashion Cup too, the Premier Division's top four the Continental Champions Cup (with eleven from
 // abroad): each round midweek, after the league matchday its calendar says ------------------------------------------
 { await create('Cup Town');
@@ -696,8 +697,8 @@ const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], ki
     kick.push(M.mgStarters(d).filter(p => !p.inj && !(p.injB > 0)).map(p => [M.condOf(p), M.condCost(p)])); seq.push(g.kind === 'cup' ? g.key + g.r + '@' + (d.md - 1) : g.kind[0] + d.md);
     if(g.kind === 'cup' && !hub){ M.mgSave(d); M.renderHub(); hub = (document.querySelector('#chNextB .chNgS') || {}).textContent || ''; }   // (v244: the hub's NEXT GAME box)
     M.mgPlayGame(d, null, null); if(g.kind === 'cup' && d.ledger[0] && d.ledger[0].cup) ledgerCup = true; }   // (the books keep the last twelve: looked at as it's played)
-  M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]), wk = 7 * M.COND_DAY[0], keep = kick.flat().filter(e => e[1] <= wk).map(e => e[0]);   // (keep: men a week's rest keeps up with)
-  return { seq, hub, avg: all.reduce((a, b) => a + b, 0) / all.length, low: Math.min(...all), lowKeep: Math.min(...keep), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
+  M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]);
+  return { seq, hub, avg: all.reduce((a, b) => a + b, 0) / all.length, low: Math.min(...all), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
     runs: (d.review && d.review.cups || []).map(x => x.join(' ')).join(', '), ledgerCup }; });
 r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { vet: 2, kid: 2, phone: 2 };
   const p = d.roster[d.lineup.atk[0]]; p.pk = []; M.condTire(p, 1); out.after = +M.condOf(p).toFixed(3);   // (v234: without his perks -- Reliable would get his legs back quicker: see classic-perks)
@@ -707,11 +708,12 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { v
   out.in = ['coco', 'fashion', 'cl'].map(k => d.cup[k].in.includes(d.clubId) ? 1 : 0).join('');
   return out; });
 let sn = await season();
-info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, lowKeep: sn.lowKeep }));
-ok(r.after >= 0.6 && r.after <= 0.8 && r.day0 === 0.045 && r.day4 === 0.075 && r.entry === 0.6,
-  'a game costs a man ' + Math.round((1 - r.after) * 100) + '% of his fitness; a day\'s rest gives back 4.5% with no physio, 7.5% with the best; a live match takes his fitness with him (his legs\' ceiling)');
-ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.lowKeep >= 0.95 && sn.low >= 0.6 && sn.avg >= 0.98 && sn.wins === '111',   // (v230: a man a game costs more than a week gives back, by his Stamina and age, runs down a little; the rest are fresh)
-  'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, your eight fresh for them (' + Math.round(sn.avg * 1000) / 10 + '% on average; every man a week\'s rest keeps up with ' + Math.round(sn.lowKeep * 100) + '% or more; the most tired of all ' + Math.round(sn.low * 100) + '%: one a game costs more than a week gives back, by his Stamina or age, runs down a little); the cups are played above it, each to a winner');
+info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low }));
+const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
+ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.16) && nearC(r.day4, w4 * 0.25) && r.entry === 0.6,   // (v230-v290: a set 4.5% and 7.5% a day)
+  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16% of what he\'s short with no physio (' + Math.round(r.day0 * 1000) / 10 + '%), 25% with the best (' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
+ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.avg >= 0.85 && sn.avg <= 0.95 && sn.low >= 0.75 && sn.wins === '111',   // (v291: settling short of fresh, never run down; v230-v290: fresh for nearly every game, 98% or more)
+  'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, settle short of fresh (' + Math.round(sn.avg * 1000) / 10 + '% on average at kick-off; the most tired ' + Math.round(sn.low * 100) + '%, not run down); the cups are played above it, each to a winner');
 
 await create('Cup City');
 r = await page.evaluate(() => { const M = __MG, d = M.d; d.story = { vet: 2, kid: 2, phone: 2 };
@@ -742,7 +744,7 @@ const busy = phys => page.evaluate(phys => { const M = __MG, d = M.d; d.story = 
 await create('Busy Town'); const in0 = await busy(0), b0 = await season();
 await create('Busy Town'); const in4 = await busy(4), b4 = await season();
 info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low], best: [b4.seq.length, b4.avg, b4.low] }));
-ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.9 && b0.low < 0.7 && b4.avg > 0.93 && b4.low > b0.low,   // (v229: 0.93 -- every man's Stamina a point lower, the best physio's side a point or two less fresh; 0.95 before)
+ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.88 && b0.low < 0.75 && b4.avg > 0.88 && b4.avg > b0.avg + 0.04 && b4.low > b0.low,   // (v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
   'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with no physio your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
   + Math.round(b0.low * 100) + '%; with the best physio ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
 

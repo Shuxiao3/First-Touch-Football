@@ -573,6 +573,29 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
+- **TAKEN IN HIS STRIDE (v291).** A ball your man runs onto, head-on or from the side, is knocked on in front of him
+  as he goes, the way a player takes a pass in his stride: he keeps his pace and is back on it a few steps later. The
+  better his Ball control, the closer and truer the knock; a poor touch knocks it further and a little off line. A ball
+  from the side bounces off his foot into his path instead of going into him. Before, a ball met on the run could end up
+  under or behind him, and he had to stop, gather it and set off again. Standing still, or with the ball above his waist,
+  he takes it as before.
+- **A DRESSING ROOM YOU HAVE TO EARN (v291).** The side's mood moves each week a third of the way to where three things
+  put it: its men's moods, its last six results judged against what the room expected (a win lifts it, a draw only
+  against a better side, a defeat it didn't expect hurts most), and how the men get on (its fit). A captain the room
+  likes, two natural leaders or charismatic men in good spirits and team players help; a captain it doesn't rate,
+  hot-heads, the easily frustrated, anyone who wants out or has turned sour, more than three big egos, and a leader who
+  is low himself (his mood spreads) all hurt. Lifts count for less the happier a man or the room already is, a fall
+  slows near the bottom, and each man drifts back to his own level, which depends on his character. Benched men who
+  expect to play sour faster. Before, it climbed every week a leader was in it and sat at the top whatever the results.
+  A season's sums: champions run about 8 to 8.5; a mid-table side left alone slides to 4 or 5 as its bench sours; a
+  losing side you talk to, answer the press for and keep together holds 5 to 6, one left alone sinks to 2 or 3. A low mood
+  now costs a man a third of what it did (0.9 off each attribute at worst), so a bad run can't spiral a side into
+  losing every game. The dressing room card shows RESULTS and FIT under the mood, each a tap for why.
+- **SLOWER BACK TO FITNESS (v291).** Between games a man gets back a share of what he's short each day (16% with no
+  physio up to 25% with the best) rather than a set amount, so the first days give the most and the last of it comes
+  slowly. Playing every week he settles short of fresh, about 90% with no physio and 95% with the best (less with poor
+  Stamina or past 30), and a week out puts him nearly back; with midweek cups he's soon nearer 70% unless you rotate.
+  Before, every man but the least fit was fresh for every weekend game.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4021,6 +4044,20 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v291: in his stride; the dressing room; fitness.** strideOK(p,intercept) (not your man with trapAim set, speed at
+  least STRIDE_MIN of his run, the ball below WAIST, not an intercept of a ball over 400, facing the run, the ball
+  closing on him along it) sends receiveTouch, and the air reception below the waist, to strideTouch: in his run's frame
+  the ball is pushed on (push 60 to 200 by touch quality, at least his speed plus 30), steered into his path at
+  STRIDE_PLACE (40 degrees) at most, bounced off him by its sideways pace (STRIDE_SIDE), kept low (z 6 at most), and
+  marked strideAt; settleOf allows STRIDE_FRONT (65 degrees) for it, and strideNear lets the late flick read it
+  (FT_LATE_STRIDE 0.3 s). The room: morHead damps lifts by headroom, morFloor (v-1)/3 from 0.3 damps falls; morAdd and
+  tmAdd use both; morAfterGame records got minus roomBar(exp) in d.rf (six) and moves tm by it (DEFEAT_FLOOR on a loss);
+  roomFit(d) returns {v,good,bad,hid} from the captain, voices, team players, the sour (capped at FIT_BAD) and egos;
+  morWeek pulls tm ROOM_PULL (0.3) toward roomLevel (MOR0 + 0.4 of the men + 5 x roomForm + fit); each man's dm takes
+  the minutes gap (0.8, frustrated 1.1, over 0.25), form, the room (0.08), results for the ambitious, then headroom or
+  floor and morSwing, and drifts to morBase(p,d). The leaders' weekly ratchet is gone; press answers lift tm by half
+  (PRESS_TM). MOR_DOWN [0.18,0.9] (was [0.5,2.75]). sqRoom adds RESULTS and FIT. COND_DAY [0.16..0.25] is a share of
+  the shortfall a day (mgRest: 1-(1-c)(1-k)^days, fresh at 0.995); the physio tile shows it.
 - **v287: ball in place first.** stepOutfield: ballFirst (the controlled man, withBall, settleOf above 0, so a fresh ball
   more than SETTLE_FRONT off the way he's pushing) caps MAX at his speed times exp(-SETTLE_BRAKE x dt), SETTLE_BRAKE 14,
   and takes his acceleration to 0; his facing and the carry bring the ball round as before (ballLeash, ballTurnOf), and
