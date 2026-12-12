@@ -20274,7 +20274,7 @@
     turn+=(ctx&&ctx.kind==='cup'?0.08:ctx&&ctx.kind==='playoff'?0.15:0)+0.15*clamp((so-s)/10,0,1);
     if(opp===d.clubId&&isDerby(d,id)) turn=1;
     return clamp(all*clamp(turn,0.3,1)/(AI_SEATS[t]||1800),0,1); }
-  function crowdBand(d,id,opp,ctx,str,ostr){ if(id===d.clubId) return crowdBandOf(loyOf(d)); const c=d.world&&d.world.clubs[id]; if(!c) return 0; if(c.euro) return 2;
+  function crowdBand(d,id,opp,ctx,str,ostr){ if(id===d.clubId) return loyBand(loyOf(d)); const c=d.world&&d.world.clubs[id]; if(!c) return 0; if(c.euro) return 2;
     return Math.min(crowdBandOf(aiFill(d,id,opp,ctx,str,ostr)*100),c.tier===4?2:3); }
   function crowdStats(st,b){ const B=CROWD_BOOST[b]; if(!B) return st; const o=Object.assign({},st); for(const k in B) if(o[k]!=null) o[k]=Math.min(10,o[k]+B[k]); return o; }
   function crowdLift(d,id,opp,xi,ctx,str,ostr){ const b=crowdBand(d,id,opp,ctx,str,ostr); if(!b||!xi||!xi.length) return 0;
@@ -20476,9 +20476,9 @@
     {k:'open', t:'The fans ask for an open training day: stewards and a barbecue.', yes:'open training to the fans', fans:3, cost:[3500,15000,45000,210000]},
     {k:'food', t:'The food bank asks to collect at the gate at your next home game.', yes:'collect for the food bank at the gate', fans:1.5, tm:0.1}];
   function wkCommunity(d){ if((d.weeks||0)<2||Math.random()>0.17) return null; const c=mgPick(COMMUNITY); return {ck:c.k, cost:c.cost?c.cost[(d.tier||1)-1]:0}; }
-  const commFans=(d,c)=>c.fans;   // (v281: loyalty points -- it was that share of the fans, in fans)
+  const commFans=(d,c)=>Math.round(c.fans*loyGain(loyOf(d))*10)/10;   // (v281: loyalty points -- it was that share of the fans, in fans; v296: what it comes to, less above 35)
   function commDo(d,x){ const c=COMMUNITY.find(y=>y.k===x.ck); if(!c) return 'That has gone.'; if(x.cost>d.budget) return 'That costs '+money(x.cost)+'.';
-    d.budget-=x.cost; ledg(d,'events',-x.cost); loyBump(d,commFans(d,c));
+    d.budget-=x.cost; ledg(d,'events',-x.cost); loyBump(d,c.fans);
     if(c.tm) tmAdd(d,c.tm);   // (v291: by its headroom)
     if(c.tire) for(const p of mgStarters(d)) p.cond=Math.max(0.3,condOf(p)-c.tire);
     mgNews(d,d.clubName+' '+c.yes+'.'); return null; }
@@ -20805,7 +20805,7 @@
   const PRESS_TM=0.5;
   function pressAnswer(d,ai){ const P=d.press, q=P&&P.qs[P.i], a=q&&q.a[ai]; if(!a) return null; const fx=a.fx||{}, out=[];
     if(fx.tm){ tmAdd(d,fx.tm>0?fx.tm*PRESS_TM:fx.tm); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
-    if(fx.fans){ const n=Math.round(fx.fans*5)/10; loyBump(d,n); out.push(n>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points)
+    if(fx.fans){ const n=loyBump(d,Math.round(fx.fans*5)/10); out.push(fx.fans>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points; v296: what it came to)
     if(fx.mor){ const p=d.roster.find(q=>q.id===fx.mor[0]); if(p){ p.mor=clamp(Math.round(((p.mor??MOR0)+fx.mor[1])*100)/100,1,10); out.push(p.name+(fx.mor[1]>0?' was chuffed.':' read it, and wasn’t happy.')); } }
     if(fx.pop){ const p=d.roster.find(q=>q.id===fx.pop[0]); if(p){ popBump(d,p,fx.pop[1],fx.pop[1]>0?fx.pop[1]/2:0); out.push(fx.pop[1]>0?'The fans think even more of '+p.name+' (popularity '+popOf(d,p)+').':'The fans took note: '+p.name+'’s popularity is down to '+popOf(d,p)+'.'); } }
     if(!out.length) out.push('Nobody took much notice.');
@@ -22025,16 +22025,24 @@
   // at 55, 17% at 100), what they'll pay and put up with (priceTop, priceElas), the shirts they buy, and THE HOME CROWD
   // BOOST. GLOBAL PRESENCE (d.pres, 0 to 100, 5 to start): how well known the club is beyond its town -- how many of the
   // fans live abroad (fanAbroad), how big the following can grow, the TV money and the biggest sponsors.
-  const FAN_USUAL={1:10000,2:40000,3:100000,4:1000000}, PRES_USUAL={1:5,2:12,3:25,4:45}, LOY0=55;
+  const FAN_USUAL={1:10000,2:40000,3:100000,4:1000000}, PRES_USUAL={1:5,2:12,3:25,4:45}, LOY0=35;
   // (v294) a new club starts with half its league's usual fans -- 5,000 in Division 2, about the weakest club's there. NEW
-  // FANS come in at loyalty 35, and the club's loyalty is everyone's average (fansTo): a following that grows fast is a
-  // less devoted one. And it settles lower the more of the fans live abroad (LOY_ABROAD: 20 points lower if they all did)
-  const FAN_START=0.5, LOY_NEW=35, LOY_ABROAD=20;
+  // FANS come in at loyalty 20 (v296; 35 before), and the club's loyalty is everyone's average (fansTo): a following that
+  // grows fast is a less devoted one. And it settles lower the more of the fans live abroad (LOY_ABROAD: 20 points lower
+  // if they all did)
+  const FAN_START=0.5, LOY_NEW=20, LOY_ABROAD=20;
+  // (v296) NORMAL LOYALTY IS 35 (LOY0; it was 55), and above it is a fight. What loyalty does -- the crowd, the prices, the
+  // shirts, how slowly the fans drift away -- is read through loyFx, which puts it on the old scale: 35 works as 55 did,
+  // 100 as 100, 0 as 0, so the money is where it was. And a gain above 35 counts for less the higher it is (loyGain): in
+  // full at 35, 62% at 67, a quarter at 100; a loss always counts in full
+  const loyFx=Y=>{ Y=clamp(Y,0,100); return Y<=LOY0?Y*55/LOY0:55+(Y-LOY0)*45/(100-LOY0); };
+  const loyGain=Y=>1-0.75*clamp((Y-LOY0)/(100-LOY0),0,1);
+  const loyBand=Y=>Y>=70?3:Y>=45?2:Y>=30?1:0;   // (v296: the home crowd boost by your loyalty -- 30, 45 and 70; it was 40, 60 and 80)
   const POP_USUAL={1:10,2:19,3:34,4:62};   // (a league's usual side's three most popular men: popStar)
   const fanAbroad=P=>0.9*Math.pow(clamp(P,0,100)/100,1.2);
-  const fanShare=Y=>0.02+0.15*clamp(Y,0,100)/100;
-  const priceTop=Y=>1.5+clamp(Y,0,100)/100;        // (the most a seat can cost, times its rate: 2.05 at loyalty 55, 2.5 at 100)
-  const priceElas=Y=>2-1.5*clamp(Y,0,100)/100;     // (how the crowd thins the dearer it is: the loyal mind it least)
+  const fanShare=Y=>0.02+0.15*loyFx(Y)/100;
+  const priceTop=Y=>1.5+loyFx(Y)/100;        // (the most a seat can cost, times its rate: 2.05 at loyalty 35, 2.5 at 100)
+  const priceElas=Y=>2-1.5*loyFx(Y)/100;     // (how the crowd thins the dearer it is: the loyal mind it least)
   const fansOf=d=>d.fans!=null?d.fans:(FAN_USUAL[d.tier||1]||FAN_USUAL[1]);
   const loyOf=d=>d.loy!=null?d.loy:LOY0;
   const presOf=d=>d.pres!=null?d.pres:(PRES_USUAL[d.tier||1]||PRES_USUAL[1]);
@@ -22049,22 +22057,25 @@
   function presTarget(d){ const t=d.tier||1;
     return clamp((PRES_USUAL[t]||5)+(popCL(d,d.clubId)?10+2*(d.clKo||0):0)+clamp((popStar(d)-(POP_USUAL[t]||10))/4,0,10)+(d.presH||0)+Math.min(8,d.topYrs||0)+(d.stadium&&partHas(stadOf(d),PART.N5o)?4:0),0,100); }
   // each Monday: the fans 1.5% of the way to where they head (the league's usual, doubled for every 10 points of presence
-  // over its usual; v294, it was 1% and 12) -- down more slowly the more loyal they are (0.6% a week at 100, 1.4% at 20);
+  // over its usual; v294, it was 1% and 12) -- down more slowly the more loyal they are (0.6% a week at 100, 1.05% at 35);
   // the presence 2% of the way
   function fanWeek(d){ const t=d.tier||1, F=fansOf(d), Y=loyOf(d), P=presOf(d), goal=(FAN_USUAL[t]||1e4)*Math.pow(2,(P-(PRES_USUAL[t]||5))/10);
-    d.loy=Y; fansTo(d,F+(goal-F)*(goal>F?0.015:(1.6-Y/100)/100));
+    d.loy=Y; fansTo(d,F+(goal-F)*(goal>F?0.015:(1.6-loyFx(Y)/100)/100));
     d.pres=Math.round((P+(presTarget(d)-P)*0.02)*100)/100; }
   // (v294) the fans to a new count: new ones come in at LOY_NEW, and the loyalty becomes everyone's average
   function fansTo(d,n){ const F=fansOf(d), Y=loyOf(d); n=Math.round(n);
     if(n>F&&F>0) d.loy=Math.round(clamp((F*Y+(n-F)*LOY_NEW)/n,0,100)*100)/100;
     d.fans=n; }
   const fanBump=(d,pct)=>fansTo(d,fansOf(d)*(1+pct/100));            // (an honour, promotion, a star signed: a share more at once)
-  const loyBump=(d,n)=>{ d.loy=Math.round(clamp(loyOf(d)+n,0,100)*100)/100; };      // (loyalty points)
+  // (loyalty points; v296: a gain by loyGain -- what it came to, back)
+  const loyBump=(d,n)=>{ const Y=loyOf(d); d.loy=Math.round(clamp(Y+(n>0?n*loyGain(Y):n),0,100)*100)/100; return Math.round((d.loy-Y)*10)/10; };
   const presHonour=(d,n)=>{ d.presH=(d.presH||0)+n; d.pres=Math.round(clamp(presOf(d)+n/2,0,100)*100)/100; };   // (an honour: half its points at once, the rest as the presence heads there)
-  // A SAVE FROM BEFORE v281: the fans the league's usual times its count against the old usual; loyalty 55 and 20 more for
-  // every 100% over the old usual (30 to 80); the presence where it heads
-  function fanMigrate(d){ if(d.fans!=null&&d.loy!=null&&d.pres!=null){ delete d.loyalty; return; } const t=d.tier||1;
-    if(d.loyalty!=null){ const r=d.loyalty/(LOYALTY_BASE[t]||1000); d.fans=Math.round((FAN_USUAL[t]||1e4)*r); d.loy=Math.round(clamp(55+20*(r-1),30,80)*100)/100; }
+  // A SAVE FROM BEFORE v281: the fans the league's usual times its count against the old usual; loyalty 35 and 13 more for
+  // every 100% over the old usual (20 to 70); the presence where it heads. (v296) A SAVE FROM v281 TO v295: its loyalty
+  // onto the new scale, where it does just what it did (55 is 35 now, 80 about 71)
+  function fanMigrate(d){ if(!d.ly296){ if(d.loy!=null&&d.fans!=null) d.loy=Math.round((d.loy<=55?d.loy*LOY0/55:LOY0+(d.loy-55)*(100-LOY0)/45)*100)/100; d.ly296=true; }
+    if(d.fans!=null&&d.loy!=null&&d.pres!=null){ delete d.loyalty; return; } const t=d.tier||1;
+    if(d.loyalty!=null){ const r=d.loyalty/(LOYALTY_BASE[t]||1000); d.fans=Math.round((FAN_USUAL[t]||1e4)*r); d.loy=Math.round(clamp(LOY0+13*(r-1),20,70)*100)/100; }
     else { d.fans=fansOf(d); d.loy=loyOf(d); }
     delete d.loyalty; if(d.loyD) d.loyD=0; d.pres=Math.round(presTarget(d)*100)/100; }
   // a fans' favourite sold (popularity 70 or more): loyalty -5 at once; a man of 70 or more signed: 1% more fans
@@ -22139,7 +22150,7 @@
   // fan a week, of the fans who'd come)
   const SHIRT_NEAR=0.33, SHIRT_FAR=0.06;
   function shirtSales(d){ const F=fansOf(d), a=fanAbroad(presOf(d)), Y=loyOf(d), top=popRel(d);
-    const popF=clamp(0.65+top/100,0.85,1.6), moodF=clamp(1+0.06*((d.tm??MOR0)-MOR0),0.8,1.25), loyF=0.45+Y/100;
+    const popF=clamp(0.65+top/100,0.85,1.6), moodF=clamp(1+0.06*((d.tm??MOR0)-MOR0),0.8,1.25), loyF=0.45+loyFx(Y)/100;
     return {wk:Math.round((F*(1-a)*SHIRT_NEAR+F*a*SHIRT_FAR)*loyF*popF*moodF), popF, moodF, loyF, fans:F, top}; }
   // the Monday's sales, into the bank -> for the papers: what came in, and the best sellers' shares
   function shirtWeek(d){ const s=shirtSales(d); if(!(d.roster||[]).length) return null; d.budget=(d.budget||0)+s.wk; d.inRed=d.budget<0; ledg(d,'shirts',s.wk);
@@ -22670,20 +22681,21 @@
   // LOYALTY, a game at a time (v281: points, 0 to 100 -- it was the fans' count, by the league's): a win +0.8 (+0.4 more at
   // home; v294, it was +1 and +0.5), the third win in a row and on +0.5 more, a loss -0.5; a cup tie or a better side beaten, up to +1 more; at home,
   // tickets dearer than the going rate -3 for each 100% over (twice that after a loss), cheaper +2 for each 100% under.
-  // And each game 5% of the way to where it settles (loySettle): 45 at the foot of the table to 65 at the top, 3 more for
-  // each terrace, 1 more for each hometown hero or academy man in the side (4 at most), and (v294) lower by 20 times the share
-  // of the fans who live abroad (0.5 at presence 5, 7 at 45, 14 at 80). A derby: all of it 1.6 times (mgPlayGame)
+  // (v296) What lifts it counts for less the further above 35 it is (loyGain); what drops it counts in full.
+  // And each game 5% of the way to where it settles (loySettle): 25 at the foot of the table to 45 at the top (v296; 45 to
+  // 65 before), 3 more for each terrace, 1 more for each hometown hero or academy man in the side (4 at most), and (v294)
+  // lower by 20 times the share of the fans who live abroad (0.5 at presence 5, 7 at 45, 14 at 80). A derby: all of it
+  // 1.6 times (mgPlayGame)
   function loySettle(d){ const pos=d.lg&&d.md>0?mgPos(d):0, S=stadOf(d);
-    return (pos>0?45+20*(MG_CLUBS-pos)/(MG_CLUBS-1):55)+3*['E','W'].filter(st=>stTerr(S,st)).length+Math.min(4,mgStarters(d).filter(p=>p.hometown||p.hg).length)-LOY_ABROAD*fanAbroad(presOf(d)); }
-  function applyLoyalty(d, mine){ let Y=loyOf(d); const won=mine.win, lost=!mine.win&&!mine.draw;
-    Y+=(loySettle(d)-Y)*0.05;
-    if(won){ Y+=mine.home?1.2:0.8; d.streak=(d.streak||0)+1; if(d.streak>=3) Y+=0.5; }
-    else { if(lost) Y-=0.5; d.streak=0; }
+    return (pos>0?25+20*(MG_CLUBS-pos)/(MG_CLUBS-1):LOY0)+3*['E','W'].filter(st=>stTerr(S,st)).length+Math.min(4,mgStarters(d).filter(p=>p.hometown||p.hg).length)-LOY_ABROAD*fanAbroad(presOf(d)); }
+  function applyLoyalty(d, mine){ const Y0=loyOf(d), won=mine.win, lost=!mine.win&&!mine.draw; let up=0, dn=0;
+    if(won){ up+=mine.home?1.2:0.8; d.streak=(d.streak||0)+1; if(d.streak>=3) up+=0.5; }
+    else { if(lost) dn-=0.5; d.streak=0; }
     d.lstreak=lost?(d.lstreak||0)+1:0; d.unb=lost?0:(d.unb||0)+1;   // (v293: defeats in a row, and games unbeaten -- for the press)
-    if(mine.home){ const pr=seatPriceRatio(d); Y+=pr>1?-3*(pr-1)*(lost?2:1):2*(1-pr); }   // (v108: the stands' prices against their going rates, by their seats)
+    if(mine.home){ const pr=seatPriceRatio(d); if(pr>1) dn-=3*(pr-1)*(lost?2:1); else up+=2*(1-pr); }   // (v108: the stands' prices against their going rates, by their seats)
     const oppOvr=mine.oppOvr||62, comp=mine.competition||'league', weight=(comp==='cup'?2.5:1)*(1+Math.max(0,(oppOvr-mgStrength(d,d.clubId)))/30);
-    if(won&&weight>1.05) Y+=Math.min(1,0.4*(weight-1));
-    d.loy=Math.round(clamp(Y,0,100)*100)/100;
+    if(won&&weight>1.05) up+=Math.min(1,0.4*(weight-1));
+    d.loy=Math.round(clamp(Y0+(loySettle(d)-Y0)*0.05+up*loyGain(Y0)+dn,0,100)*100)/100;
   }
   // THE TV MONEY FOR A GAME (v149: a cup tie's only): a league game's TV is the week's broadcast money and no more -- the
   // stadium's figure is what comes in -- and a cup tie brings the cameras: 80% of a week's on top, more against a side
@@ -23312,9 +23324,9 @@
       h+='</div>';
     } else {
       // TICKET (v263; Money before): the gate, and the ticket rate a stand
-      const Y=loyOf(d), Pp=presOf(d), bd=crowdBandOf(Y), tu=PRES_USUAL[d.tier||1]||5;   // (v281: the fans' three numbers, and the last crowd)
+      const Y=loyOf(d), Pp=presOf(d), bd=loyBand(Y), tu=PRES_USUAL[d.tier||1]||5;   // (v281: the fans' three numbers, and the last crowd)
       h+='<div class="stTiles">'+[['FANS',fansShort(f.fans),'Fans: '+Math.round(f.fans).toLocaleString()+', everyone who follows the club; '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground, the rest abroad. Only those near come to games; they all buy shirts. They grow with global presence.','var(--warn)'],
-        ['LOYALTY',loyTxt(Y),'Loyalty: '+loyTxt(Y)+' of 100. It decides how many of the fans near the ground would ever come ('+Math.round(fansAll(d)).toLocaleString()+' now), what they’ll pay (at most '+(+priceTop(Y).toFixed(2))+' times a section’s rate) and the shirts they buy. '+(bd?'The home crowd boost: band '+bd+' ('+Object.keys(CROWD_BOOST[bd]).length+' stats).':'No home crowd boost below 40.')+' Wins build it; dear tickets in a losing run burn it.'],
+        ['LOYALTY',loyTxt(Y),'Loyalty: '+loyTxt(Y)+' of 100; 35 is normal, and every point above it is hard won. It decides how many of the fans near the ground would ever come ('+Math.round(fansAll(d)).toLocaleString()+' now), what they’ll pay (at most '+(+priceTop(Y).toFixed(2))+' times a section’s rate) and the shirts they buy. '+(bd?'The home crowd boost: band '+bd+' ('+Object.keys(CROWD_BOOST[bd]).length+' stats; band 2 from 45, band 3 from 70).':'No home crowd boost below 30.')+' Wins build it; dear tickets in a losing run burn it.'],
         ['PRESENCE',presTxt(Pp),'Global presence: '+presTxt(Pp)+' of 100 (the league’s usual is '+tu+'). It decides how many fans live abroad, how big the following can grow, the TV money ('+Math.round(presTv(d)*100)+'% of the league’s) and the biggest sponsors.'],
         d.lastGate?['LAST CROWD',d.lastGate.att.toLocaleString()+(d.lastGate.att>=d.lastGate.cap?' · FULL':' · '+Math.round(d.lastGate.att/Math.max(1,d.lastGate.cap)*100)+'%'),'The last home game’s crowd: '+d.lastGate.att.toLocaleString()+' of '+d.lastGate.cap.toLocaleString()+' seats, and '+money(d.lastGate.gate)+' at the gate. Not every fan comes to every game: more come when the tickets are cheap, you’re high in the table or the game’s big, every one for a derby.','var(--good)']
           :['LAST CROWD','—','Nobody’s come through the gate yet. Not every fan comes to every game: you’ll see how many in the stands on the day, and in THE GATE at full time.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b'+(t[3]?' style="color:'+t[3]+'"':'')+'>'+t[1]+'</b></div>').join('')+'</div>';   // (v175: four tiles, the words a tap away -- J4)
@@ -23808,7 +23820,7 @@
     const now='<div class="tplBox clBox"><div class="tplWell">THE CLUB NOW</div>'
       +kv('funds','Bank',kMoney(b),'Budget: '+money(b)+(b<0?', in the red.':'.'),b<0?'var(--bad)':'')
       +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three.')
-      +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100: how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.')
+      +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.')
       +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, the TV money and the biggest sponsors.')
       +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
@@ -25329,7 +25341,7 @@
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
-      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, pres:PRES_USUAL[1], streak:0,
+      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)

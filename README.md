@@ -592,6 +592,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   in against the wages: the gate, the TV, a cup tie's prize, the partners and the sponsors, the wages in red, then what
   it all came to after the wages (with the fans' loyalty gained or lost beside it). Shirt sales, transfers, building,
   the bank at the start of the week and the bank now are gone from it.
+- **NORMAL LOYALTY IS 35 (v296).** A new club starts at loyalty 35, and that is what a usual club has: loyalty settles
+  from 25 at the foot of the table to 45 at the top (45 to 65 before), with the terraces and local players on top. Every
+  point above 35 is a fight: anything that lifts loyalty (a win, a run, cheap tickets, a giant-killing, a good answer in
+  the press room, the community, promotion) counts in full at 35 and less the higher it is, 62% at 67 and a quarter at
+  100, while a defeat or dear tickets cost as much as ever. New fans come in at loyalty 20 (35 before). The crowd, the
+  prices and the shirts at loyalty 35 are what they were at 55, so the money hasn't moved, and the home crowd boost now
+  comes at 30, 45 and 70 (40, 60 and 80 before). Over six seasons of a new career that wins promotion, loyalty levels
+  off in the low 40s; a strong side with two terraces and four local men holds 45 to 48; an ordinary Premier Division
+  side sits near 32. A save's loyalty moves onto the new scale where it does what it did (55 becomes 35, 80 about 71).
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -652,20 +661,21 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   lists its own. The executive boxes and the members' club are gone. A save keeps its level, with every part it needs
   built, its VIP seats and roof, and at least as many boards as it had.
   The fans are three numbers now: FANS (everyone who follows the club, 5,000 for a new one (v294), a million for a usual
-  Premier Division side), LOYALTY (0 to 100, 55 to start) and GLOBAL PRESENCE (0 to 100, the league's usual 5, 12, 25,
+  Premier Division side), LOYALTY (0 to 100, 35 to start and the normal (v296; 55 before)) and GLOBAL PRESENCE (0 to 100, the league's usual 5, 12, 25,
   45). Presence says how many fans live abroad and how far the following grows (it doubles for every 10 points over
   the league's usual; 12 before v294), and moves the TV money (70% to 160% of the league's) and the sponsors who call. Loyalty says how
-  many of the fans near the ground would ever come, what they'll pay (at most 1.5 times a section's rate and its
-  hundredth: $51 for a $25 seat at 55), how little a dear ticket puts them off, and the shirts they buy (every fan
-  buys: 33 cents a week near the ground, 6 abroad). It settles by the table (45 to 65), the terraces and the hometown
+  many of the fans near the ground would ever come, what they'll pay (at most 1.5 times a section's rate and a bit
+  more the more loyal: $51 for a $25 seat at 35), how little a dear ticket puts them off, and the shirts they buy (every fan
+  buys: 33 cents a week near the ground, 6 abroad). It settles by the table (25 to 45; v296), the terraces and the hometown
   and academy men in the side, lower the more fans live abroad (v294), rises with wins (more at home and on a run),
-  falls with defeats and dear tickets after a loss, and swings more in a derby; new fans come in less loyal (v294). A
+  falls with defeats and dear tickets after a loss, and swings more in a derby; new fans come in less loyal (v294); a
+  gain above 35 counts for less the higher it is (v296). A
   title brings 15% more fans and presence, a cup 8%, promotion 40% and 5 loyalty (10%, 5% and 30% before v294),
   relegation costs 8; a favourite sold costs 5 loyalty, a star signed brings 1% more fans; the Player of the Year 4%,
   the Golden Boot and Glove 2%, the Player of the Month 1%; the press conference and the community move loyalty. The
   going rate rises up to half as much again when more want in than there are seats.
-  THE HOME CROWD: a loyal crowd lifts the side at home. Loyalty 40 to 60: +0.5 stamina and final third composure; 60
-  to 80: +1 to both, +0.5 composure in traffic and defensive IQ; 80 to 100: +1 to all four and +0.5 to tackling, slide
+  THE HOME CROWD: a loyal crowd lifts the side at home. Loyalty 30 to 45 (v296; 40 to 60 before): +0.5 stamina and
+  final third composure; 45 to 70: +1 to both, +0.5 composure in traffic and defensive IQ; 70 to 100: +1 to all four and +0.5 to tackling, slide
   tackling and interceptions. The computer's clubs get the same by how full their ground is (40%, 60%, 80%), the
   Premier Division's no higher than the middle band, a club abroad the middle band.
   The Ticket tab's tiles are FANS, LOYALTY, PRESENCE and LAST CROWD (the gate a tap on it), its head the going rate, and
@@ -4109,6 +4119,18 @@ test, and like the Trap Lab the values are the game's settings.
   of those or wages. moneyShow's FUND SUMMARY lists gate, tvAll, prize, partners, sponsors and -wages (LDG_NAME's words,
   any that are 0 left out), then one .mnRow.net.tot line, "After wages" (or "In all" with no wages), their sum in green
   or red with the loyalty change after its words. It no longer reads the week's books (d.wl, d.wlPrev) or the bank.
+- **v296: normal loyalty 35, and above it a fight.** LOY0 35 (was 55), LOY_NEW 20 (was 35). loyFx(Y) puts loyalty on
+  the old scale for what it does (35 -> 55, linear to 0 and to 100): fanShare, priceTop, priceElas, shirtSales' loyF and
+  fanWeek's decline all read it, so the computer's clubs (fanShare(LOY0)) and a usual club's money are unchanged.
+  loyGain(Y) = 1 - 0.75 x (Y-35)/65, 0 to 1 clamped: applyLoyalty sums the lifts (win, run, cheap seats, giant-killing)
+  and the drops (defeat, dear seats) apart and adds lifts x loyGain(Y) and drops in full, after the 5% pull; loyBump
+  scales a positive n the same and returns what it came to (the press answer's words show it; commFans shows the
+  community's scaled figure, commDo bumps by c.fans). loySettle 25 + 20 x (14-pos)/13 (was 45), LOY0 before the first
+  game. loyBand(Y) 30/45/70 for your own home crowd (crowdBand, the Ticket tile; crowdBandOf stays for the computer's
+  fill). fanMigrate: a save without d.ly296 has d.loy mapped back through loyFx (55 -> 35, 80 -> 71.11), once; a save
+  from before v281 starts at 35 and 13 a 100% over (20 to 70). Measured with the Fans Sim Sheet over 40 runs: a new
+  career's loyalty about 27 after a season, 41 to 43 from season 4; with two terraces and four local men 44 to 48;
+  a usual Premier Division side about 32; band 2 (45) reached by strong sides, band 3 never.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your

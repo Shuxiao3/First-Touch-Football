@@ -58,9 +58,10 @@ const tm0 = r.tm, fans0 = r.fans, fx = r.fx;
 await page.click('#pressModal [data-pr="ans"] >> nth=0'); await page.waitForTimeout(100);
 const said = await page.innerText('#pressModal .prSaid').catch(() => '');
 r = await K(`(()=>{ const d=CAREER.data, v=${fx.tm || 0}, t=${tm0}, w=v>0?v*PRESS_TM:v;   // (v291: half of a lift, and by the room's headroom -- tmAdd)
-  return { tm:d.tm, fans:d.loy, i:d.press.i, want:clamp(Math.round((t+(w>0?w*morHead(t):w*morFloor(t)))*100)/100,1,10) }; })()`);
-ok(Math.abs(r.tm - r.want) < 0.011 && Math.abs((r.fans - fans0) - Math.round((fx.fans || 0) * 5) / 10) < 0.011 && /^You said “/.test(said),
-  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', half a lift and less the happier the room is, loyalty ' + fans0 + ' -> ' + r.fans + ', half its figure in points), and the paper says how it went down ("' + said.slice(0, 70) + '...")');
+  const n=Math.round(${fx.fans || 0}*5)/10;   // (v296: a gain less the further above 35 the loyalty is -- loyGain)
+  return { tm:d.tm, fans:d.loy, i:d.press.i, want:clamp(Math.round((t+(w>0?w*morHead(t):w*morFloor(t)))*100)/100,1,10), lw:n>0?n*loyGain(${fans0}):n }; })()`);
+ok(Math.abs(r.tm - r.want) < 0.011 && Math.abs((r.fans - fans0) - r.lw) < 0.011 && /^You said “/.test(said),
+  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', half a lift and less the happier the room is, loyalty ' + fans0 + ' -> ' + r.fans + ', half its figure in points, a gain less above 35), and the paper says how it went down ("' + said.slice(0, 70) + '...")');
 for(let i = 0; i < 6 && await on('pressModal'); i++){ const b = await page.$('#pressModal [data-pr="next"]') || await page.$('#pressModal [data-pr="ans"]'); await b.click(); await page.waitForTimeout(80); }
 r = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'); return { press:d.press, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', left:pileLeft(d).length }; })()`);
 ok(!(await on('pressModal')) && r.press === null && !r.pile && r.side && r.left > 0, 'that\'s all: the press conference over, and the Monday papers wait off to the side (PAPERS, ' + r.left + ')');
@@ -76,11 +77,11 @@ ok(r.w && r.b1 - r.b0 === r.w.amt && r.w.amt >= r.range[0] && r.w.amt <= r.range
 await K(`(()=>{ const d=CAREER.data; d.budget=50000; pileBuild(d,{dev:null, comm:{ck:'kits', cost:600}}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`); await page.waitForTimeout(120);
 for(let i = 0; i < 12 && !/THE COMMUNITY/.test(await page.innerText('#pileModal .plStamp').catch(() => '')); i++){ const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
 const commTxt = await page.innerText('#pileModal .plPaper').catch(() => '');
-const c0 = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loy, n:commFans(d,COMMUNITY.find(c=>c.k==='kits')) }; })()`);
+const c0 = await K(`(()=>{ const d=CAREER.data, c=COMMUNITY.find(c=>c.k==='kits'); return { b:d.budget, f:d.loy, n:commFans(d,c), want:c.fans*loyGain(d.loy) }; })()`);
 await page.click('#pileModal [data-pile="commyes"]'); await page.waitForTimeout(80);
 r = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loy }; })()`);
-ok(/youth club/.test(commTxt) && /LOYALTY\s*\+[\d.]+/.test(commTxt) && /COSTS\s*\$600/.test(commTxt)   /* (v176: the numbers first, a chip each) */ && r.b === c0.b - 600 && Math.abs(r.f - (c0.f + c0.n)) < 0.011,
-  'the community asks (a youth club\'s kits): YES costs what it said ($600) and the fans\' loyalty goes up (+' + c0.n + ')');
+ok(/youth club/.test(commTxt) && /LOYALTY\s*\+[\d.]+/.test(commTxt) && /COSTS\s*\$600/.test(commTxt)   /* (v176: the numbers first, a chip each) */ && r.b === c0.b - 600 && Math.abs(r.f - (c0.f + c0.want)) < 0.011 && Math.abs(c0.n - c0.want) < 0.051 && commTxt.includes('+' + c0.n),
+  'the community asks (a youth club\'s kits): YES costs what it said ($600) and the fans\' loyalty goes up (+' + c0.n + ', as its chip said; v296: less above 35)');
 await K('pileHide()');
 
 // --- THE CUPS' DRAWS, in the papers ---------------------------------------------------------------------------------------------
