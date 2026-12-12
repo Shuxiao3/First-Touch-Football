@@ -7,6 +7,10 @@
 //  DEF OVERLAP: the outside man of the back line on the ball's side (a back four's full-back, a back three's outside
 //  centre-back) goes past the ball down his touchline with it out near that line -- IN BUILD-UP from near halfway, FINAL
 //  THIRD from their third, NEVER not at all; the wide man on his flank comes in off the line for him.
+//  THE TRIANGLE (v301, the Coaching the Overlap sheet's six snapshots): with no room outside the man on the ball he goes
+//  under him (UNDERLAP); a midfielder on the ball inside, in their third, the winger holds the line and he goes under
+//  him; building up, the winger comes in off the line and he goes on down it; the winger on the ball, the midfielder on
+//  that side comes SHORT, level with the ball, 21 m in from the line.
 //  FWD SPRINT (without the ball): JOG -- the forwards never sprint while the other side has it.
 // And the panel: the wide men's rows only for a shape with that spot in it.
 import { open } from './_harness.mjs';
@@ -18,7 +22,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, atkOf, posOf, roleIn, own, teamPlan, PLAN:()=>PLAN, mkPlanState, TI:()=>TI, tiDefault, '
-  + 'offsideLineX, heldBy, EXH, simNow:()=>simNow, setStyle, setTeamForm, formFor, tiPanelHtml, tiHas, oppHasBallTeam, '
+  + 'offsideLineX, heldBy, wideSide:q=>wideSide(q), adv:d=>{ simNow+=d; }, blockSpot, EXH, simNow:()=>simNow, setStyle, setTeamForm, formFor, tiPanelHtml, tiHas, oppHasBallTeam, '
   + 'reset:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; kickT=0; kickBy=null; kickTo=null; restartInfo=null; for(const t of ["G","R"]){ PLAN[t]=mkPlanState(); playEye[t].t=-9; ballEye[t].t=-9; sideMem[t]=1; } '
   + 'for(const c of [blockCache,endsCache,markCache,swarmCache]){ c.G=null; c.R=null; } for(const t of ["G","R"]){ Object.assign(pressSt[t],{until:-9,cd:-9,t:-1,on:false,swarm:-9}); transitionT[t]=0; } '
   + 'for(const q of players){ q.runSeen=null; q.runCd=0; q.gapRun=0; } ball.thru=null; ball.intendedRcv=null; ball.passerRef=null; simNow+=0.5; }};\n  const LAB_TITLE=');
@@ -61,7 +65,8 @@ await page.evaluate(() => { const T = window.__T, M = T.M = T.MK, L = T.FW / M;
 const scene = (o) => page.evaluate(o => { const T = window.__T; T.setTeamForm('G', 'atk', o.form); window.__plain(); T.reset(); window.__clearIns();
   for(const k in o.ti || {}) T.TI().G[k] = o.ti[k];
   window.__liv(); window.__city(o.line || 28, [-10, 2, 12], o.mid || 40);
-  const who = {}; for(const [n, pos, i, u, w] of o.at){ const q = window.__by('G', pos, 'atk', i); if(!q) return { err: 'no ' + pos + i + ' in ' + o.form }; who[n] = q; if(u != null) window.__at(q, u, w); }
+  // ('W<': the winger whose flank is the left)
+  const who = {}; for(const [n, pos, i, u, w] of o.at){ const q = pos.endsWith('<') ? window.__men('G').find(m => T.posOf(m, 'atk') === pos.slice(0, -1) && T.wideSide(m) < 0) : window.__by('G', pos, 'atk', i); if(!q) return { err: 'no ' + pos + i + ' in ' + o.form }; who[n] = q; if(u != null) window.__at(q, u, w); }
   window.__give(who[o.ball]); const S = T.teamPlan('G', 1 / 60), out = { fh: window.__fh };
   for(const n in who) out[n] = n === o.ball ? { job: 'BALL', ...(([u, w]) => ({ u, w }))(window.__uw('G', who[n].x, who[n].y)) } : window.__job(S, who[n]);
   return out; }, o);
@@ -104,11 +109,12 @@ const ov = {
   neverUp: await scene({ form: '4-1-3', ti: { dover: 'never' }, ball: 'w', at: fbAt(72, -27), line: 20, mid: 32 }),
   finalMid: await scene({ form: '4-1-3', ti: { dover: 'final' }, ball: 'cm', at: [['cm', 'CM', 0, 72, 0], ['fl', 'FB', 0, null], ['fr', 'FB', 1, null]], line: 20, mid: 32 }) };
 for(const k in ov) info('DEF OVERLAP ' + k + ': ' + fmt(ov[k]));
-ok(ov.buildNear.fl && ov.buildNear.fl.job === 'OVERLAP' && ov.buildNear.fl.fin === 'OVERLAP' && ov.buildNear.fl.u > ov.buildNear.w.u && ov.finalNear.fl.job !== 'OVERLAP',
+const past = j => !!j && (j.job === 'OVERLAP' || j.job === 'UNDERLAP');   // (v301: round him or under him -- the winger 8.7 m off the line here, no room round him: under)
+ok(past(ov.buildNear.fl) && ov.buildNear.fl.fin === ov.buildNear.fl.job && ov.buildNear.fl.u > ov.buildNear.w.u && !past(ov.finalNear.fl),
   `near halfway, out on the left: IN BUILD-UP the left-back goes past the winger (${ov.buildNear.fl.job} ${ov.buildNear.fl.u},${ov.buildNear.fl.w}, still once the supports are picked: ${ov.buildNear.fl.fin}; the ball at ${ov.buildNear.w.u}); FINAL THIRD, not yet (${ov.finalNear.fl.job})`);
-ok(ov.finalUp.fl.job === 'OVERLAP' && ov.finalUp.fl.u > ov.finalUp.w.u && ov.neverUp.fl.job === 'REST' && ov.finalUp.fr.job !== 'OVERLAP',
+ok(past(ov.finalUp.fl) && ov.finalUp.fl.u > ov.finalUp.w.u && ov.neverUp.fl.job === 'REST' && !past(ov.finalUp.fr),
   `in their third, out on the left: FINAL THIRD he goes past it (${ov.finalUp.fl.job} ${ov.finalUp.fl.u},${ov.finalUp.fl.w}); NEVER, he stays in the back line (${ov.neverUp.fl.job}); the right-back, away from it, doesn't (${ov.finalUp.fr.job})`);
-ok(ov.finalMid.fl.job !== 'OVERLAP' && ov.finalMid.fr.job !== 'OVERLAP', `in their third in the middle: nobody overlaps (${ov.finalMid.fl.job}, ${ov.finalMid.fr.job})`);
+ok(!past(ov.finalMid.fl) && !past(ov.finalMid.fr), `in their third in the middle: nobody overlaps (${ov.finalMid.fl.job}, ${ov.finalMid.fr.job})`);
 
 // --- DEF OVERLAP, A BACK THREE (3-3-2): its outside centre-back on the ball's side, and the wide man in for him ------------
 const b3 = {};
@@ -118,6 +124,68 @@ ok(b3.final.cl && b3.final.cl.job === 'OVERLAP' && b3.final.cc.job === 'REST' &&
   `FINAL THIRD: the left centre-back of a back three goes past it (${b3.final.cl.job} ${b3.final.cl.u},${b3.final.cl.w}), the other two stay (${b3.final.cc.job}, ${b3.final.cr.job}); NEVER, he stays too (${b3.never.cl.job})`);
 ok(b3.final.ml && b3.final.ml.job !== 'WIDTH' && aw(b3.final, 'ml') < b3.final.fh * 0.3,
   `the left wide midfielder comes in off the line to make room for him (${b3.final.ml.job} ${b3.final.ml.u},${b3.final.ml.w}; NEVER: ${b3.never.ml.job} ${b3.never.ml.u},${b3.never.ml.w})`);
+
+// --- THE TRIANGLE (v301): the six snapshots drawn on the Coaching the Overlap sheet, on the left (w: m from the middle,
+// the touchline at -35.7) -- the man going, the man on the ball, the winger and the midfielder by where they stand -------
+const L0 = -35.7, inn = r => r ? +(r.w - L0).toFixed(1) : NaN;   // (m in from the left touchline)
+const tri = {
+  s1: await scene({ form: '4-1-3', ti: { dover: 'final' }, ball: 'cm', at: [['cm', 'CM', 0, 68.3, -15.5], ['lw', 'W<', 0, 79.3, -32.7], ['fl', 'FB', 0, null]], line: 10, mid: 25 }),
+  s4: await scene({ form: '3-2-3', ti: { dover: 'build' }, ball: 'cm', at: [['cm', 'CM', 0, 44.8, -17.2], ['lw', 'W<', 0, 57.7, -32.7], ['cl', 'CB', 0, null]], line: 25, mid: 35 }),
+  s2: await scene({ form: '3-2-3', ti: { dover: 'final' }, ball: 'cm', at: [['cm', 'CM', 0, 74.9, -23], ['lw', 'W<', 0, 76, -30], ['cl', 'CB', 0, null]], line: 10, mid: 25 }),
+  s3: await scene({ form: '3-2-3', ti: { dover: 'final' }, ball: 'cm', at: [['cm', 'CM', 0, 85, -33.7], ['lw', 'W<', 0, 84, -26], ['cl', 'CB', 0, null]], line: 8, mid: 25 }),
+  s5: await scene({ form: '3-2-3', ti: { dover: 'build' }, ball: 'lw', at: [['lw', 'W<', 0, 50.2, -24.3], ['cm', 'CM', 0, 63.1, -15.7], ['cm2', 'CM', 1, null], ['cl', 'CB', 0, null]], line: 25, mid: 35 }),
+  s6: await scene({ form: '3-2-3', ti: { dover: 'build' }, ball: 'lw', at: [['lw', 'W<', 0, 58.4, -32.2], ['cm', 'CM', 0, 66, -15.7], ['cm2', 'CM', 1, null], ['cl', 'CB', 0, null]], line: 25, mid: 35 }) };
+for(const k in tri) info('TRIANGLE ' + k + ': ' + fmt(tri[k]));
+{ const t = tri.s1; ok(t.fl && t.fl.job === 'UNDERLAP' && inn(t.fl) > inn(t.lw) + 3 && inn(t.fl) < inn(t.cm) - 3 && t.fl.u > t.cm.u + 10 && t.lw.job === 'HOLDLINE' && inn(t.lw) < 5 && t.lw.u < 79.3 && t.lw.u > t.cm.u + 3,
+  `1. FINAL THIRD, the midfielder on it inside (${inn(t.cm)} m in), the winger out on the line: the left-back goes UNDER the winger (${t.fl.job} ${t.fl.u}, ${inn(t.fl)} m in), and the winger holds the line, back a step towards the ball (${t.lw.job} ${t.lw.u}, ${inn(t.lw)} m in; he was at 79.3)`); }
+{ const t = tri.s4; ok(t.cl && t.cl.job === 'OVERLAP' && inn(t.cl) < 8 && t.lw.job === 'INSIDE' && inn(t.lw) > 9 && inn(t.lw) < 15 && t.cl.u > t.lw.u,
+  `4. BUILDING UP, the same: the winger comes in off the line (${t.lw.job} ${t.lw.u}, ${inn(t.lw)} m in) and the back three's left man goes on down it past him (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in)`); }
+{ const t = tri.s2; ok(t.cl && t.cl.job === 'OVERLAP' && inn(t.cl) < inn(t.cm) - 5 && t.cl.u > t.cm.u + 2 && t.lw.job === 'INSIDE',
+  `2. the midfielder on it out wide (${inn(t.cm)} m in), room round him: round the outside (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in), the winger inside (${t.lw.job} ${inn(t.lw)} m in)`); }
+{ const t = tri.s3; ok(t.cl && t.cl.job === 'UNDERLAP' && inn(t.cl) > inn(t.cm) + 5 && inn(t.cl) < 16 && t.cl.u > t.cm.u - 2,
+  `3. ... on the touchline (${inn(t.cm)} m in), no room: under him (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in)`); }
+const shortOf = t => [t.cm, t.cm2].find(j => j && j.job === 'SHORT') || t.cm;
+{ const t = tri.s5, m = shortOf(t); ok(t.cl && t.cl.job === 'OVERLAP' && inn(t.cl) < inn(t.lw) - 5 && t.cl.u > t.lw.u + 8 && m.job === 'SHORT' && Math.abs(m.u - t.lw.u) < 5 && inn(m) > 18 && inn(m) < 25,
+  `5. the winger on it out wide, room round him: round the outside (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in), and the midfielder nearest comes SHORT, level with the ball (${m.job} ${m.u}, ${inn(m)} m in; the ball at ${t.lw.u}), not up at 63`); }
+{ const t = tri.s6, m = shortOf(t); ok(t.cl && t.cl.job === 'UNDERLAP' && inn(t.cl) > inn(t.lw) + 5 && t.cl.u > t.lw.u + 8 && m.job === 'SHORT' && Math.abs(m.u - t.lw.u) < 5,
+  `6. ... on the touchline, no room: under him (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in), the midfielder SHORT (${m.job} ${m.u}, ${inn(m)} m in)`); }
+
+// --- AFTER THE RUN (v301): the back three's left man on his run, then the ball goes back inside -- he holds his width at
+// his depth; kept in their half 4 s, the swap sticks (he's the winger, the winger inside); switched to the far side he
+// tucks in as the third man of the line; lost up the pitch, a central midfielder stands in his place till he's back ---
+const aft = await page.evaluate(() => { const T = window.__T; T.setTeamForm('G', 'atk', '3-2-3'); window.__plain(); T.reset(); window.__clearIns(); T.TI().G.dover = 'build';
+  window.__liv(); window.__city(25, [-10, 2, 12], 35);
+  const cm = window.__by('G', 'CM', 'atk', 0), cl = window.__by('G', 'CB', 'atk', 0), lw = window.__men('G').find(m => T.posOf(m, 'atk') === 'W' && T.wideSide(m) < 0);
+  const J = q => { const S = T.PLAN().G, a = S.pos.get(q);   // (before the supports and the runs)
+ if(!a) return null; const [u, w] = window.__uw('G', a.x, a.y); return { job: a.job, u, w }; };
+  const step = (u, w, dt) => { T.adv(dt); window.__at(cm, u, w); window.__give(cm); T.teamPlan('G', 1 / 60); };
+  const out = {};
+  window.__at(lw, 66, -32); step(60, -26, 0.02); out.run = J(cl);
+  window.__at(cl, 73, -30); step(60, -2, 0.3); out.hold = J(cl);
+  step(60, -2, 1.0); out.hold2 = J(cl);
+  step(46, -2, 3.0); out.back = J(cl);
+  // the swap: the ball kept in their half
+  T.reset(); window.__liv(); window.__city(25, [-10, 2, 12], 35); window.__at(lw, 66, -32);
+  step(60, -26, 0.02); for(let i = 0; i < 9; i++) step(60, -26, 0.5); window.__at(cl, 73, -30); step(60, -2, 0.3); out.swap = J(cl); out.swapW = J(lw);
+  step(60, 24, 0.3); out.tuck = J(cl);
+  // lost with him up there
+  step(60, -26, 0.3); window.__at(cl, 75, -30); step(60, -26, 0.02);
+  const away = cl.ovAway != null; const o = window.__men('R').find(q => q.role !== 'GK'); window.__at(o, 40, 0); window.__give(o);
+  const mids = window.__men('G').filter(q => q.role === 'MID' && !['W', 'WM'].includes(T.posOf(q, 'atk')));
+  const sp = T.blockSpot(cl), cov = mids.map(q => ({ q, b: T.blockSpot(q) })).find(x => x.b.cover === cl);
+  out.cover = { away, has: !!cov, d: cov ? +(Math.hypot(cov.b.x - sp.x, cov.b.y - sp.y) / T.MK).toFixed(1) : null, pos: cov ? T.posOf(cov.q, 'def') : null };
+  window.__at(cl, 0, 0); const back = T.blockSpot(cl); cl.x = back.x; cl.y = back.y;
+  out.coverAfter = mids.some(q => T.blockSpot(q).cover === cl); out.awayAfter = cl.ovAway;
+  return out; });
+info('AFTER THE RUN: ' + JSON.stringify(aft));
+ok(aft.run && (aft.run.job === 'OVERLAP' || aft.run.job === 'UNDERLAP') && aft.hold && aft.hold.job === 'WIDTH' && Math.abs(aft.hold.u - 73) < 2 && aft.hold.w < -28 && aft.hold2.job === 'WIDTH' && Math.abs(aft.hold2.u - 73) < 2,
+  `not found, the ball back inside: he holds his width where he is (${aft.hold && aft.hold.job} ${aft.hold && aft.hold.u},${aft.hold && aft.hold.w}; a second on, ${aft.hold2 && aft.hold2.job} ${aft.hold2 && aft.hold2.u}) -- not straight back (his run: ${aft.run && aft.run.job})`);
+ok(aft.back && aft.back.job === 'REST', `the ball 27 m behind him, 4 s on: back in the line (${aft.back && aft.back.job} ${aft.back && aft.back.u})`);
+ok(aft.swap && aft.swap.job === 'WIDTH' && aft.swap.w < -28 && aft.swap.u > 58 && aft.swap.u < aft.hold.u - 4 && aft.swapW && aft.swapW.job === 'INSIDE',
+  `the ball kept in their half 4 s: the swap sticks -- he's out wide where the winger stands (${aft.swap && aft.swap.job} ${aft.swap && aft.swap.u},${aft.swap && aft.swap.w}; holding, he was up at ${aft.hold && aft.hold.u}), the winger inside (${aft.swapW && aft.swapW.job} ${aft.swapW && aft.swapW.w})`);
+ok(aft.tuck && aft.tuck.job === 'REST' && Math.abs(aft.tuck.w + 18) < 1.5, `switched to the far side: he tucks in, the third man of the line (${aft.tuck && aft.tuck.job} ${aft.tuck && aft.tuck.u},${aft.tuck && aft.tuck.w}: 18 m from the middle)`);
+ok(aft.cover.away && aft.cover.has && aft.cover.d < 1 && !aft.coverAfter && aft.awayAfter == null,
+  `lost with him up the pitch: a central midfielder (${aft.cover.pos}) stands in his place in the line (${aft.cover.d} m off it), and stops once he's back (${aft.coverAfter ? 'still' : 'stopped'})`);
 
 // --- THE PANEL: the wide men's rows by the shape ---------------------------------------------------------------------------
 const rows = await page.evaluate(() => { const T = window.__T, r = f => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'atk', 'mti', false, null, '', T.tiHas(f)); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); };

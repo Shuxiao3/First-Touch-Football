@@ -12483,6 +12483,7 @@
     return {kind:'shot', key:'s', P:xg, v:1, loss:0.003, ev:xg-(1-xg)*0.003, rel:true};
   }
   function obCrossOpt(p,C){
+    if(ovAwayNow(p) && C.atk*(C.gx-p.x)<OVT.cutDepth*MK) return null;   // (v301: played in on his run, within cutDepth m of their goal line: he cuts it back, not crosses)
     const X=obCrossAt(C,p.x,p.y); if(!X) return null;
     let pc=X.P;
     for(const o of C.opps) if(C.atk*(o.x-p.x)>0&&C.atk*(o.x-p.x)<110&&Math.abs(o.y-p.y)<70){ pc*=0.6; break; }   // a man right in front to block it
@@ -12699,9 +12700,9 @@
     else { const k=1-Math.exp(-de/0.9); e.x+=(ball.x-e.x)*k; e.y+=(ball.y-e.y)*k; }
     return e;
   }
-  function mkPlanState(){ return {t:-1, jobs:new Map(), last:null, lastT:-9, sup:[], supT:-9, supC:null, runs:[], runGapT:-9}; }
+  function mkPlanState(){ return {t:-1, jobs:new Map(), last:null, lastT:-9, sup:[], supT:-9, supC:null, runs:[], runGapT:-9, ov:new Map()}; }
   const PLAN={G:mkPlanState(), R:mkPlanState()};
-  const JOB_PRI={RUN:6, SUPPORT:5, REST:4, PIVOT:4, BUILD:4, INVERT:4, NEARPOST:3, FARPOST:3, BOXMID:3, BOXBACK:3, BOXEDGE:3, BOX:3, BACKPOST:3, CUTBACK:3, LATE:3, PIN:3, TARGET:3, OVERLAP:3, WIDTH:2, INSIDE:2, SECOND:2, FALSE9:2, FREE:2, HOLE:2, POCKET:1};
+  const JOB_PRI={RUN:6, SUPPORT:5, REST:4, PIVOT:4, BUILD:4, INVERT:4, NEARPOST:3, FARPOST:3, BOXMID:3, BOXBACK:3, BOXEDGE:3, BOX:3, BACKPOST:3, CUTBACK:3, LATE:3, PIN:3, TARGET:3, OVERLAP:3, UNDERLAP:3, OUTLET:3, HOLDLINE:3, SHORT:4, WIDTH:2, INSIDE:2, SECOND:2, FALSE9:2, FREE:2, HOLE:2, POCKET:1};
   // WAITING FOR A CROSS: with the ball out wide in their third, the men going in the box -- the forwards, a midfielder
   // told to get in it, the far winger come in to the back post -- wait where a cross can find them: one man on his own in
   // the middle of the box; two, one favouring each post; three, the posts and one in the middle a little further out,
@@ -12728,6 +12729,25 @@
   const wideSide=q=>Math.sign((q.slotAtk?q.slotAtk.wide:q.wide)||0)||(q.homeY<YC?-1:1);
   // past the man on the ball (c) on flank s: 8 m outside him if there's 9 m between him and the line, else 9 m inside him
   const OV_BUILD=38, OV_FINAL=58, OV_LINE=1.5;   // (v299, the overlap sheet: the overlap from 38 m IN BUILD-UP and 58 m FINAL THIRD, and as near as 1.5 m to the touchline -- it was 2.5)
+  // (v301) THE TRIANGLE AND AFTER THE RUN, from the Coaching the Overlap sheet and the snapshots drawn on it (metres;
+  // the T's seconds; sprintStam a share of his legs). See teamPlan, planRun, planSupport, obCrossOpt, aiBrain, blockSpot
+  const OVT={laneW:15.5, wAheadHold:15, wHigh:6, wLine:3, wIn:13, outBack:8, outIn:6, under:12, wideLine:5.7, runB:13, runF:19, byline:6.5,
+    room:9, wInU:13, wInV:12, runPast:4, cmAhead:2, cmLane:21, holdT:3, dropBack:20, cutDepth:11, tuckIn:18, sprintStam:0.30, coverTo:8, swapT:4, resetLine:45, stam:0, hold:0};
+  const OV_RUNS=new Set(['OVERLAP','UNDERLAP','OUTLET']);   // (the jobs of a man of the back line the overlap's on for)
+  const ovAwayNow=p=>p.ovAway!=null && simNow-p.ovAway<8;   // (up the pitch from his run in the last 8 s: see teamPlan's end)
+  // LOST WITH HIM UP THE PITCH (v301): the holding midfielder -- the DM, else the central midfielder nearest -- stands in
+  // the gap he's left, at his place in the line, till he's back within coverTo m of it
+  function ovCoverFor(p){
+    if(!oppHasBallTeam(p.team)) return null;
+    const mates=teamOf(p.team), used=new Set();
+    for(const fb of mates){ if(fb.role!=='DEF' || !ovAwayNow(fb)) continue;
+      const sp=blockSpot(fb); if(Math.hypot(fb.x-sp.x,fb.y-sp.y)<OVT.coverTo*MK){ fb.ovAway=null; continue; }
+      const mids=mates.filter(q=>q.role==='MID' && !isWideMan(q) && !used.has(q) && q.state==='normal');
+      const cv=mids.find(q=>q.slotDef&&q.slotDef.pos==='DM') || mids.sort((a,b)=>Math.abs(a.y-sp.y)-Math.abs(b.y-sp.y))[0];
+      if(!cv) continue; used.add(cv);
+      if(cv===p) return {x:sp.x, y:sp.y, track:null, cover:fb}; }
+    return null;
+  }
   const overlapY=(c,s)=>{ const cw=s*(c.y-YC); return YC+s*(FH/2-cw>9*MK ? Math.min(cw+8*MK,FH/2-OV_LINE*MK) : cw-9*MK); };
   // THE STYLES IN THE PLAN: every style plays to it, each with its own settings --
   //  sup: how many men are always on for a pass from the man on the ball, and ring: how far off him (px)
@@ -12777,19 +12797,33 @@
     // (ovU), FINAL THIRD from 58 m (v299: they were 41.9 and 64.8). A back three's outside man is otherwise in the back line.
     // THE INVERTED FULL-BACK (v118) doesn't go up his flank: once we're out of our first quarter, he steps in off it into
     // midfield, beside the pivot (INVERT, below) -- unless his side's full-backs are told to STAY BACK
-    const wbs=[], invs=[], ovs=new Set();
-    const ovOut=q=>{ const sd=wideSide(q), j=S.last&&S.last.get(q); return sd===bs && Math.sign(B.y-YC)===sd && Math.abs(B.y-YC)>FH*(j&&j.job==='OVERLAP'?0.10:0.17); };
+    const wbs=[], invs=[], ovs=new Set(), tucks=[];
+    const going=q=>{ const j=S.last&&S.last.get(q); return !!(j&&OV_RUNS.has(j.job)); };
+    const ovOut=q=>{ const sd=wideSide(q); return sd===bs && Math.sign(B.y-YC)===sd && Math.abs(B.y-YC)>FH*(going(q)?0.10:0.17); };
     const ovU=R=>R==='attack'?OV_BUILD*MK:OV_FINAL*MK;   // (v299, the overlap sheet: 38 and 58 m from our goal line -- it was 42% and 65% of the pitch, 41.9 and 64.8 m)
     if(!kpPhase && defs.length>=3){
       for(const q of [defs[0],defs[defs.length-1]]){ const fb=posOf(q,'atk')==='FB', R=insOf(q,'fbRuns');
         if(R==='back') continue;
         if(fb && q.style==='invfb'){ if(uB>FW*0.27) invs.push(q); continue; }
-        if(ovOut(q) && uB>ovU(R)){ wbs.push(q); ovs.add(q); }
+        if(ovOut(q) && uB>ovU(R)-(going(q)?OVT.hold*MK:0) && (going(q)||!OVT.stam||q.stamina*100>=OVT.stam) && ![...ovs].some(o=>wideSide(o)===wideSide(q))){ wbs.push(q); ovs.add(q); }   // (v301: OVT.hold and OVT.stam, both off; one man a flank)
         else if(fb && (R==='attack' ? uB>FW*0.36 : uB>FW*0.66)) wbs.push(q); }
-      while(wbs.length+invs.length && defs.length-wbs.length-invs.length<1){ const g=(invs.length?invs:wbs).pop(); ovs.delete(g); }
+      // (v301) AFTER THE RUN (S.ov: who's been on one, since when). Not found, or the ball gone back inside, he holds his
+      // width (OVT.holdT s), then goes back once the ball's dropBack m behind him; the ball kept in their half swapT s,
+      // the swap sticks -- he plays as the winger, the winger inside; switched to the far side, he tucks in as the third
+      // man of the back line (tuckIn m from the middle). All of it ends with the ball back behind resetLine m, or lost.
+      if(simNow-S.lastT>2 || uB<OVT.resetLine*MK) S.ov.clear();
+      for(const [q,e] of S.ov){ if(!defs.includes(q)){ S.ov.delete(q); continue; }
+        e.h0=uB>FW/2?(e.h0??simNow):null; if(e.h0!=null && simNow-e.h0>=OVT.swapT) e.swap=true;
+        if(ovs.has(q)){ e.mode=null; continue; }
+        const far=Math.sign(B.y-YC)===-e.side && Math.abs(B.y-YC)>FH*0.17;
+        const mode=far?'tuck':e.swap?'swap':(simNow-e.last<OVT.holdT || U(q.x)-uB<OVT.dropBack*MK)?'hold':null;
+        if(!mode){ S.ov.delete(q); continue; }
+        if(mode==='hold' && e.mode!=='hold') e.hu=U(q.x);
+        e.mode=mode; if(mode==='tuck'){ if(wbs.includes(q)) wbs.splice(wbs.indexOf(q),1); tucks.push(q); } else if(!wbs.includes(q)) wbs.push(q); }
+      while(wbs.length+invs.length && defs.length-wbs.length-invs.length<1){ const g=(invs.length?invs:wbs).pop(); ovs.delete(g); const e=S.ov.get(g); if(e) e.mode=null; }
       defs=defs.filter(q=>!wbs.includes(q)&&!invs.includes(q)); wides.push(...wbs);
     }
-    const ovSide=new Set([...ovs].map(wideSide));   // (a flank with a man overlapping: its wide man, unless told to stay wide, comes in off the line for him)
+    const ovSide=new Set([...ovs, ...wbs.filter(q=>{ const e=S.ov.get(q); return e&&(e.mode==='hold'||e.mode==='swap'); })].map(wideSide));   // (v301: and his, holding or swapped)   // (a flank with a man overlapping: its wide man, unless told to stay wide, comes in off the line for him)
     const sts=mates.filter(q=>q.role==='ATT'&&!isWideMan(q));
     let inside=mates.filter(q=>q.role==='MID'&&q!==pivot&&!isWideMan(q));
     // HOLDING WITH THE PIVOT: a midfielder told to stay back -- and, in a counter-attacking side's settled play, the
@@ -12832,6 +12866,7 @@
         if(f!==0 && Math.sign(f)!==bsd && insOf(q,'cbWidth')==='wide') y+=Math.sign(f)*FH*0.09;
         else if(f!==0 && n>=3 && Math.sign(f)===bsd && q.style==='widecb' && uB>FW*0.45) u=Math.max(u, Math.min(uB-220, FW*Math.min(0.55,cap-0.05)));   // (a wide CB on the ball's side, a back three's outside man: up behind the play -- v118)
         set(q, u, y, 'REST'); });
+      for(const q of tucks) if(defs.includes(q)) set(q, uCB, YC+wideSide(q)*OVT.tuckIn*MK, 'REST');   // (v301: tucked in, the third man of the line)
     }
     // THE PIVOT, and anyone holding with him (beside him, a touch deeper)
     // (v132: the pivot stands 14 m off the back line once we're settled, 18 m building from the back -- it was 11 and 13,
@@ -12863,8 +12898,48 @@
     // not out on his touchline -- read off the ball itself, not the slow read of the play
     const nb=(ball.thru&&simNow<ball.thru.until)?ball.thru:ball, nearBox=!kpPhase && U(nb.x)>FW-26*MK && Math.abs(nb.y-YC)<PA_HW+4*MK;
     S.nearBox=nearBox;
+    // (v301) THE TRIANGLE: with the overlap on, the man going (f), the man on the ball and the wide man on that flank play
+    // off each other by where they stand (the Coaching the Overlap sheet, and the six snapshots drawn on it). OVT: metres.
+    //  A MIDFIELDER ON THE BALL, INSIDE (laneW m or more off his line): the winger out on the line, in their third he holds
+    //  it a step up the pitch (wHigh) and f goes UNDER him, between him and the ball (UNDERLAP); building up, the winger
+    //  comes in off the line (wInV m in, wInU m up) and f goes on down it past him. The winger inside already: f down the line.
+    //  A MIDFIELDER ON THE BALL, OUT WIDE: a winger wAheadHold m or more up the line keeps it and f is the outlet inside the
+    //  ball (OUTLET); else the winger comes inside and f goes round the outside (room m to the line), or under him.
+    //  THE WINGER ON THE BALL, OUT WIDE: f round him or under him the same way, and the midfielder on that side comes SHORT,
+    //  level with the ball and cmLane m in; cut inside, f goes down the line and the midfielder's underneath him.
+    //  THE MAN GOING ON THE BALL HIMSELF: the winger holds the line if he's wHigh m up it, else comes inside.
+    //  The runs go runB m past the ball building up, runF in their third, no nearer their goal line than byline m.
+    const tri=new Map();
+    if(!kpPhase) for(const f of ovs){ const side=wideSide(f); if(Math.sign(c.y-YC)!==side) continue;
+      const dl=q=>FH/2-side*(q.y-YC), at=d=>YC+side*(FH/2-clamp(d,OV_LINE*MK,FH/2));   // (px in from the touchline, and back)
+      const flank=wides.filter(q=>q!==f && !wbs.includes(q) && wideSide(q)===side).sort((a,b)=>(a.role==='ATT'?0:1)-(b.role==='ATT'?0:1));
+      const cW=c!==f && c.role!=='DEF' && (flank.includes(c) || isWideMan(c)), w=cW?c:(flank[0]||null);   // (a wide man on the ball on this flank, his own or switched over to it)
+      const wps=w?posOf(w,'atk'):'', stayW=!!w && insOf(w,wps==='W'?'wWidth':'wmWidth')==='wide';
+      const dC=dl(c), cWide=dC<OVT.laneW*MK, room=dC>OVT.room*MK, third=uB>FW*2/3, cCM=c.role==='MID'&&!isWideMan(c);
+      const run=m=>clamp(uBk+m*MK, uCB+300, Math.max(uCB+300, Math.min(uOn, FW-OVT.byline*MK))), ru=run(third?OVT.runF:OVT.runB);
+      const T=(q,u,y,job)=>{ if(q && q!==c) tri.set(q,{u,y,job}); };
+      const inSpot=()=>[clamp(Math.max(uBk+SP.wideAdv*0.5, wps==='W'?FW*0.46:FW*0.38, uB+OVT.wHigh*MK), uCB+380, uOn), at(Math.max(FH/2-FH*wy(0.22), dC+8*MK))];
+      const hold=keep=>T(w, clamp(Math.max(keep?Math.min(U(w.x),uB+OVT.wAheadHold*MK):0, uB+OVT.wHigh*MK), uCB+380, uOn), at(OVT.wLine*MK), 'HOLDLINE');   // (keep: where he is; else back to wHigh up from the ball, for the man going under him)
+      const under=()=>at(cWide?Math.max(OVT.under*MK, dC+OVT.outIn*MK):clamp(OVT.under*MK, w?dl(w)+4*MK:0, dC-4*MK));
+      if(c===f){ if(w){ if(dl(w)<OVT.laneW*MK && U(w.x)-uB>=OVT.wHigh*MK) hold(true); else if(!stayW) T(w, ...inSpot(), 'INSIDE'); } continue; }
+      if(cCM){ const wWide=!!w && (stayW || dl(w)<OVT.laneW*MK);
+        if(!cWide){
+          if(wWide && (third||stayW)){ T(f, ru, under(), 'UNDERLAP'); hold(false); }
+          else if(wWide){ const wu=clamp(uB+OVT.wInU*MK, uCB+380, uOn); T(w, wu, at(OVT.wInV*MK), 'INSIDE'); T(f, Math.max(ru, Math.min(wu+OVT.runPast*MK, run(99))), at(OVT.wideLine*MK), 'OVERLAP'); }
+          else { T(f, ru, at(OVT.wideLine*MK), 'OVERLAP'); if(w) T(w, ...inSpot(), 'INSIDE'); } }
+        else if(wWide && (stayW || U(w.x)-U(c.x)>=OVT.wAheadHold*MK)){ hold(true); T(f, clamp(uB-OVT.outBack*MK, uCB+130, uOn), at(dC+OVT.outIn*MK), 'OUTLET'); }
+        else { T(f, ru, room?overlapY(c,side):under(), room?'OVERLAP':'UNDERLAP'); if(w && !stayW) T(w, ...inSpot(), 'INSIDE'); }
+      } else if(cW){
+        const m=[...inside.filter(q=>posOf(q,'atk')!=='AM'), ...holds, ...(pivot?[pivot]:[])].sort((a,b)=>Math.abs(a.y-c.y)-Math.abs(b.y-c.y))[0];   // (the central midfielder nearest the ball's flank, the holder too)
+        if(!cWide){ T(f, ru, at(OVT.wideLine*MK), 'OVERLAP'); if(m && !boxPhase) T(m, clamp(uB-OVT.outBack*MK, uCB+220, uOn), at(dC+(OVT.outIn+2)*MK), 'SHORT'); }
+        else { T(f, ru, room?overlapY(c,side):under(), room?'OVERLAP':'UNDERLAP'); if(m && !boxPhase) T(m, clamp(uB+OVT.cmAhead*MK, uCB+220, uOn), at(Math.max(OVT.cmLane*MK, dC+8*MK)), 'SHORT'); }
+      } }
     for(const side of [-1,1]){
       wides.filter(q=>wideSide(q)===side).sort((a,b)=>(a.role==='ATT'?0:1)-(b.role==='ATT'?0:1)).forEach((q,k)=>{
+        const tj=tri.get(q); if(tj){ set(q, tj.u, tj.y, tj.job); return; }   // (v301: his part in the triangle -- near their box too, not round the outside onto the man going)
+        const oe=wbs.includes(q)&&!ovs.has(q)?S.ov.get(q):null;   // (v301: after his run -- holding his width, or swapped on with the winger)
+        if(oe && oe.mode==='hold'){ set(q, clamp(oe.hu, uCB+300, uOn), YC+side*(FH/2-OVT.wideLine*MK), 'WIDTH'); return; }
+        if(oe && oe.mode==='swap'){ set(q, clamp(Math.max(uBk+SP.wideAdv, FW*0.46), uCB+300, uOn), YC+side*FH*wy(SP.wideY), 'WIDTH'); return; }
         if(wbs.includes(q)){ const R=insOf(q,'fbRuns'), over=ovs.has(q), cw=Math.sign(c.y-YC)===side && Math.abs(c.y-YC)>FH*0.18;
           set(q, clamp(over?uBk+150:R==='attack'?uB-60:uB-170, uCB+300, uOn), over&&cw?overlapY(c,side):YC+side*FH*wy(0.42), over?'OVERLAP':'WIDTH'); return; }   // (overlapping the man on the ball out wide: past him -- overlapY)
         const ps=posOf(q,'atk'), wd=ps==='W'?insOf(q,'wWidth'):ps==='WM'?insOf(q,'wmWidth'):'bal', sp=ps==='W'?insOf(q,'wSupport'):ps==='WM'?insOf(q,'wmSupport'):'bal';
@@ -12926,6 +13001,7 @@
         set(q, clamp(uol-250, uP+200, uOn-60), clamp(YC+(B.y-YC)*0.3+(Math.sign(q.homeY-YC)||0)*FH*0.08*wf, YC-FH*0.25, YC+FH*0.25), 'HOLE');
       else if(SP.second && !kpPhase) set(q, clamp(uol-280, uP+160, uOn-60), YC+side*FH*0.14*wf, 'SECOND');
       else set(q, clamp(Math.max(uBk+(SP.brk?320:120)-back,FW*0.36), uP+200-back*0.5, uOn-120-back), YC+side*FH*0.17*wf, 'INSIDE'); }   // (on the break: up past the ball, in support)
+    for(const [q,tj] of tri) if(tj.job==='SHORT') set(q, tj.u, tj.y, 'SHORT');   // (v301: the midfielder in the triangle -- over his PIVOT or INSIDE spot)
     // THE BOX, FOR A CROSS: everyone going in waits where a cross can find him (boxSlots)
     S.box=boxPhase; if(boxPhase) boxSlots(S,U,uOn,sc);
     // RUNS and SUPPORT
@@ -12953,6 +13029,13 @@
       const mv=A.pri>=Bj.pri?Bj:A, sg=mv===Bj?1:-1, ux=d>1?dx/d*sg:0, uy=d>1?dy/d*sg:sg;
       mv.a.x=clamp(mv.a.x+ux*(need-d),40,FW-40); mv.a.y=clamp(mv.a.y+uy*(need-d),45,FH-45);
     }
+    // (v301) THE RUN: he goes at a sprint, a long way short of it; on it, he's in S.ov (see AFTER THE RUN) -- and, up the
+    // pitch, ovAway: lost there, he's the man the holding midfielder covers for (blockSpot) till he's back
+    for(const q of ovs){ const a=S.jobs.get(q); if(!a || !OV_RUNS.has(a.job)) continue;
+      if(a.job!=='OUTLET' && atk*(a.x-q.x)>8*MK) a.sprint=true;
+      if(a.job==='OUTLET') continue;
+      const e=S.ov.get(q)||{t0:simNow, side:wideSide(q), h0:null, swap:false, mode:null}; e.last=simNow; S.ov.set(q,e); }
+    for(const q of mates) if(q.role==='DEF' && S.ov.has(q) && U(q.x)>uCB+10*MK){ const a=S.jobs.get(q); if(!a||a.job!=='REST') q.ovAway=simNow; }
     S.last=S.jobs; S.lastT=simNow;
     return S;
   }
@@ -13006,7 +13089,9 @@
       if(q.role==='MID' && !isWideMan(q) && (uF<FW/3 || (c.role==='DEF' && uF<FW*0.55))){ if(u<uF+130) return 99; if(u<uF+250) pen+=SUP_MID; }
       if(j && S.box && BOX_SPOT.has(j.job)) return 99;                         // waiting in the box for the cross: he stays there
       if(j && S.nearBox && j.job==='BACKPOST') return 99;                       // (in at the back post with the ball through near the box: the same)
-      if(j && j.job==='OVERLAP' && q.role==='DEF') return 99;                   // (v284: a man of the back line on his overlap: not back for a pass behind it)
+      if(j && (j.job==='OVERLAP'||j.job==='UNDERLAP'||j.job==='OUTLET') && q.role==='DEF') return 99;   // (v284: a man of the back line on his overlap: not back for a pass behind it -- v301: nor under it, nor the outlet he is already)
+      if(j && j.job==='SHORT') return 99;                                       // (v301: the midfielder in the triangle, short for the winger already)
+      if(j && j.job==='HOLDLINE') pen+=1.5;                                     // (v301: the winger holding the line for the man going under him)
       if(j && (j.job==='BACKPOST'||j.job==='CUTBACK')) pen+=1.2;
       if(j && (j.job==='PIN'||j.job==='TARGET')) pen+=1.5;                      // the man pinning their line stays on it
       if(q===hold && Math.abs(y-YC)>FH*0.30) pen+=0.6;
@@ -13144,27 +13229,28 @@
         for(const q of teamOf(team)){
           if(q===c||q===controlled||q.state!=='normal'||q.runCd>0||inOffsidePos(q)||S.runs.some(R=>R.p===q)) continue;
           const j=S.jobs.get(q); if(!j) continue;
-          if(q.role==='DEF' && j.job!=='OVERLAP') continue;                      // (a full-back only on his overlap)
+          if(q.role==='DEF' && j.job!=='OVERLAP' && j.job!=='UNDERLAP') continue;   // (a full-back only on his overlap -- v301: or under it)
           const pa=posOf(q,'atk'), nr=pa==='ST'?insOf(q,'stRuns'):pa==='W'?insOf(q,'wSupport'):pa==='WM'?insOf(q,'wmSupport'):cenMid(pa)?insOf(q,'cmSupport'):'bal';
           if(nr==='short'||nr==='back'||nr==='target'||nr==='false9') continue;  // told to come short, stay back, hold it up or drop deep: no runs
-          let kind=j.job==='PIN'?2 : j.job==='OVERLAP'?1.6 : j.job==='WIDTH'?(wideSide(q)===Math.sign(c.y-YC)?1.5:0.6) : j.job==='POCKET'?1 : j.job==='INSIDE'?0.8 : j.job==='LATE'?1.4 : j.job==='SECOND'||j.job==='HOLE'?0.9 : 0;
+          let kind=j.job==='PIN'?2 : j.job==='OVERLAP'||j.job==='UNDERLAP'?1.6 : j.job==='HOLDLINE'?1.2 : j.job==='WIDTH'?(wideSide(q)===Math.sign(c.y-YC)?1.5:0.6) : j.job==='POCKET'?1 : j.job==='INSIDE'?0.8 : j.job==='LATE'?1.4 : j.job==='SECOND'||j.job==='HOLE'?0.9 : 0;
           if(!kind) continue;
           const go=nr==='run'||(nr==='fwd'&&U(c.x)>FW*0.5); if(go) kind+=1.5;  // told to run in behind (a wide midfielder told FORWARD, once we're up the pitch)
           if(q===passer && (q.role==='ATT'||isWideMan(q)||nr==='run') && atk*(c.x-q.x)>0) kind+=1.2;   // he's just played it forward: he goes again
-          const reach=(j.job==='PIN'?330:(j.job==='WIDTH'||j.job==='OVERLAP')?600:j.job==='POCKET'?400:300)*Math.max(1,eager)*(go?1.3:1)*iqK(q,0.75,1.2);   // (v211: seen from further off the better his Off IQ)
+          const reach=(j.job==='PIN'?330:(j.job==='WIDTH'||j.job==='OVERLAP'||j.job==='UNDERLAP'||j.job==='HOLDLINE')?600:j.job==='POCKET'?400:300)*Math.max(1,eager)*(go?1.3:1)*iqK(q,0.75,1.2);   // (v211: seen from further off the better his Off IQ)
           const toLine=uol-U(q.x); if(toLine<-15 || toLine>reach) continue;
           const st=q.role==='ATT'&&!isWideMan(q); let g=runGap(team,q,st?PA_HW-60:null,runNeedOf(q)), fromGap=!!g;   // (v211: the gap he sees; fromGap: his lane is it, to keep)
-          if(!g){ if(j.job!=='PIN'&&j.job!=='OVERLAP') continue; g={y:q.y}; }
+          if(!g){ if(j.job!=='PIN'&&j.job!=='OVERLAP'&&j.job!=='UNDERLAP') continue; g={y:q.y}; }
           // the lane: an overlap goes down the line (so does a wide midfielder told FORWARD and WIDE); a wide man told to
           // play narrow or cut inside runs in towards goal; a forward bends in a little, and towards the space behind a
           // man of theirs who's stepped out to the ball near him
           const wdq=pa==='WM'?insOf(q,'wmWidth'):pa==='W'?insOf(q,'wWidth'):'bal';
           let ly=clamp(st?g.y+(YC-g.y)*0.3:g.y,60,FH-60);
           if(st && eng && Math.abs(eng.y-ly)<15*MK) ly=clamp(ly+(eng.y-ly)*0.4,g.lo!=null?g.lo:60,g.hi!=null?g.hi:FH-60);
-          if(j.job==='OVERLAP'||(pa==='WM'&&nr==='fwd'&&wdq==='wide')){ ly=YC+wideSide(q)*FH*0.40; fromGap=false; }
+          if(j.job==='OVERLAP'||j.job==='HOLDLINE'||(pa==='WM'&&nr==='fwd'&&wdq==='wide')){ ly=YC+wideSide(q)*FH*0.40; fromGap=false; }
+          else if(j.job==='UNDERLAP'){ ly=j.y; fromGap=false; }   // (v301: under him, down his own lane)
           else if((pa==='WM'&&wdq==='narrow')||(pa==='W'&&wdq==='inside')){ ly=YC+wideSide(q)*FH*0.12; fromGap=false; }
           // (never a run straight at the man on the ball: him out wide on this man's flank, it goes on past him -- overlapY)
-          if(!st && Math.abs(c.y-YC)>FH*0.18 && wideSide(q)===Math.sign(c.y-YC) && Math.abs(ly-c.y)<8*MK){ ly=overlapY(c,wideSide(q)); fromGap=false; }
+          if(!st && j.job!=='UNDERLAP' && Math.abs(c.y-YC)>FH*0.18 && wideSide(q)===Math.sign(c.y-YC) && Math.abs(ly-c.y)<8*MK){ ly=overlapY(c,wideSide(q)); fromGap=false; }
           if(S.runs.some(R=>Math.abs((R.ly??R.y)-ly)<FH*0.25)) continue;        // a second run goes down another lane
           const L={x:U(Math.min(uol+230,FW-140)), y:ly};
           // landing near their goal: in towards it -- into the box -- not on down the line (an overlap, or a man told to stay wide, excepted)
@@ -13914,6 +14000,7 @@
         const partnerOnIt = p.role==='DEF' && teamOf(p.team).some(q=>q!==p && q.role==='DEF' &&
           (q===engager || dist(q,c)<dist(p,c)-25) && (q!==controlled || dist(q,c)<220));
         const spot=blockSpot(p); let mk=null;                // my place in the block (with a runner in my zone, if any)
+        if(p.ovAway!=null && Math.hypot(p.x-spot.x,p.y-spot.y)<OVT.coverTo*MK) p.ovAway=null;   // (v301: back from his run)
         let pairSpot=null;
         if(partnerOnIt){
           const otherCover=teamOf(p.team).some(q=>q!==p && q!==engager && q.role==='DEF' && dist(q,c)<dist(p,c));
@@ -14294,6 +14381,7 @@
   // my spot in the block; .track: the runner I've picked up in my zone, if any
   function blockSpot(p){
     const B=defBlock(p.team), s=p.slotDef||p, role=s.role, n=Math.max(1,s.lineSize||1), mates=teamOf(p.team), dtac=TAC[p.team].def;
+    if(role==='MID' && !isWideMan(p)){ const cv=ovCoverFor(p); if(cv) return cv; }   // (v301: covering a man of the back line caught up the pitch)
     let u = role==='DEF'?B.uD : role==='MID'?B.uM : B.uF;
     // A FOUR-LINE SHAPE'S OTHER MIDFIELD LINE (v127: lineMz): halfway back to the back line -- the screen in front of it --
     // or halfway up to the forwards, behind them. Two wide midfielders on their own in a line spread as a four would
@@ -16246,7 +16334,7 @@
         const onCounter  = transitionT[p.team]>0 && dBall<420;
 
         // RECOVERING: lost it with me upfield of the ball -- sprint back goal-side of it (aiBrain sets the flag)
-        const recovering = p.recover && oppHasBallTeam(p.team);
+        const recovering = p.recover && oppHasBallTeam(p.team) && !(ovAwayNow(p) && sta<OVT.sprintStam);   // (v301: back from his run, on his legs' last 30%: he jogs)
         // --- CRITICAL: always worth a sprint (down to a low stamina floor) ---
         const critical = closing || beaten || through || breakaway || !!p.dash || gapBurst || openBehind || closeChase || recovering || !!p.pressRun;   // (p.dash: a moment aiBrain says is worth it)
         // --- OPPORTUNISTIC: only sprint if I have stamina to spare ---

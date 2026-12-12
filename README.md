@@ -630,6 +630,29 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   holding midfielders at W and ST (an anchor AM too); central midfielders at CB (a cover midfielder at W and ST); the
   attacking midfielders at CB and FB; wide midfielders at CB (a wide midfielder ST too); wingers at CB and DM (a
   trickster FB too); strikers at CB and FB (a poacher DM too, a speedster CB and DM, a target man FB, DM and WM).
+- **THE TRIANGLE AND AFTER THE RUN (v301).** From the Coaching the Overlap sheet and the six moments drawn on it, the
+  full-back (or a back three's outside centre-back) going forward now plays off the man on the ball and the winger on
+  his flank, by where they stand:
+  - **A midfielder on the ball inside, the winger out on the line:** in their third the winger holds the line, a step
+    back towards the ball, and the full-back goes under him (an underlap, 12 m in from the line). Building up, the winger
+    comes in off the line (12 m in) and the full-back goes on down it past him.
+  - **The winger already inside:** the full-back goes down the empty line.
+  - **A midfielder on the ball out wide:** a winger 15 m or more up the line keeps it, and the full-back is the outlet,
+    8 m behind the ball and inside it. Otherwise the winger comes inside and the full-back goes round the outside with
+    9 m or more between the ball and the line, or under the man on the ball without it.
+  - **The winger on the ball out wide:** the same round or under, and the central midfielder nearest comes short to him,
+    level with the ball and 21 m in from the line (he used to stand well up the pitch). Cut inside, the full-back goes
+    down the line and the midfielder is underneath.
+  - The run goes 13 m past the ball building up and 19 m in their third, never nearer their goal line than 6.5 m, and
+    at a sprint when there's a long way to go.
+  - **After the run:** not found, or the ball back inside, he holds his width up there for 3 s, and goes back into the
+    line once the ball's 20 m behind him. The ball kept in their half 4 s, he swaps with the winger: he plays out wide,
+    the winger inside. The ball switched to the far side, he tucks in 18 m from the middle as the third man of the back
+    line. All of it ends once the ball's back behind 45 m, or lost.
+  - **Lost up the pitch:** he sprints back with 30% of his legs or more (jogs under it), and the holding midfielder, or
+    the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
+    their goal line, he cuts it back rather than crosses.
+  - Only one man a flank overlaps.
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -4186,6 +4209,22 @@ test, and like the Trap Lab the values are the game's settings.
   .fitFar and .selRow.far in red. The transfer AI's "can he play there" check treats far like out. Tests:
   classic-tactics (fit strings with x for far, the keeper outfield and an outfielder in goal, red marks, IQ far below
   out, the computer's clubs 0% far), classic-roster and classic-midfield (the anchor far at AM).
+- **v301: the triangle and after the run.** OVT (metres and seconds, from the overlap sheet's db and snapshots): laneW
+  15.5, room 9, wAheadHold 15, wHigh 6, wLine 3, wInU 13, wInV 12, outBack 8, outIn 6, under 12, wideLine 5.7, runB 13,
+  runF 19, runPast 4, byline 6.5, cmAhead 2, cmLane 21; holdT 3, dropBack 20, swapT 4, tuckIn 18, resetLine 45, cutDepth
+  11, sprintStam 0.30, coverTo 8; stam and hold 0 (off). New jobs UNDERLAP, OUTLET, HOLDLINE (JOB_PRI 3) and SHORT (4);
+  OV_RUNS. teamPlan: the trigger's hysteresis counts any OV_RUNS job, one man a flank; tri (a Map built before the wides
+  loop, for each man in ovs with the ball on his flank: CM carrier inside/wide, wide carrier, or the man himself on it)
+  sets f, the winger (first in the wides loop, near the box too) and the SHORT midfielder (after the inside loop, over
+  PIVOT or INSIDE: inside, holds and the pivot, nearest the ball). S.ov (mkPlanState) holds {t0,last,side,h0,swap,mode,
+  hu} per man on a run: modes hold (WIDTH at hu, wideLine in), swap (WIDTH at the winger's spot) and tuck (REST at uCB,
+  tuckIn from the middle, after the defs loop); hold and swap sides join ovSide, so the winger stays INSIDE. Cleared with
+  the ball behind resetLine or a plan gap over 2 s. Runs sprint 8 m or more short; q.ovAway (a time) for a DEF in S.ov
+  10 m up from uCB. ovAwayNow (8 s); ovCoverFor (blockSpot, central MIDs: DM else nearest) returns the man's block spot,
+  cleared within coverTo; the sprint call's recovering skips him under sprintStam; obCrossOpt null within cutDepth of
+  the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
+  (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
+  snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
