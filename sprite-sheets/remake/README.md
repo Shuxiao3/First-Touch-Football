@@ -2,15 +2,19 @@
 
 Ten groups of the game's art, to be remade by an image generator. Each folder has:
 
-- `ref-*.png`: what it looks like in the game now. For the look and the content only.
-- `guide-*.png`: the exact layout: the size, where things go, the blank spots the game writes on.
+- `ref-*.png`: what it is in the game now. For the content only (what each thing is, what's in it), **not the style**.
+- `guide-*.png`: the exact layout: the size, where things go, the blank spots the game writes on. Not the style either.
 - `brief.txt`: the words to paste.
+
+**The style comes from the tilesets** the campus was built from (the houses, offices, garden, harbour, station and
+tree sets by TerribleJared, with VeonTrainer and Ekat99, and the shop set with HimuraKenshin2010's items). They aren't
+in the repo: attach them yourself, every time.
 
 ## How to use it
 
-1. Start every conversation with the **style block** below.
-2. Attach the folder's `ref` and `guide` pictures, then paste its brief. Where a brief lists several pictures,
-   ask for them one at a time.
+1. Attach the **tilesets** first: they are the style reference.
+2. Then attach the folder's `ref` and `guide` pictures and paste its brief (it starts with the style block below).
+   Where a brief lists several pictures, ask for them one at a time.
 3. Ask for the ratio the brief gives. The generator won't hit exact pixel sizes, and doesn't need to: send the
    results back and they get cut out, snapped to the pixel grid, shrunk to the final size, keyed off the magenta
    and put in the game.
@@ -18,7 +22,9 @@ Ten groups of the game's art, to be remade by an image generator. Each folder ha
 ## Style block (paste first, every time)
 
 ```text
-Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+STYLE REFERENCE: the tileset pictures I attached first (houses, offices, garden, harbour, station, trees, shop items). Take the style from them and only them: the same pixel size, palette, outlines, shading and light, so the new art looks like it was cut from the same sets. The view is their high three-quarter angle unless the brief says otherwise (flat from above, or straight on). Use them for style only: none of their branded items (no Poke Balls, shop signs or creatures).
+The other pictures are NOT style references. The ref pictures only show what each thing is and what's in it today; the guide pictures only show sizes and places. Do not copy their look, colours or pixel size.
+Everything is crisp pixel art for a football club management game, original designs, not copied from any real club, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine). Campus pieces face us, as buildings do in the tilesets.
 Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
 The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
 ```
@@ -45,7 +51,7 @@ lines, the net's bulge and shadows (match pitch), everything on a player card, a
 ## 01 Campus ground
 
 ```text
-Item 1: the campus ground. Look: ref-campus-now.png. Layout: guide-campus-768x448.png.
+Item 1: the campus ground. What it is today (content only, not the style): ref-campus-now.png. Layout: guide-campus-768x448.png.
 One picture, ratio 12:7 (final 768 x 448): the grounds of a small football club's training campus, seen from a high three-quarter angle. Lawn, footpaths, low fences or hedges along the edges, a few flat flowerbeds by the paths.
 The top 30% (the band marked STADIUM) will be covered by the stadium, so keep it plain lawn.
 Keep the boxes in the guide as open, flat lawn: the buildings stand there later. Paths may lead up to the bottom edge of each box.
@@ -56,7 +62,7 @@ Second picture: one lawn tile, 64 x 64, the same grass, that repeats with no sea
 ## 02 Match pitch
 
 ```text
-Item 2: the match pitch. Look: ref-match-now.png.
+Item 2: the match pitch. What it is today (content only, not the style): ref-match-now.png.
 A) The turf, as guide-turf-1280x960.png: flat, seen from straight above, ratio 4:3 (1280 x 960). A well-kept grass pitch with 14 mowing stripes across its length, a run-off of the same grass round it with no stripes, and a darker verge out to the edges. No white lines, goals, flags or people: the game draws those and tilts the turf into the match camera itself, so no perspective.
 B) The goal and the corner flag, as guide-goal-and-flag.png, on magenta: the goal's front (114 x 35: two white posts and a crossbar, the net behind), its side netting (20 x 35), its roof netting seen from above (114 x 20), and a corner flag on its pole (8 x 20). Every hole in the net is magenta.
 ```
@@ -64,7 +70,7 @@ B) The goal and the corner flag, as guide-goal-and-flag.png, on magenta: the goa
 ## 03 Press conference
 
 ```text
-Item 3: the press conference after a match. Look: ref-press-now.png (five rooms that get grander as the club goes up the divisions). Layout: guide-press.png. Ratio 8:5, final 128 x 80, shown at twice that size.
+Item 3: the press conference after a match. What it is today (content only, not the style): ref-press-now.png (five rooms that get grander as the club goes up the divisions). Layout: guide-press.png. Ratio 8:5, final 128 x 80, shown at twice that size.
 For each room, 1 to 5, two pictures:
 a) The room (128 x 80): the wall, the backdrop, the table and the microphones; no people.
  1: a shabby back room: a window, a calendar, a damp patch, a folding table, one microphone, a cup.
@@ -80,7 +86,7 @@ Club colours: paint the club's main colour as pure #00FF00 and its second colour
 ## 04 Clubhouse and training pitch
 
 ```text
-Item 4: the clubhouse and the training pitch. Look: ref-clubhouse-now.png. Layouts: guide-clubhouse.png and guide-training-pitch.png.
+Item 4: the clubhouse and the training pitch. What it is today (content only, not the style): ref-clubhouse-now.png. Layouts: guide-clubhouse.png and guide-training-pitch.png.
 Every piece on magenta, seen from the campus angle (high three-quarter, the front facing us), standing on the bottom edge of its box.
 The clubhouse, four levels, each grander than the last (today's idea, redrawn your way):
  1 The shed, 72 x 99: a small dark timber shed with big double doors.
@@ -98,7 +104,7 @@ The training pitch, four levels, each 184 x 112, seen from above at the campus a
 ## 05 Gameplan pitch and player cards
 
 ```text
-Item 5: the Gameplan pitch and the player cards. Look: ref-gameplan-now.png. From now on it is flat and top-down: no 3-D tilt.
+Item 5: the Gameplan pitch and the player cards. What it is today (content only, not the style): ref-gameplan-now.png. From now on it is flat and top-down: no 3-D tilt.
 A) The pitch, as guide-gameplan-pitch-760x1140.png: ratio 2:3 (760 x 1140), seen straight from above, upright: our goal at the bottom, theirs at the top. Grass in stripes across the pitch, crisp white markings exactly where the guide has them (halfway line, centre circle, both penalty areas with their arcs and spots, both goal areas), the two goals seen from above just outside the goal lines, a darker verge all round. No players, no text. Pixel art on a 4-pixel grid.
 B) The player card frame, as guide-player-card.png: 84 x 36, flat and top-down, a dark navy card with rounded corners, a light rim and a soft flat shadow underneath. Keep it empty: a face window on the left, room for the rating, position, surname and shirt number, and a thin strip along the bottom for the fitness bar. Five versions side by side: plain; picked (yellow ring); swap (orange ring); drop here (orange fill); on the bench (no face window).
 ```
@@ -106,7 +112,7 @@ B) The player card frame, as guide-player-card.png: 84 x 36, flat and top-down, 
 ## 06 Stadium on the campus
 
 ```text
-Item 6: the stadium on the campus. Look: ref-stadium-now.png. Layouts: guide-stadium-768x232.png and guide-inside-pitch-768x126.png.
+Item 6: the stadium on the campus. What it is today (content only, not the style): ref-stadium-now.png. Layouts: guide-stadium-768x232.png and guide-inside-pitch-768x126.png.
 Five levels, each 768 x 232 (ratio 10:3), on magenta, seen from the campus angle. The front of the stadium runs along the bottom (row 222) across the whole width, facing us.
  1 Bleachers: a metal bleacher beside a pitch, a fence and a gate, a ticket booth.
  2 Four stands: small stands all round, low walls, simple floodlights.
@@ -123,7 +129,7 @@ Optional: the parts bought within a level (a second bleacher, extensions, corner
 ## 07 Stands at the match
 
 ```text
-Item 7: the stands along the far side of the match pitch. Look: ref-stands-now.png. Layouts: guide-stands-2110x86.png and guide-fans-13x13.png.
+Item 7: the stands along the far side of the match pitch. What it is today (content only, not the style): ref-stands-now.png. Layouts: guide-stands-2110x86.png and guide-fans-13x13.png.
 Seen from the pitch, straight on, 86 pixels tall. The strip is very long (2110), so draw it in pieces, each 86 tall, that the game puts together. One set per level, on magenta:
  BACKDROP 285 x 86 (levels 1 to 4): sky, trees, a town in the distance; repeats with no seam left to right.
  END 64 x 86 (levels 1 to 4): the stand's left end; the game mirrors it for the right.
@@ -137,7 +143,7 @@ The fans: one sheet of 48 different fans, each in a 13 x 13 cell (104 x 78 in al
 ## 08 Physio
 
 ```text
-Item 8: the physio. Look: ref-physio-now.png. Layouts: guide-physio-building.png and guide-physio-inside-400x100.png.
+Item 8: the physio. What it is today (content only, not the style): ref-physio-now.png. Layouts: guide-physio-building.png and guide-physio-inside-400x100.png.
 A) The building, on magenta, seen from the campus angle, standing on the bottom edge of its box. Level 0 is the plot (100 x 50); every level after is 102 x 137 and fills more of the box as it grows:
  0 not built: a roped-off plot of bare earth with a small sign reading PHYSIO.
  1 a small timber treatment hut with a red cross;
@@ -154,7 +160,7 @@ B) Inside, one picture per level, ratio 4:1 (400 x 100), a whole picture with no
 ## 09 Scouting
 
 ```text
-Item 9: the scouting department. Look: ref-scouting-now.png. Layouts: guide-scouting-building.png and guide-scouting-inside-400x100.png.
+Item 9: the scouting department. What it is today (content only, not the style): ref-scouting-now.png. Layouts: guide-scouting-building.png and guide-scouting-inside-400x100.png.
 A) The building, on magenta, seen from the campus angle, standing on the bottom edge of its box. Level 0 is the plot (100 x 50); every level after is 99 x 87:
  0 not built: a roped-off plot of bare earth with a small sign reading SCOUTS.
  1 a small stone office with a SCOUTS sign;
@@ -169,7 +175,7 @@ B) Inside, one picture per level, ratio 4:1 (400 x 100), a whole picture with no
 ## 10 Academy
 
 ```text
-Item 10: the youth academy. Look: ref-academy-now.png. Layouts: guide-academy-building.png and guide-academy-inside-400x100.png.
+Item 10: the youth academy. What it is today (content only, not the style): ref-academy-now.png. Layouts: guide-academy-building.png and guide-academy-inside-400x100.png.
 A) The building, on magenta, seen from the campus angle, standing on the bottom edge of its box. Level 0 is the plot (100 x 50); every level after is 104 x 98. Leave the white spot as a plain crest plaque (8 x 9).
  0 not built: a roped-off plot of bare earth with a small sign reading ACADEMY.
  1 a log cabin with a round window;

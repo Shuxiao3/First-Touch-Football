@@ -33,8 +33,8 @@ outside at each level, `campus_lights_1..5.png` what's lit at night; `campus_law
 The handoff for remaking the game's art with an image generator: ten folders (campus ground, match pitch, press
 conference, clubhouse and training pitch, Gameplan pitch and cards, stadium on the campus, stands at the match, physio,
 scouting, academy), each with a `ref` picture of the art as it is now, a `guide` picture with the exact sizes and the
-blank spots the game writes on, and a paste-ready `brief.txt`. `remake/README.md` has the style block, the final sizes
-and every brief.
+blank spots the game writes on, and a paste-ready `brief.txt`. The style comes from the campus tilesets (attached by hand; they aren't
+in the repo), never from those pictures. `remake/README.md` has the style block, the final sizes and every brief.
 
 ## first-touch-original/
 
