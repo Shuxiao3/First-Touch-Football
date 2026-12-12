@@ -853,16 +853,7 @@ def build_all():
     sprites, meta = {}, {'w': W, 'h': H, 'core': list(CORE), 'foot': FOOT, 'sf': SF, 'sh': SH, 'oys': OYS,
                          'stad': {}, 'club': {}, 'train': {}, 'bld': {}, 'plot': {}, 'deco': {}}
     stads = {}
-    remade = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'campus', 'remade')
-    signs = json.load(open(os.path.join(remade, 'stadium.json'))) if os.path.exists(os.path.join(remade, 'stadium.json')) else None
     for lvl in range(1, 6):
-        if signs:                                 # the remade stadium (stadium_remake.py), not the one drawn here
-            im = Image.open(os.path.join(remade, 'stadium_%d.png' % lvl)).convert('RGBA')
-            lit = Image.open(os.path.join(remade, 'lights_%d.png' % lvl)).convert('RGBA')
-            sign = dict(signs[str(lvl)]); gt = sign.pop('gt')
-            stads[lvl] = (im, lit)
-            meta['stad'][str(lvl)] = {'sign': sign, 'box': [0, 0, W, FOOT], 'gt': gt}
-            continue
         im, lit, sign = stadium(lvl)
         stads[lvl] = (im, lit)
         meta['stad'][str(lvl)] = {'sign': sign, 'box': [0, 0, W, FOOT]}
@@ -988,8 +979,6 @@ if __name__ == '__main__':
     out = args[1] if len(args) > 1 else os.path.join(root, 'assets', 'campus')
     os.makedirs(out, exist_ok=True)
     INSIDE = inside()
-    if os.path.exists(os.path.join(root, 'assets', 'campus', 'remade', 'inside.png')):
-        INSIDE = Image.open(os.path.join(root, 'assets', 'campus', 'remade', 'inside.png')).convert('RGBA')
     stads, sheet_, meta, sprites = build_all()
     pngs = {'lawn': os.path.join(out, 'campus_lawn.png'), 'in': os.path.join(out, 'campus_inside.png'),
             'sprites': os.path.join(out, 'campus_sprites.png')}

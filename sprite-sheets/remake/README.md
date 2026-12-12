@@ -48,12 +48,6 @@ The guide pictures give sizes and places only: do not copy their boxes, grids, l
 | 9 | Scouting | plot + 3 levels; 3 insides | 100 x 50, 99 x 87; 400 x 100 |
 | 10 | Academy | plot + 3 levels; 3 insides | 100 x 50, 104 x 98; 400 x 100 |
 
-### Back in the game
-
-- **6 Stadium on the campus**: in the game from Version 290. The pictures that came back are in
-  `06-stadium/generated/`, and `tools/campus/stadium_remake.py` cuts them to the sizes above on a strict pixel grid.
-  The night lights were rebuilt from the day pictures, since the generated ones weren't where the lamps are.
-
 What the game itself paints, so the art leaves a blank for it: the club's crest and three letters (clubhouse,
 academy, press room 2), the ground's name (stadium), the stand's name and the ad boards (match stands), the pitch
 lines, the net's bulge and shadows (match pitch), everything on a player card, and the club's colours (press room).

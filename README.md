@@ -573,15 +573,6 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
-- **THE NEW STADIUM (v290).** The stadium on the campus is redrawn, all five levels: the bleachers by a fenced
-  pitch, the four small stands behind a brick wall, the park with its two-tier stands and floodlight towers, the covered
-  ground, and the grand bowl with its glass front. Each stands on its own ground, and your ground's name is lettered on
-  the board above its gate, on its roof, or across the bowl. At the day's end its ground runs out to the horizon, and at
-  night its floodlights, windows and booths light up where they are on the picture.
-- **EASIER ON THE LEGS WITH THE BALL (v289).** Running with the ball costs a third less stamina than it did, and so
-  does sprinting with it (now a little less than sprinting without it). A slow jog with the ball, under half his running
-  pace with it, gets a little of his breath back (a quarter of what standing still gives), and standing still with it
-  gets it all back, as before. The same for the computer's men.
 - **YOUR STARTING FORMATION (v282).** A new career has a fourth step, FORMATION, after the crest: the sixteen shapes,
   four by four, and the one you pick drawn on a pitch in your kit with each man's position on his shirt. The career
   starts in it, and your first squad is dealt for it, with a man of the right position for every spot: a 3-3-2 gets two
@@ -4030,21 +4021,6 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
-- **v290: the remade stadium.** CAMPUS_ART s1..s5, l1..l5 and in come from `tools/campus/stadium_remake.py`, which
-  cuts the generated pictures in `sprite-sheets/remake/06-stadium/generated/` to 768 x 232 (and 768 x 126) on a strict
-  grid: magenta mixed into an edge is taken out, a 40-colour palette is taken from the picture, and each pixel is the
-  palette colour covering most of its 1.72 x 1.72 patch. The night lights are built from the day pictures (lamp heads
-  and window boxes listed in the script), since the generated ones weren't where the lamps are. CAMPUS_META.stad.N.sign
-  is kind face (x, y, w, h of the drawn board, z, ink): sign() letters the name in its middle, z times the size, with
-  no board of its own; stad.N.gt is the row the ground starts at down the picture's sides, and CAMPUS.stadium's wide
-  (the day's end) repeats the outer six columns from there to the canvas's edges. Rows 96 down have no holes, so the
-  inside never shows on the campus now. make_campus.py uses the remade pictures when `assets/campus/remade/` has them.
-- **v289: on the ball, easier on his legs.** BALL_DRAIN_K (2/3) multiplies drainCarryOf (0.04 to 0.025 a second before,
-  Stamina 1 to 10) and drainSprintBallOf (0.19 to 0.09, times sprintPace); drainSprintOf (0.18 to 0.08) is as it was. In
-  stepOutfield's hasBall && moving branch, a man moving under CARRY_SLOW (0.5) of runSpeedOf x fatigue x (1 -
-  dribSpeedPenOf) gains staminaRecOf x CARRY_REC (0.25) a second instead of paying drainCarryOf; no stick input with the
-  ball is the standing-still branch, full staminaRecOf, as before. The ceiling's wear (CAP_WEAR) is unchanged.
-  tests/classic-stamina.mjs steps a man on the ball for a second each way.
 - **v287: ball in place first.** stepOutfield: ballFirst (the controlled man, withBall, settleOf above 0, so a fresh ball
   more than SETTLE_FRONT off the way he's pushing) caps MAX at his speed times exp(-SETTLE_BRAKE x dt), SETTLE_BRAKE 14,
   and takes his acceleration to 0; his facing and the carry bring the ball round as before (ballLeash, ballTurnOf), and
@@ -6328,18 +6304,16 @@ from the sets is used: the hall's sign and ball and the clinic's balls are paint
 three letters and its ball becomes a plaque for your crest; the clinic's cross is red), the clubhouse's "PC" sign is
 painted over with its own clapboard, the stone house's shop board reads SCOUTS and the log cabin's "Witch Hut" board is
 cleared for your crest; no Poké Balls, Ball-Mart signs, creatures or creature planters appear. The stadium isn't in the
-sets: since v290 it's the remade one, generated in their style from `sprite-sheets/remake/` and brought down to the
-campus's sizes on a strict pixel grid by `tools/campus/stadium_remake.py` (into `assets/campus/remade/`).
+sets: it's drawn in their palette.
 
 The campus comes in pieces, so the game can draw the one a club has:
 
 - `campus_lawn.png`, a 64 by 64 tile of lawn, all over the 768 by 448 campus.
-- `campus_inside.png`, the stadium's own pitch from above (each remade level draws its pitch itself, so it no longer
-  shows through).
+- `campus_inside.png`, the stadium's inside as far as it shows over its walls: the apron and the near half of the
+  pitch.
 - `campus_stadium_1.png` to `_5.png`, the stadium at each level from outside, the whole of it (768 by 232, its foot 222
-  rows down, standing on its ground from row 91 or so): the campus shows the bottom of it along its top, the day's end
-  all of it against the sky, its ground carried out to the edges. `campus_lights_1.png` to `_5.png` are what's lit on
-  each at night (floodlights, windows, the booths).
+  rows down): the campus shows the bottom of it along its top, the day's end all of it against the sky.
+  `campus_lights_1.png` to `_5.png` are what's lit on each at night (floodlights, windows, the doors' lamps).
 - `campus_sprites.png`, everything else: the four clubhouses (the garden set's shed, let go; the log cabin; the
   clapboard clubhouse; the hall), the four training pitches, the physio's clinic, the scouts' house, the academy, the
   plots, and the thirty decorations.
