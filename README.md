@@ -601,6 +601,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   comes at 30, 45 and 70 (40, 60 and 80 before). Over six seasons of a new career that wins promotion, loyalty levels
   off in the low 40s; a strong side with two terraces and four local men holds 45 to 48; an ordinary Premier Division
   side sits near 32. A save's loyalty moves onto the new scale where it does what it did (55 becomes 35, 80 about 71).
+- **FANS FOLLOW WINS; THE SHEETS' CHANGES (v297).** Fans come more easily, a little every week rather than in a few jumps:
+  every win brings 1% more fans at once, and each week they close 2.5% of the gap to where they head (1.5% before). The
+  jumps are smaller: a title brings 10% more fans (15 before), promotion 15% (40). The leagues are bigger at the top: a
+  usual National club has 120,000 fans (100,000 before), a usual Premier Division club 2 million (1 million), and the
+  computer's clubs run from their league's weakest to its strongest (the Premier Division from 620,000 to 10 million,
+  the National up to 840,000). A win now adds 0.3 loyalty, 0.6 at home (0.8 and 1.2 before). Over 40 runs of a new
+  career, about 7,700 fans after a season (6,600 before), 11,000 after three (8,500) and 41,000 after six (29,000).
+  The dressing room: a player of the squad's average now expects 65% of the minutes (55%), a fifth fewer than he
+  expects costs him 0.24 a week (0.16), his form counts for two-thirds as much, an ambitious man asks to leave only at
+  2.5 or under (3.5), a 15% chance a week (25%), and settles again at 4.5 (5.5). A team mood of 3 or under takes 0.5
+  off each man's stamina, composure and reading (0.6).
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -660,7 +671,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   the game has no weather yet). The Stands tab lists the level's parts, the NEEDED first, two to a row; a stand tapped
   lists its own. The executive boxes and the members' club are gone. A save keeps its level, with every part it needs
   built, its VIP seats and roof, and at least as many boards as it had.
-  The fans are three numbers now: FANS (everyone who follows the club, 5,000 for a new one (v294), a million for a usual
+  The fans are three numbers now: FANS (everyone who follows the club, 5,000 for a new one (v294), 2 million (v297) for a usual
   Premier Division side), LOYALTY (0 to 100, 35 to start and the normal (v296; 55 before)) and GLOBAL PRESENCE (0 to 100, the league's usual 5, 12, 25,
   45). Presence says how many fans live abroad and how far the following grows (it doubles for every 10 points over
   the league's usual; 12 before v294), and moves the TV money (70% to 160% of the league's) and the sponsors who call. Loyalty says how
@@ -670,7 +681,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   and academy men in the side, lower the more fans live abroad (v294), rises with wins (more at home and on a run),
   falls with defeats and dear tickets after a loss, and swings more in a derby; new fans come in less loyal (v294); a
   gain above 35 counts for less the higher it is (v296). A
-  title brings 15% more fans and presence, a cup 8%, promotion 40% and 5 loyalty (10%, 5% and 30% before v294),
+  title brings 10% more fans and presence, a cup 8%, promotion 15% and 5 loyalty (v297; 15% and 40% in v294 to v296; 10%, 5% and 30% before),
+  a win 1% more fans (v297),
   relegation costs 8; a favourite sold costs 5 loyalty, a star signed brings 1% more fans; the Player of the Year 4%,
   the Golden Boot and Glove 2%, the Player of the Month 1%; the press conference and the community move loyalty. The
   going rate rises up to half as much again when more want in than there are seats.
@@ -2804,7 +2816,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       under himself. Before v150, nothing at all from 3.6 to 7.9 -- where nearly everyone lives -- and then all of it
       at once.) **The dressing room on the pitch (v155)**: the side's mood is a little more of every man's stamina,
       composure and reading of the game on top of his own, along a line -- a quarter of a point at 10 (+0.5 on each
-      man's rating) and, below settled (v170), 0.6 off at 3 and under: a dressing room in the gutter costs each man
+      man's rating) and, below settled (v170), 0.5 off at 3 and under (v297; 0.6 before): a dressing room in the gutter costs each man
       1.3 points of his rating on the day (it was a quarter of a point a stat, half a point of rating, as on the way
       up) -- played or simulated alike, and the matchday's paper says what it's worth today ("The dressing room:
       buoyant (8.6) · +0.3 on each man's rating today"). It touched nothing on the pitch before v155: the side's
@@ -4131,6 +4143,14 @@ test, and like the Trap Lab the values are the game's settings.
   from before v281 starts at 35 and 13 a 100% over (20 to 70). Measured with the Fans Sim Sheet over 40 runs: a new
   career's loyalty about 27 after a season, 41 to 43 from season 4; with two terraces and four local men 44 to 48;
   a usual Premier Division side about 32; band 2 (45) reached by strong sides, band 3 never.
+- **v297: the Fans and Team Mood sheets' changes; fans follow wins.** FAN_USUAL[3] 120,000, [4] 2,000,000; FAN_LOW
+  {5200, 21000, 49000, 620000} and FAN_TOP {15700, 69000, 840000, 10000000}: aiFans(t,s) takes a computer club's fans
+  from FAN_USUAL toward FAN_TOP (or FAN_LOW) by (s - MG_LEVEL[t])/6, clamped to 1, on a log scale, for aiFill (it was
+  FAN_USUAL x 2^((s-level)/5)). FAN_UP 0.025 in fanWeek (was 0.015); FAN_WIN 1: mgPlayGame fanBumps a won game, after
+  the loyalty and the derby, so the new fans come in at LOY_NEW; FAN_TITLE 10, FAN_CUP 8, FAN_PROMO 15 at the season's
+  end (were 15, 8, 40). applyLoyalty: a win +0.3, +0.6 at home. morWeek: MOR_EXPECT 0.65 (was 0.55), MOR_MIN 1.2 (0.8),
+  MOR_FORM 0.1 (0.15), MOR_OUT 2.5 (3.5), MOR_OUT_P 0.15 (0.25), MOR_SETTLE 4.5 (5.5; the talk that brings a man
+  round uses it too); TM_DOWN 0.5 (0.6). The Fans sheet gains the rule "Fans from a win" (winF) in its engine.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
