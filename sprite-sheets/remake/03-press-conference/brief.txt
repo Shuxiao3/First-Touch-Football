@@ -1,0 +1,15 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 3: the press conference after a match. Look: ref-press-now.png (five rooms that get grander as the club goes up the divisions). Layout: guide-press.png. Ratio 8:5, final 128 x 80, shown at twice that size.
+For each room, 1 to 5, two pictures:
+a) The room (128 x 80): the wall, the backdrop, the table and the microphones; no people.
+ 1: a shabby back room: a window, a calendar, a damp patch, a folding table, one microphone, a cup.
+ 2: a club room: a banner in the club colours with a blank crest panel, a tablecloth, two microphones.
+ 3: a sponsor wall of small blank logo tiles, a name plate, a water bottle, three microphones.
+ 4: the full room: a big white sponsor board, a long table, six microphones.
+ 5: the same full room in front of a starry navy cup-final backdrop.
+b) The crowd (128 x 32, the bottom of the room, on magenta): reporters seen from behind, heads and shoulders, some with a hand up or a notepad. 2 in room 1, 4 in room 2, 6 in room 3, 13 in two rows in rooms 4 and 5. A TV camera on a stand at the side from room 3; photographers with cameras at the front in rooms 4 and 5.
+And the manager (32 x 26, on magenta): sitting behind the table, seen from the front, in a suit and tie. Two frames: eyes open, eyes shut.
+Club colours: paint the club's main colour as pure #00FF00 and its second colour as pure #00FFFF (the tie, the room 2 banner and tablecloth, some tiles on the sponsor wall). The game swaps in the real colours.

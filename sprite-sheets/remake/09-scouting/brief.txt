@@ -1,0 +1,14 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 9: the scouting department. Look: ref-scouting-now.png. Layouts: guide-scouting-building.png and guide-scouting-inside-400x100.png.
+A) The building, on magenta, seen from the campus angle, standing on the bottom edge of its box. Level 0 is the plot (100 x 50); every level after is 99 x 87:
+ 0 not built: a roped-off plot of bare earth with a small sign reading SCOUTS.
+ 1 a small stone office with a SCOUTS sign;
+ 2 a bigger two-storey office;
+ 3 a modern scouting headquarters with a satellite dish.
+B) Inside, one picture per level, ratio 4:1 (400 x 100), a whole picture with no magenta: an office with all the scouts at a table. Phones see only the middle 150 x 100, so keep the table and the scouts there.
+ 1 two scouts at a small table with notebooks and a phone;
+ 2 four scouts round a table with laptops and a pinboard of player photos;
+ 3 the whole team at a long table, a wall of screens showing matches, a world map with pins.

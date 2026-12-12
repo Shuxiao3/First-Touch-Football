@@ -1,0 +1,10 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 1: the campus ground. Look: ref-campus-now.png. Layout: guide-campus-768x448.png.
+One picture, ratio 12:7 (final 768 x 448): the grounds of a small football club's training campus, seen from a high three-quarter angle. Lawn, footpaths, low fences or hedges along the edges, a few flat flowerbeds by the paths.
+The top 30% (the band marked STADIUM) will be covered by the stadium, so keep it plain lawn.
+Keep the boxes in the guide as open, flat lawn: the buildings stand there later. Paths may lead up to the bottom edge of each box.
+Nothing tall anywhere (no trees, lamps, benches or buildings): the player decorates the campus with those.
+Second picture: one lawn tile, 64 x 64, the same grass, that repeats with no seams in both directions.

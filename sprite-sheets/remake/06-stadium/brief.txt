@@ -1,0 +1,16 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 6: the stadium on the campus. Look: ref-stadium-now.png. Layouts: guide-stadium-768x232.png and guide-inside-pitch-768x126.png.
+Five levels, each 768 x 232 (ratio 10:3), on magenta, seen from the campus angle. The front of the stadium runs along the bottom (row 222) across the whole width, facing us.
+ 1 Bleachers: a metal bleacher beside a pitch, a fence and a gate, a ticket booth.
+ 2 Four stands: small stands all round, low walls, simple floodlights.
+ 3 Park: two-tier stands, a roof over the main stand, four floodlight towers.
+ 4 Covered stands: every stand under cover, the corners filled in, a long roof.
+ 5 Grand stadium: a huge bowl with a curved white roof and a glass front, big entrances.
+The campus shows the bottom 136 rows. The top 96 rows are only seen in the end-of-day scene, against the sky, so roofs and floodlight towers may reach up into them.
+White box: a blank board for the ground's name (a sign on the gate at levels 1 and 2, a board on the roof at 3 and 4, a big lettering board at 5).
+For each level, also its night lights: the same 768 x 232 frame, magenta everywhere except what glows at night (windows, floodlights, signs), in exactly the same places as the day picture.
+And the inside pitch, 768 x 126: the stadium's own pitch seen from above, which shows behind the stands. A whole picture, no magenta.
+Optional: the parts bought within a level (a second bleacher, extensions, corners, VIP boxes, the roof) don't show on the campus today. To show them, draw each as its own overlay on the same 768 x 232 frame.

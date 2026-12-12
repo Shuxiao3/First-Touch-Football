@@ -1,0 +1,17 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 4: the clubhouse and the training pitch. Look: ref-clubhouse-now.png. Layouts: guide-clubhouse.png and guide-training-pitch.png.
+Every piece on magenta, seen from the campus angle (high three-quarter, the front facing us), standing on the bottom edge of its box.
+The clubhouse, four levels, each grander than the last (today's idea, redrawn your way):
+ 1 The shed, 72 x 99: a small dark timber shed with big double doors.
+ 2 The cabin, 96 x 98: a log cabin with a side room.
+ 3 The clubhouse, 114 x 103: a painted timber clubhouse with a porch and a small bell tower.
+ 4 The hall, 225 x 192: a big two-storey timber hall with wings and a large round crest panel above the doors.
+Leave the white spots in the guide as plain panels: a crest plaque (8 x 9 on levels 1 to 3, 16 x 18 on level 4) and a strip for the club's three letters (levels 2 and 4).
+The training pitch, four levels, each 184 x 112, seen from above at the campus angle; it goes up a level with the clubhouse:
+ 1 a worn grass pitch with bare patches, small goals and a few cones;
+ 2 a striped pitch with full markings, poles and cones;
+ 3 the same with a wooden fence, four floodlights and a small dugout;
+ 4 the best: fence, floodlights, a long covered bench along the top, training dummies.

@@ -1,0 +1,13 @@
+Style for everything: crisp retro pixel art for a football club management game. Original designs only, not copied from any real club, game, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine), dark outlines, light from the top left, warm and friendly colours. Campus pieces are seen from a high three-quarter angle, front facing us, like the references.
+Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
+The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
+
+Item 7: the stands along the far side of the match pitch. Look: ref-stands-now.png. Layouts: guide-stands-2110x86.png and guide-fans-13x13.png.
+Seen from the pitch, straight on, 86 pixels tall. The strip is very long (2110), so draw it in pieces, each 86 tall, that the game puts together. One set per level, on magenta:
+ BACKDROP 285 x 86 (levels 1 to 4): sky, trees, a town in the distance; repeats with no seam left to right.
+ END 64 x 86 (levels 1 to 4): the stand's left end; the game mirrors it for the right.
+ REPEAT 285 x 86: a section of the stand that repeats with no seam left to right.
+ CENTRE 400 x 86: the middle of the stand, with a blank white panel for the stand's name where the guide puts it.
+The levels: 1 a low metal bleacher, three rows of benches; 2 a longer stand, four rows; 3 a two-tier stand with a roof edge; 4 a covered stand under a deep roof; 5 a huge stand across the whole width, with a VIP band in its middle tier.
+Draw every seat EMPTY, in rows 13 pixels tall where the guide shows them. Rows 70 to 84, all the way along every piece, are a plain low wall: the game hangs the sponsors' ad boards there.
+The fans: one sheet of 48 different fans, each in a 13 x 13 cell (104 x 78 in all, on magenta): sitting, head and shoulders from the front, every skin tone, many hairstyles and clothes, no club shirts. The game seats them one by one as the crowd grows.
