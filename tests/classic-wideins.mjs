@@ -122,11 +122,22 @@ ok(b3.final.ml && b3.final.ml.job !== 'WIDTH' && aw(b3.final, 'ml') < b3.final.f
 // --- THE PANEL: the wide men's rows by the shape ---------------------------------------------------------------------------
 const rows = await page.evaluate(() => { const T = window.__T, r = f => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'atk', 'mti', false, null, '', T.tiHas(f)); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); };
   return { w: r('3-2-3'), wm: r('3-3-2'), none: r('4-2-2'), def: (() => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'def', 'mti', false, null, '', T.tiHas('3-2-3')); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); })() }; });
-ok(rows.w === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && rows.wm === 'WIDE MIDS,DEF OVERLAP' && rows.none === 'DEF OVERLAP',
+ok(rows.w === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP,BACK LINE TO' && rows.wm === 'WIDE MIDS,DEF OVERLAP,BACK LINE TO' && rows.none === 'DEF OVERLAP,BACK LINE TO',
   `WITH THE BALL, the rows by the shape: wingers (3-2-3) ${rows.w}; wide midfielders (3-3-2) ${rows.wm}; neither (4-2-2) ${rows.none}`);
 ok(rows.def === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT', 'WITHOUT: ' + rows.def);
 const sty = await page.evaluate(() => { const T = window.__T; return { wing: T.tiDefault('wing').dover, counter: T.tiDefault('counter').dover, neutral: T.tiDefault('neutral').dover, fs: T.tiDefault('gegen').fsprint }; });
 ok(sty.wing === 'build' && sty.counter === 'never' && sty.neutral === 'final' && sty.fs === 'sprint', 'a style picked sets its overlap: WING PLAY ' + sty.wing + ', COUNTER-ATTACK ' + sty.counter + ', the rest ' + sty.neutral + '; the forwards SPRINT by default');
+
+// --- BACK LINE TO (v299): with the ball deep in their third, as far up as the men who stay at the back go ------------------
+const push = await page.evaluate(() => { const T = window.__T, out = {};
+  for(const v of ['deep', 'half', 'bal', 'high']){ T.setTeamForm('G', 'atk', '4-1-3'); window.__plain(); T.reset(); window.__clearIns(); T.TI().G.dpush = v;
+    window.__liv(); window.__men('R').forEach((q, i) => window.__at(q, 6 + i * 1.5, -20 + i * 5)); window.__at(T.keepers().find(q => q.team === 'R'), 1, 0);
+    const st = window.__by('G', 'ST', 'atk', 0); window.__at(st, 92, -8); window.__give(st);
+    const S = T.teamPlan('G', 1 / 60), cbs = window.__men('G').filter(q => T.posOf(q, 'atk') === 'CB').map(q => window.__job(S, q));
+    out[v] = cbs.length ? Math.max(...cbs.map(j => j.u)) : null; }
+  return out; });
+ok(push.deep <= 40.5 && push.half <= 50.5 && push.half > push.deep + 5 && push.bal <= 60.5 && push.bal > push.half + 5 && push.high > push.bal + 3 && push.high <= 70.5,
+  `BACK LINE TO, the ball 92 m up: the centre-backs as far as ${push.deep} m OUR HALF, ${push.half} HALFWAY, ${push.bal} BALANCED (as before), ${push.high} HIGH`);
 
 // --- FWD SPRINT: City on the ball in their half, Liverpool's forwards pressing up -- sprints counted, JOG and SPRINT ----------
 const sprints = async v => page.evaluate(async v => { const T = window.__T; T.setTeamForm('G', 'atk', '3-2-3'); window.__plain(); T.reset(); window.__clearIns(); window.__aiAll = true;

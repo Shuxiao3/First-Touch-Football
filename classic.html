@@ -4603,9 +4603,15 @@
     wmmove:{ph:'atk', need:'WM', lbl:'WIDE MIDS', dflt:'bal', opts:[['invert','INVERT'],['bal','BALANCED'],['wide','WIDE'],['run','RUN IN BEHIND']],
            tip:{invert:'The wide midfielders come in and play as attacking midfielders do, between their lines, just wider.', bal:'The wide midfielders hold the width, and help in the build-up.', wide:'The wide midfielders stay out on the touchline.', run:'The wide midfielders help build it from the channel, then go up with the forwards and run in behind.'}},
     dover:{ph:'atk', lbl:'DEF OVERLAP', dflt:'final', opts:[['build','IN BUILD-UP'],['final','FINAL THIRD'],['never','NEVER']],
-           tip:{build:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from about halfway on.', final:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it in their third.', never:'The back line never goes past the ball: its outside men stay with it.'}},
+           tip:{build:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 38 m on, a little short of halfway.', final:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 58 m on, well into their half.', never:'The back line never goes past the ball: its outside men stay with it.'}},
+    // (v299) BACK LINE TO: how far up the men who stay at the back may follow the play (TI_PUSH, a share of the pitch's
+    // length); BALANCED is where it was before (60%)
+    dpush:{ph:'atk', lbl:'BACK LINE TO', dflt:'bal', opts:[['deep','OUR HALF'],['half','HALFWAY'],['bal','BALANCED'],['high','HIGH']],
+           tip:{deep:'The back line goes no further than 40 m, ten short of halfway, however far up the play is: safe against a ball over the top, but a long way behind the play.', half:'The back line follows the play up to halfway and no further.', bal:'The back line follows the play up to 60 m, ten past halfway.', high:'The back line follows the play up to 70 m, the edge of their third: it squeezes the play, but leaves the space behind it wide open.'}},
   };
   const TI_KEYS=Object.keys(TI_OPTS);
+  const TI_PUSH={deep:0.40, half:0.50, bal:0.60, high:0.70};   // (v299: BACK LINE TO's ceilings, x FW: 40, 50, 60 and 70 m)
+  const pushOf=t=>TI_PUSH[ti(t,'dpush')]||0.60;
   // WITH THE BALL, THE REST (v161: not yours to set): how far the centre-backs, the midfield and the forwards go forward,
   // the same for every side and every style -- the midfield one holding and the rest between their lines, a forward
   // pinning their line and one coming short. What makes a side's play its own with the ball is its style (STYLE_PLAN:
@@ -12703,7 +12709,8 @@
   }
   const wideSide=q=>Math.sign((q.slotAtk?q.slotAtk.wide:q.wide)||0)||(q.homeY<YC?-1:1);
   // past the man on the ball (c) on flank s: 8 m outside him if there's 9 m between him and the line, else 9 m inside him
-  const overlapY=(c,s)=>{ const cw=s*(c.y-YC); return YC+s*(FH/2-cw>9*MK ? Math.min(cw+8*MK,FH/2-2.5*MK) : cw-9*MK); };
+  const OV_BUILD=38, OV_FINAL=58, OV_LINE=1.5;   // (v299, the overlap sheet: the overlap from 38 m IN BUILD-UP and 58 m FINAL THIRD, and as near as 1.5 m to the touchline -- it was 2.5)
+  const overlapY=(c,s)=>{ const cw=s*(c.y-YC); return YC+s*(FH/2-cw>9*MK ? Math.min(cw+8*MK,FH/2-OV_LINE*MK) : cw-9*MK); };
   // THE STYLES IN THE PLAN: every style plays to it, each with its own settings --
   //  sup: how many men are always on for a pass from the man on the ball, and ring: how far off him (px)
   //  wideY: how far out the wide men stand (x FH, before the width setting); wideAdv: how far ahead of the ball
@@ -12748,13 +12755,13 @@
     // third, behind the ball; IN BUILD-UP is up in midfield from the build-up; NEVER stays. One man always stays back.
     // THE OVERLAP (v284): the outside man of the back line on the ball's side -- a full-back, or a back three's outside
     // centre-back -- goes on past the ball down his touchline with it out near that touchline (ovOut: in the wide channel,
-    // on his side -- held a little further in once he's going), as high up as he's told: IN BUILD-UP from near halfway on
-    // (ovU), FINAL THIRD from their third. A back three's outside man is otherwise in the back line.
+    // on his side -- held a little further in once he's going), as high up as he's told: IN BUILD-UP from 38 m on
+    // (ovU), FINAL THIRD from 58 m (v299: they were 41.9 and 64.8). A back three's outside man is otherwise in the back line.
     // THE INVERTED FULL-BACK (v118) doesn't go up his flank: once we're out of our first quarter, he steps in off it into
     // midfield, beside the pivot (INVERT, below) -- unless his side's full-backs are told to STAY BACK
     const wbs=[], invs=[], ovs=new Set();
     const ovOut=q=>{ const sd=wideSide(q), j=S.last&&S.last.get(q); return sd===bs && Math.sign(B.y-YC)===sd && Math.abs(B.y-YC)>FH*(j&&j.job==='OVERLAP'?0.10:0.17); };
-    const ovU=R=>R==='attack'?FW*0.42:FW*0.65;
+    const ovU=R=>R==='attack'?OV_BUILD*MK:OV_FINAL*MK;   // (v299, the overlap sheet: 38 and 58 m from our goal line -- it was 42% and 65% of the pitch, 41.9 and 64.8 m)
     if(!kpPhase && defs.length>=3){
       for(const q of [defs[0],defs[defs.length-1]]){ const fb=posOf(q,'atk')==='FB', R=insOf(q,'fbRuns');
         if(R==='back') continue;
@@ -12793,7 +12800,7 @@
       const tt=clamp((uB-600)/1500,0,1), gFar=420+140*clamp(S.upKs,0,2);
       uCB=uB-(60+(gFar-60)*tt)*SP.restK;                     // ~level with the ball in our third .. 17-28 m behind it in theirs (as many as they've left up)
       if(uB>FW/3) uCB=Math.min(uCB,uTop-70);                // goal-side of any man they leave up
-      uCB=clamp(uCB,200,FW*0.60);
+      const cap=pushOf(team); uCB=clamp(uCB,200,FW*cap);                    // (v299: as high as BACK LINE TO lets it -- it was always 60%)
       if(c===gkHold) uCB=Math.max(uCB,FW*0.28);                              // (the keeper about to go LONG: the back line up behind it, for the second ball)
       const n=defs.length, hs=(n>=3?440-170*bt:380-150*bt)*wf, cy=YC+(B.y-YC)*(0.12+0.13*bt), bsd=Math.sign(B.y-YC);
       // a centre-back told to STAY BACK sits a few yards deeper; one told to PUSH UP closes the gap to the play in the
@@ -12803,9 +12810,9 @@
         let u=uCB-(mid&&n>=3?40:0), y=cy+f*hs;
         if(b4&&n===4){ const fb=i===0||i===3; y=cy+Math.sign(f)*(fb?680-380*bt:440-310*bt)*wf; if(fb) u+=150*(1-bt); }   // (a back four: see b4 -- 27 and 18 m out from the middle building from the back, 12 and 5 settled)
         if(sup==='back' && uB>FW/3) u=Math.max(200,u-130);                   // (beyond our third: the counter's what he's there for)
-        else if(sup==='up' && uB>FW*0.34) u=Math.max(u, Math.min(uB-(uB-u)*0.45, uB>FW*0.72?FW*0.64:FW*0.5));
+        else if(sup==='up' && uB>FW*0.34) u=Math.max(u, Math.min(uB-(uB-u)*0.45, uB>FW*0.72?FW*(cap+0.04):FW*Math.min(0.5,cap)));
         if(f!==0 && Math.sign(f)!==bsd && insOf(q,'cbWidth')==='wide') y+=Math.sign(f)*FH*0.09;
-        else if(f!==0 && n>=3 && Math.sign(f)===bsd && q.style==='widecb' && uB>FW*0.45) u=Math.max(u, Math.min(uB-220, FW*0.55));   // (a wide CB on the ball's side, a back three's outside man: up behind the play -- v118)
+        else if(f!==0 && n>=3 && Math.sign(f)===bsd && q.style==='widecb' && uB>FW*0.45) u=Math.max(u, Math.min(uB-220, FW*Math.min(0.55,cap-0.05)));   // (a wide CB on the ball's side, a back three's outside man: up behind the play -- v118)
         set(q, u, y, 'REST'); });
     }
     // THE PIVOT, and anyone holding with him (beside him, a touch deeper)
@@ -19786,11 +19793,13 @@
   // 0.24 a week (MOR_MIN 1.2; it was 0.8); a point of form 0.1 a week (0.15); an ambitious man asks to leave at 2.5 or
   // under (3.5), a 15% chance a week (25%), and settles again at 4.5 (5.5)
   const MOR_EXPECT=0.65, MOR_MIN=1.2, MOR_FORM=0.1, MOR_OUT=2.5, MOR_OUT_P=0.15, MOR_SETTLE=4.5;
+  // (v299) an Easily Frustrated man minds lost minutes more than the rest, not less: 1.65 (it was 1.1, under MOR_MIN's 1.2)
+  const MOR_FRUST=1.65;
   const roomLevel=(d,men)=>clamp(MOR0+(men-MOR0)*0.4+roomForm(d)*ROOM_FORM_X+roomFit(d).v,1,10);
   function morWeek(d){ const R=d.roster; if(!R.length) return; const avg=R.reduce((a,p)=>a+p.ovr,0)/R.length, gw=d.mgw||0, rf=roomForm(d);
     for(const p of R){ const h=hvOf(p), m=p.mor??MOR0;
       const expect=clamp(MOR_EXPECT+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect, gap=share-expect;
-      let dm=(gap<0?gap*(hasTrait(p,d,'frust')?1.1:MOR_MIN):gap*0.25)+((p.fm??FORM_BASE)-FORM_BASE)*MOR_FORM+((d.tm??MOR0)-m)*0.08+rf*Math.max(0,h.am-4)/4*0.3-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
+      let dm=(gap<0?gap*(hasTrait(p,d,'frust')?MOR_FRUST:MOR_MIN):gap*0.25)+((p.fm??FORM_BASE)-FORM_BASE)*MOR_FORM+((d.tm??MOR0)-m)*0.08+rf*Math.max(0,h.am-4)/4*0.3-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
       dm*=dm>0?morHead(m):morFloor(m); dm*=morSwing(p,d);
       const back=(morBase(p,d)-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
       p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)

@@ -612,6 +612,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   expects costs him 0.24 a week (0.16), his form counts for two-thirds as much, an ambitious man asks to leave only at
   2.5 or under (3.5), a 15% chance a week (25%), and settles again at 4.5 (5.5). A team mood of 3 or under takes 0.5
   off each man's stamina, composure and reading (0.6).
+- **BACK LINE TO; THE OVERLAP SOONER; EASILY FRUSTRATED (v299).** The team's WITH THE BALL instructions have a new row,
+  BACK LINE TO: how far up the men who stay at the back may follow the play. OUR HALF stops them at 40 m, ten short of
+  halfway; HALFWAY at halfway; BALANCED at 60 m, where every side's line stopped before; HIGH at 70 m, the edge of their
+  third. Every side starts at BALANCED. From the Coaching the Overlap sheet: the outside man of the back line now goes on
+  his overlap from 38 m up the pitch IN BUILD-UP (41.9 before) and from 58 m FINAL THIRD (64.8), and runs as near as
+  1.5 m to the touchline (2.5). An Easily Frustrated player now minds lost minutes more than anyone else does: 1.65
+  times the usual hurt's base (it was 1.1, under the 1.2 everyone else has had since v297).
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -4153,6 +4160,13 @@ test, and like the Trap Lab the values are the game's settings.
   round uses it too); TM_DOWN 0.5 (0.6). The Fans sheet gains the rule "Fans from a win" (winF) in its engine.
 - **v298: the Premier Division's strongest club.** FAN_TOP[4] 30,000,000 (was 10,000,000), from the Fans sheet. It only
   moves aiFans, so aiFill for a strong Premier Division computer club, whose ground was already full.
+- **v299: BACK LINE TO; the overlap's numbers; MOR_FRUST.** A new TI_OPTS row dpush (ph 'atk', no need: every shape):
+  deep/half/bal/high, TI_PUSH 0.40/0.50/0.60/0.70 x FW, pushOf(team); teamPlan's uCB clamp takes it (was FW*0.60), a
+  centre-back told to PUSH UP goes to cap+0.04 with the ball deep (was 0.64) or min(0.5,cap), a wide CB min(0.55,cap-0.05).
+  Default bal everywhere, so nothing moves unless it's set; tiClean keeps it in a save. OV_BUILD 38 and OV_FINAL 58 (m:
+  ovU, were FW*0.42 and FW*0.65) and OV_LINE 1.5 (overlapY's least gap to the touchline, was 2.5 m), from the sheet's
+  db doc coach/overlap; DEF OVERLAP's tips say the metres. morWeek: MOR_FRUST 1.65 (the hard-coded 1.1). Tests:
+  classic-tactics and classic-wideins read the new row; classic-wideins checks the four ceilings with the ball 92 m up.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
