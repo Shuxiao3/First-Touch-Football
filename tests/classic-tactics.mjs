@@ -112,8 +112,8 @@ ok(!(await page.$('[data-imove]')), 'no MOVE / SWAP button: a man is moved by dr
 await drag(`#bpBody .tpitch .ptk[data-ri="${field}"]`, `#bpBody .tpitch .ptk[data-ri="${gkBefore}"]`);
 d = await save();
 ok(d.lineup.gk === field && d.lineup.atk.includes(gkBefore) && d.lineup.def.includes(gkBefore), 'an outfielder in goal, the keeper outfield (both phases)');
-const tok = await page.$eval(`#bpBody .tpitch .ptk[data-ri="${field}"]`, e => ({ oop: e.classList.contains('oop'), ovr: parseInt(e.querySelector('.ptkOvr').textContent, 10) }));   // (his rating, then his own position)
-ok(tok.oop && tok.ovr < d.roster[field].ovr, 'out of position he plays below his rating: ' + tok.ovr + ' in goal, ' + d.roster[field].ovr + ' as a ' + d.roster[field].role);
+const tok = await page.$eval(`#bpBody .tpitch .ptk[data-ri="${field}"]`, e => ({ oop: e.classList.contains('far'), ovr: parseInt(e.querySelector('.ptkOvr').textContent, 10) }));   // (his rating, then his own position)
+ok(tok.oop && tok.ovr < d.roster[field].ovr, 'far out of position (v300: in goal) he plays below his rating, marked in red: ' + tok.ovr + ' in goal, ' + d.roster[field].ovr + ' as a ' + d.roster[field].role);
 await tab('Selection'); await page.click('#bpBody .tbRight [data-mg="best8"]'); await page.waitForTimeout(80);
 d = await save();
 ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 (v285: at the foot of SELECTION\'s right column) puts a keeper back in goal');
@@ -190,34 +190,34 @@ await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await 
 
 // --- POSITIONS: his own, his second ones, the rest ------------------------------------------------------------------
 const fit = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
-  for(const nat of ['CB','FB','DM','CM','AM','WM','WNG','STK']) o[nat] = spots.map(sp => ({ main: 'M', second: 's', out: '.' })[S.posFit(nat, sp)]).join('');
+  for(const nat of ['CB','FB','DM','CM','AM','WM','WNG','STK']) o[nat] = spots.map(sp => ({ main: 'M', second: 's', out: '.', far: 'x' })[S.posFit(nat, sp)]).join('');
   o.pen = T.FIT_PEN; return o; });
-info('fits (CB FB DM CM AM WM W ST; M his own, s a second, . out of it): ' + Object.entries(fit).filter(([k]) => k !== 'pen').map(([k, v]) => k + ' ' + v).join(' | '));
-ok(fit.CB === 'Ms......' && fit.FB === 'sM...s..' && fit.DM === 's.Ms....' && fit.CM === '..sMss..' && fit.AM === '...sM.ss' && fit.WM === '.s...Ms.' && fit.WNG === '.....sMs' && fit.STK === '......sM',
-  'a man without an archetype: his own position and his second ones, as given -- a holding, a central and an attacking midfielder each his own (v127), covering the next one along');
+info('fits (CB FB DM CM AM WM W ST; M his own, s a second, . out of it, x far out of it): ' + Object.entries(fit).filter(([k]) => k !== 'pen').map(([k, v]) => k + ' ' + v).join(' | '));
+ok(fit.CB === 'Ms..xxxx' && fit.FB === 'sM..xs.x' && fit.DM === 's.Ms..xx' && fit.CM === 'x.sMss..' && fit.AM === 'xx.sM.ss' && fit.WM === 'xs...Ms.' && fit.WNG === 'x.x..sMs' && fit.STK === 'xx....sM',
+  'a man without an archetype: his own position and his second ones, as given -- a holding, a central and an attacking midfielder each his own (v127), covering the next one along; far out of position at the other end (v300)');
 // v118: an ARCHETYPE says where he plays -- its own spots, and the ones it covers -- not his position
 const tf = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
-  for(const k in T.STYLES) if(T.STYLES[k].role !== 'GK') o[k] = spots.map(sp => ({ main: 'M', second: 's', out: '.' })[S.posFit(k, sp)]).join('');
+  for(const k in T.STYLES) if(T.STYLES[k].role !== 'GK') o[k] = spots.map(sp => ({ main: 'M', second: 's', out: '.', far: 'x' })[S.posFit(k, sp)]).join('');
   o.gk = ['allround','shotstopper','sweeperkeeper'].map(k => S.posFit(k, 'GK') + '/' + S.posFit(k, 'CB')).join(' ');   // (v144: three keepers -- no one-on-one keeper)
   o.fpCover = S.fitPos({ role: 'DEF', subRole: 'CB', style: 'cover' }); o.fpNone = S.fitPos({ role: 'DEF', subRole: 'CB' }); o.fpWas = S.fitPos({ role: 'MID', subRole: 'AM', style: 'creator' });
   return o; });
 info('archetypes\' fits (CB FB DM CM AM WM W ST): ' + Object.entries(tf).filter(([k]) => !['gk','fpCover','fpNone','fpWas'].includes(k)).map(([k, v]) => k + ' ' + v).join(' | '));
-const WANT = { stopper: 'M.......', cover: 'Ms......', ballplayer: 'M.s.....', widecb: 'Ms......', libero: 'M.Ms....', fullback: '.M...s..', wingback: '.M...Ms.', deffb: 'sM......', invfb: '.Mss.s..',
-  ballwinner: '..Ms....', deepcreator: '..Ms....', anchor: 's.Ms....', completemid: '..sMs...', boxtobox: '..sMss..', covermid: '..sM....', mezzala: '...Mss..', playmaker: '...sM...', trequartista: '...sM.ss', shadow: '...sM..s', widemid: '.s.s.M..', mwinger: '.s...Ms.', wideplaymaker: '....sMs.',
-  winger: '.....sM.', trickster: '.....sM.', paceywinger: '.....sMs', invwinger: '.....sM.', complete: '......sM', poacher: '.......M', speedster: '......sM', target: '.......M', falsenine: '....s..M' };   // (v145: no pressing forward)   // (v127: DM and AM spots, and the central midfielders sorted among them; v143: the cover midfielder and the mezzala, the playmaker an AM, no inside forward; v144: the ball-winner a DM, the cover midfielder a CM, the complete midfielder and the pacey winger, an inverted full-back to CM too, a wide playmaker to AM)
+const WANT = { stopper: 'M...xxxx', cover: 'Ms..x.xx', ballplayer: 'M.s..xxx', widecb: 'Ms..x.xx', libero: 'M.Ms..xx', fullback: '.M..xs.x', wingback: 'xM...Msx', deffb: 'sM..x.xx', invfb: '.Mss.sxx',
+  ballwinner: '..Ms..xx', deepcreator: '..Ms..xx', anchor: 's.Msx.xx', completemid: 'x.sMs...', boxtobox: 'x.sMss..', covermid: '..sM..xx', mezzala: 'x..Mss..', playmaker: 'xx.sM...', trequartista: 'xx.sM.ss', shadow: 'xx.sM..s', widemid: 'xs.s.M.x', mwinger: 'xs...Ms.', wideplaymaker: 'x...sMs.',
+  winger: 'x.x..sM.', trickster: 'xxx..sM.', paceywinger: 'x.x..sMs', invwinger: 'x.x..sM.', complete: 'xx....sM', poacher: 'xxx....M', speedster: 'x.x...sM', target: '.xx..x.M', falsenine: 'xx..s..M' };   // (v300: x far out of position -- a winger at centre-back)   // (v145: no pressing forward)   // (v127: DM and AM spots, and the central midfielders sorted among them; v143: the cover midfielder and the mezzala, the playmaker an AM, no inside forward; v144: the ball-winner a DM, the cover midfielder a CM, the complete midfielder and the pacey winger, an inverted full-back to CM too, a wide playmaker to AM)
 const tfBad = Object.keys(WANT).filter(k => tf[k] !== WANT[k]);
 ok(!tfBad.length && Object.keys(tf).length === 3 + 1 + Object.keys(WANT).length, 'every archetype\'s own spots and second ones, as agreed: a stopper only a centre-back, a libero a centre-back and a holding midfielder, a wing-back a full-back and a wide midfielder (and a winger at a push), an anchor a holding midfielder who covers centre-back, a false nine a striker who can drop into the hole' + (tfBad.length ? ' -- wrong: ' + tfBad.map(k => k + ' ' + tf[k]).join(', ') : ''));
-ok(tf.gk === 'main/out main/out main/out' && tf.fpCover === 'cover' && tf.fpNone === 'CB' && tf.fpWas === 'trequartista', 'a keeper\'s three types (v144): in goal and nowhere else; a man goes by his archetype, one without by his position, and a Creator kept from before is a Trequartista (' + tf.gk + ')');
-ok(fit.pen.second.offIQ > fit.pen.second.defIQ && fit.pen.second.defIQ > 0 && fit.pen.out.offIQ >= 2 * fit.pen.second.offIQ && fit.pen.out.defIQ >= 2 * fit.pen.second.offIQ,
-  'in a second position a little off his Def IQ out of possession (' + fit.pen.second.defIQ + ') and a little more off his Off IQ on the ball (' + fit.pen.second.offIQ + '); out of position a good deal of both (' + fit.pen.out.offIQ + ', ' + fit.pen.out.defIQ + ')');
+ok(tf.gk === 'main/far main/far main/far' && tf.fpCover === 'cover' && tf.fpNone === 'CB' && tf.fpWas === 'trequartista', 'a keeper\'s three types (v144): in goal and nowhere else (v300: far out of position outfield); a man goes by his archetype, one without by his position, and a Creator kept from before is a Trequartista (' + tf.gk + ')');
+ok(fit.pen.second.offIQ > fit.pen.second.defIQ && fit.pen.second.defIQ > 0 && fit.pen.out.offIQ >= 2 * fit.pen.second.offIQ && fit.pen.out.defIQ >= 2 * fit.pen.second.offIQ && fit.pen.far.offIQ > fit.pen.out.offIQ && fit.pen.far.defIQ > fit.pen.out.defIQ,
+  'in a second position a little off his Def IQ out of possession (' + fit.pen.second.defIQ + ') and a little more off his Off IQ on the ball (' + fit.pen.second.offIQ + '); out of position a good deal of both (' + fit.pen.out.offIQ + ', ' + fit.pen.out.defIQ + '); far out of position more again (' + fit.pen.far.offIQ + ', ' + fit.pen.far.defIQ + ')');
 const marks = await page.evaluate(() => { const S = window.__S, d = S.d, out = { n: 0, bad: [], rate: [] };
-  for(const el of document.querySelectorAll('#bpBody .tpitch .ptk[data-pos]')){ const p = d.roster[+el.dataset.ri], f = S.posFit(S.fitPos(p), el.dataset.pos), want = el.dataset.pos === 'GK' ? '' : { main: '', second: 'sec', out: 'oop' }[f];
-    const has = el.classList.contains('oop') ? 'oop' : el.classList.contains('sec') ? 'sec' : ''; out.n++; if(has !== want) out.bad.push(S.natPos(p) + '@' + el.dataset.pos + ':' + has); }
+  for(const el of document.querySelectorAll('#bpBody .tpitch .ptk[data-pos]')){ const p = d.roster[+el.dataset.ri], f = S.posFit(S.fitPos(p), el.dataset.pos), want = el.dataset.pos === 'GK' ? '' : { main: '', second: 'sec', out: 'oop', far: 'far' }[f];
+    const has = el.classList.contains('oop') ? 'oop' : el.classList.contains('far') ? 'far' : el.classList.contains('sec') ? 'sec' : ''; out.n++; if(has !== want) out.bad.push(S.natPos(p) + '@' + el.dataset.pos + ':' + has); }
   // one man, his rating in each position: his own, a second one, out of it (a cover CB: full-back's a second position of his)
   const p = d.roster.find(q => S.natPos(q) === 'CB') || d.roster.find(q => q.role === 'DEF'), st0 = p.style; p.style = 'cover';
   out.rate = [p.ovr, S.ovrAt(p, 'DEF', 'CB'), S.ovrAt(p, 'DEF', 'FB'), S.ovrAt(p, 'MID', 'WM'), S.natPos(p)]; p.style = st0;
   // the computer's clubs: how their men fit the spots they're picked for
-  const n = { main: 0, second: 0, out: 0 }, nd = { main: 0, second: 0, out: 0 }; for(const c of S.mgAiClubs(d)){ const f = S.cwFormFor(c), sq = S.careerSquad(c, f), sp = S.careerSlots(f, 'atk');
+  const n = { main: 0, second: 0, out: 0, far: 0 }, nd = { main: 0, second: 0, out: 0, far: 0 }; for(const c of S.mgAiClubs(d)){ const f = S.cwFormFor(c), sq = S.careerSquad(c, f), sp = S.careerSlots(f, 'atk');
     sq.slice(1).forEach((e, i) => n[S.posFit(S.fitPos(e), S.spotFit(sp[i]))]++);
     // ...and without the ball, in their defending shape
     const fd = S.defFormFor(f, S.postureOf(c.style)), dp = S.careerSlots(fd, 'def'), roster = sq.slice(1);
@@ -229,15 +229,15 @@ const marks = await page.evaluate(() => { const S = window.__S, d = S.d, out = {
   const hp = S.careerSlots('4-3-1', 'def'), hm = S.careerMapDef(hold); out.hold = [hp[hm.indexOf(3)].pos, hp[hm.indexOf(4)].pos];
   return out; });
 info('your tactics pitch: ' + marks.n + ' tokens' + (marks.bad.length ? ', wrong: ' + marks.bad.join(' ') : '') + '; a ' + marks.rate[4] + ' rated ' + marks.rate[0] + ': ' + marks.rate.slice(1, 4).join(' / ') + ' at CB / FB / WM; the computer\'s clubs\' men in their spots: ' + JSON.stringify(marks.clubs));
-ok(marks.n >= 8 && !marks.bad.length, 'on the tactics pitch a man in a second position of his has his rating in lime, one out of position in amber, one in his own as it was');
+ok(marks.n >= 8 && !marks.bad.length, 'on the tactics pitch a man in a second position of his has his rating in lime, one out of position in amber, one far out of it in red, one in his own as it was');
 ok(marks.rate[1] === marks.rate[0] && marks.rate[2] < marks.rate[0] && marks.rate[0] - marks.rate[2] <= 3 && marks.rate[3] < marks.rate[2],
   'his rating: his own in his own position (' + marks.rate[1] + '), a little less in a second (' + marks.rate[2] + '), less again out of position (' + marks.rate[3] + ')');
-const cl = marks.clubs, all = cl.main + cl.second + cl.out;
-ok(cl.main / all >= 0.5 && cl.out / all <= 0.08,   // (v204: over thirty new worlds 1.6% to 6.4% out of position, 3.2% to 7% before the counters were one; 5% failed one world in four, so 8%)
-   'the computer\'s clubs pick each spot\'s man by position: ' + Math.round(cl.main / all * 100) + '% in their own, ' + Math.round(cl.second / all * 100) + '% in a second, ' + Math.round(cl.out / all * 100) + '% out of position');
-const cd = marks.clubsDef, allD = cd.main + cd.second + cd.out;
-ok(marks.hold.join() === 'CB,CM' && cd.out / allD <= 0.10,   // (v118: archetypes are choosier than positions were -- about 6% now, 4% before; over 120 new worlds 3.6% to 8.8%, so 10%: 8% failed one world in fourteen)
-   'who defends where: his own position before another (a 3-2-3 defending in a 4-3-1: the anchor drops into the back four, not the playmaker: ' + marks.hold.join(' / ') + '; the computer\'s clubs without the ball ' + Math.round(cd.main / allD * 100) + '% in their own, ' + Math.round(cd.second / allD * 100) + '% in a second, ' + (cd.out / allD * 100).toFixed(1) + '% out of position)');
+const cl = marks.clubs, all = cl.main + cl.second + cl.out + cl.far;
+ok(cl.main / all >= 0.5 && (cl.out + cl.far) / all <= 0.08 && cl.far / all <= 0.02,   // (v204: over thirty new worlds 1.6% to 6.4% out of position, 3.2% to 7% before the counters were one; 5% failed one world in four, so 8%)
+   'the computer\'s clubs pick each spot\'s man by position: ' + Math.round(cl.main / all * 100) + '% in their own, ' + Math.round(cl.second / all * 100) + '% in a second, ' + Math.round(cl.out / all * 100) + '% out of position, ' + Math.round(cl.far / all * 100) + '% far out of it');
+const cd = marks.clubsDef, allD = cd.main + cd.second + cd.out + cd.far;
+ok(marks.hold.join() === 'CB,CM' && (cd.out + cd.far) / allD <= 0.10 && cd.far / allD <= 0.03,   // (v118: archetypes are choosier than positions were -- about 6% now, 4% before; over 120 new worlds 3.6% to 8.8%, so 10%: 8% failed one world in fourteen)
+   'who defends where: his own position before another (a 3-2-3 defending in a 4-3-1: the anchor drops into the back four, not the playmaker: ' + marks.hold.join(' / ') + '; the computer\'s clubs without the ball ' + Math.round(cd.main / allD * 100) + '% in their own, ' + Math.round(cd.second / allD * 100) + '% in a second, ' + (cd.out / allD * 100).toFixed(1) + '% out of position, ' + (cd.far / allD * 100).toFixed(1) + '% far out of it)');
 
 // --- the match: the shapes, the instructions and the stars reach the pitch ----------------------------
 await page.click('#bldgPanel .bpTopBack');
@@ -267,13 +267,13 @@ const iq = await page.evaluate(() => { const T = window.__T, p = T.players().fin
   const keepIQ = [p.stats.offIQ, p.stats.defIQ]; p.stats.offIQ = Math.max(p.stats.offIQ, 5); p.stats.defIQ = Math.max(p.stats.defIQ, 5);   // (v230: 5 at least while he's looked at -- a man made with an IQ of 2 has hardly a cost to show over the floor of 1)
   const nat = T.fitOfP(p), keep = [p.slotAtk, p.slotDef], base = [+p.stats.offIQ.toFixed(2), +p.stats.defIQ.toFixed(2)], spot = pos => Object.assign({}, p.slotAtk, { pos, fit: pos });   // (its fit its own: v127, a back three's outside spot's is CB/FB)
   const at = (a, d) => { p.slotAtk = spot(a); p.slotDef = spot(d); return [+T.statOf(p, 'offIQ', 0).toFixed(2), +T.statOf(p, 'defIQ', 0).toFixed(2)]; };
-  const own = (T.POS_MAIN[nat] || ['CB'])[0], sec = (T.POS_SECOND[nat] || ['FB'])[0], away = ['ST', 'CB', 'FB', 'W'].find(s => T.posFit(nat, s) === 'out');
-  const r = { nat, base, own: at(own, own), secAtk: at(sec, own), secDef: at(own, sec), out: at(away, away) };
+  const own = (T.POS_MAIN[nat] || ['CB'])[0], sec = (T.POS_SECOND[nat] || ['FB'])[0], away = ['ST', 'CB', 'FB', 'W', 'DM', 'AM', 'WM', 'CM'].find(s => T.posFit(nat, s) === 'out'), far = ['CB', 'ST', 'FB', 'W', 'DM', 'AM', 'WM', 'CM'].find(s => T.posFit(nat, s) === 'far');
+  const r = { nat, base, own: at(own, own), secAtk: at(sec, own), secDef: at(own, sec), out: at(away, away), far: far ? at(far, far) : null };
   p.slotAtk = keep[0]; p.slotDef = keep[1]; p.stats.offIQ = keepIQ[0]; p.stats.defIQ = keepIQ[1]; return r; });
 info('a ' + iq.nat + ' (Off IQ, Def IQ ' + iq.base.join(', ') + '): ' + JSON.stringify(iq));
 ok(iq.own.join() === iq.base.join() && iq.secAtk[0] < iq.base[0] && iq.secAtk[1] === iq.base[1] && iq.secDef[0] === iq.base[0] && iq.secDef[1] < iq.base[1]
-   && iq.base[0] - iq.secAtk[0] > iq.base[1] - iq.secDef[1] && iq.out[0] < iq.secAtk[0] && iq.out[1] < iq.secDef[1],
-  'in the match: in his own position his IQ as it is; a second position with the ball costs a little Off IQ, without it a little less Def IQ; out of position a good deal of both');
+   && iq.base[0] - iq.secAtk[0] > iq.base[1] - iq.secDef[1] && iq.out[0] < iq.secAtk[0] && iq.out[1] < iq.secDef[1] && iq.far && iq.far[0] < iq.out[0] && iq.far[1] < iq.out[1],
+  'in the match: in his own position his IQ as it is; a second position with the ball costs a little Off IQ, without it a little less Def IQ; out of position a good deal of both; far out of it more again (v300)');
 
 // SUBS: the pause menu's TACTICS, then a man off the bench dragged onto one of yours -- he comes on, on fresh legs
 await page.evaluate(() => document.getElementById('menuBtn').click()); await page.waitForTimeout(150);

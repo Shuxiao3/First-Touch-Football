@@ -31,7 +31,7 @@ const ro = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, o
   out.lists = ['DM', 'CM', 'AM', 'WNG', 'STK', 'GK'].map(k => k + ' ' + S[k].map(x => x + ' ' + M.STYLES[x].w).join(', ') + ' = ' + S[k].reduce((a, x) => a + M.STYLES[x].w, 0));
   out.sums = Object.keys(S).map(k => k + ' ' + S[k].reduce((a, x) => a + M.STYLES[x].w, 0)).join(' ');
   out.gone = 'insidefwd' in M.STYLES || 'onevone' in M.STYLES || 'pressfwd' in M.STYLES;
-  const fit = k => ['CB', 'DM', 'CM', 'AM', 'WM', 'W', 'ST'].map(s => ({ main: 'M', second: 's', out: '.' })[M.posFit(k, s)]).join('');   // (at CB DM CM AM WM W ST)
+  const fit = k => ['CB', 'DM', 'CM', 'AM', 'WM', 'W', 'ST'].map(s => ({ main: 'M', second: 's', out: '.', far: 'x' })[M.posFit(k, s)]).join('');   // (at CB DM CM AM WM W ST; x: far out of position, v300)
   out.fit = ['ballwinner', 'completemid', 'covermid', 'mezzala', 'playmaker', 'wideplaymaker', 'paceywinger'].map(k => k + ' ' + fit(k)).join(', ');
   out.names = ['ballwinner', 'completemid', 'covermid', 'mezzala', 'playmaker', 'paceywinger'].map(k => M.STYLES[k].name).join(', ');
   out.invfb = M.posFit('invfb', 'CM');
@@ -40,7 +40,7 @@ info('the types: ' + ro.lists.join(' | ') + ' -- fits at CB DM CM AM WM W ST: ' 
 ok(ro.lists.join(' | ') === 'DM ballwinner 40, deepcreator 35, anchor 25 = 100 | CM completemid 40, boxtobox 25, covermid 20, mezzala 15 = 100 | AM playmaker 50, trequartista 35, shadow 15 = 100 | WNG winger 40, trickster 25, paceywinger 20, invwinger 15 = 100 | STK complete 25, poacher 25, speedster 20, target 20, falsenine 10 = 100 | GK allround 40, shotstopper 35, sweeperkeeper 25 = 100',
   'v144: DM the ball-winner 40, the deep creator 35, the anchor 25; CM the complete midfielder 40, the box-to-box 25, the cover midfielder 20, the mezzala 15; AM the playmaker 50, the trequartista 35, the shadow striker 15; the wingers 40, 25, 20 (the pacey winger) and 15; the strikers 25, 25, 20, 20, 10 -- no pressing forward (v145); the keepers 40, 35, 25');
 ok(!ro.gone && /^(\w+ 100 ?)+$/.test(ro.sums), 'no Inside forward, no One-on-one keeper and no Pressing forward any more, and every position\'s shares come to a hundred (' + ro.sums + ')');
-ok(ro.fit === 'ballwinner .Ms...., completemid .sMs..., covermid .sM...., mezzala ..Mss.., playmaker ..sM..., wideplaymaker ...sMs., paceywinger ....sMs' && ro.invfb === 'second'
+ok(ro.fit === 'ballwinner .Ms..xx, completemid xsMs..., covermid .sM..xx, mezzala x.Mss.., playmaker x.sM..., wideplaymaker x..sMs., paceywinger xx..sMs' && ro.invfb === 'second'
    && ro.names === 'Ball-winner, Complete midfielder, Cover midfielder, Mezzala, Playmaker, Pacey winger',
   'where they play: the ball-winner a DM (CM too), the complete midfielder a CM (DM and AM too), the cover midfielder a CM (DM too), the mezzala a CM (AM and WM), the playmaker an AM (CM), the wide playmaker AM too, the pacey winger a winger (WM and ST); an inverted full-back CM too (' + ro.fit + ')');
 

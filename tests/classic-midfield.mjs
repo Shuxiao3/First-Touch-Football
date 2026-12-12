@@ -46,13 +46,13 @@ ok(sh.spots.join(' | ') === '3-1-3-1: CB CB CB DM WM AM WM ST | 3-2-1-2: CB CB C
 const po = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, w = k => S[k].reduce((a, x) => a + M.STYLES[x].w, 0), out = {};
   out.lists = ['DM', 'CM', 'AM'].map(k => k + ' ' + S[k].join(',') + ' (' + w(k) + ')');
   out.nat = [M.natPos({ role: 'MID', subRole: 'DM' }), M.natPos({ role: 'MID', subRole: 'AM' }), M.natPos({ role: 'MID', style: 'anchor' }), M.natPos({ role: 'MID', style: 'shadow' }), M.natPos({ role: 'MID', style: 'playmaker' })].join(' ');
-  const fit = k => ['DM', 'CM', 'AM'].map(s => M.posFit(k, s)[0]).join('');   // (m: his own, s: a second one, o: out of position)
+  const fit = k => ['DM', 'CM', 'AM'].map(s => M.posFit(k, s)[0]).join('');   // (m: his own, s: a second one, o: out of position, f: far out of it, v300)
   out.fit = ['ballwinner', 'deepcreator', 'anchor', 'completemid', 'boxtobox', 'covermid', 'mezzala', 'playmaker', 'trequartista', 'shadow'].map(k => k + ' ' + fit(k)).join(', ');
   return out; });
 info('archetypes: ' + po.lists.join(' | ') + ' -- at DM, CM, AM: ' + po.fit);
 ok(po.lists.join(' | ') === 'DM ballwinner,deepcreator,anchor (100) | CM completemid,boxtobox,covermid,mezzala (100) | AM playmaker,trequartista,shadow (100)', 'the central midfield archetypes (v144): DM the ball-winner, the deep creator and the anchor, CM the complete midfielder, the box-to-box, the cover midfielder and the mezzala, AM the playmaker, the trequartista and the shadow striker');
 ok(po.nat === 'DM AM DM AM AM', 'a holding and an attacking midfielder are positions of their own again, and an archetype\'s is his -- the playmaker\'s an AM (v143: ' + po.nat + ')');
-ok(po.fit === 'ballwinner mso, deepcreator mso, anchor mso, completemid sms, boxtobox sms, covermid smo, mezzala oms, playmaker osm, trequartista osm, shadow osm', 'each covers the next one along as a second position, and none the far end (' + po.fit + ')');
+ok(po.fit === 'ballwinner mso, deepcreator mso, anchor msf, completemid sms, boxtobox sms, covermid smo, mezzala oms, playmaker osm, trequartista osm, shadow osm', 'each covers the next one along as a second position, and none the far end (' + po.fit + ')');
 
 // --- A HOLDING AND AN ATTACKING MIDFIELDER HALF AS COMMON AS A CENTRAL ONE ----------------------------------------------------
 const one = await page.evaluate(() => { const M = window.__M, n = { CM: 0, DM: 0, AM: 0, WM: 0 }; let s = 12345;

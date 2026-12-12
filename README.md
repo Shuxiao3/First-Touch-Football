@@ -619,6 +619,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   his overlap from 38 m up the pitch IN BUILD-UP (41.9 before) and from 58 m FINAL THIRD (64.8), and runs as near as
   1.5 m to the touchline (2.5). An Easily Frustrated player now minds lost minutes more than anyone else does: 1.65
   times the usual hurt's base (it was 1.1, under the 1.2 everyone else has had since v297).
+- **FAR OUT OF POSITION (v300).** Every playstyle now has a fourth kind of spot besides PLAYS, ALSO and out of position:
+  the spots that are a different game to him, where he's far out of position. A winger at centre-back, a stopper on the
+  wing, a poacher at full-back, a playmaker in the back line, a keeper outfield or an outfield man in goal. It costs him
+  5 off his reading of the game on the ball and 5 off it without (out of position is 3 and 3, a second position 1.2 and
+  0.6), so his rating there shows 10 under what his stats make him (6 out of position). The tactics pitch marks him in
+  red (amber out of position, lime in a second position) and his card says "far out of position". The lists by
+  playstyle: centre-backs far out at AM, WM, W and ST (a libero only at W and ST, a ball-playing CB at WM, W and ST);
+  full-backs at AM and ST (a wing-back at CB and ST, a defensive one at AM, W and ST, an inverted one at W and ST);
+  holding midfielders at W and ST (an anchor AM too); central midfielders at CB (a cover midfielder at W and ST); the
+  attacking midfielders at CB and FB; wide midfielders at CB (a wide midfielder ST too); wingers at CB and DM (a
+  trickster FB too); strikers at CB and FB (a poacher DM too, a speedster CB and DM, a target man FB, DM and WM).
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -4167,6 +4178,14 @@ test, and like the Trap Lab the values are the game's settings.
   ovU, were FW*0.42 and FW*0.65) and OV_LINE 1.5 (overlapY's least gap to the touchline, was 2.5 m), from the sheet's
   db doc coach/overlap; DEF OVERLAP's tips say the metres. morWeek: MOR_FRUST 1.65 (the hard-coded 1.1). Tests:
   classic-tactics and classic-wideins read the new row; classic-wideins checks the four ceilings with the ball 92 m up.
+- **v300: far out of position.** POS_FAR (by archetype key, with base positions CB..STK, DEF/MID/ATT and GK; the three
+  keeper types take GK's: every outfield spot). posFit returns 'far' when no spot of a 'CB/FB'-style fit is main or second
+  and every one is in POS_FAR, else 'out' as before. FIT_PEN.far {offIQ:5, defIQ:5} (rateAt: -10; posPenOf in a match),
+  FIT_FAR.far 0.3 (mapDefOrder and the computer's defending picks steer clear of it). fitCls ' far' (and for an outfield
+  man in goal, was ' oop'), FIT_COL ' far' var(--bad), fitWhy 'far out of position'; .ptk.far, .tacB1 .ptk.far,
+  .fitFar and .selRow.far in red. The transfer AI's "can he play there" check treats far like out. Tests:
+  classic-tactics (fit strings with x for far, the keeper outfield and an outfielder in goal, red marks, IQ far below
+  out, the computer's clubs 0% far), classic-roster and classic-midfield (the anchor far at AM).
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your

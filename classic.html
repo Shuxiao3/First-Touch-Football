@@ -1098,6 +1098,7 @@
   .ptk.oop .ptkOvr{ color:var(--warn); }
   .ptk.sec .ptkOvr{ color:var(--good2); }   /* (in a second position of his: a little off his rating) */
   .ptk.oop .ptkNum{ color:#c99a4a; }
+  .ptk.far{ border-color:#7a2a1a; } .ptk.far .ptkOvr{ color:var(--bad); } .ptk.far .ptkNum{ color:#d0705a; }   /* (v300: far out of position) */
   .stars{ color:#ffd27a; letter-spacing:1px; font-size:11px; }
   .stars i{ font-style:normal; color:var(--well); }
   .tacStars{ display:block; margin-top:2px; }
@@ -1627,7 +1628,7 @@
   .selRow .slNm{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .selRow .slPos{ flex:none; min-width:22px; text-align:right; font:9px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
   .selRow .slOvr{ flex:none; min-width:18px; text-align:right; font:13px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
-  .selRow.oop .slPos, .selRow.oop .slOvr{ color:var(--warn); } .selRow.sec .slOvr{ color:var(--good2); }
+  .selRow.oop .slPos, .selRow.oop .slOvr{ color:var(--warn); } .selRow.far .slPos, .selRow.far .slOvr{ color:var(--bad); } .selRow.sec .slOvr{ color:var(--good2); }
   .selRow.lifted{ opacity:.35; } .selRow.pxGhost{ opacity:.85; }
   .selRow[data-mg]{ cursor:pointer; } .selRow.qpOn{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
   .selRow.paired{ box-shadow:inset 0 -2px 0 0 var(--well), inset 3px 0 0 0 var(--acc); } .selRow .qpTo{ flex:none; font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
@@ -1671,6 +1672,7 @@
   .tacB1 .ptk .ptkOvr, .pxGhost .ptkOvr{ font-size:15px; line-height:1; color:var(--ink); text-shadow:1px 1px 0 var(--ol); }
   .tacB1 .ptk .ptkName, .pxGhost .ptkName{ flex:0 1 auto; min-width:0; font:9px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }   /* (a long name gives way; his number stays) */
   .tacB1 .ptk.oop{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn); } .tacB1 .ptk.oop .ptkOvr{ color:var(--warn); }
+  .tacB1 .ptk.far{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--bad); } .tacB1 .ptk.far .ptkOvr{ color:var(--bad); }
   .tacB1 .ptk.sec .ptkOvr{ color:var(--good2); }   /* (a second position of his: no ring, just the rating) */
   .tacB1 .ptk.statview{ outline:none; box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .4); }
   .tacB1 .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5); }
@@ -1679,7 +1681,7 @@
   .tacB1 .ptk.lifted{ opacity:.3; }
   .tacB1 .ptk[data-fit]::after{ content:attr(data-fit); position:absolute; top:-10px; right:-11px; min-width:20px; padding:1px 3px; font:11px 'Roboto Condensed','FTC Dot',sans-serif;
     text-align:center; background:var(--acc); color:var(--accInk); box-shadow:var(--pxOut); border-radius:var(--rS); }
-  .tacB1 .ptk.fitOop::after{ background:var(--warn); }
+  .tacB1 .ptk.fitOop::after{ background:var(--warn); } .tacB1 .ptk.fitFar::after{ background:var(--bad); }
   .tacB1 .ptk.fitSec::after{ background:var(--good2); }
   .pxGhost{ position:fixed !important; transform:none !important; margin:0 !important; z-index:400; pointer-events:none; opacity:.95; box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 3px 3px 0 0 rgba(0,0,0,.35) !important; }
   .tbBench{ flex:none; display:flex; flex-wrap:wrap; gap:4px; align-items:center; padding:6px 0 0; }   /* (under the pitch: his card has the right side) */
@@ -4465,32 +4467,48 @@
   const POS_MAIN={CB:['CB'],FB:['FB'],DM:['DM'],CM:['CM'],AM:['AM'],WM:['WM'],WNG:['W'],STK:['ST'],GK:['GK'],DEF:['CB','FB'],MID:['CM','WM'],ATT:['W','ST']};
   const POS_SECOND={CB:['FB'],FB:['WM','CB'],DM:['CM','CB'],CM:['DM','AM','WM'],AM:['CM','W','ST'],WM:['FB','W'],WNG:['WM','ST'],STK:['W'],MID:['DM','AM']};
   for(const k in STYLES){ POS_MAIN[k]=STYLES[k].plays; POS_SECOND[k]=STYLES[k].also; }   // (an archetype's, under its key)
+  // FAR OUT OF POSITION (v300): the spots that are a different game to him, where he's lost -- a winger at centre-back, a
+  // centre-back on the wing, a striker at full-back. They cost him far more than being out of position does (FIT_PEN.far).
+  // By his archetype; a man without one by his position. A keeper anywhere outfield, and an outfield man in goal, too.
+  const POS_FAR={CB:['AM','WM','W','ST'],FB:['AM','ST'],DM:['W','ST'],CM:['CB'],AM:['CB','FB'],WM:['CB'],WNG:['CB','DM'],STK:['CB','FB'],
+    DEF:['AM','W','ST'],MID:['CB'],ATT:['CB','DM'],GK:['CB','FB','DM','CM','AM','WM','W','ST'],
+    stopper:['AM','WM','W','ST'], cover:['AM','W','ST'], ballplayer:['WM','W','ST'], widecb:['AM','W','ST'], libero:['W','ST'],
+    fullback:['AM','ST'], wingback:['CB','ST'], deffb:['AM','W','ST'], invfb:['W','ST'],
+    ballwinner:['W','ST'], deepcreator:['W','ST'], anchor:['AM','W','ST'],
+    completemid:['CB'], boxtobox:['CB'], covermid:['W','ST'], mezzala:['CB'],
+    playmaker:['CB','FB'], trequartista:['CB','FB'], shadow:['CB','FB'],
+    widemid:['CB','ST'], mwinger:['CB'], wideplaymaker:['CB'],
+    winger:['CB','DM'], trickster:['CB','FB','DM'], paceywinger:['CB','DM'], invwinger:['CB','DM'],
+    complete:['CB','FB'], poacher:['CB','FB','DM'], speedster:['CB','DM'], target:['FB','DM','WM'], falsenine:['CB','FB']};
+  for(const k in STYLES) if(STYLES[k].role==='GK') POS_FAR[k]=POS_FAR.GK;   // (a keeper's three types)
   // what a man's fit for a spot goes by: his archetype (one of his line's), else his own position. e: a squad entry or a
   // career man (a man in a match: his own line, natRole -- see fitOfP)
   const fitPos=e=>{ const k=e&&typeNow(e.style), S=k&&STYLES[k]; return S&&S.role===e.role?k:natPos(e); };
   const fitOfP=p=>fitPos({role:p.natRole||p.role, subRole:p.subRole, style:p.style});
-  const FIT_PEN={main:{offIQ:0,defIQ:0}, second:{offIQ:1.2,defIQ:0.6}, out:{offIQ:3,defIQ:3}};   // (points off his Off IQ and Def IQ)
+  const FIT_PEN={main:{offIQ:0,defIQ:0}, second:{offIQ:1.2,defIQ:0.6}, out:{offIQ:3,defIQ:3}, far:{offIQ:5,defIQ:5}};   // (points off his Off IQ and Def IQ)
   // who defends where (see mapDefOrder): a spot in a second position of his counts as a little further off than it is,
-  // and one he'd be out of position in as about a spot further on
-  const FIT_FAR={main:0, second:0.03, out:0.12};
+  // and one he'd be out of position in as about a spot further on (v300: one far out of position, two or three)
+  const FIT_FAR={main:0, second:0.03, out:0.12, far:0.3};
   // (spot: a spot's position, or its fit -- 'CB/FB', the outside of a back three, is his own position if either is: v127)
   function posFit(nat,spot){ if(!nat||!spot) return 'main'; const S=String(spot).split('/'), M=POS_MAIN[nat]||[nat];
-    if(S.some(x=>M.includes(x))) return 'main'; const S2=POS_SECOND[nat]||[]; return S.some(x=>S2.includes(x))?'second':'out'; }
+    if(S.some(x=>M.includes(x))) return 'main'; const S2=POS_SECOND[nat]||[]; if(S.some(x=>S2.includes(x))) return 'second';
+    const F=POS_FAR[nat]||[]; return S.every(x=>F.includes(x))?'far':'out'; }   // (far only if every spot it could be is: 'CB/FB' for a full-back is his own)
   // his rating in a spot (its line's role, its position), as if he played it with the ball and without: his own in his
   // own position; in a second one his own, less the IQ he's docked there (a point of rating for each point of IQ: 2);
-  // out of position what his stats make him there, less the same (6)
+  // out of position what his stats make him there, less the same (6); far out of position, less more still (10: v300)
   function rateAt(own,ovr,st,nat,role,pos){ if(!role) return ovr;
     if(role==='GK') return own==='GK'?ovr:cwOverall('GK',st);
     const fit=posFit(nat,pos); if(fit==='main') return ovr;
     return Math.max(1,(fit==='second'||role===own?ovr:cwOverall(role,st))-Math.round(FIT_PEN[fit].offIQ+FIT_PEN[fit].defIQ)); }
-  // a token's or card's mark for how he fits a spot: nothing in his own position, ' sec' in a second, ' oop' out of it
-  const fitCls=(nat,role,pos)=>!role||role==='GK'?(role==='GK'&&posFit(nat||'-','GK')!=='main'?' oop':''):{main:'',second:' sec',out:' oop'}[posFit(nat,pos)];
-  const FIT_COL={' sec':'var(--good2)',' oop':'var(--warn)'};
+  // a token's or card's mark for how he fits a spot: nothing in his own position, ' sec' in a second, ' oop' out of it,
+  // ' far' far out of it (v300: an outfield man in goal is)
+  const fitCls=(nat,role,pos)=>!role||role==='GK'?(role==='GK'&&posFit(nat||'-','GK')!=='main'?' far':''):{main:'',second:' sec',out:' oop',far:' far'}[posFit(nat,pos)];
+  const FIT_COL={' sec':'var(--good2)',' oop':'var(--warn)',' far':'var(--bad)'};
   // WHY HIS NUMBER ISN'T HIS RATING (v152), under it on his card in the tactics and in a match: his rating, then what
   // he's worth in this spot -- a second position 2 off, out of position more (FIT_PEN) -- and, in the career's tactics,
   // on the day: his fitness and his mood, what a game's played with (see FITNESS and MORALE). "52 → 50 · second
   // position". The number was just lower, and read as a fault
-  const fitWhy=fc=>fc===' sec'?'second position':fc===' oop'?'out of position':'in this spot';
+  const fitWhy=fc=>fc===' sec'?'second position':fc===' oop'?'out of position':fc===' far'?'far out of position':'in this spot';
   // THE RATING SHOWN (v194): what a card, a list or a line of news shows a man's rating as. His rating itself -- what
   // every working of the game reads: how good a man's made, his wage and his price, a side's strength, a simulated
   // result -- is as it was; what's shown is it stretched at the top: up to OVR_SHOW_FROM as it is, every point over it a
@@ -18641,7 +18659,7 @@
     can(el){ return !MT.drop&&(el.dataset.mtk!=='bench'||mtBenchOK(MT.team)); },
     lift(el){ const e=SQUAD[MT.team][+el.dataset.si]; if(!e) return;
       for(const t of document.querySelectorAll('#mtacBody .ptk[data-si]')){ if(t===el) continue; t.classList.add('canswap'); const role=t.dataset.role, pos=t.dataset.pos;
-        if(role){ const fc=fitCls(fitPos(e),role,pos); t.dataset.fit=mtRating(e,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitSec',fc===' sec'); } } },
+        if(role){ const fc=fitCls(fitPos(e),role,pos); t.dataset.fit=mtRating(e,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitFar',fc===' far'); t.classList.toggle('fitSec',fc===' sec'); } } },
     drop(a,b){ mtSwap({si:+a.dataset.si,kind:a.dataset.mtk},{si:+b.dataset.si,kind:b.dataset.mtk}); renderMatchTac(); },
     cancel(){ renderMatchTac(); } });
   // ===== HOW TO PLAY (v148): the controls on a card -- before your first career match, and from CONTROLS in the pause
@@ -22007,7 +22025,7 @@
       const weak=xi.reduce((a,p)=>p.ovr<a.ovr?p:a,xi[0]); let best=null, bestClub=null, bestFee=0;
       for(let s=0;s<40;s++){ const src=Math.random()<0.25?null:mgPick(clubs); if(src===b) continue;
         const L=src?src.players:F; if(!L.length) continue; const p=mgPick(L);
-        if(p.loan||p.role!==weak.role||p.ovr<weak.ovr+2||posFit(fitPos(p),(POS_MAIN[fitPos(weak)]||[])[0])==='out') continue;   // (a man on loan isn't for sale; v118: one who can play where the man he's after does)
+        if(p.loan||p.role!==weak.role||p.ovr<weak.ovr+2||['out','far'].includes(posFit(fitPos(p),(POS_MAIN[fitPos(weak)]||[])[0]))) continue;   // (a man on loan isn't for sale; v118: one who can play where the man he's after does)
         if(src&&(src.tier>b.tier+1||(src.tier>b.tier&&mgEight(src.players).includes(p)))) continue;   // a bigger club's regulars stay
         if(!src&&mgLevelTier(p.ovr)>b.tier+1) continue;
         if(src&&(src.players.length<=MG_MIN||(p.role==='GK'&&src.players.filter(x=>x.role==='GK').length<=2))) continue;
@@ -22991,7 +23009,7 @@
   let TOKMARK=null, TOKFIT=null;
   function tbTok(d, ri, st, kind, phase, slotRole, pos){ const p=d.roster[ri]; if(!p) return '';   // (pos: the spot's fit -- spotFit; st: where he stands, tvPlace)
     const r=slotRole?ovrAt(p,slotRole,pos):p.ovr, F=TOKFIT&&TOKFIT!==p&&slotRole?TOKFIT:null, fc=F?fitCls(fitPos(F),slotRole,pos):'';
-    return '<button class="ptk'+fitCls(fitPos(p),slotRole,pos)+(ri===statViewRi?' statview':'')+(TARM===ri?' armed':'')+(p.inj?' inj':'')+(TOKMARK&&TOKMARK[ri]?' '+TOKMARK[ri]:'')+(F?' canswap'+(fc===' oop'?' fitOop':fc===' sec'?' fitSec':''):'')+'"'
+    return '<button class="ptk'+fitCls(fitPos(p),slotRole,pos)+(ri===statViewRi?' statview':'')+(TARM===ri?' armed':'')+(p.inj?' inj':'')+(TOKMARK&&TOKMARK[ri]?' '+TOKMARK[ri]:'')+(F?' canswap'+(fc===' oop'?' fitOop':fc===' far'?' fitFar':fc===' sec'?' fitSec':''):'')+'"'
       +(kind==='bench'?'':st||'')+' data-tac="'+kind+'" data-ri="'+ri+'" data-phase="'+phase+'"'+(slotRole?' data-role="'+slotRole+'"':'')+(pos?' data-pos="'+pos+'"':'')+(F?' data-fit="'+ovrShownOf(F,ovrAt(F,slotRole,pos))+'"':'')+'>'
       +ptkBody(kind==='bench'?'':faceImg({lookKey:p.id},kind==='gk'?keeperKit(careerKit(d)):careerKit(d)),r==null||r===''?r:ovrShownOf(p,r),natPos(p),surname(p.name),p.num)+condBar(p,'ptkCond')+'</button>'; }
   // THE MEN MOVE (v161): WITH BALL or WITHOUT tapped, each man's card slides from where he stood to where he goes -- in
@@ -25291,7 +25309,7 @@
       gpDragRi=+el.dataset.ri; gpDragFrom=curBldg==='plan'?gpSpot(d,gpDragRi,tacPhase):null;
       if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics'){ MGUI.gpPick=gpDragRi; MGUI.gpLast=null; const box=document.getElementById('gpMove'); if(box){ const tmp=document.createElement('div'); tmp.innerHTML=gpMoveHtml(d,tacPhase); box.replaceWith(tmp.firstChild); } }
       for(const t of document.querySelectorAll('#bpBody .tacB1 .ptk[data-ri]')){ if(t===el) continue; t.classList.add('canswap');
-        const role=t.dataset.role, pos=t.dataset.pos; if(role){ const fc=fitCls(fitPos(p),role,pos); t.dataset.fit=ovrAt(p,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitSec',fc===' sec'); } } },
+        const role=t.dataset.role, pos=t.dataset.pos; if(role){ const fc=fitCls(fitPos(p),role,pos); t.dataset.fit=ovrAt(p,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitFar',fc===' far'); t.classList.toggle('fitSec',fc===' sec'); } } },
     drop(a,b){ const d=CAREER&&CAREER.data, ri=gpDragRi, from=gpDragFrom; gpDragRi=null; if(!d) return;
       if(b.matches('.selRow')){ const L=selList(ensureLineup(d)), k=L.indexOf(+a.dataset.ri); if(k>=0&&selMove(d,k,+b.dataset.k,true)) mgSave(d); MGUI.selPick=null; rerenderOffice(); return; }   // (v274: a man of the nine put on one of the bench, or one not taken: they change places)
       careerSwap(d,{ri:+a.dataset.ri,kind:a.dataset.tac},{ri:+b.dataset.ri,kind:b.dataset.tac},tacPhase); mgSave(d);
