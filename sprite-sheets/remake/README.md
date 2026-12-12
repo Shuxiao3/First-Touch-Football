@@ -6,13 +6,14 @@ Ten groups of the game's art, to be remade by an image generator. Each folder ha
 - `guide-*.png`: the exact layout: the size, where things go, the blank spots the game writes on. Not the style either.
 - `brief.txt`: the words to paste.
 
-**The style comes from the tilesets** the campus was built from (the houses, offices, garden, harbour, station and
+**The style comes from the tilesets** the campus was built from, the very first set you gave the image generator (the houses, offices, garden, harbour, station and
 tree sets by TerribleJared, with VeonTrainer and Ekat99, and the shop set with HimuraKenshin2010's items). They aren't
-in the repo: attach them yourself, every time.
+in the repo. Give them at the start of the conversation; every brief points back to that first set, never to the
+pictures attached since.
 
 ## How to use it
 
-1. Attach the **tilesets** first: they are the style reference.
+1. Open the conversation with the **tilesets** (once, as the very first set): they are the style reference.
 2. Then attach the folder's `ref` and `guide` pictures and paste its brief (it starts with the style block below).
    Where a brief lists several pictures, ask for them one at a time.
 3. Ask for the ratio the brief gives. The generator won't hit exact pixel sizes, and doesn't need to: send the
@@ -22,8 +23,8 @@ in the repo: attach them yourself, every time.
 ## Style block (paste first, every time)
 
 ```text
-STYLE REFERENCE: the tileset pictures I attached first (houses, offices, garden, harbour, station, trees, shop items). Take the style from them and only them: the same pixel size, palette, outlines, shading and light, so the new art looks like it was cut from the same sets. The view is their high three-quarter angle unless the brief says otherwise (flat from above, or straight on). Use them for style only: none of their branded items (no Poke Balls, shop signs or creatures).
-The other pictures are NOT style references. The ref pictures only show what each thing is and what's in it today; the guide pictures only show sizes and places. Do not copy their look, colours or pixel size.
+STYLE REFERENCE: the tilesets I gave you ORIGINALLY, the very first set of pictures at the start of this conversation (houses, offices, garden, harbour, station, trees, shop items). Not any picture attached to this message or to any recent message. Take the style from that first set and only from it: the same pixel size, palette, outlines, shading and light, so the new art looks like it was cut from the same sets. The view is their high three-quarter angle unless the brief says otherwise (flat from above, or straight on). Use them for style only: none of their branded items (no Poke Balls, shop signs or creatures).
+The pictures attached to this message are NOT style references. The ref pictures only show what each thing is and what's in it today; the guide pictures only show sizes and places. Do not copy their look, colours or pixel size.
 Everything is crisp pixel art for a football club management game, original designs, not copied from any real club, stadium or brand. A clean pixel grid: every art pixel a solid square block of one colour, all blocks the same size, no blur, no soft gradients (dithering is fine). Campus pieces face us, as buildings do in the tilesets.
 Separate pieces go on flat magenta #FF00FF, with no magenta anywhere in the art and no cast shadows on the magenta (the game adds its own).
 The guide pictures give sizes and places only: do not copy their boxes, grids, labels or colours. A white box in a guide is a blank panel: draw a plain plaque or board there with nothing on it. No text, logos or numbers anywhere unless the brief asks for them.
