@@ -17,6 +17,7 @@ const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, controlled:()=>controlled, ball:()=>ball, P, FW, FH, YC, MK, GOAL_W, GOAL_H, atkOf, simNow:()=>simNow, '
   + 'gkHold:()=>gkHold, get LINE_LOOSE(){ return LINE_LOOSE; }, setControlled, blockReachOf, swipeAcross, shootAt, proj, blockSpot, aiCross, draw:()=>draw(), cam:v=>{ camX=v; }, stick:(x,y)=>{ window.__stick={x,y}; }, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; }};\n  const LAB_TITLE=');
+patch('  function oneOnOne(p,gx){', '  function oneOnOne(p,gx){ if(window.__noOO) return 0;');   // (v292: the swipe scene's spread is the swipe's, not a man through on his own snatching at it)
 patch('    if(padId!==null){const l=Math.hypot(pdx,pdy);if(l>10){ix=pdx/l;iy=pdy/l;}}',
   '    if(padId!==null){const l=Math.hypot(pdx,pdy);if(l>10){ix=pdx/l;iy=pdy/l;}}\n    if(window.__stick&&(window.__stick.x||window.__stick.y)){ ix=window.__stick.x; iy=window.__stick.y; }');   // (a stick the test can hold)
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-shots-')), 'classic.html');
@@ -181,7 +182,7 @@ const sw = await page.evaluate(() => {
       T.shootAt(c, atk, 0.6, 0.8, 0, undefined, 0, x); const a = Math.atan2(b.vy, b.vx * atk); sp += Math.hypot(b.vx, b.vy); s1 += a; s2 += a * a; }
     b.vx = b.vy = 0; b.shotT = 0; b.shotBy = null; return { sp: Math.round(sp / n), sd: +(Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2)) * 180 / Math.PI).toFixed(2) }; };
   c.x = (atk > 0 ? T.FW : 0) - atk * 300; c.y = T.YC;   // (on the edge of the box: no long-range penalty)
-  const out = { across, square: shots(0), turned: shots(1) }; c.stats = keep; return out;
+  window.__noOO = true; const out = { across, square: shots(0), turned: shots(1) }; window.__noOO = false; c.stats = keep; return out;
 });
 info('swipes: ' + JSON.stringify(sw));
 ok(sw.across[0] === 0 && sw.across[1] < 0.1 && sw.across[3] > 0.4 && sw.across[3] < 0.6 && sw.across[5] === 1, 'off his line: ' + sw.across.join(', ') + ' at 0, 30, 60, 90, 120, 150, 180 degrees');

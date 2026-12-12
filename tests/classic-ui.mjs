@@ -187,9 +187,9 @@ for(const [w, h] of SIZES){
     const near = (a, b) => Math.abs(a - b) <= 1;
     await page.tap('#smItems [data-act="new"]'); await page.waitForTimeout(200);
     const sl = await page.evaluate(() => { const R = e => e.getBoundingClientRect(), b = R(document.querySelector('#newPanel .tplBack')), ti = R(document.querySelector('#newPanel .tplTitle')), box = R(document.getElementById('newSlotList')),
-      rows = [...document.querySelectorAll('#newSlotList .slotBtn')].map(R); return { b: [b.left, b.top, b.width, b.height], ti: ti.left - b.right, box: [box.left, box.top, box.width], h: rows.map(q => Math.round(q.height)), gap: rows.slice(1).map((q, i) => Math.round(q.top - rows[i].bottom)),
+      rows = [...document.querySelectorAll('#newSlotList .slotBtn')].map(R); return { b: [b.left, b.top, b.width, b.height], ti: ti.left - b.right, box: [box.left, box.top, box.width], below: innerHeight - 16 - box.bottom, h: rows.map(q => Math.round(q.height)), gap: rows.slice(1).map((q, i) => Math.round(q.top - rows[i].bottom)),
         menu: getComputedStyle(document.querySelector('#startMenu > .smCenter')).visibility }; });
-    const slOk = near(sl.b[0], G.L) && sl.b[1] === 8 && near(sl.b[2], 2 * G.C + 8) && sl.b[3] === 36 && sl.ti >= 6 && sl.ti <= 12 && near(sl.box[0], G.L + 2 * G.C + 16) && sl.box[1] === 52 && near(sl.box[2], 8 * G.C + 56)
+    const slOk = near(sl.b[0], G.L) && sl.b[1] === 8 && near(sl.b[2], 2 * G.C + 8) && sl.b[3] === 36 && sl.ti >= 6 && sl.ti <= 12 && near(sl.box[0], G.L + 2 * G.C + 16) && sl.box[1] >= 52 && Math.abs((sl.box[1] - 52) - sl.below) <= 1 && near(sl.box[2], 8 * G.C + 56)
       && sl.h.join() === '56,56,56' && sl.gap.join() === '8,8' && sl.menu === 'hidden';
     await page.tap('#newSlotList .slotBtn >> nth=2'); await page.waitForSelector('#mgrMaker.on', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200);
     const mk = await page.evaluate(() => { const R = e => e.getBoundingClientRect(), l = R(document.querySelector('#mgrMaker .mkL')), r = R(document.querySelector('#mgrMaker .mkR')), tabs = [...document.querySelectorAll('#mgrMaker .tplTabs .mkTab')].map(R), go = R(document.getElementById('mgGo'));
@@ -202,7 +202,7 @@ for(const [w, h] of SIZES){
       return { order: rows.map(x => x.k).join(), cols: [...new Set(rows.map(x => Math.round(x.r.left)))].length, h: [...new Set(rows.map(x => Math.round(x.r.height)))].join(), firstCol: rows.slice(0, 4).every(x => Math.round(x.r.left) === Math.round(rows[0].r.left)), go: [Math.round(card.right - go.right), Math.round(card.bottom - go.bottom)], tap: rows.every(x => true) }; });
     if(ct) await page.evaluate(() => window.__T.ctlHide());
     ok(slOk && mkOk && (!ct || (ct.order === 'MOVE,PASS,SHOOT,CROSS,SKILL,DEFENDING,CORNERS,MENU' && ct.cols === 2 && (ct.h === '48' || (h < 370 && ct.h === '44')) && ct.firstCol && ct.go[0] <= 6 && ct.go[1] <= 6)),
-      w + 'x' + h + ': the Start screens as their templates (v246): NEW CAREER\'s slots in a box from the 3rd column to the 10th, 56 high and 8 apart, BACK (2 columns by 36, 8 down) and the title beside it, the menu hidden behind; the maker\'s boxes 7 and 5 columns, CLUB KIT CREST 60 x 36 at the header\'s end, NEXT in the right box' + (ct ? '; HOW TO PLAY\'s eight in two columns of four, BACK TO THE GAME bottom right' : '')
+      w + 'x' + h + ': the Start screens as their templates (v246): NEW CAREER\'s slots in a box from the 3rd column to the 10th (v292: in the middle between the header and the foot), 56 high and 8 apart, BACK (2 columns by 36, 8 down) and the title beside it, the menu hidden behind; the maker\'s boxes 7 and 5 columns, CLUB KIT CREST 60 x 36 at the header\'s end, NEXT in the right box' + (ct ? '; HOW TO PLAY\'s eight in two columns of four, BACK TO THE GAME bottom right' : '')
       + (slOk && mkOk && (!ct || ct.order === 'MOVE,PASS,SHOOT,CROSS,SKILL,DEFENDING,CORNERS,MENU') ? '' : ' -- ' + JSON.stringify({ G, sl, mk, ct }))); }
   await page.tap('#smItems [data-act="exhibition"]'); await page.waitForTimeout(200);
   await check('exhibition', ['#exhGo', '#exhPanel [data-act="back"]']);

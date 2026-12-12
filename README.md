@@ -573,6 +573,22 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   was running, turns with it as it comes round to his front (as quickly as his Ball control brings it), and is away the
   moment it's there. Before, he set off at once and the ball was dragged after him and swung round, snapping into place
   in front of him. A ball received in front of him, he's away as before. The computer's men settle as they did.
+- **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
+  knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
+  him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
+  nearest.
+- **THE MIDDLE KEPT (v292).** When the middle man of a back three steps out to the man on the ball, the other two close
+  in and play as a back two, one of them on the striker, so the space he left isn't a free ball to the centre-forward.
+  With a midfielder near enough to take the man on the ball, the centre-back stays and the midfielder goes.
+- **IN BEHIND, FLAT OUT (v292).** One of the computer's men through on the ball, nobody but your keeper in front of him
+  and someone chasing, sprints for it, tired or not, and doesn't stop to shield it out there. In computer-v-computer
+  matches the man in behind on the ball sprinted 82% of the time, up from 19%.
+- **SNATCHED AT (v292).** A low cross volleyed first time goes off line more and comes off slower, and now and then he
+  drags it wide or skies it over the bar: about half of firm low crosses on target, from three in four. A ball rolled to
+  his feet is as easy as ever, and headers haven't changed. Through on his own on the keeper, a man snatches at it now
+  and then too, less often the better his composure in front of goal.
+- **SAVE SLOTS (v292).** The save mark is a gold game cartridge on its own dark tile (the blue disk was lost against the
+  blue behind it), and the slot box sits in the middle of the screen on NEW GAME and LOAD GAME.
 - **TAKEN IN HIS STRIDE (v291).** A ball your man runs onto, head-on or from the side, is knocked on in front of him
   as he goes, the way a player takes a pass in his stride: he keeps his pace and is back on it a few steps later. The
   better his Ball control, the closer and truer the knock; a poor touch knocks it further and a little off line. A ball
@@ -4044,6 +4060,30 @@ test, and like the Trap Lab the values are the game's settings.
   .tbLeft grows by 1.5 (not 1.85), so the card's name is whole; at max-height 400px .tacManV pads 4px and .tacBack is 26px.
   tbCard's ratingWhy lines sit at the foot of the head's middle column (grid-column 2 / -1), not in .cardEnd under the
   number, where they widened its column and squeezed the name; hidden at max-height 360px as before.
+- **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
+  his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
+  strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
+  man unless a one-touch or a late aim is armed). The back line: goalSideScore adds STEP_OUT_COST (110) for a DEF when
+  outOfLine(q) -- the carrier STEP_OUT_U (5 m) or more in front of the line and a mate who isn't a DEF within
+  STEP_OUT_MID (260 px) of him -- so that mate engages; blockSpot, with a line of three or more DEF and one stepped out
+  (steppedOut), spreads the rest as a line of rest.length. In behind: inBehind(p,C,ux,uy) -- not a DEF, ball.z <= 10,
+  stamina over IB_STA (0.08), none of theirs but the keeper within IB_AHEAD (15 m) in a cone as wide as it is deep along
+  the run, and one within IB_CHASE (15 m) less than 2 m ahead of him along it. obMove's carry sprints on
+  it (p.ibT=simNow, tag OB-INBEHIND); its shield, with nothing better on, runs at goal flat out instead when inBehind
+  toward goal and over IB_NEAR (11 m) out; obCarryOpts weighs runs at sprint pace when nobody is in front (ibOK); the
+  sprint call's breakaway (carrying and p.ibT===simNow) is critical. `chased` and `through` no longer count the keeper
+  as a man in front (he always is, so neither ever came). Snatched: shootAt(...,vol) for firstTimeShot, the slide shot
+  and the computer's first-time shot; volleyHard = oneTouchDifficulty's d + VOL_ACROSS (0.75) x the share of the ball's
+  speed against his that's across his strike, ramped in over VOL_ROLL (60 to 320 px/s); the strike turned off line by up
+  to VOL_DEV (0.12 rad) x vd x (1 - 0.4 acc) and slowed by VOL_PACE (0.25) x vd; snatched with chance VOL_SNATCH (0.45) x
+  vd x (1 - 0.4 acc) + OO_SNATCH (0.22) x oneOnOne x (1 - 0.6 composureOf 'final'), at most 0.6 -- skied (SKY_SHARE,
+  0.6: vz to clear the bar by 18 to 78 px) or dragged 12 to 62 px wide of the near post. oneOnOne(p,gx): within OO_FAR
+  (20 m) and no outfield man goal-side between the ball and the posts (1.5 m either side). Measured: the stride touch met
+  at 0.85 to 0.95 m (contact 0.89) against 1.11 to 1.65; a firm low cross volleyed 50% on target, 14% over, 23 m/s
+  (v291 76%, none, 29); knee high 43% (70%); rolled to him 75% (71%); one-on-ones from 13 m at PRO 35% scored (41%);
+  the computer's man in behind on the ball sprinting 82% of the time over four matches (19%).
+  The slots: HUB_IC.save a cartridge; .tplSlots centred top to bottom (margin auto, its height fit-content), its icon a
+  32 px dark tile in gold.
 - **v291: in his stride; the dressing room; fitness.** strideOK(p,intercept) (not your man with trapAim set, speed at
   least STRIDE_MIN of his run, the ball below WAIST, not an intercept of a ball over 400, facing the run, the ball
   closing on him along it) sends receiveTouch, and the air reception below the waist, to strideTouch: in his run's frame

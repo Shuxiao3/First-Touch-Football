@@ -139,7 +139,10 @@ ok(u1('RatkCM') < u1('RatkAM') && u1('RatkAM') < u1('RatkST') && u1('RdefCMB') <
 const m2 = await lines('HUL', 'SUN'), v2 = (k, i) => m2.out[k] ? m2.out[k][i] : NaN;
 info('Hull 3-1-2-2 v Sunderland 4-1-2-1, [depth, across] in m: ' + JSON.stringify(m2.out));
 ok(v2('GatkWM', 1) > 18 && v2('GatkDM', 1) < 12 &&   /* (v239: 12 m -- he goes to the ball's side, 5 to 10 m across in three matches of the same) */ v2('GatkDM', 0) < v2('GatkWM', 0), '3-1-2-2: its two WMs on their own in a line play wide (' + v2('GatkWM', 1) + ' m across with the ball), the DM central behind them (v213: a CM before)');
-ok(v2('RdefDM', 0) < v2('RdefWM', 0) && v2('RdefCB', 0) < v2('RdefDM', 0) && v2('RatkDM', 0) < v2('RatkWM', 0), '4-1-2-1: the DM between the back four and the WMs (' + v2('RdefCB', 0) + ', ' + v2('RdefDM', 0) + ', ' + v2('RdefWM', 0) + ' m out without the ball)');
+// (v292: without the ball, holding the block, as the 3-1-3-1's -- the DM stepping out to the ball isn't the shape, and
+// averaged in, one match had him level with the WMs or a metre ahead as often as not: over three matches each, 47.2 and
+// 47.2 m on v291, 46.2 and 49.1 on v292; holding the block 43.9 and 47.1, 42.9 and 47.9)
+ok(v2('RdefDMB', 0) < v2('RdefWMB', 0) && v2('RdefCBB', 0) < v2('RdefDMB', 0) && v2('RatkDM', 0) < v2('RatkWM', 0), '4-1-2-1: the DM between the back four and the WMs (' + v2('RdefCBB', 0) + ', ' + v2('RdefDMB', 0) + ', ' + v2('RdefWMB', 0) + ' m out without the ball, holding the block; with it ' + v2('RatkDM', 0) + ' and ' + v2('RatkWM', 0) + ')');
 
 // --- A NEW CAREER'S WORLD, AND WHAT'S KEPT FROM BEFORE ------------------------------------------------------------------------
 await page.click('#smItems [data-act="new"]').catch(async () => { await page.reload(); await page.waitForTimeout(700); await page.click('#smItems [data-act="new"]'); });

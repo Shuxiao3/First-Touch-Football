@@ -2080,11 +2080,12 @@
   .smPanel.tplPage{ display:none; background:rgb(9 13 26 / .42); }
   #startMenu:has(.tplPage.show) > .smCenter, #startMenu:has(.tplPage.show) > .smVer{ visibility:hidden; }
   .smPanel.tplPage.show{ display:block; }
-  .tplSlots{ position:absolute; top:calc(var(--tplT) + 44px); left:calc(var(--tplL) + var(--tplC) * 2 + 16px); width:calc(var(--tplC) * 8 + 56px); max-height:calc(100% - var(--tplT) - 52px); overflow:auto; }
+  .tplSlots{ position:absolute; top:calc(var(--tplT) + 44px); bottom:calc(var(--tplT) + 8px); height:fit-content; margin:auto 0; left:calc(var(--tplL) + var(--tplC) * 2 + 16px); width:calc(var(--tplC) * 8 + 56px); max-height:calc(100% - var(--tplT) - 52px); overflow:auto; }   /* (v292: in the middle of the room under the title, not up under it) */
   .tplSlots .slotRow{ display:flex; gap:4px; margin:0 0 8px; min-width:0; background:none; box-shadow:none; padding:0; }
   .tplSlots .slotRow:last-child{ margin-bottom:0; }
   .tplSlots .slotBtn{ flex:1 1 auto; min-width:0; height:56px; min-height:56px; display:flex; align-items:center; gap:10px; padding:0 14px; font-size:12px; text-align:left; white-space:nowrap; overflow:hidden; }
   .tplSlots .slotBtn .slotTx{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .tplSlots .slotBtn .hic{ flex:none; width:32px; height:32px; padding:5px; box-sizing:border-box; border-radius:6px; background:rgb(9 13 26 / .72); color:#ffcf3d; box-shadow:inset 0 0 0 1px rgb(255 207 61 / .35); }   /* (v292: the save mark gold on its own dark tile -- white, it was lost in the blue) */
   .tplSlots .slotBtn.disabled{ opacity:.4; }
   .tplSlots .slotDel{ flex:none; width:56px; height:56px; min-height:56px; padding:0; display:flex; align-items:center; justify-content:center; font-size:0; }
   .tplSlots .slotDel .hic{ width:18px; height:18px; }
@@ -9718,7 +9719,7 @@
   }
   function slideShotStrike(p){
     const atk=atkOf(p.team), aim=p===controlled?Math.max(-1,Math.min(1,curIy)):0;
-    shootAt(p,atk,aim,0.4,0,P.firstTouchAcc.val*SLIDE_SHOT_ACC*volleyMul(p));
+    shootAt(p,atk,aim,0.4,0,P.firstTouchAcc.val*SLIDE_SHOT_ACC*volleyMul(p),undefined,undefined,true);
     lastGrade='SLIDING FINISH!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.2;
   }
   function commandShoot(mate){
@@ -9922,7 +9923,7 @@
     const atk=atkOf(controlled.team);
     const aim=Math.max(-1,Math.min(1,curIy));
     // a quick-charge based on how long K is held would need a frame; first-time is a snap strike
-    shootAt(controlled,atk,aim,0.55,aiCurlFor(controlled,atk),P.firstTouchAcc.val*volleyMul(controlled));
+    shootAt(controlled,atk,aim,0.55,aiCurlFor(controlled,atk),P.firstTouchAcc.val*volleyMul(controlled),undefined,undefined,true);
     curveArmed=true;curveT=1.0;            // can still bend the live first-time shot briefly
     lastGrade='FIRST-TIME!';gradeColor=controlled.team==='G'?'#9dff3c':'#ff5a4d';gradeFade=1.0;
   }
@@ -10147,7 +10148,8 @@
     const pick = (!kp) ? 'top' : (top.q>=bot.q ? 'top' : 'bot');
     return { gx, corner, kp, sp, top, bot, pick };
   }
-  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across){
+  // (vol: struck first time -- see SNATCHED)
+  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across,vol){
     if(LAB.on&&LAB.kind==='cross') crossLabOnShot(p);
     mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots');
     const gx=atkSide>0?FW:0;
@@ -10202,7 +10204,16 @@
     const dev=((1-effAcc)*(0.05+0.13*charge)*(1+longPen*1.5) + longPen*0.14)*postK(postTy,charge,distG,longShot)*(Math.random()*2-1);
     const ca=Math.cos(dev),sa=Math.sin(dev);
     let ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
-    const speed=shotPowerOf(p,longShot&&hasPk(p,'apex')?PK('apex').shot:0,PK('apex').over)*(0.68+0.32*charge)*(1-longPen*LONG_PACE*(longShot&&hasPk(p,'screamer')?1-PK('screamer').loss/100:1))*(1-0.45*Math.min(1,xb));   // (v237: Screamer, less of its pace lost)
+    let speed=shotPowerOf(p,longShot&&hasPk(p,'apex')?PK('apex').shot:0,PK('apex').over)*(0.68+0.32*charge)*(1-longPen*LONG_PACE*(longShot&&hasPk(p,'screamer')?1-PK('screamer').loss/100:1))*(1-0.45*Math.min(1,xb));   // (v237: Screamer, less of its pace lost)
+    // (v292) STRUCK FIRST TIME, or THROUGH ON GOAL: see SNATCHED
+    const vd=vol?volleyHard(p,dx,dy):0, oo=oneOnOne(p,gx), acc1=shotAccOf(p);
+    if(vd>0){ const e=VOL_DEV*vd*(1-0.4*acc1)*(Math.random()*2-1), ce=Math.cos(e), se=Math.sin(e), rx=ax*ce-ay*se; ay=ax*se+ay*ce; ax=rx; speed*=1-VOL_PACE*vd; }
+    let skied=false;
+    if(Math.random()<clamp(VOL_SNATCH*vd*(1-0.4*acc1)+OO_SNATCH*oo*(1-0.6*composureOf(p,'final')),0,0.6)){
+      if(Math.random()<SKY_SHARE) skied=true;
+      else { const s=Math.sign(postTy-YC)||Math.sign(ball.y-YC)||(Math.random()<0.5?-1:1), wy=YC+s*(GOAL_W/2+12+50*Math.random()), wx=gx-ball.x, l=Math.hypot(wx,wy-ball.y)||1;
+        ax=wx/l; ay=(wy-ball.y)/l; curlSpin=0; curlK=0; }   // (dragged wide of the post it was going for -- and if it's bent, it bends to there)
+    }
     // SWIPE CURL (touch): the swipe's bow sets the spin (-1..1, sign = which way it bends; Curve stat sets how
     // hard). Struck out to the side the swipe bowed by exactly what the curl will swing back, so it bends
     // round onto the spot the swipe pointed at instead of curling off it.
@@ -10220,6 +10231,8 @@
     ball.vy=ay*speed+p.vy*0.2;
     p.shotPoseDir={x:ax,y:ay}; p.shotPoseT=0.5;   // hold the shooting still frame, facing the strike
     ball.vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600));
+    if(skied){ const t=Math.max(0.12,Math.abs(gx-ball.x)/Math.max(150,Math.abs(ball.vx))), zT=GOAL_H+18+60*Math.random();   // (v292: up and over the bar -- no drag in the air)
+      ball.vz=Math.max(ball.vz,(zT-ball.z+260*t*t)/t); }
     ball.ownedBy=null;p.noTouchT=0.3;
     ball.lastTouch=p.team;
     ball.shotBy=p.team;ball.shotT=1.1;            // live shot: own team won't intercept in the box
@@ -10230,6 +10243,21 @@
     if(LAB.on&&manual) labOnShot({ty,charge,aimed,spin,swipe:spin!==undefined,first:accMul!==undefined});
   }
   const LONG_PACE=0.3;
+  // (v292) SNATCHED. A VOLLEY -- a ball struck first time -- is harder the higher and quicker it comes (oneTouchDifficulty)
+  // and the more it comes across the way he's striking it (VOL_ACROSS, at its pace -- VOL_ROLL: a firm low cross side-on
+  // as hard as a ball at his waist; one rolled back to him, a cut-back, hardly at all): volleyHard, 0 to 1. Beyond what it costs his accuracy
+  // (volleyMul), it sprays up to VOL_DEV either way more, goes VOL_PACE slower, and he snatches at it -- VOL_SNATCH of the
+  // time, less the truer he is (his Shot accuracy). A ONE-ON-ONE -- through on goal, none of theirs but the keeper in the
+  // way (oneOnOne) -- he snatches at OO_SNATCH of the time, less the more composed (Final third composure). Snatched,
+  // SKY_SHARE of the time it's skied, over the bar; else dragged wide of the post it was going for. (Till v292 a volley off
+  // a low cross went as true as a ball at his feet, and nothing was ever skied: a shot's height was its pace's alone.)
+  const VOL_DEV=0.12, VOL_PACE=0.25, VOL_ACROSS=0.75, VOL_ROLL=[60,320], VOL_SNATCH=0.45, OO_SNATCH=0.22, OO_FAR=20*MK, SKY_SHARE=0.6;   // (VOL_ROLL: px/s it comes across him at -- from a walking-pace roll to a firm 15 m/s ball, all of VOL_ACROSS)
+  function volleyHard(p,ux,uy){ const o=oneTouchDifficulty(p), rx=ball.vx-p.vx, ry=ball.vy-p.vy, rl=Math.hypot(rx,ry)||1;
+    return clamp(o.d+VOL_ACROSS*Math.abs(rx*uy-ry*ux)/rl*clamp((rl-VOL_ROLL[0])/(VOL_ROLL[1]-VOL_ROLL[0]),0,1),0,1); }
+  function oneOnOne(p,gx){ const bx=ball.x, by=ball.y, dG=Math.abs(gx-bx); if(Math.hypot(gx-bx,YC-by)>OO_FAR||dG<1) return 0;
+    for(const o of players){ if(o.team===p.team||o.isGK||o.benched) continue; const d=Math.abs(gx-o.x); if(d>=dG) continue;   // (goal-side of the ball)
+      const k=1-d/dG, lo=by+(YC-GOAL_W/2-by)*k-1.5*MK, hi=by+(YC+GOAL_W/2-by)*k+1.5*MK; if(o.y>lo&&o.y<hi) return 0; }   // (in the way: between it and the posts)
+    return 1; }
   // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a fifth less,
   // and a shot along the ground (its height never above a third of the goal's) at the far post a fifth more. From the
   // middle, or from outside the box, as it was.
@@ -11312,6 +11340,7 @@
   // CUTTING OUT A PASS: of the side without the ball, the computer player who can get onto the pass's path soonest -- low
   // enough to reach, and a beat before the man it's meant for gets there -- and where; null if nobody can. A man who
   // reads the game well (Def IQ) is off a touch sooner. (Worked out once a frame per side.)
+  const STEP_OUT_COST=110, STEP_OUT_MID=260;   // (v292: see goalSideScore)
   const cutCache={G:null,R:null}, engMem={G:null,R:null}, coverMem={G:null,R:null};   // (who's been engaging their man on the ball, and covering him: see aiBrain)
   function cutOut(team){
     const cc=cutCache[team]; if(cc&&cc.t===simNow) return cc.v;
@@ -12260,9 +12289,23 @@
   // carrying it: a dozen headings round the way we're going (behind him only matters with a man on him)
   const OB_HEAD=[0,0.38,-0.38,0.75,-0.75,1.15,-1.15,1.57,-1.57,2.1,-2.1,2.65,-2.65,Math.PI], OB_RUN=600;
   // at goal with nobody able to get to him, he goes flat out (a centre-back only on the break)
+  const IB_AHEAD=15*MK, IB_CHASE=15*MK, IB_STA=0.08, IB_NEAR=11*MK;   // (v292: in behind with it -- see obMove)
+  // in behind, going (ux,uy): none of theirs but the keeper in front of him that way, out to IB_AHEAD in a cone as wide as
+  // it is deep, and one of theirs within IB_CHASE coming after him from behind or the side (not the ball up off his touch)
+  function inBehind(p,C,ux,uy){
+    if(p.role==='DEF'||ball.z>10||p.stamina<=IB_STA) return false;
+    let chaser=false;
+    for(const q of C.opps){ if(q===C.kp) continue; const rx=(q.x-p.x)*ux+(q.y-p.y)*uy, ry=Math.abs((q.y-p.y)*ux-(q.x-p.x)*uy);
+      if(rx>0&&rx<IB_AHEAD&&ry<rx+MK) return false;
+      if(rx<2*MK&&Math.hypot(q.x-p.x,q.y-p.y)<IB_CHASE) chaser=true; }
+    return chaser; }
   function obSprints(p){ return p.stamina>0.3&&(p.role!=='DEF'||(TAC[p.team].off==='counter'&&transitionT[p.team]>0)); }
   function obCarryOpts(p,C,out){
-    const pen=1-dribSpeedPenOf(p), vC=Math.max(80,(runSpeedOf(p)+sprintSpeedOf(p))*0.5*pen), vR=obSprints(p)?Math.max(vC,sprintSpeedOf(p)*pen):vC;
+    // (v292) IN BEHIND -- none of theirs but the keeper in front of him, out to IB_AHEAD -- he can go flat out whatever his
+    // legs (see obMove), so he weighs his runs at it: before, a man chasing him looked to catch any run below his sprint,
+    // and he stopped to shield it and let him
+    const ibOK=p.role!=='DEF'&&p.stamina>IB_STA&&!C.opps.some(o=>{ const a=C.atk*(o.x-p.x); return o!==C.kp&&a>0&&a<IB_AHEAD&&Math.abs(o.y-p.y)<a+MK; });
+    const pen=1-dribSpeedPenOf(p), vC=Math.max(80,(runSpeedOf(p)+sprintSpeedOf(p))*0.5*pen), vR=obSprints(p)||ibOK?Math.max(vC,sprintSpeedOf(p)*pen):vC;
     const H=230, a0=C.atk>0?0:Math.PI, drib=statLerp(statOf(p,'dribbling',P.dribbling.val),-0.06,0.06);
     // their keeper doesn't come out to a man on the ball beyond a few yards off his line (see keeperUpdate): only a
     // run right in on him meets him
@@ -12519,7 +12562,7 @@
     }
     if(o.kind==='shot'){
       const dG=Math.abs(C.gx-p.x);
-      shootAt(p,C.atk,clamp((YC-p.y)/(GOAL_W*0.9),-1,1),clamp(0.62+dG/1100,0.62,1),aiCurlFor(p,C.atk),ft?volleyMul(p):undefined); ob.done=true;   // (v179: first time, a volley's height and pace cost it -- see FT_VOLLEY)
+      shootAt(p,C.atk,clamp((YC-p.y)/(GOAL_W*0.9),-1,1),clamp(0.62+dG/1100,0.62,1),aiCurlFor(p,C.atk),ft?volleyMul(p):undefined,undefined,undefined,!!ft); ob.done=true;   // (v179: first time, a volley's height and pace cost it -- see FT_VOLLEY)
       return steer(p,C.gx,YC);
     }
     if(o.kind==='cross'){
@@ -12536,11 +12579,21 @@
       const reach=Math.max(o.s,90), tx=clamp(p.x+o.ux*reach,40,FW-40), ty=clamp(p.y+o.uy*reach,50,FH-50);
       // through on goal (none of theirs but the keeper goal-side of him) with a man after him from behind: easing off
       // would only let him catch up
-      const chased=!!C.presser&&C.prD<260&&C.atk*(C.presser.x-p.x)<0&&C.opps.every(q=>C.atk*(q.x-p.x)<=0);
-      const go=!looking&&(o.free||o.run||chased)&&obSprints(p)&&C.atk*o.ux>0.3;
-      p.sprint=go; p.dbgTag='OB-CARRY';
+      const chased=!!C.presser&&C.prD<260&&C.atk*(C.presser.x-p.x)<0&&C.opps.every(q=>q===C.kp||C.atk*(q.x-p.x)<=0);   // (v292: the keeper aside, as it says -- he's always in front)
+      // (v292) IN BEHIND: none of theirs in front of him the way he's going (IB_AHEAD out, in a cone as wide as it is deep),
+      // and one of theirs within IB_CHASE coming after him from behind or the side -- flat out, legs going or not, or he
+      // lets him catch up. Not while the ball's still up off his touch.
+      const ib=C.atk*o.ux>0.3&&inBehind(p,C,o.ux,o.uy);
+      const go=ib||!looking&&(o.free||o.run||chased)&&obSprints(p)&&C.atk*o.ux>0.3;
+      if(go&&(ib||chased)) p.ibT=simNow;                                  // (asking to go flat out: see the sprint call's breakaway)
+      p.sprint=go; p.dbgTag=ib?'OB-INBEHIND':'OB-CARRY';
       return steer(p,tx,ty,go?1:looking?0.6:o.s>=120?1:0.75);
     }
+    // (v292) STILL IN BEHIND, nothing on but to keep it: one of theirs after him and none in front of him toward goal --
+    // he doesn't stop and shield it out there, he keeps going at goal, flat out (he stopped once the man chasing was a
+    // couple of metres off, and let him catch up)
+    if(!looking&&C.prD<IB_CHASE){ const gx=C.gx-p.x, gy=YC-p.y, gl=Math.hypot(gx,gy)||1;
+      if(gl>IB_NEAR&&inBehind(p,C,gx/gl,gy/gl)){ p.ibT=simNow; p.sprint=true; p.dbgTag='OB-INBEHIND'; return steer(p,p.x+gx/gl*90,p.y+gy/gl*90,1); } }
     p.sprint=false; p.dbgTag='OB-SHIELD';
     const d=C.presser;
     if(aiSombrero(p,d,C)){ p.dbgTag='OB-SKILL'; return {ix:0,iy:0}; }     // (the move takes it from here: skillStep)
@@ -13633,8 +13686,13 @@
         const behindCarrier = atkC*(q.x - c.x) > 0;       // q is goal-side (toward our goal)
         const em=engMem[p.team], dq=dist(q,c);
         return dq + (behindCarrier?0:240) - (em&&em.q===q&&em.c===c?70:0)   // trailing players penalised
-                  - (aggrOf(q)==='step'&&dq<300?100:0);                     // (told to step up: he goes to it when it's near him)
+                  - (aggrOf(q)==='step'&&dq<300?100:0)                      // (told to step up: he goes to it when it's near him)
+                  + (q.role==='DEF'&&outOfLine(q)?STEP_OUT_COST:0);         // (v292: a man of the back line going out of it, a midfielder near)
       }
+      // (v292) a defender would have to leave his line to get to him -- the man on the ball STEP_OUT_U or more in front
+      // of it -- with a midfielder of ours within STEP_OUT_MID of him: let the midfielder go, the line stays whole
+      const outOfLine=q=>{ const B=defBlock(p.team); if(B.U(c.x)<B.uD+STEP_OUT_U) return false;
+        return mates.some(m=>m.role!=='DEF'&&m!==controlled&&m.state==='normal'&&dist(m,c)<STEP_OUT_MID); };
       const engager = mates.slice().sort((a,b)=>goalSideScore(a)-goalSideScore(b))[0];
       engMem[p.team]={q:engager,c};
       // rank 0 = the engager (always marks the ball); others ranked by distance after.
@@ -14201,13 +14259,19 @@
     let eL=end(-1), eH=end(1); const over=eL+eH-w*1.15; if(over>0){ if(bs>0) eL-=over; else eH-=over; }
     return (endsCache[team]={t:simNow, role, lo:YC-eL, hi:YC+eH});
   }
+  // (v292) the man of a back line who's going out of it to their man on the ball: the one engaging him (engMem), of this
+  // line, the man on the ball STEP_OUT_U or more in front of where it stands and him on his way (a stride out) -- or null
+  const STEP_OUT_U=5*MK;
+  function steppedOut(team,s){ const em=engMem[team], q=em&&em.q, c=heldBy(); if(!q||!c||em.c!==c||c.team===team) return null;
+    const t=q.slotDef; if(!t||t.role!=='DEF'||(t.lineNo??-1)!==(s.lineNo??-1)) return null;
+    const B=defBlock(team); return B.U(c.x)>B.uD+STEP_OUT_U&&B.U(q.x)>B.uD+MK?q:null; }
   // my spot in the block; .track: the runner I've picked up in my zone, if any
   function blockSpot(p){
     const B=defBlock(p.team), s=p.slotDef||p, role=s.role, n=Math.max(1,s.lineSize||1), mates=teamOf(p.team), dtac=TAC[p.team].def;
     let u = role==='DEF'?B.uD : role==='MID'?B.uM : B.uF;
     // A FOUR-LINE SHAPE'S OTHER MIDFIELD LINE (v127: lineMz): halfway back to the back line -- the screen in front of it --
     // or halfway up to the forwards, behind them. Two wide midfielders on their own in a line spread as a four would
-    const mz=role==='MID'?(s.mz||0):0, nW=n===2&&(s.pos==='WM'||s.pos==='W')?4:n;   // (v213: two wingers on their own up front too)
+    const mz=role==='MID'?(s.mz||0):0; let nW=n===2&&(s.pos==='WM'||s.pos==='W')?4:n;   // (v213: two wingers on their own up front too)
     if(mz<0) u=B.uD+(B.uM-B.uD)*0.5; else if(mz>0) u=B.uM+(B.uF-B.uM)*0.5;
     const uLoose=role==='DEF'&&isCpu(p)?looseLine(p,u):null;          // (v131: the computer's back line as straight as its Def IQ -- his spot holding it)
     if(role==='ATT'){
@@ -14220,6 +14284,12 @@
     }
     let f=0;
     if(n>1){ let mo=1; for(const q of mates){ const t=q.slotDef; if(t&&t.role===role&&(t.lineNo??-1)===(s.lineNo??-1)) mo=Math.max(mo,Math.abs(t.homeY-YC)); } f=clamp((s.homeY-YC)/mo,-1,1); }   // (across his own line: v127, a role can have two)
+    // THE LINE CLOSES UP (v292): one of the back line gone out to the man on the ball (stepped STEP_OUT_U or more in
+    // front of it), the rest play as a line one short -- a back three as a back two, a four as a three -- across the
+    // middle he's left, so nobody's left with the gap behind him (and the nearest one covers him: see coverSpot)
+    if(role==='DEF' && n>=3){ const so=steppedOut(p.team,s);
+      if(so && so!==p){ const rest=mates.filter(q=>q!==so&&q.slotDef&&q.slotDef.role==='DEF'&&(q.slotDef.lineNo??-1)===(s.lineNo??-1)).sort((a,b)=>a.slotDef.homeY-b.slotDef.homeY), i=rest.indexOf(p);
+        if(i>=0&&rest.length>1){ nW=rest.length; f=-1+2*i/(rest.length-1); } } }
     const wd=widthOf(p.team,'def')*(dtac==='lowblock'?0.88:1);        // (the width setting; a deep block narrower still)
     const w=(BLOCK_W[role]||BLOCK_W.MID)[Math.min(nW,4)]*FH*wd, cy=YC+(B.by-YC)*(BLOCK_SHIFT[role]||0.5);
     let y=cy+f*w/2, track=null;
@@ -14766,6 +14836,14 @@
   // past it before he could take it again, then had to stop and bring it round in front of him.
   const STRIDE_MIN=0.35, STRIDE_PUSH=[60,200], STRIDE_SIDE=[0.15,0.55], STRIDE_SIDE_MAX=140, STRIDE_AIM=0.6, STRIDE_FRONT=65*Math.PI/180, STRIDE_PLACE=40*Math.PI/180, STRIDE_IN=0.7;
   const strideNear=p=>!ball.ownedBy&&ball.dribbler===p&&ball.strideAt!=null&&ball.strideAt===ball.touchAt&&dist(p,ball)<controlROf(p)+ball.r+12;   // (his stride touch, still by him: a flick just after it is the first touch -- see skillGEnd)
+  // (v292) LET IT COME TO HIM: in his stride he meets it at his front foot -- touching him, STRIDE_FOOT off his body --
+  // not at the edge of his reach: while it's still coming in to him and further off than that, he lets it come;
+  // one going past beside him he takes at its nearest. (In v291 it was knocked on the moment it got into his reach -- up
+  // to 1.9 m off his middle at Ball control 10 -- and from there: it never came in to him, as if off a forcefield.)
+  const STRIDE_FOOT=2;
+  function strideWait(p,intercept){ if(!strideOK(p,intercept)) return false;
+    const rx=ball.x-p.x, ry=ball.y-p.y; if(Math.hypot(rx,ry)<=p.r+ball.r+STRIDE_FOOT) return false;
+    return (ball.vx-p.vx)*rx+(ball.vy-p.vy)*ry<0; }
   function strideOK(p,intercept){
     if(p===controlled&&trapAim()) return false;   // (TRAP held and dragged: the touch goes where you aim it -- trapTouch's aimTouch)
     const sp=Math.hypot(p.vx,p.vy); if(!p.facing||sp<STRIDE_MIN*runSpeedOf(p)||ball.z>WAIST) return false;   // (on the grass or knee high: above the waist he chests it down, as ever)
@@ -14781,7 +14859,7 @@
       T={sp:g.sp,e:null,s,damp:intercept?interceptDampOf(p):0,g,th0,side:g.u>0.02?1:g.u<-0.02?-1:(Math.random()<0.5?-1:1),inZ}; }
     let ox=ball.x-p.x, oy=ball.y-p.y, a=ox*ux+oy*uy, l=ox*nx+oy*ny;
     const side=Math.abs(l)>2?Math.sign(l):(Math.random()<0.5?-1:1), minD=p.r+ball.r+2;
-    { const dd=Math.max(Math.hypot(a,l),minD), th=Math.min(Math.atan2(Math.abs(l),Math.max(a,0)),STRIDE_PLACE); a=dd*Math.cos(th); l=side*dd*Math.sin(th); }   // (in front of him, not beside, behind or inside him)
+    { const dd=Math.max(Math.hypot(a,l),minD), th0=Math.atan2(Math.abs(l),Math.max(a,0)), th=dd<=minD+STRIDE_FOOT?Math.min(th0,STRIDE_PLACE):th0; a=dd*Math.cos(th); l=side*dd*Math.sin(th); }   // (never inside him or behind his middle; on him, onto his front foot -- v292: met beside him, it goes on from there, into his path: lat)
     ball.x=p.x+ux*a+nx*l; ball.y=p.y+uy*a+ny*l;
     const bad=Math.pow(1-s,1.5), keep=(P.trapKeepGood.val+(P.trapKeepBad.val-P.trapKeepGood.val)*bad)*(intercept?1-interceptDampOf(p)*0.5:1);
     const bcq=clamp((statOf(p,'ballControl',P.ballControl.val)-1)/9,0,1), bcw=Math.pow(1-bcq,1.5), sw=0.6+0.8*(1-s);
@@ -14997,6 +15075,7 @@
         if(runsInto(p)){ if(checkOffsideTouch(p))return; deflectOff(p); return; }
         continue;
       }
+      if(p===controlled?!oneTouchOK()&&!ftAimOK()&&strideWait(p,intercept):strideWait(p,intercept)) continue;   // (v292: in his stride, it comes to his foot first)
       if(p===controlled){   // (v212: in the Trap Lab too -- its timed press is gone)
         // CLASSIC: no trap to time -- the touch is his own (touchQuality). A first-time pass or a flicked first touch
         // you asked for still go where you asked; a rocket you get in the way of (their shot, a hard-hit pass) is a block.
@@ -16113,9 +16192,9 @@
         // THROUGH ON GOAL: their man on the ball in our half with none of ours but the keeper goal-side of him -- every
         // defender and midfielder within 30 m of him gets back at a sprint
         const through = p.role!=='ATT' && !!carrier && carrier.team!==p.team && atkP*(carrier.x-FW/2)<0 && dist(p,carrier)<750 &&
-                        !players.some(q=>q.team===p.team && atkP*(q.x-carrier.x)<0);
+                        !players.some(q=>q.team===p.team && !q.isGK && atkP*(q.x-carrier.x)<0);   // (v292: the keeper aside, as it says -- he's always goal-side, so till now this never came)
         // and through on goal with it himself, asking to go flat out (see obMove): he does
-        const breakaway = carrying && p.sprint && !players.some(q=>q.team!==p.team && atkP*(q.x-p.x)>0);
+        const breakaway = carrying && p.ibT===simNow;   // (v292: obMove's IN BEHIND too; before, their keeper counted as a man in front, so this never came)
         // OPEN LANE IN BEHIND: I'm an off-ball attacker with clear grass AND the ball can
         // actually find me soon (carrier is on my team and roughly behind me).
         let openBehind=false;
@@ -16190,7 +16269,7 @@
         if(!(c.airReachT>=0)){ c.airReachT=simNow; if(LAB.on) labOnArrive(c,true); }   // it has just come into reach
         if(headerT<=0&&defHeaderT<=0){ if(facingAway(c,!!(ball.lastTouch&&ball.lastTouch!==c.team))){ if(ball.z<PLAYER_H&&runsInto(c)&&!checkOffsideTouch(c)) deflectOff(c); }   // his back to it: off him, or over or past him
           else if(!checkOffsideTouch(c)){ if(oneTouchOK()){ endCurve(); playOneTouch(c); } else { const icp=!!(ball.lastTouch&&ball.lastTouch!==c.team); if(ftAimOK()){ endCurve(); directionalTouch(c,touchQuality(c,icp)); }
-            else { const up=ball.z>WAIST, sq=touchQuality(c,icp); if(!up&&strideOK(c,icp)){ endCurve(); strideTouch(c,sq,icp); } else trapTouch(c,up?Math.min(sq,AIR_CAP):sq,icp?interceptDampOf(c):0,null,up?airKeepOf(c):0); } } } }   // (v291: knee high on the run, knocked on in his stride)   // CLASSIC: chested down for you (above the waist, off you: airKeepOf; v212: in the Trap Lab too)
+            else { const up=ball.z>WAIST, sq=touchQuality(c,icp); if(!up&&strideOK(c,icp)){ if(!strideWait(c,icp)){ endCurve(); strideTouch(c,sq,icp); } } else trapTouch(c,up?Math.min(sq,AIR_CAP):sq,icp?interceptDampOf(c):0,null,up?airKeepOf(c):0); } } } }   // (v291: knee high on the run, knocked on in his stride)   // CLASSIC: chested down for you (above the waist, off you: airKeepOf; v212: in the Trap Lab too)
       }
     }
 
@@ -24449,7 +24528,7 @@
     phone:{"f":"<rect x=\"6\" y=\"1.5\" width=\"12\" height=\"21\" rx=\"3\"/>","cf":"<rect x=\"8\" y=\"4.5\" width=\"8\" height=\"12.5\" rx=\"1\"/><circle cx=\"12\" cy=\"19.5\" r=\"1.1\"/>"},
     press:{"f":"<rect x=\"8.5\" y=\"2\" width=\"7\" height=\"12\" rx=\"3.5\"/>","l":"<path d=\"M5 11a7 7 0 0 0 14 0M12 18v3.5M8 21.5h8\"/>"},
     chairman:{"f":"<path d=\"M9.5 2h5l-1.3 3.6 2.3 12.4L12 22l-3.5-4L10.8 5.6z\"/>"},
-    save:{"f":"<path d=\"M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z\"/>","cf":"<rect x=\"7\" y=\"3\" width=\"8\" height=\"5\"/><rect x=\"7\" y=\"13\" width=\"10\" height=\"8\"/>"},
+    save:{"f":"<path d=\"M4 2h13l3 3v17H4z\"/>","cf":"<rect x=\"6.5\" y=\"4.5\" width=\"11\" height=\"9\" rx=\"1\"/><rect x=\"6.5\" y=\"18\" width=\"2\" height=\"4\"/><rect x=\"11\" y=\"18\" width=\"2\" height=\"4\"/><rect x=\"15.5\" y=\"18\" width=\"2\" height=\"4\"/>","l":"<path d=\"M9 8h6M9 11h3.5\" stroke-width=\"1.6\"/>"},   // (v292: a game cartridge, its label and its contacts -- was a floppy disk, lost in the blue)
     export:{"f":"<path d=\"M12 2l5.5 5.5H14V15h-4V7.5H6.5z\"/><path d=\"M3.5 12h3v7h11v-7h3v10h-17z\"/>"},
     lock:{"f":"<rect x=\"4\" y=\"10.5\" width=\"16\" height=\"11.5\" rx=\"2.5\"/>","cf":"<circle cx=\"12\" cy=\"15.6\" r=\"1.7\"/>","l":"<path d=\"M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5\" stroke-width=\"2.5\"/>"},
     yes:{"f":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","cl":"<path d=\"M7.3 12.4l3.2 3.2 6.2-6.7\" stroke-width=\"2.6\"/>"},

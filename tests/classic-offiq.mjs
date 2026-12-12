@@ -22,7 +22,7 @@ patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy
 const ev = (k, extra = '') => `if(window.__EV) window.__EV.push({k:'${k}', team:p.team, num:p.num, t:simNow${extra}});`;
 patch('  function headOnGoal(p){\n', '  function headOnGoal(p){\n    ' + ev('head') + '\n');
 patch('  function headClear(p){\n', '  function headClear(p){\n    ' + ev('clear') + '\n');
-patch('  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across){\n', '  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across){\n    ' + ev('shot') + '\n');
+patch('  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across,vol){\n', '  function shootAt(p,atkSide,aim,charge,aiCurl,accMul,spin,across,vol){\n    ' + ev('shot') + '\n');
 patch('  function own(p,carryDist,keepPos){\n', '  function own(p,carryDist,keepPos){\n    if(ball.ownedBy!==p) ' + ev('own') + '\n');
 patch('  function receiveTouch(p,s,intercept){\n', '  function receiveTouch(p,s,intercept){\n    ' + ev('touch') + '\n');
 patch("p.dbgTag='RECEIVE';", "p.dbgTag='RECEIVE'; if(window.__RT&&!window.__RT.has(p)) window.__RT.set(p,{x:tgx,y:tgy,px:p.x,py:p.y,bx:ball.x,by:ball.y});");   // (where he goes for it)
