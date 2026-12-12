@@ -119,12 +119,12 @@ const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#mon
   const game=W=>!!(W&&W.L&&['gate','tv','partners','wages'].some(k=>W.L[k])), wk=game(d.wl)?d.wl:game(d.wlPrev)?d.wlPrev:null;   // (the week the game was in)
   const cr=c.getBoundingClientRect(), rr=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height)), go=c.querySelector('[data-mn="go"]').getBoundingClientRect(), sk=c.querySelector('[data-mn="skip"]').getBoundingClientRect(), pr=document.createElement('i'); pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--tplC)'; document.body.appendChild(pr); const col=pr.getBoundingClientRect().width; pr.remove();   // (a column's width, as the grid has it)
   const tot=c.querySelector('.mnRow.tot');
-  return { rows, b0:wk?Math.round(wk.b0):null, bank:Math.round(d.budget), n:c.querySelectorAll('.mnList > *').length, fans:!!c.querySelector('.mnFans')&&/ · loyalty [+−]\\d[\\d.]*, \\d+ now/.test(tot?tot.textContent:''),
+  return { last:tot?tot.textContent:null, rows, b0:wk?Math.round(wk.b0):null, bank:Math.round(d.budget), n:c.querySelectorAll('.mnList > *').length, fans:!!c.querySelector('.mnFans')&&/ · loyalty [+−]\\d[\\d.]*, \\d+ now/.test(tot?tot.textContent:''),
     lay:{ x:Math.round(cr.left), w:Math.round(cr.width), col:Math.round(col*10)/10, rows:rr, goW:Math.round(go.width), skW:Math.round(sk.width), skLeft:sk.right<=go.left, inW:Math.round(cr.width-8), title:getComputedStyle(c.querySelector('.mnTitle')).color } }; })()`);
-{ const R = fund ? fund.rows : [], first = R[0] || {}, now = R.find(x => /^Now in the bank/.test(x.l)) || {}, net = R.find(x => /^This week/.test(x.l)) || {}, mid = R.filter(x => x !== first && x !== now && x !== net), wages = R.find(x => /^Wages/.test(x.l));
-  info('the fund summary: ' + R.map(x => x.l + ' ' + x.v).join(' | '));
-  ok(!!fund && first.v === fund.b0 && now.v === fund.bank && mid.reduce((a, x) => a + x.v, 0) === now.v - first.v && net.v === now.v - first.v && fund.fans,
-    'v242: THE FUND SUMMARY -- from ' + first.v + ' at the start of the week the game was in, its lines (' + mid.map(x => x.l).join(', ') + ') to ' + now.v + ' now: they add up, the net ' + net.v + '; and the fans\' loyalty, up or down');
+{ const R = fund ? fund.rows : [], net = R[R.length - 1] || {}, mid = R.slice(0, -1), wages = R.find(x => /^Wages/.test(x.l)), OKL = /^(The gate|The TV|Prizes|Partners|Sponsors \(boards, the shirt, names\)|Wages)$/;
+  info('the fund summary: ' + R.map(x => x.l + ' ' + x.v).join(' | ') + ' (its last line: ' + (fund && fund.last) + ')');
+  ok(!!fund && mid.length >= 2 && mid.every(x => OKL.test(x.l)) && /^(After wages|In all)/.test(net.l) && mid.reduce((a, x) => a + x.v, 0) === net.v && fund.fans,
+    'v295: THE FUND SUMMARY, the game\'s own money -- its lines (' + mid.map(x => x.l).join(', ') + ') and what they came to, ' + net.v + ', with nothing else the week brought and no bank; and the fans\' loyalty, up or down');
   ok(!wages || (wages.v < 0 && / dn/.test(wages.cls) && R.indexOf(wages) > R.findIndex(x => /^The gate|^The TV/.test(x.l))), 'v242: the wages after what came in, in red (' + (wages ? wages.v : 'none') + ')');
   { const L = fund && fund.lay; info('the fund summary on the grid: ' + JSON.stringify(L));
     ok(!!L && Math.abs(L.w - (L.col * 8 + 56)) <= 2 && L.rows.slice(0, -1).every(h => h === 24) && L.rows[L.rows.length - 1] === 26 && L.skLeft && Math.abs(L.goW + L.skW + 8 - L.inW) <= 2 && Math.abs(L.goW - L.skW) <= 1,

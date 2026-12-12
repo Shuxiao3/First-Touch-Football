@@ -2333,6 +2333,7 @@
   #moneyModal .mnCard:not(.mnWide) .mnRow.up b{ color:var(--good); } #moneyModal .mnCard:not(.mnWide) .mnRow.dn b{ color:var(--bad); }
   #moneyModal .mnCard:not(.mnWide) .mnRow.net{ margin-top:6px; padding-top:0; border-top:0; }
   #moneyModal .mnCard:not(.mnWide) .mnRow.tot{ height:26px; } #moneyModal .mnCard:not(.mnWide) .mnRow.tot b{ font-size:16px; color:var(--ink); }
+  #moneyModal .mnCard:not(.mnWide) .mnRow.tot.up b{ color:var(--good); } #moneyModal .mnCard:not(.mnWide) .mnRow.tot.dn b{ color:var(--bad); }   /* (v295: what the game came to, green or red) */
   #moneyModal .mnRow .mnFans{ display:inline; opacity:1; margin:0; font:inherit; color:inherit; text-align:left; transition:none; }
   #moneyModal .mnGo{ flex:none; height:36px; min-height:36px; margin:auto 0 0; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; letter-spacing:.06em; }
   #moneyModal .mnCard:not(.mnWide) .mnGo{ width:100%; margin-top:8px; }
@@ -23369,7 +23370,8 @@
     const logs=goalLog.slice(), rep=mgPlayGame(d,[scoreG,scoreR],logs); MG_LIVE_XI=null;
     if(rep&&rep.mine){ const wk=rep.wk, pool=wk.income-wk.gate-wk.tv;   // (THE MONEY, for back at the club)
       MGUI.money={label:rep.g.label+' · '+(rep.mine.home?'vs ':'@ ')+mgNameOf(d,rep.mine.opp), home:rep.mine.home, from:Math.round(rep.budBefore), inc:Math.round(wk.income+(wk.prize||0)),
-        gate:wk.gate, tv:wk.tv, pool:Math.max(0,pool), prize:wk.prize||0, wages:Math.round(wk.wages||0), to:Math.round(rep.budAfter), fans:rep.loyDelta, fansNow:loyOf(d),
+        gate:wk.gate, tv:wk.tv, pool:Math.max(0,pool), prize:wk.prize||0, wages:Math.round(wk.wages||0),
+        tvAll:Math.round(wk.tv+(wk.cup?0:wk.f.broadcastWk)), partners:wk.cup?0:Math.round(wk.f.sponsorWk), sponsors:wk.cup?0:Math.round(wk.f.commercialWk), to:Math.round(rep.budAfter), fans:rep.loyDelta, fansNow:loyOf(d),   // (v295: tvAll, partners and sponsors, the game's own money, for the FUND SUMMARY) 
         crowd:rep.mine.home&&d.lastGate?d.lastGate:null}; }   // (v186: THE GATE first, after a home game)
     mgSave(d);
     document.getElementById('stageWrap').classList.add('menuMode');
@@ -23452,9 +23454,10 @@
     document.getElementById('mrContinueBtn').onclick=()=>{ el.style.display='none'; renderHub(); }; }
   // BACK AT THE CLUB AFTER A MATCH YOU PLAYED (v242), straight after the report (v265; v242-v264 after the press): the STADIUM SUMMARY after a home game --
   // who came, then what each part of the ground took, its fans and its price, the cheapest seats first and the VIP seats
-  // last, then the gate in all (v243: beside the ground from above, each stand filling as its line comes up) -- and then the FUND SUMMARY: the week's money from where the bank stood as it began, what
-  // came in (the gate, the TV, the partners, the sponsors, the shirts...), the wages out in red, the week's net and where
-  // it stands now. Each starts with its title alone; NEXT brings up the next line, and with the last one up it reads
+  // last, then the gate in all (v243: beside the ground from above, each stand filling as its line comes up) -- and then the FUND SUMMARY: what the
+  // game itself brought in (the gate, the TV, a cup tie's prize), the partners and sponsors, the wages out in red, and
+  // what it came to after them (v295; v242-v294 the whole week's books, the shirts, transfers and building too, from the
+  // bank as the week began to the bank now). Each starts with its title alone; NEXT brings up the next line, and with the last one up it reads
   // CONTINUE. A long one scrolls. (v106-v241: THE GATE and THE MONEY, every line at once.)
   function moneyShow(d){ const M=MGUI.money, el=document.getElementById('moneyModal'); if(!M||!el) return;
     if(el.classList.contains('on')||mgUpElse('moneyModal')) return;   // (v148: one at a time; v265: before the press, which waits for it)
@@ -23478,17 +23481,12 @@
         +'<div class="mnSide"><div class="mnList">'+rows+'</div><div class="mnSoFar mnStep" data-tot="'+Math.round(G.gate)+'">'+ic('ticket')+'<span class="sf">So far</span><span class="tg">Taken at the gate</span><b>'+money(0)+'</b></div></div></div>';
       done=()=>{ M.gateDone=true; MGUI.money=M; el.classList.remove('on'); moneyShow(d); }; }
     else { title='FUND SUMMARY';
-      // the week the game was in: this one if its money's in it, else the one before with this one's since (the club is on
-      // to a Monday by now, its shirt sales in); no books for either, the game's own money
-      const cur=d.wl&&d.wl.w===(d.weeks||0)?d.wl:null, prev=d.wlPrev||null, game=W=>!!(W&&W.L&&['gate','tv','partners','wages'].some(k=>W.L[k]));
-      const now=Math.round(d.budget??M.to); let b0=M.from, L={gate:M.gate||0, tv:M.tv||0, partners:M.pool||0, prizes:M.prize||0, wages:-(M.wages||0)};
-      if(game(cur)){ b0=Math.round(cur.b0); L=Object.assign({},cur.L); }
-      else if(game(prev)){ b0=Math.round(prev.b0); L={}; for(const W of [prev,cur]) if(W) for(const k in W.L) L[k]=(L[k]||0)+W.L[k]; }
-      const known=Object.values(L).reduce((a,v)=>a+v,0), rest=Math.round(now-b0-known); if(rest) L.other=(L.other||0)+rest;   // (it adds up to the bank as it is)
-      lines.push(row('','At the start of the week',money(b0)));
-      for(const k of ['gate','tv','partners','sponsors','shirts','league','prizes','wages','transfers','building','scouting','staff','events','other']) if(Math.round(L[k]||0)) lines.push(row(L[k]>=0?'up':'dn',LDG_NAME[k],fmt(Math.round(L[k]))));
-      const net=now-b0; lines.push(row('net '+(net>=0?'up':'dn'),'This week',fmt(net)));
-      lines.push(row('tot','Now in the bank'+(M.fans?'<i class="mnFans"> · loyalty '+(M.fans>0?'+':'−')+Math.abs(M.fans)+', '+loyTxt(M.fansNow)+' now</i>':''),money(now)));   // (v248: the fans gained or lost after its words; v242-v247 a line of their own)
+      // (v295) THE GAME'S OWN MONEY, as your note has it: the gate, the TV (the week's and the game's bump), a cup tie's
+      // prize, the partners and the sponsors, against the week's wages -- and what it came to. Nothing else the week brought
+      // (the shirts, transfers, building, the books' "anything else") and no bank
+      const L=[['gate',M.gate],['tv',M.tvAll??M.tv],['prizes',M.prize],['partners',M.partners??M.pool],['sponsors',M.sponsors],['wages',-(M.wages||0)]];
+      let net=0; for(const [k,v] of L){ const n=Math.round(v||0); if(!n) continue; net+=n; lines.push(row(n>=0?'up':'dn',LDG_NAME[k],fmt(n))); }
+      lines.push(row('net tot '+(net>=0?'up':'dn'),(M.wages?'After wages':'In all')+(M.fans?'<i class="mnFans"> · loyalty '+(M.fans>0?'+':'−')+Math.abs(M.fans)+', '+loyTxt(M.fansNow)+' now</i>':''),fmt(net)));   // (the fans gained or lost after its words, v248)
       done=()=>{ el.classList.remove('on'); renderHub(); }; }
     card.classList.toggle('mnWide',!!body);
     // (v272) SKIP on the left and NEXT on the right while the lines come in -- SKIP brings in every line still to come at

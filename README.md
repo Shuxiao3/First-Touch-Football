@@ -588,6 +588,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   of the fans live abroad, by 20 points times their share: half a point for a new club, 7 for a usual Premier Division
   side, 14 for a world club at presence 80. Over six seasons of a new career, loyalty now levels off about 60
   (about 75 before), and the home crowd's top boost (80) needs terraces and local players. Saves keep their fans.
+- **THE GAME'S MONEY (v295).** The FUND SUMMARY after a match shows only what the game itself and the sponsors brought
+  in against the wages: the gate, the TV, a cup tie's prize, the partners and the sponsors, the wages in red, then what
+  it all came to after the wages (with the fans' loyalty gained or lost beside it). Shirt sales, transfers, building,
+  the bank at the start of the week and the bank now are gone from it.
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -989,8 +993,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   them, and the result's crests sit at the same place either side, a long name cut short between each and the score. The
   money comes on two cards a line at a time, NEXT for the next line and CONTINUE once they're all there, scrolling when
   long: STADIUM SUMMARY (the fans in the ground, each stand from the cheapest seats to the dearest as fans x price, then
-  what was taken at the gate) and FUND SUMMARY (the bank at the start of the week, the gate, TV, partners, sponsors,
-  shirts and the rest in, wages and the rest out in red, the week's net in green or red, what's in the bank now). The
+  what was taken at the gate) and FUND SUMMARY (v295: the game's own money -- the gate, the TV, a cup tie's prize, the
+  partners and sponsors -- against the wages, and what it came to; until v294 the whole week from the bank to the bank). The
   season review turns its pages with NEXT and a small arrow back, START SEASON on the last.
 - **A word before you go on with papers unread (v241).** Press the hub's button to go on (NEXT WEEK, FORWARD TO
   MATCHDAY and the rest) with papers still on the desk and a paper comes up first: BEFORE YOU GO ON, how many you
@@ -4100,6 +4104,11 @@ test, and like the Trap Lab the values are the game's settings.
   takes off LOY_ABROAD times fanAbroad(presence). applyLoyalty: a win +0.8, +1.2 at home (were +1, +1.5). Measured
   with the Fans Sim Sheet over 40 runs of a new career: fans about 6.6K after a season, 8.5K after three, 36K after six
   (29K before); loyalty's median about 60 by season 4 (74 before), 80 never reached without terraces or local men.
+- **v295: the FUND SUMMARY, the game's own money.** finishCareerMatch adds tvAll (the game's TV bump and, for a league
+  game, the week's broadcast money), partners (sponsorWk) and sponsors (commercialWk) to MGUI.money; a cup tie has none
+  of those or wages. moneyShow's FUND SUMMARY lists gate, tvAll, prize, partners, sponsors and -wages (LDG_NAME's words,
+  any that are 0 left out), then one .mnRow.net.tot line, "After wages" (or "In all" with no wages), their sum in green
+  or red with the loyalty change after its words. It no longer reads the week's books (d.wl, d.wlPrev) or the bank.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your

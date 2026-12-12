@@ -147,8 +147,9 @@ if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
   ok(S[0].skip && S[1].shown.length === 1 && S[1].skip && /^NEXT/.test(S[1].btn) && end.shown.length === end.all && !end.skip,
     'v272: SKIP on the left of NEXT while lines are still to come (one in, ' + (S[0].all - 1) + ' to come); SKIP brings them all in at once, and leaves CONTINUE alone');
   info('the fund summary: ' + end.shown.join(' | '));
-  ok(c0.title === 'FUND SUMMARY' && S[0].shown.length === 0 && /^CONTINUE/.test(end.btn) && /^At the start of the week/.test(end.shown[0]) && end.shown.some(t => /^This week/.test(t)) && end.shown.some(t => /^Now in the bank/.test(t)),
-    'v242: THE FUND SUMMARY (THE MONEY till now): from the start of the week, a line a press, to this week\'s net and the bank now, then CONTINUE');
+  ok(c0.title === 'FUND SUMMARY' && S[0].shown.length === 0 && /^CONTINUE/.test(end.btn) && /^(The gate|The TV)/.test(end.shown[0]) && /^(After wages|In all)/.test(end.shown[end.shown.length - 1])
+     && !end.shown.some(t => /^(At the start of the week|This week|Now in the bank|Shirt sales|Transfers|Building|Anything else)/.test(t)),
+    'v295: THE FUND SUMMARY, the game\'s own money: what the game brought in, the partners and sponsors, the wages, a line a press, then what it came to, then CONTINUE; no shirts, transfers or bank');
   ok(iW < 0 || (iW > iG && end.red.includes(end.shown[iW].split(' ')[0]) || end.red.some(t => /^Wages/.test(t))), 'v242: the wages after the gate, in red' + (iW < 0 ? ' (none this week)' : '')); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
 if(pressDue){ ok(u.L.length === 1 && u.L[0] === 'pressModal' && !u.of, 'then the press conference, alone, the last of the run (v265: it came before the money)');
