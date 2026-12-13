@@ -712,7 +712,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
         const s = await page.evaluate(() => { const B = document.querySelector('.mgPaneR'), br = B.getBoundingClientRect(), S = B.querySelector('.sqSum');
           const out = [...S.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1); }).map(e => e.className).slice(0, 3);
           return { out, rows: S.querySelectorAll('.sqKv').length, btns: [...S.querySelectorAll('.sqFoot .tplBtn')].map(b => b.textContent).join(' / '), cut: [...S.querySelectorAll('.sqKv b, .tplBtn')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) }; });
-        views.push(s); if(s.out.length || (tab === 'Contracts' ? s.rows !== 5 || s.btns !== 'SELL / NEW DEAL' : s.rows < 4) || s.cut.length) bad.push(tab + ' in short ' + JSON.stringify(s));   // (v257: the market's men in short too, their own buttons)
+        views.push(s); if(s.out.length || (tab === 'Contracts' ? s.rows !== 5 || s.btns !== 'SELL / CUT / NEW DEAL' : s.rows < 4) || s.cut.length) bad.push(tab + ' in short ' + JSON.stringify(s));   // (v257: the market's men in short too, their own buttons)
         await page.tap('.mgPaneR .sqMan'); await page.waitForTimeout(60); }
       for(const side of ['rate', 'deal', 'career', 'mind']){   // (his card's four sides, a tab each along its foot: v116)
         const tb = await page.$(`.mgPaneR .mgSides [data-mside="${side}"]`); if(tb){ await tb.tap(); await page.waitForTimeout(60); }

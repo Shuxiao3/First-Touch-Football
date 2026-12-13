@@ -161,6 +161,16 @@ await page.waitForSelector('#bldgPanel.show', { timeout: 2000 });
 r = await K(`(()=>{ const d=CAREER.data; return { sel:MGUI.sel, bld:curBldg, tab:curTab.squad, card:document.getElementById('bpBody').textContent, ofr:!!document.querySelector('#bpBody [data-mg="ofr"]'), live:pileLeft(d).some(x=>x.k==='ending') }; })()`);
 ok(r.sel === ends[2] && r.bld === 'squad' && r.tab === 'Contracts' && r.ofr && /NEW DEAL/.test(r.card) && /ends now/.test(r.card) && r.live,
   'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), its deal side (his deal "ends now", the wage in his NEW DEAL row to step down); the paper waits for him');
+// CUT on the Contracts tab (v314): the man in short, SELL / CUT / NEW DEAL at its foot; CUT asks first, then he goes, half his deal paid off
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&!q.loan&&q.id!==ENDS[2]); d.budget=Math.max(d.budget,1e6); MGUI.sel=p.id; mgSide='sum'; paintBuilding(); return { pid:p.id, name:p.name, cost:mgReleaseCost(d,p), b0:d.budget, n0:d.roster.length }; })()`);
+const cutBtns = await page.$$eval('#bpBody .sqSum .sqFoot .tplBtn', ns => ns.map(n => n.textContent.trim()).join(' / '));
+await click('#bpBody .sqSum .sqFoot [data-mg="release"]');
+const cutQ = await page.isVisible('#confirmModal.on') ? (await page.textContent('#confirmModal')).replace(/\s+/g, ' ').trim() : '';
+await click('#confirmModal [data-cf="yes"]');
+const rc = await K(`(()=>{ const d=CAREER.data; return { here:d.roster.some(p=>p.id===${r.pid}), paid:${r.b0}-d.budget, n:d.roster.length, news:d.news.slice(0,3).map(n=>n.t), sel:MGUI.sel }; })()`);
+info('CUT: ' + JSON.stringify({ cutBtns, cutQ, cost: r.cost, rc }));
+ok(r.n0 > 13 && cutBtns === 'SELL / CUT / NEW DEAL' && cutQ.includes('Cut ' + r.name + '?') && cutQ.includes('$' + r.cost.toLocaleString('en-US')) && !rc.here && rc.paid === r.cost && rc.n === r.n0 - 1 && rc.news.some(t => t.includes('release ' + r.name)) && rc.sel == null,
+  'CUT on the Contracts tab (v314): beside SELL and NEW DEAL, a word first ("Cut ' + r.name + '? Paying off his contract costs $' + r.cost + '."), then he\'s gone, half what\'s left on his deal paid off');
 await K(`(()=>{ hideBldg(); return 1; })()`).catch(() => {});
 
 // --- THE GOLDEN BOOT, one of yours: the league's prize, and on the summer's first paper ----------------------------------------

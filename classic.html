@@ -2612,10 +2612,11 @@
   #bpBody .sqRoom .sqMoods b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; }
   #bpBody .sqRoom .sqMoods i{ max-width:100%; font:600 8px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .mgPaneR .sqRoom .mgPick0{ margin-top:auto; padding:4px 10px 6px; }   /* (the hint at the card's foot, clear of the footer: not the empty pane's padding) */
-  #bpBody .sqSum .sqFoot{ margin-top:auto; flex:none; display:grid; grid-template-columns:2fr 3fr; gap:8px; }
+  #bpBody .sqSum .sqFoot{ margin-top:auto; flex:none; display:grid; grid-template-columns:2fr 3fr; gap:8px; } #bpBody .sqSum .sqFoot.cut{ grid-template-columns:1fr 1fr 1.4fr; gap:6px; }   /* (v314: SELL, CUT, NEW DEAL) */
   .tplBtn{ height:36px; min-height:36px; margin:0; padding:0 10px; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:var(--r); cursor:pointer;
     background:var(--fillBtn); color:var(--btnInk); box-shadow:var(--pxBtn); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; }
   .tplBtn .hic{ width:14px; height:14px; } .tplBtn.pri{ background:var(--fillAcc); color:var(--accInk); box-shadow:var(--pxBtnOn); }
+  .tplBtn.warn{ background:linear-gradient(180deg, #ee4c43 0 54%, #da3838 54% 66%, #a1192b 66% 100%); color:var(--btnInk); text-shadow:1px 1px 0 #4a0b15; }   /* (v314: CUT, red as RELEASE HIM) */
   #bpBody .tplPanes .mgSideT.back .hic{ width:14px; height:14px; } #bpBody .tplPanes .mgSideT.back{ flex:0 0 40px; display:flex; align-items:center; justify-content:center; }
   /* (v253) A TABLE YOU READ AS ITS TEMPLATE (the Clubhouse's News, League and Fixtures): one box across the page, its
      head on every page (a well, or a row of choices and the columns' heads), then rows of 24 (the news 44) two apart,
@@ -2943,10 +2944,15 @@
   #bpBody .gpPopL{ flex:1 1 auto; min-width:0; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .gpStep{ flex:none; display:flex; align-items:center; gap:4px; } #bpBody .gpStep b{ min-width:38px; text-align:center; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
   #bpBody .gpStep.off b{ color:var(--dim); } #bpBody .gpStep .mgAdj{ width:26px; height:22px; min-height:22px; padding:0; }
-  #bpBody .gpBoth{ flex:none; } #bpBody .gpPopNone{ height:26px; display:flex; align-items:center; justify-content:center; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  #bpBody .gpPopNone{ height:32px; display:flex; align-items:center; justify-content:center; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
   #bpBody .gpPopFoot{ display:flex; gap:6px; } #bpBody .gpPopFoot .tplBtn{ flex:1 1 0; height:30px; }
-  #bpBody .gpPopX{ flex:none; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }   /* (v285: AUTO's line) */
-  #bpBody .gpAuto .gpTog.on ~ .gpPopX{ color:var(--acc); }
+  #bpBody .gpSw{ flex:none; position:relative; width:44px; height:24px; padding:0; border:0; border-radius:12px; background:var(--well); box-shadow:inset 0 0 0 2px rgb(0 0 0 / .25); cursor:pointer; transition:background .12s; }
+  #bpBody .gpSw i{ position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--dim); box-shadow:0 2px 0 rgb(0 0 0 / .3); transition:left .12s, background .12s; }
+  #bpBody .gpSw.on{ background:var(--acc); } #bpBody .gpSw.on i{ left:23px; background:#fff; }
+  #bpBody .gpSw.two, #bpBody .gpSw.two.on{ background:var(--well); } #bpBody .gpSw.two i{ background:var(--acc); }   /* (EITHER / BOTH: two ways, neither off) */
+  #bpBody .gpBoth{ justify-content:center; gap:12px; } #bpBody .gpSwW{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); } #bpBody .gpSwW.lit{ color:var(--acc); }
+  #bpBody .gpAuto .gpSw{ margin-left:auto; }   /* (v314: MAKE IT BY ITSELF and its switch, no line after it) */
+  @media (prefers-reduced-motion:reduce){ #bpBody .gpSw, #bpBody .gpSw i{ transition:none; } }
   /* (v274) THE NEWS, THE FIXTURES AND THE LEAGUE SCROLL under their heads, "N MORE" on a fade at the foot (they went over pages) */
   #bpBody .tplScrolls > .tplScroll{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:22px; box-sizing:border-box; }
   #bpBody .tplScrolls > .tplScroll > *{ flex:none; }
@@ -24208,14 +24214,14 @@
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
     const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
+    const sw=(on,a,c,x)=>'<button class="gpSw'+c+(on?' on':'')+'" data-mg="'+a+'" role="switch" aria-checked="'+on+'"'+x+'><i></i></button>';   // (v314: a sliding switch)
     const step=(a,v,txt,on)=>'<span class="gpStep'+(on?'':' off')+'"><button class="mgAdj" data-mg="'+a+'" data-d="-1"'+(on?'':' disabled')+' aria-label="less">−</button><b>'+txt+'</b><button class="mgAdj" data-mg="'+a+'" data-d="1"'+(on?'':' disabled')+' aria-label="more">+</button></span>';
     return '<div class="gpPop" data-mg="qpclose"><div class="gpPopC tplBox" data-mg="qpstay" role="dialog" aria-label="quick sub '+(k+1)+'"><div class="tplWell gpPopHd"><span>QUICK SUB '+(k+1)+'</span><b>'+tag(q.off)+' ▸ '+tag(q.on)+'</b></div>'
-      +'<span class="tplLbl">SUGGEST IT WHEN</span>'
       +'<div class="gpPopRow">'+tg(st,'qpst')+'<span class="gpPopL">HIS STAMINA UNDER</span>'+step('qpstd',q.st,st?Math.round(q.st*100)+'%':'–',st)+'</div>'
       +'<div class="gpPopRow">'+tg(mn,'qpmn')+'<span class="gpPopL">THE MATCH PAST</span>'+step('qpmnd',q.min,mn?q.min+'′':'–',mn)+'</div>'
-      +(st&&mn?'<div class="tplSeg gpBoth"><button class="tplSegB'+(q.both?'':' lit')+'" data-mg="qpboth" data-v="0">EITHER</button><button class="tplSegB'+(q.both?' lit':'')+'" data-mg="qpboth" data-v="1">BOTH</button></div>'
+      +(st&&mn?'<div class="gpPopRow gpBoth"><span class="gpSwW'+(q.both?'':' lit')+'">EITHER</span>'+sw(!!q.both,'qpboth',' two',' data-v="'+(q.both?0:1)+'" aria-label="either or both"')+'<span class="gpSwW'+(q.both?' lit':'')+'">BOTH</span></div>'   // (v314: a switch, EITHER one way and BOTH the other)
         :'<div class="gpPopNone">'+(st||mn?'':'ALWAYS FIRST ON THE LIST')+'</div>')
-      +'<div class="gpPopRow gpAuto">'+tg(!!q.auto,'qpauto')+'<span class="gpPopL">MAKE IT BY ITSELF</span><em class="gpPopX">'+(q.auto?'AT THE NEXT BREAK':'YOU TAP IT')+'</em></div>'   // (v285: AUTO)
+      +'<div class="gpPopRow gpAuto"><span class="gpPopL">MAKE IT BY ITSELF</span>'+sw(!!q.auto,'qpauto','',' aria-label="make it by itself"')+'</div>'   // (v285: AUTO; v314: a switch, nothing more)
       +'<div class="gpPopFoot"><button class="tplBtn" data-mg="qpdel" data-k="'+k+'">REMOVE</button><button class="tplBtn pri" data-mg="qpclose">DONE</button></div></div></div>'; }   // (v285: no CHANGE -- REMOVE and plan it again)
   // a man of the list (k: his place in selList) or of the pitch tapped on the Selection tab
   function gpSelTap(d,k){ const lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), p=d.roster[L[k]]; if(!p) return;
@@ -25328,7 +25334,8 @@
         :kv('fitness','Fitness',Math.round(c*100)+'%'+(wearOf(p)>=WEAR_SHOW?' · WORN':''),'Fitness: '+Math.round(c*100)+'%.'+wearTxt(p),c>=0.9?'var(--good)':c>=0.75?'var(--warn)':'var(--bad)'))
       +kv('wage','Wage',money(p.wage)+'/wk','His wage: '+money(p.wage)+' a week; he’s worth '+money(mgValue(d,p))+'.')
       +kv('contract','Deal',deal,dealX,ends&&!p.loan?'var(--warn)':'')
-      +'<div class="sqFoot"><button class="tplBtn" data-mg="sqsell" data-pid="'+p.id+'"><i class="hic" data-ic="price"></i>SELL</button>'
+      +'<div class="sqFoot cut"><button class="tplBtn" data-mg="sqsell" data-pid="'+p.id+'"><i class="hic" data-ic="price"></i>SELL</button>'
+      +'<button class="tplBtn warn" data-mg="release" data-cut="1" data-pid="'+p.id+'"><i class="hic" data-ic="close"></i>CUT</button>'   // (v314: let him go from here -- his deal paid off by half, as RELEASE HIM on his DEAL side; a word first)
       +'<button class="tplBtn pri" data-mside="deal"><i class="hic" data-ic="contract"></i>NEW DEAL</button></div></div>'; }
   // (v253) THE CLUBHOUSE'S FIXTURES AS ITS TEMPLATE: a box across the page; at its top (on every page) the competitions
   // you're in this season as a row of choices -- your league first, then each cup, NO CUPS beside it when there's none --
@@ -26138,7 +26145,8 @@
       case 'list': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(p.hometown){ say(HOME_MSG,'var(--warn)'); break; } if(!lvOf(d,'market')){ say('You’re not on the transfer market yet.','var(--bad)'); break; } if(!d.listed[pid]) p.mor=clamp((p.mor??MOR0)-1,1,10); d.listed[pid]=MGUI.list&&MGUI.list.pid===pid?MGUI.list.price:mgValue(d,p); say(p.name+' is on the transfer list at '+money(d.listed[pid])+'.','var(--good)'); break; }
       case 'unlist': delete d.listed[pid]; say('Taken off the transfer list.'); break;
       case 'release': { const i=d.roster.findIndex(p=>p.id===pid), p=d.roster[i]; if(!p) break; const why=mgCanLose(d,i); if(why){ say(why,'var(--bad)'); break; }
-        showConfirm('Release '+p.name+'? Paying off his contract costs '+money(mgReleaseCost(d,p))+'.',()=>{ const err=mgRelease(d,d.roster.findIndex(x=>x.id===pid)); if(!err) MGUI.sel=null; say(err||p.name+' has been released.',err?'var(--bad)':'var(--good)'); mgRerender(); },{yes:'Release',danger:true});
+        const cut=!!ds.cut;   // (v314: CUT on the Contracts tab says so)
+        showConfirm((cut?'Cut ':'Release ')+p.name+'? Paying off his contract costs '+money(mgReleaseCost(d,p))+'.',()=>{ const err=mgRelease(d,d.roster.findIndex(x=>x.id===pid)); if(!err) MGUI.sel=null; say(err||p.name+(cut?' has been cut.':' has been released.'),err?'var(--bad)':'var(--good)'); mgRerender(); },{yes:cut?'Cut':'Release',danger:true});
         return; }
       case 'accept': { const err=mgAcceptOffer(d,+ds.oid); say(err||'Sold.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
       case 'loanask': { const f0=mgFind(d,pid), pre=signPre(d,pid), lf=f0?mgLoanFee(d,f0.p):0, err=mgLoanIn(d,pid); say(err||'He joins on loan, to the end of the season.',err?'var(--bad)':'var(--good)'); if(!err){ MGUI.sel=null; signShow(d,pre,'loan',{fee:lf}); } break; }

@@ -93,7 +93,7 @@ await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTi
 r = await K(`(()=>({ n:document.querySelectorAll('#bpBody .sqList .mgRow').length, want:CAREER.data.roster.length, pid:CAREER.data.roster[3].id }))()`);
 await page.evaluate(id => document.querySelector(`#bpBody .sqList .mgRow[data-pid="${id}"]`).click(), r.pid); await page.waitForTimeout(150);
 const deal = await page.$$eval('#bpBody .sqFoot .tplBtn', ns => ns.map(n => n.textContent).join(' / '));
-ok(r.n === r.want && deal === 'SELL / NEW DEAL', 'Contracts: the squad, every man (' + r.n + '), a man tapped in short with SELL and NEW DEAL');
+ok(r.n === r.want && deal === 'SELL / CUT / NEW DEAL', 'Contracts: the squad, every man (' + r.n + '), a man tapped in short with SELL, CUT (v314) and NEW DEAL');
 await back();
 
 // --- THE STADIUM: TICKET, STANDS AND SPONSORS (v274) ------------------------------------------------------------------------

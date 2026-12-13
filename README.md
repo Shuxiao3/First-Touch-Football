@@ -653,6 +653,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **CUT A MAN FROM CONTRACTS; QUICK SUBS ON SWITCHES (v314).**
+  - **CUT on the Squad's Contracts tab.** Pick a man and his panel has SELL, CUT (red) and NEW DEAL at its foot. CUT
+    asks first ("Cut him? Paying off his contract costs ..."), then he's gone, half what's left on his deal paid off, as
+    RELEASE HIM on his card's DEAL side always did. Not a man on loan, your only keeper, or one that takes you under 13.
+  - **A quick sub's pop-up says less.** No SUGGEST IT WHEN over its two rows. With both on, EITHER or BOTH is a sliding
+    switch, the word it's on lit; MAKE IT BY ITSELF is a switch at the end of its row, nothing after it (made at the
+    next break once its when has come, as before). With only one on, the blank where the switch goes is the switch's
+    height, so nothing jumps as you toggle.
 - **SQUAD OR PLAN; FACES ON DISCS; THE INSTRUCTIONS ON THE PITCH; KEEPERS STAY FRESH (v313).**
   - **The dock under the team sheet is a switch: SQUAD or PLAN.** SQUAD shows the bench and then the men not taken in
     one strip that scrolls sideways, a label and a count before each (BENCH 5, NOT TAKEN 7), so a man goes from one to
@@ -4420,6 +4428,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v314: CUT, and the quick sub pop-up's switches.** sqSum's foot is .sqFoot.cut (1fr 1fr 1.4fr, 6 apart): SELL,
+  button.tplBtn.warn[data-mg=release][data-cut=1] CUT (the red of .mgBtn.warn, its ic close), NEW DEAL. mgAct 'release'
+  reads ds.cut for its words ("Cut X?", yes 'Cut', "has been cut."); the checks (mgCanLose) and the cost (mgReleaseCost,
+  mgRelease) are unchanged. qpPopHtml: no tplLbl; sw(on,a,c,x) makes button.gpSw[role=switch][aria-checked] with an i
+  knob (44 x 24, the knob 18, left 3 or 23; .on orange with a white knob; .two a dark track with an orange knob either
+  way); .gpBoth is a .gpPopRow of span.gpSwW EITHER, the .two switch (data-v the other way, so a tap flips it) and
+  span.gpSwW BOTH, the one it's on .lit; .gpAuto is the label and the switch pushed right (margin-left auto); .gpPopX is
+  gone; .gpPopNone is 32 high, the row's height. The handlers (qpboth, qpauto) are as they were.
 - **v313: SQUAD or PLAN, the discs, the instructions on the pitch, keepers' fitness.** The dock: MGUI.shDock 'squad'
   (the default) or 'plan' (data-mg shdock); dk is forced to squad while qm (PLAN disabled), and the drag's live line sets
   it to squad. MGUI.shList, shlist and v311's flipAt hover are gone. .shSeg2 holds the two .tplSegB with a <b> each (nB +
