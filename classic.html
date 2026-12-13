@@ -2683,6 +2683,102 @@
   #bpBody .tacMt.gp3 .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
   #bpBody .tacMt.gp3 .gpNone{ padding:10px 4px; text-align:center; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
   #bpBody .tacMt.gp3 .gpR .gpFoot{ margin-top:2px; }
+  /* (v311) GAMEPLAN AS A TEAM SHEET: three columns in the box -- THE NINE as rows (the rows share the column's height, none
+     taller than 30), THE BENCH or NOT TAKEN over the QUICK SUBS tiles, and on the right the shape small and upright with
+     the numbers and SHAPE / WIDTH / STYLE as ‹ value ›, or the man picked's card; INSTRUCTIONS, rows ‹ value › in the first
+     two, the lines' pitch, the note and ALL BACK TO USUAL in the third */
+  #bpBody .shT > .tbMain{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr); gap:6px; padding:5px 6px 6px; box-sizing:border-box; }
+  #bpBody .shT.shI > .tbMain{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
+  #bpBody .shT .shC1, #bpBody .shT .shC2{ min-width:0; min-height:0; display:flex; flex-direction:column; }
+  #bpBody .shT .tbRight.shC3{ min-width:0; min-height:0; padding:0; overflow:visible; }
+  #bpBody .shT .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; padding:5px 6px 6px; border-radius:var(--r); background:var(--well); }
+  #bpBody .shT .gpHd{ height:18px; }
+  #bpBody .shT .gpHd .shTip{ flex:none; font-style:normal; font-weight:600; font-size:9px; letter-spacing:.06em; color:var(--dim2); white-space:nowrap; }
+  #bpBody .shT .shLines{ flex:1 1 auto; min-height:0; display:grid; row-gap:2px; align-content:start; }
+  #bpBody .shT .shGap{ display:block; }
+  #bpBody .shT .shRow{ height:auto; min-height:0; box-sizing:border-box; display:flex; align-items:center; gap:5px; padding:0 6px 0 3px; border-radius:var(--rS); background:var(--win); box-shadow:none; cursor:pointer; overflow:hidden; font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  #bpBody .shT .shBench .shRow{ flex:none; height:28px; }
+  #bpBody .shT .shChip{ flex:none; width:30px; height:calc(100% - 6px); max-height:20px; display:flex; align-items:center; justify-content:center; border-radius:3px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:#121a33; background:#6aa8f8; }
+  #bpBody .shT .shChip.gk{ background:#e8c34a; } #bpBody .shT .shChip.mid{ background:#7fe08c; } #bpBody .shT .shChip.att{ background:#ff9c40; }
+  #bpBody .shT .shFace{ display:block; flex:none; height:calc(100% - 6px); max-height:22px; aspect-ratio:1; image-rendering:pixelated; border-radius:3px; background:var(--bg); }
+  #bpBody .shT .shMid{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+  #bpBody .shT .shNm{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 12px/13px 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .shT .shNm em{ font-style:normal; font-weight:700; font-size:9px; letter-spacing:.04em; }
+  #bpBody .shT .shCond{ display:block; height:3px; background:var(--ol); } #bpBody .shT .shCond i{ display:block; height:100%; background:var(--good); }
+  #bpBody .shT .shCond.mid i{ background:var(--warn); } #bpBody .shT .shCond.low i{ background:var(--bad); }
+  #bpBody .shT .shPct{ flex:none; width:27px; text-align:right; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  #bpBody .shT .shPct.mid{ color:var(--warn); } #bpBody .shT .shPct.low{ color:var(--bad); }
+  #bpBody .shT .shPos{ flex:none; min-width:22px; text-align:right; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  #bpBody .shT .shOvr{ flex:none; min-width:19px; text-align:right; font:700 15px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
+  #bpBody .shT .shRow.at .shOvr{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
+  #bpBody .shT .shRow.inj .shNm{ color:var(--bad); }
+  #bpBody .shT .shRow.qpOn{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--warn); }
+  #bpBody .shT .shRow.paired{ box-shadow:inset 3px 0 0 var(--acc); } #bpBody .shT .shRow.qpOn.paired{ box-shadow:inset 0 0 0 2px var(--warn); }
+  #bpBody .shT .shRow.qpCan{ box-shadow:inset 0 0 0 2px rgb(var(--accRGB) / .7); } #bpBody .shT .shRow.qpNo{ opacity:.45; }
+  #bpBody .shT .shRow.dropOver{ background:var(--acc); } #bpBody .shT .shRow.dropNo{ background:var(--bad); }
+  #bpBody .shT .shRow .qpTo{ font-weight:700; }
+  #bpBody .shT .shSeg2{ flex:none; height:26px; } #bpBody .shT .shSeg2 .tplSegB{ height:26px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #bpBody .shT .shSeg2 .tplSegB b{ margin-left:5px; color:var(--ink); } #bpBody .shT .shSeg2 .tplSegB:disabled{ opacity:.45; cursor:default; }
+  #bpBody .shT .shBench .gpList{ gap:3px; }
+  #bpBody .shT .shQsList{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  #bpBody .shT .shQs{ height:42px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:0 5px; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .shT .shQs.empty{ cursor:pointer; background:none; box-shadow:inset 0 0 0 2px var(--win); align-items:center; }
+  #bpBody .shT .shQs.empty.on{ box-shadow:inset 0 0 0 2px var(--acc); background:var(--rowOn); }
+  #bpBody .shT .shQn{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bpBody .shT .shQn i{ font-style:normal; margin-right:3px; font-size:9px; } #bpBody .shT .shQn .qOff{ color:var(--bad); } #bpBody .shT .shQn .qOn{ color:var(--good); }
+  #bpBody .shT .shQs .qpWhen{ display:block; font-size:9px; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .shT .shQe{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--dim2); } #bpBody .shT .shQs.on .shQe{ color:var(--acc); }
+  #bpBody .shT .shSide{ gap:6px; }
+  #bpBody .shT .shSide.card{ padding:5px; gap:4px; }
+  #bpBody .shT .shPh{ flex:none; display:flex; gap:4px; } #bpBody .shT .shPh .phTab{ flex:1 1 0; min-width:0; min-height:26px; padding:0 4px; font-size:10px; }
+  #bpBody .shT .shTop{ flex:1 1 auto; min-height:0; display:flex; gap:8px; }
+  #bpBody .shT .shPitch{ position:relative; flex:none; height:100%; aspect-ratio:.66; max-width:58%; border-radius:5px; overflow:hidden; background:repeating-linear-gradient(180deg,#3e9a3c 0 12.5%,#47a845 12.5% 25%); box-shadow:0 0 0 2px var(--ol); }
+  #bpBody .shT .shPitch::before{ content:''; position:absolute; inset:5px; border:2px solid rgb(255 255 255 / .75); pointer-events:none; }
+  #bpBody .shT .shHalf{ position:absolute; left:5px; right:5px; top:calc(50% - 1px); height:2px; background:rgb(255 255 255 / .75); }
+  #bpBody .shT .shCirc{ position:absolute; left:50%; top:50%; width:26%; aspect-ratio:1; transform:translate(-50%,-50%); box-sizing:border-box; border:2px solid rgb(255 255 255 / .75); border-radius:50%; }
+  #bpBody .shT .shBox{ position:absolute; left:27%; right:27%; height:12%; box-sizing:border-box; border:2px solid rgb(255 255 255 / .75); }
+  #bpBody .shT .shBox.t{ top:5px; border-top:0; } #bpBody .shT .shBox.b{ bottom:5px; border-bottom:0; }
+  #bpBody .shT .shDots{ position:absolute; inset:8px 7px; }
+  #bpBody .shT .shDot{ position:absolute; width:20px; height:20px; padding:0; transform:translate(-50%,-50%); box-sizing:border-box; border:2px solid #f4f4f4; border-radius:50%; background:var(--kit); color:#fff;
+    font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; text-shadow:0 0 2px #000, 0 0 1px #000; box-shadow:0 0 0 1px var(--ol); cursor:pointer; }
+  #bpBody .shT .shDot.tired{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--warn); } #bpBody .shT .shDot.inj{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--bad); }
+  #bpBody .shT .shDot.lt{ color:#121a33; text-shadow:none; }
+  #bpBody .shT .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  #bpBody .shT .shCardFt{ flex:none; display:flex; align-items:center; gap:6px; }
+  #bpBody .shT .shCardFt span{ flex:1 1 auto; min-width:0; font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  #bpBody .shT .shCardFt .tplBtn{ flex:none; height:28px; min-height:28px; margin:0; padding:0 8px; font-size:10px; }
+  #bpBody .shT .shNums{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  #bpBody .shT .shLbl{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
+  #bpBody .shT .shBig{ font:700 26px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); margin-bottom:5px; }
+  #bpBody .shT .shFitN{ font:700 18px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--good); } #bpBody .shT .shFitN.mid{ color:var(--warn); } #bpBody .shT .shFitN.low{ color:var(--bad); }
+  #bpBody .shT .shUnder{ font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--warn); } #bpBody .shT .shUnder.ok{ color:var(--dim); }
+  #bpBody .shT .shNums .tbBestS{ flex:none; width:100%; min-height:30px; height:30px; margin:0; padding:0 6px !important; font-size:11px; display:flex; align-items:center; justify-content:center; gap:5px; }
+  #bpBody .shT .shNums .tbBestS .hic{ width:12px; height:12px; }
+  #bpBody .shT .shSteps{ flex:none; position:relative; display:flex; flex-direction:column; gap:5px; }
+  #bpBody .shT .shStep{ height:28px; display:flex; align-items:center; gap:4px; }
+  #bpBody .shT .shStep .shLbl{ flex:0 0 36px; }
+  #bpBody .shT .shArr{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:700 16px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  #bpBody .shT .shArr:disabled{ opacity:.35; cursor:default; }
+  #bpBody .shT .shStep .tbDropW{ position:static; flex:1 1 auto; min-width:0; }
+  #bpBody .shT .shVal{ display:block; width:100%; height:26px; padding:0 4px; border:0; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 1px var(--row); color:var(--ink); font:700 11px/26px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  #bpBody .shT .shVal.on{ box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .shT .shSteps .tbMenu{ top:auto; bottom:0; left:auto; right:calc(100% + 10px); }
+  #bpBody .shT .shSide .tacWarn{ margin:0; }
+  #bpBody .shT .shTiList{ flex:1 1 auto; min-height:0; display:grid; grid-auto-rows:minmax(0,40px); gap:4px; align-content:start; }
+  #bpBody .shT .shTi{ min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1.3fr) 26px; align-items:center; gap:3px; padding:0 4px 0 6px; border-radius:var(--rS); background:var(--win); cursor:pointer; }
+  #bpBody .shT .shTi.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .shT .shTi.off{ cursor:default; } #bpBody .shT .shTi.off .shTiL, #bpBody .shT .shTi.off .shTiV{ color:var(--dim2); }
+  #bpBody .shT .shTiL{ min-width:0; font:700 9px/1.15 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
+  #bpBody .shT .shDotC{ display:inline-block; width:6px; height:6px; margin-right:4px; vertical-align:1px; border-radius:50%; background:var(--acc); }
+  #bpBody .shT .shTiV{ min-width:0; text-align:center; font:700 11px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--ink); }
+  #bpBody .shT .shTiNone{ flex:none; padding:2px 4px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); }
+  #bpBody .shT .shI .tiPitch, #bpBody .shT.shI .tiPitch{ height:64px; }
+  #bpBody .shT .shTipBox{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:7px 8px; border-radius:var(--rS); background:var(--win); font:12px/1.35 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  #bpBody .shT .shTipBox b{ display:block; margin-bottom:4px; font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; color:var(--acc); }
+  #bpBody .shT .shTipBox.none{ color:var(--dim); }
+  #bpBody .shT .shUsual{ display:block; margin-top:6px; font-size:10px; color:var(--dim); }
+  #bpBody .shT .shReset{ flex:none; height:30px; min-height:30px; margin:0; justify-content:center; font-size:11px; } #bpBody .shT .shReset:disabled{ opacity:.45; cursor:default; }
+  @media (max-width:700px){ #bpBody .shT > .tbMain{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.1fr); gap:5px; padding:4px; } #bpBody .shT .shPct{ display:none; } }
   #bpBody .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
   #bpBody .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
   #bpBody .gpPopHd{ flex:none; justify-content:space-between; } #bpBody .gpPopHd b{ color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -21390,7 +21486,7 @@
           +'<em'+(q?' class="up"':'')+'>'+(q?'IN: '+mgEsc(surname(q.name)).toUpperCase()+' '+pc(condOf(q)):'NOBODY FRESHER')+'</em></div>').join('')
       +(more?'<div class="pwRow fw more"><i></i><b>and '+more+' more</b><em></em></div>':'')+'</div>'
       +'<div class="plLine"><span class="dim">A man short of his best plays below his rating today, and tires sooner.</span></div></div></div><i class="plPin"></i>'
-      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="'+(how==='sim'?'sim':'play')+'">'+plSlipTx((how==='sim'?'SIMULATE':'PLAY')+' ANYWAY ▶')+'</button><button class="pauseBtn plSlip" data-pw="sel">TO SELECTION</button></div></div>';
+      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="'+(how==='sim'?'sim':'play')+'">'+plSlipTx((how==='sim'?'SIMULATE':'PLAY')+' ANYWAY ▶')+'</button><button class="pauseBtn plSlip" data-pw="sel">TO TEAM SHEET</button></div></div>';
     m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
   const pileNm=(d,pid)=>{ const p=d.roster.find(q=>q.id===pid); return p?mgEsc(p.name):'—'; };
   const pileDelta=v=>(v>0?'<span class="up">+':'<span class="dn">')+v.toFixed(1)+'</span>';
@@ -21463,7 +21559,7 @@
         for(const [o,n] of sw){ const P0=byId(o), P1=byId(n); if(P0&&P1) L.push('<div class="plRow"><span><span class="up">In:</span> <b>'+mgEsc(P1.name)+'</b> for '+mgEsc(P0.name)+'</span><button data-pile="fback" data-x="'+x.id+'" data-pid="'+n+'" data-in="'+o+'">PUT HIM BACK</button></div>'); }
         if(!short.length) L.push('Everyone starts with his legs: nobody under '+pc(FIT_OK)+'.');
         L.push('<span class="dim">Each man starts the game with that much in his legs. A game out clears half a man’s wear.</span>');
-        next(); B.push(['TO SELECTION','fsel']); if(can.length>1) B.push(['REST ALL '+can.length,'frest']);
+        next(); B.push(['TO TEAM SHEET','fsel']); if(can.length>1) B.push(['REST ALL '+can.length,'frest']);
         const NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'], n=tired.length||short.length;
         return [tired.length?NW[n]+' of your nine '+(n>1?'are':'is')+' tired':short.length?NW[n]+' of your nine '+(n>1?'are':'is')+' short of '+(n>1?'their':'his')+' best':'Your nine are fresh for today',L,B]; }
       case 'offer': { const o=d.offers.find(y=>y.id===x.oid), p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.club];
@@ -21620,7 +21716,7 @@
     if(!b){ if(e.target===m||e.target.classList.contains('pileCard')) m.classList.remove('on'); return; }   // (a tap off it: as it was)
     m.classList.remove('on'); if(!d) return;
     const w=b.dataset.pw; if(w==='read') pileShow(d,true);
-    else if(w==='sel'){ curTab.plan='Selection'; openBuilding('plan'); paintBuilding(); }   // (v310: BEFORE KICK-OFF, back to change them)
+    else if(w==='sel'){ curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); }   // (v310: BEFORE KICK-OFF, back to change them)
     else if(w==='play'||w==='sim') mgAct(w,{sure:'1'}); else mgAct('forward',{sure:'1'}); });
   document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||(!d.pile&&MGUI.trayX==null)) return;
     const a=b.dataset.pile; let err=null;
@@ -21633,7 +21729,7 @@
     if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=(d.pile&&d.pile.list.find(y=>y.id===+b.dataset.x))||laterLeft(d).find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
-    if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Selection'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection)
+    if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection; v311: the team sheet)
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
     switch(a){
       case 'next': x.done=true; break;
@@ -23410,11 +23506,12 @@
   function tiSideHtml(o,phase,attr,ro,has){ return '<div class="tbCard tiCard">'+tiPanelHtml(o,phase,attr,ro,null,'',has)+'</div>'; }
   // a man tapped while the instructions are up: his card, and INSTRUCTIONS unlit (root: the screen it's on)
   function cardToRate(root){ if(cardSide==='rate') return; cardSide='rate'; const b=root&&root.querySelector('.tbIns'); if(b){ b.classList.remove('go'); b.dataset.cside='instr'; } }
-  function paintCareerRight(d){ const rp=document.getElementById('cTacRight'); if(!rp)return; const gp=curBldg==='plan'&&curTab.plan!=='Selection'&&MGUI.gpPick!=null;
+  function paintCareerRight(d){ if(curBldg==='plan'&&document.querySelector('#bpBody .shT')){ paintBuilding(); return; }   // (v311: the team sheet and its instructions draw whole)
+    const rp=document.getElementById('cTacRight'); if(!rp)return; const gp=curBldg==='plan'&&curTab.plan!=='Selection'&&MGUI.gpPick!=null;
     rp.innerHTML=tbCard(d, gp?MGUI.gpPick:statViewRi, tacPhase, curBldg==='plan'); gpFitName(); }
   // (v285) GAMEPLAN's card is in its narrower right column: a long name a size or two smaller, then with his first name's
   // initial, as the match's window has it -- never cut
-  function gpFitName(){ const nm=document.querySelector('#bpBody .gp3 #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
+  function gpFitName(){ const nm=document.querySelector('#bpBody :is(.gp3,.shT) #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
     let fs=parseFloat(getComputedStyle(nm).fontSize); const min=Math.max(12,fs-3);
     while(nm.scrollWidth>nm.clientWidth&&fs>min){ fs-=1; nm.style.fontSize=fs+'px'; }
     if(nm.scrollWidth>nm.clientWidth){ const m=nm.textContent.match(/^(#\d+ )?(\S)\S* (.+)$/); if(m) nm.textContent=(m[1]||'')+m[2]+'. '+m[3]; } }
@@ -23580,7 +23677,7 @@
   // on its Selection it picks him or puts him with the man picked (gpSelTap)
   function gpMoved(d,ri,from){ const to=gpSpot(d,ri,tacPhase); MGUI.gpLast=from&&to?{ri,from,to}:null; MGUI.gpPick=null; }
   function tacticTap(el){ const d=CAREER&&CAREER.data; if(!d)return; ensureLineup(d); const ri=+el.dataset.ri;
-    if(curBldg==='plan'&&curTab.plan==='Selection'){ const k=selList(ensureLineup(d)).indexOf(ri); if(k>=0) gpSelTap(d,k); return; }
+    if(curBldg==='plan'&&curTab.plan==='Team sheet'){ const k=selList(ensureLineup(d)).indexOf(ri); if(k>=0) gpSelTap(d,k); return; }   // (v311: a number on the team sheet's small pitch, as his row)
     if(curBldg==='plan'){ const a=MGUI.gpPick;   // (v285: GAMEPLAN's TACTICS -- a man picked, his card on the right)
       if(a==null||a===ri){ MGUI.gpPick=a===ri?null:ri; MGUI.gpLast=null; rerenderOffice(); return; }
       const ae=document.querySelector('#bpBody .ptk[data-tac][data-ri="'+a+'"]'), from=gpSpot(d,a,tacPhase);
@@ -23659,6 +23756,114 @@
       +'<div class="gpHd qs"><span>QUICK SUBS · '+plans.length+'/'+SUB_MAX+'</span><button class="gpAdd'+(qm?' on':'')+'" data-mg="qpmode" aria-label="'+(qm?'stop planning a quick sub':'plan a quick sub')+'">'+(qm?'✕':'+')+'</button></div>'
       +'<div class="gpQsList">'+plan+'</div></div></div>'
       +'<div class="tbRight"><div class="mtPanel gpSel gpR">'+right+'</div></div></div>'+pop+'</div>'; }
+  // (v311) GAMEPLAN AS A TEAM SHEET, two tabs. TEAM SHEET: THE NINE as rows, a line of them at a time (the keeper, then
+  // each line from the back): the spot, his face, his name ("CB AT CM" in its fit colour when it isn't his own spot), his
+  // fitness and his rating there. Beside it THE BENCH or the men NOT TAKEN, a list that scrolls, and QUICK SUBS under it,
+  // three tiles (+ or an empty tile to plan one). On the right the shape small and upright, a shirt number a man, the
+  // side's rating and fitness, BEST 9, and SHAPE, WIDTH and STYLE each ‹ value › (the value a tap opens its menu).
+  // A man tapped is picked: every other row shows what the swap would be worth, and the right turns into HIS CARD
+  // (◀ TEAM SHEET, or him again, and it's back); a tap on another man then and the two change places, as a drag of one
+  // onto the other does. WITH BALL / WITHOUT: the nine in that phase's spots, and two of the nine swapped WITHOUT change
+  // only where they defend (WITH BALL, everywhere). INSTRUCTIONS: the team instructions as rows ‹ value ›, WITH THE BALL
+  // and WITHOUT THE BALL a column each, a dot on each changed from the style's usual; on the right the lines' pitch to
+  // drag, the note for the row last touched and ALL BACK TO USUAL
+  const SH_SLOT={ST:'STK',W:'WNG'}, shSlot=p=>SH_SLOT[p]||p;
+  const shFitC=c=>c>=FIT_OK?'good':c>=0.65?'mid':'low';
+  const SH_STY={control:'POSSESSION',counter:'COUNTER'};   // (the steppers' short names; the menu has them whole)
+  function shFace(d,p,gk){ return faceImg({lookKey:p.id},gk?keeperKit(careerKit(d)):careerKit(d),'shFace')||'<i class="shFace"></i>'; }
+  const shLight=c=>{ const m=/^#?([0-9a-f]{6})$/i.exec(c||''); if(!m) return false; const n=parseInt(m[1],16); return 0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255)>165; };   // (a light shirt: its number dark)
+  const shBar=p=>{ const c=condOf(p); return '<span class="shCond '+shFitC(c)+'"><i style="width:'+Math.round(c*100)+'%"></i></span>'; };
+  // where each of the nine plays in a phase, by his roster index: the spot's role and fit, its name, its line, x and y
+  function sheetSpots(d,ph){ const lu=ensureLineup(d), form=ph==='def'?d.formDef:d.formation, slots=careerSlots(form,ph,widthSnap(d.width[ph])), order=lu[ph], m=new Map();
+    if(lu.gk!=null) m.set(lu.gk,{role:'GK',pos:'GK',lbl:'GK',line:-1,x:TAC_GK[0],y:TAC_GK[1]});
+    slots.forEach((s,i)=>{ if(order[i]!=null) m.set(order[i],{role:s.role,pos:spotFit(s),lbl:shSlot(s.pos),line:s.line,x:s.x,y:s.y}); }); return m; }
+  // two men of the list (from, to: places in selList) change places: two of the nine WITHOUT, only where they defend
+  function sheetMove(d,from,to){ const lu=ensureLineup(d), n8=1+lu.atk.length, L=selList(lu);
+    if(curBldg==='plan'&&curTab.plan==='Team sheet'&&tacPhase==='def'&&from>0&&from<n8&&to>0&&to<n8&&from!==to){ careerSwap(d,{ri:L[from],kind:'field'},{ri:L[to],kind:'field'},'def'); return true; }
+    return selMove(d,from,to,true); }
+  function mgSheetTab(d){ ensureForms(d); const lu=ensureLineup(d), R=d.roster, ph=tacPhase==='def'?'def':'atk', n8=1+lu.atk.length, L=selList(lu), nb=Math.min(L.length,n8+BENCH_N);
+    const plans=qpPlans(d), qm=!!MGUI.qpMode, sel=MGUI.qpSel, tgt=qm?qpTarget(d):-1, byId=id=>R.find(p=>p.id===id);
+    const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
+    if(MGUI.selPick!=null&&R[L[MGUI.selPick]]==null) MGUI.selPick=null;
+    const S=sheetSpots(d,ph), pk=qm?null:MGUI.selPick, pri=pk!=null?L[pk]:null, pp=pri!=null?R[pri]:null, psp=pri!=null?S.get(pri):null;
+    const list=MGUI.shList==='rest'&&!qm?'rest':'bench';
+    // a man's row (k: his place in selList; sp: his spot, one of the nine): a man picked, the rest show the swap -- a man
+    // of the nine picked, each other man at his spot; one off the pitch picked, him at each of the nine's
+    const row=(k,sp)=>{ const ri=L[k], p=R[ri]; if(!p) return ''; const nine=k<n8, bench=!nine&&k<nb, pl=bench?plans.findIndex(q=>q.on===p.id):nine?plans.findIndex(q=>q.off===p.id):-1;
+      let r, fc='', at=false, who=p;
+      if(pp&&ri!==pri&&(psp||nine)){ at=true; if(psp){ r=ovrAt(p,psp.role,psp.pos); fc=fitCls(fitPos(p),psp.role,psp.pos); } else { r=ovrAt(pp,sp.role,sp.pos); fc=fitCls(fitPos(pp),sp.role,sp.pos); who=pp; } }
+      else if(sp){ r=ovrAt(p,sp.role,sp.pos); fc=fitCls(fitPos(p),sp.role,sp.pos); } else r=p.ovr;
+      const own=sp?fitCls(fitPos(p),sp.role,sp.pos):'', c=condOf(p);
+      const on=qm?!!(sel&&sel.id===p.id):MGUI.selPick===k, can=qm&&(nine?k>0:bench&&p.role!=='GK');
+      return '<div class="selRow shRow'+(nine?' nine':'')+(p.inj?' inj':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'">'
+        +(sp?'<span class="shChip '+sp.role.toLowerCase()+'">'+sp.lbl+'</span>':'')+shFace(d,p,sp?sp.role==='GK':p.role==='GK')
+        +'<span class="shMid"><span class="shNm">'+(p.inj?'<b class="injX">✚</b>':'')+mgEsc(initName(p.name))+(own?' <em style="color:'+FIT_COL[own]+'">'+natPos(p)+' AT '+sp.lbl+'</em>':'')+'</span>'+shBar(p)+'</span>'
+        +(pl>=0?'<span class="qpTo">QS'+(pl+1)+'</span>':'')+(sp?'<span class="shPct '+shFitC(c)+'">'+Math.round(c*100)+'%</span>':'<span class="shPos">'+natPos(p)+'</span>')
+        +'<span class="shOvr"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(who,r)+'</span></div>'; };
+    // THE NINE, a line at a time from the keeper up, each line's men left to right; the rows share the column's height
+    // (none taller than 30): a 3px track between lines
+    const lines=[]; for(const [ri,sp] of S){ const k=L.indexOf(ri); if(k<0||k>=n8) continue; let g=lines.find(x=>x.line===sp.line); if(!g){ g={line:sp.line,men:[]}; lines.push(g); } g.men.push({k,sp}); }
+    lines.sort((a,b)=>a.line-b.line); for(const g of lines) g.men.sort((a,b)=>a.sp.x-b.sp.x);
+    const tracks=lines.map(g=>g.men.map(()=>'minmax(0,30px)').join(' ')).join(' 3px ');
+    const c1='<div class="mtPanel shNine"><div class="gpHd"><span>THE NINE'+(ph==='def'?' · WITHOUT':'')+'</span><em class="shTip">'+(qm?(sel?'NOW THE OTHER MAN':'ONE OFF, ONE ON'):pp?'NOW ANOTHER MAN: THEY SWAP':'TAP TWO TO SWAP THEM')+'</em></div>'
+      +'<div class="shLines" style="grid-template-rows:'+tracks+'">'+lines.map(g=>g.men.map(x=>row(x.k,x.sp)).join('')).join('<i class="shGap"></i>')+'</div></div>';
+    // THE BENCH or the men NOT TAKEN; YOUR QUICK SUBS, three tiles (the one being planned lit)
+    let lst=''; if(list==='bench'){ for(let k=n8;k<nb;k++) lst+=row(k,null); } else for(let k=nb;k<L.length;k++) lst+=row(k,null);
+    const seg='<div class="tplSeg shSeg2"><button class="tplSegB'+(list==='bench'?' lit':'')+'" data-mg="shlist" data-v="bench">BENCH<b>'+Math.max(0,nb-n8)+'</b></button><button class="tplSegB'+(list==='rest'?' lit':'')+'" data-mg="shlist" data-v="rest"'+(qm?' disabled':'')+'>NOT TAKEN<b>'+Math.max(0,L.length-nb)+'</b></button></div>';
+    const qn=(off,on)=>'<span class="shQn"><i class="qOff">▼</i>'+off+'</span><span class="shQn"><i class="qOn">▲</i>'+on+'</span>';
+    let qs=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k], lit=k===tgt, part=lit?(!sel?qn('?','?'):sel.side==='xi'?qn(tag(sel.id),'?'):qn('?',tag(sel.id))):'';
+      qs+=q&&!part?'<div class="qpRow gpQs shQs'+(lit?' on':'')+'" data-qk="'+k+'">'+qn(tag(q.off),tag(q.on))+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
+        :'<div class="qpRow gpQs shQs empty'+(lit?' on':'')+'"'+(part?'':' data-mg="qpat" data-k="'+k+'"')+'>'+(part||'<span class="shQe">+ ADD</span>')+'</div>'; }
+    const c2='<div class="mtPanel gpSel shBench">'+seg+'<div class="gpListW"><div class="gpList plPane" data-pl="GP:plan/Team sheet/'+list+'">'+(lst||'<div class="gpNone">'+(list==='rest'?'Everyone’s taken':'Nobody on the bench')+'</div>')+'</div><div class="plFade end"><b class="plMore"></b></div></div>'
+      +'<div class="gpHd qs"><span>QUICK SUBS · '+plans.length+'/'+SUB_MAX+'</span><button class="gpAdd'+(qm?' on':'')+'" data-mg="qpmode" aria-label="'+(qm?'stop planning a quick sub':'plan a quick sub')+'">'+(qm?'✕':'+')+'</button></div>'
+      +'<div class="shQsList">'+qs+'</div></div>';
+    // the right: the man picked's card -- or the shape small and upright, the numbers, BEST 9 and the three steppers
+    let c3;
+    if(pp){ cardSide='rate'; c3='<div class="gpRightV"><button class="tplBtn tacBack" data-mg="gpunpick"><i class="hic" data-ic="back"></i>TEAM SHEET</button><div class="tacCard" id="cTacRight">'+tbCard(d,pri,ph,true)+'</div>'
+      +'<div class="shCardFt"><span>Tap another man: they swap.</span><button class="tplBtn" data-mg="gpcard" data-pid="'+pp.id+'">SQUAD CARD ▸</button></div></div>'; }
+    else { const kit=careerKit(d), shirt=kit?kit[0]:'#2f6bd6', gkTop=keeperKit(kit)[0], nine=[...S.keys()].filter(ri=>R[ri]);
+      const dots=nine.map(ri=>{ const p=R[ri], sp=S.get(ri), c=condOf(p), gk=sp.role==='GK';
+        return '<button class="shDot'+(gk?' gk':'')+(shLight(gk?gkTop:shirt)?' lt':'')+(c<FIT_OK?' tired':'')+(p.inj?' inj':'')+'" data-tac="'+(gk?'gk':'field')+'" data-ri="'+ri+'" style="left:'+sp.x+'%;top:'+sp.y+'%;--kit:'+(gk?gkTop:shirt)+'" aria-label="#'+(p.num||'')+' '+mgEsc(surname(p.name))+'">'+(p.num||'')+'</button>'; }).join('');
+      const avg=nine.reduce((a,ri)=>{ const sp=S.get(ri); return a+ovrAt(R[ri],sp.role,sp.pos); },0)/Math.max(1,nine.length);
+      const fit=nine.reduce((a,ri)=>a+condOf(R[ri]),0)/Math.max(1,nine.length), under=nine.filter(ri=>condOf(R[ri])<FIT_OK).length;
+      const form=ph==='def'?d.formDef:d.formation, wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1];
+      const step=(k,lbl,val)=>'<div class="shStep"><span class="shLbl">'+lbl+'</span><button class="shArr" data-cstep="'+k+'" data-d="-1" aria-label="'+lbl.toLowerCase()+': the one before">‹</button>'
+        +'<span class="tbDropW"><button class="shVal'+(tacDrop===k?' on':'')+'" data-tdrop="'+k+'">'+val+'</button>'+(tacDrop===k?tbMenuHtml(d,ph):'')+'</span><button class="shArr" data-cstep="'+k+'" data-d="1" aria-label="'+lbl.toLowerCase()+': the next">›</button></div>';
+      c3='<div class="tbSeg shPh"><button class="phTab'+(ph==='atk'?' on':'')+'" data-ctphase="atk">WITH BALL</button><button class="phTab'+(ph==='def'?' on':'')+'" data-ctphase="def">WITHOUT</button></div>'
+        +'<div class="shTop"><div class="shPitch"><i class="shHalf"></i><i class="shCirc"></i><i class="shBox t"></i><i class="shBox b"></i><div class="shDots">'+dots+'</div></div>'
+        +'<div class="shNums"><span class="shLbl">TEAM</span><b class="shBig">'+Math.round(avg)+'</b><span class="shLbl">FITNESS</span><b class="shFitN '+shFitC(fit)+'">'+Math.round(fit*100)+'%</b>'
+        +'<span class="shUnder'+(under?'':' ok')+'">'+(under?under+' under '+Math.round(FIT_OK*100)+'%':'All fresh')+'</span><span class="mtGap"></span>'
+        +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div></div>'
+        +(tacNote?'<div class="tacWarn">'+tacNote+'</div>':'')
+        +'<div class="shSteps">'+step('form','SHAPE',form)+step('width','WIDTH',wl)+step('style','STYLE',sl)+'</div>'; }
+    const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN):'';
+    return '<div class="tacB1 tacMt tplPage shT"><div class="tbMain tplBox"><div class="shC1">'+c1+'</div><div class="shC2">'+c2+'</div>'
+      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide'+(pp?' card':'')+'">'+c3+'</div></div></div>'+pop+'</div>'; }
+  // SHAPE, WIDTH or STYLE a step on (dir 1) or back (-1), round from the last to the first
+  function sheetStep(d,k,dir){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk', wrap=(n,i)=>((i%n)+n)%n;
+    if(k==='form'){ const all=Object.keys(FORMS).filter(f=>!(ph==='def'?ATK_ONLY:DEF_ONLY).includes(f)), i=all.indexOf(ph==='def'?d.formDef:d.formation); setCareerForm(d,ph,all[wrap(all.length,i+dir)]); return; }
+    if(k==='width'){ const i=WIDTHS.findIndex(x=>x[2]===widthSnap(d.width[ph])); setCareerWidth(d,ph,WIDTHS[wrap(WIDTHS.length,i+dir)][2]); return; }
+    if(k==='style'){ const i=STYLE_LIST.findIndex(t=>t[0]===styleKey(d.style)), t=STYLE_LIST[wrap(STYLE_LIST.length,i+dir)]; d.style=setStyle('G',t[0]); d.ti=tiDefault(d.style); mgSave(d); mgRerender(); } }
+  // INSTRUCTIONS: a row a setting, ‹ value › (round from the last to the first); a row tapped, its note on the right
+  function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), has=tiHas(formForCareer(d,'atk'));
+    const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
+    const ks=ph=>TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), all=[...ks('atk'),...ks('def')], nk=all.includes(tiNoteK)&&live(tiNoteK)?tiNoteK:null;
+    const linesMoved=Math.round(o.dl)!==Math.round(U.dl)||Math.round(o.loe)!==Math.round(U.loe), nChg=all.filter(k=>live(k)&&cur(k)!==usual(k)).length+(linesMoved?1:0);
+    const vl=(k,v)=>{ const x=TI_OPTS[k].opts.find(q=>q[0]===v); return x?x[1]:v; };
+    const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k), n=I.opts.length, i=Math.max(0,I.opts.findIndex(x=>x[0]===v)), ch=ok&&v!==usual(k);
+      return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL">'+(ch?'<i class="shDotC" title="changed from the usual"></i>':'')+I.lbl+'</span>'
+        +'<button class="shArr" data-cti="'+k+'" data-v="'+I.opts[(i-1+n)%n][0]+'"'+(ok?'':' disabled')+' aria-label="'+I.lbl.toLowerCase()+': the one before">‹</button>'
+        +'<span class="shTiV">'+(ok?vl(k,v):I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+'</span>'
+        +'<button class="shArr" data-cti="'+k+'" data-v="'+I.opts[(i+1)%n][0]+'"'+(ok?'':' disabled')+' aria-label="'+I.lbl.toLowerCase()+': the next">›</button></div>'; };
+    const gone=[...new Set(ks('atk').filter(k=>!live(k)).map(k=>TI_OPTS[k].need))];
+    const col=(ph,ttl)=>'<div class="mtPanel shTiCol"><div class="gpHd"><span>'+ttl+'</span></div><div class="shTiList">'+ks(ph).map(row).join('')+'</div>'
+      +(ph==='atk'&&gone.length?'<div class="shTiNone">'+gone.map(x=>x==='W'?'The winger rows open with a shape that has wingers.':'The wide-mid row opens with a shape that has wide midfielders.').join(' ')+'</div>':'')+'</div>';
+    const sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1], I=nk&&TI_OPTS[nk];
+    const tip=I?'<div class="shTipBox"><b>'+I.lbl+' · '+vl(nk,cur(nk))+'</b>'+I.tip[cur(nk)]+'<span class="shUsual">'+(cur(nk)===usual(nk)?'The usual for '+sty+'.':'Usual for '+sty+': '+vl(nk,usual(nk))+'.')+'</span></div>'
+      :'<div class="shTipBox none">Tap a row for what it does. On the pitch, drag the back line or the line you engage at.</div>';
+    return '<div class="tacB1 tacMt tplPage shT shI"><div class="tbMain tplBox"><div class="shC1">'+col('atk','WITH THE BALL')+'</div><div class="shC2">'+col('def','WITHOUT THE BALL')+'</div>'
+      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide"><div class="gpHd"><span>THE LINES</span><b>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</b></div>'+tiPitchHtml(o,'cti',false)+tip
+      +'<button class="tplBtn shReset" data-mg="tiusual"'+(nChg?'':' disabled')+'>ALL BACK TO USUAL</button></div></div></div></div>'; }
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
     const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
@@ -23707,7 +23912,7 @@
     return to<nb&&a&&a.inj?a:from<nb&&b&&b.inj?b:null; }
   function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }   // (v274: GAMEPLAN's Selection, the pitch's men too: see gpSelTap)
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
-    const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); rerenderOffice(); }
+    const from=MGUI.selPick; MGUI.selPick=null; if(sheetMove(d,from,k)) mgSave(d); rerenderOffice(); }
   function rerenderOffice(){ if(curBldg==='plan'||curBldg==='squad') paintBuilding(); }
   function showNote(msg,color){ const el=document.getElementById('chNote'); if(!el)return; el.textContent=msg; el.style.color=color||'var(--warn)'; el.style.display='block'; clearTimeout(showNote._t); showNote._t=setTimeout(()=>{ el.style.display='none'; },6000); }
   // ---- Stadium screen ----
@@ -24236,7 +24441,7 @@
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
     club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
-    plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Tactics','Selection']},   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
+    plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Instructions']},   // (v311: a team sheet and the instructions)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
     train:   {title:'TRAINING', sub:'your coaches, and what each trains'},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
@@ -25517,7 +25722,7 @@
     else if(id==='history') h+=mgClubTab(d);
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='plan') h+=t==='Selection'?mgSelectTab(d):renderTactics(d,tacPhase,'gp');   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
+    else if(id==='plan') h+=t==='Instructions'?mgInsTab(d):mgSheetTab(d);   // (v311: the team sheet and the instructions)   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
     else if(id==='train') h+=mgStaffTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches; v285: the coaches alone)
     else if(id==='squad') h+=t==='Contracts'?mgSquadTab(d):mgSquadMood(d);   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=mgPhysioBody(d);
@@ -25626,6 +25831,10 @@
       case 'qpdel': { const plans=qpPlans(d); plans.splice(+ds.k,1); d.qsubs=plans; MGUI.qpSel=null; MGUI.qpEdit=null; break; }
       // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
       case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; break;
+      case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; break; }   // (v311: an empty tile, that one planned)
+      case 'shlist': MGUI.shList=ds.v==='rest'?'rest':'bench'; MGUI.selPick=MGUI.selPick!=null&&MGUI.selPick<1+ensureLineup(d).atk.length?MGUI.selPick:null; break;   // (v311: THE BENCH or the men NOT TAKEN)
+      case 'gpcard': { const q=d.roster.find(x=>x.id===pid); if(!q) break; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q.id; mgSide='rate'; paintBuilding(); return; }   // (v311: the team sheet's card, to his squad card: his deal and talks)
+      case 'tiusual': d.ti=tiDefault(d.style); tiNoteK=null; say('Your instructions are back to the usual for '+(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1].toLowerCase()+'.','var(--good)'); break;   // (v311)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
       case 'qpst': case 'qpmn': case 'qpstd': case 'qpmnd': case 'qpboth': case 'qpauto': { const q=qpPlans(d)[MGUI.qpEdit]; if(!q) break;
@@ -25719,6 +25928,7 @@
     if(tacDrop&&!e.target.closest('.tbMenu')){ tacDrop=null; rerenderOffice(); if(!e.target.closest('[data-tac],[data-ctphase],[data-mg]')) return; }   // a tap off an open menu closes it
     const cf=e.target.closest('[data-cform]'); if(cf){ const d=CAREER&&CAREER.data; tacDrop=null; if(d&&!cf.disabled) setCareerForm(d, cf.dataset.cphase, cf.dataset.cform); return; }
     const cw=e.target.closest('[data-cwidth]'); if(cw){ const d=CAREER&&CAREER.data; tacDrop=null; if(d) setCareerWidth(d, cw.dataset.cphase, +cw.dataset.cwidth); return; }
+    const cst=e.target.closest('[data-cstep]'); if(cst){ const d=CAREER&&CAREER.data; tacDrop=null; if(d) sheetStep(d,cst.dataset.cstep,+cst.dataset.d); return; }   // (v311: the team sheet's SHAPE, WIDTH, STYLE ‹ ›)
     const cph=e.target.closest('[data-ctphase]'); if(cph){ const box=document.getElementById('bpBody'), was=tokSpots(box); tacPhase=cph.dataset.ctphase; tacDrop=null; rerenderOffice(); tokSlide(box,was); return; }   // (v161: the men slide to their spots)
     const ci=e.target.closest('[data-cti]'); if(ci){ const d=CAREER&&CAREER.data; tiNoteK=ci.dataset.cti; if(d&&!ci.disabled){ ensureForms(d); if(tiSet(d.ti,ci.dataset.cti,ci.dataset.v)) mgSave(d); } paintCareerRight(d); return; }   // a team instruction
     const cr=e.target.closest('[data-tirow]'); if(cr){ const d=CAREER&&CAREER.data; tiNoteK=cr.dataset.tirow; if(d) paintCareerRight(d); return; }       // (its note)
@@ -25800,14 +26010,14 @@
     over(el){ if(gpDragRi!=null) gpMoveTo(gpDragRi,el&&el.matches('.ptk')?el:null); },
     lift(el){ const d=CAREER&&CAREER.data, p=d&&d.roster[+el.dataset.ri]; if(!p) return;
       gpDragRi=+el.dataset.ri; gpDragFrom=curBldg==='plan'?gpSpot(d,gpDragRi,tacPhase):null;
-      if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics'){ MGUI.gpPick=gpDragRi; MGUI.gpLast=null; const box=document.getElementById('gpMove'); if(box){ const tmp=document.createElement('div'); tmp.innerHTML=gpMoveHtml(d,tacPhase); box.replaceWith(tmp.firstChild); } }
+      if(curBldg==='plan'&&curTab.plan==='Formation'){ MGUI.gpPick=gpDragRi; MGUI.gpLast=null; const box=document.getElementById('gpMove'); if(box){ const tmp=document.createElement('div'); tmp.innerHTML=gpMoveHtml(d,tacPhase); box.replaceWith(tmp.firstChild); } }
       for(const t of document.querySelectorAll('#bpBody .tacB1 .ptk[data-ri]')){ if(t===el) continue; t.classList.add('canswap');
         const role=t.dataset.role, pos=t.dataset.pos; if(role){ const fc=fitCls(fitPos(p),role,pos); t.dataset.fit=ovrAt(p,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitFar',fc===' far'); t.classList.toggle('fitSec',fc===' sec'); } } },
     drop(a,b){ const d=CAREER&&CAREER.data, ri=gpDragRi, from=gpDragFrom; gpDragRi=null; if(!d) return;
       if(b.matches('.selRow')){ const L=selList(ensureLineup(d)), k=L.indexOf(+a.dataset.ri); if(k>=0&&selMove(d,k,+b.dataset.k,true)) mgSave(d); MGUI.selPick=null; rerenderOffice(); return; }   // (v274: a man of the nine put on one of the bench, or one not taken: they change places)
       careerSwap(d,{ri:+a.dataset.ri,kind:a.dataset.tac},{ri:+b.dataset.ri,kind:b.dataset.tac},tacPhase); mgSave(d);
-      if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics') gpMoved(d,ri,from); else statViewRi=+a.dataset.ri; rerenderOffice(); },
-    cancel(){ gpDragRi=null; if(curBldg==='plan'&&curTab.plan!=='Selection'&&curTab.plan!=='Tactics') MGUI.gpPick=null; rerenderOffice(); } });
+      if(curBldg==='plan'&&curTab.plan==='Formation') gpMoved(d,ri,from); else statViewRi=+a.dataset.ri; rerenderOffice(); },
+    cancel(){ gpDragRi=null; if(curBldg==='plan'&&curTab.plan==='Formation') MGUI.gpPick=null; rerenderOffice(); } });
 
 
   // THE SELECTION LIST BY HAND: a finger that moves on a man's bar lifts it, and a copy follows the finger. The bar under
@@ -25843,7 +26053,7 @@
     const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf);
       if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d) gpSelTap(d,s.k); } return; }   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
       s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet();
-      const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&selMove(d,s.k,s.aim.k,s.aim.swap)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } };
+      const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&sheetMove(d,s.k,s.aim.k)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
 
   // (v274) GAMEPLAN'S QUICK SUBS BY HAND: a planned sub's row tapped opens its pop-up; moved, a copy follows the finger,

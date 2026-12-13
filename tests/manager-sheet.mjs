@@ -1,0 +1,178 @@
+// FOOTBALL CLASSIC, GAMEPLAN AS A TEAM SHEET (v311). Gameplan's tabs are TEAM SHEET and INSTRUCTIONS. TEAM SHEET: THE
+// NINE as rows, a line at a time from the keeper up (the spot's chip, his face, his name, "X AT Y" off his own spot, his
+// fitness, his rating there); THE BENCH or NOT TAKEN beside it; QUICK SUBS three tiles (an empty one plans that one); on
+// the right the shape small and upright (a shirt number a man), TEAM and FITNESS, BEST 9 and SHAPE, WIDTH, STYLE each
+// ‹ value ›. A man tapped is picked: the other rows show the swap, the right is his card (◀ TEAM SHEET; SQUAD CARD ▸ to
+// the Squad); a second man tapped and the two change places. WITHOUT, two of the nine swapped change only where they
+// defend. INSTRUCTIONS: rows ‹ value › in two columns, a dot on each changed from the style's usual, the winger rows shut
+// without wingers, a row's note on the right, ALL BACK TO USUAL. On a copy the test can reach.
+import { open } from './_harness.mjs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+
+let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
+const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
+patch('  let INJ_OFF=false;', '  let INJ_OFF=true;');
+patch('  // ===== END MANAGER CAREER', '  window.__K={ ev:s=>eval(s) };\n  // ===== END MANAGER CAREER');
+const copy = join(mkdtempSync(join(tmpdir(), 'ftf-sheet-')), 'classic.html');
+writeFileSync(copy, src);
+
+const { browser, page, rep } = await open({ url: 'file://' + copy });
+const { ok, info } = rep;
+const K = s => page.evaluate(s => window.__K.ev(s), s);
+await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
+await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
+await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
+await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Sheet Town');
+await page.evaluate(() => { for(let i = 0; i < 4; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
+await page.waitForSelector('#careerHub.show', { timeout: 5000 });
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); window.__pwOff=true;
+  for(const p of d.roster) delete p.inj; d.formation='3-3-2'; d.formDef='3-3-2'; d.lineup=null; ensureLineup(d);
+  const l=d.lineup; d.roster[l.atk[3]].cond=0.79; d.roster[l.atk[6]].cond=0.6; mgSave(d); renderHub(); return 1; })()`);
+await page.waitForTimeout(150);
+
+// --- THE TABS --------------------------------------------------------------------------------------------------------------------
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+const tabs = await page.$$eval('#bpTabs .bpTab', b => b.map(x => x.textContent + (x.classList.contains('on') ? '*' : '')));
+ok(tabs.join('|') === 'Team sheet*|Instructions', 'Gameplan\'s tabs: TEAM SHEET (open) and INSTRUCTIONS (' + tabs.join(', ') + ')');
+
+// --- THE NINE --------------------------------------------------------------------------------------------------------------------
+const nine = () => page.$$eval('#bpBody .shNine .shRow', rs => rs.map(r => ({ k: +r.dataset.k, chip: (r.querySelector('.shChip') || {}).textContent, cls: (r.querySelector('.shChip') || { className: '' }).className,
+  nm: r.querySelector('.shNm').textContent, pct: (r.querySelector('.shPct') || {}).textContent, ovr: r.querySelector('.shOvr').textContent, face: !!r.querySelector('img.shFace'), h: r.getBoundingClientRect().height })));
+let N = await nine();
+ok(N.length === 9 && N[0].chip === 'GK' && N[0].cls.includes(' gk') && N.slice(1, 4).every(r => r.chip === 'CB' && r.cls.includes(' def')) && N.slice(4, 7).every(r => r.cls.includes(' mid')) && N.slice(7).every(r => r.chip === 'STK' && r.cls.includes(' att')),
+  'THE NINE: nine rows, the keeper first, then each line from the back, its chip coloured by the line (' + N.map(r => r.chip).join(' ') + ')');
+ok(N.every(r => r.face && r.h >= 20 && r.h <= 31), 'each row his face, 20 to 30 high (' + N.map(r => Math.round(r.h)).join(',') + ')');
+const want = await K(`(()=>{ const d=CAREER.data, S=sheetSpots(d,'atk'), L=selList(d.lineup); return [...S].map(([ri,sp])=>({k:L.indexOf(ri), pct:Math.round(condOf(d.roster[ri])*100)+'%', ovr:String(ovrShownOf(d.roster[ri],ovrAt(d.roster[ri],sp.role,sp.pos)))})); })()`);
+ok(want.every(w => { const r = N.find(x => x.k === w.k); return r && r.pct === w.pct && r.ovr === w.ovr; }), 'each row his fitness and his rating at his spot (' + N.map(r => r.pct + ' ' + r.ovr).join(', ') + ')');
+const right = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shSide ' + s); return { dots: document.querySelectorAll('#bpBody .shPitch .shDot').length, tired: document.querySelectorAll('#bpBody .shPitch .shDot.tired').length,
+  team: q('.shBig') && q('.shBig').textContent, fit: q('.shFitN') && q('.shFitN').textContent, under: q('.shUnder') && q('.shUnder').textContent, best: !!q('[data-mg="best8"]'), steps: [...document.querySelectorAll('#bpBody .shStep')].map(s => s.querySelector('.shLbl').textContent + ' ' + s.querySelector('.shVal').textContent) }; });
+ok(right.dots === 9 && right.tired === 2 && /^\d+$/.test(right.team) && /%$/.test(right.fit) && right.under === '2 under 85%' && right.best, 'the right: nine shirt numbers on the small pitch (two ringed, under 85%), TEAM, FITNESS, "2 under 85%", BEST 9 (' + JSON.stringify(right) + ')');
+ok(right.steps.join('|') === 'SHAPE 3-3-2|WIDTH BALANCED|STYLE BALANCED', 'SHAPE, WIDTH and STYLE as ‹ value › (' + right.steps.join(', ') + ')');
+
+// --- A MAN PICKED: HIS CARD, THE SWAP ON EVERY ROW ---------------------------------------------------------------------------------
+const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), def:l.def.map(id), bench:l.bench.map(id) }; })()`);
+const rowOf = k => '#bpBody .shRow[data-k="' + k + '"]';
+await page.click(rowOf(2)); await page.waitForTimeout(150);
+const pick = await page.evaluate(() => ({ on: [...document.querySelectorAll('#bpBody .shRow.qpOn')].map(r => +r.dataset.k), at: document.querySelectorAll('#bpBody .shRow.at').length, card: !!document.querySelector('#bpBody .shSide.card #cTacRight .tbCard .mgCardName'),
+  back: (document.querySelector('#bpBody .shSide [data-mg="gpunpick"]') || {}).textContent, sq: !!document.querySelector('#bpBody .shSide [data-mg="gpcard"]'), pitch: !!document.querySelector('#bpBody .shPitch'), tip: document.querySelector('#bpBody .shNine .shTip').textContent }));
+ok(pick.on.join() === '2' && pick.card && /TEAM SHEET/.test(pick.back || '') && pick.sq && !pick.pitch, 'a man tapped: his row lit, the right his card (◀ TEAM SHEET, SQUAD CARD ▸) in place of the small pitch (' + JSON.stringify(pick) + ')');
+ok(pick.at === 13 && /THEY SWAP/.test(pick.tip), 'every other row (eight of the nine, the five on the bench) shows the swap, "NOW ANOTHER MAN: THEY SWAP" over the nine (' + pick.at + ', ' + pick.tip + ')');
+const atOK = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup), S=sheetSpots(d,'atk'), sp=S.get(L[2]), r=[...document.querySelectorAll('#bpBody .shRow.at')];
+  return r.every(e=>{ const p=d.roster[L[+e.dataset.k]]; return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`);
+ok(atOK, 'each of them his rating at the picked man\'s spot');
+const nm = await page.$eval('#bpBody #cTacRight .mgCardName', e => e.textContent);
+const picked = await K(`(()=>{ const d=CAREER.data, p=d.roster[selList(d.lineup)[2]]; return '#'+p.num+' '+p.name; })()`);
+ok(nm === picked || nm.endsWith(picked.split(' ').slice(-1)[0]), 'the card is his (' + nm + ')');
+await page.click('#bpBody .shSide [data-mg="gpunpick"]'); await page.waitForTimeout(120);
+ok(await page.$('#bpBody .shPitch') && !(await page.$('#bpBody .shRow.qpOn')), '◀ TEAM SHEET: the small pitch back, nobody picked');
+// a man off the bench picked: the nine show him at each of their spots
+await page.click(rowOf(10)); await page.waitForTimeout(120);
+const benchAt = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup), p=d.roster[L[10]], S=sheetSpots(d,'atk'), r=[...document.querySelectorAll('#bpBody .shNine .shRow.at')];
+  return r.length===9 && r.every(e=>{ const sp=S.get(L[+e.dataset.k]); return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`);
+ok(benchAt, 'a man of the bench picked: each of the nine\'s rows shows him at that spot');
+// two taps: they change places (a man of the bench for one of the nine)
+let before = await lu();
+await page.click(rowOf(4)); await page.waitForTimeout(150);
+let after = await lu();
+ok(after.atk[3] === before.bench[1] && after.bench.includes(before.atk[3]) && !(await page.$('#bpBody .shRow.qpOn')), 'a second man tapped: the man of the bench and the one of the nine change places, nobody picked after');
+// two of the nine WITH BALL: everywhere
+before = await lu();
+await page.click(rowOf(1)); await page.click(rowOf(2)); await page.waitForTimeout(150);
+after = await lu();
+const di = (l, id) => l.def.indexOf(id);
+ok(after.atk[0] === before.atk[1] && after.atk[1] === before.atk[0] && di(after, before.atk[0]) === di(before, before.atk[1]) && di(after, before.atk[1]) === di(before, before.atk[0]), 'two of the nine WITH BALL: they change places with the ball and without it');
+// WITHOUT: only where they defend
+await page.click('#bpBody .shPh [data-ctphase="def"]'); await page.waitForTimeout(500);
+const hd = await page.$eval('#bpBody .shNine .gpHd span', e => e.textContent);
+ok(/WITHOUT/.test(hd), 'WITHOUT: the nine\'s head says so (' + hd + ')');
+before = await lu();
+const kd = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); return [L.indexOf(d.lineup.def[0]), L.indexOf(d.lineup.def[2])]; })()`);
+await page.click(rowOf(kd[0])); await page.click(rowOf(kd[1])); await page.waitForTimeout(150);
+after = await lu();
+ok(after.atk.join() === before.atk.join() && after.def[0] === before.def[2] && after.def[2] === before.def[0], 'two of the nine WITHOUT: only their spots without the ball change');
+await page.click('#bpBody .shPh [data-ctphase="atk"]'); await page.waitForTimeout(500);
+
+// --- A NUMBER ON THE SMALL PITCH IS HIS ROW ----------------------------------------------------------------------------------------
+const ri5 = await K(`selList(CAREER.data.lineup)[5]`);
+await page.click('#bpBody .shDot[data-ri="' + ri5 + '"]'); await page.waitForTimeout(120);
+ok((await page.$$eval('#bpBody .shRow.qpOn', r => r.map(x => x.dataset.k))).join() === '5', 'a shirt number on the small pitch tapped: that man picked, as his row');
+await page.click('#bpBody .shSide [data-mg="gpunpick"]'); await page.waitForTimeout(100);
+
+// --- SQUAD CARD ▸ ------------------------------------------------------------------------------------------------------------------
+await page.click(rowOf(3)); await page.waitForTimeout(100);
+const pid3 = await K(`CAREER.data.roster[selList(CAREER.data.lineup)[3]].id`);
+await page.click('#bpBody [data-mg="gpcard"]'); await page.waitForTimeout(200);
+const sq = await K(`({b:curBldg, t:curTab.squad, sel:MGUI.sel})`);
+ok(sq.b === 'squad' && sq.t === 'Contracts' && sq.sel === pid3, 'SQUAD CARD ▸: the Squad open on him (' + JSON.stringify(sq) + ')');
+await K(`(()=>{ curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); return 1; })()`); await page.waitForTimeout(150);
+
+// --- THE STEPPERS ------------------------------------------------------------------------------------------------------------------
+await page.click('#bpBody .shStep:nth-child(1) .shArr[data-d="1"]'); await page.waitForTimeout(150);
+let f = await K(`({a:CAREER.data.formation, v:document.querySelector('#bpBody .shStep .shVal').textContent})`);
+ok(f.a === '3-3-2 (2)' && f.v === '3-3-2 (2)', 'SHAPE ›: the next shape (' + JSON.stringify(f) + ')');
+await page.click('#bpBody .shStep:nth-child(1) .shArr[data-d="-1"]'); await page.click('#bpBody .shStep:nth-child(1) .shArr[data-d="-1"]'); await page.waitForTimeout(150);
+f = await K(`({a:CAREER.data.formation, last:Object.keys(FORMS).filter(x=>!DEF_ONLY.includes(x)).slice(-1)[0]})`);
+ok(f.a === f.last, 'SHAPE ‹ from the first: round to the last (' + JSON.stringify(f) + ')');
+await page.click('#bpBody .shStep:nth-child(1) .shArr[data-d="1"]'); await page.waitForTimeout(150);
+await page.click('#bpBody .shStep:nth-child(2) .shArr[data-d="1"]'); await page.waitForTimeout(150);
+ok(await K(`CAREER.data.width.atk`) === 1.18, 'WIDTH ›: BALANCED to WIDE');
+await page.click('#bpBody .shStep:nth-child(2) .shArr[data-d="-1"]'); await page.waitForTimeout(100);
+await page.click('#bpBody .shStep:nth-child(3) .shArr[data-d="1"]'); await page.waitForTimeout(150);
+const sty = await K(`({s:styleKey(CAREER.data.style), dline:CAREER.data.ti.dline, want:tiDefault('gegen').dline, v:document.querySelectorAll('#bpBody .shStep .shVal')[2].textContent})`);
+ok(sty.s === 'gegen' && sty.dline === sty.want && sty.v === 'GEGENPRESS', 'STYLE ›: the next style, its instructions with it (' + JSON.stringify(sty) + ')');
+await page.click('#bpBody .shStep:nth-child(1) .shVal'); await page.waitForTimeout(120);
+ok((await page.$$('#bpBody .shSteps .tbMenu .formBtn')).length === 16, 'the shape\'s value tapped: the menu of all sixteen');
+await page.click('#bpBody .shSteps .tbMenu .formBtn[data-cform="4-2-2"]'); await page.waitForTimeout(150);
+ok(await K(`CAREER.data.formation`) === '4-2-2' && (await nine()).length === 9, 'a shape from the menu: 4-2-2, still nine rows');
+await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-3-2'); return 1; })()`); await page.waitForTimeout(100);
+
+// --- BENCH | NOT TAKEN -------------------------------------------------------------------------------------------------------------
+await page.click('#bpBody .shSeg2 [data-v="rest"]'); await page.waitForTimeout(120);
+const rest = await K(`(()=>{ const d=CAREER.data, l=d.lineup, nb=Math.min(selList(l).length,1+l.atk.length+BENCH_N); return { rows:[...document.querySelectorAll('#bpBody .shBench .shRow')].map(e=>+e.dataset.k), want:selList(l).length-nb, nb }; })()`);
+ok(rest.rows.length === rest.want && rest.rows.every(k => k >= rest.nb), 'NOT TAKEN: the men not taken in the list (' + JSON.stringify(rest) + ')');
+await page.click('#bpBody .shSeg2 [data-v="bench"]'); await page.waitForTimeout(100);
+
+// --- QUICK SUBS: AN EMPTY TILE ------------------------------------------------------------------------------------------------------
+await page.click('#bpBody .shQs.empty >> nth=1'); await page.waitForTimeout(100);
+const qp = await K(`({m:MGUI.qpMode, at:MGUI.qpAt, lit:[...document.querySelectorAll('#bpBody .shQs')].findIndex(e=>e.classList.contains('on'))})`);
+ok(qp.m && qp.at === 0 && qp.lit === 0, 'an empty quick-sub tile tapped: planning one, the first free tile lit (' + JSON.stringify(qp) + ')');
+const kOn = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); for(let k=9;k<14;k++) if(d.roster[L[k]]&&d.roster[L[k]].role!=='GK') return k; return 9; })()`);
+await page.click(rowOf(8)); await page.click(rowOf(kOn)); await page.waitForTimeout(150);
+const qs = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); return { q:(d.qsubs||[]).map(x=>x.off+'>'+x.on), want:d.roster[L[8]].id+'>'+d.roster[L[${kOn}]].id, tiles:[...document.querySelectorAll('#bpBody .shQs[data-qk]')].map(e=>e.textContent) }; })()`);
+ok(qs.q.length === 1 && qs.q[0] === qs.want && qs.tiles.length === 1 && /▼.*▲/.test(qs.tiles[0]), 'a man of the nine and one of the bench: the quick sub planned, its tile ▼ off ▲ on (' + JSON.stringify(qs) + ')');
+
+// --- INSTRUCTIONS ------------------------------------------------------------------------------------------------------------------
+await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
+const ins = await page.evaluate(() => ({ cols: [...document.querySelectorAll('#bpBody .shTiCol .gpHd span')].map(e => e.textContent), atk: document.querySelectorAll('#bpBody .shC1 .shTi').length, def: document.querySelectorAll('#bpBody .shC2 .shTi').length,
+  off: [...document.querySelectorAll('#bpBody .shTi.off .shTiV')].map(e => e.textContent), note: (document.querySelector('#bpBody .shTiNone') || {}).textContent, pitch: !!document.querySelector('#bpBody .shSide .tiPitch[data-tipitch="cti"]'),
+  head: document.querySelector('#bpBody .shSide .gpHd b').textContent, reset: document.querySelector('#bpBody .shReset').disabled }));
+ok(ins.cols.join('|') === 'WITH THE BALL|WITHOUT THE BALL' && ins.def === 6 && ins.pitch, 'INSTRUCTIONS: WITH THE BALL and WITHOUT THE BALL a column each (six rows without), the lines\' pitch on the right (' + JSON.stringify(ins) + ')');
+ok(ins.off.length === 2 && ins.off.every(x => x === 'NO WINGERS') && /wingers/.test(ins.note || ''), 'no wingers in 3-3-2: the two winger rows shut, NO WINGERS, and a line saying when they open');
+info('gegenpress set above: ' + ins.head + ', reset ' + (ins.reset ? 'off' : 'on'));
+await K(`(()=>{ const d=CAREER.data; d.style=setStyle('G','neutral'); d.ti=tiDefault(d.style); mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
+ok(await page.$eval('#bpBody .shReset', b => b.disabled) && (await page.$eval('#bpBody .shSide .gpHd b', e => e.textContent)) === 'AS USUAL', 'as the style has them: AS USUAL, ALL BACK TO USUAL off');
+const dl0 = await K(`CAREER.data.ti.dline`);
+await page.click('#bpBody .shTi[data-tirow="dline"] .shArr >> nth=1'); await page.waitForTimeout(150);
+const dl = await page.evaluate(() => ({ v: document.querySelector('#bpBody .shTi[data-tirow="dline"] .shTiV').textContent, on: document.querySelector('#bpBody .shTi[data-tirow="dline"]').classList.contains('on'), dot: !!document.querySelector('#bpBody .shTi[data-tirow="dline"] .shDotC'),
+  tip: document.querySelector('#bpBody .shTipBox b').textContent, head: document.querySelector('#bpBody .shSide .gpHd b').textContent, reset: document.querySelector('#bpBody .shReset').disabled }));
+const dlv = await K(`({v:CAREER.data.ti.dline, want:TI_OPTS.dline.opts[(TI_OPTS.dline.opts.findIndex(x=>x[0]==='${dl0}')+1)%TI_OPTS.dline.opts.length]})`);
+ok(dlv.v === dlv.want[0] && dl.v === dlv.want[1] && dl.on && dl.dot && dl.tip === 'DEFENDERS · ' + dlv.want[1] && dl.head === '1 CHANGED' && !dl.reset,
+  'DEFENDERS ›: the next setting, the row lit with a dot, its note on the right, 1 CHANGED, ALL BACK TO USUAL on (' + JSON.stringify(dl) + ')');
+await page.click('#bpBody .shTi[data-tirow="eng"] .shArr >> nth=0'); await page.waitForTimeout(120);
+ok(await page.$eval('#bpBody .shSide .gpHd b', e => e.textContent) === '2 CHANGED', 'ENGAGE WITH ‹: 2 CHANGED');
+await page.click('#bpBody .shReset'); await page.waitForTimeout(150);
+const back = await K(`(()=>{ const d=CAREER.data, u=tiDefault(d.style); return TI_KEYS.every(k=>(d.ti[k]||TI_OPTS[k].dflt)===(u[k]||TI_OPTS[k].dflt)); })()`);
+ok(back && (await page.$$('#bpBody .shDotC')).length === 0, 'ALL BACK TO USUAL: every instruction the style\'s usual, no dots');
+// wingers in the shape: their rows open
+await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); return 1; })()`); await page.waitForTimeout(120);
+ok((await page.$$('#bpBody .shTi.off')).length === 0, 'a shape with wingers (3-2-3): the winger rows open');
+
+// --- THE FITNESS WARNING'S BUTTON --------------------------------------------------------------------------------------------------
+const fw = await K(`/TO TEAM SHEET/.test(String(fitWarnShow))`);
+ok(fw, 'the fitness warning\'s way back: TO TEAM SHEET');
+
+process.exitCode = rep.finish();
+await browser.close();
