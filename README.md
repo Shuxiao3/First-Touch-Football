@@ -653,6 +653,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **WORN DOWN BY GAME AFTER GAME (v305).** Fitness no longer settles after a few games. Under it there's now wear: each
+  game a man plays adds some (about 7% for an ordinary man, more with poor Stamina or past 30), and the more he
+  carries, the less each day gives back, up to 60% less when fully worn. Days alone don't clear it: it halves each
+  game he sits out (left out, on the bench or injured) and in a week without a game (pre-season, the winter break),
+  and a new season clears it all. So a man who plays every game keeps sliding: with a game a week and no physio, 85% by
+  the fifth game, about 70% by the twelfth, near 60% past the sixteenth (about 75% at worst with the best physio). One
+  game out in five keeps him at 80% to 95%. His card says WORN once he carries a quarter or more, with what it costs
+  him, and the hub warns when some of your nine are worn down. The computer's clubs rest their tired men, so their
+  wear clears too. The Stamina Sim Sheet has the three rules as sliders, a Rested option and the wear line.
+- **SPONSOR DEALS: YOUR LENGTH, A WAY OUT, AND RIVALS (v305).** Each offer comes with the firm's length, from half a
+  season to four years, and LENGTH − + on it sets yours before you sign: a longer deal pays a little less a week (4
+  years 15% less than one), a shorter one a little more. A deal always runs to the winter break or the season's end
+  after that long, rounded up (signed five weeks into a season for a year, it runs to the next winter break). Under
+  each deal, END EARLY: it costs 40% of the deal's fee for every league week it has left, so the longer it has to run
+  and the more it pays, the dearer; tap PAY to be sure, or KEEP. Now and then a rival firm calls about a place that's
+  already taken (a few times a season, one a week at most): signing it ends the deal it replaces at that price (for a
+  board, the deal cheapest to end), and the offer says who and what it costs. A season target that ends at the winter
+  break is paid at the break on half of it. The OFFERS and YOUR SPONSORS lists scroll now (they went over pages). And
+  a fix: a season target on an ad board is paid at the season's end (v304 left it out).
 - **SPONSORS PAY BY RESULTS (v304).** Every sponsor now pays by how you do, and what it asks for goes with its size.
   A local business wants a steady deal: some of its money every week and the rest for each league point you take, so
   a bad run costs a little and no more. The town's firms mostly do the same, or ask for a season target, or a place in
@@ -2789,6 +2808,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       games about 70% fit on average, at worst under half; with the best, 99% (a season each, simulated). Even
       then a man with poor Stamina, or past 30, can run down to 60% or so: a game costs him more than two days' rest
       gives back, so rest him now and then.
+    - **Wear** (v305): under fitness, a slow number each game adds to (a quarter of what the game cost him) and only a
+      game sat out or a week without one clears (half each time); the more of it he carries, the less each day gives
+      back (fully worn, 60% less). A man who plays every game keeps sliding instead of settling; the card says WORN.
   - **Injuries.** A man can get hurt -- mostly in a game, now and then in training. A full game costs a fresh,
     ordinary man of 25 about a 1.6% chance with no physio; more when he's tired (2.9% at 60% fit), past 29, not durable
     (a hidden value), or in the three weeks after he's back from one (x2.5). In a season the four leagues have about
@@ -3661,6 +3683,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       presence) or GLOBAL REACH (so much a week a point of your presence). A club that finishes where it was expected
       gets about the flat fee from each (steady 0.9 of it, the risky ones 1.15 to 1.2). A deal from before keeps its fee
       and bonus.
+    - **Lengths, ending early and rivals** (v305): a deal runs half a season to four (the firm's length to start with:
+      a local business half a season to a season and a half, a global brand two to four; LENGTH − + sets it), always to
+      a winter break or season's end; longer pays a little less a week (5% a year over one). END EARLY costs 40% of its
+      fee for every league week left. A rival calls about a taken place now and then; signing it ends that deal at its
+      price.
     - **Away**, a club's ground is about as big as its league's tend to be, every board let, now and then a
       sponsor's name on it; its shirt may carry a sponsor too.
     - A save from before gets the level that seats as many as it had (6,000 seats: covered stands, 8,500); one from
@@ -4267,6 +4294,25 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v305: wear; sponsor lengths, buyouts and rivals.** Wear: p.wear 0..1 (wearOf). condTire adds cost×share×WEAR_GAME
+  (0.25); mgRest's k is ×(1-WEAR_SLOW×wear) (0.6); wearOff halves it (WEAR_OFF 0.5, deleted under 0.01): mgTireGame
+  clears it for every man of the club who didn't play that game (live: share 0 or not in SQUAD; simulated: not in the
+  xi), mgNextWeek for every man (mgWearOff, before its days), mgFreshen all of it. The cards: Fitness 78% · WORN (sqSum,
+  from WEAR_SHOW 0.25, wearTxt in its explanation), mgTalk's "· worn down", plFit's title, a hub warning for starters at
+  0.5 or more. Sponsors: an offer's o.n1 holds its terms at a year; spLenSet(o,yrs) (0.5 to 4 in halves) scales wk, t's
+  money fields (SP_MONEY) and m's amounts by spLenF(yrs) = 1-0.05×(yrs-1); spOfferFor draws yrs from SP_LEN[sz]
+  ([0.5,1.5], [0.5,2], [1,3], [1.5,3.5], [2,4]). spNowT(d): seasons gone (0.5 at the winter break, md/26 in the league);
+  spUntil = ceil((now+yrs)×2)/2, so a deal's until may be x.5 (the winter break of the season after). dealsExpire(d,half)
+  runs at the winter break too (now = season-0.5; until <= now ends), paying dealHalfBonus (counts halved, pos and crowd
+  as they are, half the amount). spBreak = r10(0.4 × wk × (until-now) × 26); spEnd(d,key) (key: the place, or b and a
+  board's index) pays it to the books' sponsors. spAvail (the place exists) and spOpen (and is free); spOffers calls
+  about a taken place with SP_RIVAL [0.02 + 0.02 a week, at most 0.15], one a week; spSign on a taken place spEnds
+  spRivalOf first (the place's deal, or the board cheapest to end), refusing without the money. dealBonuses pays the
+  boards' m too. The Sponsors box is .tplScrolls (a .tplScroll plPane, plFoot counting .spDeal); offers get a .spLen
+  line (data-stad splen) and a .spRep line; deals a .spEndL line (spend, then spendgo / spendno, MGUI.spEnd); the
+  papers' card a FOR − + (data-pile splen) and a rival's line. Tests: manager-career (a game's wear, a worn day, wear
+  off, the never-rested side sliding), manager-money (lengths, ends, spBreak, rivals, signing over a deal, END, the
+  winter break, the scrolling list).
 - **v304: sponsors pay by results.** spOfferFor still draws o.wk from SP_SIZES (the flat fee) and adds o.t from
   spTermsFor(d,place,sz,wk,R): a kind from SP_MIX[sz] (local {steady}; town {steady 5, target 3, top 2}; region {steady 2,
   target 3, top 3, run 2}; nation {target 2, top 3, run 3, big 2, reach 2}; world {top 3, run 2, big 3, reach 3}), set

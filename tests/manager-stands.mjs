@@ -198,11 +198,12 @@ ok(box[1] === box[0] + 4 && box[2] === 'Stand Town build an owner’s box at Sta
   'the owner\'s box: global presence heads 4 higher; the ads by the goals and at the corners, four each (16 boards); a roof');
 
 // --- the boards along the stands ----------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), taken=new Set(), err=[]; for(let i=0;i<17;i++){ const o=spOfferFor(d,'board',taken); taken.add(o.sp.short); d.spOff.push(o); err.push(spSign(d,o.id)); }
-  const at=S.ads.map(a=>a.at).join(''); for(const x of S.ads) delete x.at; const again=stadOf(d).ads.map(a=>a.at).join(''); mgSave(d); return { at, again, last:err.pop(), ok:err.every(e=>!e), pic:groundOfYours(d).boards.length }; })()`);
+r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), taken=new Set(), err=[]; let at16='', o17=null; for(let i=0;i<17;i++){ const o=spOfferFor(d,'board',taken); taken.add(o.sp.short); d.spOff.push(o); err.push(spSign(d,o.id)); if(i===15) at16=S.ads.map(a=>a.at).join(''); o17=o; }
+  const n17=S.ads.length, in17=S.ads.some(a=>a.sp.name===o17.sp.name), early=/deal for .* early for /.test((d.news[1]||{}).t||'');
+  const at=at16; for(const x of S.ads) delete x.at; const again=stadOf(d).ads.map(a=>a.at).join(''); mgSave(d); return { at, again, last:err.pop(), ok:err.every(e=>!e), pic:groundOfYours(d).boards.length, n17, in17, early }; })()`);
 info('the boards: ' + JSON.stringify(r));
-ok(r.at === 'NNSSEEWWCCCCGGGG' && r.again === r.at && r.ok && r.last === 'Every board’s taken.' && r.pic === 16,
-  'a board signed goes along the first stand with a bare place: the North, South, East and West two each, the corners four, by the goals four; no seventeenth; a save\'s boards put along them as it\'s read; the match shows all 16');
+ok(r.at === 'NNSSEEWWCCCCGGGG' && r.again === r.at && r.ok && r.last === null && r.n17 === 16 && r.in17 && r.early && r.pic === 16,
+  'a board signed goes along the first stand with a bare place: the North, South, East and West two each, the corners four, by the goals four; a seventeenth takes the place of one whose deal it ends early (v305), still 16; a save\'s boards put along them as it\'s read; the match shows all 16');
 
 // --- THE STADIUM'S SPONSORS: the money, YOUR SPONSORS, OFFERS -------------------------------------------------------------------
 await back(); await open_('stadium'); await tab('Sponsors');

@@ -53,27 +53,27 @@ ok(!r.kit && !r.stand && !r.ground && /^First build 3 more parts/.test(r.blocked
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), was={tier:d.tier, lvl:S.lvl, fans:d.fans, pres:d.pres, md:d.md};
   const gen=(k,n)=>{ const L=[]; for(let i=0;i<n;i++){ const o=spOfferFor(d,k,new Set()); if(o) L.push(o); } return L; }, out={};
   const at=(tier,lvl,fans)=>{ d.tier=tier; S.lvl=lvl; d.fans=Math.round(FAN_USUAL[tier]*fans); d.pres=PRES_USUAL[tier]; d.md=0; return Math.round(spStanding(d)*10)/10; };
-  out.st=[at(1,1,1)]; const loc=gen('board',80); out.loc={sz:[...new Set(loc.map(o=>o.sz))].join(), names:loc.slice(0,4).map(o=>o.sp.name+' $'+o.wk), fee:loc.every(o=>o.wk>=2250&&o.wk<=6000), bonus:loc.some(o=>o.m), yrs:loc.every(o=>o.yrs===1), steady:loc.every(o=>o.t&&o.t.k==='steady'&&o.t.base===r10(o.wk*0.55)&&o.t.pt===r10(o.wk*0.25)),
+  out.st=[at(1,1,1)]; const loc=gen('board',80); out.loc={sz:[...new Set(loc.map(o=>o.sz))].join(), names:loc.slice(0,4).map(o=>o.sp.name+' $'+o.wk), fee:loc.every(o=>o.n1.wk>=2250&&o.n1.wk<=6000), bonus:loc.some(o=>o.m), yrs:loc.every(o=>o.yrs>=0.5&&o.yrs<=1.5)&&new Set(loc.map(o=>o.yrs)).size===3, steady:loc.every(o=>o.t&&o.t.k==='steady'&&o.n1.t.base===r10(o.n1.wk*0.55)&&o.n1.t.pt===r10(o.n1.wk*0.25)),
     trades:loc.every(o=>SP_SIZES[0].b.some(t=>o.sp.name.endsWith(' '+t))), short:loc.every(o=>o.sp.short.length<=12)};
   out.st.push(at(2,2,1)); const town=gen('board',80); out.town={sz:town.filter(o=>o.sz===1).length, n:town.length};
-  out.st.push(at(4,5,2)); const top=gen('kit',60); out.top={sz:[...new Set(top.map(o=>o.sz))].sort().join(), fee:Math.min(...top.map(o=>o.wk)), steady:top.filter(o=>o.t.k==='steady').length};
+  out.st.push(at(4,5,2)); const top=gen('kit',60); out.top={sz:[...new Set(top.map(o=>o.sz))].sort().join(), fee:Math.min(...top.map(o=>o.wk)), steady:top.filter(o=>o.t.k==='steady').length, yrs:top.every(o=>o.yrs>=(o.sz>=4?2:1.5)&&o.yrs<=(o.sz>=4?4:3.5))};
   // (v304) the terms by the size of firm: a local business steady, the town's firms mostly, the bigger the riskier
-  out.bySz=[0,1,2,3,4].map(sz=>{ const C={}; for(let i=0;i<300;i++){ const k=spTermsFor(d,'kit',sz,10000,Math.random).t.k; C[k]=(C[k]||0)+1; } return C; });
-  out.risky=out.bySz.map(C=>Math.round(100*Object.entries(C).reduce((a,[k,n])=>a+(SP_TERMS[k].risk===2?n:0),0)/300));
+  out.bySz=[0,1,2,3,4].map(sz=>{ const C={}; for(let i=0;i<900;i++){ const k=spTermsFor(d,'kit',sz,10000,Math.random).t.k; C[k]=(C[k]||0)+1; } return C; });
+  out.risky=out.bySz.map(C=>Math.round(100*Object.entries(C).reduce((a,[k,n])=>a+(SP_TERMS[k].risk===2?n:0),0)/900));
   // the places' bonuses, from a town firm up
   at(3,4,1); const kinds=['kit','ground','N'], all=[]; for(const k of kinds) for(const o of gen(k,120)) if(o.t.k==='target') all.push([k,o]);   // (v304: a season target's bonus; the other terms have none)
   const pick={kit:DEAL_PICK.kit, ground:DEAL_PICK.ground, N:DEAL_PICK.stand};
   out.metOk=all.every(([k,o])=>o.m&&pick[k].includes(o.m.k)); out.tiers=[...new Set(all.map(([k,o])=>o.m.t.length))].sort().join();
   out.harder=all.every(([k,o])=>o.m.t.every((x,i,A)=>!i||(x[1]>A[i-1][1]&&(o.m.k==='pos'?x[0]<A[i-1][0]:x[0]>A[i-1][0]))));
-  out.kinds=[...new Set(all.map(([k,o])=>o.m.k))].sort().join(); out.base=all.every(([k,o])=>o.m&&o.t.base===r10(o.wk*0.6)); out.gname=all.filter(([k])=>k==='ground').every(([k,o])=>o.ground&&o.sz>=1);
-  const kit=all.find(([k,o])=>k==='kit'&&o.m.t.length===3)[1]; out.kit={wk:kit.wk, t:kit.m.t, txt:dealMetTxt(kit.m)};
+  out.kinds=[...new Set(all.map(([k,o])=>o.m.k))].sort().join(); out.base=all.every(([k,o])=>o.m&&o.n1.t.base===r10(o.n1.wk*0.6)); out.gname=all.filter(([k])=>k==='ground').every(([k,o])=>o.ground&&o.sz>=1);
+  const kit=all.find(([k,o])=>k==='kit'&&o.m.t.length===3)[1]; out.kit={wk:kit.n1.wk, t:kit.n1.m.t, txt:dealMetTxt(kit.n1.m)};   // (v305: at a year -- its length scales it)
   d.tier=was.tier; S.lvl=was.lvl; d.fans=was.fans; d.pres=was.pres; d.md=was.md; return out; })()`);
 info('who calls: ' + JSON.stringify(r));
 ok(r.st[0] === 0 && r.loc.sz === '0' && r.loc.fee && !r.loc.bonus && r.loc.yrs && r.loc.trades && r.loc.short && r.loc.steady,
-  'a new club: only local businesses call (' + r.loc.names.join(', ') + '), worth $2,250 to $6,000 a week flat for a board (v149: the real game\'s money -- it was $45 to $120, and $15 to $40 before v130), to the season\'s end; a steady deal (v304): 55% of that every week, a quarter of it for every league point');
-ok(r.st[1] > 22 && r.town.sz > r.town.n * 0.5 && r.st[2] > 88 && /4/.test(r.top.sz) && r.top.fee >= 2050,   // (a national company's $2,300 and up, a three-season deal a tenth less a week; v130: it was $2,000)
+  'a new club: only local businesses call (' + r.loc.names.join(', ') + '), worth $2,250 to $6,000 a week flat for a board (v149: the real game\'s money -- it was $45 to $120, and $15 to $40 before v130), for half a season to a season and a half (v305: a season before); a steady deal (v304): 55% of that every week, a quarter of it for every league point');
+ok(r.st[1] > 22 && r.town.sz > r.town.n * 0.5 && r.st[2] > 88 && /4/.test(r.top.sz) && r.top.fee >= 2050 && r.top.yrs,   // (a national company's $2,300 and up, a three-season deal a tenth less a week; v130: it was $2,000)
   'a league up and a bigger ground, mostly the town\'s firms (' + r.town.sz + ' of ' + r.town.n + '); at the top with a grand stadium, national companies and global brands (sizes ' + r.top.sz + '), the shirt worth ' + r.top.fee + ' a week and up');
-ok(Object.keys(r.bySz[0]).join() === 'steady' && r.bySz[1].steady > 120 && !r.bySz[4].steady && !r.bySz[4].target && ['top', 'run', 'big', 'reach'].every(k => r.bySz[4][k] > 30) && r.top.steady === 0
+ok(Object.keys(r.bySz[0]).join() === 'steady' && r.bySz[1].steady > 360 && !r.bySz[4].steady && !r.bySz[4].target && ['top', 'run', 'big', 'reach'].every(k => r.bySz[4][k] > 90) && r.top.steady === 0
   && r.risky[0] === 0 && r.risky[1] < r.risky[2] && r.risky[2] <= r.risky[4] + 15 && r.risky[4] >= 40,
   'what they ask for (v304): a local business steady, the town\'s firms mostly steady, the bigger the firm the riskier -- a place in the table, win runs, big games, global presence (risky by size: ' + r.risky.join('%, ') + '%)');
 ok(r.metOk && r.base && r.tiers === '1,2,3' && r.harder && /pos/.test(r.kinds) && /crowd/.test(r.kinds) && /goals|cs/.test(r.kinds) && r.gname,
@@ -104,11 +104,66 @@ const putUp = await page.$('#bpBody [data-stad="board"]');
 await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<200;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
 await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: the offers under OFFERS)
-const offers = await page.$$eval('#bpBody .spRow:has([data-stad="spsign"])', ns => ns.map(n => { const a = n.nextElementSibling, b = a && a.nextElementSibling; return (a ? a.textContent : '') + ' | ' + (b ? b.textContent : ''); }));
+const offers = await page.$$eval('#bpBody .spDeal:has([data-stad="spsign"])', ns => ns.map(n => { const a = n.querySelector('.spTerms'), b = [...n.querySelectorAll('.spBonus')].pop(); return (a ? a.textContent : '') + ' | ' + (b ? b.textContent : ''); }));   // (v305: its length and a rival's line between)
 info('the Sponsors tab: ' + JSON.stringify({ deals, boards, offers }));
 ok(deals.some(t => /^BONUS · top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(t)) && deals.some(t => /75% full \+\$2\.4K · now 70% full/.test(t)) && /^\d+ BOARDS?$/.test(boards) && !putUp,
   'the Sponsors tab: each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards among what\'s open (' + boards + ') with no buying');
 ok(offers.length === 2 && offers.every(t => /^TARGET · SOME RISK · \$[\d.]+K a week, and a bonus at the season’s end \| BONUS · /.test(t)), 'the offers waiting under OFFERS (v264), each with its terms (v304) and its bonus ("' + offers[0] + '")');
+// --- (v305) a deal's length, its end, a rival for a taken place, ending one early ------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), out={}, ph=d.phase, md=d.md, se=d.season, wk0=d.weeks, lvc=d.lv.club, bud=d.budget, deals=S.deals, ads=S.ads.slice();
+  const o=spOfferFor(d,'kit',new Set()), w1=o.n1.wk; spLenSet(o,0.5); const a=[o.yrs,o.wk,o.t.k]; spLenSet(o,4); const b=[o.yrs,o.wk]; spLenSet(o,9); const c=o.yrs; spLenSet(o,1); out.len={w1, a, b, c, one:o.wk};
+  d.phase='summer'; d.season=3; out.ends=[spUntil(d,0.5), spUntil(d,1), spUntil(d,4)];
+  d.phase='league'; d.md=5; out.ends.push(spUntil(d,0.5), spUntil(d,1)); d.md=20; out.ends.push(spUntil(d,0.5)); d.phase='winter'; d.md=13; out.ends.push(spUntil(d,0.5), spUntil(d,1.5));
+  out.txt=[spEndShort(3.5), spEndLong(3.5), spEndShort(3), spYrsTxt(0.5), spYrsTxt(1.5), spYrsTxt(2)].join('|');
+  d.season=se; d.phase='league'; d.md=0; d.lv.club=2; S.deals={kit:{sp:spMake(rng32(9)), wk:1000, until:se+1, since:se, t:{k:'steady', base:550, pt:250}}};
+  out.brk=[spBreak(d,S.deals.kit)]; d.md=13; out.brk.push(spBreak(d,S.deals.kit)); d.md=0;
+  S.ads=[]; while(S.ads.length<S.boards) S.ads.push({sp:spMake(rng32(20+S.ads.length)), wk:500+100*S.ads.length, until:se+2, since:se});
+  // the calls: a taken place now and then, one a week at most
+  S.wait={}; let n=0, most=0, open=0; for(let w=0;w<80;w++){ d.weeks=(d.weeks||0)+1; d.spOff=[]; const m=spOffers(d), rv=m.filter(x=>!spOpen(d,x.k)).length; n+=rv; most=Math.max(most,rv); open+=m.length-rv; }
+  out.rival={n, most, open};
+  // signing a rival: the deal it replaces ends early, at its price
+  d.budget=1e6; const ro=spOfferFor(d,'kit',new Set()); ro.id=999; spLenSet(ro,2); d.spOff=[ro]; const cost=spBreak(d,S.deals.kit);
+  const err=spSign(d,999); out.sign={err, paid:1e6-d.budget, cost, now:S.deals.kit.sp.name===ro.sp.name, until:S.deals.kit.until, news:d.news.slice(0,2).map(x=>x.t)};
+  const ro2=spOfferFor(d,'kit',new Set()); ro2.id=998; d.spOff=[ro2]; d.budget=10; out.poor=spSign(d,998); d.budget=1e6;
+  const cheap=S.ads[0].sp.name, rb=spOfferFor(d,'board',new Set()); rb.id=997; d.spOff=[rb]; spSign(d,997); out.board={gone:!S.ads.some(x=>x.sp.name===cheap), in:S.ads.some(x=>x.sp.name===rb.sp.name), full:S.ads.length===S.boards};
+  const x1=S.ads[1], c1=spBreak(d,x1), b0=d.budget; out.end={err:spEnd(d,'b1'), paid:b0-d.budget, c1, left:S.ads.length, gone:!S.ads.includes(x1)};
+  // a deal to the winter break ends there, paid on half its target; one to the season's end runs on
+  S.deals={kit:{sp:spMake(rng32(30)), wk:800, until:se-0.5, since:se-1, m:{k:'wins', t:[[9,2000],[12,4000]]}}, ground:{sp:spMake(rng32(31)), wk:800, until:se, since:se, ground:'Apex Park'}};
+  const keep=dealNow; dealNow=(d,k)=>({wins:6})[k]; const b1=d.budget; dealsExpire(d,true); dealNow=keep;
+  out.half={kit:!S.deals.kit, ground:!!S.deals.ground, paid:d.budget-b1, news:d.news.slice(0,2).map(x=>x.t)};
+  d.season=se+1; dealsExpire(d); out.half.after=!S.deals.ground;
+  d.phase=ph; d.md=md; d.season=se; d.weeks=wk0; d.lv.club=lvc; d.budget=bud; S.deals=deals; S.ads=ads; d.spOff=[]; out.se=se; return out; })()`);
+info('v305 lengths and ends: ' + JSON.stringify(r));
+ok(r.len.a[0] === 0.5 && r.len.b[0] === 4 && r.len.c === 4 && r.len.one === r.len.w1 && r.len.a[1] > r.len.w1 && r.len.b[1] < r.len.w1 && Math.abs(r.len.b[1] - r.len.w1 * 0.85) <= 5,
+  'a deal\'s length (v305): half a season to four, yours to set; four years pays 15% less a week than one (' + r.len.b[1] + ' to ' + r.len.w1 + '), half a season a little more (' + r.len.a[1] + '), its terms with it');
+ok(r.ends.join() === '2.5,3,6,3,3.5,3.5,3,4' && r.txt === 'MID-S4|the winter break of season 4|S3|½ YR|1½ YRS|2 YRS',
+  'it runs to the next winter break or season\'s end: from a pre-season, half a season to the winter break, a year to the season\'s end; five weeks in, a year to the next winter break (' + r.ends.join(', ') + '; "' + r.txt + '")');
+ok(r.brk[0] === 20800 && r.brk[1] === 15600, 'ending a deal early: 40% of its fee for every league week left ($1,000 a week, two seasons left: $20,800; a season and a half: $15,600)');
+ok(r.rival.n >= 3 && r.rival.n <= 40 && r.rival.most === 1, 'a rival calls about a place that\'s taken now and then (' + r.rival.n + ' in 80 weeks), one a week at most');
+ok(!r.sign.err && r.sign.paid === r.sign.cost && r.sign.cost > 0 && r.sign.now && r.sign.until === r.se + 1 && r.sign.news.some(t => /early for .*: \$[\d,]+ to settle it/.test(t)) && /^Ending .* costs \$/.test(r.poor),
+  'signing a rival ends the deal it replaces early, at its price (' + r.sign.cost + '), the news says so; without the money, not');
+ok(r.board.gone && r.board.in && r.board.full && !r.end.err && r.end.paid === r.end.c1 && r.end.gone,
+  'a board: the deal cheapest to end goes; END on a deal ends it early, its price paid (' + r.end.c1 + ')');
+ok(r.half.kit && r.half.ground && r.half.paid === 2000 && r.half.news.some(t => /as their deal ends at the winter break: 6 wins by the half/.test(t)) && r.half.after,
+  'a deal to the winter break ends there, paid on half its target (6 wins: half of 12, half its $4,000); one to the season\'s end runs on to it');
+// the screen: the offers scroll; a deal's length; END, then PAY
+await K(`(()=>{ const d=CAREER.data; d.spOff=[]; for(let i=0;i<7;i++){ const o=spOfferFor(d,['kit','board'][i%2],new Set()); o.id=500+i; d.spOff.push(o); } mgSave(d); mgRerender(); return 1; })()`);
+await page.waitForTimeout(200);
+const scr = await page.$eval('#bpBody .spBox > .tplScroll', n => ({ h: n.scrollHeight, c: n.clientHeight, y: getComputedStyle(n).overflowY, pager: !!n.closest('.spBox').querySelector('.fitPager'), more: (n.parentElement.querySelector('.plMore') || {}).textContent || '' }));
+const len0 = await page.$eval('#bpBody .spDeal:has([data-id="500"]) .spLen b', n => n.textContent);
+await page.click('#bpBody .spLen [data-stad="splen"][data-id="500"][data-dir="1"]'); await page.waitForTimeout(150);
+const len1 = await page.$eval('#bpBody .spDeal:has([data-id="500"]) .spLen', n => n.textContent);
+info('the offers: ' + JSON.stringify({ scr, len0, len1 }));
+ok(scr.h > scr.c && scr.y === 'auto' && !scr.pager && /^\d+ MORE$/.test(scr.more) && len1.indexOf(len0) < 0 && /^LENGTH −.*\+TO THE (END|WINTER BREAK) OF SEASON \d+$/.test(len1),
+  'OFFERS scrolls (v305: it went over pages), "' + scr.more + '" at its foot; each offer\'s LENGTH − + (' + len0 + ' to "' + len1 + '")');
+await page.click('#bpBody [data-stad="spview"][data-v="now"]'); await page.waitForTimeout(150);
+const nb = await page.$$eval('#bpBody .spDeal', ns => ns.length);
+await page.click('#bpBody [data-stad="spend"] >> nth=0'); await page.waitForTimeout(150);
+const q = await page.$eval("#bpBody .spEndQ > span", n => n.textContent);
+await page.click('#bpBody [data-stad="spendgo"]'); await page.waitForTimeout(150);
+const na = await page.$$eval('#bpBody .spDeal', ns => ns.length);
+info('END: ' + JSON.stringify({ nb, q, na }));
+ok(/^ENDING IT EARLY COSTS \$[\d,]+: 40% OF ITS \$[\d.]+K? FEE FOR EACH OF THE \d+ LEAGUE WEEKS LEFT$/.test(q) && na === nb - 1, 'YOUR SPONSORS: END, then PAY to be sure ("' + q + '"), and the deal is gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},

@@ -1121,6 +1121,12 @@
   .spAds{ display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 4px; }
   .spBonus{ font-size:10px; color:var(--dim); line-height:1.45; margin:-1px 0 4px; padding-left:8px; border-left:2px solid rgb(var(--accRGB) / .25); }
   .spDeal{ display:flex; flex-direction:column; gap:2px; flex:none; }
+  .spLen{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .spLen b{ color:var(--ink); font-weight:400; min-width:44px; text-align:center; }
+  .spStep{ font:12px 'Roboto Condensed','FTC Dot',sans-serif; width:24px; height:20px; padding:0; color:var(--acc); background:rgb(var(--accRGB) / .07); border:1px solid var(--well); border-radius:5px; cursor:pointer; }
+  .spStep:disabled{ opacity:.35; cursor:default; }
+  .spEndL{ display:flex; align-items:center; gap:6px; } .spEndL > span{ flex:1 1 auto; min-width:0; }
+  .spMini{ flex:none; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; height:20px; padding:0 8px; color:var(--acc); background:rgb(var(--accRGB) / .07); border:1px solid var(--well); border-radius:5px; cursor:pointer; white-space:nowrap; }
+  .spRep, .spEndQ{ color:var(--warn); border-left-color:var(--warn); } .spMini.spPay{ color:var(--bad); }   /* (v305: a deal's length; a rival replacing one; ending one early) */
   .spTerms.r0{ border-left-color:var(--good); } .spTerms.r1{ border-left-color:var(--warn); } .spTerms.r2{ border-left-color:var(--bad); }   /* (v304: a deal's terms, its risk by the colour of its edge) */
   #bpBody .pitch{ position:relative; width:100%; max-width:330px; margin:0 auto 12px; aspect-ratio:3/4; background:linear-gradient(var(--well),var(--well)); border:1px solid var(--well); border-radius:10px; overflow:hidden; }
   #bpBody .pitch::before{ content:''; position:absolute; left:8%; right:8%; top:5%; bottom:5%; border:1px solid rgb(var(--accRGB) / .16); border-radius:4px; }
@@ -3369,7 +3375,7 @@
     if(!b.dataset.plOn){ b.dataset.plOn=1; const k=b.dataset.pl; if(k&&PLSCR[k]) b.scrollTop=PLSCR[k];   // (redrawn: where it was)
       else if(b.dataset.plat){ const at=b.querySelector(b.dataset.plat); if(at) b.scrollTop=Math.max(0,at.getBoundingClientRect().top-b.getBoundingClientRect().top-52); }   // (v274: first shown, from its mark: the fixtures from two games before the next)
       b.addEventListener('scroll',()=>{ if(k) PLSCR[k]=b.scrollTop; plFoot(b); },{passive:true}); }
-    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine,.nwRow,.mgFx,.mgTbl tr,.tkOpt')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
+    const bot=b.getBoundingClientRect().bottom-18, rows=[...b.querySelectorAll('.mgRow,.finRow,.mrLine,.nwRow,.mgFx,.mgTbl tr,.tkOpt,.spDeal')].filter(r=>r.getClientRects().length), n=rows.filter(r=>r.getBoundingClientRect().top>bot).length;
     f.classList.toggle('end',!n); const m=f.querySelector('.plMore'); if(m) m.textContent=n?n+' MORE':''; }
   // THE BENCH ON ONE LINE, under the pitch: its five (a match's: who's left on it). If they don't all fit, they go a page
   // at a time with a small button that turns to the next (1/2 ▶, round to the first again) rather than a second line that
@@ -19955,7 +19961,7 @@
     p.talkWk=d.weeks||0; const m=p.mor??MOR0, why=mgWhy(d,p), ld=p.ld??0, coach=ld>=1.2?'Sharp in training':ld<=-0.6?'Off the pace in training':'Steady in training';
     const tr=traitsOf(p,d), known=p.kt||0; let trait=null; if(known<tr.length){ p.kt=known+1; trait=tr[known]; }
     p.mor=clamp(Math.round((m+(m<4?0.8:0.3)*talkGrace(d,p,true))*100)/100,1,10);
-    return [morWord(m)+' · '+why, p.inj?'Injured · '+injWeeks(p.inj.d)+' to go':'Fitness '+Math.round(condOf(p)*100)+'%', coach].concat(trait?['✓ '+trait.n]:[]); }
+    return [morWord(m)+' · '+why, p.inj?'Injured · '+injWeeks(p.inj.d)+' to go':'Fitness '+Math.round(condOf(p)*100)+'%'+(wearOf(p)>=WEAR_SHOW?' · worn down':''), coach].concat(trait?['✓ '+trait.n]:[]); }
   // (v285) PLAYER TALKS, from his card's PERSONALITY side: two a month (a month the game's four weeks, as the player of
   // the month's), the count over the squad's list. Four ways to talk to him, each for a different man:
   // COMFORT HIM, the safe one: a lift for a man who's low or off form, most of all a sensitive one (his GRIT brittle or
@@ -20289,16 +20295,28 @@
   // the best (less with poor Stamina or past 30); a week out puts him nearly back; with two games a week -- the cups are
   // midweek -- he's soon at 70% without a rest. (v230-v290: 4.5% to 7.5% a day, as a set amount, and with a game a week
   // every man but the least fit was fresh for every game.)
-  const COND_DAY=[0.16,0.18,0.2,0.22,0.25], COND_MIN=0.35, COND_PEN=15;
+  // WEAR (p.wear, 0 to 1: v305): the slow tiredness under it. Each game he plays adds WEAR_GAME of what it cost him (a
+  // full game: about 7% for an ordinary man, more with poor Stamina or past 30), and the more he carries the less each day
+  // gives back -- at full wear WEAR_SLOW less. Days alone don't clear it: each game his club plays without him (left
+  // out, on the bench, injured) and each week without a game (pre-season, the winter break) clears WEAR_OFF of it, and a
+  // new season all of it. So a man who plays every game keeps sliding instead of settling: with a game a week and no
+  // physio, 85% by the fifth game, about 70% by the twelfth, near 60% past the sixteenth; with the best physio about 75%
+  // at worst; one game out in five keeps him at 80% to 95%. (Before v305 he settled by the third or fourth game.)
+  const COND_DAY=[0.16,0.18,0.2,0.22,0.25], COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
   const condOf=p=>p&&p.cond!=null?p.cond:1;
   const condOvr=(p,v)=>(v!=null?v:p.ovr)-(1-condOf(p))*COND_PEN;   // what he's worth on the day
   function condCost(p){ return clamp(0.22+0.012*(10-(mgStats(p).stamina||5))+0.01*Math.max(0,(p.age||25)-30),0.2,0.4); }
-  function condTire(p,share){ if(p&&share>0) p.cond=clamp(condOf(p)-condCost(p)*share,COND_MIN,1); }
-  function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; const k=Math.min(0.9,r*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1));   // (v234: Reliable)
+  const wearOf=p=>p&&p.wear>0?p.wear:0;
+  function condTire(p,share){ if(p&&share>0){ const c=condCost(p)*share; p.cond=clamp(condOf(p)-c,COND_MIN,1); p.wear=Math.round(Math.min(1,wearOf(p)+c*WEAR_GAME)*1000)/1000; } }   // (to three places: it's in every man's save)
+  function wearOff(p){ if(p&&p.wear>0){ p.wear=Math.round(p.wear*(1-WEAR_OFF)*1000)/1000; if(p.wear<0.01) delete p.wear; } }   // (v305: a game sat out, a week without one)
+  const WEAR_SHOW=0.25;   // (v305: from here his card says he's worn)
+  const wearTxt=p=>{ const w=wearOf(p); return w<WEAR_SHOW?'':' Worn down by game after game ('+Math.round(w*100)+'% wear): each day gives back '+Math.round(WEAR_SLOW*w*100)+'% less than it would. A game out clears half of it.'; };
+  function mgWearOff(d){ for(const p of d.roster) wearOff(p); for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; for(const p of c.players) wearOff(p); } }
+  function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; const k=Math.min(0.9,r*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1))*(1-WEAR_SLOW*wearOf(p));   // (v234: Reliable; v305: less, the more he's worn)
       p.cond=1-(1-p.cond)*Math.pow(1-k,days); if(p.cond>=0.995) delete p.cond; };   // (v291: a share of what he's short, a day)
     const yr=COND_DAY[lvOf(d,'physio')]||COND_DAY[0]; for(const p of d.roster) back(p,yr);
     for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players) back(p,r); } }
-  function mgFreshen(d){ for(const p of d.roster) delete p.cond; for(const c of Object.values(d.world.clubs)) for(const p of c.players) delete p.cond; }
+  function mgFreshen(d){ for(const p of d.roster){ delete p.cond; delete p.wear; } for(const c of Object.values(d.world.clubs)) for(const p of c.players){ delete p.cond; delete p.wear; } }
   // A COMPUTER CLUB'S NINE FOR A GAME: its best keeper and eight best outfielders on the day -- but not always. Up to
   // AI_ROT men too tired for it (fitness under AI_REST; AI_REST_BIG in a big game: the Champions League, a cup's last two
   // rounds, the playoffs), the most tired first, sit it out for a fresh man not much worse (AI_ROT_GAP); and some of it
@@ -20345,12 +20363,14 @@
   // it, one brought on 0.4), the side you played by its nine on the pitch
   // a game's cost to the men who played it -- and its minutes, for their development (each man his share of the game,
   // the side a game more; in a simulated game a couple of the computer's subs a third of one: see devSimSubs)
-  function mgTireGame(d,id,xi,live){ devGame(d,id); if(id===d.clubId) d.mgw=(d.mgw||0)+1;
-    if(live&&SQUAD.G&&SQUAD.R){ const t=id===d.clubId?'G':'R', L=LINEUP[t], on=new Set([L.gk,...L.atk]), S=SUBS[t]||{on:[],off:[]}, P=mgPlayersOf(d,id);
+  function mgTireGame(d,id,xi,live){ devGame(d,id); if(id===d.clubId) d.mgw=(d.mgw||0)+1; const P=mgPlayersOf(d,id), played=new Set();
+    if(live&&SQUAD.G&&SQUAD.R){ const t=id===d.clubId?'G':'R', L=LINEUP[t], on=new Set([L.gk,...L.atk]), S=SUBS[t]||{on:[],off:[]};
       SQUAD[t].forEach((e,si)=>{ const p=t==='G'?d.roster[e.ri]:P.find(x=>x.id===e.lookKey); if(!p) return;
-        const sh=S.on.includes(si)?0.4:S.off.includes(si)?0.6:on.has(si)?1:0; condTire(p,sh); if(sh) p.mw=(p.mw||0)+sh; if(sh&&t==='G') p.wmw=(p.wmw||0)+sh;
-        if(HURT[t].has(si)&&!p.inj){ const c=id===d.clubId?null:d.world.clubs[id]; injHurt(d,p,injKind(p,Math.random(),false,injDu(d,p,c)),c,'in the game'); } }); return; }   // (LINEUP is the nine at the end: a sub's in it)
-    for(const p of xi){ condTire(p,1); p.mw=(p.mw||0)+1; if(id===d.clubId) p.wmw=(p.wmw||0)+1; }
+        const sh=S.on.includes(si)?0.4:S.off.includes(si)?0.6:on.has(si)?1:0; condTire(p,sh); if(sh){ p.mw=(p.mw||0)+sh; played.add(p); } if(sh&&t==='G') p.wmw=(p.wmw||0)+sh;
+        if(HURT[t].has(si)&&!p.inj){ const c=id===d.clubId?null:d.world.clubs[id]; injHurt(d,p,injKind(p,Math.random(),false,injDu(d,p,c)),c,'in the game'); } });
+      for(const p of P) if(!played.has(p)) wearOff(p); return; }   // (LINEUP is the nine at the end: a sub's in it; v305: the rest sat it out)
+    for(const p of xi){ condTire(p,1); p.mw=(p.mw||0)+1; if(id===d.clubId) p.wmw=(p.wmw||0)+1; played.add(p); }
+    for(const p of P) if(!played.has(p)) wearOff(p);
     const subs=devSimSubs(d,id,xi); injAfterGame(d,id,[...xi.map(p=>[p,1]),...subs.map(p=>[p,0.35])]); }
 
   // ---- the season ----
@@ -20496,7 +20516,7 @@
   function mgAfterRound(d){
     mgStory(d);
     if(d.md>0&&d.md%4===0) mgPotm(d);   // (THE PLAYER OF THE MONTH: every four league weeks)
-    if(d.md===MG_HALF){ d.phase='winter'; d.day=1; mgNews(d,'The winter break: a week without a game, and the transfer window’s last.'); }
+    if(d.md===MG_HALF){ d.phase='winter'; d.day=1; mgNews(d,'The winter break: a week without a game, and the transfer window’s last.'); dealsExpire(d,true); }   // (v305: the sponsors' deals that end at it)
     else if(d.md>=MG_MD) mgStartPlayoffs(d); }
 
   // ---- THE WEEK (see MG_WINDOW) ----
@@ -20975,7 +20995,7 @@
     if(d.phase==='summer'||d.phase==='winter') mgNextWeek(d); }
   // a week without a game (pre-season, the winter break): its seven days, then the next Monday -- after pre-season's
   // last week the league's first, after the winter break the league again, the window shut
-  function mgNextWeek(d){ mgDays(d,7);
+  function mgNextWeek(d){ mgWearOff(d); mgDays(d,7);
     if(d.phase==='summer'&&d.day<MG_WINDOW.summer) d.day++;
     else if(d.phase==='summer'){ d.phase='league'; d.day=0; mgTopUpYours(d); mgNews(d,'Pre-season is over: the season starts on Saturday.'); }
     else if(d.phase==='winter'){ d.phase='league'; d.day=0; d.offers=[]; mgTopUpYours(d); mgForgetBids(d); mgNews(d,'The winter break is over, and the transfer window has shut until the summer.'); }
@@ -21287,10 +21307,13 @@
         B.push(['MEET '+money(Bd.ask),'meet']); if(!Bd.firm) B.push(['COUNTER','counter']); B.push(['WALK AWAY','walk']); later();
         return [mgEsc(c?c.name:'They')+' want '+money(Bd.ask)+' for '+mgEsc(p.name),L,B]; }
       case 'sponsor': { const o=d.spOff.find(y=>y.id===x.oid), Z=SP_SIZES[o.sz]||SP_SIZES[0];
-        L.push(plF([o.t?[SP_TERMS[o.t.k].n,SP_RISK[SP_TERMS[o.t.k].risk],o.t.k==='steady'?'up':'']:['A WEEK',money(o.wk),'up'],['TILL','S'+((d.season||1)+o.yrs-1)],['FIRM',Z.n.toUpperCase()]]));
+        const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
+        L.push(plF([o.t?[SP_TERMS[o.t.k].n,SP_RISK[SP_TERMS[o.t.k].risk],o.t.k==='steady'?'up':'']:['A WEEK',money(o.wk),'up'],['TILL',spEndShort(u)],['FIRM',Z.n.toUpperCase()]]));
         L.push(mgEsc(Z.what.charAt(0).toUpperCase()+Z.what.slice(1))+', and they’d like '+SP_PLACE[o.k]+(o.ground?': the ground would be <b>'+mgEsc(o.ground)+'</b>':'')+'.');
         if(o.t) L.push('They’d pay '+spTermsBody(d,o,true)+'.');   // (v304: by results)
         if(o.m) L.push('Bonus at the season’s end: '+dealMetTxt(o.m)+'.');
+        if(r) L.push('<b>'+mgEsc(r.x.sp.name)+'</b> have '+(o.k==='board'?'a board':SP_PLACE[o.k])+' now: signing ends their deal early, for '+money(spBreak(d,r.x))+'.');   // (v305: a rival's call)
+        L.push('<div class="plYrs">FOR <button data-pile="splen" data-dir="-1" data-oid="'+o.id+'">−</button><b>'+spYrsTxt(o.yrs)+'</b><button data-pile="splen" data-dir="1" data-oid="'+o.id+'">+</button> TO '+spEndLong(u).toUpperCase()+'</div>');   // (v305: its length, yours to set)
         L.push('<span class="dim">The offer stands to '+((d.weeks||0)-o.at>=1?'the end of this week':'next Monday')+'.</span>');
         B.push(['SIGN','spsign'],['NO THANKS','spno']); later();
         return [spChip(o.sp)+' '+mgEsc(o.sp.name),L,B]; }
@@ -21425,6 +21448,7 @@
     if(a==='yrs'){ MGUI.years=clamp((MGUI.years||2)+(+b.dataset.dir),1,4); pilePaint(d); return; }
     if(a==='ofr'){ const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) cOfferStep(d,q,+b.dataset.dir); pilePaint(d); return; }
     if(a==='cfee'){ const Bq=mgBidOf(d,+b.dataset.pid); if(Bq&&Bq.st==='more') mgCounterStep(d,Bq,+b.dataset.dir); pilePaint(d); return; }
+    if(a==='splen'){ const o=(d.spOff||[]).find(y=>y.id===+b.dataset.oid); if(o) spLenSet(o,o.yrs+0.5*(+b.dataset.dir)); pilePaint(d); return; }   // (v305)
     if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=d.pile.list.find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
@@ -22751,14 +22775,49 @@
   function spStanding(d){ const t=d.tier||1, pos=d.lg&&d.md>0?mgPos(d):0;
     return 24*(t-1)+3*(stadOf(d).lvl-1)+clamp((fansOf(d)/(FAN_USUAL[t]||1e4)-1)*12,-4,10)+clamp((presOf(d)-(PRES_USUAL[t]||5))/5,0,6)+(pos&&pos<=3?4:pos&&pos<=MG_CLUBS/2?1.5:0); }
   const spSizeNow=d=>clamp(Math.floor(spStanding(d)/22),0,SP_SIZES.length-1);
-  const spTerm=(d,yrs)=>yrs<=1?'to the end of the season':'to the end of season '+((d.season||1)+yrs-1);
-  // a place a sponsor could have now: a free board, or the shirt, a stand's name, the ground's -- once each is open
-  function spOpen(d,k){ const S=stadOf(d);
-    if(k==='board') return S.ads.length<S.boards;
-    if(S.deals[k]) return false;
+  // (v305) A DEAL'S LENGTH: half a season to four (SP_LEN_MIN to SP_LEN_MAX), the firm's choice to start with (SP_LEN,
+  // by its size) and yours to change before you sign -- a longer deal a little less a week (SP_LEN_K a year over one), a
+  // shorter one a little more. It runs that long from now, rounded up to the next winter break or season's end: a deal's
+  // until is the season it runs to the end of, or x.5 to the winter break of the season after (4.5: season 5's).
+  // ENDING ONE EARLY (spBreak): SP_BREAK of its flat fee for every league week it has left, so the longer it has to run
+  // and the more it pays, the dearer. A rival firm calls now and then about a place that's taken (SP_RIVAL): sign it
+  // and the deal it replaces ends early, at that price. (Before v305 a deal ran one to three whole seasons, a firm's
+  // choice, and nobody called about a place that was taken.)
+  const SP_LEN=[[0.5,1.5],[0.5,2],[1,3],[1.5,3.5],[2,4]], SP_LEN_MIN=0.5, SP_LEN_MAX=4, SP_LEN_K=0.05, SP_BREAK=0.4, SP_RIVAL=[0.02,0.02,0.15];   // (SP_RIVAL: a week's chance, the first week, more a week, at most)
+  const spLenF=y=>1-SP_LEN_K*(y-1);
+  // where the club is in its seasons now: 0 the first pre-season, 0.5 its winter break, 1 its end
+  function spNowT(d){ const s=(d.season||1)-1; return d.phase==='summer'?s:d.phase==='winter'?s+0.5:d.phase==='league'?s+clamp((d.md||0)/MG_MD,0,1):s+1; }
+  const spUntil=(d,yrs)=>Math.ceil((spNowT(d)+yrs)*2-1e-9)/2;
+  const spEndShort=u=>u%1?'MID-S'+Math.ceil(u):'S'+u;
+  const spEndLong=u=>u%1?'the winter break of season '+Math.ceil(u):'the end of season '+u;
+  const spYrsTxt=y=>(y>=1?Math.floor(y):'')+(y%1?'½':'')+(y>1?' YRS':' YR');
+  // what ending a deal early costs, now
+  function spBreak(d,x){ const wks=(x.until-spNowT(d))*MG_MD; return wks>0?r10(SP_BREAK*(x.wk||0)*wks):0; }
+  // an offer's money at a length: its terms at a year (o.n1) scaled
+  const SP_MONEY={steady:['base','pt'], target:['base'], reach:['per'], top:['pay'], run:['win','r3','more'], big:['base','pay']};
+  function spScale(o,f){ const t=o.t?Object.assign({},o.t):null; if(t) for(const k of SP_MONEY[t.k]||[]) t[k]=k==='per'?Math.max(5,Math.round(t[k]*f/5)*5):r10(t[k]*f);
+    return {wk:Math.max(10,Math.round(o.wk*f/5)*5), t, m:o.m?{k:o.m.k, t:o.m.t.map(([v,a])=>[v,r10(a*f)])}:null}; }
+  function spLenSet(o,yrs){ yrs=clamp(Math.round(yrs*2)/2,SP_LEN_MIN,SP_LEN_MAX); if(!o.n1) o.n1=spScale(o,1/spLenF(o.yrs||1));   // (an offer from before v305: its terms back to a year)
+    const z=spScale(o.n1,spLenF(yrs)); o.yrs=yrs; o.wk=z.wk; o.t=z.t; o.m=z.m; if(!o.t) delete o.t; return o; }
+  // a place a sponsor could have: the boards, the shirt, a stand's name, the ground's -- once each is there (spAvail);
+  // and free now (spOpen)
+  function spAvail(d,k){ const S=stadOf(d);
+    if(k==='board') return S.boards>0;
     if(k==='kit') return lvOf(d,'club')>=2;                                            // (v108: with the cabin -- it was the second season)
     if(k==='ground') return S.lvl>=4;
     return stadStands(d).some(x=>x.id===k)&&partHas(S,PART[k+'3']); }   // (v281: a stand with its second tier, the Park on; v266-v280 a covered one)
+  function spOpen(d,k){ const S=stadOf(d); if(!spAvail(d,k)) return false; return k==='board'?S.ads.length<S.boards:!S.deals[k]; }
+  // the deal a signing for a taken place would end: the place's, or the board whose deal is cheapest to end -> {key, x}
+  function spRivalOf(d,k){ const S=stadOf(d); if(k!=='board') return S.deals[k]?{key:k, x:S.deals[k]}:null;
+    let best=null; S.ads.forEach((x,i)=>{ const c=spBreak(d,x); if(!best||c<best.c) best={key:'b'+i, x, c}; }); return best; }
+  const spIsBoard=key=>/^b\d+$/.test(key||''), spDealAt=(d,key)=>{ const S=stadOf(d); return spIsBoard(key)?S.ads[+key.slice(1)]||null:S.deals[key]||null; };   // (a deal's key: the place's, a board's b and its index)
+  // END A DEAL EARLY: its price out of the budget (the books' sponsors), the place free again
+  function spEnd(d,key,why){ const S=stadOf(d), x=spDealAt(d,key); if(!x) return 'That deal has gone.'; const c=spBreak(d,x);
+    if(c>d.budget) return 'Ending '+x.sp.name+'’s deal early costs '+money(c)+'.';
+    d.budget-=c; ledg(d,'sponsors',-c);
+    if(spIsBoard(key)){ S.ads.splice(+key.slice(1),1); adsAlong(S); } else delete S.deals[key];
+    mgNews(d,d.clubName+' end '+x.sp.name+'’s deal for '+(spIsBoard(key)?'an ad board':SP_PLACE[key])+' early'+(why||'')+': '+money(c)+' to settle it'+(key==='ground'?', and the ground is '+groundDefault(d.clubName)+' again':'')+'.');
+    return null; }
   // (v304) EVERY SPONSOR PAYS BY RESULTS. An offer's terms (o.t) are one of SP_TERMS, worked out from what it would have
   // paid flat (o.wk: its size's range for the place, as before). A small firm wants a steady deal: some of it every week,
   // the rest by the league points you take. The bigger the firm, the riskier what it asks for: a place in the table or
@@ -22859,28 +22918,31 @@
       if(k==='kit'&&kitApart(c.col[0],(d.colors||['#000000'])[0])<0.35) continue;   // (a patch that shows on the shirt)
       sp=c; }
     if(!sp) return null;
-    const Z=SP_SIZES[sz], place=k==='board'||k==='kit'||k==='ground'?k:'stand', F=Z.fee[place], yrs=Z.yrs[0]+Math.floor(R()*(Z.yrs[1]-Z.yrs[0]+1));
-    const wk=Math.max(10,Math.round((F[0]+(F[1]-F[0])*R())*(1-0.05*(yrs-1))/5)*5);
+    const Z=SP_SIZES[sz], place=k==='board'||k==='kit'||k==='ground'?k:'stand', F=Z.fee[place], L=SP_LEN[sz]||SP_LEN[0], yrs=L[0]+0.5*Math.floor(R()*((L[1]-L[0])*2+1));   // (v305: half a season to four, by its size)
+    const wk=Math.max(10,Math.round((F[0]+(F[1]-F[0])*R())/5)*5);   // (at a year: spLenSet makes it the length's)
     const T=spTermsFor(d,place,sz,wk,R), m=T.m||null;   // (v304: its terms -- before, a fee every week and from a town firm up a bonus)
     d.spSeq=(d.spSeq||0)+1;
-    return {id:d.spSeq, k, sp, sz, wk, t:T.t, yrs, m, at:d.weeks||0, ground:k==='ground'?sp.name.split(' ')[0]+' '+GROUND_SUFFIX[Math.floor(R()*GROUND_SUFFIX.length)]:null}; }
+    return spLenSet({id:d.spSeq, k, sp, sz, wk, t:T.t, yrs:1, m, n1:{wk, t:T.t, m}, at:d.weeks||0, ground:k==='ground'?sp.name.split(' ')[0]+' '+GROUND_SUFFIX[Math.floor(R()*GROUND_SUFFIX.length)]:null},yrs); }
   // the week's calls (each Monday): about each free place now and then -- the longer it's been free, the likelier -- two
   // at most in a week, and no second offer for a place that has one waiting (the boards: one for each free board, two
-  // at most). Offers older than two weeks, or for a place that's gone, are off. -> the new ones
-  function spOffers(d){ const S=stadOf(d), made=[];
-    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<2&&spOpen(d,o.k));
+  // at most). A place that's taken (v305) gets a rival's call far less often (SP_RIVAL: the longer since the last, the
+  // likelier), one a week at most. Offers older than two weeks, or for a place that's gone, are off. -> the new ones
+  function spOffers(d){ const S=stadOf(d), made=[]; let rival=0;
+    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<2&&spAvail(d,o.k));
     const taken=new Set([...S.ads.map(a=>a.sp.short),...Object.values(S.deals).map(x=>x.sp.short),...d.spOff.map(o=>o.sp.short)]);
-    for(const k of SP_KINDS){ if(made.length>=2||!spOpen(d,k)) continue;
-      const pend=d.spOff.filter(o=>o.k===k).length; if(pend>=(k==='board'?Math.min(2,S.boards-S.ads.length):1)) continue;
-      S.wait[k]=(S.wait[k]||0)+1; if(Math.random()>Math.min(0.9,0.1+0.15*S.wait[k])) continue;
-      const o=spOfferFor(d,k,taken); if(!o) continue; taken.add(o.sp.short); d.spOff.push(o); S.wait[k]=0; made.push(o); }
+    for(const k of SP_KINDS){ if(made.length>=2||!spAvail(d,k)) continue; const free=spOpen(d,k);
+      if(!free&&rival) continue;
+      const pend=d.spOff.filter(o=>o.k===k).length; if(pend>=(k==='board'&&free?Math.min(2,S.boards-S.ads.length):1)) continue;
+      S.wait[k]=(S.wait[k]||0)+1; if(Math.random()>(free?Math.min(0.9,0.1+0.15*S.wait[k]):Math.min(SP_RIVAL[2],SP_RIVAL[0]+SP_RIVAL[1]*(S.wait[k]-1)))) continue;
+      const o=spOfferFor(d,k,taken); if(!o) continue; taken.add(o.sp.short); d.spOff.push(o); S.wait[k]=0; made.push(o); if(!free) rival++; }
     return made; }
   function spSign(d,id){ const S=stadOf(d), o=(d.spOff||[]).find(x=>x.id===id); if(!o) return 'That offer has gone.';
-    if(!spOpen(d,o.k)){ d.spOff=d.spOff.filter(x=>x!==o); return o.k==='board'?'Every board’s taken.':S.deals[o.k]?'Someone has it already.':'That isn’t open to sponsors yet.'; }
-    const deal={sp:o.sp, wk:o.wk, until:(d.season||1)+o.yrs-1, since:d.season||1, m:o.m}; if(o.t) deal.t=o.t;
+    if(!spAvail(d,o.k)){ d.spOff=d.spOff.filter(x=>x!==o); return 'That isn’t open to sponsors yet.'; }
+    if(!spOpen(d,o.k)){ const r=spRivalOf(d,o.k); if(r){ const err=spEnd(d,r.key,' for '+o.sp.name); if(err) return err; } }   // (v305: a taken place -- its deal ends early first)
+    const deal={sp:o.sp, wk:o.wk, until:spUntil(d,o.yrs), since:d.season||1, m:o.m}; if(o.t) deal.t=o.t;   // (v305: to the winter break or season's end; before, whole seasons)
     if(o.k==='board'){ S.ads.push(deal); adsAlong(S); } else { if(o.k==='ground') deal.ground=o.ground; S.deals[o.k]=deal; }
     d.spOff=d.spOff.filter(x=>x!==o); S.wait[o.k]=0;
-    mgNews(d,o.sp.name+' sponsor '+SP_PLACE[o.k]+(o.k==='ground'?': '+d.clubName+' now play at '+o.ground:'')+': '+spTermsBody(d,o,false)+', '+spTerm(d,o.yrs)+'.');
+    mgNews(d,o.sp.name+' sponsor '+SP_PLACE[o.k]+(o.k==='ground'?': '+d.clubName+' now play at '+o.ground:'')+': '+spTermsBody(d,o,false)+', to '+spEndLong(deal.until)+'.');
     return null; }
   function spDecline(d,id){ d.spOff=(d.spOff||[]).filter(x=>x.id!==id); }
   // A SPONSOR'S BONUS: each deal pays its fee every week (its base) and a bonus at the season's end for hitting its target
@@ -22904,16 +22966,20 @@
   function dealTier(d,m){ if(!m) return -1; const v=dealNow(d,m.k); let best=-1; m.t.forEach((x,i)=>{ if(dealHit(m.k,v,x[0])) best=i; }); return best; }
   // the season's end: each deal's bonus, its highest tier reached, into the budget (R.bonus: for the review)
   function dealBonuses(d,R){ const S=stadOf(d); R.bonus=[];
-    for(const k of Object.keys(S.deals)){ const x=S.deals[k]; if(!x.m) continue; const i=dealTier(d,x.m);
+    for(const x of [...Object.values(S.deals),...S.ads]){ if(!x.m) continue; const i=dealTier(d,x.m);   // (v305: a board's too -- v304's season targets on the boards went unpaid)
       if(i<0){ R.bonus.push({sp:x.sp.name, lbl:'not '+DEAL_MET[x.m.k].lab(x.m.t[0][0]), amt:0}); continue; }
       const amt=x.m.t[i][1]; d.budget+=amt; ledg(d,'sponsors',amt); R.bonus.push({sp:x.sp.name, lbl:DEAL_MET[x.m.k].lab(x.m.t[i][0]), amt});
       mgNews(d,x.sp.name+' pay '+d.clubName+' a bonus of '+money(amt)+': '+DEAL_MET[x.m.k].lab(x.m.t[i][0])+'.'); } }
-  // a new season: the deals that ran out with the last one end -- the names go back, the boards come down (each for
-  // the Monday papers: d.spGone)
-  function dealsExpire(d){ const S=stadOf(d), gone=d.spGone=d.spGone||[];
-    for(const k of Object.keys(S.deals)){ const x=S.deals[k]; if(x.until<d.season){ delete S.deals[k]; gone.push({k,name:x.sp.name});
+  // a new season (or the winter break, half: v305): the deals that run to it end -- the names go back, the boards come
+  // down (each for the Monday papers: d.spGone). One with a season target that ends at the winter break is paid on half
+  // of it: the counts halved, a place or a crowd as it is, half the bonus (dealHalfBonus)
+  function dealsExpire(d,half){ const S=stadOf(d), gone=d.spGone=d.spGone||[], now=(d.season||1)-(half?0.5:1), out=x=>x.until<=now+1e-9;
+    for(const k of Object.keys(S.deals)){ const x=S.deals[k]; if(out(x)){ if(half) dealHalfBonus(d,x); delete S.deals[k]; gone.push({k,name:x.sp.name});
       mgNews(d,x.sp.name+'’s deal for '+SP_PLACE[k]+' has run out'+(k==='ground'?': the ground is '+groundDefault(d.clubName)+' again':'')+'.'); } }
-    S.ads=S.ads.filter(a=>{ if(a.until>=d.season) return true; gone.push({k:'board',name:a.sp.name}); mgNews(d,a.sp.name+'’s board has come down: their deal has run out.'); return false; }); }
+    const n=S.ads.length; S.ads=S.ads.filter(a=>{ if(!out(a)) return true; if(half) dealHalfBonus(d,a); gone.push({k:'board',name:a.sp.name}); mgNews(d,a.sp.name+'’s board has come down: their deal has run out.'); return false; });
+    if(S.ads.length!==n) adsAlong(S); }
+  function dealHalfBonus(d,x){ if(!x.m) return; const m={k:x.m.k, t:x.m.t.map(([v,a])=>[x.m.k==='pos'||x.m.k==='crowd'?v:Math.ceil(v/2), r10(a/2)])}, i=dealTier(d,m); if(i<0) return;
+    const amt=m.t[i][1]; d.budget+=amt; ledg(d,'sponsors',amt); mgNews(d,x.sp.name+' pay '+d.clubName+' a bonus of '+money(amt)+' as their deal ends at the winter break: '+DEAL_MET[m.k].lab(m.t[i][0])+' by the half.'); }
   function boardBuy(d){ stadOf(d); return 'The boards come part by part: the Stadium’s Stands.'; }
   function stadUpgrade(d){ const why=stadBlock(d); if(why) return why; const S=stadOf(d), nx=STAD_PLAN[S.lvl+1];   // (v281: the parts it needs built first)
     d.budget-=nx.cost; ledg(d,'building',-nx.cost); S.lvl++; stadOf(d); d.capacity=stadCapOf(S);   // (v264: in the books' building, as the other buildings are)
@@ -23524,8 +23590,8 @@
     let h='<div class="tplWell sgWell"><span><i class="hic" data-ic="seats"></i>'+mgEsc(nm)+'</span><button class="sgBack" data-stad="stand" data-id=""><i class="hic" data-ic="back"></i>THE GROUND</button></div>';
     h+='<div class="sgRows2">'+row('seats','SEATS',has?(stTerr(S,id)?'<em>TERRACE</em>':'')+'<b>'+seats.toLocaleString()+'</b>':'<b class="warn">NOT BUILT</b>',has?capFirst(the)+': '+seats.toLocaleString()+' seats'+(cut.length?' ('+cut.join(' and ')+' among them)':'')+(stTerr(S,id)?', a terrace.':'.'):capFirst(the)+' isn’t built yet: its parts are below.')
       +row('fans','LAST CROWD',G&&has?'<b class="'+(pct>=95?'good':pct<50?'warn':'')+'">'+(lv<3?'':G.att.toLocaleString()+' · ')+pct+'%</b>':'<b>—</b>',G&&has?(lv<3?'The last home game: the ground '+pct+'% full.':'The last home game: '+G.att.toLocaleString()+' in '+the+', '+pct+'% of its '+G.cap.toLocaleString()+' seats to sell.'):'Nobody’s sat in '+the+' at a home game yet.')
-      +(id!=='C'?row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+spAmtTxt(deal).toUpperCase()+' · S'+deal.until+'</b>':spOpen(d,id)?'<b class="good">FREE</b>':'<b class="warn">SECOND TIER</b>',
-      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till the end of season '+deal.until+'.':spOpen(d,id)?'Its name is open to sponsors: they call in Monday’s papers (the Stadium’s Sponsors).':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
+      +(id!=='C'?row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+spAmtTxt(deal).toUpperCase()+' · '+spEndShort(deal.until)+'</b>':spOpen(d,id)?'<b class="good">FREE</b>':'<b class="warn">SECOND TIER</b>',
+      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till '+spEndLong(deal.until)+'.':spOpen(d,id)?'Its name is open to sponsors: they call in Monday’s papers (the Stadium’s Sponsors).':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
       +row('ticket','BOARDS','<div class="sgAds">'+ads.map(a=>spChip(a.sp)).join('')+Array.from({length:Math.max(0,nb-ads.length)},()=>'<span class="sgFree">FREE</span>').join('')+'</div><b>'+ads.length+' OF '+nb+'</b>',
       'Ad boards along it: '+ads.length+' of '+nb+' taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+spTermsBody(d,a,false)).join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in Monday’s papers. More come with its parts.')+'</div>';
     const P=PARTS.filter(p=>p.st===id&&p.lv<=Math.min(STAD_MAX,lv+1));
@@ -23545,17 +23611,22 @@
       h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: about '+money(f.dealsWk+f.boardsWk)+' a week as things stand, the boards and the deals. They pay by results: each deal’s terms are under it.'],['PARTNERS',money(f.sponsorWk)+'/wk','The club’s partners pay '+money(f.sponsorWk)+' a week: the same all season, more the higher the league.'],
         ['TV',money(f.broadcastWk)+'/wk','TV pays '+money(f.broadcastWk)+' a week, more the higher the league and your place in it.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b></div>').join('')+'</div>';
       const view=MGUI.spView==='offers'?'offers':'now', mine=[];
-      if(S.deals.kit) mine.push(['kit','SHIRT',S.deals.kit]);
-      for(const x of STANDS) if(S.deals[x.id]) mine.push([x.id,x.n.toUpperCase(),S.deals[x.id]]);
-      if(S.deals.ground) mine.push(['ground','GROUND',S.deals.ground]);
-      for(const a of S.ads) mine.push(['board','BOARD',a]);
-      h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/'+(view==='now'?'Sponsors':'Offers')+'">';   // (v259: in a box, paged)
+      if(S.deals.kit) mine.push(['kit','SHIRT',S.deals.kit,'kit']);
+      for(const x of STANDS) if(S.deals[x.id]) mine.push([x.id,x.n.toUpperCase(),S.deals[x.id],x.id]);
+      if(S.deals.ground) mine.push(['ground','GROUND',S.deals.ground,'ground']);
+      S.ads.forEach((a,i)=>mine.push(['board','BOARD',a,'b'+i]));
+      if(MGUI.spEnd&&!spDealAt(d,MGUI.spEnd)) MGUI.spEnd=null;
+      h+='<div class="tplBox tplRows stBox tplScrolls spBox">';   // (v259: in a box, paged; v305: it scrolls)
       h+='<div class="spSeg"><button class="spSegB'+(view==='now'?' on':'')+'" data-stad="spview" data-v="now"><i class="hic" data-ic="sponsor"></i>YOUR SPONSORS · '+mine.length+'</button>'
         +'<button class="spSegB'+(view==='offers'?' on':'')+(off.length?' new':'')+'" data-stad="spview" data-v="offers"><i class="hic" data-ic="mail"></i>OFFERS · '+off.length+'</button></div>';
       if(view==='now'){
+        h+='<div class="tplScroll plPane" data-pl="ST:stadium/Sponsors">';
         if(!mine.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('Nobody sponsors the club yet: firms call in Monday’s papers about the places that are open, and their offers wait under OFFERS.')+'">NO SPONSORS YET</span></div>';
-        for(const [k,lbl,x] of mine) h+='<div class="spDeal fitWhole"><div class="spRow"><span class="k">'+lbl+'</span>'+spChip(x.sp)+'<span class="v">'+mgEsc(k==='ground'?x.ground:x.sp.name)+(k==='board'&&x.at?' <span class="sub">· '+mgEsc(standAlong(x.at))+'</span>':'')+'</span>'+tier(x,k)+'<span class="amt">'+spAmtTxt(x)+' · S'+x.until+'</span></div>'
-          +(x.t?'<div class="spBonus spTerms r'+SP_TERMS[x.t.k].risk+'">'+spTermsTxt(d,x,true)+'</div>':'')+(x.m?'<div class="spBonus">BONUS · '+dealMetTxt(x.m)+dealNowTxt(d,x.m.k)+'</div>':'')+'</div>';   // (v304: a deal and its lines, on one page)
+        for(const [k,lbl,x,key] of mine){ const q=MGUI.spEnd===key, c=spBreak(d,x), wl=Math.round(Math.max(0,x.until-spNowT(d))*MG_MD);   // (v305: END, then PAY to be sure)
+          h+='<div class="spDeal fitWhole"><div class="spRow"><span class="k">'+lbl+'</span>'+spChip(x.sp)+'<span class="v">'+mgEsc(k==='ground'?x.ground:x.sp.name)+(k==='board'&&x.at?' <span class="sub">· '+mgEsc(standAlong(x.at))+'</span>':'')+'</span>'+tier(x,k)+'<span class="amt">'+spAmtTxt(x)+' · '+spEndShort(x.until)+'</span></div>'
+          +(q?'<div class="spBonus spEndL spEndQ"><span>ENDING IT EARLY COSTS '+money(c).toUpperCase()+': '+Math.round(SP_BREAK*100)+'% OF ITS '+kPrice(x.wk||0)+' FEE FOR EACH OF THE '+wl+' LEAGUE WEEKS LEFT</span><button class="spMini spPay" data-stad="spendgo" data-key="'+key+'">PAY '+kPrice(c)+'</button><button class="spMini" data-stad="spendno">KEEP</button></div>'
+            :'<div class="spBonus spEndL"><span>RUNS TO '+spEndLong(x.until).toUpperCase()+'</span><button class="spMini" data-stad="spend" data-key="'+key+'">END EARLY</button></div>')
+          +(x.t?'<div class="spBonus spTerms r'+SP_TERMS[x.t.k].risk+'">'+spTermsTxt(d,x,true)+'</div>':'')+(x.m?'<div class="spBonus">BONUS · '+dealMetTxt(x.m)+dealNowTxt(d,x.m.k)+'</div>':'')+'</div>'; }   // (v304: a deal and its lines, on one page)
         const open=[], shut=[], fb=S.boards-S.ads.length;
         if(fb>0) open.push([fb+(fb>1?' BOARDS':' BOARD'),fb+' of the '+S.boards+' ad boards round the pitch '+(fb>1?'are':'is')+' bare. More boards come part by part: the Stadium’s Stands.']);
         if(!S.deals.kit) (spOpen(d,'kit')?open:shut).push(spOpen(d,'kit')?['SHIRT','The shirt is open to sponsors.']:['SHIRT · CABIN','The shirt is open to sponsors once you move into the cabin (clubhouse 2).']);
@@ -23564,14 +23635,20 @@
         if(t2.length<STANDS.length) shut.push(['STANDS · SECOND TIER','A stand’s name, once it has its second tier (the Park, level 3, on).']);
         if(!S.deals.ground) (S.lvl>=4?open:shut).push(S.lvl>=4?['GROUND',groundName(d)+': its name is open to sponsors.']:['GROUND · COVERED STANDS',groundName(d)+': its name, once the stands are covered (the ground’s level 4).']);
         if(open.length||shut.length) h+='<div class="spRow spOpenRow"><span class="k">OPEN</span><span class="v">'+open.map(o=>'<span class="clChip" data-xpl="'+xq(o[1])+'">'+o[0]+'</span>').join('')+shut.map(o=>'<span class="clChip warn" data-xpl="'+xq(o[1])+'">'+o[0]+'</span>').join('')+'</span></div>';
+        h+='</div><div class="plFade end"><b class="plMore"></b></div>';
       } else {
         h+='<div class="bpSect">WHO CALLS</div>';
         h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you, in Monday’s papers: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
           +SP_SIZES.map((z,i)=>'<span'+(i===sz?' class="on"':'')+'>'+z.n.toUpperCase()+'</span>').join('')+'</span><span>STANDING <b>'+Math.round(st)+'</b>'+(nxt!=null?' · <b>'+nxt+'</b> FOR '+SP_SIZES[sz+1].n.toUpperCase():'')+'</span></div>';   // (v175: the firms' sizes, the one calling lit, where you stand and the next one's mark -- J4)
-        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call in Monday’s papers about the places that are open, now and then, and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
-        for(const o of off) h+='<div class="spDeal fitWhole"><div class="spRow">'+spChip(o.sp)+'<span class="v">'+mgEsc(o.sp.name)+' <span class="sub">'+mgEsc(SP_PLACE[o.k])+(o.ground?' · “'+mgEsc(o.ground)+'”':'')+'</span></span><span class="amt">'+spAmtTxt(o)+' · S'+((d.season||1)+o.yrs-1)+'</span>'
+        h+='<div class="tplScroll plPane" data-pl="ST:stadium/Offers">';   // (v305: the offers scroll under WHO CALLS; they went over pages)
+        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call in Monday’s papers about the places that are open, now and then (now and then a rival about one that’s taken), and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
+        for(const o of off){ const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
+          h+='<div class="spDeal fitWhole"><div class="spRow">'+spChip(o.sp)+'<span class="v">'+mgEsc(o.sp.name)+' <span class="sub">'+mgEsc(SP_PLACE[o.k])+(o.ground?' · “'+mgEsc(o.ground)+'”':'')+'</span></span><span class="amt">'+spAmtTxt(o)+' · '+spEndShort(u)+'</span>'
           +'<button class="stadBtn" data-stad="spsign" data-id="'+o.id+'">SIGN</button><button class="stadBtn" data-stad="spno" data-id="'+o.id+'">NO</button></div>'
-          +(o.t?'<div class="spBonus spTerms r'+SP_TERMS[o.t.k].risk+'">'+spTermsTxt(d,o,true)+'</div>':'')+(o.m?'<div class="spBonus">BONUS · '+dealMetTxt(o.m)+'</div>':'')+'</div>';
+          +'<div class="spBonus spLen" data-xpl="'+xq('How long the deal runs: half a season to four, to the winter break or the season’s end after it. A longer deal pays a little less a week, a shorter one a little more. Ending it early costs '+Math.round(SP_BREAK*100)+'% of its fee for every league week it has left.')+'">LENGTH <button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="-1"'+(o.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(o.yrs)+'</b><button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="1"'+(o.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button><span>TO '+spEndLong(u).toUpperCase()+'</span></div>'
+          +(r?'<div class="spBonus spRep">REPLACES '+mgEsc(r.x.sp.name.toUpperCase())+(o.k==='board'?'’S BOARD':'')+' · '+money(spBreak(d,r.x)).toUpperCase()+' TO END THEIR DEAL</div>':'')
+          +(o.t?'<div class="spBonus spTerms r'+SP_TERMS[o.t.k].risk+'">'+spTermsTxt(d,o,true)+'</div>':'')+(o.m?'<div class="spBonus">BONUS · '+dealMetTxt(o.m)+'</div>':'')+'</div>'; }
+        h+='</div><div class="plFade end"><b class="plMore"></b></div>';
       }
       h+='</div>';
     } else {
@@ -23599,6 +23676,10 @@
     else if(action==='board') err=boardBuy(d);
     else if(action==='spsign') err=spSign(d,+ds.id);
     else if(action==='spno') spDecline(d,+ds.id);
+    else if(action==='splen'){ const o=(d.spOff||[]).find(x=>x.id===+ds.id); if(o) spLenSet(o,o.yrs+0.5*(+ds.dir)); }   // (v305: a deal's length, before you sign)
+    else if(action==='spend') MGUI.spEnd=ds.key;
+    else if(action==='spendno') MGUI.spEnd=null;
+    else if(action==='spendgo'){ MGUI.spEnd=null; err=spEnd(d,ds.key); }
     if(err) stadNote=err;
     mgSave(d); mgRerender(); }
 
@@ -24258,7 +24339,7 @@
   // loanee, listed. A word only when there's something to do about him (o.tags: DEAL ENDS, NEW DEAL, UNSETTLED, BUYBACK,
   // OUT 3W, WANTED -- plSt). The rest is on his card.
   function plMor(p){ const m=p.mor??MOR0, n=clamp(Math.round(m/2),0,5); let h='<span class="mor" title="mood '+m.toFixed(1)+'" style="color:'+morCol(m)+'">'; for(let i=0;i<5;i++) h+='<i'+(i<n?' class="on"':'')+'></i>'; return h+'</span>'; }
-  function plFit(p){ const c=condOf(p); return '<span class="fit" title="fitness '+Math.round(c*100)+'%"><i style="width:'+Math.round(c*100)+'%;background:'+(c>=0.9?'var(--good)':c>=0.75?'var(--warn)':'var(--bad)')+'"></i></span>'; }
+  function plFit(p){ const c=condOf(p); return '<span class="fit" title="fitness '+Math.round(c*100)+'%'+(wearOf(p)>=WEAR_SHOW?', worn down':'')+'"><i style="width:'+Math.round(c*100)+'%;background:'+(c>=0.9?'var(--good)':c>=0.75?'var(--warn)':'var(--bad)')+'"></i></span>'; }
   const plSt=(w,k)=>'<span class="plSt'+(k?' '+k:'')+'">'+w+'</span>';
   function mgRow(d,p,o){ const mine=(d.roster||[]).includes(p)||(d.youth||[]).includes(p);
     return '<button class="mgRow pl'+(o.sel?' on':'')+(o.edge?' '+o.edge:'')+'" data-mg="sel" data-pid="'+p.id+'"><span class="pos pc '+(p.role||'')+'">'+(p.subRole||p.role)+'</span>'
@@ -24503,7 +24584,7 @@
       +kv('star','Rating',ovrShownOf(p)+trendHtml(p),'Rated '+ovrShownOf(p)+(pot&&pot!=='?'?'; he could be '+pot+'.':'.'))
       +kv('morale','Mood',m.toFixed(1),'His mood, 1 to 10: '+morWord(m).toLowerCase()+' ('+m.toFixed(1)+').',morCol(m))
       +(p.inj?kv('injury','Fitness','OUT '+injShort(p.inj.d).toUpperCase(),'Injured: '+INJ_NAME[p.inj.k]+', '+injWeeks(p.inj.d)+'.','var(--bad)')
-        :kv('fitness','Fitness',Math.round(c*100)+'%','Fitness: '+Math.round(c*100)+'%.',c>=0.9?'var(--good)':c>=0.75?'var(--warn)':'var(--bad)'))
+        :kv('fitness','Fitness',Math.round(c*100)+'%'+(wearOf(p)>=WEAR_SHOW?' · WORN':''),'Fitness: '+Math.round(c*100)+'%.'+wearTxt(p),c>=0.9?'var(--good)':c>=0.75?'var(--warn)':'var(--bad)'))
       +kv('wage','Wage',money(p.wage)+'/wk','His wage: '+money(p.wage)+' a week; he’s worth '+money(mgValue(d,p))+'.')
       +kv('contract','Deal',deal,dealX,ends&&!p.loan?'var(--warn)':'')
       +'<div class="sqFoot"><button class="tplBtn" data-mg="sqsell" data-pid="'+p.id+'"><i class="hic" data-ic="price"></i>SELL</button>'
@@ -24632,13 +24713,13 @@
       h+=kv('star','Rating',ovrShownOf(p)+trendHtml(p),'Rated '+ovrShownOf(p)+'.')
         +kv('upgrade','Could be',pot,'What he could become, as near as your coaches can tell: '+pot+'.','var(--good)')
         +kv('morale','Mood',m.toFixed(1),'His mood, 1 to 10: '+morWord(m).toLowerCase()+'.',morCol(m))
-        +kv('fitness','Fitness',Math.round(cd*100)+'%','Fitness: '+Math.round(cd*100)+'%.',cd>=0.9?'var(--good)':cd>=0.75?'var(--warn)':'var(--bad)');
+        +kv('fitness','Fitness',Math.round(cd*100)+'%','Fitness: '+Math.round(cd*100)+'%.'+wearTxt(p),cd>=0.9?'var(--good)':cd>=0.75?'var(--warn)':'var(--bad)');
       foot=btn(false,'data-mg="ryouth" data-pid="'+p.id+'"','close','RELEASE')+btn(true,'data-mg="promote" data-pid="'+p.id+'"','upgrade','PROMOTE'); }
     else { const m=p.mor??MOR0, cd=condOf(p), L=d.listed[p.id], O=(d.offers||[]).filter(o=>o.pid===p.id&&d.world.clubs[o.club]);
       h+=kv('star','Rating',ovrShownOf(p)+trendHtml(p),'Rated '+ovrShownOf(p)+'.')
         +kv('price',L?'Listed':'Worth',money(L||mgValue(d,p)),L?'On the transfer list at '+money(L)+'.':'What he’s worth: '+money(mgValue(d,p))+'.',L?'var(--warn)':'')
         +kv('morale','Mood',m.toFixed(1),'His mood, 1 to 10: '+morWord(m).toLowerCase()+'.',morCol(m))
-        +kv('fitness','Fitness',Math.round(cd*100)+'%','Fitness: '+Math.round(cd*100)+'%.',cd>=0.9?'var(--good)':cd>=0.75?'var(--warn)':'var(--bad)');
+        +kv('fitness','Fitness',Math.round(cd*100)+'%','Fitness: '+Math.round(cd*100)+'%.'+wearTxt(p),cd>=0.9?'var(--good)':cd>=0.75?'var(--warn)':'var(--bad)');
       if(p.hometown) h+='<div class="mgHint mkHome">'+HOME_MSG+'</div>';
       else foot=O.length?btn(true,'data-mside="deal"','bid',O.length+' BID'+(O.length>1?'S':'')+' FOR HIM'):L?btn(false,'data-mg="unlist" data-pid="'+p.id+'"','','TAKE HIM OFF')
         :btn(false,'data-mside="deal"','price','SET A PRICE')+btn(true,'data-mg="list" data-pid="'+p.id+'"','','PUT UP FOR SALE'); }
@@ -24842,7 +24923,8 @@
       w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Stadium')); } }
     if(mgWindowOpen(d)&&lvOf(d,'market')&&!isDeadline(d)){ const wl=mgWindowWeeks(d); if(wl<=2) w.push(info('The transfer window shuts '+(wl<=1?'this week':'in two weeks'))); }
     { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Squad')); }
-    { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Training')); }
+    { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Training'));
+      const worn=mgStarters(d).filter(p=>condOf(p)>=0.7&&wearOf(p)>=0.5).length; if(worn&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(worn+' of your nine '+(worn>1?'are':'is')+' worn down by game after game: a game out clears half of it')); }   // (v305)
     { const tm=d.tm??MOR0; if(tm<4.5||tm>=8) w.push((tm<4.5?bad:info)('The dressing room is '+tmWord(tm))); }
     { const out=d.roster.filter(p=>p.wantsOut); if(out.length) w.push(info(out.map(p=>surname(p.name)).join(', ')+(out.length>1?' want':' wants')+' to leave')); }
     { const hurt=d.roster.filter(p=>p.inj); if(hurt.length) w.push(bad('✚ '+hurt.map(p=>surname(p.name)+' '+injShort(p.inj.d)).join(', ')+(mgStarters(d).some(p=>p.inj)?' — in your nine':''))); }

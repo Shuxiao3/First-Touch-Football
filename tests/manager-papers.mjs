@@ -123,7 +123,7 @@ await toPaper(/A SPONSOR CALLS/);
 const spTxt = await top(); await press('spsign');
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d); return { ads:S.ads.map(a=>a.sp.name+' $'+a.wk), wk:computeFinance(d).boardsWk, drawn:groundOfYours(d).boards.map(b=>b.short), offers:d.spOff.length }; })()`);
 info('the sponsor: ' + JSON.stringify({ spTxt: spTxt.split('\n'), r }));
-ok(/A local business/.test(spTxt) && /an ad board/.test(spTxt) && /STEADY\s*SAFE/.test(spTxt) && /They’d pay \$[\d.]+K a week, and \$[\d.]+K for every league point/.test(spTxt) && /TILL\s*S1/.test(spTxt)   /* (v176: a chip each) */ && r.ads.length === 1 && r.wk > 0 && r.drawn[0] !== 'YOUR AD HERE' && r.offers === 0,
+ok(/A local business/.test(spTxt) && /an ad board/.test(spTxt) && /STEADY\s*SAFE/.test(spTxt) && /They’d pay \$[\d.,]+K? a week, and \$[\d.,]+K? for every league point/.test(spTxt) && /TILL\s*(MID-)?S[12]/.test(spTxt) && /FOR\s*−\s*(½ YR|1 YR|1½ YRS)\s*\+\s*TO THE (END|WINTER BREAK) OF SEASON [12]/.test(spTxt)   /* (v176: a chip each) */ && r.ads.length === 1 && r.wk > 0 && r.drawn[0] !== 'YOUR AD HERE' && r.offers === 0,
   'a sponsor calls -- a local business for the ad board ("' + spTxt.split('\n')[1] + '") -- a steady deal (v304: some every week, the rest by the league points) -- SIGN, and its name\'s on the board (' + r.ads[0] + ')');
 // a man who's come on: a new deal
 const n7 = await K('CAREER.data.roster[6].name'), w7 = await K('mgRenewWage(CAREER.data,CAREER.data.roster[6])');

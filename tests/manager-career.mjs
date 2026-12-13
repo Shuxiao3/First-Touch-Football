@@ -34,7 +34,7 @@ src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }
   + 'get DECO_SHOP(){ return DECO_SHOP; }, get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, get PLACE(){ return PLACE; }, set fix(v){ careerFix=v; }, '
   + 'mgFreeAsk, mgDemand, mgNewFreeAgent, mgIdleYear, mgSetOvr, devTick, devUnpack, mgToFree, mgRerender, get MGUI(){ return MGUI; }, ensureLineup, careerLineupYours, get MG_MAX(){ return MG_MAX; }, '
   + 'mgAiBids, mgRenew, ddDay, mgFaKept, FREE_OVER, FREE_OVER_MAX, FA_GROWN, '
-  + 'mgCupsStart, condOf, condTire, condCost, COND_DAY, mgRest, mgNewFixtures, mgAutoLineup, mgPlayoffsOut, get CUP_CAL(){ return CUP_CAL; }, MG_LEVEL, EURO_CLUBS, MG_LEAGUE, mgEuroClubs, mgEuro, STARS, STAR_KEYS, styleOf, '
+  + 'mgCupsStart, condOf, condTire, condCost, COND_DAY, mgRest, spUntil, spBreak, wearOf, mgWearOff, mgTireGame, WEAR_GAME, WEAR_SLOW, WEAR_OFF, mgNewFixtures, mgAutoLineup, mgPlayoffsOut, get CUP_CAL(){ return CUP_CAL; }, MG_LEVEL, EURO_CLUBS, MG_LEAGUE, mgEuroClubs, mgEuro, STARS, STAR_KEYS, styleOf, '
   + 'get G(){ return MATCH_GROUND; }, get V(){ return VENUE; }, get T(){ return TEAM; }};\n' + anchor);
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-mgr-')), 'classic.html');
 writeFileSync(copy, src);
@@ -285,8 +285,8 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, S = M.stadOf(d), out = 
   const b0 = d.budget; out.board = M.boardBuy(d); out.boardCost = b0 - d.budget; out.boardsN = S.boards; out.bare = M.computeFinance(d).boardsWk;
   const ob = offer('board'); out.bsign = M.spSign(d, ob.id); out.bagain = M.spSign(d, ob.id); out.boardWk = [M.spWeekExp(d, S.ads[0]), M.computeFinance(d).boardsWk, S.ads.length, S.ads[0].t && S.ads[0].t.k];   /* (v304: a local firm's a steady deal -- about this a week, as things stand) */
   out.kitShut = M.spOpen(d, 'kit'); const ok0 = offer('kit'); out.kitNo = M.spSign(d, ok0.id);
-  d.season = 2; out.kitStill = M.spOpen(d, 'kit'); d.lv = d.lv || {}; d.lv.club = 2; out.kitOpen = M.spOpen(d, 'kit'); const ok1 = offer('kit');   /* (v108: the cabin opens the shirt, not the second season) */ out.sign = M.spSign(d, ok1.id); out.deal = S.deals.kit && { wk: S.deals.kit.wk, until: S.deals.kit.until, yrs: ok1.yrs, s: d.season };
-  const ok2 = offer('kit'); out.again = M.spSign(d, ok2.id);
+  d.season = 2; out.kitStill = M.spOpen(d, 'kit'); d.lv = d.lv || {}; d.lv.club = 2; out.kitOpen = M.spOpen(d, 'kit'); const ok1 = offer('kit');   /* (v108: the cabin opens the shirt, not the second season) */ const exp = M.spUntil(d, ok1.yrs); out.sign = M.spSign(d, ok1.id); out.deal = S.deals.kit && { wk: S.deals.kit.wk, until: S.deals.kit.until, yrs: ok1.yrs, s: d.season, exp };
+  const ok2 = offer('kit'), first = S.deals.kit, cost = M.spBreak(d, first), bk = d.budget = Math.max(d.budget, cost + 1); out.again = M.spSign(d, ok2.id); out.over = S.deals.kit !== first && bk - d.budget === cost;   // (v305: a second replaces it, the first ended early at its price)
   const oe = offer('E'); out.east = M.spSign(d, oe.id);
   S.lvl = 4; const og = offer('ground'); out.gsign = M.spSign(d, og.id); out.gname = M.groundOfYours(d).name; out.gwant = og.ground;
   const f2 = M.computeFinance(d); out.dealsWk = f2.dealsWk; out.sumWk = [M.spWeekExp(d, S.deals.kit) + M.spWeekExp(d, S.deals.ground), f2.poolWk, f2.sponsorWk + f2.broadcastWk + f2.boardsWk + f2.dealsWk + f2.shirtWk];
@@ -307,8 +307,8 @@ ok(/^First build 3 more parts/.test(r.needs) && /costs \$500,000/.test(r.poor) &
   'the next level (four stands, 3,600 seats) waits for the parts it needs ($330,000: the South bleachers and the two extensions), then costs $500,000 -- and waits till you have it');
 ok(/part by part/.test(r.board) && r.boardCost === 0 && r.boardsN === 1 && r.bare === 0, 'no boards to buy here: they\'re parts of the stands (one at level 2 till one\'s bought), bare');
 ok(r.bsign === null && /gone/.test(r.bagain) && r.boardWk[0] === r.boardWk[1] && r.boardWk[2] === 1 && r.boardWk[3] === 'steady', 'a local firm\'s offer for a board signed: a steady deal (v304), about ' + r.boardWk[0] + ' a week in the books; the same offer twice, no');
-ok(!r.kitShut && /isn’t open/.test(r.kitNo) && !r.kitStill && r.kitOpen && r.sign === null && r.deal && r.deal.until === r.deal.s + r.deal.yrs - 1 && /already/.test(r.again),
-  'the shirt: shut to sponsors on the shed ("' + r.kitNo + '") and still in the second season; open once you move into the cabin (v108); one signed, and then it\'s taken');
+ok(!r.kitShut && /isn’t open/.test(r.kitNo) && !r.kitStill && r.kitOpen && r.sign === null && r.deal && r.deal.until === r.deal.exp && r.deal.until >= r.deal.s - 0.5 && r.again === null && r.over,
+  'the shirt: shut to sponsors on the shed ("' + r.kitNo + '") and still in the second season; open once you move into the cabin (v108); one signed, to ' + r.deal.until + ' (v305: to a winter break or a season\'s end); a second signed over it ends the first early, at its price');
 ok(/isn’t open/.test(r.east) && r.gsign === null && r.gname === r.gwant, 'no East End to name at level 2; with four stands, the ground renamed for its sponsor (' + r.gname + ')');
 ok(r.sumWk[1] === r.sumWk[2] && r.dealsWk === r.sumWk[0], 'the deals in the week\'s books (about what they pay, as things stand: v304), with the partners, TV, boards and shirt sales');
 ok(r.home.lvl === 4 && r.home.boards === r.home.want && r.home.bare === r.home.want - 1 && r.home.venue === r.gname && r.home.kit.length === 5,
@@ -697,23 +697,29 @@ const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], ki
     kick.push(M.mgStarters(d).filter(p => !p.inj && !(p.injB > 0)).map(p => [M.condOf(p), M.condCost(p)])); seq.push(g.kind === 'cup' ? g.key + g.r + '@' + (d.md - 1) : g.kind[0] + d.md);
     if(g.kind === 'cup' && !hub){ M.mgSave(d); M.renderHub(); hub = (document.querySelector('#chNextB .chNgS') || {}).textContent || ''; }   // (v244: the hub's NEXT GAME box)
     M.mgPlayGame(d, null, null); if(g.kind === 'cup' && d.ledger[0] && d.ledger[0].cup) ledgerCup = true; }   // (the books keep the last twelve: looked at as it's played)
-  M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]);
-  return { seq, hub, avg: all.reduce((a, b) => a + b, 0) / all.length, low: Math.min(...all), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
+  M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]), mean = a => a.reduce((t, b) => t + b, 0) / a.length;
+  return { seq, hub, avg: mean(all), low: Math.min(...all), early: mean(kick.slice(1, 6).flat().map(e => e[0])), late: mean(kick.slice(-6).flat().map(e => e[0])), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
     runs: (d.review && d.review.cups || []).map(x => x.join(' ')).join(', '), ledgerCup }; });
 r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { vet: 2, kid: 2, phone: 2 };
   const p = d.roster[d.lineup.atk[0]]; p.pk = []; M.condTire(p, 1); out.after = +M.condOf(p).toFixed(3);   // (v234: without his perks -- Reliable would get his legs back quicker: see classic-perks)
-  d.lv.physio = 0; M.mgRest(d, 1); out.day0 = +(M.condOf(p) - out.after).toFixed(3);
+  out.wear = +(M.wearOf(p) / M.condCost(p)).toFixed(3);   // (v305: a game's wear, as a share of what it cost him)
+  delete p.wear; d.lv.physio = 0; M.mgRest(d, 1); out.day0 = +(M.condOf(p) - out.after).toFixed(3);
   d.lv.physio = 4; M.mgRest(d, 1); out.day4 = +(M.condOf(p) - out.after - out.day0).toFixed(3); d.lv.physio = 0;
-  p.cond = 0.6; out.entry = M.careerLineupYours(d).squad.find(e => e.lookKey === p.id).cond; delete p.cond;
+  p.cond = 0.6; out.entry = M.careerLineupYours(d).squad.find(e => e.lookKey === p.id).cond;
+  p.wear = 1; M.mgRest(d, 1); out.worn = +(M.condOf(p) - 0.6).toFixed(4);   // (v305: fully worn, a day gives back 60% less)
+  M.mgWearOff(d); out.off = M.wearOf(p); const q = d.roster.find(x => x !== p); q.wear = 0.5; const inj = d.roster.map(x => [x.inj, x.injB]), w = d.mgw; M.mgTireGame(d, d.clubId, [p], false);
+  out.sat = M.wearOf(q); out.played = M.wearOf(p) > 0.5; d.mgw = w; d.roster.forEach((x, i) => { delete x.wear; delete x.cond; if(inj[i][0]) x.inj = inj[i][0]; else delete x.inj; if(inj[i][1] != null) x.injB = inj[i][1]; else delete x.injB; });
   out.in = ['coco', 'fashion', 'cl'].map(k => d.cup[k].in.includes(d.clubId) ? 1 : 0).join('');
   return out; });
 let sn = await season();
-info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low }));
+info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late }));
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
 ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.16) && nearC(r.day4, w4 * 0.25) && r.entry === 0.6,   // (v230-v290: a set 4.5% and 7.5% a day)
   'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16% of what he\'s short with no physio (' + Math.round(r.day0 * 1000) / 10 + '%), 25% with the best (' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
-ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.avg >= 0.85 && sn.avg <= 0.95 && sn.low >= 0.75 && sn.wins === '111',   // (v291: settling short of fresh, never run down; v230-v290: fresh for nearly every game, 98% or more)
-  'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, settle short of fresh (' + Math.round(sn.avg * 1000) / 10 + '% on average at kick-off; the most tired ' + Math.round(sn.low * 100) + '%, not run down); the cups are played above it, each to a winner');
+ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.07 && sn.late <= 0.8 && sn.low >= 0.5 && sn.wins === '111',   // (v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
+  'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
+ok(Math.abs(r.wear - 0.25) <= 0.002 && r.worn === 0.0256 && r.off === 0.5 && r.sat === 0.25 && r.played,
+  'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.56% of the 40% he\'s short, not 6.4%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
 
 await create('Cup City');
 r = await page.evaluate(() => { const M = __MG, d = M.d; d.story = { vet: 2, kid: 2, phone: 2 };
@@ -743,8 +749,8 @@ const busy = phys => page.evaluate(phys => { const M = __MG, d = M.d; d.story = 
   return d.cup.cl.in.includes(d.clubId); }, phys);
 await create('Busy Town'); const in0 = await busy(0), b0 = await season();
 await create('Busy Town'); const in4 = await busy(4), b4 = await season();
-info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low], best: [b4.seq.length, b4.avg, b4.low] }));
-ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.88 && b0.low < 0.75 && b4.avg > 0.88 && b4.avg > b0.avg + 0.04 && b4.low > b0.low,   // (v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
+info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low, b0.early, b0.late], best: [b4.seq.length, b4.avg, b4.low, b4.early, b4.late] }));
+ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.8 && b0.low < 0.6 && b4.avg > 0.74 && b4.avg > b0.avg + 0.04 && b4.low > b0.low,   // (v305: wear, never rested -- 71% and 78%; v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
   'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with no physio your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
   + Math.round(b0.low * 100) + '%; with the best physio ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
 
