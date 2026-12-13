@@ -653,6 +653,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SHORTER BUTTON MEMORY; A SHOT FROM DEEP SLOWS LIKE A PASS (v307).** PASS pressed with the ball on its way to you
+  is kept 1 s now (it was 2), and only while the ball is still coming your way: knocked off its path, left to roll on
+  past him or bobbling away for more than 0.15 s, and the press is forgotten, so a ball he picks up later is his to
+  take, not passed on first time from a press you made before. SHOOT pressed before the ball is there waits 1 s (it
+  was 1.6). A low shot no longer skids on regardless: its drag on the grass is by where it's struck. Within 31 m of
+  goal it keeps the skid it had (0.3 of a pass's drag, so it carries to goal); from 44 m out it slows on the grass as
+  a pass of the same speed does, and in between it's in between. So a shot hit by mistake in midfield dies on the
+  grass as a pass would (struck along the ground from halfway it rolled on most of the way to goal). In the air
+  nothing slows it, as before.
 - **THEY MAKE SUBS TOO; FULL-BACKS AND KEEPERS PRICED BY LEVEL (v306).** In a career match you play, the other side
   has a bench of five now (its next keeper first, then its best fit men) and makes its own subs at a break in play,
   as yours come on: a man of theirs hurt goes at the first break, for the bench's best at his spot; a tired one
@@ -1636,7 +1645,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   keeper from up the pitch went to him from 40 m and more, and a kick to nobody went 31 m whatever you did.)
 - **One-touch passing.** With a ball on its way to you, press PASS (`J`, or the PASS button, which reads 1-TOUCH),
   or tap/click a team-mate. It's played first time the moment it arrives, to the man you tapped or whoever is that
-  way, and you're on the receiver. "That way" is the stick's direction as the ball reaches you. On a phone, swiping
+  way, and you're on the receiver. It's kept 1 s, and only while the ball is still coming to him (v307: off its way
+  for 0.15 s, a deflection or a ball rolling on past him, and it's forgotten; it was kept 2 s whatever). "That way" is the stick's direction as the ball reaches you. On a phone, swiping
   off the 1-TOUCH button sets the direction instead and overrides the stick. The swipe counts as soon as it's 18 px
   long, so the ball can arrive while your finger is still down. You're put on the man it's going to (played into
   space, whoever's best placed to get to it). He takes a beat to see it's his (0.35 s at Off IQ 1, 0.15 s at 10)
@@ -1661,7 +1671,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   struck first time (or headed, at your head in their box); otherwise it's asked for (SHOT … on the screen) and your
   man goes to meet it, the stick left alone (steer him and he's yours), and strikes it first time the moment it's in
   his reach -- heads it if it gets to his head in their box -- or, if his first touch takes it, hits it at once. It
-  waits 1.6 s. Not a team-mate's ball (his knock-on, our pass on its way to him): SHOOT tells him to shoot, as before.
+  waits 1 s (v307; it was 1.6). Not a team-mate's ball (his knock-on, our pass on its way to him): SHOOT tells him to shoot, as before.
   Only a ball of theirs -- at a man's feet, in his stride, in their keeper's hands -- is a slide on the phone's SHOOT
   button, which reads SLIDE then and SHOOT otherwise. **In your own half** (your man in it) SHOOT is a slide as it was,
   whatever the ball, unless it's in his reach to strike there and then (v140): there's no shooting from there, and on
@@ -4314,6 +4324,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v307: shorter button memory; a shot's drag by where it's struck.** queueOneTouch keeps oneTouch ONE_TOUCH_MEM
+  (1 s; simNow+2 before). oneTouchStep (passStep, every frame, before crossFlush) drops it once it's not his
+  controlled man's, past until, the ball owned or in a keeper's hands, or off its way for over ONE_TOUCH_OFF (0.15 s
+  of frameDt, o.off): on its way means comingMyWay() or incomingAny() or within controlROf + ball.r + 40 of him.
+  SHOTQ_T 1.6 to 1.0. shotSkidAt(team,x,y): SHOT_SKID 0.3 within SKID_NEAR 700 px of the goal's middle, 1 from
+  SKID_FAR 1000 px, linear between; set as ball.shotSkid wherever shotT is (shootAt, the header, the shooting lab's
+  shot), and the roll's drag is P.friction × ball.shotSkid while shotT > 0 (× 0.3 before, wherever it was struck).
+  curlSwing / curlPath take the skid so a bent shot's aim allows for it. Tests: classic-memory, classic-skid.
 - **v306: their subs; full-backs and keepers by level.** aiBench(club,xi): BENCH_N of its fit men not in the nine,
   its next keeper first, then by condOvr; careerSquad takes it as a fourth argument and puts it after the nine, so
   mtBench('R') is its bench. aiSubs(ht) runs each frame after subsAtBreak (and at the half-time whistle with ht):

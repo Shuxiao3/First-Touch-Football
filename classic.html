@@ -8194,7 +8194,7 @@
         let dx=FW-ball.x, dy=tgtY-ball.y; const dd=Math.hypot(dx,dy)||1; dx/=dd; dy/=dd;
         ball.vx=dx*s.spd; ball.vy=dy*s.spd;
         ball.ownedBy=null; ball.dribbler=null; ball.cushBy=null;
-        ball.lastTouch='G'; ball.shotBy='G'; ball.shotT=1.1;
+        ball.lastTouch='G'; ball.shotBy='G'; ball.shotT=1.1; ball.shotSkid=shotSkidAt('G',ball.x,ball.y);
         endCurve();
         kdShots++; kdGoalLock=false;
         practiceT=1.7;                                   // pacing between shots
@@ -9510,7 +9510,7 @@
     const charge=kickCharge; kickCharge=0;
     doPass(charge,{thru});
   }
-  function passStep(){ if(crossPend&&performance.now()>crossPend.at) crossFlush(); actStep(); shotStep(); }   // (every frame; v139: shotStep)
+  function passStep(){ if(crossPend&&performance.now()>crossPend.at) crossFlush(); actStep(); shotStep(); oneTouchStep(); }   // (every frame; v139: shotStep; v307: oneTouchStep)
 
   // WHO YOUR PASS IS FOR (v134): the man the way you aim it -- the stick, or the way he faces -- at the range you held
   // PASS for (passRange: a tap about 12 m, held half its fill 24 m, all of it 42 m). The way you aim counts most: within
@@ -9697,11 +9697,11 @@
   // left alone; steer him and he's yours) and strikes it first time the moment it's in his reach -- heads it if it's at
   // his head in their box; if his first touch takes it, he hits it at once. Should he not get there on his feet before
   // it's away -- running from him, or one of theirs or their keeper there first -- and it's low and within his sliding
-  // reach, he slides in and strikes it (the sliding finish, slideShotFor). Asked for, it waits SHOTQ_T. (It was a slide
+  // reach, he slides in and strikes it (the sliding finish, slideShotFor). Asked for, it waits SHOTQ_T (v307: 1 s; 1.6 before). (It was a slide
   // tackle on a phone, whatever the ball, unless it was at your feet or in your reach that moment -- and on the keyboard
   // nothing at all: SHOOT told a team-mate near it to shoot.) Only a ball of theirs is a slide on SHOOT now -- and, your man
   // in his own half, any ball not in his reach (v140): no shot from there
-  const SHOTQ_T=1.6;
+  const SHOTQ_T=1.0;
   let shotQ=null;
   function shotQOK(){ const c=controlled;
     if(!c||LAB.on||practice||ball.ownedBy||gkHold||restartOn()||scoredT>0||offsideT>0||kickT>0||breakT>0||matchOver) return false;
@@ -9924,14 +9924,23 @@
   }
   function oneTouchReactOf(p){ return statLerp(statOf(p,'offIQ',P.offIQ.val),0.35,0.15); }
   // a pass asked for while the ball is still on its way to you: played first time the moment it gets there
+  // (v307) BUTTON MEMORY: a pass asked for with the ball on its way is kept ONE_TOUCH_MEM (1 s; it was 2) -- and only
+  // while it's still coming his way: off its path for more than ONE_TOUCH_OFF (a deflection, a bobble, a ball he's left
+  // to chase) and it's forgotten (oneTouchStep, every frame), so a ball he picks up later is his to take, not passed on
+  // by a press made seconds before. Shots asked for keep SHOTQ_T (1 s; it was 1.6)
+  const ONE_TOUCH_MEM=1.0, ONE_TOUCH_OFF=0.15;
   let oneTouch=null;
   function oneTouchOK(){ return !!oneTouch&&oneTouch.p===controlled&&simNow<oneTouch.until; }
+  function oneTouchStep(){ const o=oneTouch; if(!o) return;
+    if(o.p!==controlled||simNow>=o.until||ball.ownedBy||gkHold){ oneTouch=null; return; }   // (his already, or anyone's: the press is spent)
+    if(comingMyWay()||incomingAny()||dist(o.p,ball)<controlROf(o.p)+ball.r+40){ o.off=0; return; }
+    o.off=(o.off||0)+(frameDt||0.016); if(o.off>ONE_TOUCH_OFF) oneTouch=null; }
   function incomingAny(){                                       // on its way to you, along the grass or in the air
     const p=controlled; if(!p||ball.ownedBy||gkHold||ball.z>AIR_REACH+30) return false;
     return incomingToMe();
   }
   function queueOneTouch(target){
-    oneTouch={p:controlled,target:target||null,until:simNow+2}; ftAim=null; shotQ=null;
+    oneTouch={p:controlled,target:target||null,until:simNow+ONE_TOUCH_MEM}; ftAim=null; shotQ=null;
     lastGrade='ONE-TOUCH …'; gradeColor='#9dff3c'; gradeFade=0.9;
   }
   function playOneTouch(p){ const o=oneTouch; oneTouch=null; firstTouchPass({target:o.target,dir:o.dir}); }
@@ -10000,7 +10009,7 @@
     const speed=headPowerOf(p)+Math.hypot(ball.vx,ball.vy)*0.15;         // header power (Heading stat) + redirected pace
     ball.vx=ax*speed; ball.vy=ay*speed; ball.vz=30;                     // (headers go down)
     ball.cushBy=null; ball.ownedBy=null; ball.lastTouch=p.team; ball.crossT=0; p.noTouchT=Math.max(p.noTouchT||0,0.3);   // (v142: and away -- not chested down by him again as it leaves his head)
-    ball.shotBy=p.team; ball.shotT=1.0; ball.curveSpin=0; ball.curveSpinT=0;
+    ball.shotBy=p.team; ball.shotT=1.0; ball.shotSkid=shotSkidAt(p.team,ball.x,ball.y); ball.curveSpin=0; ball.curveSpinT=0;
     recordPassTeam(p.team,p); ball.kickP=null;   // (a header: never a back-pass -- see gkBackPass)
     mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots');   // (v135: a shot in the stats too -- a header on goal never was, about one and a half a match, though its goal or its save counted it on target)
     lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;
@@ -10261,9 +10270,9 @@
     // round onto the spot the swipe pointed at instead of curling off it.
     if(manual && spin && Math.abs(spin)>0.02 && curveOf(p,longShot)>0){   // (v169: at Curve 1 it goes where it's swiped, straight)
       const side=Math.sign(spin), vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600));   // (vz as struck below)
-      let force=1700*P.swipeCurl.val*curveOf(p,longShot)*Math.abs(spin), swing=curlSwing(speed,vz,distG,force,SWIPE_SPIN_T,side);
+      let force=1700*P.swipeCurl.val*curveOf(p,longShot)*Math.abs(spin), swing=curlSwing(speed,vz,distG,force,SWIPE_SPIN_T,side,shotSkidAt(p.team,ball.x,ball.y));
       // more bend than a 23 deg swing-out (a big curler from far) is toned down to fit, so it still finds the spot
-      for(let i=0;i<2&&Math.abs(swing)>0.4;i++){ force*=0.4/Math.abs(swing); swing=curlSwing(speed,vz,distG,force,SWIPE_SPIN_T,side); }
+      for(let i=0;i<2&&Math.abs(swing)>0.4;i++){ force*=0.4/Math.abs(swing); swing=curlSwing(speed,vz,distG,force,SWIPE_SPIN_T,side,shotSkidAt(p.team,ball.x,ball.y)); }
       const pre=clamp(-swing,-0.45,0.45);
       const cp=Math.cos(pre), sp=Math.sin(pre), rx=ax*cp-ay*sp, ry=ax*sp+ay*cp;
       ax=rx; ay=ry;
@@ -10278,6 +10287,7 @@
     ball.ownedBy=null;p.noTouchT=0.3;
     ball.lastTouch=p.team;
     ball.shotBy=p.team;ball.shotT=1.1;            // live shot: own team won't intercept in the box
+    ball.shotSkid=shotSkidAt(p.team,ball.x,ball.y);   // (v307: its skid by where it's struck)
     // apply the AI curl decided above (bends out to the chosen corner, past a committed keeper)
     if(curlSpin!==0){ ball.curveSpin=curlSpin; ball.curveSpinT=manual?SWIPE_SPIN_T:0.9; ball.curveK=curlK; ball.arcK=0; }
     else { ball.curveSpin=0; ball.curveSpinT=0; ball.curveK=0; }
@@ -10311,12 +10321,20 @@
   // Which way (radians, signed) a curling ball's line has swung by the time it has run `range`: fly it
   // as the physics step does (gravity and bounces, drag only near the grass -- a live shot's light drag
   // for its first 1.1 s), the curl turning its heading at force/speed rad/s exactly as applyAICurve does.
-  function curlSwing(sp,vz,range,force,spinT,side){ return curlPath(sp,vz,range,force,spinT,side,1.1).swing; }
+  function curlSwing(sp,vz,range,force,spinT,side,skid){ return curlPath(sp,vz,range,force,spinT,side,1.1,skid).swing; }
+  // (v307) A SHOT'S SKID BY WHERE IT'S STRUCK: a live shot has SHOT_SKID of the grass's drag for its first second (so one
+  // along the grass from the box or its edge still carries to goal) when it's struck within SKID_NEAR of the goal it's
+  // going at (31 m); from SKID_FAR out (44 m, near halfway) the full drag a pass has, a straight line between. So a shot
+  // hit along the grass, or not far off it, in midfield -- a mistake, or a hopeful one -- slows as a pass struck as hard
+  // does. (Before v307 every live shot skidded for 1.1 s wherever it was struck: from halfway, a shot along the grass
+  // rolled about two and a half times as far as a pass hit as hard.)
+  const SHOT_SKID=0.3, SKID_NEAR=700, SKID_FAR=1000;
+  function shotSkidAt(team,x,y){ const gx=atkOf(team)>0?FW:0, d=Math.hypot(gx-x,YC-y); return SHOT_SKID+(1-SHOT_SKID)*clamp((d-SKID_NEAR)/(SKID_FAR-SKID_NEAR),0,1); }
   // ...and the rest of it: which way it's going by then (h, the same way), when (t), how far it went to get there
   // (len), and whether it got there at all. light: how long it has a live shot's lighter drag (a pass: none)
-  function curlPath(sp,vz,range,force,spinT,side,light){
+  function curlPath(sp,vz,range,force,spinT,side,light,skid){
     let x=0,y=0,z=0,h=0,t=0,len=0; const dt=1/120;
-    const frShot=Math.pow(1-P.friction.val*0.3,dt*3.2), fr=Math.pow(1-P.friction.val,dt*3.2);
+    const frShot=Math.pow(1-P.friction.val*(skid??SHOT_SKID),dt*3.2), fr=Math.pow(1-P.friction.val,dt*3.2);
     while(t<3 && x*x+y*y<range*range && sp>40){
       if(t<spinT) h-=side*force*dt/sp;
       if(z>0||vz!==0){ vz-=520*dt; z+=vz*dt; if(z<=0){ z=0; vz=vz<-40?-vz*0.45:0; } }
@@ -16470,8 +16488,8 @@
       crossBlock(ball.x-ball.vx*dt,ball.y-ball.vy*dt);    // (a cross into a man in its way: see crossBlock)
       spreadBlock(ball.x-ball.vx*dt,ball.y-ball.vy*dt);   // (a keeper down big in its way: see spreadBlock)
       ftRoundStep(dt);   // (v216: a directional touch curling round him -- its way turned after the sweeps above have read this frame's)
-      // a live shot skids with much less drag so it carries to goal; normal balls use full friction
-      const fcoef = ball.shotT>0 ? P.friction.val*0.3 : P.friction.val;
+      // a live shot skids with much less drag so it carries to goal (v307: by where it was struck -- shotSkidAt); normal balls use full friction
+      const fcoef = ball.shotT>0 ? P.friction.val*(ball.shotSkid??SHOT_SKID) : P.friction.val;
       const fr=Math.pow(1-fcoef,dt*3.2);
       if(ball.z<12&&!ball.ownedBy&&!(ball.popBy&&ball.z>1)){ball.vx*=fr;ball.vy*=fr;}   // (v276: not a ball pop in the air -- on with him)
       ball.roll+=Math.hypot(ball.vx,ball.vy)*dt*0.02;

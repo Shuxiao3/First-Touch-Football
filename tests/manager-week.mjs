@@ -137,8 +137,10 @@ ok(r.young >= Math.min(3, r.kids) - 0.01, 'a settled club starts its young: ' + 
 // --- the nine you face live are the nine they picked ---------------------------------------------------------------
 await K("(()=>{ const d=CAREER.data; d.wday='sat'; mgSave(d); renderHub(); })()");
 await page.click('#chBottom [data-mg="play"]'); await page.waitForTimeout(1200);
-r = await K(`(()=>({ live:MG_LIVE_XI&&MG_LIVE_XI.ids.slice().sort().join(), squad:SQUAD.R.map(e=>e.lookKey).sort().join(), n:SQUAD.R.length }))()`);
+r = await K(`(()=>{ const xi=SQUAD.R.slice(0,1+OUTFIELD), bench=SQUAD.R.slice(1+OUTFIELD); return { live:MG_LIVE_XI&&MG_LIVE_XI.ids.slice().sort().join(), squad:xi.map(e=>e.lookKey).sort().join(), n:xi.length,
+  bench:bench.length, apart:bench.every(e=>!MG_LIVE_XI.ids.includes(e.lookKey)) }; })()`);
 ok(r.live && r.live === r.squad && r.n === 9, 'live, they field the nine they picked (' + r.n + ')');
+ok(r.bench > 0 && r.bench <= 5 && r.apart, 'and a bench of ' + r.bench + ' behind them, none of the nine (v306: they make subs)');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

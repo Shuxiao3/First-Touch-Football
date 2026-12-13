@@ -73,7 +73,7 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, lu=ensureLineup(d), xi=[lu.
     wantsOut:run(L(2,1),()=>{ out[0].wantsOut=true; }), sad:run(L(2,1),()=>{ out[1].mor=3; }), captain:run(L(2,1),()=>{ d.cap=xi[1].id; }), mom:run(L(2,1)),
     winRun:run(L(2,1),()=>{ d.streak=4; }), lossRun:run(L(0,1),()=>{ d.lstreak=3; }), unbeaten:run(L(1,1),()=>{ d.unb=6; }),
     top:run(Object.assign(L(2,1),{pos:1}),()=>{ d.md=8; }), promo:run(Object.assign(L(2,1),{pos:2}),()=>{ d.md=8; }), playoffs:run(Object.assign(L(2,1),{pos:5}),()=>{ d.md=8; }),
-    drop:run(Object.assign(L(0,1),{pos:MG_CLUBS}),()=>{ d.md=8; d.tier=2; }), nextDerby:run(L(2,1),()=>{ d.rival=mgNextGame(d).opp; }), weekAhead:run(L(2,1)) };
+    drop:run(Object.assign(L(0,1),{pos:MG_CLUBS}),()=>{ d.md=8; d.tier=2; }), nextDerby:run(L(2,1),()=>{ d.rival=mgNextGame(d).opp; }), weekAhead:run(L(2,1),()=>{ const nx=mgNextGame(d).opp; if(d.rival===nx) d.rival=d.lg[d.tier].ids.find(id=>id!==nx&&id!==d.clubId); }) };   // (the club's own rival can be next up by chance: then it's a derby)
   const nx=mgNextGame(d), big=mgStrength(d,nx.opp)-mine>=PRESS_UPSET, win=mgWindowOpen(d);
   reset(); return { res, big, win }; })()`);
 info('the keys asked, by scene: ' + JSON.stringify(r.res));
