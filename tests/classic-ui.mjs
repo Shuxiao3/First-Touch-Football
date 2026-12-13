@@ -585,7 +585,8 @@ for(const [w, h] of SIZES){
     'his card (v312: F2, over the pitch): all of him, head to toe (' + (s1 && s1.body || []).join('x') + '), his rating, name and stars, FITNESS above the rest, the six two by two, all of it in its box, no long text');
   ok(!!s1 && s1.parts === 22 && s1.bars === 22 && !s1.open && !s1.cut.length, '...every stat of the six showing, its name and a coloured bar for each (' + (s1 && s1.parts) + '), nothing to open, no name cut short' + (s1 && s1.cut.length ? ' -- ' + s1.cut.join(', ') : ''));
   // ...WITHOUT tapped (the SHOWING chip), the pitch shows the shape without the ball (another shape: the men elsewhere)
-  const phase = async v => { if(await page.$(`#bpBody [data-ctphase="${v}"]`)){ await page.click(`#bpBody [data-ctphase="${v}"]`); await page.waitForTimeout(150); } };
+  const phase = async v => { const pl = '#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'; if(!await page.$(`#bpBody [data-ctphase="${v}"]`) && await page.$(pl)){ await page.click(pl); await page.waitForTimeout(100); }   // (v313: the SHOWING chip is on the dock's PLAN)
+    if(await page.$(`#bpBody [data-ctphase="${v}"]`)){ await page.click(`#bpBody [data-ctphase="${v}"]`); await page.waitForTimeout(150); } };
   const dots = () => page.$$eval('#bpBody .shPf .shTile.pc', ns => ns.map(e => { const r = e.getBoundingClientRect(); return { k: e.dataset.ri, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
   const def0 = await page.evaluate(() => { const M = window.__MG, d = M.d, was = d.formDef, f = Object.keys(M.FORMS).find(x => M.FORMS[x].join() !== M.FORMS[d.formation].join() && !M.ATK_ONLY.includes(x) && !M.DEF_ONLY.includes(x)); M.setCareerForm(d, 'def', f); return was; });
   await phase('atk'); await page.waitForTimeout(300);

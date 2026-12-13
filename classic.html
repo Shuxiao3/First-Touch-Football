@@ -23689,17 +23689,17 @@
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
     const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
     const P=ts.map(e=>({e, ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
-    const run=()=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, gx=w+4, gy=h+3; let worst=0;
+    const run=side=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, gx=w+4, gy=h+3; let worst=0;
       const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,y0+h,H-4); };   // (y: his feet -- the tile stands on them)
-      for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
+      if(!side) for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
       for(let it=0; it<80; it++){ worst=0;
         for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, ox=gx-Math.abs(dx), oy=gy-Math.abs(dy);
           if(ox<=0||oy<=0) continue;
-          if(ox/gx<oy/gy){ const m=ox/2+.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,ox); a.x-=s*m; b.x+=s*m; }
+          if(side||ox/gx<oy/gy){ const m=ox/2+.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,ox); a.x-=s*m; b.x+=s*m; }
           else { const m=oy/2+.1, s=dy>0||(dy===0&&j%2)?1:-1; worst=Math.max(worst,oy); a.y-=s*m; b.y+=s*m; } }
         for(const q of P) keep(q); if(worst<0.5) break; }
       return worst<0.5&&P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.35); };   // (pushed from where it stood, in the box)
-    if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); run(); } }
+    if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()) run(true); } }   // (v313: a line too tall for a short pitch even at xs staggers sideways, from where the last push left it)
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
   function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
   addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });

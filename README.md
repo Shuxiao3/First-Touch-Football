@@ -662,7 +662,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **The nine on the pitch are discs:** his face in a ring that is his fitness (green, amber under 85%, red under
     65%, running down as he tires), his rating on a badge at the shoulder, his position and surname on a plate under
     it, the plate ringed amber or red too. When a line is crowded (a 3-3-2 at 844 wide, four across the middle on a
-    phone) the discs get a size smaller, then smaller again, so every name shows and WIDTH still shows. A disc carried
+    phone) the discs get a size smaller, then smaller again, so every name shows and WIDTH still shows; on a pitch too
+    short for four stacked, the line staggers sideways instead of piling up. A disc carried
     stays a disc the size of the rest, its ring lit orange.
   - **INSTRUCTIONS are drawn on the pitch.** The nine are dots in your kit, and the sheet of instructions covers the
     half they aren't about: WITHOUT the ball over theirs, WITH BALL over ours (switched on the sheet). Each row's choices
@@ -4427,7 +4428,8 @@ test, and like the Trap Lab the values are the game's settings.
   qpmode] ✕ STOP. The discs: .selRow.shTile.pc is a ring .shFW (img.shFace) with the .shTO badge and the .shTM plate
   (.shTN, shBar); .tired and .spent recolour the ring; shFaceW. shPitchFit steps the box down to .sm (78 x 48) and then
   .xs (66 x 40) when the push can't separate them or moves one more than 0.35 of its height from where it stood (its spot
-  clamped into the box). A disc carried (the drag's clone, appended to body) takes g+sm / g+xs from its .shPf, and the sm
+  clamped into the box); if even xs leaves an overlap (four in a line on a pitch 200 px tall), run(true) carries on from
+  where the push left them, pushing every pair still overlapping sideways, so the line staggers. A disc carried (the drag's clone, appended to body) takes g+sm / g+xs from its .shPf, and the sm
   and xs rules are written :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) so they reach it;
   .shTile.pc.pxGhost has no box-shadow (a drop-shadow filter) and its .shFW the lit ring. The instructions: mgInsTab(d) returns
   .shI.<ph> with .shPf[data-shlines=ph] (shInsPf: svg.shDraw for lines and arrows, .shGh ghosts, .shThem opponents,
