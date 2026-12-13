@@ -661,11 +661,11 @@ for(const [w, h] of SIZES){
   await page.tap(`#bpBody .tpitch .ptk[data-ri="${ri}"]`); await page.waitForTimeout(100);
   const said = () => page.evaluate(() => [...document.querySelectorAll('#cTacRight .tbCard .rWhy')].map(e => e.textContent).join(' | '));   // (v152: why his number isn't his rating, under it)
   const head = await page.evaluate(() => { const h = document.querySelector('#cTacRight .mgCardHead'), nm = h.querySelector('.mgCardName'), fs = e => parseFloat(getComputedStyle(e).fontSize), o = h.querySelector('.mgCardOvr');
-    return { name: nm.textContent, oneLine: nm.getBoundingClientRect().height < fs(nm) * 2, whole: nm.scrollWidth <= nm.clientWidth + 1, amber: /var\(--warn\)/.test(o.getAttribute('style') || '') }; });
+    return { name: nm.textContent, oneLine: nm.getBoundingClientRect().height < fs(nm) * 2, whole: nm.scrollWidth <= nm.clientWidth + 1, amber: /var\(--(warn|bad)\)/.test(o.getAttribute('style') || '') }; });   // (v300: far out of position, red)
   const oopSaid = await said(); await page.tap('#bpBody .tbRight .tacBack'); await page.waitForTimeout(80);   // (v285: let him go first -- a tap on another man now swaps them)
   await page.tap('#bpBody .tpitch .ptk[data-tac="gk"]'); await page.waitForTimeout(100); const benchSaid = await said();   // (v265: the keeper, in his own spot -- the bench is Selection's)
   info('out of position: ' + JSON.stringify({ head, oopSaid, benchSaid }));
-  ok(head.oneLine && head.whole && head.amber && /^\d+ → \d+ · out of position( \| today \d+ · .+)?$/.test(oopSaid) && !/out of position|on the bench|in reserve|subbed off/.test(benchSaid),
+  ok(head.oneLine && head.whole && head.amber && /^\d+ → \d+ · (far )?out of position( \| today \d+ · .+)?$/.test(oopSaid) && !/out of position|on the bench|in reserve|subbed off/.test(benchSaid),
     '...the longest name out of position: "' + head.name + '" whole on one line, his rating amber, and why under it (v152: "' + oopSaid + '"); the keeper in goal, nothing saying so');
   const fits = sel => page.evaluate(sel => { const b = document.querySelector(sel); return b.scrollHeight <= b.clientHeight + 1 && !b.querySelector('.fitPager'); }, sel);
   // (v285: a man tapped is picked, his card on the right; ◀ INSTRUCTIONS lets him go before the next, or the two would swap)
