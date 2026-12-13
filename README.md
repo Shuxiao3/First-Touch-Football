@@ -4247,8 +4247,9 @@ test, and like the Trap Lab the values are the game's settings.
   the touch on about one in three -> none, frames inside him after it on about half -> none (classic-footwait); in two
   4-minute exhibitions, owned frames with the ball inside the carrier 809, 991 -> 35, 58, its gap off his body at pace
   (median) about 0 -> 14 px, possession changes 50, 51 -> 47, 44; classic-dribble at Dribbling 5.5: 35.2 px from his
-  middle running (20), 38.7 flat out (19.3), each knock out to 41.9 (27). Tests: classic-footwait (new); classic-dribble
-  and classic-stridefoot retuned to the new distances.
+  middle running (20), 38.7 flat out (19.3), each knock out to 41.9 (27). Computer v computer (classic-forward, 8 and 9 runs
+  of two matches): 454 -> 493 passes, 35 -> 36% back, 40 -> 39% forward. Tests: classic-footwait (new); classic-dribble
+  and classic-stridefoot retuned to the new distances; classic-forward's more forward than back now at least about even.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
