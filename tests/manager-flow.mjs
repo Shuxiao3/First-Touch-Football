@@ -66,7 +66,7 @@ ok(!(await on('ctlModal')) && (await simAt()) > t1, '...and back to the game, th
 // --- THE QUICK SUBS: anyone, tired or not -----------------------------------------------------------------------------------------
 await K(`(()=>{ for(const p of players) if(p.team==='G'){ p.staminaCap=1; p.stamina=1; } QS.open=true; qsRender(qsSuggest()); return 1; })()`);
 r = await page.innerText('#qsDrop');
-ok(/^No one’s tired yet$|^No one's tired yet$/m.test(r) && /FORCE SUB/.test(r) && !/ALL SUBS/.test(r), 'v242: the quick subs with nobody tired: just "' + r.split('\n')[0] + '" -- and FORCE SUB in place of ALL SUBS');
+ok(/^No one’s tired yet$|^No one's tired yet$/m.test(r) && /FORCE SUB/.test(r) && /ALL SUBS/.test(r) && await page.$('#qsDrop .qsRow[data-qs="force"]'), 'v242 (v309 remade): the quick subs with nobody tired: "No one’s tired yet", the most tired man\'s row to FORCE SUB, and ALL SUBS');
 // (v242) FORCE SUB: the most tired man off -- not tired enough to be offered -- for the bench's best at his spot, at the next break
 r = await K(`(()=>{ const men=players.filter(p=>p.team==='G'&&p.squadIdx!=null&&qsSlot(p.squadIdx)); men[2].staminaCap=0.95; const want=men[2].squadIdx, s=qsForce();
   const was=SUBS.G.q.length; document.querySelector('#qsDrop [data-qs="force"]').click(); const q=SUBS.G.q.slice(), done=SUBS.G.used;

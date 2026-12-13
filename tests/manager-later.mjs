@@ -1,0 +1,115 @@
+// FOOTBALL CLASSIC, PUT DOWN (v309): LATER on a transfer paper (a club's bid for one of yours, an answer to one of your
+// bids, a youngster on a buyback clause, a loan either way) takes it off the pile and puts it down in Transfers: at the
+// top of its Offers tab, PUT DOWN and how many (counted on the tab, and on the campus's TRANSFERS), a slip each -- its
+// stamp and headline -- with READ IT, which opens the paper again as it was (no LATER on it, no count of papers to go;
+// BACK puts it down again). Answered there, it's gone; a deal that's gone takes its paper with it. A bid put down isn't in
+// next Monday's pile a second time. LATER on any other paper still puts it to the bottom of the pile, as does LATER on a
+// transfer paper with no phone built yet (no Transfers to keep it). On a copy of the game that lets the test reach it.
+import { open } from './_harness.mjs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+
+let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
+const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
+patch('  let INJ_OFF=false;', '  let INJ_OFF=true;');
+patch('  // ===== END MANAGER CAREER', '  window.__K={ ev:s=>eval(s) };\n  // ===== END MANAGER CAREER');
+const copy = join(mkdtempSync(join(tmpdir(), 'ftf-later-')), 'classic.html');
+writeFileSync(copy, src);
+
+const { browser, page, rep } = await open({ url: 'file://' + copy, papers: true });
+const { ok, info } = rep;
+const K = s => page.evaluate(s => window.__K.ev(s), s);
+const press = async (a, extra = '') => { await page.click('#pileModal [data-pile="' + a + '"]' + extra); await page.waitForTimeout(80); };
+const top = () => K(`(()=>{ const L=pileLeft(CAREER.data); return L[0]?L[0].k:''; })()`);
+const toPaper = async k => { for(let i = 0; i < 12; i++){ const t = await top(); if(t === k) return true; if(!t) return false; await press('next'); } return false; };
+let r;
+await page.emulateMedia({ reducedMotion: 'reduce' });
+await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
+await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(100);
+await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
+await page.fill('#mgName', 'Kit Moreno'); await page.fill('#mgClubIn', 'Paper Town');
+await page.evaluate(() => { for(let i = 0; i < 4; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
+await page.waitForTimeout(300);
+
+// a Monday in pre-season, the phone built: a club's bid for one of yours, a club after another on loan, a sponsor's call
+const SET = `const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); d.wday='mon'; d.phase='summer';
+  const cl=mgAiClubs(d).filter(c=>!c.euro), p=d.roster[3], q=d.roster[12];
+  d.offers=[{id:(d.offerSeq=(d.offerSeq||0)+1), pid:p.id, club:cl[0].id, fee:Math.round(mgValue(d,p)*1.1), wk:d.wkN}];
+  d.spOff=[spOfferFor(d,'board',new Set())];
+  pileBuild(d,{loans:[{k:'loanout', pid:q.id, cid:cl[3].id}]}); d.pile.list=d.pile.list.filter(x=>['mor','offer','loanout','sponsor'].includes(x.k));
+  d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true);`;
+r = await K(`(()=>{ const d0=CAREER.data; d0.lv=Object.assign(d0.lv||{},{market:1}); ${SET} return { kinds:pileLeft(d).map(x=>x.k), offer:d.offers[0].id, loanPid:d.roster[12].id }; })()`);
+await page.waitForTimeout(150);
+info('the pile: ' + JSON.stringify(r));
+const offerId = r.offer, loanPid = r.loanPid;
+
+// --- LATER on the bid for one of yours: put down ------------------------------------------------------------------------------
+await toPaper('offer');
+const btns0 = await page.$$eval('#pileModal .plBtns button', b => b.map(x => x.dataset.pile).join());
+await press('later');
+r = await K(`(()=>{ const d=CAREER.data; return { left:pileLeft(d).map(x=>x.k), later:(d.later||[]).map(x=>x.k), note:document.getElementById('chNote').textContent, modal:document.getElementById('pileModal').classList.contains('on') }; })()`);
+ok(/later/.test(btns0) && !r.left.includes('offer') && r.later.join() === 'offer' && r.modal && /^Put down\. It waits for you in Transfers · Offers\.$/.test(r.note),
+  'LATER on a club\'s bid for one of yours: off the pile, put down (the pile goes on to the next: ' + r.left.join(' ') + '), "' + r.note + '"');
+await toPaper('loanout'); await press('later');
+await toPaper('sponsor'); const spTitle = await page.innerText('#pileModal .plTitle'); await press('later');
+r = await K(`(()=>{ const d=CAREER.data; return { left:pileLeft(d).map(x=>x.k), later:(d.later||[]).map(x=>x.k) }; })()`);
+ok(r.later.join() === 'offer,loanout' && r.left[r.left.length - 1] === 'sponsor', 'a loan put down the same way; LATER on a sponsor\'s call (not a transfer) still puts it to the bottom of the pile (' + r.left.join(' ') + ')');
+await press('close');
+
+// --- the campus and Transfers: PUT DOWN at the top of Offers --------------------------------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, w=hubWaiting(d).market; return w; })()`);
+ok(r.n >= 2 && /1 paper put down/.test(r.t), 'TRANSFERS on the campus counts them (' + r.n + ': ' + r.t + ')');
+await K(`(()=>{ curTab.market='Search'; openBuilding('market'); return 1; })()`); await page.waitForTimeout(150);
+const tabN = await page.$eval('#bpTabs [data-tab="Offers"]', e => e.dataset.n || '');
+await page.click('#bpTabs [data-tab="Offers"]'); await page.waitForTimeout(150);
+const off = () => page.evaluate(() => ({ head: [...document.querySelectorAll('#bpBody .sqHead span')].map(e => e.textContent).join(' / '),
+  slips: [...document.querySelectorAll('#bpBody .mkDown')].map(e => e.querySelector('.mkDownTx i').textContent + ' | ' + e.querySelector('.mkDownTx b').textContent),
+  offers: document.querySelectorAll('#bpBody .mgOffer:not(.mkDown) [data-mg="accept"]').length, n: (document.querySelector('#bpTabs [data-tab="Offers"]') || {}).dataset?.n || '' }));
+let O = await off();
+info('Offers: ' + JSON.stringify(O));
+ok(tabN === '2' && /^PUT DOWN · 2/.test(O.head) && O.slips.length === 2 && /^A BID FOR ONE OF YOURS \| .+ bid \$[\d,]+ for /.test(O.slips[0]) && /^A LOAN \| .+ want .+ on loan$/.test(O.slips[1]) && O.offers === 0,
+  'Transfers: OFFERS has a 2 on it; at its top PUT DOWN · 2, a slip each (its stamp and headline) with READ IT, and the bid not listed a second time under it');
+
+// --- next Monday: the bid put down isn't in the pile again ------------------------------------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data; d.weeks++; d.wkN++; pileBuild(d,{}); return { offer:pileLeft(d).some(x=>x.k==='offer'), later:laterLeft(d).map(x=>x.k).join() }; })()`);
+ok(!r.offer && r.later === 'offer,loanout', 'next Monday the bid you put down isn\'t in the pile a second time: it waits in Transfers');
+
+// --- READ IT: the paper again, as it was ------------------------------------------------------------------------------------------
+await K(`(()=>{ curTab.market='Offers'; paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
+await page.click('#bpBody .mkDown >> nth=0 >> [data-mg="trayopen"]'); await page.waitForTimeout(200);
+const paper = () => page.evaluate(() => ({ on: document.getElementById('pileModal').classList.contains('on'), stamp: (document.querySelector('#pileModal .plStamp') || {}).innerText || '',
+  title: (document.querySelector('#pileModal .plTitle') || {}).textContent || '', btns: [...document.querySelectorAll('#pileModal .plBtns button')].map(b => b.dataset.pile).join(), note: !!document.querySelector('#pileModal .plNote') }));
+let P = await paper();
+ok(P.on && /A BID FOR ONE OF YOURS/.test(P.stamp) && /PUT DOWN/.test(P.stamp) && P.btns === 'accept,reject' && !P.note, 'READ IT: the paper over Transfers as it was, marked PUT DOWN, ACCEPT and REJECT -- no LATER, no count of papers to go (' + P.btns + ')');
+await press('close');
+r = await K(`(()=>({ on:document.getElementById('pileModal').classList.contains('on'), bldg:document.getElementById('bldgPanel').classList.contains('show'), later:laterLeft(CAREER.data).length }))()`);
+ok(!r.on && r.bldg && r.later === 2, 'BACK: put down again, Transfers still open');
+// the loan: LET HIM GO from it
+await page.click('#bpBody .mkDown >> nth=1 >> [data-mg="trayopen"]'); await page.waitForTimeout(200);
+P = await paper();
+await press('loanout'); await page.waitForTimeout(150);
+r = await K(`(()=>{ const d=CAREER.data, f=mgFind(d,${loanPid}), p=f&&f.p; return { on:document.getElementById('pileModal').classList.contains('on'), loan:!!(p&&p.loan&&p.loan.from===d.clubId), later:laterLeft(d).map(x=>x.k).join() }; })()`);   // (on loan: in the other club's squad)
+O = await off();
+ok(/want .+ on loan/.test(P.title) && P.btns === 'loanout,next' && !r.on && r.loan && r.later === 'offer' && O.slips.length === 1 && /^PUT DOWN · 1/.test(O.head) && O.n === '1',
+  'the loan read again and LET HIM GO: he\'s gone on loan, the paper with him, back to Transfers with one left (' + O.head + ')');
+// the bid: REJECT from it
+await page.click('#bpBody .mkDown >> nth=0 >> [data-mg="trayopen"]'); await page.waitForTimeout(200);
+await press('reject'); await page.waitForTimeout(150);
+r = await K(`(()=>{ const d=CAREER.data; return { on:document.getElementById('pileModal').classList.contains('on'), offers:(d.offers||[]).length, later:laterLeft(d).length }; })()`);
+O = await off();
+ok(!r.on && r.offers === 0 && r.later === 0 && O.slips.length === 0 && !/PUT DOWN/.test(O.head) && !O.n, 'and the bid REJECTED from it: nothing put down left, no PUT DOWN, no number on OFFERS');
+
+// --- a deal that's gone takes its paper; with no phone, LATER is to the bottom ---------------------------------------------------
+await K(`(()=>{ document.querySelector('#bldgPanel .bpTopBack').click(); return 1; })()`); await page.waitForTimeout(150);
+r = await K(`(()=>{ ${SET} const x=pileLeft(d).find(y=>y.k==='offer'); d.pile.list.splice(d.pile.list.indexOf(x),1); d.later=[x]; const before=laterLeft(d).length; d.offers=[]; return { before, after:laterLeft(d).length }; })()`);
+ok(r.before === 1 && r.after === 0, 'a bid put down that lapses (or is taken in the market) is gone from Transfers with it');
+r = await K(`(()=>{ const d0=CAREER.data; pileHide(); d0.lv.market=0; d0.later=[]; ${SET} return 1; })()`);
+await page.waitForTimeout(120);
+await toPaper('offer'); await press('later');
+r = await K(`(()=>{ const d=CAREER.data, L=pileLeft(d).map(x=>x.k); return { L, later:(d.later||[]).length }; })()`);
+ok(r.later === 0 && r.L[r.L.length - 1] === 'offer', 'with no phone built yet, LATER on a transfer paper puts it to the bottom of the pile, as before (' + r.L.join(' ') + ')');
+
+await browser.close();
+process.exit(rep.finish() ? 1 : 0);

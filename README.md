@@ -653,6 +653,18 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE SUBS BUTTON REMADE; LATER PUTS A TRANSFER PAPER DOWN (v309).** The SUBS chip in a match is new: arrows up
+  and down, SUBS, and a pip for each sub you have left (lit, ringed while one waits for a break, dark once used). A man
+  tiring, or hurt, lights it amber with a count in its corner. Pressed, it opens a box under it: QUICK SUBS and how many
+  are left, a ✕ to close it, then a row for each change it suggests, the man off with what's left in his legs as a bar
+  (HURT for a hurt man) and the man on, with both men's ratings at that spot on the day (the rating less what each has
+  lost to tiredness), so you can see the change is worth making. A change waiting for a break reads AT THE BREAK. With
+  nobody tired it says so and offers the most tired man (FORCE SUB); ALL SUBS is always at the foot. On a phone the box
+  stays on the screen.
+  In the papers, LATER on a bid for one of your men, your own bid, a buyback deal or a loan now puts it down: it leaves
+  the pile and waits in Transfers, Offers, under PUT DOWN (the Offers tab counts them), till you READ IT and answer, or
+  the deal lapses. It isn't in next Monday's pile again. Contracts, sponsors and men who want out still go to the bottom
+  of the pile, and so does everything before the Transfers building is up.
 - **A FITNESS REPORT ON MATCHDAY, AND FRESH LEGS IN (v308).** The morning of each of your games, under the table in
   the matchday papers, comes THE FITNESS REPORT: your nine's fitness on average, how many are tired (under 70%) and
   worn, the bench's fitness, then the nine man by man with what each has in his legs (green from 85%, red under 70%,
@@ -4334,6 +4346,20 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v309: the SUBS chip remade; LATER puts a transfer paper down.** #qsBtn: a .hW well (the .qsIco pixel arrows), .hP
+  (SUBS over #qsPips, a pip a sub of SUB_MAX: on, .wait for SUBS.G.q, .used), #qsHot the count of tired, trig or hurt
+  men (.hot rings the chip), .open while the box is down. qsRender: #qsDrop 256 px under the chip, clamped to the
+  viewport; .qsHd (QUICK SUBS, n LEFT or n AT THE BREAK, .qsX data-qs close); a .qsRow a suggestion, two lines (off with
+  ✚ if hurt, stamina bar and % or HURT, on; v2 pos rO ▸ rI, rO round(r0*qsLegs(cap)), rI round(r1*qsLegs(cond)), .up
+  when better, AT THE BREAK while waiting), stripe tired, plan or hurt; empty: .qsNone and the qsForce row
+  (data-qs force); .qsAll always. qsDo's #qsMsg: i.up NAME ON, i.dn NAME OFF. Papers: LATER_KINDS offer, bid, bboffer,
+  loanout, loanin; 'later' with lvOf(d,'market') moves the paper from d.pile.list to d.later (laterLeft prunes by
+  pileLive), else to the bottom as before. pileBuild skips offers and bids already down. Transfers, Offers (mgOffersTab):
+  the PUT DOWN well and a .mkDown slip a paper, READ IT (data-mg trayopen) opening it in #pileModal alone (MGUI.trayX:
+  pilePaint shows that paper, PUT DOWN stamp, no LATER, no note; answered or lapsed, trayShut repaints the building;
+  BACK leaves it down). The Offers tab's data-n, and hubWaiting's market count adds the put-down papers that aren't
+  offers or bids. Tests: classic-qsubs (head, pips, badge, rows at 256 px, the on-the-day ratings, AT THE BREAK),
+  manager-flow (No one’s tired yet, FORCE SUB), manager-papers (LATER puts a bid down), manager-later (new).
 - **v308: the fitness report.** pileMatchday ends with {k:'fit', sw:[]} after the table (PILE_STAMP fit 'THE FITNESS
   REPORT'). fitPlan(d): the nine (gk and atk) under FIT_OK 0.85, least fit first; for each, the pool (not in the nine,
   not inj, GK for the keeper only, condOf at least FIT_GAIN 0.1 over his) not yet used, best by condOvr(ovr at his spot

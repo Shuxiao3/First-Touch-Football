@@ -1422,11 +1422,6 @@
   #readout .hW{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--well); border-radius:var(--rS); }
   #readout .hW small{ font-size:7px; font-weight:600; letter-spacing:1px; line-height:8px; color:var(--rimLo); }
   #readout .hP{ position:relative; display:flex; flex-direction:column; justify-content:center; gap:4px; background:var(--win); border-radius:var(--rS); overflow:hidden; }
-  #readout #qsBtn{ display:flex; gap:2px; padding:2px; height:36px; min-height:0; box-sizing:border-box; }
-  #qsBtn .hW{ flex:0 0 38px; flex-direction:column-reverse; }
-  #readout #qsBtn .hW b{ font-size:16px; font-weight:700; line-height:17px; color:var(--acc); }
-  #qsBtn .hP{ flex:1 1 auto; min-width:21px; align-items:center; }   /* (v274: the ▾ on the chip's left, clear of the way you're kicking) */
-  #readout #qsBtn .hP i{ font-style:normal; font-size:10px; color:var(--ink2); }
   #readout #rDir, #readout #menuBtn{ height:36px; padding:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; background:var(--well);
     box-shadow:var(--pxOut), inset 0 0 0 1px var(--btnHi), inset 0 0 0 3px var(--chipBg); }
   #readout #rDir{ width:23px; color:var(--acc); font-size:12px; }
@@ -1468,34 +1463,63 @@
   #skillBtn{ --ring:#ffd27a; --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 7.1L21 12l-7.1 1.9L12 21l-1.9-7.1L3 12l7.1-1.9z'/%3E%3C/svg%3E"); --icoW:15px; font-size:9px; gap:2px; }
   #crossBtn.armed{ box-shadow:var(--abSh), 0 0 14px 3px rgba(223,230,212,.5); filter:brightness(1.3); }
   @keyframes cmdPulse{ 0%,100%{ box-shadow:var(--abSh), 0 0 0 0 rgba(233,245,236,0); } 50%{ box-shadow:var(--abSh), 0 0 13px 2px rgba(233,245,236,.28); } }
-  /* QUICK SUBS, left of your man's card (see qsTick): SUBS and how many are left, dropping down your suggested subs */
+  /* (v309) QUICK SUBS, REMADE: the chip first in the top row's right-hand group -- a well with the swap's two arrows (on, green;
+     off, red) and a panel with SUBS over a pip a sub (lit, left; ringed, waiting for a break in play; dark, made). A man tired
+     (or hurt, or a planned sub's time come) rings it amber and puts how many on a badge at its corner. Pressed, a box drops
+     under it: QUICK SUBS and how many are left, ✕ to shut it; a row a sub, two lines -- the man off (red) with his legs
+     (what his stamina can get back to) and the man on (green) with his rating at the spot against the tired man's -- a
+     stripe down its left for why (amber tired, red hurt, orange yours, planned); ALL SUBS at the foot. See qsRender. */
   .qsUI{ pointer-events:auto; }
   #qsWrap{ display:none; position:relative; margin-left:auto; }
   #qsWrap.on{ display:flex; }
-  #qsBtn{ cursor:pointer; font-family:'Roboto Condensed','FTC Dot',sans-serif; display:flex; align-items:center; gap:6px; min-height:34px; padding:0 10px; }
-  #qsBtn b{ color:var(--acc); font-weight:400; }
-  #qsBtn i{ font-style:normal; font-size:9px; color:var(--dim); }
-  #qsWrap.hot #qsBtn{ color:var(--ink); box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn); }
-  #qsDrop{ display:none; position:absolute; top:calc(100% + 4px); right:0; width:200px; padding:4px; flex-direction:column; gap:3px;
-    background:rgba(20,26,44,.95); border-radius:var(--r); box-shadow:var(--pxOut), inset 0 0 0 1px var(--btnHi); z-index:6; }
+  #readout #qsBtn{ position:relative; display:flex; gap:2px; padding:2px; height:36px; min-height:0; box-sizing:border-box; cursor:pointer; }
+  #readout #qsBtn .hW{ flex:0 0 26px; }
+  #qsBtn .qsIco{ width:14px; height:14px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Cpath fill='%2357d46e' d='M3 1h2v1h1v1h1v2h-2v8h-2v-8h-2v-2h1v-1h1z'/%3E%3Cpath fill='%23ff6457' d='M9 1h2v8h2v2h-1v1h-1v1h-2v-1h-1v-1h-1v-2h2z'/%3E%3C/svg%3E") center/14px 14px no-repeat; image-rendering:pixelated; }
+  #readout #qsBtn .hP{ flex:none; width:40px; align-items:flex-start; padding:0 6px; box-sizing:border-box; gap:5px; }
+  #qsBtn .qsWord{ font:700 10.5px/12px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; color:var(--ink); }
+  #qsBtn .qsPips{ display:flex; gap:2px; }
+  #qsBtn .qsPips i{ width:8px; height:4px; border-radius:1px; background:var(--acc); }
+  #qsBtn .qsPips i.wait{ background:transparent; box-shadow:inset 0 0 0 1px var(--acc); }
+  #qsBtn .qsPips i.used{ background:var(--well); box-shadow:inset 0 0 0 1px rgb(127 147 196 / .35); }
+  #qsBtn .qsSr{ position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #qsHot{ display:none; position:absolute; top:-6px; right:-6px; min-width:15px; height:15px; padding:0 3px; box-sizing:border-box; border-radius:8px; background:var(--warn); color:#1b1206; font:700 9.5px/15px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; text-align:center; box-shadow:0 0 0 2px var(--bg); }
+  #qsWrap.hot #qsHot{ display:block; }
+  #qsWrap.hot #qsBtn{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn); }
+  #qsWrap.open #qsBtn{ background:var(--rowOn); box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc); }
+  #qsBtn:disabled{ opacity:.55; cursor:default; }
+  #qsDrop{ display:none; position:absolute; top:calc(100% + 6px); left:0; width:256px; padding:6px; box-sizing:border-box; flex-direction:column; gap:4px;
+    background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); z-index:6; }
   #qsWrap.open #qsDrop{ display:flex; animation:qsDrop .12s steps(3) both; }
-  @keyframes qsDrop{ from{ transform:translateY(-8px); opacity:0; } to{ transform:none; opacity:1; } }
-  .qsRow{ display:grid; grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr); align-items:center; gap:4px; min-height:28px; padding:2px 6px;
-    border:0; border-radius:var(--r); background:var(--row); box-shadow:inset 0 -2px 0 0 var(--btnLo); color:var(--ink); cursor:pointer;
-    text-align:left; font:10px 'Roboto Condensed','FTC Dot',sans-serif; }
-  .qsRow.plan{ box-shadow:inset 0 -2px 0 0 var(--btnLo), inset 3px 0 0 0 var(--acc); }
-  .qsRow.tired{ box-shadow:inset 0 -2px 0 0 var(--btnLo), inset 3px 0 0 0 var(--warn); }
-  .qsRow.wait{ box-shadow:inset 0 -2px 0 0 var(--btnLo), inset 0 0 0 2px var(--acc); }
-  .qsRow > span{ display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .qsRow .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .qsRow .statBar{ flex:none; height:2px; }
-  .qsRow .ar{ color:var(--dim); text-align:center; }
-  .qsNone{ padding:3px 4px; font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  .qsAll{ align-self:flex-end; min-height:18px; padding:0 4px; border:0; background:none; color:var(--dim); cursor:pointer;
-    font:9px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; }
-  #qsMsg{ display:none; position:absolute; top:calc(100% + 4px); right:0; white-space:nowrap; padding:4px 8px; border-radius:var(--r);
-    background:rgba(20,26,44,.92); box-shadow:var(--pxOut); font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--good); }
+  @keyframes qsDrop{ from{ transform:translateY(-6px); opacity:0; } to{ transform:none; opacity:1; } }
+  #qsDrop .qsHd{ display:flex; align-items:center; gap:8px; height:24px; padding:0 0 0 8px; border-radius:var(--rS); background:var(--well); }
+  #qsDrop .qsHd b{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--acc); }
+  #qsDrop .qsHd span{ margin-left:auto; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink2); white-space:nowrap; }
+  #qsDrop .qsX{ width:26px; height:24px; padding:0; border:0; background:none; color:var(--dim); cursor:pointer; font:700 12px/24px 'Roboto Condensed','FTC Dot',sans-serif; }
+  #qsDrop .qsRow{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:4px; column-gap:8px; align-items:center; min-height:44px; padding:6px 8px 6px 11px; box-sizing:border-box;
+    border:0; border-radius:var(--rS); background:var(--win); color:var(--ink); text-align:left; cursor:pointer; font:400 11px/13px 'Roboto Condensed','FTC Dot',sans-serif; }
+  #qsDrop .qsRow:hover{ background:var(--rowOn); }
+  #qsDrop .qsRow::before{ content:''; position:absolute; left:3px; top:5px; bottom:5px; width:3px; border-radius:2px; background:var(--rimLo); opacity:.5; }
+  #qsDrop .qsRow.tired::before{ background:var(--warn); opacity:1; } #qsDrop .qsRow.plan::before{ background:var(--acc); opacity:1; } #qsDrop .qsRow.hurt::before{ background:var(--bad); opacity:1; }
+  #qsDrop .qsRow.wait{ box-shadow:inset 0 0 0 2px var(--acc); }
+  #qsDrop .qsRow .who{ display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }
+  #qsDrop .qsRow .who b{ min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:700; }
+  #qsDrop .qsRow .who em{ font-style:normal; color:var(--dim); }
+  #qsDrop .qsRow .who i, #qsMsg i{ flex:none; width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; }
+  #qsDrop .qsRow .off i, #qsMsg i.dn{ border-top:5px solid var(--bad); }
+  #qsDrop .qsRow .on i, #qsMsg i.up{ border-bottom:5px solid var(--good); }
+  #qsDrop .qsRow .injX{ color:var(--bad); font-weight:700; }
+  #qsDrop .qsRow .val{ justify-self:end; display:flex; align-items:center; gap:5px; font:700 10px/12px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); white-space:nowrap; }
+  #qsDrop .qsRow .val .statBar{ position:relative; width:32px; height:4px; flex:none; }
+  #qsDrop .qsRow .val .up{ color:var(--good); } #qsDrop .qsRow .val .hurtT{ color:var(--bad); } #qsDrop .qsRow.wait .val.v2{ color:var(--acc); }
+  #qsDrop .qsNone{ padding:4px 8px 0; font:700 12px/18px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  #qsDrop .qsNone small{ display:block; font:400 10.5px/14px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  #qsDrop .qsAll{ height:30px; margin-top:2px; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:var(--r);
+    background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); cursor:pointer; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; }
+  #qsDrop .qsAll .hic{ width:14px; height:14px; }
+  #qsMsg{ display:none; position:absolute; top:calc(100% + 6px); left:0; padding:5px 9px; border-radius:var(--rS); white-space:nowrap; background:var(--boxBg); box-shadow:var(--pxWin);
+    font:700 10.5px/16px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--ink); z-index:5; }
   #qsMsg.on{ display:block; } #qsMsg .them{ color:var(--warn); }   /* (v306: their subs) */
+  #qsMsg i{ display:inline-block; margin:0 4px 1px 0; vertical-align:middle; }
   #labResult, .labTallyRow{ background:rgba(20,26,44,.9); border:0; border-radius:var(--r); box-shadow:var(--pxOut); }
   .bldg.sel, .exhClub.open, .labChip.on, .mkPick.on, .slotRow.sel, .pphase.active{ background:var(--rowOn); border-color:var(--acc); box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc); }
   .exhClub{ border:0; border-radius:var(--r); }
@@ -2247,7 +2271,7 @@
   /* (v247) THE MATCH'S CARDS AS THEIR TEMPLATES. The menu: a card six columns wide over the match -- MENU and the score,
      the minute and the subs left under it, then six buttons in pairs (each its mark), BACK TO THE GAME lit along the foot.
      Half-time: HALF TIME, the crests with the score at 28 in a well between them, the numbers so far (a career's), SUBS and
-     TACTICS, SECOND HALF lit. Quick subs: a box four columns wide under SUBS. Your corner: a box three columns wide, its
+     TACTICS, SECOND HALF lit. Quick subs: v309 has its own box (see QUICK SUBS, REMADE). Your corner: a box three columns wide, its
      − and + 28 square */
   #pauseMenu .pauseMain, #htModal .htCard{ width:calc(var(--tplC) * 6 + 40px); min-width:300px; max-width:none; padding:8px 16px 16px; box-sizing:border-box; gap:0; }
   #pauseMenu .pauseTitle, #htModal .pauseTitle{ margin:0; text-align:left; font:700 16px/28px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); }
@@ -2266,12 +2290,6 @@
   #htModal .htStats{ margin:8px 0 0; }
   #htModal .htBtns{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 0 0; }
   #htModal .htBtns .htGo{ grid-column:1 / -1; margin-top:16px; background:var(--fillAcc); color:var(--accInk); box-shadow:var(--pxBtnOn); }
-  #qsDrop{ left:-24px; right:auto; width:calc(var(--tplC) * 4 + 24px); padding:4px; gap:4px; background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); border:0; }
-  #qsDrop .qsNone{ padding:6px 8px 4px; font:700 12px/20px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
-  #qsDrop .qsAll{ align-self:stretch; height:28px; min-height:28px; margin:4px 0 0; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px;
-    border:0; border-radius:var(--r); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; text-decoration:none; }
-  #qsDrop .qsAll .hic{ width:14px; height:14px; }
-  #qsDrop .qsAll[disabled]{ opacity:.4; filter:saturate(.3); }
   #cornerSet{ width:calc(var(--tplC) * 3 + 16px); padding:4px; box-sizing:border-box; background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); border:0; }
   #cornerSet .csTitle{ height:24px; margin:0 0 4px; padding:0 8px; display:flex; align-items:center; border-radius:var(--rS); background:var(--well); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--acc); text-align:left; }
   #cornerSet .csRow{ height:28px; margin:4px 0 0; padding:0 4px 0 8px; gap:4px; }
@@ -2806,6 +2824,15 @@
   #bpBody .mkNone .tplPanel{ height:48px; min-width:60%; font-size:12px; }
   #bpBody .mkNone span{ font:400 11px/14px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
   #bpBody .mkBox .mgOffer, #bpBody .mkBox .mgBidRow{ flex:none; margin:0; border-radius:var(--rS); background:var(--win); box-shadow:none; }
+  /* (v309) PUT DOWN: the transfer papers you've put down with LATER, a slip of newsprint each -- its stamp and headline -- with READ IT */
+  #bpBody .mkBox .mgOffer.mkDown{ display:flex; align-items:center; gap:12px; padding:8px 8px 8px 12px; background:#f3efe2; color:#2a2a33; }
+  #bpBody .mkDown .mkDownTx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  #bpBody .mkDown .mkDownTx i{ font:700 9px/12px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.12em; color:#a82028; }
+  #bpBody .mkDown .mkDownTx b{ font:700 13px/16px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; }
+  #bpBody .mkDown .mkDownTx b *{ color:inherit; }
+  #bpBody .mkDown .mgBtns{ flex:none; margin:0; }
+  #bpBody .mkDown .mgBtn{ min-width:96px; }
+  .bpTab[data-n]::after{ content:attr(data-n); display:inline-block; min-width:14px; margin-left:6px; padding:0 3px; border-radius:3px; background:var(--warn); color:#1b1206; font:700 10px/14px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
   /* (v256) TRAINING'S SELECTION as its template: three boxes, five, four and three columns -- the nine; the bench over the
      men not taken, three to a page; the quick subs with how they work. Every bar 28 high (26 on a short phone), 2 apart */
   #bpBody .selTpl{ --selH:28px; display:grid; grid-template-columns:calc(var(--tplC) * 5 + 32px) calc(var(--tplC) * 4 + 24px) calc(var(--tplC) * 3 + 16px); gap:8px; height:100%; min-height:0; padding:0; box-sizing:border-box; }
@@ -3122,7 +3149,7 @@
   </div>
   <div id="readout">
     <div class="chip" id="rBox"><span class="xplUI" id="rClockChip" data-xpl="clock"><b id="rClock">0:00</b><i id="rHalf"></i></span><span class="xplUI" id="rScore" data-xpl="score"><span class="sbTeams"><span class="sbTeam"><img id="crG" class="sbCrest" alt=""><span id="tnG" class="sbCode">GRN</span></span><span class="sbTeam"><img id="crR" class="sbCrest" alt=""><span id="tnR" class="sbCode">RED</span></span></span><span class="sbNums"><b id="sG">0</b><s></s><b class="r" id="sR">0</b></span></span></div>
-    <span id="qsWrap" class="qsUI"><button id="qsBtn" class="chip" aria-expanded="false" aria-controls="qsDrop"><span class="hP"><i>▾</i></span><span class="hW"><small>SUBS</small><b id="qsLeft"></b></span></button><div id="qsDrop"></div><div id="qsMsg"></div></span>
+    <span id="qsWrap" class="qsUI"><button id="qsBtn" class="chip" aria-expanded="false" aria-controls="qsDrop" aria-label="Subs"><span class="hW"><i class="qsIco" aria-hidden="true"></i></span><span class="hP"><b class="qsWord">SUBS</b><span class="qsPips" id="qsPips" aria-hidden="true"></span></span><b id="qsLeft" class="qsSr"></b><em id="qsHot" aria-hidden="true"></em></button><div id="qsDrop" role="dialog" aria-label="Quick subs"></div><div id="qsMsg" aria-live="polite"></div></span>
     <span class="chip xplUI" id="rDir" data-xpl="dir">▶</span>
     <div class="chip xplUI" id="rTheir" data-xpl="their"><span class="hW"><b id="rtNum"></b><small id="rtPos"></small></span><span class="hP"><span id="rtName"></span><span class="statBar"><i id="rtSt"></i></span></span></div>
     <div class="chip xplUI" id="rPlayer" data-xpl="hud"><span class="hW"><b id="rpNum"></b><small id="rpPos"></small></span><span class="hP"><span class="hRow"><span id="rpName"></span><span id="rpStars"></span></span><span class="hRow hLegs"><small>STAMINA</small><span class="statBar"><i id="rpSt"></i><s id="rpCap"></s></span></span></span></div>
@@ -18741,28 +18768,40 @@
   function qsDo(s){ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn];
     if(SUBS.G.used>=SUB_MAX||!eo||!ei||!subStill('G',s)||!matchSub('G',s.out,s.inn)) return false;
     QS.open=false; QS.msgT=2.5; QS.key=''; rpKey='';
-    document.getElementById('qsMsg').innerHTML=HURT.G.has(s.out)?'✚ '+surname(eo.name)+' HURT · '+surname(ei.name)+' ON':surname(ei.name)+' ON · '+surname(eo.name)+' OFF'; return true; }
+    document.getElementById('qsMsg').innerHTML=HURT.G.has(s.out)?'✚ '+mgEsc(surname(eo.name))+' HURT · <i class="up"></i>'+mgEsc(surname(ei.name))+' ON':'<i class="up"></i>'+mgEsc(surname(ei.name))+' ON · <i class="dn"></i>'+mgEsc(surname(eo.name))+' OFF'; return true; }   // (v309: an arrow each way)
   // a sub asked for: on now if the ball's dead, else waiting for the next break in play (v179: see subsAtBreak)
   function qsMake(s){ if(deadBall()){ qsDo(s); return; }
     subQ('G',s); QS.open=false; QS.msgT=2.5; QS.key='';
     const ei=SQUAD.G[s.inn]; document.getElementById('qsMsg').innerHTML=(ei?surname(ei.name):'')+' ON AT THE BREAK'; }
-  function qsRender(sug){ const w=document.getElementById('qsWrap'), left=subsLeft();
-    w.classList.toggle('open',QS.open); w.classList.toggle('hot',sug.some(s=>s.tired||s.trig)||SUBS.G.q.length>0); document.getElementById('qsBtn').disabled=!qsLive();   // (v274: hot too when a planned sub's when has come)
+  // (v309) QUICK SUBS, REMADE: the chip (its pips, its badge, rung amber when it's hot) and, pressed, its box -- QUICK SUBS and
+  // how many are left with ✕; a row a sub (the ones waiting for a break first): the man off over the man on, his legs by
+  // the man off, the two men's ratings at the spot by the man on (or AT THE BREAK while it waits: tap it again and he
+  // stays on); with nobody tired, No one's tired yet over the most tired man's row (FORCE SUB, v242); ALL SUBS at the foot,
+  // always. The box is kept on the screen (moved left if it would run off the right edge).
+  function qsRender(sug){ const w=document.getElementById('qsWrap'), left=subsLeft(), Q=SUBS.G.q, hot=sug.filter(s=>s.tired||s.trig||HURT.G.has(s.out)).length;
+    w.classList.toggle('open',QS.open); w.classList.toggle('hot',hot>0||Q.length>0); document.getElementById('qsBtn').disabled=!qsLive();   // (v274: hot too when a planned sub's when has come)
     document.getElementById('qsBtn').setAttribute('aria-expanded',QS.open?'true':'false');
+    document.getElementById('qsBtn').setAttribute('aria-label','Subs, '+left+' left'+(hot?', '+hot+' to look at':''));
     document.getElementById('qsLeft').textContent=left;
+    document.getElementById('qsHot').textContent=hot||(Q.length?'…':'');
+    document.getElementById('qsPips').innerHTML=Array.from({length:SUB_MAX},(_,i)=>'<i class="'+(i<left?'':i<left+Q.length?'wait':'used')+'"></i>').join('');
     document.getElementById('qsMsg').classList.toggle('on',QS.msgT>0&&!QS.open);
     if(!QS.open) return;
-    // a line a sub: the man off (his stamina's ceiling under him) ▸ the man on; yours planned lit down the left, a tired
-    // man's amber, one waiting for the next break in play ringed (… for ▸: v179)
-    const row=(s,wait)=>{ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn], pc=Math.round(s.cap*100);
-      return '<button class="qsRow'+(s.planned?' plan':'')+(s.tired?' tired':'')+(wait?' wait':'')+'" data-qs="'+s.out+':'+s.inn+'" title="'+(s.pos||'')+(s.rOut!=null?' '+s.rOut+' ▸ '+s.rIn:'')+(wait?' · at the next break':'')+'">'
-        +'<span class="qsOut"><span class="nm">'+(HURT.G.has(s.out)?'<b class="injX">✚</b>':'')+'#'+eo.num+' '+surname(eo.name)+'</span>'
-        +'<span class="statBar"><i style="width:'+pc+'%;background:'+(pc>60?'':pc>30?'var(--warn)':'var(--bad)')+'"></i></span></span><span class="ar">'+(wait?'…':'▸')+'</span>'
-        +'<span class="qsIn"><span class="nm">#'+ei.num+' '+surname(ei.name)+'</span></span></button>'; };
-    const h=SUBS.G.q.map(s=>row(s,true)).join('')+sug.map(s=>row(s,false)).join('');
-    const dr=document.getElementById('qsDrop');   // (v247: as the template -- FORCE SUB and ALL SUBS full buttons with the swap's mark)
-    dr.innerHTML=h?h+'<button class="qsAll" data-qs="all"><i class="hic" data-ic="sub"></i>ALL SUBS</button>'
-      :'<div class="qsNone">No one\'s tired yet</div><button class="qsAll qsForce" data-qs="force"'+(qsForce()?'':' disabled')+'><i class="hic" data-ic="sub"></i>FORCE SUB</button>'; tpIcons(dr); }   // (v242: nobody tired -- FORCE SUB)
+    const row=(s,wait,force)=>{ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn], pc=Math.round(s.cap*100), hurt=HURT.G.has(s.out), sl=qsSlot(s.out);
+      const r0=s.rOut??(sl&&eo?mtRating(eo,sl.role,spotFit(sl)):null), r1=s.rIn??(sl&&ei?mtRating(ei,sl.role,spotFit(sl)):null);
+      const rO=r0!=null?Math.round(r0*qsLegs(s.cap)):null, rI=r1!=null?Math.round(r1*qsLegs(ei.cond??1)):null, d=rO!=null&&rI!=null?rI-rO:null;   // (on the day: his rating at the spot on the legs he has, as the suggestion weighs them)
+      return '<button class="qsRow'+(s.planned?' plan':'')+(s.tired?' tired':'')+(hurt?' hurt':'')+(wait?' wait':'')+(force?' force':'')+'" data-qs="'+(force?'force':s.out+':'+s.inn)+'" title="'+(s.pos||'')+(r0!=null?' · on fresh legs '+r0+' and '+r1+'; today '+rO+' and '+rI:'')+(wait?' · at the next break: tap to keep him on':'')+'">'
+        +'<span class="who off"><i></i>'+(hurt?'<b class="injX">✚</b>':'')+'<b>'+mgEsc(surname(eo.name))+'</b><em>#'+eo.num+'</em></span>'
+        +'<span class="val">'+(hurt?'<span class="hurtT">HURT</span>':'<span class="statBar"><i style="width:'+pc+'%;background:'+(pc>=85?'var(--good)':pc>60?'var(--acc)':pc>30?'var(--warn)':'var(--bad)')+'"></i></span>'+pc+'%')+'</span>'
+        +'<span class="who on"><i></i><b>'+mgEsc(surname(ei.name))+'</b><em>#'+ei.num+'</em></span>'
+        +'<span class="val v2">'+(wait?'AT THE BREAK':(s.pos?s.pos+' ':'')+(rO!=null?rO+' ▸ <span'+(d>0?' class="up"':'')+'>'+rI+'</span>':''))+'</span></button>'; };
+    const rows=Q.map(s=>row(s,true)).join('')+sug.map(s=>row(s,false)).join(''), f=rows?null:qsForce();
+    const dr=document.getElementById('qsDrop');
+    dr.innerHTML='<div class="qsHd"><b>QUICK SUBS</b><span>'+left+' LEFT'+(Q.length?' · '+Q.length+' AT THE BREAK':'')+'</span><button class="qsX" data-qs="close" aria-label="shut the quick subs">✕</button></div>'
+      +(rows||'<div class="qsNone">No one’s tired yet<small>'+(f?'The most tired man, if you want one off (FORCE SUB):':'Nobody on the bench can come on.')+'</small></div>'+(f?row(f,false,true):''))
+      +'<button class="qsAll" data-qs="all"><i class="hic" data-ic="sub"></i>ALL SUBS</button>'; tpIcons(dr);
+    dr.style.left='0px'; const r=dr.getBoundingClientRect(), vw=window.innerWidth||r.right;
+    if(r.right>vw-8) dr.style.left=Math.round(Math.max(8-r.left,vw-8-r.right))+'px'; }   // (on the screen: moved left if it would run off it)
   // FORCE SUB (v242): with nobody tired enough to be offered, the most tired man on (his ceiling, then his legs now) off for
   // the man on the bench who'd do his job best -- at the next break in play, as any sub
   function qsForce(){ if(subsLeft()<=SUBS.G.q.length) return null; const usedIn=new Set(SUBS.G.q.map(x=>x.inn)), usedOut=new Set(SUBS.G.q.map(x=>x.out));
@@ -18790,6 +18829,7 @@
   document.getElementById('qsWrap').addEventListener('click',e=>{
     const b=e.target.closest('#qsBtn,[data-qs]'); if(!b) return; b.blur();
     if(b.id==='qsBtn') QS.open=!QS.open;                               // (only ever opened, and shut, by a press)
+    else if(b.dataset.qs==='close') QS.open=false;                     // (v309: its ✕)
     else if(b.dataset.qs==='all'){ QS.open=false; closePause(); openMatchTac(false,'swap'); }   // (v243: on PLAYER SWAP)
     else if(b.dataset.qs==='force'){ const s=qsForce(); if(s) qsMake(s); }   // (v242)
     else { const [out,inn]=b.dataset.qs.split(':').map(Number), w=SUBS.G.q.findIndex(x=>x.out===out&&x.inn===inn);
@@ -20611,7 +20651,7 @@
   // sponsor's offer, a man who's come on and wants a new deal, one who wants to leave, one who wants a word; and the
   // reports -- the physio's, the coaches' (every third week), the scouts', the next game's, the week's money, bids
   // that fell through and sponsors' deals that ran out. A decision stays in the pile till you make it or it's gone (an
-  // offer lapses, a bid's off) -- next Monday's pile has it again if it's still there; LATER puts it to the bottom. What
+  // offer lapses, a bid's off) -- next Monday's pile has it again if it's still there; LATER puts it to the bottom (v309: a transfer's, down in Transfers). What
   // you decide there is decided as it would be in the market, the stadium or the clubhouse.
   const PILE_ORDER=['mor','deadline','potm','poty','gold','windfall','offer','bid','bboffer','loanout','loanin','sponsor','contract','ending','out','word','comm','bbback','bbend','cup','derby','bidoff','spend','loanback','phys','dev','scout','next','shirts','money','table'];
   function wkLog(d){ const L=d.wkLog=d.wkLog||{}; for(const k of ['hurt','back','bidoff','cup','loanback']) L[k]=L[k]||[]; return L; }   // (what happens between Mondays, for the next pile)
@@ -20623,8 +20663,9 @@
       all:R.map(p=>[p.id,Math.round((p.mor??MOR0)*10)/10,(mv.find(x=>x[0]===p.id)||[0,0])[1]]).sort((a,b)=>b[1]-a[1])});   // (v105: every man, his mood and how it's moved)
     if(ev&&ev.dd) add('deadline',ev.dd);
     // to decide
-    for(const o of d.offers||[]) if(R.some(p=>p.id===o.pid)) add('offer',{oid:o.id, fresh:(o.wk??-1)===d.wkN});
-    for(const B of d.bids||[]) if(B.st==='yes'||B.st==='more') add('bid',{pid:B.pid});
+    const down=new Set(laterLeft(d).map(x=>x.k+':'+(x.k==='offer'?x.oid:x.pid)));   // (v309: put down, it waits in Transfers)
+    for(const o of d.offers||[]) if(R.some(p=>p.id===o.pid)&&!down.has('offer:'+o.id)) add('offer',{oid:o.id, fresh:(o.wk??-1)===d.wkN});
+    for(const B of d.bids||[]) if((B.st==='yes'||B.st==='more')&&!down.has('bid:'+B.pid)) add('bid',{pid:B.pid});
     for(const o of d.spOff||[]) add('sponsor',{oid:o.id, fresh:o.at===d.weeks});
     if(ev&&ev.bbo) add('bboffer',ev.bbo);
     for(const x of (ev&&ev.bb)||[]) add(x.k,x);
@@ -20650,6 +20691,17 @@
     d.pile={w:d.weeks||0, day:'mon', list:L, opened:false}; d.pileTm0=d.pileTm??(d.tm??MOR0);
     d.pileTm=d.tm??MOR0; d.pileMor=Object.fromEntries(R.map(p=>[p.id,p.mor??MOR0])); d.pileOut=R.filter(p=>p.wantsOut).map(p=>p.id);
     d.pileWeek=d.ledger&&d.ledger[0]?d.ledger[0].week:(d.pileWeek??-1); d.spGone=[]; d.wkLog={}; wkLog(d); }
+  // (v309) PUT DOWN: LATER on a transfer paper (a club's bid for one of yours, a club's answer to yours, a youngster on a
+  // buyback clause, a loan either way) takes it off the pile and puts it down in Transfers (d.later), at the top of its
+  // Offers tab, while what it's about stands. READ IT there opens it again as it was, with its buttons (all but LATER);
+  // answered there, it's gone. A bid or an answer you've put down isn't in next Monday's pile again: it's waiting in
+  // Transfers. (With no phone built yet there's no Transfers to keep it, and LATER puts it to the bottom of the pile, as
+  // every LATER did before v309, and as LATER on any other paper still does.)
+  const LATER_KINDS=new Set(['offer','bid','bboffer','loanout','loanin']);
+  const laterLeft=d=>(d.later=(d.later||[]).filter(x=>pileLive(d,x)));
+  const trayPaper=d=>MGUI.trayX==null?null:laterLeft(d).find(x=>x.id===MGUI.trayX)||null;
+  function trayOpen(d,id){ const m=document.getElementById('pileModal'); MGUI.trayX=id; MGUI.years=2; if(!trayPaper(d)){ MGUI.trayX=null; return; } pilePaint(d); m.classList.add('on'); }
+  function trayShut(){ pileHide(); if(curBldg&&document.getElementById('bldgPanel').classList.contains('show')) paintBuilding(); }
   // a paper still to deal with: not done, and what it's about still there (an offer taken in the market's gone from here too)
   function pileLive(d,x){ if(x.done) return false;
     if(x.k==='offer') return (d.offers||[]).some(o=>o.id===x.oid);
@@ -21298,13 +21350,13 @@
     if(t<4){ if(me>0&&me<2) L.push('<span class="up">in the top two</span>: up as it stands'); else if(me>=2&&me<6) L.push('in the playoff places, '+off(1,'the top two')); else if(me>=6) L.push(off(5,'the playoffs')); }
     if(t>1){ if(me>=n-3) L.push('<span class="dn">in the drop zone</span>, '+(gap(n-4)?pp(gap(n-4))+' from safety':'level with safety')); else if(me>=n-6) L.push(gap(n-3)?pp(gap(n-3))+' above the drop':'level on points with the drop zone'); }
     return L.join(' · '); }
-  function pileShow(d,force){ const m=document.getElementById('pileModal'); if(!m) return; const left=pileLeft(d);
+  function pileShow(d,force){ const m=document.getElementById('pileModal'); if(!m||MGUI.trayX!=null) return; const left=pileLeft(d);   // (v309: not over a put-down paper read again)
     if(!left.length){ m.classList.remove('on'); return; }
     if(m.classList.contains('on')){ d.pile.opened=true; pilePaint(d); return; }   // (a new pile under one already open: seen)
     if(mgUpElse('pileModal')||(!force&&MGUI.money)) return;   // (v148: one at a time -- after THE MONEY too)
     if(!force&&((d.pile.day||'mon')==='mon'||d.pile.opened||MGUI.noPile||document.getElementById('storyModal').classList.contains('on')||(d.press&&d.press.qs.length))) return;   // (a Monday's waits for you -- PAPERS, off to the side; a matchday's after the press)
     d.pile.opened=true; MGUI.years=2; pilePaint(d); m.classList.add('on'); }
-  function pileHide(){ const m=document.getElementById('pileModal'); if(m) m.classList.remove('on'); MGUI.seq=null; }   // (v148: the papers are the run's last)
+  function pileHide(){ const m=document.getElementById('pileModal'); if(m) m.classList.remove('on'); MGUI.seq=null; MGUI.trayX=null; }   // (v148: the papers are the run's last)
   // (v241) THE PAPERS LEFT UNREAD: on with papers still on the desk, a word first -- what's still there, a row each, the ones
   // that need an answer marked. READ THEM opens the pile; CONTINUE WITHOUT READING (v272; GO ON ANYWAY before) goes on (a decision left waits in next Monday's
   // papers while it stands, as before); a tap off it leaves things as they were. -> whether it's shown
@@ -21535,11 +21587,11 @@
   function pileFit(card){ const fit=()=>{ const p=card.querySelector('.plPaper'); if(!p||!p.getClientRects().length) return;
       p.classList.remove('dense','denser','scroll'); if(p.scrollHeight>p.clientHeight+1){ p.classList.add('dense'); if(p.scrollHeight>p.clientHeight+1){ p.classList.add('denser'); if(p.scrollHeight>p.clientHeight+1) p.classList.add('scroll'); } } };
     fit(); requestAnimationFrame(fit); }
-  function pilePaint(d){ const card=document.querySelector('#pileModal .pileCard'), left=pileLeft(d); if(!card) return;
-    if(!left.length){ pileHide(); return; }
-    const x=left[0], [title,L,B]=pileBody(d,x);
-    const fresh=(x.k==='offer'||x.k==='sponsor')?(x.fresh?'<span class="new">NEW</span>':'<i>STILL WAITING</i>'):'';
-    card.innerHTML=plNote(left.length)+plUnder(left.slice(1).map(y=>pileStamp(d,y)))
+  function pilePaint(d){ const card=document.querySelector('#pileModal .pileCard'), tray=MGUI.trayX!=null, left=tray?[trayPaper(d)].filter(Boolean):pileLeft(d); if(!card) return;
+    if(!left.length){ if(tray) trayShut(); else pileHide(); return; }   // (v309: a put-down paper answered, or its deal gone: back to Transfers)
+    const x=left[0], [title,L,B0]=pileBody(d,x), B=tray?B0.filter(([,a])=>a!=='later'):B0;
+    const fresh=tray?'<i>PUT DOWN</i>':(x.k==='offer'||x.k==='sponsor')?(x.fresh?'<span class="new">NEW</span>':'<i>STILL WAITING</i>'):'';   // (v309: one put down, read again: no count of papers to go)
+    card.innerHTML=(tray?'':plNote(left.length))+plUnder(left.slice(1).map(y=>pileStamp(d,y)))
       +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>'+pileStamp(d,x)+'</span>'+fresh+'</div>'
       +'<div class="plTitle">'+title+'</div>'+L.map(t=>/^<div/.test(t)?t:'<div class="plLine">'+t+'</div>').join('')+'</div></div><i class="plPin"></i>'
       +'<div class="plSlips"><button class="plSlip plClose" data-pile="close">BACK</button>'   // (v272: BACK -- PUT THEM DOWN, or PUT DOWN by more than one answer, before)
@@ -21549,15 +21601,16 @@
     if(!b){ if(e.target===m||e.target.classList.contains('pileCard')) m.classList.remove('on'); return; }   // (a tap off it: as it was)
     m.classList.remove('on'); if(!d) return;
     if(b.dataset.pw==='read') pileShow(d,true); else mgAct('forward',{sure:'1'}); });
-  document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||!d.pile) return;
+  document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||(!d.pile&&MGUI.trayX==null)) return;
     const a=b.dataset.pile; let err=null;
+    if(a==='close'&&MGUI.trayX!=null){ trayShut(); return; }   // (v309: a put-down paper, back to Transfers)
     if(a==='close'){ d.pile.opened=true; pileHide(); renderHub(); return; }
     if(a==='yrs'){ MGUI.years=clamp((MGUI.years||2)+(+b.dataset.dir),1,4); pilePaint(d); return; }
     if(a==='ofr'){ const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) cOfferStep(d,q,+b.dataset.dir); pilePaint(d); return; }
     if(a==='cfee'){ const Bq=mgBidOf(d,+b.dataset.pid); if(Bq&&Bq.st==='more') mgCounterStep(d,Bq,+b.dataset.dir); pilePaint(d); return; }
     if(a==='splen'){ const o=(d.spOff||[]).find(y=>y.id===+b.dataset.oid); if(o) spLenSet(o,o.yrs+0.5*(+b.dataset.dir)); pilePaint(d); return; }   // (v305)
     if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
-    const x=d.pile.list.find(y=>y.id===+b.dataset.x); if(!x) return;
+    const x=(d.pile&&d.pile.list.find(y=>y.id===+b.dataset.x))||laterLeft(d).find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
     if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Selection'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection)
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
@@ -21568,7 +21621,9 @@
       case 'fback': { const n=+b.dataset.pid, o=+b.dataset.in; err=fitSwap(d,n,o); if(!err) x.sw=(x.sw||[]).filter(([a0,b0])=>!(a0===o&&b0===n)); break; }
       case 'frest': { let k=0; for(const {p,q} of fitPlan(d)) if(q&&!fitSwap(d,p.id,q.id)){ (x.sw||(x.sw=[])).push([p.id,q.id]); k++; }
         if(k) showNote(k+' fresh m'+(k>1?'en':'an')+' in.','var(--good)'); break; }
-      case 'later': d.pile.list.splice(d.pile.list.indexOf(x),1); d.pile.list.push(x); break;
+      case 'later': d.pile.list.splice(d.pile.list.indexOf(x),1);
+        if(LATER_KINDS.has(x.k)&&lvOf(d,'market')){ laterLeft(d).push(x); showNote('Put down. It waits for you in Transfers · Offers.','var(--good)'); }   // (v309: PUT DOWN)
+        else d.pile.list.push(x); break;   // (the rest, or a transfer with no phone yet to keep it on: to the bottom)
       case 'accept': err=mgAcceptOffer(d,x.oid); x.done=true; if(!err) showNote('Sold.','var(--good)'); break;
       case 'reject': { const msg=mgRejectOffer(d,x.oid); x.done=true; if(msg) showNote(msg,'var(--warn)'); break; }   // (v156: HE HEARS OF IT)
       case 'sign': { const Bd=mgBidOf(d,x.pid), pre=signPre(d,x.pid); err=Bd?mgSignDeal(d,x.pid,Bd.fee,MGUI.years||2):'That deal has gone.'; if(!err){ x.done=true; showNote('Signed! He joins your squad.','var(--good)'); signShow(d,pre,'buy',{fee:Bd.fee}); } break; }
@@ -24867,9 +24922,13 @@
     return mgTplPanes(mkWell(d,plCount(L.length,L.length===1?'FREE AGENT':'FREE AGENTS'),'Without a club: mostly old hands. The young ask more, and a fee to sign; so does a man good enough for your league.')+fl+(D?'':mkCols('WAGE',true,srt==='pot')),
       D?mkMenu(MGUI.drop,D[0],D[1]):r, card||mkPick0(d)); }   // (v171: what they are, a tap on the count)
   const mkNone=(t,x)=>'<div class="mkNone"><b class="tplPanel"'+(x?' data-xpl="'+xq(x)+'"':'')+'>'+t+'</b></div>';   // (J1: what it means a tap away)
-  function mgOffersTab(d){ const O=(d.offers||[]).filter(o=>d.roster.some(p=>p.id===o.pid)&&d.world.clubs[o.club]), nb=(d.bids||[]).length;
-    let h='<div class="tplWell sqHead fitKeep"><i class="hic" data-ic="bid"></i><span>FOR YOUR MEN</span>'+mkWin(d)+'</div>'+(nb?'<div class="mgHint mkSub fitKeep">Your own bids ('+nb+' out) are in Bids.</div>':'');
-    if(!O.length) h+=mkNone('NO OFFERS',Object.keys(d.listed||{}).length?'No club has bid for your listed men yet.':'Clubs bid for the men you put up for sale (Selling), and now and then for the ones you didn’t.');
+  function mgOffersTab(d){ const T=laterLeft(d), O=(d.offers||[]).filter(o=>d.roster.some(p=>p.id===o.pid)&&d.world.clubs[o.club]&&!T.some(x=>x.k==='offer'&&x.oid===o.id)), nb=(d.bids||[]).length;
+    let h='';
+    if(T.length){ h+='<div class="tplWell sqHead fitKeep mkDownHd"><i class="hic" data-ic="news"></i><span>PUT DOWN · '+T.length+'</span>'+(O.length?'':mkWin(d))+'</div>';   // (v309: the papers you put down with LATER)
+      for(const x of T){ const [title]=pileBody(d,x);
+        h+='<div class="mgOffer fitWhole mkDown"><div class="mkDownTx"><i>'+pileStamp(d,x)+'</i><b>'+title+'</b></div><div class="mgBtns"><button class="mgBtn go" data-mg="trayopen" data-x="'+x.id+'">READ IT</button></div></div>'; } }
+    if(O.length||!T.length) h+='<div class="tplWell sqHead fitKeep"><i class="hic" data-ic="bid"></i><span>FOR YOUR MEN</span>'+mkWin(d)+'</div>'+(nb?'<div class="mgHint mkSub fitKeep">Your own bids ('+nb+' out) are in Bids.</div>':'');
+    if(!O.length&&!T.length) h+=mkNone('NO OFFERS',Object.keys(d.listed||{}).length?'No club has bid for your listed men yet.':'Clubs bid for the men you put up for sale (Selling), and now and then for the ones you didn’t.');
     for(const o of O){ const p=d.roster.find(x=>x.id===o.pid), c=d.world.clubs[o.club];
       h+='<div class="mgOffer fitWhole"><div><b>'+mgEsc(c.name)+'</b> <span class="mgCardSub">('+MG_LEAGUE[c.tier]+')</span> bid <b style="color:var(--warn)">'+money(o.fee)+'</b> for <b>'+mgEsc(p.name)+'</b></div>'
         +'<div class="mgCardSub">'+(p.subRole||p.role)+' · '+ovrShownOf(p)+' · age '+p.age+' · value '+money(mgValue(d,p))+(d.listed[p.id]?' · you asked '+money(d.listed[p.id]):'')+(p.hg?' · academy: '+money(o.fee-agentCut(p,o.fee))+' after his agent':'')+'</div>'
@@ -25092,10 +25151,11 @@
   function hubWaiting(d){ const S=d.season, R=d.roster, lu=ensureLineup(d), xi=mgStarters(d), gk=d.roster[lu.gk], live=d.phase==='league'||d.phase==='playoffs';
     const end=R.filter(p=>(p.until||0)<=S&&p.cGo!==S&&!p.loan), ask=R.filter(p=>p.cAsk), hurt=xi.filter(p=>p.inj), tired=live?xi.filter(p=>!p.inj&&condOf(p)<0.7):[];
     const off=mgWindowOpen(d)&&lvOf(d,'market')?(d.offers||[]):[], ans=(d.bids||[]).filter(B=>B.st==='yes'||B.st==='more'), sp=d.spOff||[], plural=(n,a,b)=>n+' '+(n===1?a:b);
+    const dn=lvOf(d,'market')?laterLeft(d).filter(x=>x.k!=='offer'&&x.k!=='bid'):[];   // (v309: put down)
     return { club:{n:end.length+ask.length, t:[end.length?plural(end.length,'deal ends','deals end')+' this season':'', ask.length?plural(ask.length,'man wants','men want')+' a new deal':''].filter(Boolean).join(' · ')},
       train:{n:(gk&&gk.role==='GK'?0:1)+hurt.length+tired.length, t:[gk&&gk.role==='GK'?'':'no keeper in goal', hurt.length?plural(hurt.length,'man','men')+' in your nine hurt':'', tired.length?plural(tired.length,'man','men')+' in your nine tired':''].filter(Boolean).join(' · ')},
       stad:{n:sp.length, t:sp.length?plural(sp.length,'sponsor’s offer','sponsors’ offers')+' waiting':''},
-      market:{n:off.length+ans.length, t:[off.length?plural(off.length,'bid','bids')+' for your men':'', ans.length?plural(ans.length,'answer','answers')+' to your bids':''].filter(Boolean).join(' · ')} }; }
+      market:{n:off.length+ans.length+dn.length, t:[off.length?plural(off.length,'bid','bids')+' for your men':'', ans.length?plural(ans.length,'answer','answers')+' to your bids':'', dn.length?plural(dn.length,'paper','papers')+' put down':''].filter(Boolean).join(' · ')} }; }
   // (v265: YOUR FIRST WEEK, v157-v264, a box of a new career's first steps on the campus, is gone)
   // (v244) THE HUB'S ICONS: the solid set from the icon sheet, one colour, the text's -- the top bar, the buildings (a
   // padlock in place of one not built yet), the boxes' titles and rows
@@ -25409,7 +25469,8 @@
     { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
-    document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'">'+x+'</button>').join('')
+    const tabN=x=>id==='market'&&x==='Offers'&&D?(lvOf(D,'market')?laterLeft(D).length:0):0;   // (v309: the papers put down, counted on OFFERS)
+    document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'"'+(tabN(x)?' data-n="'+tabN(x)+'"':'')+'>'+x+'</button>').join('')
       :id==='club'&&D?'<span class="bpBank'+(D.budget<0?' red':'')+'" data-xpl="'+xq('Budget: '+money(Math.round(D.budget||0))+'.')+'"><i class="hic" data-ic="funds"></i>BANK<b>'+(D.budget<0?'−':'')+kMoney(Math.abs(Math.round(D.budget||0)))+'</b></span>':'';   // (v274: the clubhouse's head, the bank top right)
     if(id==='club') tpIcons(document.getElementById('bpTabs'));
     const body=document.getElementById('bpBody');
@@ -25480,6 +25541,7 @@
         const fee=a==='meet'&&B0&&B0.ask?B0.ask:MGUI.bid&&MGUI.bid.pid===pid?MGUI.bid.fee:mgAsk(d,f.p,f.club), r=mgBid(d,pid,fee); MGUI.bid=null;
         if(r.ok){ MGUI.years=2; say(f.club.name+' accept '+money(fee)+'. Now agree his contract.','var(--good)'); }
         else if(r.wait) say('Bid in: '+f.club.name+' will answer on Monday.','var(--warn)'); else say(r.msg,r.more?'var(--warn)':'var(--bad)'); break; }
+      case 'trayopen': trayOpen(d,+ds.x); return;   // (v309: a put-down paper, opened again over Transfers)
       case 'bidgo': { const f=mgFind(d,pid); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
       case 'walk': { const Bw=mgBidOf(d,pid); if(Bw) bidLog(d,Bw,'walked'); d.bids=(d.bids||[]).filter(b=>b.pid!==pid); MGUI.bid=null; say('You walk away.',''); break; }
       case 'yrs': MGUI.years=clamp((MGUI.years||2)+(+ds.dir),1,4); break;

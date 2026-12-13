@@ -35,7 +35,9 @@ const box = sel => page.evaluate(s => { const e = document.querySelector(s); if(
 const state = () => page.evaluate(() => { const w = document.getElementById('qsWrap');
   return { shown: getComputedStyle(w).display !== 'none', open: w.classList.contains('open'), hot: w.classList.contains('hot'), left: document.getElementById('qsLeft').textContent,
     rows: [...document.querySelectorAll('#qsDrop .qsRow')].map(r => ({ qs: r.dataset.qs, text: r.innerText.replace(/\s+/g, ' ').trim(), plan: r.classList.contains('plan'), wait: r.classList.contains('wait'), h: r.getBoundingClientRect().height })),
-    none: !!document.querySelector('#qsDrop .qsNone'), msg: document.getElementById('qsMsg').classList.contains('on') ? document.getElementById('qsMsg').innerText : '' }; });
+    none: !!document.querySelector('#qsDrop .qsNone'), msg: document.getElementById('qsMsg').classList.contains('on') ? document.getElementById('qsMsg').innerText : '',
+    all: !!document.querySelector('#qsDrop [data-qs="all"]'), head: ((document.querySelector('#qsDrop .qsHd') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
+    pips: [...document.querySelectorAll('#qsPips i')].map(i => i.className || 'on').join(','), badge: getComputedStyle(document.getElementById('qsHot')).display !== 'none' ? document.getElementById('qsHot').textContent : '' }; });
 
 // THE CHIP: there at kick-off, SUBS 3, first of the top row's right-hand group -- just left of the way you're kicking, on
 // your man's card's line (v228: the Studio's match screen; it was just left of the card)
@@ -43,7 +45,8 @@ let S = await state(); const chip = await box('#qsWrap'), card = await box('#rPl
 ok(S.shown && S.left === '3' && !S.open, 'at kick-off the SUBS chip is up there, with 3 left, shut');
 ok(chip && card && dir && score && chip.r <= dir.l && dir.l - chip.r < 16 && chip.l > score.r && Math.abs(chip.t - card.t) < 2, 'it sits first on the right, just left of the way you\'re kicking (' + Math.round(dir.l - chip.r) + ' px), on your man\'s card\'s line (v228)');
 await page.click('#qsBtn'); await page.waitForTimeout(150); S = await state();
-ok(S.open && S.none && S.rows.length === 0, 'pressed at kick-off, nobody tired: "No one\'s tired yet", no lines');
+ok(S.open && S.none && S.rows.length === 1 && S.rows[0].qs === 'force' && S.all && S.head === 'QUICK SUBS 3 LEFT ✕' && S.pips === 'on,on,on' && !S.badge,
+  'v309: pressed at kick-off, nobody tired: QUICK SUBS · 3 LEFT · ✕ over "No one\'s tired yet", the most tired man\'s row (FORCE SUB) and ALL SUBS; three pips lit on the chip, no badge (' + S.head + ')');
 await simFor(12); S = await state();
 ok(S.open, 'down, it stays down (12 s of the match on) until it\'s pressed again');
 await page.click('#qsBtn'); await page.waitForTimeout(150); S = await state();
@@ -53,7 +56,7 @@ ok(!S.open, 'pressed again, it goes back up');
 // he's first, with the bench's best at his spot, on a small one-line row
 const worn = await K(`(()=>{ const p=players.filter(q=>q.team==='G'&&q!==controlled)[1]; p.staminaCap=0.5; p.stamina=0.45; return {si:p.squadIdx, name:p.pname}; })()`);
 await simFor(1.5); S = await state();
-ok(!S.open && S.hot, 'one of yours worn down to half his ceiling: it doesn\'t drop down by itself, the chip just lights up');
+ok(!S.open && S.hot && S.badge === '1', 'one of yours worn down to half his ceiling: it doesn\'t drop down by itself, the chip just lights up, a badge of 1 at its corner (v309)');
 const thr = await K('({ tired:QS_TIRED, list:QS_LIST })');
 ok(thr.tired === 0.7 && thr.list === 0.9, 'it lights up for a man whose stamina can only come back to under 70% (v179; it was 60%), and he\'s on the list under 90% (it was 85%)');
 await page.click('#qsBtn'); await page.waitForTimeout(150); S = await state();
@@ -62,8 +65,10 @@ const best = await K(`(()=>{ const s=qsSuggest()[0], sl=qsSlot(s.out); return Ma
 info('worn out (' + worn.name + '): ' + JSON.stringify(S.rows));
 ok(S.rows.length >= 1 && S.rows[0].text.includes(worn.name.split(' ').slice(-1)[0]) && sug[0].out === worn.si && sug[0].rIn === best && sug[0].rIn > sug[0].rOut * (0.74 + 0.26 * sug[0].cap),
   `pressed, he's first, with the bench's best at his spot (${sug[0] && sug[0].rIn}, against his ${sug[0] && sug[0].rOut} on tired legs)`);
-const dropBox = await box('#qsDrop'), col4 = await page.evaluate(() => { const t = document.createElement('div'); t.style.cssText = 'position:fixed;width:calc(var(--tplC) * 4 + 24px);height:1px'; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); return w; });   // (v247: four columns, as the template)
-ok(Math.abs(dropBox.w - col4) <= 1.5 && S.rows.every(r => r.h <= 30) && /▸/.test(S.rows[0].text) && !/OFF|ON |FRESH/.test(S.rows[0].text), `four columns wide as the template (v247): ${Math.round(dropBox.w)} px, a sub a line ${Math.round(S.rows[0].h)} px high ("${S.rows[0].text}")`);
+const dropBox = await box('#qsDrop');
+const day = await K(`(()=>{ const s=qsSuggest()[0], ei=SQUAD.G[s.inn]; return s.pos+' '+Math.round(s.rOut*qsLegs(s.cap))+' ▸ '+Math.round(s.rIn*qsLegs(ei.cond??1)); })()`);   // (on the day: each man's rating at the spot on the legs he has)
+ok(Math.abs(dropBox.w - 256) <= 1 && S.rows.every(r => r.h >= 40 && r.h <= 48) && S.rows[0].text.endsWith(day) && /\d+%/.test(S.rows[0].text) && !/OFF|ON |FRESH/.test(S.rows[0].text),
+  `v309: a box 256 px wide (${Math.round(dropBox.w)}), a sub a row of two lines ${Math.round(S.rows[0].h)} px high -- the man off and his legs over the man on and the two at the spot on the day ("${S.rows[0].text}")`);
 
 // THE SUB (v179: at the next break in play): the ball in play -- our keeper with it in his hands, nothing to send it out
 // for a few seconds -- tap his line: he's waiting, still on, his line ringed, the sub counted; the ball out over the
@@ -93,10 +98,10 @@ const w2 = await K(`(()=>{ const s=qsSuggest()[0]; return s?{si:s.out, row:s.out
 if(!(await state()).open){ await page.click('#qsBtn'); await page.waitForTimeout(150); }
 await page.click(`#qsDrop .qsRow[data-qs="${w2 && w2.row}"]`); await page.waitForTimeout(120);
 if(!(await state()).open){ await page.click('#qsBtn'); await page.waitForTimeout(150); }
-S = await state(); const ringed = S.rows.some(r => r.wait && r.qs === (w2 && w2.row)), q1 = await K('SUBS.G.q.length');
+S = await state(); const ringed = S.rows.some(r => r.wait && r.qs === (w2 && w2.row) && /AT THE BREAK$/.test(r.text)) && S.pips === 'on,wait,used' && /1 AT THE BREAK/.test(S.head), q1 = await K('SUBS.G.q.length');
 await page.click(`#qsDrop .qsRow[data-qs="${w2 && w2.row}"]`); await page.waitForTimeout(150);
 const cancelled = await K(`({ q:SUBS.G.q.length, stillOn:players.some(q=>q.team==='G'&&q.squadIdx===${w2 && w2.si}), used:SUBS.G.used })`); S = await state();
-ok(w2 && ringed && q1 === 1 && cancelled.q === 0 && cancelled.stillOn && cancelled.used === 1 && S.left === '2', 'tapped with the ball in play, his line ringed and waiting; tapped again, he stays on (the sub back: 2 left)');
+ok(w2 && ringed && q1 === 1 && cancelled.q === 0 && cancelled.stillOn && cancelled.used === 1 && S.left === '2', 'tapped with the ball in play, his line ringed and waiting (AT THE BREAK; on the chip a pip ringed); tapped again, he stays on (the sub back: 2 left)');
 if(!S.open){ await page.click('#qsBtn'); await page.waitForTimeout(150); }
 await page.click(`#qsDrop .qsRow[data-qs="${w2 && w2.row}"]`); await page.waitForTimeout(120);
 await K(`(()=>{ gkHold=null; for(const k of keepers) if(k.mode==='hold') k.mode='line'; const a=atkOf('G'), gx=a>0?0:FW; ball.ownedBy=null; ball.dribbler=null; ball.x=gx-a*ball.r*3; ball.y=YC+GOAL_W; ball.vx=-a*60; ball.vy=0; ball.z=0; ball.vz=0; ball.lastTouch='R'; return 1; })()`);
@@ -127,8 +132,8 @@ await ph.tap('#qsBtn'); await ph.waitForTimeout(200);
 const t1 = await KP(`({ open:document.getElementById('qsWrap').classList.contains('open'), taps:Object.keys(tapStart).filter(k=>tapStart[k]).length, trap:trapHeld })`);
 ok(t1.open && t1.taps === 0 && !t1.trap, 'on a phone, a tap on the chip opens it and isn\'t taken as a tap on the game');
 const fit = await ph.evaluate(() => { const r = document.getElementById('qsDrop').getBoundingClientRect(), c = document.getElementById('rPlayer').getBoundingClientRect(), q = document.getElementById('qsWrap').getBoundingClientRect();
-  return { l: r.left, r: r.right, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, rows: document.querySelectorAll('#qsDrop .qsRow').length, row: Math.abs(c.top - q.top) < 2 }; });
-ok(fit.l >= 0 && fit.r <= fit.vw && fit.row && fit.rows === 3 && fit.h <= 140 && fit.w <= 240,
+  return { l: r.left, r: r.right, b: r.bottom, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight, rows: document.querySelectorAll('#qsDrop .qsRow').length, row: Math.abs(c.top - q.top) < 2 }; });
+ok(fit.l >= 0 && fit.r <= fit.vw && fit.b <= fit.vh && fit.row && fit.rows === 3 && fit.w <= 260,
   `...and three subs down it is ${Math.round(fit.w)}x${Math.round(fit.h)} px of a ${fit.vw}x${fit.vh} screen, on it, the chip on the card's line`);
 await ph.tap('#qsDrop [data-qs="all"]'); await ph.waitForTimeout(250);
 const tac = await KP(`({ tac:document.getElementById('mtacOv').classList.contains('on'), open:document.getElementById('qsWrap').classList.contains('open') })`);

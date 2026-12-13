@@ -3,7 +3,7 @@
 // deciding (a club's bid for one of yours, a club's answer to your bid, a sponsor's offer, a man who wants a new deal,
 // one who wants to leave, one who wants a word); then the reports (the physio's, the coaches' every third week, the
 // next game, the week's money). The pile opens by itself on a Monday, ✕ puts it aside (PAPERS on the hub opens it
-// again), LATER puts a paper to the bottom, and what's decided there is decided as it would be anywhere else. A
+// again), LATER puts a paper to the bottom (a transfer paper, with Transfers built, is put down there instead: v309), and what's decided there is decided as it would be anywhere else. A
 // decision you leave is in next Monday's pile while it stands. And the sponsors who call: nobody at first -- one bare
 // board -- then the businesses round the corner. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
@@ -146,18 +146,21 @@ ok(!(await modal()) && (await K('pileLeft(CAREER.data).length')) === 0 && await 
   'the last one done: the pile\'s gone, and PAPERS stays in the campus\'s corner, dimmed with no count (v244: it was gone till the next papers)');
 
 // --- LATER, and a decision left for next week -----------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data, cl=d.div[1].filter(id=>id!==d.clubId); d.offers=[{id:++d.offerSeq,pid:d.roster[3].id,club:cl[0],fee:2000,wk:d.wkN}]; d.spOff=[]; pileBuild(d,{dev:null}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`);
+// (v309: with the Transfers building up, LATER puts a bid down: out of the pile, waiting in Transfers > Offers, and not in the
+// pile again on Monday; tests/manager-later.mjs has the rest. A bid only left in the pile is in next Monday's, STILL WAITING.)
+await K(`(()=>{ const d=CAREER.data, cl=d.div[1].filter(id=>id!==d.clubId); d.offers=[{id:++d.offerSeq,pid:d.roster[3].id,club:cl[0],fee:2000,wk:d.wkN},{id:++d.offerSeq,pid:d.roster[4].id,club:cl[1],fee:3000,wk:d.wkN}]; d.spOff=[]; d.later=[]; pileBuild(d,{dev:null}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`);
 await page.waitForTimeout(100);
 await toPaper(/bid \$2,000/); await press('later');
-r = await K(`(()=>{ const d=CAREER.data, L=pileLeft(d); return L.map(x=>x.k); })()`);
-ok(r[r.length - 1] === 'offer' && r[0] !== 'offer', 'LATER: to the bottom of the pile (' + r.join(' ') + ')');
+r = await K(`(()=>{ const d=CAREER.data; return { left:pileLeft(d).filter(x=>x.k==='offer').length, down:laterLeft(d).map(x=>x.k), modal:document.getElementById('pileModal').classList.contains('on') }; })()`);
+ok(r.left === 1 && r.down.join() === 'offer' && r.modal, 'LATER on a bid, Transfers built: put down, out of the pile and waiting in Transfers (v309) (' + JSON.stringify(r) + ')');
 await press('close');
 r = await K(`(()=>{ const d=CAREER.data; d.wday='sat'; renderHub(); const sat={left:pileLeft(d).length, modal:document.getElementById('pileModal').classList.contains('on')};
-  d.wday='mon'; d.weeks++; d.wkN++; pileBuild(d,{dev:null}); d.pile.opened=false; renderHub(); pileShow(d,true); const x=pileLeft(d).find(y=>y.k==='offer'); return { sat, again:!!x, fresh:x&&x.fresh }; })()`);
+  d.wday='mon'; d.weeks++; d.wkN++; pileBuild(d,{dev:null}); d.pile.opened=false; renderHub(); pileShow(d,true); const O=pileLeft(d).filter(y=>y.k==='offer'); return { sat, n:O.length, fresh:O.some(x=>x.fresh), down:laterLeft(d).length }; })()`);
 await page.waitForTimeout(100);
-await toPaper(/bid \$2,000/); const still = await top();
-ok(r.sat.left === 0 && !r.sat.modal && r.again && !r.fresh && /STILL WAITING/.test(still), 'not on a matchday; a bid you left is in next Monday\'s pile while it stands, STILL WAITING');
+await toPaper(/bid \$3,000/); const still = await top();
+ok(r.sat.left === 0 && !r.sat.modal && r.n === 1 && !r.fresh && r.down === 1 && /STILL WAITING/.test(still), 'not on a matchday; a bid only left in the pile is in next Monday\'s while it stands, STILL WAITING, and the one put down isn\'t (' + JSON.stringify(r) + ')');
 await press('reject');
+await K(`(()=>{ const d=CAREER.data; d.later=[]; d.offers=[]; mgSave(d); return 1; })()`);
 
 // --- the reports: the physio, the coaches, the next game, the week's money --------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; INJ_OFF=false; d.phase='league'; const p=d.roster[2]; injHurt(d,p,'strain',null,'in training'); const q=d.roster[4]; q.inj={k:'knock',d:2}; injHeal(d,3);
