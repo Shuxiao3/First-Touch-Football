@@ -35,7 +35,7 @@ const SCENE = `window.__scene = (kind, i) => { const T = window.__T, b = T.ball(
   for(const k of T.keepers()){ k.x = k.homeX; k.y = T.YC; k.mode = 'line'; k.claimCd = 2; }
   st.x = gx - atk * 12 * T.MK; st.y = T.YC + 3 * T.MK; st.facing = { x: atk, y: 0 }; st.stamina = st.staminaCap = 1; st.gassed = false; T.setCtl(st); window.__st = st;
   b.ownedBy = null; b.dribbler = null; b.dribbleGrace = 0; b.lastTouch = 'G'; b.shotT = 0; b.crossT = 0; b.intendedRcv = null; b.z = 0; b.vz = 0;
-  if(kind === 'ground'){ b.x = st.x - atk * 18 * T.MK; b.y = st.y + 6 * T.MK; const d = Math.hypot(st.x - b.x, st.y - b.y); b.vx = (st.x - b.x) / d * 520; b.vy = (st.y - b.y) / d * 520; b.intendedRcv = st; }
+  if(kind === 'ground'){ b.x = st.x - atk * 18 * T.MK; b.y = st.y + 6 * T.MK; const d = Math.hypot(st.x - b.x, st.y - b.y); b.vx = (st.x - b.x) / d * 1150; b.vy = (st.y - b.y) / d * 1150; b.intendedRcv = st; }   // (v307: firm enough to get to him, about 0.8 s; at 520 it died 8.6 m short and he ran to it, in the 1.6 s a shot asked for waited -- 1 s now)
   if(kind === 'air'){ b.x = st.x - atk * 16 * T.MK; b.y = st.y - 8 * T.MK; b.vx = st.x - b.x; b.vy = st.y - b.y; b.vz = 270; b.z = 1; b.intendedRcv = st; }
   if(kind === 'stretch') st.stats = Object.assign({}, st.stats, { shotAcc: 8 });   // (v192: a finisher of 8, as the scene was built round -- the sliding finish's reach is his Shot accuracy)
   if(kind === 'across' || kind === 'stretch'){ const fast = kind === 'stretch'; st.x = gx - atk * 14 * T.MK; b.x = st.x + atk * (fast ? 3.3 : 2.6) * T.MK; b.y = st.y - 5 * T.MK; b.vy = fast ? 720 : 520; b.vx = 0; b.lastTouch = 'R';
