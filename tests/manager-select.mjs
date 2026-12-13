@@ -1,4 +1,4 @@
-// FOOTBALL CLASSIC, WHO YOU TAKE AND WHO YOU BUY (v262). Training's Selection: a man dragged onto another and the two
+// FOOTBALL CLASSIC, WHO YOU TAKE AND WHO YOU BUY (v262). Gameplan's Team sheet (v311; Training's Selection before): a man dragged onto another and the two
 // change places, wherever they are (on the bench and among the men not taken he went in where he was put and the others
 // moved along); the bar he'll land on lit while he's carried. Nobody hurt in the nine or on the bench, whenever the side
 // is read: the best fit takes a hurt man's place (from the bench, else the men not taken), and a hurt man dragged at the
@@ -39,11 +39,12 @@ const club = await page.evaluate(() => { const b = document.querySelector('#chCa
 ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE$/.test(club.text), 'the hub\'s Clubhouse button: its name and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
 
 // --- SELECTION: A DROP SWAPS ---------------------------------------------------------------------------------------------------
-await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(100);   // (v274: GAMEPLAN's Selection)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);   // (v311: GAMEPLAN's TEAM SHEET; v274: GAMEPLAN's Selection)
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), bench:l.bench.map(id) }; })()`);
 // (v274: the nine are on the pitch beside the list -- a man of them is his card there; the bench and the men not taken a
 // list that scrolls: a bar out of view is reached by carrying the man to the list's edge, and it rolls on)
-const selAt = k => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), L=selList(l); return ${k}<1+l.atk.length ? '#bpBody .tpitch .ptk[data-ri="'+L[${k}]+'"]' : '#bpBody .gpList .selRow[data-k="${k}"]'; })()`);
+// (v311: the team sheet -- the nine a row each, the bench and the men not taken the list beside them that scrolls)
+const selAt = async k => '#bpBody .shRow[data-k="' + k + '"]';
 const drag = async (a, b) => { const at = async k => { const sel = await selAt(k); return page.$eval(sel, e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; }); };
   const sa = await selAt(a); await page.$eval(sa, e => e.scrollIntoView({ block: 'nearest' }));
@@ -62,10 +63,15 @@ const set5 = L => L.bench.slice(0, 5).slice().sort().join(), rest = L => L.bench
 let L0 = await lu(); const s0 = await best(); const b1 = await drag(12, 9); let L1 = await lu(); const s1 = await best();
 ok(s0 && s1 && b1 === '9 lit' && set5(L1) === set5(L0) && rest(L1) === rest(L0),   // (the same men each side of the line, best first: two of one rating, as the copied extras can be, may stand either way round)
    'the bench\'s fourth dragged onto its first: the bar it lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
-const b2 = await drag(14, 10); let L2 = await lu(); const s2 = await best();
-ok(s2 && b2 === '10 lit' && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
-   'the first not taken dragged onto the bench\'s second: they change places (he\'s on the bench, the other not taken), each where his rating puts him');
-const b3 = await drag(16, 3); let L3 = await lu(); const s3 = await best();
+// (v311: the bench and the men not taken are one list or the other -- BENCH, NOT TAKEN -- so one not taken goes on the
+// bench by a tap: his card, SWAP HIM, BENCH, and the man there. He stays picked across the switch)
+const list = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(100); };
+await list('rest'); await page.click('#bpBody .shRow[data-k="14"]'); await page.waitForTimeout(100); await page.click('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(100);
+await list('bench'); const b2 = await K(`MGUI.selPick===14&&!!document.querySelector('#bpBody .shArm')`);
+await page.click('#bpBody .shRow[data-k="10"]'); await page.waitForTimeout(120); let L2 = await lu(); const s2 = await best();
+ok(s2 && b2 && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
+   'the first not taken picked (SWAP HIM), BENCH, the bench\'s second tapped: he stayed picked across the switch, and they change places (he\'s on the bench, the other not taken), each where his rating puts him');
+await list('rest'); const b3 = await drag(16, 3); let L3 = await lu(); const s3 = await best();
 ok(s3 && b3 === '3 lit' && L3.atk[2] === L2.bench[7] && L3.bench.slice(5).includes(L2.atk[2]) && set5(L3) === set5(L2), 'one not taken dragged onto a man on the pitch: they change places (the one off among the rest, by his rating)');
 
 // --- NOBODY HURT IN THE NINE OR ON THE BENCH -------------------------------------------------------------------------------------
@@ -73,8 +79,8 @@ let r = await K(`(()=>{ const d=CAREER.data, R=d.roster, l=ensureLineup(d), s=R[
   const l2=ensureLineup(d), nine=[l2.gk,...l2.atk].map(i=>R[i]), bench=l2.bench.slice(0,BENCH_N).map(i=>R[i]), rest=l2.bench.slice(BENCH_N).map(i=>R[i]);
   window.HURT=[s.id,b.id]; mgSave(d); return { nine:nine.some(p=>p.inj), bench:bench.some(p=>p.inj), rest:rest.filter(p=>p.inj).length, s:rest.includes(s), b:rest.includes(b), news:mgFitXI(d).length }; })()`);
 ok(!r.nine && !r.bench && r.rest === 2 && r.s && r.b, 'a man hurt in the nine and one on the bench: both out by themselves, among the men not taken, the best fits in their places (' + JSON.stringify(r) + ')');
-await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(120);
-const hurtK = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.inj')].map(e => +e.dataset.k));
+await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
+await list('rest'); const hurtK = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.inj')].map(e => +e.dataset.k));
    // (v274: no pages: the drag brings his bar into view)
 const before = await lu(); const red = await drag(hurtK[0], 2); const after = await lu();
 const note = await page.textContent('#chNote').catch(() => '');

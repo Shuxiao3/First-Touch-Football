@@ -1,7 +1,7 @@
 // FOOTBALL CLASSIC, BEFORE KICK-OFF (v310): PLAY MATCH or SIMULATE with a man of your nine under 85%, a word first, on
 // the cutting the papers left unread have -- a row a man, the least fit first (his position and fitness, red when tired,
 // worn, and the best man for his place among those not in the nine, or NOBODY FRESHER), four rows at most and "and n more".
-// TO SELECTION goes back to Gameplan's Selection; PLAY ANYWAY (SIMULATE ANYWAY) goes on with them; a tap off it leaves
+// TO TEAM SHEET (v311; TO SELECTION before) goes back to Gameplan's Team sheet; PLAY ANYWAY (SIMULATE ANYWAY) goes on with them; a tap off it leaves
 // things as they were; with all nine at 85% or more, nothing in the way. On a phone held sideways it fits. On a copy of
 // the game that lets the test reach it.
 import { open } from './_harness.mjs';
@@ -59,7 +59,7 @@ const sur = n => n.split(' ').slice(-1)[0];
 ok(r.rows.length === 2 && r.rows[0].pid === t.mid && r.rows[1].pid === t.def && /62%/.test(r.rows[0].t) && r.rows[0].red && /· worn/.test(r.rows[0].t)
   && /78%/.test(r.rows[1].t) && r.rows[1].amber && !r.rows[1].red && r.rows.every(x => x.inn && /IN: [A-Z’' -]+ 100%$/.test(x.t)),
   'a row a man, the least fit first: the midfielder at 62% in red and worn, the defender at 78%, each with the man to come in (IN: NAME 100%)');
-ok(r.slips.join('|') === 'play:PLAY ANYWAY|sel:TO SELECTION', 'its slips: PLAY ANYWAY and TO SELECTION (' + r.slips.join(', ') + ')');
+ok(r.slips.join('|') === 'play:PLAY ANYWAY|sel:TO TEAM SHEET', 'its slips: PLAY ANYWAY and TO TEAM SHEET (' + r.slips.join(', ') + ')');
 
 // a tap off it: as it was
 await page.mouse.click(8, 8); await page.waitForTimeout(120);
@@ -71,17 +71,17 @@ await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(150);
 r = await warn();
 ok(r.on && r.slips[0] === 'sim:SIMULATE ANYWAY' && r.md === t.md, 'SIMULATE: the same word first, SIMULATE ANYWAY, the game not played yet');
 
-// --- TO SELECTION: Gameplan's Selection, to change them ---------------------------------------------------------------------
+// --- TO TEAM SHEET: Gameplan's Team sheet, to change them -------------------------------------------------------------------
 await page.click('#paperWarn [data-pw="sel"]'); await page.waitForTimeout(200);
 r = await K(`(()=>({ warn:document.getElementById('paperWarn').classList.contains('on'), panel:document.getElementById('bldgPanel').classList.contains('show'), bldg:curBldg, tab:curTab.plan,
   sel:!!document.querySelector('#bpBody .selPitch, #bpBody [class*="sel"]') }))()`);
-ok(!r.warn && r.panel && r.bldg === 'plan' && r.tab === 'Selection', 'TO SELECTION: the word gone, Gameplan open on its Selection tab');
+ok(!r.warn && r.panel && r.bldg === 'plan' && r.tab === 'Team sheet', 'TO TEAM SHEET: the word gone, Gameplan open on its Team sheet tab');
 
-// changed as Selection would (the two rested for the men the word named), back to the campus, SIMULATE: nothing in the way
+// changed as the Team sheet would (the two rested for the men the word named), back to the campus, SIMULATE: nothing in the way
 r = await K(`(()=>{ const d=CAREER.data; for(const {p,q} of fitPlan(d)) if(q) fitSwap(d,p.id,q.id); hideBldg(); mgSave(d); renderHub(); return fitPlan(d).length; })()`);
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(250);
 r = await warn();
-ok(!r.on && r.md === t.md + 1, 'the two rested in Selection, SIMULATE: no word, the game simulated (matchday ' + r.md + ')');
+ok(!r.on && r.md === t.md + 1, 'the two rested on the Team sheet, SIMULATE: no word, the game simulated (matchday ' + r.md + ')');
 
 // --- six under 85%: four rows and "and 2 more"; a man with nobody fresher ---------------------------------------------------
 await toMatchday();

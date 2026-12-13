@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, TOUCH FIRST (v158), on a phone held sideways (844x390, touch only): a career from the menu to a
-// sub, all by taps -- a new career, the keeper and a man not taken swapped on Training's Selection (tap one, tap the
-// other: it was a drag only), a bid in a tap, a match played, a sub made from SUBS (v158-v264: and the smallest button took a tap from
+// sub, all by taps -- a new career, the keeper and a man not taken swapped on Gameplan's Team sheet (v311: his card, SWAP
+// HIM, the other; it was a drag only), a bid in a tap, a match played, a sub made from SUBS (v158-v264: and the smallest button took a tap from
 // round it); and TEXT SIZE: LARGE makes a building's screens a size up. On a copy the test can reach.
 import { chromium } from 'playwright';
 import { STAR, pileAside, reporter } from './_harness.mjs';
@@ -32,39 +32,37 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.budget=5e6; MGUI.noPile=true; pileHide(); renderHub(); return 1; })()`); await page.waitForTimeout(150);
 ok(await K('!!CAREER&&!!CAREER.data'), 'a new career from the menu, by taps');
 
-// --- A TAP TO MOVE A MAN ----------------------------------------------------------------------------------------------------------------
-await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN's Selection -- the nine on its pitch, the rest a list beside it)
-await page.tap('#bpTabs .bpTab:text-is("Selection")'); await page.waitForTimeout(150);
-const selEl = k => K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return ${k}<1+lu.atk.length ? '#bpBody .tpitch .ptk[data-ri="'+L[${k}]+'"]' : '#bpBody .gpList .selRow[data-k="${k}"]'; })()`);
+// --- A TAP TO MOVE A MAN, on GAMEPLAN's Team sheet (v311): a man tapped, his card pops up; SWAP HIM, he's lit, and the
+// next man tapped is the swap -- a row, or a shirt number on the small pitch. No drag. ---------------------------------------
+await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
+const row = k => '#bpBody .shRow[data-k="' + k + '"]';
+const nb = await K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return Math.min(L.length,1+lu.atk.length+BENCH_N); })()`);
+const showList = async k => { if(k < 9) return; await page.tap('#bpBody [data-mg="shlist"][data-v="' + (k >= nb ? 'rest' : 'bench') + '"]'); await page.waitForTimeout(100); };
+const swapHim = async (sel, k) => { await showList(k); await page.tap(sel); await page.waitForTimeout(120); const card = !!(await page.$('#bpBody .shPop .shCard'));
+  await page.tap('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(120); return card; };
 const before = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu); return { L, gk:lu.gk, keepers:L.map((ri,k)=>[k,d.roster[ri].role]).filter(x=>x[1]==='GK').map(x=>x[0]) }; })()`);
 const k2 = before.keepers.find(k => k > 0);
-await page.tap(await selEl(0)); await page.waitForTimeout(120);
-const lit = await page.$eval(await selEl(0), e => e.classList.contains('sel'));
-await page.tap(await selEl(k2)); await page.waitForTimeout(150);
+const card0 = await swapHim(row(0), 0);
+const lit = await page.$eval(row(0), e => e.classList.contains('qpOn'));
+await showList(k2); await page.tap(row(k2)); await page.waitForTimeout(150);
 const after = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { gk:lu.gk, pick:MGUI.selPick }; })()`);
-ok(lit && after.gk === before.L[k2] && after.pick == null, 'GAMEPLAN\'s Selection: your keeper tapped on the pitch (lit), then the other keeper in the list -- they swap, no drag (keeper ' + before.gk + ' to ' + after.gk + ')');
-// a man not taken onto the pitch: tapped, then a man of your nine
+ok(card0 && lit && after.gk === before.L[k2] && after.pick == null, 'GAMEPLAN\'s Team sheet: your keeper tapped (his card), SWAP HIM (lit), then the other keeper tapped -- they swap, no drag (keeper ' + before.gk + ' to ' + after.gk + ')');
+// a man not taken onto the pitch: his card, SWAP HIM, then a man of your nine
 const r2 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), rest=L.findIndex((ri,k)=>k>=nb&&d.roster[ri].role!=='GK'); return { rest, ri:L[rest], xi:L[3] }; })()`);
-await page.tap(await selEl(r2.rest)); await page.waitForTimeout(120);
-await page.tap(await selEl(3)); await page.waitForTimeout(150);
+await swapHim(row(r2.rest), r2.rest);
+await page.tap(row(3)); await page.waitForTimeout(150);
 const r3 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { inXi:lu.atk.includes(${r2.ri}), outXi:!lu.atk.includes(${r2.xi}), plans:qpPlans(d).length }; })()`);
-ok(r3.inXi && r3.outXi && r3.plans === 0, 'a man not taken, tapped, then one of your nine: he\'s in, the other out (and no quick sub planned by it)');
-await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
-
-// --- A TAP TO SWAP, on GAMEPLAN's Tactics (v285: Formation's tap there, Tactics and Formation one tab again) --------------------
-// a man tapped: lit, the well his, his card in the right column (no SWAP on it: the next man tapped is the swap); another
-// tapped -- he goes there, the two changing places, the well WAS / NOW, the instructions back on the right
-await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
-await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(200);
-const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.atk[1], f:lu.atk[3] }; })()`);   // (v265: two of the nine -- the bench is Selection's now)
-await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.b}"]`); await page.waitForTimeout(150);
-const fw = await page.evaluate(() => ({ on: !!document.querySelector('#bpBody .gpMove.on'), hd: (document.querySelector('#bpBody .gpMvHd') || {}).textContent || '', lit: document.querySelectorAll('#bpBody .ptk.sel').length,
-  card: !!document.querySelector('#bpBody .tbRight #cTacRight .mgCardHead'), swap: !!document.querySelector('#bpBody [data-tarm]') }));
-await page.tap(`#bpBody .ptk[data-tac="field"][data-ri="${tb.f}"]`); await page.waitForTimeout(200);
-const fw2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f}, last:!!MGUI.gpLast, pick:MGUI.gpPick }; })()`);
-const well2 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#bpBody .gpMvRow i')].map(e => e.textContent).join(), ins: !!document.querySelector('#bpBody .tbRight #cTacRight .tiPanel') }));
-ok(fw.on && /^#\d* /.test(fw.hd) && fw.lit === 1 && fw.card && !fw.swap && fw2.inXi && fw2.outXi && fw2.last && fw2.pick == null && well2.rows === 'WAS,NOW' && well2.ins,
-  'GAMEPLAN\'s Tactics (v285): a man tapped, lit, the well his (' + fw.hd + '), his card on the right with no SWAP; another tapped -- they change places, no drag, the well WAS / NOW, the instructions back');
+ok(r3.inXi && r3.outXi && r3.plans === 0, 'a man not taken: his card, SWAP HIM, then one of your nine tapped -- he\'s in, the other out (and no quick sub planned by it)');
+// two of the nine by their shirt numbers on the small pitch
+const tb = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { b:lu.atk[1], f:lu.atk[3] }; })()`);
+const dot = ri => '#bpBody .shDot[data-ri="' + ri + '"]';
+const cardD = await swapHim(dot(tb.b), 0);
+const dotLit = await page.$eval(dot(tb.b), e => e.classList.contains('on'));
+await page.tap(dot(tb.f)); await page.waitForTimeout(200);
+const fw2 = await K(`(()=>{ const lu=ensureLineup(CAREER.data); return { inXi:lu.atk[3]===${tb.b}, outXi:lu.atk[1]===${tb.f}, pick:MGUI.selPick, card:!!document.querySelector('#bpBody .shPop') }; })()`);
+ok(cardD && dotLit && fw2.inXi && fw2.outXi && fw2.pick == null && !fw2.card,
+  'two of the nine by their shirt numbers on the small pitch: one tapped (his card), SWAP HIM (his number ringed), the other tapped -- they change places, no drag, nothing left picked');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------

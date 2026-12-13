@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE CAREER'S PAGES REARRANGED (v263; v274: GAMEPLAN, and FINANCES gone -- its Contracts the
 // SQUAD's, its Sponsors the Stadium's). The rail: CLUBHOUSE, GAMEPLAN, TRAINING, SQUAD, STADIUM, TRANSFERS, then the
 // physio, the scouts and the academy. The Clubhouse one page, the club's town hall: what's open at the level it's at, a
-// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it. GAMEPLAN: Tactics and Selection
-// (v285: Formation and Tactics one tab again). TRAINING: its staff, no tabs (v285: the pitch's tab gone). SQUAD: Mood (the dressing room's mood in its well, a row a man, the dressing room
+// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it. GAMEPLAN: Team sheet and
+// Instructions (v311; v285 Tactics and Selection). TRAINING: its staff, no tabs (v285: the pitch's tab gone). SQUAD: Mood (the dressing room's mood in its well, a row a man, the dressing room
 // beside them) and Contracts (the squad and their deals). The Stadium: Ticket (a price a stand, no BACK TO THE GOING
 // RATE), Stands and Sponsors. NEWS, FIXTURES (and the League) and THE CLUB from the hub's boxes; DECORATE a button on the
 // campus, a padlock on it till clubhouse 3. The SQUAD counts the men asking for a new deal, the Stadium the sponsors'
@@ -67,13 +67,13 @@ await back();
 
 // --- GAMEPLAN (v274; v285 two tabs), TRAINING (v285: its staff, no tabs) AND THE SQUAD (v269) ---------------------------------
 p = await rail('plan');
-r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.tbLeft .tpitch','.tbMid','.tbRight'].map(q=>!!B.querySelector('.gp3 '+q)).join(), ins:!!B.querySelector('.tbRight #cTacRight .tiPanel'), best:!!B.querySelector('[data-mg="best8"]') }; })()`);
-ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Tactics,Selection' && p.on === 'Tactics' && r.cols === 'true,true,true' && r.ins && !r.best,
-  'GAMEPLAN (v285): Tactics and Selection, Tactics first in three columns (the pitch, the menus, the instructions; no BEST 9 there) -- ' + p.tabs + ' ' + JSON.stringify(r));
-await page.click('#bpTabs .bpTab:text-is("Selection")'); await page.waitForTimeout(150);
-r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.tbLeft .tpitch','.tbMid .gpSel','.tbRight .gpSel'].map(q=>!!B.querySelector('.gp3 '+q)).join(), heads:[...B.querySelectorAll('.gpHd span')].map(n=>n.textContent).join('|'), best:!!B.querySelector('.tbRight .gpFoot [data-mg="best8"]') }; })()`);
-ok(r.cols === 'true,true,true' && /^THE BENCH\|QUICK SUBS · \d\/3\|NOT TAKEN$/.test(r.heads) && r.best,
-  'GAMEPLAN\'s Selection (v285): the pitch; THE BENCH and QUICK SUBS in the middle; NOT TAKEN on the right with BEST 9 at its foot -- ' + JSON.stringify(r));
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.shT .shC1 .shNine','.shT .shC2 .shBench','.shT .shC3 .shSide'].map(q=>!!B.querySelector(q)).join(), heads:[...B.querySelectorAll('.gpHd span')].map(n=>n.textContent).join('|'),
+  seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), dots:B.querySelectorAll('.shC3 .shDot').length, best:!!B.querySelector('.shC3 [data-mg="best8"]') }; })()`);
+ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Instructions' && p.on === 'Team sheet' && r.cols === 'true,true,true' && /^THE NINE\|QUICK SUBS · \d\/3$/.test(r.heads) && r.seg === 'BENCH,NOT TAKEN' && r.dots === 9 && r.best,
+  'GAMEPLAN (v311): Team sheet and Instructions, the Team sheet first -- THE NINE; BENCH or NOT TAKEN over QUICK SUBS; the shape small with BEST 9 on the right -- ' + p.tabs + ' ' + JSON.stringify(r));
+await page.click('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { heads:[...B.querySelectorAll('.shI .gpHd span')].map(n=>n.textContent).slice(0,2).join('|'), rows:B.querySelectorAll('.shI .shTi').length, pitches:B.querySelectorAll('.shI .tiPitch').length, nine:!!B.querySelector('.shNine') }; })()`);
+ok(/^WITH THE BALL\|WITHOUT THE BALL$/.test(r.heads) && r.rows >= 8 && r.pitches === 2 && !r.nine, 'GAMEPLAN\'s Instructions (v311): the instructions, with the two pitches (without the ball and with it) -- ' + JSON.stringify(r));
 await back();
 p = await rail('train');
 r = await K(`(()=>({ head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);

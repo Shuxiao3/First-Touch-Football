@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE FITNESS REPORT (v308): the morning of each of your games, under the table, a paper on your
 // nine's legs -- each man's fitness and wear, the side's and the bench's -- and for each man under 85% the fittest best
 // fit for his place among the men not in the nine (a keeper for the keeper, his own part of the side first, at least 10
-// points fresher, nobody hurt, nobody put up twice). REST HIM swaps them as Selection does, PUT HIM BACK undoes it, REST
-// ALL does every one, TO SELECTION opens Gameplan's Selection. It needs no answer: going on with it unread, it's one to
+// points fresher, nobody hurt, nobody put up twice). REST HIM swaps them as the Team sheet does, PUT HIM BACK undoes it, REST
+// ALL does every one, TO TEAM SHEET opens Gameplan's Team sheet. It needs no answer: going on with it unread, it's one to
 // read. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -64,9 +64,9 @@ r.plan = await K(`(()=>{ const d=CAREER.data, R=d.roster, lu=ensureLineup(d), ni
     return { p:p.id, pr:natPos(p), q:q&&q.id, qr:q&&natPos(q), qin:q?nine.includes(R.indexOf(q)):null, qc:q?condOf(q):null, best, at:q?Math.round(fitAt(d,q,j)):null }; }); })()`);
 ok(r.plan.length === 2 && r.plan[0].p === t.mid && r.plan[1].p === t.def && r.plan.every(x => x.q != null && !x.qin && x.qc >= 0.95) && r.plan[0].q !== r.plan[1].q,
   'the two short of their best, the worst first, each with a fresh man not in the nine, a different one each (' + r.plan.map(x => x.qr + ' for ' + x.pr).join(', ') + ')');
-ok(r.plan.every(x => x.best), 'each the best for that spot today of the men not in the nine (the worst off first: nobody put up twice): his rating there, as Selection shows it, less his fitness (' + r.plan.map(x => x.qr + ' ' + x.at).join(', ') + ')');
-ok(r.rows.length === 2 && /rest him for/.test(r.rows[0]) && r.rest.length === 2 && r.rest[0][0] === t.mid && r.slips.join('|') === 'NEXT|TO SELECTION|REST ALL 2',
-  'a row each with REST HIM, and the slips NEXT, TO SELECTION, REST ALL 2 (' + r.slips.join(', ') + ')');
+ok(r.plan.every(x => x.best), 'each the best for that spot today of the men not in the nine (the worst off first: nobody put up twice): his rating there, as the Team sheet shows it, less his fitness (' + r.plan.map(x => x.qr + ' ' + x.at).join(', ') + ')');
+ok(r.rows.length === 2 && /rest him for/.test(r.rows[0]) && r.rest.length === 2 && r.rest[0][0] === t.mid && r.slips.join('|') === 'NEXT|TO TEAM SHEET|REST ALL 2',
+  'a row each with REST HIM, and the slips NEXT, TO TEAM SHEET, REST ALL 2 (' + r.slips.join(', ') + ')');
 
 // --- REST HIM: the man coming in takes his place (with and without the ball), he takes the other's ------------------------
 const before = r;
@@ -79,7 +79,7 @@ const qIn = before.plan[0].q, ai = lu0.atk.indexOf(t.mid), di = lu0.def.indexOf(
 ok(r.atk[ai] === qIn && r.def[di] === qIn && !r.atk.includes(t.mid) && (lu0.bench.indexOf(qIn) < 5 ? r.bench.slice(0, 5).includes(t.mid) : r.bench.includes(t.mid)) && r.squad.includes(qIn) && !r.squad.slice(0, 9).includes(t.mid),
   'REST HIM: the fresh man takes the tired one\'s place in the shape with the ball and without it, and the tired one his (on the bench, if he came off it); the side you play is the new one');
 r = await paper();
-ok(r.title === 'One of your nine is short of his best' && r.ins === 1 && r.rows.some(x => /^In: .+ for /.test(x)) && r.rows.length === 2 && r.slips.join('|') === 'NEXT|TO SELECTION',
+ok(r.title === 'One of your nine is short of his best' && r.ins === 1 && r.rows.some(x => /^In: .+ for /.test(x)) && r.rows.length === 2 && r.slips.join('|') === 'NEXT|TO TEAM SHEET',
   'the paper as it is now: "' + r.title + '", the man brought in marked, "In: … for …" with PUT HIM BACK, and the one row left (' + r.slips.join(', ') + ')');
 await press('fback');
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, lu=ensureLineup(d), id=i=>R[i].id; return { atk:lu.atk.map(id), def:lu.def.map(id), bench:lu.bench.map(id) }; })()`);
@@ -108,13 +108,13 @@ ok(r.gks > 0 && r.gk === 'GK' && r.noGk, 'the keeper\'s place: only a keeper com
 ok(r.hurt, 'a hurt man is never put up: the next best is');
 ok(r.near !== 'MID' && r.best, 'the best man for his spot on the day (his rating there, less his fitness) of those 10 points fresher: with every midfielder not in it at 70%, a man from another part ' + (r.near ? '(' + r.near + ')' : '(nobody)'));
 
-// --- it needs no answer; TO SELECTION -----------------------------------------------------------------------------------
+// --- it needs no answer; TO TEAM SHEET -----------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='fit'), B=pileBody(d,x)[2]; return { acts:B.map(b=>b[1]), read:B.every(([,a])=>PILE_READ.has(a)) }; })()`);
 ok(r.read, 'going on with it unread, it\'s one TO READ, not one that NEEDS AN ANSWER (' + r.acts.join(', ') + ')');
 await K(`(()=>{ const d=CAREER.data; pilePaint(d); return 1; })()`);
 await press('fsel');
 r = await K(`(()=>({ bldg:curBldg, tab:curTab.plan, modal:document.getElementById('pileModal').classList.contains('on'), left:pileLeft(CAREER.data).map(x=>x.k) }))()`);
-ok(r.bldg === 'plan' && r.tab === 'Selection' && !r.modal && !r.left.includes('fit'), 'TO SELECTION: Gameplan\'s Selection open, the report read');
+ok(r.bldg === 'plan' && r.tab === 'Team sheet' && !r.modal && !r.left.includes('fit'), 'TO TEAM SHEET: Gameplan\'s Team sheet open, the report read');
 await K('hideBldg()');
 
 // --- every matchday: the next one has its own ---------------------------------------------------------------------------

@@ -8,7 +8,7 @@
 // In a live match he slows (no sprinting, his legs' ceiling down to 40%, not back at half-time) and stays on, a red
 // cross over his head, till you take him off (v180): he tops the quick subs (the chip lights, it doesn't drop down), and
 // tapped he goes at the next break in play. The report lists him. And everywhere he's marked: the squad, Training's
-// Selection, the tactics pitch, his card, the hub. On a copy of the game that lets the test reach it.
+// the team sheet (its rows and its small pitch), his card, the hub. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -163,9 +163,8 @@ await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ delete p.inj; } c
 await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 const warn = await page.textContent('#chWarn');
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
-const tok = await page.$$eval('#bpBody .ptk.inj', ns => ns.length);
-await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(120);
-const sel = await page.$$eval('#bpBody .selRow.inj .injX', ns => ns.length);
+const tok = await page.$$eval('#bpBody .shDot.inj', ns => ns.length);   // (v311: the team sheet's small pitch; the tactics pitch's before)
+const sel = await page.$$eval('#bpBody .shRow.inj .injX', ns => ns.length);   // (v311: the team sheet's rows; Selection's before)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
@@ -174,7 +173,7 @@ await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: 
 const card = await page.innerText('#bpBody .mgCard').catch(() => '');
 info('marked: ' + JSON.stringify({ warn, tok, sel, row, card: card.split('\n').find(l => /INJURED/.test(l)) }));
 ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && /INJURED · a strain · 2 weeks/.test(card),
-  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the tactics pitch, once in the Selection list, the squad (' + row[0] + '), his card');
+  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the team sheet\'s small pitch, once in its rows, the squad (' + row[0] + '), his card');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();
