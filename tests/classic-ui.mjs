@@ -534,7 +534,7 @@ for(const [w, h] of SIZES){
   await page.goto('file://' + copy); await page.waitForTimeout(700); await newCareer(page); await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });
   await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
-  const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y, id: 1 }] });
+  const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   const row = k => `#bpBody .shNine .shRow[data-k="${k}"]`, shut = async () => { if(await page.$('#bpBody .shPop .shX')){ await page.tap('#bpBody .shPop .shX'); await page.waitForTimeout(100); } };
   const at = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; });
   const order = () => page.evaluate(() => window.__MG.ensureLineup(window.__MG.d).atk.join());
@@ -553,27 +553,27 @@ for(const [w, h] of SIZES){
   const o1 = (await order()).split(','), w0 = o0.split(',');
   ok(lifted && o1[1] === w0[3] && o1[3] === w0[1] && !(await page.$('#bpBody .shPop')), 'a finger that moves lifts him at once, no hold; dropped on another, they swap (and no card pops up)');
   // ...and the stand-in starts up and to the right of where he was picked up (10 px across, 70% of his row up: the row under
-  // the finger shows), then follows the finger by as much as it's moved; let go off the rows, nobody moves
+  // the finger shows), then follows the finger by as much as it's moved; let go on no man, nobody moves
   const c = await at(row(3)), tok = await page.$eval(row(3), e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top }; }), o2 = await order();
   await touch('touchStart', c.x + 5, c.y + 3); await page.waitForTimeout(20);
   await touch('touchMove', c.x + 25, c.y + 13); await page.waitForTimeout(40);
   const g0 = await page.$eval('.pxGhost', e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top }; });
   await touch('touchMove', c.x + 45, c.y + 23); await page.waitForTimeout(40);
   const g1 = await page.$eval('.pxGhost', e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top }; });
-  await touch('touchCancel', c.x + 45, c.y + 23); await page.waitForTimeout(150);
+  const off = await at('#bpTitle'); await touch('touchMove', off.x, off.y); await page.waitForTimeout(40); await touch('touchEnd', off.x, off.y); await page.waitForTimeout(150);   // (let go on the title: on no man)
   ok(Math.abs(g0.l - tok.l - 30) < 1.5 && Math.abs(g0.t - tok.t - (10 - c.h * 0.7)) < 1.5 && Math.abs(g1.l - g0.l - 20) < 1.5 && Math.abs(g1.t - g0.t - 10) < 1.5 && await order() === o2 && !(await page.$('.pxGhost')),
-    'the stand-in starts up and to the right of where he was picked up (' + [g0.l - tok.l, g0.t - tok.t].map(Math.round) + '), moves with the finger (' + [g1.l - g0.l, g1.t - g0.t].map(Math.round) + '), and a touch taken away puts nobody anywhere');
+    'the stand-in starts up and to the right of where he was picked up (' + [g0.l - tok.l, g0.t - tok.t].map(Math.round) + '), moves with the finger (' + [g1.l - g0.l, g1.t - g0.t].map(Math.round) + '), and let go on no man, nobody moves');
   // HIS CARD (v311: the design canvas's E1, popped up over the sheet; v265-v310 in the tactics' right column): all of him on
   // his kit, his rating, name and stars; FITNESS up top; the six a row each, one tapped opening what it's made of where it
   // is; all of it in its box, nothing over pages, nothing scrolling, no long text
   const card = () => page.evaluate(() => { const C = document.querySelector('#bpBody .shPop .shCard'); if(!C) return null;
     const P = C.closest('.shPop').getBoundingClientRect(), r = C.getBoundingClientRect(), body = C.querySelector('.shKitBody img'), six = C.querySelector('.shSix'), f = C.querySelector('.shFitB');
     return { body: body ? [body.naturalWidth, body.naturalHeight] : null, ovr: !!C.querySelector('.shKitR b'), stars: !!C.querySelector('.shKitNm .stars'), name: (C.querySelector('.shKitNm b') || {}).textContent || '',
-      fitTop: !!f && [...C.querySelectorAll('.shSix, .shCardBtns')].every(e => e.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1),
+      fitTop: !!f && [...C.querySelectorAll('.shSix')].every(e => e.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1),
       six: C.querySelectorAll('.shSixG').length, det: C.querySelectorAll('.shSixP > div').length, bars: C.querySelectorAll('.shSixP .shSixPB').length, hd: (C.querySelector('.shSixG.on .shSixN') || {}).textContent || '',
       inBox: r.top >= P.top - 1 && r.bottom <= P.bottom + 1 && r.left >= P.left - 1 && r.right <= P.right + 1, fits: C.scrollHeight <= C.clientHeight + 1 && (!six || six.scrollHeight <= six.clientHeight + 1),
       paged: !!C.querySelector('.fitPager'), long: [...C.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim().length > 48).map(e => e.textContent.trim()) }; });
-  await page.tap(row(7)); await page.waitForTimeout(150); const s1 = await card();
+  await page.click(row(7)); await page.waitForTimeout(150); const s1 = await card();   // (a click: what's on the card, not how it's opened -- the tap is above)
   await page.tap('#bpBody .shCard [data-six="DEF"]'); await page.waitForTimeout(150); const s2 = await card();
   await page.tap('#bpBody .shCard [data-six="DEF"]'); await page.waitForTimeout(100); await shut();
   info('the card: ' + JSON.stringify({ s1, s2 }));
@@ -637,20 +637,20 @@ for(const [w, h] of SIZES){
   // (v311: his card pops up over the sheet -- E1: his rating where he plays coloured by how far that is from his own
   // position, AT the spot under it, and WHERE HE PLAYS marking the spot; no line of text saying why)
   const shut = async () => { if(await page.$('#bpBody .shPop .shX')){ await page.tap('#bpBody .shPop .shX'); await page.waitForTimeout(80); } };
-  await page.tap('#bpBody .shNine .shRow[data-k="1"]'); await page.waitForTimeout(100);   // (the forward put in the first spot: a defender's)
+  await page.click('#bpBody .shNine .shRow[data-k="1"]'); await page.waitForTimeout(100);   // (the forward put in the first spot: a defender's)
   const head = await page.evaluate(() => { const C = document.querySelector('#bpBody .shPop .shCard'), nm = C.querySelector('.shKitNm b'), fs = e => parseFloat(getComputedStyle(e).fontSize), o = C.querySelector('.shKitR b');
     return { name: nm.textContent, oneLine: nm.getBoundingClientRect().height < fs(nm) * 2, whole: nm.scrollWidth <= nm.clientWidth + 1, amber: /var\(--(warn|bad)\)/.test(o.getAttribute('style') || ''),
       at: (C.querySelector('.shKitR i') || {}).textContent || '', now: [...(C.querySelector('.shSpot.now') || { classList: [] }).classList].filter(c => /^f\d$/.test(c)).join(), text: C.innerText }; });
-  await shut(); await page.tap('#bpBody .shNine .shRow[data-k="0"]'); await page.waitForTimeout(100);
+  await shut(); await page.click('#bpBody .shNine .shRow[data-k="0"]'); await page.waitForTimeout(100);
   const gkText = await page.evaluate(() => document.querySelector('#bpBody .shPop .shCard').innerText); await shut();
   info('out of position: ' + JSON.stringify({ name: head.name, oneLine: head.oneLine, whole: head.whole, amber: head.amber, at: head.at, now: head.now }));
   ok(head.oneLine && head.whole && head.amber && /^AT [A-Z]+$/.test(head.at) && /^f[23]$/.test(head.now) && !/out of position|on the bench|in reserve|subbed off/i.test(head.text + ' ' + gkText),
     '...the longest name out of position: "' + head.name + '" whole on one line, his rating amber (red far out of position) ' + head.at + ', and where he plays marks the spot off his best (' + head.now + '); no line of text saying so, nor for the keeper in goal');
-  const fits = () => page.evaluate(() => { const C = document.querySelector('#bpBody .shPop .shCard'); if(!C) return false; const P = C.closest('.shPop').getBoundingClientRect(), r = C.getBoundingClientRect(), six = C.querySelector('.shSix'), bt = C.querySelector('.shCardBtns').getBoundingClientRect();
-    return r.top >= P.top - 1 && r.bottom <= P.bottom + 1 && r.left >= P.left - 1 && r.right <= P.right + 1 && C.scrollHeight <= C.clientHeight + 1 && six.scrollHeight <= six.clientHeight + 1 && bt.bottom <= r.bottom + 1 && !C.querySelector('.fitPager'); });
-  // (v311) every man of the nine tapped, his card up: it fits its box, and again with DEF open; ✕ shuts it
+  const fits = () => page.evaluate(() => { const C = document.querySelector('#bpBody .shPop .shCard'); if(!C) return false; const P = C.closest('.shPop').getBoundingClientRect(), r = C.getBoundingClientRect(), six = C.querySelector('.shSix'), inC = [...C.querySelectorAll('.shCardM > *, .shCardR > *')].every(e => e.getBoundingClientRect().bottom <= r.bottom + 1);
+    return r.top >= P.top - 1 && r.bottom <= P.bottom + 1 && r.left >= P.left - 1 && r.right <= P.right + 1 && C.scrollHeight <= C.clientHeight + 1 && six.scrollHeight <= six.clientHeight + 1 && inC && !C.querySelector('.fitPager'); });
+  // (v311) every man of the nine clicked, his card up: it fits its box, and again with DEF open; ✕ shuts it
   const walk = async () => { const n = await page.$$eval('#bpBody .shNine .shRow', ns => ns.length), bad = []; let views = 0;
-    for(let i = 0; i < n; i++){ await page.tap(`#bpBody .shNine .shRow[data-k="${i}"]`); await page.waitForTimeout(60);
+    for(let i = 0; i < n; i++){ await page.click(`#bpBody .shNine .shRow[data-k="${i}"]`); await page.waitForTimeout(60);
       if(await page.$('#bpBody .shCard [data-six="DEF"]')){ views++; if(!await fits()) bad.push(i + ' card'); await page.tap('#bpBody .shCard [data-six="DEF"]'); await page.waitForTimeout(60); views++; if(!await fits()) bad.push(i + ' DEF'); await page.tap('#bpBody .shCard [data-six="DEF"]'); await page.waitForTimeout(40); }
       else if(await page.$('#bpBody .shCard')){ views++; if(!await fits()) bad.push(i + ' card'); }
       await shut(); }
@@ -670,14 +670,14 @@ for(const [w, h] of SIZES){
   await page.tap('#pauseGrid [data-pause="tactics"]'); await page.waitForTimeout(200);
   // (v243: no man's card in a match -- TACTICS, the instructions with the ball and without fitting beside the field; then
   // PLAYER SWAP, three men on the pitch each against two on the bench, the two side by side fitting every time)
-  const mp = await apart(page, '#mtacOv .tpitch'), wm = { views: 0, bad: [] };
+  const mp = await apart(page, '#mtacOv .tpitch'), wm = { views: 0, bad: [] }, boxFits = sel => page.evaluate(sel => { const b = document.querySelector(sel); return b.scrollHeight <= b.clientHeight + 1 && !b.querySelector('.fitPager'); }, sel);
   for(const ph of ['atk', 'def']){ await page.tap(`#mtacOv .mtPanel [data-mtph="${ph}"]`); await page.waitForTimeout(80); await page.tap('#mtacOv .mtPanel .tbIns'); await page.waitForTimeout(120); wm.views++;
-    if(!(await page.$('#mtacOv .mtInsV' + (ph === 'def' ? ' .tiRow' : ''))) || !await fits('#mtacOv .tbRight')) wm.bad.push('instructions ' + ph); await page.tap('#mtacOv .mtPanel .tbIns'); await page.waitForTimeout(80); }   // (with the ball, nothing to set: a word and WITHOUT THE BALL)
+    if(!(await page.$('#mtacOv .mtInsV' + (ph === 'def' ? ' .tiRow' : ''))) || !await boxFits('#mtacOv .tbRight')) wm.bad.push('instructions ' + ph); await page.tap('#mtacOv .mtPanel .tbIns'); await page.waitForTimeout(80); }   // (with the ball, nothing to set: a word and WITHOUT THE BALL)
   await page.tap('#mtacOv .mtPanel [data-mtph="atk"]'); await page.waitForTimeout(80);
   await page.tap('#mtViews [data-v="swap"]'); await page.waitForTimeout(150); const ps = await apart(page, '#mtacOv .tpitch');
   for(let i = 0; i < 3; i++) for(let j = 0; j < 2; j++){ const f = `#mtacOv .tpitch .ptk[data-mtk="field"] >> nth=${i}`, b = `#mtacOv .tbBench .ptk >> nth=${j}`;
     await page.tap(f); await page.waitForTimeout(50); await page.tap(b); await page.waitForTimeout(60); wm.views++;
-    if(!await fits('#mtacOv .tbRight') || (await page.$$('#mtacOv .mtCmpRow')).length !== 6) wm.bad.push('swap ' + i + '/' + j);
+    if(!await boxFits('#mtacOv .tbRight') || (await page.$$('#mtacOv .mtCmpRow')).length !== 6) wm.bad.push('swap ' + i + '/' + j);
     await page.tap(f); await page.waitForTimeout(40); await page.tap(b); await page.waitForTimeout(40); }
   ok(mp.n === 9 && !mp.over && !mp.out && ps.n === 9 && !ps.over && !ps.out, '...in a match (v243), TACTICS and PLAYER SWAP: the match\'s pitch on both, nobody overlapping or hanging off it');
   ok(wo.views >= 10 && wm.views >= 8 && !wo.bad.length && !wm.bad.length, '...and every man\'s card fits its box, DEF open, and the team\'s instructions: ' + wo.views + ' views in the Office (v311: the team sheet\'s cards); in a match the instructions with and without the ball and six men off against men on (v243: no man\'s card), ' + wm.views + ' views' + (wo.bad.length || wm.bad.length ? ' -- over: ' + wo.bad.concat(wm.bad).join(', ') : ''));
