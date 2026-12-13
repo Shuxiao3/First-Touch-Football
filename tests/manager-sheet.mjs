@@ -216,7 +216,7 @@ ok(back && (await page.$$('#bpBody .shDotC')).length === 0, 'ALL BACK TO USUAL: 
 // wingers in the shape: their rows open
 await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
 { const w = await page.evaluate(() => ({ off: [...document.querySelectorAll('#bpBody .shTi.off .shTiV')].map(e => e.textContent).join(','), open: ['wmove', 'wwidth'].every(k => !!document.querySelector('#bpBody .shTi[data-tirow="' + k + '"]:not(.off)')), note: (document.querySelector('#bpBody .shTiNone') || {}).textContent || '' }));
-  ok(w.open && w.off === 'NO WIDE MIDS' && /wide midfielders/.test(w.note), 'a shape with wingers (3-2-3): the winger rows open, WIDE MIDS shut (no wide midfielders in it) (' + JSON.stringify(w) + ')'); }
+  ok(w.open && w.off === 'NO WIDE MIDS' && /wide mids/.test(w.note), 'a shape with wingers (3-2-3): the winger rows open, WIDE MIDS shut (no wide midfielders in it) (' + JSON.stringify(w) + ')'); }
 
 // --- THE FITNESS WARNING'S BUTTON --------------------------------------------------------------------------------------------------
 const fw = await K(`/TO TEAM SHEET/.test(String(fitWarnShow))`);

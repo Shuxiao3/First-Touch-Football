@@ -5,7 +5,7 @@
 // the match (each man's own, one to five: which moves each allows is classic-moves.mjs), and POSITIONS: a man's own, his
 // second ones (CB: FB; FB: WM, CB; DM: CM, CB; CM: DM, AM, WM; AM: CM, W, ST; WM: FB, W; W: WM, ST; ST: W -- v127, DM and
 // AM positions of their own again) and the rest -- what each costs his Off IQ and Def IQ in a match (the spot with the ball his
-// Off IQ, the one without it his Def IQ), his rating there, the marks on the tactics pitch, the computer's clubs picking
+// Off IQ, the one without it his Def IQ), his rating there, the marks on the team sheet (v311), the computer's clubs picking
 // their men by them. On a copy of the game that lets the test reach the match.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -17,7 +17,7 @@ let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={statOf, posPenOf, natPos, posFit, fitPos, fitOfP, POS_MAIN, POS_SECOND, STYLES, FIT_PEN, rateAt, players:()=>players, SUBS:()=>SUBS, controlled:()=>controlled, forms:()=>[myForm,myFormDef,rForm,rFormDef], LINEUP:()=>LINEUP, SQUAD:()=>SQUAD, TAC, CLUBS, defFormFor, cwFormFor, postureOf, styleKey, setStyle, ATK_ONLY, DEF_ONLY, POS_OF, TI:()=>TI, tiDefault, holderOf:t=>{ holderCache[t]=null; return holderOf(t); }};\n  const LAB_TITLE=');
 patch('  let INJ_OFF=false;', '  let INJ_OFF=true;');   // (injuries off: a man hurt in a match would change who plays -- manager-injury.mjs is injuries' test)
-patch('  // ===== END MANAGER CAREER', '  window.__S={get d(){ return CAREER&&CAREER.data; }, mgSave, careerStars, natPos, posFit, fitPos, spotFit, ovrAt, careerSquad, careerSlots, cwFormFor, mgAiClubs, careerMapDef, defFormFor, postureOf};\n  // ===== END MANAGER CAREER');
+patch('  // ===== END MANAGER CAREER', '  window.__S={get d(){ return CAREER&&CAREER.data; }, mgSave, careerStars, natPos, posFit, fitPos, spotFit, ovrAt, careerSquad, careerSlots, cwFormFor, mgAiClubs, careerMapDef, defFormFor, postureOf, TI_OPTS, sheetSpots, fitCls, FIT_COL};\n  // ===== END MANAGER CAREER');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-tac-')), 'classic.html');
 writeFileSync(copy, src);
 
@@ -48,13 +48,14 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once, the days just turn)
 await page.evaluate(() => { const d = window.__S.d; d.lv.train = 4; window.__S.mgSave(d); });   // (every shape, style and instruction: the training pitch's locks are manager-career.mjs's)
-await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);
-// (v285: GAMEPLAN's TACTICS in three columns -- the pitch; WITH BALL / WITHOUT, the shape, the width and the style in the middle;
-// the team's instructions on the right. BEST 9 is on SELECTION now, at the foot of its right column)
+await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
+// (v311: GAMEPLAN's TEAM SHEET -- the nine a row each, THE BENCH or NOT TAKEN beside them, and on the right the shape small
+// with WITH BALL / WITHOUT, BEST 9 and SHAPE, WIDTH and STYLE, each ‹ value › with its menu on the value; the team's
+// instructions a tab of their own, INSTRUCTIONS. v285-v310 TACTICS in three columns, BEST 9 on SELECTION)
 const tab = async t => { if(!(await page.$(`#bpTabs .bpTab.on[data-tab="${t}"]`))){ await page.click(`#bpTabs .bpTab[data-tab="${t}"]`); await page.waitForTimeout(100); } };
-// the shape, the width and the style are menus on the top row: open one, pick from it (it closes)
-const menu = async k => { await tab('Tactics'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
-const shut = async () => { if(await page.$('#bpBody .tbDrop.on')){ await page.click('#bpBody .tbDrop.on'); await page.waitForTimeout(60); } };
+// the shape, the width and the style: a menu on each one's value -- open one, pick from it (it closes)
+const menu = async k => { await tab('Team sheet'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
+const shut = async () => { if(await page.$('#bpBody .shVal.on')){ await page.click('#bpBody .shVal.on'); await page.waitForTimeout(60); } };
 const pick = async (k, sel) => { await menu(k); await page.click('#bpBody ' + sel); await page.waitForTimeout(80); };
 ok(await page.isVisible('#bpBody [data-ctphase="atk"]') && await page.isVisible('#bpBody [data-ctphase="def"]'), 'WITH THE BALL / WITHOUT THE BALL');
 await menu('form');
@@ -86,7 +87,7 @@ await page.click('#bpBody [data-cstyle="counter"]'); await page.waitForTimeout(8
 d = await save();
 ok(d.style === 'counter' && !('posture' in d), 'picked without the ball, it is the style (nothing else saved): ' + d.style);
 await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
-ok(!(await page.$('#bpBody [data-tdrop="posture"]')) && /COUNTER-ATTACK/.test(await page.textContent('#bpBody [data-tdrop="style"]')), 'with the ball: the same style, and no posture menu');
+ok(!(await page.$('#bpBody [data-tdrop="posture"]')) && /^COUNTER/.test(await page.textContent('#bpBody [data-tdrop="style"]')), 'with the ball: the same style (v311: COUNTER on the stepper, the menu has it whole), and no posture menu');
 await pick('style', '[data-cstyle="gegen"]');
 d = await save();
 ok(d.style === 'gegen', 'GEGENPRESS picked: ' + d.style);
@@ -105,54 +106,53 @@ async function drag(a, b, peek){ const p = await centre(a), q = await centre(b);
   for(let i = 1; i <= 8; i++){ await page.mouse.move(p.x + (q.x - p.x) * i / 8, p.y + (q.y - p.y) * i / 8); await page.waitForTimeout(15); }
   const seen = peek ? await page.evaluate(peek) : null; await page.mouse.up(); await page.waitForTimeout(100); return seen; }
 
-// anyone anywhere: the keeper out, a defender in goal (dragged onto him)
+// anyone anywhere: the keeper out, a defender in goal (v311: his row dragged onto the keeper's; the tactics pitch's men before)
 const gkBefore = d.lineup.gk, field = d.lineup.atk[0];
 await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
-ok(!(await page.$('[data-imove]')), 'no MOVE / SWAP button: a man is moved by dragging him');
-await drag(`#bpBody .tpitch .ptk[data-ri="${field}"]`, `#bpBody .tpitch .ptk[data-ri="${gkBefore}"]`);
+ok(!(await page.$('[data-imove]')), 'no MOVE button: a man is moved by dragging his row onto another\'s (v311: or SWAP HIM on his card)');
+await drag('#bpBody .shRow[data-k="1"]', '#bpBody .shRow[data-k="0"]');
 d = await save();
 ok(d.lineup.gk === field && d.lineup.atk.includes(gkBefore) && d.lineup.def.includes(gkBefore), 'an outfielder in goal, the keeper outfield (both phases)');
-const tok = await page.$eval(`#bpBody .tpitch .ptk[data-ri="${field}"]`, e => ({ oop: e.classList.contains('far'), ovr: parseInt(e.querySelector('.ptkOvr').textContent, 10) }));   // (his rating, then his own position)
-ok(tok.oop && tok.ovr < d.roster[field].ovr, 'far out of position (v300: in goal) he plays below his rating, marked in red: ' + tok.ovr + ' in goal, ' + d.roster[field].ovr + ' as a ' + d.roster[field].role);
-await tab('Selection'); await page.click('#bpBody .tbRight [data-mg="best8"]'); await page.waitForTimeout(80);
+const tok = await page.$eval('#bpBody .shRow[data-k="0"]', e => { const o = e.querySelector('.shOvr'); return { far: o.style.color === 'var(--bad)', em: (e.querySelector('em') || {}).textContent || '', ovr: parseInt(o.textContent, 10) }; });
+ok(tok.far && / AT GK$/.test(tok.em) && tok.ovr < d.roster[field].ovr, 'far out of position (v300: in goal) he plays below his rating, marked in red on his row (v311: "' + tok.em + '"): ' + tok.ovr + ' in goal, ' + d.roster[field].ovr + ' as a ' + d.roster[field].role);
+await page.click('#bpBody .shC3 [data-mg="best8"]'); await page.waitForTimeout(80);
 d = await save();
-ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 (v285: at the foot of SELECTION\'s right column) puts a keeper back in goal');
+ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 (v311: on the Team sheet\'s right, under the small pitch) puts a keeper back in goal');
 
 // THE TEAM'S INSTRUCTIONS (v112: no man's own, nor a spot's; v161: without the ball only; v284: with the ball the wingers'
-// and the overlaps). v285: they are always in TACTICS' right column, for the phase picked in the middle one (no INSTRUCTIONS
-// button). A man tapped is picked: his card takes the right column, with ◀ INSTRUCTIONS over it; him again, or ◀ INSTRUCTIONS,
-// and the instructions are back. Without the ball the lines' own pitch (the defensive line and the line of engagement, to drag:
-// in range, never closer than 14 m), then ENGAGE WITH, DEFENDERS, DEF TACKLES, MID TACKLES, FORWARDS and FWD SPRINT.
-// Kept with the career, a style's own when it's picked
-const tap = async ri => { await page.click(`#bpBody .tpitch .ptk[data-ri="${ri}"]`); await page.waitForTimeout(60); };
-const panel = () => page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { head: P.querySelector('.tiHead').textContent,
-  rows: [...P.querySelectorAll('.tiRow .tiLbl')].map(n => n.textContent), on: [...P.querySelectorAll('.tiOpt.on')].map(n => n.dataset.cti + '=' + n.dataset.v),
-  pitch: !!P.querySelector('.tiPitch'), tags: [...P.querySelectorAll('.tiTag')].map(n => n.textContent), note: (P.querySelector('.tiNote') || {}).textContent || '' } : null; });
-const cti = async (k, v) => { await page.click(`#cTacRight [data-cti="${k}"][data-v="${v}"]`); await page.waitForTimeout(60); };
-await tab('Tactics'); await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
+// and the overlaps). v311: a tab of their own, INSTRUCTIONS -- WITH THE BALL and WITHOUT THE BALL a column each of rows,
+// ‹ value › (a row the shape has no men for shut), and on the right the lines' two pitches (without the ball the
+// defensive line and the line of engagement, to drag: in range, never closer than 14 m; with it the back line's top) and
+// the note of the last row touched. Kept with the career, a style's own when it's picked. (v285-v310: in TACTICS' right
+// column, a man tapped his card in their place)
+const panel = () => page.evaluate(() => { const B = document.querySelector('#bpBody .shI'); if(!B) return null; const T = window.__S.TI_OPTS;
+  const col = i => { const C = B.querySelectorAll('.shTiCol')[i]; return { head: C.querySelector('.gpHd span').textContent,
+    rows: [...C.querySelectorAll('.shTi:not(.off) .shTiL')].map(n => n.textContent), off: [...C.querySelectorAll('.shTi.off .shTiL')].map(n => n.textContent),
+    on: [...C.querySelectorAll('.shTi[data-tirow]')].map(r => { const k = r.dataset.tirow, v = r.querySelector('.shTiV').textContent, o = T[k].opts.find(x => x[1] === v); return k + '=' + (o ? o[0] : '?' + v); }) }; };
+  const dp = B.querySelector('.tiPitch:not([data-tiph="atk"])');
+  const a = col(0), w = col(1); return { atk: a, def: w, on: a.on.concat(w.on), pitches: B.querySelectorAll('.tiPitch').length, tags: dp ? [...dp.querySelectorAll('.tiTag')].map(n => n.textContent) : [],
+    note: (B.querySelector('.shTipBox') || {}).textContent || '', men: B.querySelectorAll('.shRow, .shDot, .shPop').length, best: !!B.querySelector('[data-mg="best8"]') }; });
+// a row's › until it shows the value wanted
+const setTi = async (k, v) => { for(let i = 0; i < 8; i++){ const cur = await page.evaluate(k => { const r = document.querySelector('#bpBody .shTi[data-tirow="' + k + '"]'), T = window.__S.TI_OPTS;
+    const t = r && r.querySelector('.shTiV').textContent, o = r && T[k].opts.find(x => x[1] === t); return o ? o[0] : null; }, k);
+  if(cur === v) return true; await page.click(`#bpBody .shTi[data-tirow="${k}"] .shArr:last-of-type`); await page.waitForTimeout(60); } return false; };
 let lu = d.lineup;
-const insB = () => page.evaluate(() => { const R = document.querySelector('#bpBody .tbRight'), M = document.querySelector('#bpBody .tbMid');
-  return { ins: !!(R && R.querySelector('#cTacRight .tiPanel')), btn: !!document.querySelector('#bpBody .tbIns'), best: !!document.querySelector('#bpBody [data-mg="best8"]'),
-    back: !!(R && R.querySelector('.tacBack[data-mg="gpunpick"]')), menus: !!(M && M.querySelector('[data-tdrop="form"]') && M.querySelector('[data-tdrop="width"]') && M.querySelector('[data-tdrop="style"]') && M.querySelector('[data-ctphase="def"]')),
-    flips: document.querySelectorAll('#cTacRight [data-cside]').length, card: !!document.querySelector('#bpBody .tbRight #cTacRight .mgCardHead'), lit: !!document.querySelector('#bpBody .tpitch .ptk.sel') }; });
-const tacBack = async () => { await page.click('#bpBody .tbRight .tacBack'); await page.waitForTimeout(60); };
-const ib0 = await insB(); await tap(lu.atk[5]); const ib1 = await insB(); await tacBack(); const ibB = await insB();
+const sheetTi = await page.$$eval('#bpBody .shTi, #bpBody .tiPitch', ns => ns.length);
+await tab('Instructions');
 let pn = await panel();
-const wb = await page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { text: P.innerText.replace(/\s+/g, ' '), opts: P.querySelectorAll('[data-cti]').length, go: !!P.querySelector('.tiGoDef[data-ctphase="def"]') } : null; });
-info('with the ball: ' + (wb && wb.text));
-ok(ib0.ins && ib0.menus && !ib0.btn && !ib0.best && !ib0.card && ib1.card && ib1.back && ib1.lit && !ib1.ins && ib1.menus && !ib1.flips && ibB.ins && !ibB.card && !ibB.lit
-   && pn && /WITH THE BALL/.test(pn.head) && pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
-  'v285: the instructions in the right column from the start (no INSTRUCTIONS button, no BEST 9 here), the menus in the middle; a man tapped: his card in their place, ◀ INSTRUCTIONS over it (nothing on it turns it over), the man lit; ◀ INSTRUCTIONS: they\'re back -- with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP: ' + (pn && pn.rows.join(', ')) + ' -- ' + (pn && pn.on.join(' ')));
-await cti('wmove', 'feet'); await cti('dover', 'build'); d = await save();
-ok(d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
-await page.click('#bpBody [data-ctphase="def"]'); await page.waitForTimeout(60);
+info('with the ball: ' + (pn && pn.atk.rows.join(', ') + ' (shut: ' + pn.atk.off.join(', ') + ') -- ' + pn.on.join(' ')));
+ok(pn && pn.atk.head === 'WITH THE BALL' && pn.def.head === 'WITHOUT THE BALL' && !pn.men && !pn.best && !sheetTi && pn.pitches === 2
+   && String(pn.atk.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && String(pn.atk.off) === 'WIDE MIDS' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final'),
+  'v311: the instructions a tab of their own, WITH THE BALL and WITHOUT THE BALL side by side, the lines\' two pitches beside them (no men, no BEST 9 there; none on the Team sheet) -- with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP, WIDE MIDS shut: ' + (pn && pn.atk.rows.join(', ')));
+const w1 = await setTi('wmove', 'feet'), w2 = await setTi('dover', 'build'); d = await save();
+ok(w1 && w2 && d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
 pn = await panel();
-ok(pn && String(pn.rows) === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT' && pn.pitch && /WITHOUT THE BALL/.test(pn.head) && (await page.$eval('#bpBody .phTab.on', e => e.dataset.ctphase)) === 'def',
-  'WITHOUT: the lines\' pitch, then ' + (pn && pn.rows.join(', ')));
+ok(pn && String(pn.def.rows) === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT' && !pn.def.off.length,
+  'WITHOUT: ' + (pn && pn.def.rows.join(', ')));
 ok(String(pn.tags) === 'DEF 46 m,ENGAGE 68 m' && pn.on.includes('dtk=tackle') && pn.on.includes('mtk=tackle') && pn.on.includes('aline=press'), 'GEGENPRESS picked, its instructions came with it: ' + pn.tags.join(', ') + ' -- ' + pn.on.join(' '));
 // the lines dragged: the line of engagement up to 74 m; the back line up into it stops at 50 m (as high as it goes); the line
 // of engagement back down into it stops 14 m in front of it
-const dragLine = async (fromM, toM) => { const b = await page.$eval('#cTacRight .tiPitch', e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+const dragLine = async (fromM, toM) => { const b = await page.$eval('#bpBody .shI .tiPitch:not([data-tiph="atk"])', e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const X = m => b.x + b.w * m / 99.75; await page.mouse.move(X(fromM), b.y + b.h / 2); await page.mouse.down(); await page.mouse.move(X(toM), b.y + b.h / 2, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(80); };
 await dragLine(68, 74); d = await save(); const l1 = [d.ti.dl, d.ti.loe];
 await dragLine(46, 72); d = await save(); const l2 = [d.ti.dl, d.ti.loe];
@@ -160,33 +160,39 @@ await dragLine(74, 40); d = await save(); const l3 = [d.ti.dl, d.ti.loe];
 pn = await panel();
 ok(l1.join() === '46,74' && l2.join() === '50,74' && l3.join() === '50,64' && String(pn.tags) === 'DEF 50 m,ENGAGE 64 m',
   'the lines dragged: the line of engagement up (' + l1 + '), the back line up into it stopping at its highest (' + l2 + '), the line of engagement down into it stopping 14 m short (' + l3 + ')');
-await cti('eng', 'mid'); await cti('dline', 'trap'); await cti('dtk', 'front');
+await setTi('eng', 'mid'); await setTi('dline', 'trap'); await setTi('dtk', 'front');
 pn = await panel();
-ok(/^DEF TACKLES: /.test(pn.note), 'the note under them is the last one touched: ' + pn.note);
-await tap(lu.atk[4]); const ib2 = await insB(), pn2 = await panel(); await tap(lu.atk[4]); const ib2b = await insB(); pn = await panel();
-ok(ib2.card && ib2.back && !pn2 && !ib2b.card && ib2b.ins && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'without the ball, a man tapped: his card, the instructions gone; tapped again: the same set back, the team\'s -- ' + (pn && pn.on.join(' ')));
+ok(/^DEF TACKLES · /.test(pn.note), 'the note on the right is the last row touched: ' + pn.note.slice(0, 60));
+// back on the Team sheet a man tapped: his card pops up over it (the instructions on their own tab, as they were)
+await tab('Team sheet'); await page.click('#bpBody .shRow[data-k="5"]'); await page.waitForTimeout(80);
+const cardUp = !!(await page.$('#bpBody .shPop .shCard')); await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(60);
+await tab('Instructions'); pn = await panel();
+ok(cardUp && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'a man tapped on the Team sheet: his card; back on INSTRUCTIONS the same set, the team\'s -- ' + (pn && pn.on.join(' ')));
 d = await save();
 const tiKeep = d.ti;
 ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
   'kept with the career, and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
-await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);   // (back to the shape with the ball)
+await tab('Team sheet'); await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);   // (back to the shape with the ball)
 
-// a drag's fits and swaps
+// two of the nine swapped (v311: on the Team sheet -- his card, SWAP HIM, and the other rows show what he'd be worth at
+// each man's spot; the other man tapped. The tactics pitch's drag before)
 const a0 = lu.atk[1], b0 = lu.atk[2], def0 = d.lineup.def.slice();
-const fits = await drag(`#bpBody .tpitch .ptk[data-ri="${a0}"]`, `#bpBody .tpitch .ptk[data-ri="${b0}"]`,
-  () => [...document.querySelectorAll('#bpBody .tpitch .ptk[data-fit]')].length);
+await page.click('#bpBody .shRow[data-k="2"]'); await page.waitForTimeout(80); await page.click('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(80);
+const fits = await page.$$eval('#bpBody .shNine .shRow.at', ns => ns.length);
+await page.click('#bpBody .shRow[data-k="3"]'); await page.waitForTimeout(100);
 d = await save();
-ok(fits >= 6, 'while a man is up, the spots show what he\'d be worth there (' + fits + ' of them)');
-ok(d.lineup.atk[1] === b0 && d.lineup.atk[2] === a0 && String(d.lineup.def) === String(def0), 'dragged onto another: they swap spots with the ball, the shape without it as it was');
-const noBench = await page.evaluate(() => ({ bench: document.querySelectorAll('#bpBody .tbBench, #bpBody [data-tlist]').length, sh: document.querySelectorAll('#bpBody .tpitch .ptkSh').length, men: document.querySelectorAll('#bpBody .tpitch .ptk[data-ri]').length }));
-ok(!noBench.bench && noBench.sh >= 8 && noBench.men === 9, 'as the match\'s TACTICS: no bench beside the pitch (it\'s Selection\'s, v265), each card its shadow (' + noBench.sh + ' for ' + noBench.men + ' men)');
+ok(fits >= 6, 'while a man is up to swap, the other rows show what he\'d be worth at their spots (' + fits + ' of the nine)');
+ok(d.lineup.atk[1] === b0 && d.lineup.atk[2] === a0 && d.lineup.def.indexOf(a0) === def0.indexOf(b0) && d.lineup.def.indexOf(b0) === def0.indexOf(a0),
+  'swapped with another WITH BALL: they change places with the ball and without it (v311: the sheet; WITHOUT only where they defend, manager-sheet.mjs)');
+const dots = await page.$$eval('#bpBody .shC3 .shDot[data-ri]', ns => ns.length);
+ok(dots === 9, 'beside the rows the shape small, a shirt number for each of the nine (' + dots + ')');
 lu = d.lineup;
 // Contracts (v265): the list and the man picked, no little pitch beside them (the team is Training's)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="squad"]'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(100);
 const ctr = await page.evaluate(() => ({ list: document.querySelectorAll('#bpBody .sqList .mgRow').length, pitch: document.querySelectorAll('#bpBody .sqPitch, #bpBody .tpitch, #bpBody .ptk').length }));
 ok(ctr.list >= 14 && !ctr.pitch, 'Contracts: the list (' + ctr.list + ' men), no pitch beside it');
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
 
 // --- POSITIONS: his own, his second ones, the rest ------------------------------------------------------------------
 const fit = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
@@ -210,9 +216,22 @@ ok(!tfBad.length && Object.keys(tf).length === 3 + 1 + Object.keys(WANT).length,
 ok(tf.gk === 'main/far main/far main/far' && tf.fpCover === 'cover' && tf.fpNone === 'CB' && tf.fpWas === 'trequartista', 'a keeper\'s three types (v144): in goal and nowhere else (v300: far out of position outfield); a man goes by his archetype, one without by his position, and a Creator kept from before is a Trequartista (' + tf.gk + ')');
 ok(fit.pen.second.offIQ > fit.pen.second.defIQ && fit.pen.second.defIQ > 0 && fit.pen.out.offIQ >= 2 * fit.pen.second.offIQ && fit.pen.out.defIQ >= 2 * fit.pen.second.offIQ && fit.pen.far.offIQ > fit.pen.out.offIQ && fit.pen.far.defIQ > fit.pen.out.defIQ,
   'in a second position a little off his Def IQ out of possession (' + fit.pen.second.defIQ + ') and a little more off his Off IQ on the ball (' + fit.pen.second.offIQ + '); out of position a good deal of both (' + fit.pen.out.offIQ + ', ' + fit.pen.out.defIQ + '); far out of position more again (' + fit.pen.far.offIQ + ', ' + fit.pen.far.defIQ + ')');
+// (v311) the marks on the Team sheet: each of the nine's rating in his row coloured by how he fits his spot, and his card's
+// WHERE HE PLAYS every spot coloured the same way, his own ringed (the tactics pitch's men before)
+const cardMarks = { n: 0, bad: [], two: [] };
+for(let k = 0; k < 9; k++){ await page.click(`#bpBody .shRow[data-k="${k}"]`); await page.waitForTimeout(80);
+  const r = await page.evaluate(k => { const S = window.__S, d = S.d, l = d.lineup, ri = [l.gk, ...l.atk][k], p = d.roster[ri], sp = S.sheetSpots(d, 'atk').get(ri), out = [];
+    const cls = { main: 'f0', second: 'f1', out: 'f2', far: 'f3' }; let now = null;
+    for(const s of document.querySelectorAll('#bpBody .shCard .shSpot')){ const lbl = s.querySelector('i').textContent, pos = { STK: 'ST', WNG: 'W' }[lbl] || lbl, has = (s.className.match(/\bf[0-3]\b/) || [''])[0], want = cls[S.posFit(S.fitPos(p), pos)];
+      if(s.classList.contains('now')) now = pos; if(has !== want) out.push(S.natPos(p) + '@' + pos + ':' + has); }
+    const o = document.querySelector('#bpBody .shRow[data-k="' + k + '"] .shOvr'), rc = o ? o.style.color : '?', fc = S.fitCls(S.fitPos(p), sp.role, sp.pos), want = S.FIT_COL[fc] || '';
+    if(rc !== want) out.push(S.natPos(p) + ' at ' + sp.pos + ': row ' + (rc || 'plain') + ', not ' + (want || 'plain'));
+    const own = String(sp.pos).split('/')[0], two = own !== sp.pos;   // (a spot two positions fit -- a back three's outside one, CB/FB -- rings the first, CB)
+    if(now !== own) out.push(S.natPos(p) + ' at ' + sp.pos + ': ' + (now || 'nothing') + ' ringed');
+    return { out, two: two ? S.natPos(p) + ' at ' + sp.pos : null }; }, k);
+  cardMarks.n++; cardMarks.bad.push(...r.out); if(r.two) cardMarks.two.push(r.two); await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(60); }
+info('his own spot ringed on his card for each of the nine' + (cardMarks.two.length ? ' (a spot two positions fit, ringed at the first: ' + cardMarks.two.join(', ') + ')' : ''));
 const marks = await page.evaluate(() => { const S = window.__S, d = S.d, out = { n: 0, bad: [], rate: [] };
-  for(const el of document.querySelectorAll('#bpBody .tpitch .ptk[data-pos]')){ const p = d.roster[+el.dataset.ri], f = S.posFit(S.fitPos(p), el.dataset.pos), want = el.dataset.pos === 'GK' ? '' : { main: '', second: 'sec', out: 'oop', far: 'far' }[f];
-    const has = el.classList.contains('oop') ? 'oop' : el.classList.contains('far') ? 'far' : el.classList.contains('sec') ? 'sec' : ''; out.n++; if(has !== want) out.bad.push(S.natPos(p) + '@' + el.dataset.pos + ':' + has); }
   // one man, his rating in each position: his own, a second one, out of it (a cover CB: full-back's a second position of his)
   const p = d.roster.find(q => S.natPos(q) === 'CB') || d.roster.find(q => q.role === 'DEF'), st0 = p.style; p.style = 'cover';
   out.rate = [p.ovr, S.ovrAt(p, 'DEF', 'CB'), S.ovrAt(p, 'DEF', 'FB'), S.ovrAt(p, 'MID', 'WM'), S.natPos(p)]; p.style = st0;
@@ -228,8 +247,9 @@ const marks = await page.evaluate(() => { const S = window.__S, d = S.d, out = {
   const hold = { formation: '3-2-3', formDef: '4-3-1', lineup: { atk: [0, 1, 2, 3, 4, 5, 6, 7] }, roster: [['CB','cover'], ['CB','stopper'], ['CB','widecb'], ['DM','anchor'], ['CM','playmaker'], ['WNG','winger'], ['STK','poacher'], ['WNG','trickster']].map(([sub, style]) => ({ role: sub === 'CB' ? 'DEF' : sub === 'STK' || sub === 'WNG' ? 'ATT' : 'MID', subRole: sub, style })) };
   const hp = S.careerSlots('4-3-1', 'def'), hm = S.careerMapDef(hold); out.hold = [hp[hm.indexOf(3)].pos, hp[hm.indexOf(4)].pos];
   return out; });
-info('your tactics pitch: ' + marks.n + ' tokens' + (marks.bad.length ? ', wrong: ' + marks.bad.join(' ') : '') + '; a ' + marks.rate[4] + ' rated ' + marks.rate[0] + ': ' + marks.rate.slice(1, 4).join(' / ') + ' at CB / FB / WM; the computer\'s clubs\' men in their spots: ' + JSON.stringify(marks.clubs));
-ok(marks.n >= 8 && !marks.bad.length, 'on the tactics pitch a man in a second position of his has his rating in lime, one out of position in amber, one far out of it in red, one in his own as it was');
+marks.n = cardMarks.n; marks.bad = cardMarks.bad;
+info('your team sheet: ' + marks.n + ' men' + (marks.bad.length ? ', wrong: ' + marks.bad.join(' ') : '') + '; a ' + marks.rate[4] + ' rated ' + marks.rate[0] + ': ' + marks.rate.slice(1, 4).join(' / ') + ' at CB / FB / WM; the computer\'s clubs\' men in their spots: ' + JSON.stringify(marks.clubs));
+ok(marks.n >= 8 && !marks.bad.length, 'on the Team sheet (v311) a man in a second position of his has his rating in lime, one out of position in amber, one far out of it in red, one in his own as it was -- in his row, and at every spot on his card\'s WHERE HE PLAYS');
 ok(marks.rate[1] === marks.rate[0] && marks.rate[2] < marks.rate[0] && marks.rate[0] - marks.rate[2] <= 3 && marks.rate[3] < marks.rate[2],
   'his rating: his own in his own position (' + marks.rate[1] + '), a little less in a second (' + marks.rate[2] + '), less again out of position (' + marks.rate[3] + ')');
 const cl = marks.clubs, all = cl.main + cl.second + cl.out + cl.far;

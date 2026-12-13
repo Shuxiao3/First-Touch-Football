@@ -653,6 +653,29 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **GAMEPLAN AS A TEAM SHEET; HIS CARD POPS UP; THE BACK LINE'S TOP A LINE TO DRAG (v311).** Gameplan has two tabs
+  now, TEAM SHEET and INSTRUCTIONS, in place of Tactics and Selection.
+  - **Team sheet:** THE NINE as rows, a line at a time from the keeper up, each with his spot, his face, his name (and
+    "CM AT DM" in amber or red when he's out of his own position), his fitness and his rating at that spot. Beside them
+    BENCH or NOT TAKEN (a switch between the two), and QUICK SUBS as three tiles under it (an empty one is + ADD). On the
+    right the shape small and upright, a shirt number a man (ringed when he's under 85%), the side's TEAM rating and
+    FITNESS, BEST 9, WITH BALL or WITHOUT, and SHAPE, WIDTH and STYLE each as ‹ value ›.
+  - **His card:** tap a man (a row, or his number on the small pitch) and his card pops up over the sheet. FITNESS is
+    big at the top, with marks at 85% and 65% and a word on what it means (fresh, may tire early, will tire fast,
+    injured and for how long). Under it the six (PACE, PHYSICAL, TECHNIQUE, PASSING, SHOOTING, DEFENDING; the keeper's
+    own six for a keeper), a bar and a number each; tap one and its stats open under it. On the right WHERE HE PLAYS: his
+    rating at each spot, coloured by how well it suits him, where he is now ringed. No form or mood on it.
+  - **Moving men:** SWAP HIM on his card lights him; tap another man and the two change places (a man picked stays
+    picked when you switch between BENCH and NOT TAKEN, so a man not taken can go on the bench). CANCEL lets him go.
+    QUICK SUB starts planning a quick sub with him; SQUAD CARD opens his card in the Squad. Dragging a row onto another
+    still swaps them.
+  - **Instructions:** WITH THE BALL and WITHOUT THE BALL a column each, every row ‹ value ›, a dot on any row changed
+    from your style's usual; the winger and wide-mid rows shut when your shape has no wingers or wide midfielders. On the
+    right THE LINES: two small pitches to drag on, a row tapped explains itself, and ALL BACK TO USUAL.
+  - **The back line's top, a line to drag:** BACK LINE TO is gone from the rows. On the WITH THE BALL pitch a line
+    shows the furthest up your back line goes when you have the ball, from 40 m to 75 m (60 m to start); drag it. It's a
+    limit, not where they always stand: they step up behind the play only as far as it.
+  - The fitness report and the word before kick-off now say TO TEAM SHEET.
 - **BEFORE KICK-OFF: A WORD ABOUT TIRED LEGS (v310).** Press PLAY MATCH or SIMULATE with any of your nine under 85%
   and a cutting comes up first: how many of your nine are under 85%, then a row for each, the least fit first, with his
   position, his fitness (red when he's tired, under 70%), worn if he is, and the best man to come in for him today among
@@ -4352,6 +4375,26 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v311: the team sheet.** curTab.plan is 'Team sheet' or 'Instructions' (MG_BLDGS.plan.tabs); mgSheetTab(d) and
+  mgInsTab(d). mgSheetTab: sheetSpots(d,ph) (ri to role, pos, lbl, line, x, y), rows .shRow data-k in selList order
+  (.nine, .inj, .qpOn, .paired, .qpCan/.qpNo, .at while a man is picked: the others at his spot or him at theirs),
+  MGUI.shList 'bench' or 'rest' (data-mg shlist; a pick survives it), .shQs tiles (data-qk; empty ones data-mg qpat),
+  .shDot per man on the small pitch (data-tac, data-ri; .tired under FIT_OK, .on for the man picked), the steppers
+  (data-cstep, .shVal data-tdrop with tbMenuHtml) and best8. A tap with nothing picked sets MGUI.shCard (roster
+  index): shCardHtml(d,ri) in a .gpPop.shPop (data-mg shcardx closes; the card data-mg qpstay): .shKit (bodyImg on his
+  kit, rating at his spot by FIT_COL, perkChips), .shFitB (condOf; good, mid, low or inj; ticks at FIT_OK and 0.65),
+  .shSix from SIX or SIX_GK with sixOpen (data-six, opened in the careerHub click before data-mg), .shWhere from
+  SH_WHERE (eight spots, plus GK for a keeper) with fitCls f0 to f3 (his spot ringed at the first of a two-way pos
+  such as CB/FB), and shswap (selPick), shqs (qpMode with qpSel xi or bench; off for the keeper and hurt men) and
+  gpcard (clears shCard, opens Squad's Contracts on him). While picked, .shArm replaces the steppers (CANCEL is
+  gpunpick); the header's tip reads TAP A MAN FOR HIS CARD. mgInsTab: TI_OPTS rows by phase (.shTi, .off without the
+  need W or WM, .shDotC when changed), THE LINES with nChg (rows, lines moved, dp moved), tiPitchHtml(o,'cti',false)
+  and (…,'atk'), the tip (tiNoteK) and tiusual. The back line's top: TI_DP [40,75], ti dp default 60 (tiDefault,
+  tiLines clamps, tiClean takes an old dpush through TI_PUSH deep 40, half 50, bal 60, high 70), pushOf = dp /
+  PITCH_LEN; the atk pitch's .tiL.dp line and BACK LINE UP TO tag drag k 'dp' (data-tiph atk), with a .tiZone hatch
+  and three def dots. The fitness paper's and fitWarn's slip reads TO TEAM SHEET and opens the Team sheet. Tests:
+  manager-sheet (new); classic-wideins (dp); copies, fitwarn, fitreport, injury, select, pages, touch, career, qsubs,
+  ui and tactics follow the new tabs.
 - **v310: before kick-off.** mgAct 'play' and 'sim' call fitWarnShow(d,a) first (not with ds.sure, nor window.__fwOff,
   which the test harness sets unless fitWarn: true). fitWarnShow: no next game or an empty fitPlan(d) -> false; else
   #paperWarn's .pwCard gets a cutting with no note or papers under it: stamp BEFORE KICK-OFF, title FW_NW[n] of your nine

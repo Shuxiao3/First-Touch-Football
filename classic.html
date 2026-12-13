@@ -23877,7 +23877,7 @@
     const lines=[]; for(const [ri,sp] of S){ const k=L.indexOf(ri); if(k<0||k>=n8) continue; let g=lines.find(x=>x.line===sp.line); if(!g){ g={line:sp.line,men:[]}; lines.push(g); } g.men.push({k,sp}); }
     lines.sort((a,b)=>a.line-b.line); for(const g of lines) g.men.sort((a,b)=>a.sp.x-b.sp.x);
     const tracks=lines.map(g=>g.men.map(()=>'minmax(0,30px)').join(' ')).join(' 3px ');
-    const c1='<div class="mtPanel shNine"><div class="gpHd"><span>THE NINE'+(ph==='def'?' · WITHOUT':'')+'</span><em class="shTip">'+(qm?(sel?'NOW THE OTHER MAN':'ONE OFF, ONE ON'):pp?'NOW ANOTHER MAN: THEY SWAP':'TAP TWO TO SWAP THEM')+'</em></div>'
+    const c1='<div class="mtPanel shNine"><div class="gpHd"><span>THE NINE'+(ph==='def'?' · WITHOUT':'')+'</span><em class="shTip">'+(qm?(sel?'NOW THE OTHER MAN':'ONE OFF, ONE ON'):pp?'NOW ANOTHER MAN: THEY SWAP':'TAP A MAN FOR HIS CARD')+'</em></div>'
       +'<div class="shLines" style="grid-template-rows:'+tracks+'">'+lines.map(g=>g.men.map(x=>row(x.k,x.sp)).join('')).join('<i class="shGap"></i>')+'</div></div>';
     // THE BENCH or the men NOT TAKEN; YOUR QUICK SUBS, three tiles (the one being planned lit)
     let lst=''; if(list==='bench'){ for(let k=n8;k<nb;k++) lst+=row(k,null); } else for(let k=nb;k<L.length;k++) lst+=row(k,null);
@@ -23931,7 +23931,7 @@
     const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, on=sixOpen===key, col=sixCol(v);
       return '<div class="shSixG'+(on?' on':'')+'"><button class="shSixR" data-six="'+key+'" aria-expanded="'+on+'"><span class="shSixN">'+name.toUpperCase()+'</span><span class="shSixBar"><i style="width:'+w(v)+';background:'+col+'"></i></span><b style="color:'+col+'">'+v.toFixed(1)+'</b><span class="shChev">'+(on?'▾':'▸')+'</span></button>'
         +(on?'<div class="shSixP'+(ks.length<2?' one':'')+'">'+ks.map(x=>{ const y=+st[x]||0, cy=sixCol(y); return '<div><span class="shSixPT"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+cy+'">'+y.toFixed(1)+'</b></span><span class="shSixPB"><i style="width:'+w(y)+';background:'+cy+'"></i></span></div>'; }).join('')+'</div>':'')+'</div>'; }).join('');
-    const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?sp.pos:null;
+    const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?String(sp.pos).split('/')[0]:null;   // (a back three's outside spot fits CB/FB: he's ringed at CB)
     const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=ovrAt(p,role,pos);
       return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
     const qsOk=(k>0&&k<n8)||(k>=n8&&k<nb&&p.role!=='GK'&&!p.inj);
