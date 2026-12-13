@@ -2690,14 +2690,10 @@
      the numbers and SHAPE / WIDTH / STYLE as ‹ value ›, or the man picked's card; INSTRUCTIONS, rows ‹ value › in the first
      two, the lines' pitch, the note and ALL BACK TO USUAL in the third */
   #bpBody .shT > .tbMain{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr); gap:6px; padding:5px 6px 6px; box-sizing:border-box; }
-  #bpBody .shT.shI > .tbMain{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); }
-  #bpBody .shT .shC1, #bpBody .shT .shC2{ min-width:0; min-height:0; display:flex; flex-direction:column; }
-  #bpBody .shT .tbRight.shC3{ min-width:0; min-height:0; padding:0; overflow:visible; }
   #bpBody .shT .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; padding:5px 6px 6px; border-radius:var(--r); background:var(--well); }
   #bpBody .shT .gpHd{ height:18px; }
   #bpBody .shT .shSeg2{ flex:none; height:26px; } #bpBody .shT .shSeg2 .tplSegB{ height:26px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
   #bpBody .shT .shSeg2 .tplSegB b{ margin-left:5px; color:var(--ink); } #bpBody .shT .shSeg2 .tplSegB:disabled{ opacity:.45; cursor:default; }
-  #bpBody .shT .shSeg2 .tplSegB.flipOver{ box-shadow:inset 0 0 0 2px var(--acc); }   /* (v311: a row carried over the other list's half: it opens) */
   #bpBody .shT .shQsList{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
   #bpBody .shT .shQs{ height:42px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:0 5px; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
   #bpBody .shT .shQs.empty{ cursor:pointer; background:none; box-shadow:inset 0 0 0 2px var(--win); align-items:center; }
@@ -2706,8 +2702,6 @@
   #bpBody .shT .shQn i{ font-style:normal; margin-right:3px; font-size:9px; } #bpBody .shT .shQn .qOff{ color:var(--bad); } #bpBody .shT .shQn .qOn{ color:var(--good); }
   #bpBody .shT .shQs .qpWhen{ display:block; font-size:9px; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .shT .shQe{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--dim2); } #bpBody .shT .shQs.on .shQe{ color:var(--acc); }
-  #bpBody .shT .shSide{ gap:6px; }
-  #bpBody .shT .shSide.card{ padding:5px; gap:4px; }
   /* (v311) A MAN'S CARD over the team sheet: his kit | fitness, the six, the buttons | where he plays */
   #bpBody .shPop{ z-index:9; }
   #bpBody .shCard{ width:min(640px, 97%); max-height:calc(100% - 8px); display:flex; gap:0; padding:0; overflow:hidden; background:var(--win); }
@@ -2750,24 +2744,6 @@
   #bpBody .shSpot.now b{ box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--ol); }
   #bpBody .shSpot.f0 b{ background:#7fe08c; color:#0b2a12; } #bpBody .shSpot.f1 b{ background:#d9e86a; color:#2a2a00; } #bpBody .shSpot.f2 b{ background:#ffd84a; color:#2a1a00; } #bpBody .shSpot.f3 b{ background:#ff6d5e; color:#2a0800; }
   #bpBody .shT .shLbl{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
-  #bpBody .shT .shArr{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:700 16px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
-  #bpBody .shT .shArr:disabled{ opacity:.35; cursor:default; }
-  #bpBody .shT .shTiList{ flex:1 1 auto; min-height:0; display:grid; grid-auto-rows:minmax(0,40px); gap:4px; align-content:start; }
-  #bpBody .shT .shTi{ min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1.3fr) 26px; align-items:center; gap:3px; padding:0 4px 0 6px; border-radius:var(--rS); background:var(--win); cursor:pointer; }
-  #bpBody .shT .shTi.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
-  #bpBody .shT .shTi.off{ cursor:default; } #bpBody .shT .shTi.off .shTiL, #bpBody .shT .shTi.off .shTiV{ color:var(--dim2); }
-  #bpBody .shT .shTiL{ min-width:0; font:700 9px/1.15 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
-  #bpBody .shT .shDotC{ display:inline-block; width:6px; height:6px; margin-right:4px; vertical-align:1px; border-radius:50%; background:var(--acc); }
-  #bpBody .shT .shTiV{ min-width:0; text-align:center; font:700 11px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--ink); }
-  #bpBody .shT .shTiNone{ flex:none; padding:2px 4px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); }
-  #bpBody .shT .shI .tiPitch, #bpBody .shT.shI .tiPitch{ height:40px; }
-  #bpBody .shT.shI .shPitchL{ flex:none; margin:1px 0 -3px; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }   /* (v311) the two pitches' names */
-  #bpBody .shT.shI .tiTag{ font-size:8px; line-height:11px; }
-  #bpBody .shT .shTipBox{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:7px 8px; border-radius:var(--rS); background:var(--win); font:12px/1.35 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
-  #bpBody .shT .shTipBox b{ display:block; margin-bottom:4px; font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; color:var(--acc); }
-  #bpBody .shT .shTipBox.none{ color:var(--dim); }
-  #bpBody .shT .shUsual{ display:block; margin-top:6px; font-size:10px; color:var(--dim); }
-  #bpBody .shT .shReset{ flex:none; height:30px; min-height:30px; margin:0; justify-content:center; font-size:11px; } #bpBody .shT .shReset:disabled{ opacity:.45; cursor:default; }
   /* (v312) THE GAMEPLAN AS A PITCH: the field across the box seen from the touchline, the nine standing on it as tiles,
      the strip over the far stand; under it the dock -- BENCH / NOT TAKEN, its men, the six chips */
   #bpBody .shT.shP > .tbMain{ display:block; position:relative; padding:0; overflow:visible; }
@@ -2785,12 +2761,82 @@
   #bpBody .shP .shUnder i{ width:8px; height:8px; border-radius:2px; background:currentColor; } #bpBody .shP .shUnder.ok{ color:var(--good); }
   #bpBody .shP .shStrip .tbBestS{ flex:none; height:28px; min-height:28px; margin:0; padding:0 12px !important; display:flex; align-items:center; gap:6px; font-size:13px; }
   #bpBody .shP .shStrip .tbBestS .hic{ width:12px; height:12px; }
+  /* (v313) INSTRUCTIONS AS A SHEET OVER THE PITCH (the design canvas's I2 and I3): the team sheet's pitch, the nine on it
+     as numbered dots in our kit; the sheet over the half they don't use (WITHOUT THE BALL on the right, WITH THE BALL on
+     the left), a row a setting and each choice a button; the row last touched drawn on the pitch, its note under it */
+  #bpBody .shI .shPf{ touch-action:none; }
+  #bpBody .shI .shDraw{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; pointer-events:none; z-index:1; }
+  #bpBody .shI .shDraw line{ fill:none; stroke-width:2.5; stroke-linecap:round; }
+  #bpBody .shI .shDraw .bl{ stroke:#6aa8f8; stroke-dasharray:7 5; } #bpBody .shI .shDraw .yl{ stroke:#ffd84a; stroke-dasharray:7 5; }
+  #bpBody .shI .shDraw .ar{ stroke:#ffd84a; } #bpBody .shI .shDraw .ar.ds{ stroke-dasharray:5 4; } #bpBody .shI .shDraw .th{ stroke:rgb(255 255 255 / .85); stroke-dasharray:5 4; }
+  #bpBody .shI .shDot{ position:absolute; z-index:2; width:22px; height:22px; box-sizing:border-box; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:var(--kit,#2f6bd6); border:2px solid #f4f4f4; box-shadow:0 0 0 1.5px var(--ol); color:var(--kin,#fff); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; pointer-events:none; }
+  #bpBody .shI .shDot.gk{ background:var(--gk,#2c2e34); color:var(--gkin,#fff); }
+  #bpBody .shI .shDot.hot{ box-shadow:0 0 0 1.5px var(--ol), 0 0 0 4px #ffd84a; }
+  #bpBody .shI .shGh{ position:absolute; z-index:1; width:20px; height:20px; box-sizing:border-box; transform:translate(-50%,-50%); border:2px dashed rgb(255 255 255 / .9); border-radius:50%; pointer-events:none; }
+  #bpBody .shI .shThem{ position:absolute; z-index:2; width:14px; height:14px; box-sizing:border-box; transform:translate(-50%,-50%); border-radius:50%; background:#f4f4f4; border:2px solid var(--ol); pointer-events:none; }
+  #bpBody .shI .shThem.ball{ width:9px; height:9px; border-width:1.5px; }
+  #bpBody .shI .shTg{ position:absolute; z-index:3; transform:translate(var(--tx,-50%),var(--ty,0)); padding:2px 5px; border-radius:3px; background:#141a2c; box-shadow:0 0 0 1.5px #ffd84a; color:#ffd84a;
+    font:700 9px/1.15 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
+  #bpBody .shI .shTg[data-shtag]{ pointer-events:auto; cursor:ew-resize; touch-action:none; }   /* (a line's tag: a handle for it, wherever it's been nudged to) */
+  #bpBody .shI .shTg.w{ box-shadow:0 0 0 1px rgb(255 255 255 / .6); color:#fff; }
+  #bpBody .shI .shTg.b{ background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff; } #bpBody .shI .shTg.b.y{ background:#ffd84a; color:#2a1200; }
+  #bpBody .shI .shTg.up{ --ty:calc(-100% - 14px); } #bpBody .shI .shTg.l, #bpBody .shI .shTg.r{ --ty:-50%; } #bpBody .shI .shTg.near{ --ty:calc(-100% - 3px); } #bpBody .shI .shTg.far{ --ty:calc(-100% - 2px); }
+  #bpBody .shI .shStrip{ gap:6px; }
+  #bpBody .shI.def .shStrip{ right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shStrip{ left:calc(max(42%, 300px) + 12px); justify-content:flex-end; }
+  #bpBody .shI .shStrip .shUnder{ margin-left:0; height:24px; color:var(--acc); } #bpBody .shI .shStrip .shUnder.ok{ color:var(--good); }
+  #bpBody .shI .shStrip .shReset{ flex:none; height:24px; min-height:24px; padding:0 10px; font-size:11px; } #bpBody .shI .shStrip .shReset:disabled{ opacity:.5; cursor:default; }
+  #bpBody .shI .shTipBox{ position:absolute; bottom:6px; height:70px; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:6px 10px; border-radius:var(--r);
+    background:var(--well); box-shadow:0 0 0 2px var(--ol); font:12px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  #bpBody .shI.def .shTipBox{ left:6px; right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shTipBox{ right:6px; left:calc(max(42%, 300px) + 12px); }
+  #bpBody .shI .shTipH{ display:flex; align-items:baseline; gap:8px; margin-bottom:3px; font:700 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #bpBody .shI .shTipH b{ flex:1 1 auto; min-width:0; color:var(--acc); } #bpBody .shI .shTipH .shUsual{ flex:none; color:var(--dim); letter-spacing:.04em; }
+  #bpBody .shI .shTipBox.none{ display:flex; flex-direction:column; justify-content:center; gap:2px; color:var(--dim); }
+  #bpBody .shI .shSheet{ position:absolute; top:4px; bottom:4px; z-index:6; width:max(42%, 300px); box-sizing:border-box; display:flex; flex-direction:column; gap:5px; padding:5px 8px 7px;
+    background:var(--well); box-shadow:0 0 0 2px var(--ol); }
+  #bpBody .shI.def .shSheet{ right:4px; border-radius:var(--r); } #bpBody .shI.atk .shSheet{ left:4px; border-radius:var(--r); }
+  #bpBody .shI .shShHd{ flex:none; height:28px; display:flex; align-items:center; gap:6px; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); }
+  #bpBody .shI .shShHd > span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #bpBody .shI .shShSeg{ flex:none; height:26px; display:flex; gap:2px; padding:2px; box-sizing:border-box; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 1px var(--row); }
+  #bpBody .shI .shShSeg .tplSegB{ flex:none; height:22px; padding:0 7px; font-size:10px; box-shadow:none; background:none; overflow:visible; } #bpBody .shI .shShSeg .tplSegB.lit{ background:var(--fillAcc); color:var(--accInk); }
+  #bpBody .shI .shShX{ width:28px; height:28px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); }
+  #bpBody .shI .shShRows{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+  #bpBody .shI .shShRows::-webkit-scrollbar{ display:none; }
+  #bpBody .shI .shTi{ flex:none; display:flex; flex-direction:column; gap:2px; cursor:pointer; }
+  #bpBody .shI .shTiL{ height:12px; display:flex; align-items:center; gap:5px; padding:0 2px; overflow:hidden; white-space:nowrap; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  #bpBody .shI .shTi.on .shTiL{ color:var(--acc); }
+  #bpBody .shI .shTiL em{ margin-left:4px; font-style:normal; font-weight:600; letter-spacing:.04em; color:var(--dim2); }
+  #bpBody .shI .shDotC{ flex:none; width:6px; height:6px; border-radius:1px; background:var(--acc); }
+  #bpBody .shI .shOpts{ height:24px; display:flex; gap:4px; }
+  #bpBody .shI .shOpt{ flex:1 1 auto; min-width:0; height:24px; margin:0; padding:0 4px; border:0; border-radius:var(--rS); background:var(--row); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink);
+    font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  #bpBody .shI .shOpts.n4 .shOpt{ padding:0 3px; font-size:9.5px; letter-spacing:0; }
+  #bpBody .shI .shOpt:hover{ background:var(--rowOn); }
+  #bpBody .shI .shOpt.on{ background:var(--fillAcc); box-shadow:inset 0 0 0 1px var(--accSh); color:var(--accInk); }
+  #bpBody .shI .shTi.off{ cursor:default; } #bpBody .shI .shTi.off .shOpts{ opacity:.4; } #bpBody .shI .shOpt:disabled{ cursor:default; }
+  #bpBody .shI .shOpt.st{ flex:0 0 40px; font-size:15px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); } #bpBody .shI .shOpt.st:disabled{ opacity:.45; }
+  #bpBody .shI .shOptV{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; border-radius:var(--rS); background:var(--win); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
   /* a man's tile, on the pitch (pc: standing on his spot, his shadow at his feet) and in the dock (bn) -- the same inside;
      not under #bpBody, so the copy that follows a finger keeps its looks */
   .selRow.shTile{ box-sizing:border-box; min-height:0; margin:0; border-radius:var(--r); background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo); color:var(--ink);
     font-family:'Roboto Condensed','FTC Dot',sans-serif; text-align:left; }
-  .selRow.shTile.pc{ position:absolute; z-index:1; width:104px; height:42px; transform:translate(-50%,-100%); display:flex; align-items:center; gap:5px; padding:0 6px 4px 4px; }
-  .selRow.shTile.pc::before{ content:''; position:absolute; left:50%; bottom:-9px; width:46px; height:10px; margin-left:-23px; border-radius:50%; background:rgb(11 15 30 / .32); pointer-events:none; }
+  /* (v313, the canvas's H3) on the pitch, a disc: his face ringed by his fitness, his rating on its shoulder, his
+     position (in its fit colour) and name on a plate under it -- standing on his spot as the tile did */
+  .selRow.shTile.pc{ position:absolute; z-index:1; width:90px; height:58px; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px; padding:0;
+    background:none; box-shadow:none; border-radius:0; }
+  .selRow.shTile.pc::before{ display:none; }
+  .shTile .shFW{ display:block; flex:none; }
+  .shTile.pc .shFW{ position:relative; width:38px; height:38px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:conic-gradient(var(--fc) var(--f), var(--ol) 0); box-shadow:0 0 0 2px var(--ol), 0 3px 0 rgb(11 15 30 / .3); }
+  .shTile.pc .shFace{ width:31px; height:31px; border-radius:50%; }
+  .shTile.pc .shTM{ flex:none; max-width:100%; box-sizing:border-box; flex-direction:row; align-items:baseline; gap:4px; padding:2px 6px 3px; border-radius:var(--rS); background:rgb(11 15 30 / .84); }
+  .shTile.pc .shTR{ flex:none; }
+  .shTile.pc .shTO{ position:absolute; left:calc(50% + 9px); top:-5px; min-width:24px; height:18px; box-sizing:border-box; padding:0 4px; display:flex; align-items:center; justify-content:center;
+    border-radius:var(--rS); background:var(--ol); box-shadow:0 0 0 1px var(--row); font-size:13px; }
+  .shTile.pc .shTP{ font-size:9px; font-weight:700; }
+  .shTile.pc .shTN{ font-size:12px; }
+  .shTile.pc .shCond{ display:none; }
+  .shTile.pc .shTQ{ top:-6px; right:auto; left:calc(50% - 30px); }
   .shTile .shFace{ display:block; flex:none; width:30px; height:30px; image-rendering:pixelated; border-radius:var(--rS); background:var(--well); }
   .shTile .shTM{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; line-height:1; }
   .shTile .shTR{ display:flex; align-items:baseline; gap:4px; }
@@ -2807,6 +2853,7 @@
   .shTile.bn .shTO{ font-size:13px; color:var(--acc); } .shTile.bn .shTP{ font-size:9px; }
   .shTile.bn .shTQ{ top:2px; right:2px; }
   .selRow.shTile.tired{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--warn); }
+  .selRow.shTile.pc.tired{ box-shadow:none; } .selRow.shTile.pc.tired .shTM{ box-shadow:0 0 0 1.5px var(--warn); } .selRow.shTile.pc.spent .shTM{ box-shadow:0 0 0 1.5px var(--bad); }
   .selRow.shTile.inj .shTN{ color:var(--bad); }
   .selRow.shTile.at .shTO{ text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:2px; }
   .selRow.shTile.qpCan{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px rgb(var(--accRGB) / .75); } .selRow.shTile.qpNo{ opacity:.45; }
@@ -2814,6 +2861,13 @@
   .selRow.shTile.dropOver{ background:var(--acc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); }
   .selRow.shTile.dropNo{ background:var(--bad); box-shadow:0 0 0 2px var(--ol); }
   .selRow.shTile.dropOver :is(.shTO,.shTP,.shTN), .selRow.shTile.dropNo :is(.shTO,.shTP,.shTN){ color:var(--accInk) !important; }
+  .selRow.shTile.pc:is(.dropOver,.dropNo,.qpCan,.qpOn,.shPrev){ background:none; box-shadow:none; outline:none; }   /* (a disc: its ring and plate light, not a box) */
+  .selRow.shTile.pc.dropOver .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--acc); } .selRow.shTile.pc.dropOver .shTM{ background:var(--acc); }
+  .selRow.shTile.pc.dropNo .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--bad); } .selRow.shTile.pc.dropNo .shTM{ background:var(--bad); }
+  .selRow.shTile.pc:is(.dropOver,.dropNo) .shTO{ color:var(--ink) !important; }
+  .selRow.shTile.pc.qpCan .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 4px rgb(var(--accRGB) / .75); }
+  .selRow.shTile.pc.qpOn .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--acc); } .selRow.shTile.pc.qpOn .shTM{ background:var(--rowOn); }
+  .selRow.shTile.pc.shPrev .shFW{ outline:2px dashed var(--acc); outline-offset:4px; }
   .selRow.shTile.lifted{ opacity:.35; } .selRow.shTile.pxGhost{ z-index:400; opacity:.95; } .selRow.shTile.pxGhost::before{ display:none; }
   #bpBody .shP .shTile .shTO{ color:var(--ink); } #bpBody .shP .shTile.bn .shTO{ color:var(--acc); } #bpBody .shP .shTile .injX{ color:var(--bad); }   /* (over the panel's orange b) */
   #bpBody .shP .shOnTag{ color:var(--accInk); } #bpBody .shP .tbMenu .tbOpt b{ color:inherit; } #bpBody .shCard{ min-height:min(264px, calc(100% - 8px)); } #bpBody .shP .shChT b{ color:inherit; } #bpBody .shFitB .shFitN{ color:var(--fc); }
@@ -2822,17 +2876,29 @@
   .shTile .shOnTag{ position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); z-index:3; padding:2px 6px; border-radius:var(--rS); background:var(--acc); box-shadow:0 0 0 2px var(--ol);
     color:var(--accInk); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
   .shTile.bn .shOnTag{ left:3px; right:3px; bottom:auto; top:3px; transform:none; padding:1px 2px; font-size:8px; letter-spacing:.02em; white-space:normal; text-align:center; }
-  #bpBody .shP .shPf.sm .shTile.pc{ width:84px; height:34px; gap:4px; padding:0 4px 4px 3px; }   /* (shPitchFit: too tight for the full tiles) */
-  #bpBody .shP .shPf.sm .shTile.pc .shFace{ width:22px; height:22px; }
-  #bpBody .shP .shPf.sm .shTile.pc .shTO{ font-size:14px; } #bpBody .shP .shPf.sm .shTile.pc .shTN{ font-size:10px; } #bpBody .shP .shPf.sm .shTile.pc .shTP{ font-size:9px; }
+  #bpBody .shP .shPf.sm .shTile.pc{ width:78px; height:48px; }   /* (shPitchFit: too tight for the full discs) */
+  #bpBody .shP .shPf.sm .shTile.pc .shFW{ width:30px; height:30px; } #bpBody .shP .shPf.sm .shTile.pc .shFace{ width:24px; height:24px; }
+  #bpBody .shP .shPf.sm .shTile.pc .shTO{ left:calc(50% + 6px); top:-6px; min-width:20px; height:15px; font-size:11px; } #bpBody .shP .shPf.sm .shTile.pc .shTN{ font-size:10px; } #bpBody .shP .shPf.sm .shTile.pc .shTP{ font-size:8px; }
+  #bpBody .shP .shPf.sm .shTile.pc .shTM{ padding:1px 4px 2px; }
+  #bpBody .shP .shPf.xs .shTile.pc{ width:66px; height:40px; gap:1px; }   /* (v313: a line of four on a phone) */
+  #bpBody .shP .shPf.xs .shTile.pc .shFW{ width:26px; height:26px; } #bpBody .shP .shPf.xs .shTile.pc .shFace{ width:21px; height:21px; }
+  #bpBody .shP .shPf.xs .shTile.pc .shTO{ left:calc(50% + 4px); top:-6px; min-width:17px; height:13px; padding:0 3px; font-size:10px; } #bpBody .shP .shPf.xs .shTile.pc .shTN{ font-size:9px; } #bpBody .shP .shPf.xs .shTile.pc .shTP{ font-size:7px; }
+  #bpBody .shP .shPf.xs .shTile.pc .shTM{ padding:1px 3px; gap:3px; } #bpBody .shP .shPf.xs .shTile.pc .shTQ{ left:calc(50% - 22px); }
   /* the dock */
   #bpBody .shP .shDock{ position:absolute; left:6px; right:6px; bottom:6px; height:70px; display:flex; gap:6px; }
   #bpBody .shP .shSeg2{ flex:0 0 52px; width:52px; height:auto; grid-auto-flow:row; grid-auto-rows:minmax(0,1fr); gap:4px; }
   #bpBody .shP .shSeg2 .tplSegB{ height:auto; min-height:0; padding:0 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:var(--r);
     background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row); color:var(--dim); font:700 9px/10px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; white-space:normal; text-align:center; }
   #bpBody .shP .shSeg2 .tplSegB.lit{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); }
-  #bpBody .shP .shSeg2 .tplSegB b{ margin:0; font-size:11px; color:inherit; } #bpBody .shP .shSeg2 .tplSegB.flipOver{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--ink); }
-  #bpBody .shP .shDockW{ position:relative; flex:0 1 296px; min-width:0; }   /* (five men wide, however many there are: the chips stay put) */
+  #bpBody .shP .shSeg2 .tplSegB b{ margin:0; font-size:11px; color:inherit; }
+  #bpBody .shP .shDockW{ position:relative; flex:1 1 auto; min-width:0; }   /* (v313: SQUAD -- the bench and the men not taken, the dock's whole width) */
+  #bpBody .shP .shDkLbl{ flex:none; width:18px; display:flex; align-items:center; justify-content:center; gap:4px; writing-mode:vertical-rl; transform:rotate(180deg); border-radius:var(--rS);
+    background:var(--well); box-shadow:inset 0 0 0 1px var(--row); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); white-space:nowrap; }
+  #bpBody .shP .shDkLbl b{ font-size:11px; color:var(--ink); }
+  #bpBody .shP .shDkLbl.nt{ margin-left:8px; }
+  #bpBody .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
+  #bpBody .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
+  #bpBody .shP .shDkStop{ flex:none; align-self:center; height:34px; min-height:34px; margin:0 6px 0 10px; padding:0 12px !important; font-size:12px; }
   #bpBody .shP .shDockL{ height:100%; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
   #bpBody .shP .shDockL::-webkit-scrollbar{ display:none; }
   #bpBody .shP .shDockW.more::after{ content:'›'; position:absolute; right:0; top:0; bottom:0; width:20px; display:flex; align-items:center; justify-content:flex-end; padding-right:2px; pointer-events:none;
@@ -2849,7 +2915,7 @@
   #bpBody .shP .shChT b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .shP .shChI{ flex:none; font-size:11px; color:var(--dim); } #bpBody .shP .shCh.on .shChI{ color:var(--accInk); }
   #bpBody .shP .shChW .tbMenu{ top:auto; bottom:calc(100% + 8px); left:0; right:auto; } #bpBody .shP .shChW .tbMenu.r{ left:auto; right:0; }
-  @media (max-width:700px){ #bpBody .shP .shDockW{ flex-basis:236px; } #bpBody .shP .shCh{ padding:0 6px; gap:3px; } #bpBody .shP .shChT b{ font-size:12px; }   /* (a small phone: four men across, the chips' words whole) */
+  @media (max-width:700px){ #bpBody .shP .shCh{ padding:0 6px; gap:3px; } #bpBody .shP .shChT b{ font-size:12px; }   /* (a small phone: four men across, the chips' words whole) */
     #bpBody .shP .shChT i{ font-size:8px; letter-spacing:.05em; white-space:nowrap; } #bpBody .shP .shChI{ font-size:9px; } }
   /* the three quick subs, popped up from their chip */
   #bpBody .shP .shQsPop{ width:min(380px, 92%); }
@@ -20596,21 +20662,28 @@
   // new season all of it. So a man who plays every game keeps sliding instead of settling: with a game a week and no
   // physio, 85% by the fifth game, about 70% by the twelfth, near 60% past the sixteenth; with the best physio about 75%
   // at worst; one game out in five keeps him at 80% to 95%. (Before v305 he settled by the third or fourth game.)
+  // KEEPERS (v313): a keeper's game costs him KEEP_EASY of what it would an outfield man -- unless he played in the last
+  // KEEP_REST days (a Wednesday after a Saturday, a Saturday after a Wednesday): then KEEP_TIGHT of it. And KEEP_REST days
+  // without a game clear all his wear (p.kd counts the days since his last one, gone once it gets there). So with a game a
+  // week he's 97% to 99% for every one; with two a week he's under 85% within a fortnight and slides on, if a little slower
+  // than the rest; a cup week now and then takes him to the 80s for its Saturday and he's back by the next.
   const COND_DAY=[0.16,0.18,0.2,0.22,0.25], COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
+  const KEEP_EASY=0.25, KEEP_TIGHT=0.8, KEEP_REST=5, isKeep=p=>!!p&&p.role==='GK';
   const condOf=p=>p&&p.cond!=null?p.cond:1;
   const condOvr=(p,v)=>(v!=null?v:p.ovr)-(1-condOf(p))*COND_PEN;   // what he's worth on the day
   function condCost(p){ return clamp(0.22+0.012*(10-(mgStats(p).stamina||5))+0.01*Math.max(0,(p.age||25)-30),0.2,0.4); }
   const wearOf=p=>p&&p.wear>0?p.wear:0;
-  function condTire(p,share){ if(p&&share>0){ const c=condCost(p)*share; p.cond=clamp(condOf(p)-c,COND_MIN,1); p.wear=Math.round(Math.min(1,wearOf(p)+c*WEAR_GAME)*1000)/1000; } }   // (to three places: it's in every man's save)
+  function condTire(p,share){ if(p&&share>0){ const k=isKeep(p), c=condCost(p)*share*(k?(p.kd!=null?KEEP_TIGHT:KEEP_EASY):1); p.cond=clamp(condOf(p)-c,COND_MIN,1); p.wear=Math.round(Math.min(1,wearOf(p)+c*WEAR_GAME)*1000)/1000; if(k) p.kd=0; } }   // (to three places: it's in every man's save; v313: a keeper's, less)
   function wearOff(p){ if(p&&p.wear>0){ p.wear=Math.round(p.wear*(1-WEAR_OFF)*1000)/1000; if(p.wear<0.01) delete p.wear; } }   // (v305: a game sat out, a week without one)
   const WEAR_SHOW=0.25;   // (v305: from here his card says he's worn)
-  const wearTxt=p=>{ const w=wearOf(p); return w<WEAR_SHOW?'':' Worn down by game after game ('+Math.round(w*100)+'% wear): each day gives back '+Math.round(WEAR_SLOW*w*100)+'% less than it would. A game out clears half of it.'; };
+  const wearTxt=p=>{ const w=wearOf(p); return w<WEAR_SHOW?'':' Worn down by game after game ('+Math.round(w*100)+'% wear): each day gives back '+Math.round(WEAR_SLOW*w*100)+'% less than it would. '+(isKeep(p)?'Five days without a game clear it.':'A game out clears half of it.'); };
   function mgWearOff(d){ for(const p of d.roster) wearOff(p); for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; for(const p of c.players) wearOff(p); } }
   function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; const k=Math.min(0.9,r*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1))*(1-WEAR_SLOW*wearOf(p));   // (v234: Reliable; v305: less, the more he's worn)
       p.cond=1-(1-p.cond)*Math.pow(1-k,days); if(p.cond>=0.995) delete p.cond; };   // (v291: a share of what he's short, a day)
-    const yr=COND_DAY[lvOf(d,'physio')]||COND_DAY[0]; for(const p of d.roster) back(p,yr);
-    for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players) back(p,r); } }
-  function mgFreshen(d){ for(const p of d.roster){ delete p.cond; delete p.wear; } for(const c of Object.values(d.world.clubs)) for(const p of c.players){ delete p.cond; delete p.wear; } }
+    const kd=p=>{ if(p.kd!=null&&(p.kd+=days)>=KEEP_REST){ delete p.kd; delete p.wear; } };   // (v313: a keeper rested -- a week's gap, or a game out -- his wear gone)
+    const yr=COND_DAY[lvOf(d,'physio')]||COND_DAY[0]; for(const p of d.roster){ back(p,yr); kd(p); }
+    for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players){ back(p,r); kd(p); } } }
+  function mgFreshen(d){ for(const p of d.roster){ delete p.cond; delete p.wear; delete p.kd; } for(const c of Object.values(d.world.clubs)) for(const p of c.players){ delete p.cond; delete p.wear; delete p.kd; } }
   // A COMPUTER CLUB'S NINE FOR A GAME: its best keeper and eight best outfielders on the day -- but not always. Up to
   // AI_ROT men too tired for it (fitness under AI_REST; AI_REST_BIG in a big game: the Champions League, a cup's last two
   // rounds, the playoffs), the most tired first, sit it out for a fresh man not much worse (AI_ROT_GAP); and some of it
@@ -23609,24 +23682,26 @@
   // (v312) THE GAMEPLAN'S PITCH: its men kept apart once it's drawn and measured -- two tiles that touch pushed off each
   // other the way they overlap least (one over the other, up and down; side by side, sideways), kept on the pitch and
   // under the strip; still touching, the small tiles. The dock's strip marked when it has more to its right
-  function shPitchFit(){ shDockMore(); const box=document.querySelector('#bpBody .shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm');
+  // (v313: the discs a size smaller -- sm, then xs -- when they don't fit, or would be pushed more than a third of their
+  // height off their spots to: the shape and its width still read on a phone)
+  function shPitchFit(){ shDockMore(); const box=document.querySelector('#bpBody .shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
     const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
     const P=ts.map(e=>({e, ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
     const run=()=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, gx=w+4, gy=h+3; let worst=0;
       const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,y0+h,H-4); };   // (y: his feet -- the tile stands on them)
-      for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); }
+      for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
       for(let it=0; it<80; it++){ worst=0;
         for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, ox=gx-Math.abs(dx), oy=gy-Math.abs(dy);
           if(ox<=0||oy<=0) continue;
           if(ox/gx<oy/gy){ const m=ox/2+.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,ox); a.x-=s*m; b.x+=s*m; }
           else { const m=oy/2+.1, s=dy>0||(dy===0&&j%2)?1:-1; worst=Math.max(worst,oy); a.y-=s*m; b.y+=s*m; } }
         for(const q of P) keep(q); if(worst<0.5) break; }
-      return worst<0.5; };
-    if(!run()){ box.classList.add('sm'); run(); }
+      return worst<0.5&&P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.35); };   // (pushed from where it stood, in the box)
+    if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); run(); } }
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
   function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
-  addEventListener('resize',()=>{ if(curBldg==='plan') shPitchFit(); });
+  addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });
   addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('shDockL')) shDockMore(t); },true);
   function gpFitName(){ const nm=document.querySelector('#bpBody :is(.gp3,.shT) #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
     let fs=parseFloat(getComputedStyle(nm).fontSize); const min=Math.max(12,fs-3);
@@ -23888,6 +23963,8 @@
   const shFitC=c=>c>=FIT_OK?'good':c>=0.65?'mid':'low';
   const SH_STY={control:'POSSESSION',counter:'COUNTER'};   // (the steppers' short names; the menu has them whole)
   function shFace(d,p,gk){ return faceImg({lookKey:p.id},gk?keeperKit(careerKit(d)):careerKit(d),'shFace')||'<i class="shFace"></i>'; }
+  // (v313) his face in a ring of his fitness (on the pitch the ring shows; in the dock it's the bar under him)
+  function shFaceW(d,p,gk){ const c=condOf(p); return '<span class="shFW" style="--f:'+Math.round(clamp(c,0,1)*100)+'%;--fc:var(--'+({good:'good',mid:'warn',low:'bad'})[shFitC(c)]+')">'+shFace(d,p,gk)+'</span>'; }
   const shLight=c=>{ const m=/^#?([0-9a-f]{6})$/i.exec(c||''); if(!m) return false; const n=parseInt(m[1],16); return 0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255)>165; };   // (a light shirt: its number dark)
   const shBar=p=>{ const c=condOf(p); return '<span class="shCond '+shFitC(c)+'"><i style="width:'+Math.round(c*100)+'%"></i></span>'; };
   // where each of the nine plays in a phase, by his roster index: the spot's role and fit, its name, its line, x and y
@@ -23926,7 +24003,7 @@
     const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
     if(MGUI.selPick!=null&&R[L[MGUI.selPick]]==null) MGUI.selPick=null;
     const S=sheetSpots(d,ph), pk=qm?null:MGUI.selPick!=null?MGUI.selPick:MGUI.shDrag!=null?MGUI.shDrag:null, pri=pk!=null?L[pk]:null, pp=pri!=null?R[pri]:null, psp=pri!=null?S.get(pri):null;
-    const list=MGUI.shList==='rest'&&!qm?'rest':'bench';
+    const dk=qm||MGUI.shDock!=='plan'?'squad':'plan';   // (v313: SQUAD, the bench and the men not taken side by side, or PLAN, the six chips)
     // A MAN'S TILE (k: his place in selList; sp: his spot, one of the nine -- on the pitch, standing on it), the dock's
     // the same inside: his face, his rating and position (coloured by how he fits there), his name, his fitness under
     // them. A man carried, the rest show the swap: one of the nine carried, each other man at his spot; one off the pitch,
@@ -23937,8 +24014,8 @@
       else if(sp){ r=ovrAt(p,sp.role,sp.pos); fc=fitCls(fitPos(p),sp.role,sp.pos); } else r=p.ovr;
       const on=qm&&!!(sel&&sel.id===p.id), can=qm&&(nine?k>0:bench&&p.role!=='GK'), gk=sp?sp.role==='GK':p.role==='GK';
       let at2=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at2=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
-      return '<div class="selRow shTile '+(sp?'pc':'bn')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+at2+'>'
-        +shFace(d,p,gk)+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
+      return '<div class="selRow shTile '+(sp?'pc':'bn')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+at2+'>'
+        +shFaceW(d,p,gk)+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
         +'<span class="shTN">'+(p.inj?'<b class="injX">✚</b>':'')+surname(p.name)+'</span></span>'+shBar(p)+(pl>=0?'<em class="shTQ">QS'+(pl+1)+'</em>':'')+'</div>'; };
     // the nine on the pitch, the keeper first; over the far stand what to do, how many are under 85% and BEST 9
     const nine=[...S.keys()].filter(ri=>R[ri]), under=nine.filter(ri=>condOf(R[ri])<FIT_OK).length;
@@ -23947,18 +24024,24 @@
     const strip='<div class="shStrip"><span class="shTip'+(pp||qm?' go':'')+'">'+tip+'</span>'
       +'<span class="shUnder'+(under?'':' ok')+'"><i></i>'+(under?under+' UNDER '+Math.round(FIT_OK*100)+'%':'ALL FRESH')+'</span>'
       +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>';
-    // THE DOCK: BENCH or NOT TAKEN (a man carried and held over the other opens it), its men, the six chips
-    let lst=''; if(list==='bench'){ for(let k=n8;k<nb;k++) lst+=tile(k,null); } else for(let k=nb;k<L.length;k++) lst+=tile(k,null);
-    const sw=(v,lbl,n,dis)=>'<button class="tplSegB'+(list===v?' lit':'')+'" data-mg="shlist" data-v="'+v+'"'+(dis?' disabled':'')+'><span>'+lbl+'</span><b>'+n+'</b></button>';
-    const seg='<div class="tplSeg shSeg2">'+sw('bench','BENCH',Math.max(0,nb-n8),false)+sw('rest','NOT TAKEN',Math.max(0,L.length-nb),qm)+'</div>';
-    const form=ph==='def'?d.formDef:d.formation, wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1], nChg=tiChanged(d);
+    // THE DOCK (v313, the canvas's G3): SQUAD -- the bench, then the men not taken, in one strip that scrolls sideways, so
+    // a man goes from one to the other in a drag -- or PLAN, the six chips. A man carried off the pitch opens SQUAD
+    const nB=Math.max(0,nb-n8), nO=Math.max(0,L.length-nb), lbl=(t,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+t+'</span><b>'+n+'</b></span>';
+    let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
+    lst+=lbl('NOT TAKEN',nO,'nt'); for(let k=nb;k<L.length;k++) lst+=tile(k,null); if(!nO) lst+='<span class="shDkNone">EVERYONE’S IN</span>';
+    lst+=qm?'<button class="mgBtn shDkStop" data-mg="qpmode" aria-label="stop planning a quick sub">✕ STOP</button>'
+      :'<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>PLAN has the shape, style and the rest.</span></span>';
+    const form=ph==='def'?d.formDef:d.formation;
+    const sw=(v,t,n,dis)=>'<button class="tplSegB'+(dk===v?' lit':'')+'" data-mg="shdock" data-v="'+v+'"'+(dis?' disabled':'')+'><span>'+t+'</span><b>'+n+'</b></button>';
+    const seg='<div class="tplSeg shSeg2">'+sw('squad','SQUAD',nB+' + '+nO,false)+sw('plan','PLAN',form,qm)+'</div>';
+    const wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1], nChg=tiChanged(d);
     const chip=(lbl,val,attr,ic,on)=>'<button class="shCh'+(on?' on':'')+'" '+attr+'><span class="shChT"><i>'+lbl+'</i><b>'+val+'</b></span>'+(ic?'<span class="shChI">'+ic+'</span>':'')+'</button>';
     const drop=(k,lbl,val)=>'<span class="tbDropW shChW">'+chip(lbl,val,'data-tdrop="'+k+'"','▲',tacDrop===k)+(tacDrop===k?tbMenuHtml(d,ph):'')+'</span>';
     const chips='<div class="shChips">'+drop('form','SHAPE',form)+drop('width','WIDTH',wl)+drop('style','STYLE',sl)
       +chip('SHOWING',ph==='def'?'WITHOUT':'WITH BALL','data-ctphase="'+(ph==='def'?'atk':'def')+'" aria-label="showing them '+(ph==='def'?'without the ball: show them with it':'with the ball: show them without it')+'"','⇄')
       +chip('INSTRUCTIONS',nChg?nChg+' CHANGED':'AS USUAL','data-tab="Instructions"','›')
       +(qm?chip('QUICK SUBS','✕ STOP','data-mg="qpmode" aria-label="stop planning a quick sub"','',true):chip('QUICK SUBS',plans.length+' OF '+SUB_MAX,'data-mg="shqs"','▲'))+'</div>';
-    const dock='<div class="shDock">'+seg+'<div class="shDockW"><div class="shDockL" data-v="'+list+'">'+(lst||'<div class="gpNone">'+(list==='rest'?'Everyone’s taken':'Nobody on the bench')+'</div>')+'</div></div>'+chips+'</div>';
+    const dock='<div class="shDock">'+seg+(dk==='squad'?'<div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>':chips)+'</div>';
     // a pop-up over it all: a quick sub's (when it's suggested), the three quick subs, or a man's card
     if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
     let pop='';
@@ -24005,29 +24088,122 @@
       +'</div>'   // (v311: no buttons under it -- drag a row onto another to swap; an empty QUICK SUBS tile plans one)
       +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" data-mg="shcardx" aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
       +'</div></div>'; }
-  // INSTRUCTIONS: a row a setting, ‹ value › (round from the last to the first); a row tapped, its note on the right
-  function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), has=tiHas(formForCareer(d,'atk'));
+  // (v313) INSTRUCTIONS AS A SHEET OVER THE PITCH (the design canvas's I2 and I3): the team sheet's pitch, the nine on it
+  // as numbered dots in our kit, standing where the lines put them; over the half they don't use, the sheet -- WITHOUT THE
+  // BALL on the right over their half, WITH THE BALL on the left over ours -- a row a setting and each choice a button (a
+  // shape with no wingers greys their rows). The row last touched is drawn on the pitch, who it moves and where; its note
+  // and the style's usual under the pitch on the free side. The lines (DEF and ENGAGE without the ball, BACK LINE UP TO
+  // with it) drag on the pitch itself; over the far stand, how many settings aren't the usual and BACK TO USUAL. (v311 to
+  // v312: three columns -- the two phases' rows, ‹ value ›, and the lines on two small pitches with the note)
+  const SH_LNOTE={dl:['DEF LINE','Where the back line holds without the ball, in metres from our goal. Higher squeezes the room between the lines; deeper is safe from a ball over the top.'],
+    loe:['LINE OF ENGAGEMENT','Where the block starts to go at the ball. The forwards stand on it, or the midfield, as ENGAGE WITH says.'],
+    dp:['BACK LINE UP TO','The furthest up the back line goes with the ball: higher stays close to the play, deeper is safe from a ball over the top.']};
+  let SH_INS=null;   // (the drawing's lines and arrows, in % of the pitch's box: shInsDraw puts them in pixels once it's laid out)
+  // where each of the eleven stands (u along the pitch from our goal, v across it from the far touchline): without the
+  // ball each line where tiBlockAt has it, a man a little up or back from his line's middle as his spot is; with it the
+  // back line just short of its top (dp) and the rest spread from there to the edge of their box
+  function shInsMen(d,o,ph){ const S=sheetSpots(d,ph), R=d.roster, L=PITCH_LEN, B=tiBlockAt(o), ub=(o.dp-3)/L, men=[], grp={};
+    for(const [ri,sp] of S) if(R[ri]) (grp[sp.role]=grp[sp.role]||[]).push(sp.y);
+    const mean=r=>{ const a=grp[r]||[0]; return a.reduce((t,y)=>t+y,0)/a.length; };
+    for(const [ri,sp] of S){ const p=R[ri]; if(!p) continue; let u;
+      if(sp.role==='GK') u=ph==='def'?.05:.1;
+      else if(ph==='def') u=(sp.role==='DEF'?B.D:sp.role==='MID'?B.M:B.F)/L+(mean(sp.role)-sp.y)/100*.5;
+      else u=ub+((1-sp.y/100)-.3)/.52*(.9-ub);
+      const v=clamp(sp.x/100,.05,.95), um=ph==='def'?.5+5.8/(SH_FW0+(SH_FW1-SH_FW0)*v):.97;   // (without the ball, no further up than the sheet's edge: a forward ahead of the line stays in sight)
+      men.push({ri, num:p.num||'', role:sp.role, pos:sp.pos, u:clamp(u,.02,um), v}); }
+    return men; }
+  // what the row last touched (k) looks like on the pitch: the men it moves lit (hot), their moves as arrows (a dashed
+  // one a jog, or theirs), where they end up as ghosts, the other side's men (them) and the odd tag; a line it's about lit
+  function shInsPlan(men,o,ph,k){ const L=PITCH_LEN, B=tiBlockAt(o), g={hot:new Set(), hl:null, yl:[], arrows:[], ghosts:[], them:[], tags:[]}, v=k&&o[k], m=x=>x/L;
+    const byV=r=>men.filter(q=>q.role===r).sort((x,y)=>x.v-y.v), DEF=byV('DEF'), MID=byV('MID'), ATT=byV('ATT');
+    const hot=a=>a.forEach(q=>g.hot.add(q.ri)), ar=(a,b,ds,th)=>g.arrows.push({a,b,ds:!!ds,th:!!th}), tag=(u,w,t,c,at)=>g.tags.push({u,v:w,t,c:c||'y',at:at||'up'});
+    const gaps=a=>a.length>1?a.slice(1).map((x,i)=>(x.v+a[i].v)/2):[a.length?(a[0].v<.5?a[0].v+.15:a[0].v-.15):.5];   // (where their runners go: between our men)
+    const D=B.D/L, wide=(a,ps)=>a.filter(q=>q.pos===ps), side=(q,inn,out)=>q.v<.5?inn:out;
+    if(k==='dl'||k==='dp'){ g.hl=k; hot(DEF); }
+    else if(k==='loe'||k==='eng'){ g.hl='loe'; hot((k==='eng'?v:o.eng)==='mid'?MID:ATT); }
+    else if(k==='dline'){ hot(DEF); const gp=gaps(DEF);
+      if(v==='trap'){ DEF.forEach(x=>{ ar([x.u,x.v],[x.u+m(7),x.v]); g.ghosts.push([x.u+m(7),x.v]); }); g.yl.push(D+m(7)); tag(D+m(7),0,'OFFSIDE LINE','y','far');
+        gp.forEach((gv,i)=>{ g.them.push([D+m(3.5),gv]); if(!i) tag(D+m(3.5),gv,'OFFSIDE','w','l'); }); }
+      else if(v==='follow') gp.forEach((gv,i)=>{ g.them.push([D+m(6),gv]); ar([D+m(6),gv],[D-m(9),gv],true,true); const x=DEF[Math.min(DEF.length-1,i+(gv>.5?1:0))]; if(x) ar([x.u,x.v],[D-m(7),(x.v+gv)/2]); });   // (each runner his man: the one on his side of the gap)
+      else if(v==='press'){ const x=DEF[Math.floor((DEF.length-1)/2)]; if(x){ const w=x.v+.1; g.them.push([D+m(9),w]); ar([x.u,x.v],[D+m(7.5),w-.03]); g.ghosts.push([D+m(7.5),w-.03]); } }
+      else gp.forEach(gv=>{ g.them.push([D+m(5),gv]); ar([D+m(5),gv],[D-m(8),gv],true,true); }); }
+    else if(k==='dtk'||k==='mtk'){ const a=k==='dtk'?DEF:MID; hot(a);
+      a.forEach(x=>{ const w=x.v+.07; g.them.push([x.u+m(6),w]); if(v==='tackle') ar([x.u,x.v],[x.u+m(5),w-.01]); else if(v==='front') ar([x.u,x.v],[x.u-m(6),x.v],true); }); }
+    else if(k==='aline'){ hot(ATT);
+      if(v==='press'){ ATT.forEach(x=>ar([x.u,x.v],[x.u+m(3),x.v+(x.v<.5?.13:-.13)])); if(ATT.length) tag(ATT.reduce((t,x)=>t+x.u,0)/ATT.length-m(4),0,'AT THEIR BACK LINE','y','far'); }
+      else if(v==='conserve'){ if(ATT.length) tag(ATT.reduce((t,x)=>t+x.u,0)/ATT.length,0,'STAY UP FOR THE BALL OUT','y','far'); }
+      else g.hl='loe'; }
+    else if(k==='fsprint'){ hot(ATT); ATT.forEach(x=>ar([x.u,x.v],[x.u-m(12),x.v],v==='jog')); }
+    else if(k==='wmove'||k==='wwidth'||k==='wmmove'){ const a=wide(men,k==='wmmove'?'WM':'W'); hot(a);
+      if(k==='wmove'||v==='run') for(const w of [.2,.4,.6,.8]) g.them.push([.87,w]);
+      a.forEach(x=>{ if(v==='run') ar([x.u,x.v],[.95,side(x,.25,.75)]);
+        else if(v==='feet') ar([x.u,x.v],[x.u-.07,x.v],true);
+        else if(v==='inside'||v==='invert') ar([x.u,x.v],[x.u+.04,side(x,.3,.7)]);
+        else if(v==='wide') ar([x.u,x.v],[x.u+.04,side(x,.04,.96)]); }); }
+    else if(k==='dover'){ const fb=DEF.length?DEF[0]:null; if(fb){ hot([fb]);   // (the outside man on the ball's side: the far touchline, clear of the line's tag)
+      if(v==='never') tag(fb.u,fb.v,'STAYS BEHIND THE BALL');
+      else { const s=v==='build'?38:58, b=Math.max(m(s),fb.u); g.them.push([b+.04,.2,1]); ar([fb.u,fb.v],[b+.2,.04]); g.ghosts.push([b+.2,.04]); tag(b+.2,.04,'OVERLAPS FROM '+s+' m','y','r'); } } }
+    return g; }
+  // the pitch's inside: the field, the drawing (shInsDraw), ghosts, their men, our dots, the lines' tags and the others
+  function shInsPf(d,o,ph,nk){ const men=shInsMen(d,o,ph), g=shInsPlan(men,o,ph,nk), P=shAt, pc=n=>n.toFixed(2)+'%';
+    const at=(u,v)=>{ const [x,y]=P(u,v); return 'left:'+pc(x)+';top:'+pc(y); }, lo=ph==='def'?3:47, hi=ph==='def'?53:97;
+    const lines=(ph==='def'?['dl','loe']:['dp']).map(k=>({u:o[k]/PITCH_LEN, c:g.hl===k?'yl':'bl', k})).concat(g.yl.map(u=>({u, c:'yl'})));
+    SH_INS={lines:lines.map(l=>({a:P(l.u,0), b:P(l.u,1), c:l.c})), arrows:g.arrows.map(a=>({a:P(a.a[0],a.a[1]), b:P(a.b[0],a.b[1]), c:(a.th?'th':'ar')+(a.ds?' ds':'')}))};
+    // (a tag near the sheet's edge runs away from it)
+    const tx=(x,t)=>t.at==='l'?'calc(-100% - 14px)':t.at==='r'?'14px':ph==='def'&&x>40?'calc(-100% + 12px)':ph==='atk'&&x<60?'-12px':'-50%';
+    let h=shPitchSvg()+'<svg class="shDraw" aria-hidden="true"></svg>';
+    for(const [u,v] of g.ghosts) h+='<i class="shGh" style="'+at(u,v)+'"></i>';
+    for(const [u,v,b] of g.them) h+='<i class="shThem'+(b?' ball':'')+'" style="'+at(u,v)+'"></i>';
+    for(const q of men) h+='<i class="shDot'+(q.role==='GK'?' gk':'')+(g.hot.has(q.ri)?' hot':'')+'" data-ri="'+q.ri+'" style="'+at(q.u,q.v)+'">'+q.num+'</i>';
+    for(const l of lines) if(l.k){ const [x,y]=P(l.u,1), cx=clamp(x,lo,hi); h+='<b class="shTg b near'+(g.hl===l.k?' y':'')+'" data-shtag="'+l.k+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,{})+'">'+tiTagTxt(l.k,o[l.k])+' ⇆</b>'; }
+    for(const t of g.tags){ const [x,y]=P(t.u,t.v), cx=clamp(x,lo,hi); h+='<b class="shTg '+t.c+' '+t.at+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,t)+'">'+t.t+'</b>'; }
+    return h; }
+  // the lines and arrows, in pixels (an arrow from the dot's edge to short of where it ends, a head on it)
+  function shInsDraw(){ const box=document.querySelector('#bpBody .shI .shPf'), sv=box&&box.querySelector('.shDraw'); if(!sv||!SH_INS) return;
+    const W=box.clientWidth, H=box.clientHeight; if(!W||!H) return; const f=n=>n.toFixed(1);
+    const hd=(id,c)=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>';
+    let h='<defs>'+hd('shAhY','#ffd84a')+hd('shAhW','#fff')+'</defs>';
+    for(const l of SH_INS.lines) h+='<line class="'+l.c+'" x1="'+f(l.a[0]*W/100)+'" y1="'+f(l.a[1]*H/100)+'" x2="'+f(l.b[0]*W/100)+'" y2="'+f(l.b[1]*H/100)+'"/>';
+    for(const a of SH_INS.arrows){ let x1=a.a[0]*W/100, y1=a.a[1]*H/100, x2=a.b[0]*W/100, y2=a.b[1]*H/100; const dx=x2-x1, dy=y2-y1, n=Math.hypot(dx,dy)||1, s0=Math.min(13,n*.3), s1=Math.min(9,n*.25);
+      x1+=dx/n*s0; y1+=dy/n*s0; x2-=dx/n*s1; y2-=dy/n*s1;
+      h+='<line class="'+a.c+'" x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" marker-end="url(#'+(a.c.startsWith('th')?'shAhW':'shAhY')+')"/>'; }
+    sv.setAttribute('viewBox','0 0 '+W+' '+H); sv.innerHTML=h;
+    // (laid out: the dots and tags kept off the sheet -- its share of a narrow screen is bigger -- and the lines' tags off each other)
+    const sh=box.parentElement&&box.parentElement.querySelector('.shSheet'); if(!sh) return; const def=box.dataset.shlines==='def', r=box.getBoundingClientRect(), q=sh.getBoundingClientRect(), edge=def?q.left-r.left-4:q.right-r.left+4;
+    if(def) for(const el of box.querySelectorAll('.shDot')){ const x=parseFloat(el.style.left)/100*W; if(x+12>edge) el.style.left=Math.max(12,edge-12)+'px'; }
+    const nudge=(el,dx)=>{ el.style.left=(el.style.left.endsWith('%')?parseFloat(el.style.left)/100*W:parseFloat(el.style.left))+dx+'px'; };
+    for(const el of box.querySelectorAll('.shTg')){ const t=el.getBoundingClientRect(); if(def&&t.right>q.left-4) nudge(el,q.left-4-t.right); else if(!def&&t.left<q.right+4) nudge(el,q.right+4-t.left); }
+    const a=box.querySelector('.shTg[data-shtag="dl"]'), b=box.querySelector('.shTg[data-shtag="loe"]'); if(a&&b){ const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(); if(ra.right>rb.left-4) nudge(a,rb.left-4-ra.right); } }
+  function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), form=formForCareer(d,'atk'), has=tiHas(form), ph=tacPhase==='def'?'def':'atk';
     const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
-    const ks=ph=>TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), all=[...ks('atk'),...ks('def')], nk=all.includes(tiNoteK)&&live(tiNoteK)?tiNoteK:null;
-    const dpMoved=Math.round(o.dp)!==Math.round(U.dp), nChg=tiChanged(d);   // (v311: the back line's top a change of its own; v312: counted in tiChanged)
-    const vl=(k,v)=>{ const x=TI_OPTS[k].opts.find(q=>q[0]===v); return x?x[1]:v; };
-    const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k), n=I.opts.length, i=Math.max(0,I.opts.findIndex(x=>x[0]===v)), ch=ok&&v!==usual(k);
-      return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL">'+(ch?'<i class="shDotC" title="changed from the usual"></i>':'')+I.lbl+'</span>'
-        +'<button class="shArr" data-cti="'+k+'" data-v="'+I.opts[(i-1+n)%n][0]+'"'+(ok?'':' disabled')+' aria-label="'+I.lbl.toLowerCase()+': the one before">‹</button>'
-        +'<span class="shTiV">'+(ok?vl(k,v):I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+'</span>'
-        +'<button class="shArr" data-cti="'+k+'" data-v="'+I.opts[(i+1)%n][0]+'"'+(ok?'':' disabled')+' aria-label="'+I.lbl.toLowerCase()+': the next">›</button></div>'; };
-    const gone=[...new Set(ks('atk').filter(k=>!live(k)).map(k=>TI_OPTS[k].need))];
-    const col=(ph,ttl)=>'<div class="mtPanel shTiCol"><div class="gpHd"><span>'+ttl+'</span></div><div class="shTiList">'+ks(ph).map(row).join('')+'</div>'
-      +(ph==='atk'&&gone.length?'<div class="shTiNone">'+gone.map(x=>'<span>'+(x==='W'?'The winger rows need a shape with wingers.':'The wide-mid row needs a shape with wide mids.')+'</span>').join(' ')+'</div>':'')+'</div>';
-    const sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1], I=nk&&TI_OPTS[nk];
-    const tip=I?'<div class="shTipBox"><b>'+I.lbl+' · '+vl(nk,cur(nk))+'</b>'+I.tip[cur(nk)]+'<span class="shUsual">'+(cur(nk)===usual(nk)?'The usual for '+sty+'.':'Usual for '+sty+': '+vl(nk,usual(nk))+'.')+'</span></div>'
-      :tiNoteK==='dp'?'<div class="shTipBox"><b>BACK LINE UP TO · '+Math.round(o.dp)+' m</b>The furthest up the back line goes with the ball: higher stays close to the play, deeper is safe from a ball over the top.'
-        +'<span class="shUsual">'+(dpMoved?'Usual for '+sty+': '+Math.round(U.dp)+' m.':'The usual for '+sty+'.')+'</span></div>'
-      :'<div class="shTipBox none"><span>Tap a row for what it does.</span> <span>Drag a line on a pitch to move it.</span></div>';
-    return '<div class="tacB1 tacMt tplPage shT shI"><div class="tbMain tplBox"><div class="shC1">'+col('atk','WITH THE BALL')+'</div><div class="shC2">'+col('def','WITHOUT THE BALL')+'</div>'
-      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide"><div class="gpHd"><span>THE LINES</span><b>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</b></div>'
-      +'<span class="shPitchL">WITHOUT THE BALL</span>'+tiPitchHtml(o,'cti',false)+'<span class="shPitchL">WITH THE BALL</span>'+tiPitchHtml(o,'cti',false,'atk')+tip
-      +'<button class="tplBtn shReset" data-mg="tiusual"'+(nChg?'':' disabled')+'>ALL BACK TO USUAL</button></div></div></div></div>'; }
+    const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), lk=ph==='def'?['dl','loe']:['dp'], nk=ks.includes(tiNoteK)&&live(tiNoteK)||lk.includes(tiNoteK)?tiNoteK:null, nChg=tiChanged(d);
+    const vl=(k,v)=>{ const x=TI_OPTS[k].opts.find(q=>q[0]===v); return x?x[1]:v; }, sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1];
+    const dot=ch=>ch?'<i class="shDotC" title="changed from the usual"></i>':'';
+    const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k);
+      return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL"><span>'+I.lbl+'</span>'+dot(ok&&v!==usual(k))
+        +(ok?'':'<em>'+(I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+' IN A '+mgEsc(form)+'</em>')+'</span><span class="shOpts'+(I.opts.length>3?' n4':'')+'">'
+        +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-cti="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"':' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
+    let rows=ks.map(row).join('');
+    if(ph==='atk'){ const dp=Math.round(o.dp);   // (v311's line, a metre a tap here)
+      rows+='<div class="shTi'+(nk==='dp'?' on':'')+'" data-tirow="dp"><span class="shTiL"><span>BACK LINE UP TO</span>'+dot(dp!==Math.round(U.dp))+'<em>OR DRAG ITS LINE ON THE PITCH</em></span><span class="shOpts">'
+        +'<button class="shOpt st" data-cti="dp" data-v="'+(dp-1)+'"'+(dp<=TI_DP[0]?' disabled':'')+' aria-label="back line up to: a metre less">−</button><b class="shOptV">'+dp+' m</b>'
+        +'<button class="shOpt st" data-cti="dp" data-v="'+(dp+1)+'"'+(dp>=TI_DP[1]?' disabled':'')+' aria-label="back line up to: a metre more">+</button></span></div>'; }
+    const us=(same,u)=>'<span class="shUsual">'+(same?'THE USUAL FOR '+sty:'USUAL FOR '+sty+': '+u)+'</span>';
+    const note=nk&&TI_OPTS[nk]?'<div class="shTipH"><b>'+TI_OPTS[nk].lbl+' · '+vl(nk,cur(nk))+'</b>'+us(cur(nk)===usual(nk),vl(nk,usual(nk)))+'</div>'+TI_OPTS[nk].tip[cur(nk)]
+      :nk?'<div class="shTipH"><b>'+SH_LNOTE[nk][0]+' · '+Math.round(o[nk])+' m</b>'+us(Math.round(o[nk])===Math.round(U[nk]),Math.round(U[nk])+' m')+'</div>'+SH_LNOTE[nk][1]:'';
+    const kit=careerKit(d), sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
+    const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-ctphase="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-ctphase="def">WITHOUT</button></div>';
+    return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+'"><div class="tbMain tplBox">'
+      +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(d,o,ph,nk)
+      +'<div class="shStrip"><span class="shUnder shChg'+(nChg?'':' ok')+'"><i></i>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</span><button class="tplBtn shReset" data-mg="tiusual"'+(nChg?'':' disabled')+'>BACK TO USUAL</button></div></div>'
+      +'<div class="shTipBox'+(note?'':' none')+'">'+(note||'<span>Tap a choice for what it does.</span><span>Drag a line on the pitch to move it.</span>')+'</div>'
+      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" data-tab="Team sheet" aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div></div>'
+      +'</div></div>'; }
+  // (a line being dragged: the pitch, the note, the rows and the count drawn again where they are)
+  function shInsLive(d){ const box=document.querySelector('#bpBody .shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=mgInsTab(d);
+    const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), tb=box.querySelector('.shTipBox'), tb2=t.querySelector('.shTipBox'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
+    if(pf&&pf2) pf.innerHTML=pf2.innerHTML; if(tb&&tb2){ tb.className=tb2.className; tb.innerHTML=tb2.innerHTML; } if(r0&&r2){ const sc=r0.scrollTop; r0.innerHTML=r2.innerHTML; r0.scrollTop=sc; }
+    shInsDraw(); }
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
     const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
@@ -25871,7 +26047,7 @@
     const foot=document.getElementById('bpFoot'); foot.innerHTML=''; body.querySelectorAll('.bpPin').forEach(el=>foot.appendChild(el));   // its main button(s) stay put
     foot.classList.toggle('on',foot.children.length>0); foot.dataset.rv='';
     if(id==='review'){ fitNow(); rvFoot(); }   // (v242: the review's NEXT, from its pages)
-    if(id==='plan'){ gpFitName(); shPitchFit(); }
+    if(id==='plan'){ gpFitName(); shPitchFit(); shInsDraw(); }
     paintBpMsg(); }
   let _bpMsgShown='', _bpMsgT=null;
   function paintBpMsg(){ const el=document.getElementById('bpMsg'); if(!el) return; const m=MGUI.msg||'';
@@ -26000,7 +26176,7 @@
       // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
       case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; MGUI.shQs=null; break;
       case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; MGUI.shQs=null; break; }   // (v311: an empty tile, that one planned; v312: the pop-up gives way to the pitch)
-      case 'shlist': MGUI.shList=ds.v==='rest'?'rest':'bench'; break;   // (v311: THE BENCH or the men NOT TAKEN; a row carried over the other half opens it, see flipAt)
+      case 'shdock': MGUI.shDock=ds.v==='plan'?'plan':'squad'; tacDrop=null; break;   // (v313: SQUAD or PLAN -- v311 to v312 the dock had BENCH or NOT TAKEN, a row held over the other half opening it)
       case 'tiusual': d.ti=tiDefault(d.style); tiNoteK=null; say('Your instructions are back to the usual for '+(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1].toLowerCase()+'.','var(--good)'); break;   // (v311)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
@@ -26166,6 +26342,20 @@
       if(s.ctx==='cti'){ const d=CAREER&&CAREER.data; tiNoteK=s.k==='dp'?'dp':tiNoteK==='dp'?null:tiNoteK; if(d){ mgSave(d); paintCareerRight(d); } }   // (v311: the back line's top dragged, its note)
       else { TAC.G.def=tiPosture('G'); keepTI('G'); renderMatchTac(); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
+  // (v313) THE LINES ON THE INSTRUCTIONS' PITCH: a finger near one (DEF or ENGAGE without the ball, BACK LINE UP TO with
+  // it) takes it along the pitch -- in range, and the two kept TI_GAP apart (tiLines) -- its note showing, and lets go of it kept
+  (function(){ let st=null;
+    const mAt=(el,x,y)=>{ const r=el.getBoundingClientRect(), v=clamp(((y-r.top)/Math.max(1,r.height)*100-SH_FY0)/(SH_FY1-SH_FY0),0,1), w=SH_FW0+(SH_FW1-SH_FW0)*v;
+      return {m:clamp(((x-r.left)/Math.max(1,r.width)*100-50)/w+.5,0,1)*PITCH_LEN, w}; };
+    addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .shI .shPf[data-shlines]'); if(!el||e.button>0||e.target.closest('button,.shStrip')) return;
+      const d=CAREER&&CAREER.data, o=d&&d.ti; if(!o) return; const p=mAt(el,e.clientX,e.clientY), tg=e.target.closest('.shTg[data-shtag]'); let k=tg&&tg.dataset.shtag, far=0;
+      if(!k){ far=1e9; for(const q of el.dataset.shlines==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(p.m-o[q]); if(dm<far){ far=dm; k=q; } } }   // (its tag taken: that line, though the tag's been nudged off it)
+      if(!k||o[k]==null||far/PITCH_LEN*p.w>7) return;   // (more than about 7% of the box off a line: not on it)
+      st={el, id:e.pointerId, k, d, off:o[k]-p.m}; try{ el.setPointerCapture(e.pointerId); }catch(_){}   // (held where it was taken: no jump to the finger)
+      tiNoteK=k; shInsLive(d); e.preventDefault(); });
+    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.d.ti, was=o[st.k]; tiSet(o,st.k,mAt(st.el,e.clientX,e.clientY).m+st.off); if(o[st.k]!==was) shInsLive(st.d); },{passive:false});   // (d.ti afresh: a paint cleans it into a new one)
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; mgSave(s.d); paintCareerRight(s.d); };
+    addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there
   let gpDragRi=null, gpDragFrom=null;   // (v274: the man carried on GAMEPLAN, and where he was)
   // (v274) with a mouse, the man picked on Formation: the well's TO is the spot it's over
@@ -26208,18 +26398,15 @@
         const r0=st.el.getBoundingClientRect(), g=st.el.cloneNode(true); st.dx=st.x0-r0.left-10; st.dy=st.y0-r0.top+r0.height*0.7;   // (up and to the right of where it was: the bar under the finger shows)
         g.classList.add('pxGhost'); g.style.cssText='left:'+r0.left+'px;top:'+r0.top+'px;width:'+r0.width+'px;height:'+r0.height+'px';
         document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted');
-        if(curBldg==='plan'&&curTab.plan==='Team sheet'){ MGUI.shDrag=st.k; repaint(true); } }   // (v311: the other rows show what he'd be worth at theirs, him at their spots)
+        if(curBldg==='plan'&&curTab.plan==='Team sheet'){ MGUI.shDrag=st.k; MGUI.shDock='squad'; tacDrop=null; repaint(true); } }   // (v311: the other rows show what he'd be worth at theirs, him at their spots; v313: the dock shows the squad)
       e.preventDefault(); st.ghost.style.left=(e.clientX-st.dx)+'px'; st.ghost.style.top=(e.clientY-st.dy)+'px';
-      st.px=e.clientX; st.py=e.clientY; reaim(); flipAt(st.px,st.py); if(!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
+      st.px=e.clientX; st.py=e.clientY; reaim(); if(!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
     // (v311) the team sheet drawn again while a row's carried: the bench's list where it was (unless it changed), the row still lifted
     const LIST='#bpBody .gpList, #bpBody .shDockL';   // (v312: the Gameplan's dock, a strip that scrolls sideways)
     function repaint(keep){ const g=document.querySelector(LIST), y=g?g.scrollTop:0, x=g?g.scrollLeft:0; rerenderOffice(); const g2=document.querySelector(LIST); if(keep&&g2){ g2.scrollTop=y; g2.scrollLeft=x; shDockMore(g2); }
       const r=document.querySelector('#bpBody .selRow[data-k="'+st.k+'"]'); if(r){ r.classList.add('lifted'); st.el=r; st.pv=null; } }
-    // (v311) the team sheet shows BENCH or NOT TAKEN: a row held over the other half of the switch opens that list, to be put down on a man there
-    function flipAt(x,y){ const u=document.elementFromPoint(x,y), sw=u&&u.closest('#bpBody .shSeg2 [data-mg="shlist"]:not(:disabled)');
-      const v=sw&&sw.dataset.v!==(MGUI.shList==='rest'?'rest':'bench')?sw.dataset.v:null; if(v===(st.flipV||null)) return;
-      clearTimeout(st.flipT); st.flipV=v; document.querySelectorAll('#bpBody .flipOver').forEach(e=>e.classList.remove('flipOver')); if(!v) return; sw.classList.add('flipOver');
-      st.flipT=setTimeout(()=>{ if(!st||!st.live||st.flipV!==v) return; MGUI.shList=v; st.flipV=null; repaint(false); st.aim=null; unmark(); reaim(); },380); }
+    // (v311 to v312 the team sheet showed BENCH or NOT TAKEN, and a row held over the other half of the switch opened
+    // that list -- flipAt. v313: the dock's SQUAD has both)
     function reaim(){ const a=aim(st.px,st.py);
       if((!a)!==(!st.aim)||(a&&(a.el!==st.aim.el||a.cls!==st.aim.cls))){ unmark(); st.aim=a; if(a) a.el.classList.add(a.cls); shPreview(a); } }
     // (v312) THE GAMEPLAN'S PITCH: a man carried and held over another -- where the carried man was shows the other,
@@ -26241,7 +26428,7 @@
       if(x<r.left-30||x>r.right+30||y<r.top-60||y>r.bottom+60) return;
       const v=y<r.top+E?-Math.min(9,Math.ceil((r.top+E-y)/5)):y>r.bottom-E?Math.min(9,Math.ceil((y-r.bottom+E)/5)):0; if(!v) return;
       const was=L.scrollTop; L.scrollTop+=v; if(L.scrollTop!==was) reaim(); st.raf=requestAnimationFrame(roll); }
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf); clearTimeout(s.flipT);
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf);
       if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d){ quiet(); gpSelTap(d,s.k); } } return; }   // (v311: quiet -- on a finger the click after it would land on the card's backdrop and shut it)   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
       s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet(); const was=MGUI.shDrag!=null; MGUI.shDrag=null;
       const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&sheetMove(d,s.k,s.aim.k)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } else if(was) rerenderOffice(); };

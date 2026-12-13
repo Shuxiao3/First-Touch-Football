@@ -164,7 +164,7 @@ await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); 
 const warn = await page.textContent('#chWarn');
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
 const tok = await page.$$eval('#bpBody .shPf .shTile.inj', ns => ns.length);   // (v312: the Gameplan's pitch; v311 the team sheet's small one)
-let sel = 0; for(const v of ['bench', 'rest']){ await page.click(`#bpBody [data-mg="shlist"][data-v="${v}"]`); await page.waitForTimeout(80); sel += await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length); }   // (v312: the dock's BENCH and NOT TAKEN; v311 the team sheet's rows)
+const sel = await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length);   // (v313: the dock's SQUAD, the bench and the men not taken in one strip; v312 BENCH or NOT TAKEN; v311 the team sheet's rows)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)

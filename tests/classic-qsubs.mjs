@@ -162,9 +162,9 @@ await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgP
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
   rows: [...document.querySelectorAll('#bpBody .shQsPop .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
   head: (document.querySelector('#bpBody .shQsPop .gpPopHd b') || {}).textContent || '', chip: (document.querySelector('#bpBody .shCh[data-mg="shqs"] b') || {}).textContent || '',
-  xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, bench: document.querySelectorAll('#bpBody .shDockL .shTile').length,
+  xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, bench: parseInt((document.querySelector('#bpBody .shSeg2 [data-v="squad"] b') || {}).textContent || '0', 10),   // (v313: the dock's SQUAD switch says the bench, then the men not taken)
   can: document.querySelectorAll('#bpBody .shPf .shTile.qpCan').length + '/' + document.querySelectorAll('#bpBody .shDockL .shTile.qpCan').length,
-  mode: !!document.querySelector('#bpBody .shCh[data-mg="qpmode"]'), off: document.querySelectorAll('#bpBody .shPf .shTile.qpOn').length, lit: document.querySelectorAll('#bpBody .shDockL .shTile.qpOn').length,
+  mode: !!document.querySelector('#bpBody .shDock [data-mg="qpmode"]'), off: document.querySelectorAll('#bpBody .shPf .shTile.qpOn').length, lit: document.querySelectorAll('#bpBody .shDockL .shTile.qpOn').length,
   paired: document.querySelectorAll('#bpBody .shDockL .shTile.paired').length, at: window.__K.ev('MGUI.qpAt'),
   pop: (document.querySelector('#bpBody .gpPop[data-mg="qpclose"] .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
   both: [...document.querySelectorAll('#bpBody .gpPop .gpBoth .tplSegB')].map(e => e.textContent + (e.classList.contains('lit') ? '*' : '')).join(),
@@ -177,6 +177,7 @@ const tapXi = async i => { await pc.click(`#bpBody .shPf .shTile[data-k="${i + 1
 const tapB = async j => { await pc.click(`#bpBody .shDockL .shTile[data-k="${ids.bk[j]}"]`); await pc.waitForTimeout(80); };
 const pop = async k => { await three(); await pc.click(`#bpBody .shQsPop .gpQs[data-qk="${k}"]`); await pc.waitForTimeout(100); };
 const mg = async (a, extra = '') => { await pc.click(`#bpBody .gpPop [data-mg="${a}"]${extra}`); await pc.waitForTimeout(80); };
+await pc.click('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await pc.waitForTimeout(80);   // (v313: the dock's PLAN holds the QUICK SUBS chip)
 const C0 = await tab(); await three(); const T0 = await tab();
 await plus(); const Tm = await tab(); const gkNo = await pc.$eval(`#bpBody .shDockL .shTile[data-k="${ids.gk}"]`, e => e.classList.contains('qpNo'));
 await tapXi(1); const Tl = await tab(); await tapB(0); const T1 = await tab();
@@ -185,7 +186,7 @@ await plus(); await tapXi(6); await tapB(3); const T4 = await tab();
 info('Team sheet, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
 ok(noSubs && C0.chip === '0 OF 3' && !C0.head && T0.xi === 9 && T0.bench === 5 && T0.head === '0 OF 3' && T0.rows.join() === '-,-,-' && !T0.mode,
   'no Subs tab: GAMEPLAN\'s Team sheet, the nine on the pitch, THE BENCH\'s five in the dock and QUICK SUBS a chip there, 0 OF 3 (v312; a list under the bench v311); tapped, the three pop up to fill');
-ok(Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.paired === 1 && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === '1 OF 3' && T1.rows[0] !== '-',
+ok(Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === '1 OF 3' && T1.rows[0] !== '-',
   '+ ADD: the three out of the way, the eight on the pitch and the bench\'s four lit to pick (its keeper not), the first to plan; a man on the pitch then one on the bench: paired into it, the three up again (' + T1.rows[0] + ')');
 ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T4.head === '3 OF 3' && !T4.rows.includes('-') && T4.chip === '3 OF 3'
    && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
@@ -212,6 +213,12 @@ const ctr = k => pc.$eval(`#bpBody .gpQs[data-qk="${k}"]`, e => { const r = e.ge
 { const A = await ctr(1), B = await ctr(0); await pc.mouse.move(A.x, A.y); await pc.mouse.down(); for(let i = 1; i <= 8; i++){ await pc.mouse.move(A.x + (B.x - A.x) * i / 8, A.y + (B.y - A.y) * i / 8); await pc.waitForTimeout(15); } await pc.mouse.up(); await pc.waitForTimeout(150); }
 const T6 = await tab();
 ok(T6.plan === JSON.stringify([qp2, { off: ids.x[1], on: ids.b[0] }]) && !T6.pop, 'QS2 carried onto QS1: they change order, the pop-up not opened by it');
+// (v313) the three put away, the dock's SQUAD: the two men on the bench in a quick sub marked so (PLAN was showing, and is again after one's made)
+{ const dn = await pc.$('#bpBody .shQsPop .gpPopFoot [data-mg="shqsx"]'); if(dn){ await dn.click(); await pc.waitForTimeout(80); }
+  const wasPlan = await pc.$eval('#bpBody .shSeg2 [data-v="plan"]', e => e.classList.contains('lit'));
+  await pc.click('#bpBody .shSeg2 [data-mg="shdock"][data-v="squad"]'); await pc.waitForTimeout(80); const Tq = await tab();
+  ok(wasPlan && Tq.paired === 2, 'v313: the dock back on PLAN once a quick sub is made; its SQUAD marks the two men on the bench in one (' + Tq.paired + ')');
+  await pc.click('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await pc.waitForTimeout(80); }
 // for the match: QS1 with no when (first on the list from the kick-off), QS2 past 60 minutes only
 await pop(0); await mg('qpst'); await mg('qpmn'); await mg('qpclose'); await pop(1); await mg('qpmn'); await mg('qpclose');
 const plan = await pc.evaluate(() => JSON.stringify(__MG.d.qsubs));

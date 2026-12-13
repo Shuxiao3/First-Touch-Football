@@ -268,7 +268,7 @@ for(const [w, h] of SIZES){
     if(!tabs.length){ await check(b, ['.bpTopBack', '#bpBody', '.mgPager', '#bpFoot .mgBtn', '#bpBody .clGo .mgBtn', '#bpBody .clGo .tplBtn', '#bpBody .bsTiles', '#bpBody .thRow', '#bpBody .clKv']);
       if(w === 844 && h === 390 && ['club', 'squad', 'history'].includes(b)) for(const x of await page.evaluate(J1)) audit.push(b + ': "' + x.slice(0, 70) + '"'); }   // (v263: the pages with no tabs now, in J1's audit as they were as tabs; v269: the SQUAD's)
     for(const t of tabs){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(80);
-      await check(b + ' / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.mgPager', '.tbBestS', '.selRow', '.shTile', '.shCh', '.shSeg2 .tplSegB', '.shTi .shArr', '.shReset']);   // (v311: GAMEPLAN's Team sheet -- v312 its pitch, the tiles, the dock's chips and switch, BEST 9 -- and Instructions, its rows and ALL BACK TO USUAL)
+      await check(b + ' / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.mgPager', '.tbBestS', '.selRow', '.shTile', '.shCh', '.shSeg2 .tplSegB', '.shDkLbl', '.shOpt', '.shShSeg .tplSegB', '.shShX', '.shReset']);   // (v311: GAMEPLAN's Team sheet -- v312 its pitch, the tiles, the dock's chips and switch, BEST 9; v313 the dock's SQUAD -- and Instructions, v313 their sheet's choices and switch, ✕ and BACK TO USUAL)
       if(w === 844 && h === 390 && b !== 'news') for(const x of await page.evaluate(J1)) audit.push(b + ' / ' + t + ': "' + x.slice(0, 70) + '"');   // (v177: J1's audit -- the news is the game's voice)
       if(b === 'stadium' && t === 'Stands'){ await page.tap('#bpBody .sgS[data-stad="stand"]'); await page.waitForTimeout(80);   // (v264: a stand's own panel, at every size)
         await check(b + ' / ' + t + ' / a stand', ['#bpBody .sgWell', '#bpBody .sgBack', '#bpBody .sgRow', '#bpBody .sgUp .tplBtn']);
@@ -312,6 +312,7 @@ for(const [w, h] of SIZES){
         roboto: [...document.fonts].some(f => /Roboto/.test(f.family)) }; });
     await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)
     await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);   // (v311: the Team sheet; the Tactics before)
+    await page.tap('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await page.waitForTimeout(100);   // (v313: the dock's PLAN, the chips)
     const tac = await page.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), f = R('#bpBody .shPf'), k = R('#bpBody .shDock');
       const mid = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')], gk = T.find(e => e.dataset.k === '0'), F = T.filter(e => e !== gk);
       return { below: k.top >= f.bottom - 1 && !!document.querySelector('#bpBody .shDock [data-tdrop="form"]'), side: !!gk && F.length === 8 && F.every(e => mid(e) > mid(gk)),
@@ -320,7 +321,7 @@ for(const [w, h] of SIZES){
     ok(!hub.ft && hub.crest && hub.week && hub.strip && hub.font === 'Roboto Condensed' && hub.bg === hub.want && hub.roboto,
       'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest, the club and the week in the top bar, the week\'s button beside it; its words in Roboto Condensed (v224)');
     ok(tac.below && tac.side && tac.faces === 9 && !tac.figs && tac.font === 'Roboto Condensed',
-      'the Team sheet as a pitch (v312; three columns v311, the Tactics\' big pitch v226-v310): seen from the touchline, the keeper on the left and the eight beyond him, each shown by his face (' + tac.faces + '); the dock under it, SHAPE among its chips; the title in Roboto Condensed (v224)');
+      'the Team sheet as a pitch (v312; three columns v311, the Tactics\' big pitch v226-v310): seen from the touchline, the keeper on the left and the eight beyond him, each shown by his face (' + tac.faces + '); the dock under it, SHAPE among its chips (v313: on its PLAN); the title in Roboto Condensed (v224)');
   }
   { // THE WIDTH SHOWS ON THE PITCH and nobody overlaps: a four across the middle (3-4-1), COMPACT and WIDE, on the Gameplan's pitch (v312; v311 the team sheet's small one, the training pitch's before)
     await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });   // (every shape: the training pitch's locks are manager-career.mjs's)
@@ -598,15 +599,15 @@ for(const [w, h] of SIZES){
       wm: all.filter(p => p.subRole === 'WM' && p.role === 'MID').length }; });
   ok(own.tiles.length === 9 && own.tiles.every(t => /^\d+$/.test(t.o) && t.pos === t.want && t.nm.includes(t.last)), 'every man of the nine shows on his tile his rating, his own position and his name (' + own.tiles.map(t => t.o + ' ' + t.pos + ' ' + t.nm).join(', ') + ')');
   ok(!own.midStyles.some(x => /WNG|Winger/.test(x)) && !own.wngNotAtt && own.wm > 0, 'a winger is an attacker: no midfielder is a winger; wide midfielders are WM (' + own.wm + ' in the world; midfield styles ' + own.midStyles.join(', ') + ')');
-  // THE TEAM'S INSTRUCTIONS (v311: their own tab, with the ball and without side by side; v285-v310 the right column of the
-  // Tactics): a row a setting, DEF OVERLAP among them, the lines' two pitches, no ratings -- and a row's note once it's
-  // tapped (J1: no sentence till then)
-  await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
+  // THE TEAM'S INSTRUCTIONS (v311: their own tab; v285-v310 the right column of the Tactics; v313 on the pitch, the nine
+  // as dots and a sheet over half of it, WITH BALL or WITHOUT): a row a setting, DEF OVERLAP among them with the ball, no
+  // ratings -- and a choice's note once one's tapped (J1: no sentence till then)
+  await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150); await page.tap('#bpBody .shShSeg [data-ctphase="atk"]'); await page.waitForTimeout(150);
   const ins = () => page.evaluate(() => { const t = document.querySelector('#bpBody .shTipBox'); return { rows: document.querySelectorAll('#bpBody .shI .shTi').length, dover: !!document.querySelector('#bpBody [data-cti="dover"]'),
-    pitches: document.querySelectorAll('#bpBody .shI .tiPitch').length, none: !!t && t.classList.contains('none'), note: !!t && !t.classList.contains('none') && !!t.querySelector('b'), six: document.querySelectorAll('#bpBody .shSixG, #bpBody .sixC').length }; });
-  const i0 = await ins(); await page.tap('#bpBody .shTi[data-tirow] .shTiL >> nth=0'); await page.waitForTimeout(120); const i1 = await ins();
-  ok(i0.rows >= 8 && i0.dover && i0.pitches === 2 && i0.none && !i0.six && i1.note && i1.rows === i0.rows,
-    'the team\'s instructions on their own tab (v311): with the ball and without a column each (' + i0.rows + ' rows, DEF OVERLAP among them), the lines\' two pitches, no ratings; no note till a row is tapped (J1), then its note');
+    dots: document.querySelectorAll('#bpBody .shI .shPf .shDot').length, sheet: !!document.querySelector('#bpBody .shI .shSheet'), none: !!t && t.classList.contains('none'), note: !!t && !t.classList.contains('none') && !!t.querySelector('b'), six: document.querySelectorAll('#bpBody .shSixG, #bpBody .sixC, #bpBody .shI .shTO').length }; });
+  const i0 = await ins(); await page.tap('#bpBody .shTi[data-tirow="dover"] .shOpt.on'); await page.waitForTimeout(120); const i1 = await ins();
+  ok(i0.rows === 5 && i0.dover && i0.dots === 9 && i0.sheet && i0.none && !i0.six && i1.note && i1.rows === i0.rows,
+    'the team\'s instructions on their own tab (v311): v313 the nine as dots on the pitch, the sheet WITH BALL over it (' + i0.rows + ' rows, DEF OVERLAP among them), no ratings; no note till a choice is tapped (J1), then its note');
   await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
   // (v311: the tactics pitch's tokens -- their room, their faces, no box for the other phase's man -- gone with it; v312 the pitch's tiles in their place)
   await page.tap('[data-tdrop="style"]'); await page.waitForTimeout(100);
@@ -655,10 +656,11 @@ for(const [w, h] of SIZES){
       await shut(); }
     return { n, views, bad }; };
   const wo = await walk();
-  // (and the team's instructions, their own tab: with the ball and without side by side, the lines' two pitches; a row's note open)
-  await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150); await page.tap('#bpBody .shTi[data-tirow] .shTiL >> nth=0'); await page.waitForTimeout(100);
-  { const off = await onScreen(page, ['#bpBody .shTi', '#bpBody .tiPitch', '#bpBody .shTipBox', '#bpBody .shReset']);
-    if(off.length || !(await page.$('#bpBody [data-cti="dover"]')) || (await page.$$('#bpBody .tiPitch')).length !== 2 || !(await page.$('#bpBody .shTipBox:not(.none) b'))) wo.bad.push('the team\'s instructions' + (off.length ? ': ' + off[0] : '')); else wo.views++; }
+  // (and the team's instructions, their own tab: v313 the sheet over the pitch, with the ball then without; a choice's note open)
+  await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
+  for(const ph of ['atk', 'def']){ await page.tap(`#bpBody .shShSeg [data-ctphase="${ph}"]`); await page.waitForTimeout(150); await page.tap('#bpBody .shTi[data-tirow] .shOpt.on >> nth=0'); await page.waitForTimeout(100);
+    const off = await onScreen(page, ['#bpBody .shSheet', '#bpBody .shShHd', '#bpBody .shTipBox', '#bpBody .shReset', '#bpBody .shTg[data-shtag]']);
+    if(off.length || (ph === 'atk' && !(await page.$('#bpBody [data-cti="dover"]'))) || (await page.$$('#bpBody .shPf .shDot')).length !== 9 || !(await page.$('#bpBody .shTipBox:not(.none) b'))) wo.bad.push('the team\'s instructions ' + ph + (off.length ? ': ' + off[0] : '')); else wo.views++; }
   await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
   await page.tap('.bpTopBack'); await page.waitForTimeout(100);
   for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)
@@ -729,23 +731,23 @@ for(const [w, h] of [[844, 340], [640, 360]]){
   // ...the Team sheet (v312 a pitch; v311 three columns, Selection's v285-v310): the nine on it; under it BENCH, a tile a
   // man, or NOT TAKEN, the rest -- the strip scrolling sideways, every tile the same size -- and QUICK SUBS a chip beside
   // it; the pitch keeping its height, BEST 9 over it, all on the screen
-  const look = () => page.evaluate(() => { const L = document.querySelector('#bpBody .shDockL'), bars = [...L.querySelectorAll('.shTile')], b = L.getBoundingClientRect();
-    return { ks: bars.map(r => +r.dataset.k), hs: bars.map(r => Math.round(r.getBoundingClientRect().height)), ws: bars.map(r => Math.round(r.getBoundingClientRect().width)), box: b.top >= -0.5 && b.bottom <= innerHeight + 0.5 && b.left >= -0.5 && b.right <= innerWidth + 0.5,
+  const look = () => page.evaluate(() => { const L = document.querySelector('#bpBody .shDockL'), bars = [...L.querySelectorAll('.shTile')], b = L.getBoundingClientRect(), nt = L.querySelector('.shDkLbl.nt');
+    const after = e => !!(nt.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);   // (v313: the bench, then NOT TAKEN's label, then the rest -- one strip)
+    return { ks: bars.filter(r => !after(r)).map(r => +r.dataset.k), rk: bars.filter(after).map(r => +r.dataset.k), lbl: [...L.querySelectorAll('.shDkLbl')].map(e => e.textContent).join('|'), hs: bars.map(r => Math.round(r.getBoundingClientRect().height)), ws: bars.map(r => Math.round(r.getBoundingClientRect().width)), box: b.top >= -0.5 && b.bottom <= innerHeight + 0.5 && b.left >= -0.5 && b.right <= innerWidth + 0.5,
       scrolls: L.scrollWidth > L.clientWidth + 4 && getComputedStyle(L).overflowX === 'auto', allIn: bars.every(r => { const a = r.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }) }; });
-  const sel = async () => { await page.tap('#bpBody [data-mg="shlist"][data-v="bench"]'); await page.waitForTimeout(120); const B = await look();
-    await page.tap('#bpBody [data-mg="shlist"][data-v="rest"]'); await page.waitForTimeout(120); const N = await look();
+  const sel = async () => { await page.tap('#bpBody .shSeg2 [data-mg="shdock"][data-v="squad"]'); await page.waitForTimeout(120); const B = await look();
     const o = await page.evaluate(() => { const bt = document.querySelector('#bpBody .shStrip [data-mg="best8"]'), r = bt && bt.getBoundingClientRect();
       return { xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, pitch: Math.round(document.querySelector('#bpBody .shPf').getBoundingClientRect().height),
-        best: !!r && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, qs: !!document.querySelector('#bpBody .shCh[data-mg="shqs"]'), pg: document.querySelectorAll('#bpBody .selPg, #bpBody [data-pages]').length }; });
-    await page.tap('#bpBody [data-mg="shlist"][data-v="bench"]'); await page.waitForTimeout(120);
-    const hs = B.hs.concat(N.hs), ws = B.ws.concat(N.ws);
-    return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + N.ks.length, order: B.ks.concat(N.ks).every((k, i) => k === i + 9), h: [Math.min(...hs), Math.max(...hs)], w: [Math.min(...ws), Math.max(...ws)], inside: B.box && N.box && o.best,
-      scrolls: N.scrolls, allIn: N.allIn, qs: o.qs, pg: o.pg, pitch: o.pitch }; };
+        best: !!r && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, pg: document.querySelectorAll('#bpBody .selPg, #bpBody [data-pages]').length }; });
+    await page.tap('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await page.waitForTimeout(120); const qs = !!(await page.$('#bpBody .shCh[data-mg="shqs"]'));   // (QUICK SUBS: a chip on the dock's PLAN)
+    await page.tap('#bpBody .shSeg2 [data-mg="shdock"][data-v="squad"]'); await page.waitForTimeout(120);
+    return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + B.rk.length, lbl: B.lbl, order: B.ks.concat(B.rk).every((k, i) => k === i + 9), h: [Math.min(...B.hs), Math.max(...B.hs)], w: [Math.min(...B.ws), Math.max(...B.ws)], inside: B.box && o.best,
+      scrolls: B.scrolls, allIn: B.allIn, qs, pg: o.pg, pitch: o.pitch }; };
   await grow(21); await redraw(); const s20 = await sel();   // a full squad: the nine, the bench's five, seven not taken
   info('the Team sheet, 21 men: ' + JSON.stringify(s20));
-  ok(s20.pitch === pitch0 && s20.cols === 'xi 9, bench 5, rest 7' && s20.order && s20.h[0] === s20.h[1] && s20.w[0] === s20.w[1] && s20.h[0] >= 44 && s20.inside && (s20.scrolls || s20.allIn) && s20.qs && !s20.pg,
-    w + 'x' + h + ': a full squad of 21: the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); BENCH or NOT TAKEN under it, '
-    + s20.cols + ', in order, every tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, the strip scrolling sideways (no pages, v274) or all of it in view, BEST 9 on the screen, QUICK SUBS a chip beside it');
+  ok(s20.pitch === pitch0 && s20.cols === 'xi 9, bench 5, rest 7' && s20.lbl === 'BENCH5|NOT TAKEN7' && s20.order && s20.h[0] === s20.h[1] && s20.w[0] === s20.w[1] && s20.h[0] >= 44 && s20.inside && (s20.scrolls || s20.allIn) && s20.qs && !s20.pg,
+    w + 'x' + h + ': a full squad of 21: the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); under it the dock\'s SQUAD, BENCH then NOT TAKEN in one strip (v313; one or the other v311-v312), '
+    + s20.cols + ', in order, every tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, the strip scrolling sideways (no pages, v274) or all of it in view, BEST 9 on the screen, QUICK SUBS a chip on its PLAN');
   await grow(23); await redraw(); const s22 = await sel();   // (a squad from before the limit)
   ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && s22.inside && s22.scrolls && !s22.pg,
     w + 'x' + h + ': a squad of 23 from before: still the nine and the pitch its height; NOT TAKEN nine long, its tiles ' + s22.w[0] + 'x' + s22.h[0] + ' px, the strip scrolling sideways');

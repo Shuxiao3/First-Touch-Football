@@ -366,6 +366,7 @@ const clubLv = await page.evaluate(() => { const d = __MG.d, c = d.lv.club; d.lv
 const tl1 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v311: the shape on its Team sheet, v285-v310 its Tactics)
 const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
+  if(!(await page.$('#bpBody .shSeg2 [data-v="plan"].lit'))){ await page.click('#bpBody .shSeg2 [data-v="plan"]'); await page.waitForTimeout(60); }   // (v313: the chips under PLAN)
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); o.forms = await page.$$eval('#bpBody .formBtn.locked, #bpBody .formBtn[disabled]', ns => ns.map(n => n.dataset.cform)); o.open = await page.$$eval('#bpBody .formBtn:not([disabled])', ns => ns.length);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
   await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60); o.styles = await page.$$eval('#bpBody .tbOpt.locked, #bpBody .tbOpt[disabled]', ns => ns.length);
@@ -400,7 +401,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
 const selLu = () => page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), id = i => d.roster[i].id; return { gk: id(l.gk), atk: l.atk.map(id), def: l.def.map(id), bench: l.bench.map(id) }; });
 const selAt = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: the nine on the pitch, the rest in the dock under it)
-const showFor = async k => { if(k < 9) return; await page.click('#bpBody [data-mg="shlist"][data-v="' + (k >= 14 ? 'rest' : 'bench') + '"]'); await page.waitForTimeout(60); };
+const showFor = async k => { if(k < 9 || await page.$('#bpBody .shSeg2 [data-v="squad"].lit')) return; await page.click('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(60); };   // (v313: SQUAD -- the bench and the men not taken in one strip)
 // where a man's tile is, and whether it's off either end of the dock's strip (it scrolls sideways)
 const tileAt = k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.shDockL'), lr = L && L.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2 }; });
@@ -412,23 +413,19 @@ const selDrag = async (a, b) => { await showFor(a); await showFor(b);
   await page.waitForTimeout(30);
   const mark = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n => n.dataset.k + ' swap').join());
   await page.mouse.up(); await page.waitForTimeout(80); return mark; };
-// (v311) the bench and the men not taken: his tile carried over the other half of BENCH / NOT TAKEN, held till that list
-// opens, then put down on the other man (the strip rolls on to him if he's out of view)
-const selFlip = async (a, b) => { await showFor(a); await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-  const mid = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  const A = await mid(selAt(a)); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);
-  const S = await mid('#bpBody [data-mg="shlist"][data-v="' + (b >= 14 ? 'rest' : 'bench') + '"]'); await page.mouse.move(S.x, S.y, { steps: 6 }); await page.waitForTimeout(520);
-  await rollTo(b); const B = await tileAt(b); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(30);
-  const mark = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n => n.dataset.k + ' swap').join());
-  await page.mouse.up(); await page.waitForTimeout(100); return mark; };
-const listKs = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(60); return page.$$eval('#bpBody .shDockL .shTile[data-k]', ns => ns.map(r => r.dataset.k).join(' ')); };
+// (v311 to v312: the bench and the men not taken one list or the other, a tile carried over the other half of BENCH / NOT
+// TAKEN and held till that list opened. v313: SQUAD has both in one strip -- a plain drag along it)
+const selFlip = selDrag;
+// (the men of one part of SQUAD's strip: after its BENCH label, or after NOT TAKEN)
+const listKs = async v => { await showFor(9); return page.$eval('#bpBody .shDockL', (L, v) => { let cur = null; const out = [];
+  for(const e of L.children){ if(e.classList.contains('shDkLbl')) cur = e.classList.contains('nt') ? 'rest' : 'bench'; else if(e.dataset.k != null && cur === v) out.push(e.dataset.k); } return out.join(' '); }, v); };
 const nineKs = await page.$$eval('#bpBody .shPf .shTile.pc[data-k]', ns => ns.map(r => r.dataset.k));
 const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shPf .shTile[data-k="0"] .shTP', e => e.textContent).catch(() => '') };
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places
 const m2 = await selDrag(12, 9), S2 = await selLu();                                 // the bench's fourth to its first: the others along one
-const m3 = await selFlip(14, 10), S3 = await selLu();                                // the rest's first carried over BENCH onto the bench's second: they change places
+const m3 = await selFlip(14, 10), S3 = await selLu();                                // the rest's first carried along the strip onto the bench's second: they change places
 const m4 = await selDrag(4, 11), S4 = await selLu();                                 // one on the pitch onto the bench: they change places
-const m5 = await selFlip(9, 20), S5 = await selLu();                                 // the bench's first carried over NOT TAKEN onto the last of the rest: they change places (v262)
+const m5 = await selFlip(9, 20), S5 = await selLu();                                 // the bench's first carried along the strip onto the last of the rest: they change places (v262)
 const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await listKs('rest')).split(' ').length;
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
 const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, match: __MG.careerLineupYours(d).squad.length }; });
@@ -443,16 +440,16 @@ const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(
 ok(r.n === 21 && r.max === 21 && /21 PLAYERS OF 21/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 21, fewest 14" a tap on it)
   'a squad is twenty-one at most (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
 ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && lay.top === 'GK',
-  'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it BENCH, the five, or NOT TAKEN, the seven');
+  'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it SQUAD (v313): BENCH, the five, then NOT TAKEN, the seven, in one strip');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
 ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
   'the bench\'s fourth dragged onto its first: the same five, best first still (v265; v262-v264 the two changed places)');
 ok(m3 === '10 swap' && S3.bench.slice(0, 5).includes(S2.bench[5]) && S3.bench.slice(5).includes(S2.bench[1]) && S3.bench.length === S2.bench.length,
-  'the first not taken carried over BENCH (held, the bench opens) onto the bench\'s second: they change places, he on the bench and the other not taken');
+  'the first not taken carried along SQUAD\'s strip (v313; v311-v312 held over BENCH till it opened) onto the bench\'s second: they change places, he on the bench and the other not taken');
 ok(m4 === '11 swap' && sw(S3, S4, S3.atk[3], S3.bench[2]), 'one on the pitch dragged onto the bench: they change places');
 ok(m5 === '20 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown === 21 && sorted,
-  'the bench\'s first carried over NOT TAKEN onto the last man there (the strip rolling on to him): they change places -- and the bench and the men not taken each best first (v265)');
+  'the bench\'s first carried along the strip onto the last man not taken (it rolling on to him): they change places -- and the bench and the men not taken each best first (v265)');
 ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s pitch shows the nine; a match takes the fourteen');
 
 // --- THE PHYSIO: in a career match your side tires more slowly and gets more back at half-time; a little in a simulated
@@ -696,14 +693,15 @@ ok(!s4.on && s5.on && /WONDERKID/.test(s5.text) && /Cuts inside from the flank/.
 // Cup, the National Division and up the Fashion Cup too, the Premier Division's top four the Continental Champions Cup (with eleven from
 // abroad): each round midweek, after the league matchday its calendar says ------------------------------------------
 { await create('Cup Town');
-const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], kick = []; let n = 0, hub = '', ledgerCup = false;
+const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], kick = [], gk = []; let n = 0, hub = '', ledgerCup = false;
   while(d.phase !== 'review' && n++ < 500){ if(d.wday === 'mon'){ M.mgForward(d); continue; } const g = M.mgNextGame(d); if(!g){ M.mgPlayoffsOut(d); continue; }
-    kick.push(M.mgStarters(d).filter(p => !p.inj && !(p.injB > 0)).map(p => [M.condOf(p), M.condCost(p)])); seq.push(g.kind === 'cup' ? g.key + g.r + '@' + (d.md - 1) : g.kind[0] + d.md);
+    const xi = M.mgStarters(d).filter(p => !p.inj && !(p.injB > 0)), kp = xi.find(p => p.role === 'GK'); if(kp) gk.push([M.condOf(kp), g.kind]);   // (v313: the keeper on his own: he tires less)
+    kick.push(xi.filter(p => p.role !== 'GK').map(p => [M.condOf(p), M.condCost(p)])); seq.push(g.kind === 'cup' ? g.key + g.r + '@' + (d.md - 1) : g.kind[0] + d.md);
     if(g.kind === 'cup' && !hub){ M.mgSave(d); M.renderHub(); hub = (document.querySelector('#chNextB .chNgS') || {}).textContent || ''; }   // (v244: the hub's NEXT GAME box)
     M.mgPlayGame(d, null, null); if(g.kind === 'cup' && d.ledger[0] && d.ledger[0].cup) ledgerCup = true; }   // (the books keep the last twelve: looked at as it's played)
   M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]), mean = a => a.reduce((t, b) => t + b, 0) / a.length;
   return { seq, hub, avg: mean(all), low: Math.min(...all), early: mean(kick.slice(1, 6).flat().map(e => e[0])), late: mean(kick.slice(-6).flat().map(e => e[0])), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
-    runs: (d.review && d.review.cups || []).map(x => x.join(' ')).join(', '), ledgerCup }; });
+    runs: (d.review && d.review.cups || []).map(x => x.join(' ')).join(', '), ledgerCup, gkLow: gk.length ? Math.min(...gk.map(e => e[0])) : null, gkAvg: gk.length ? mean(gk.map(e => e[0])) : null }; });
 r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { vet: 2, kid: 2, phone: 2 };
   const p = d.roster[d.lineup.atk[0]]; p.pk = []; delete p.wear; M.condTire(p, 1); out.after = +M.condOf(p).toFixed(3);   // (v234: without his perks -- Reliable would get his legs back quicker: see classic-perks)
   out.wear = +(M.wearOf(p) / M.condCost(p)).toFixed(3);   // (v305: a game's wear, as a share of what it cost him)
@@ -714,9 +712,13 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { v
   M.mgWearOff(d); out.off = M.wearOf(p); const q = d.roster.find(x => x !== p); q.wear = 0.5; const inj = d.roster.map(x => [x.inj, x.injB]), w = d.mgw; M.mgTireGame(d, d.clubId, [p], false);
   out.sat = M.wearOf(q); out.played = M.wearOf(p) > 0.5; d.mgw = w; d.roster.forEach((x, i) => { delete x.wear; delete x.cond; if(inj[i][0]) x.inj = inj[i][0]; else delete x.inj; if(inj[i][1] != null) x.injB = inj[i][1]; else delete x.injB; });
   out.in = ['coco', 'fashion', 'cl'].map(k => d.cup[k].in.includes(d.clubId) ? 1 : 0).join('');
+  // (v313) a keeper: rested (no game in the last five days) a game costs him a quarter of an outfield man's; four days after one, 0.8 of it; five days without a game clear his wear
+  const k = d.roster[d.lineup.gk], c = M.condCost(k); delete k.cond; delete k.wear; delete k.kd; k.pk = [];
+  M.condTire(k, 1); out.kEasy = +((1 - M.condOf(k)) / c).toFixed(3); M.mgRest(d, 4); const k4 = M.condOf(k); M.condTire(k, 1); out.kTight = +((k4 - M.condOf(k)) / c).toFixed(3);
+  out.kWear = M.wearOf(k) > 0; M.mgRest(d, 4); out.kWear4 = M.wearOf(k) > 0; M.mgRest(d, 1); out.kWear5 = M.wearOf(k); out.kd = 'kd' in k; delete k.cond; delete k.wear; delete k.kd;
   return out; });
 let sn = await season();
-info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late }));
+info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late, gk: [sn.gkAvg, sn.gkLow] }));
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
 ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.16) && nearC(r.day4, w4 * 0.25) && r.entry === 0.6,   // (v230-v290: a set 4.5% and 7.5% a day)
   'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16% of what he\'s short with no physio (' + Math.round(r.day0 * 1000) / 10 + '%), 25% with the best (' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
@@ -724,6 +726,9 @@ ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.ea
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
 ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.0256 && r.off === 0.5 && r.sat === 0.25 && r.played,
   'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.56% of the 40% he\'s short, not 6.4%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
+ok(r.kEasy === 0.25 && r.kTight === 0.8 && r.kWear && r.kWear4 && r.kWear5 === 0 && !r.kd && sn.gkLow >= 0.95,
+  'v313, keepers: a game after five days or more without one costs a keeper a quarter of what it would an outfield man (' + r.kEasy + '), one four days after his last 0.8 of it (' + r.kTight + '); five days without a game clear his wear; so with a game a week he starts every one '
+  + Math.round(sn.gkLow * 100) + '% fit or more (' + Math.round(sn.gkAvg * 100) + '% on average)');
 
 await create('Cup City');
 r = await page.evaluate(() => { const M = __MG, d = M.d; d.story = { vet: 2, kid: 2, phone: 2 };
@@ -753,10 +758,13 @@ const busy = phys => page.evaluate(phys => { const M = __MG, d = M.d; d.story = 
   return d.cup.cl.in.includes(d.clubId); }, phys);
 await create('Busy Town'); const in0 = await busy(0), b0 = await season();
 await create('Busy Town'); const in4 = await busy(4), b4 = await season();
-info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low, b0.early, b0.late], best: [b4.seq.length, b4.avg, b4.low, b4.early, b4.late] }));
+info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low, b0.early, b0.late, b0.gkAvg, b0.gkLow], best: [b4.seq.length, b4.avg, b4.low, b4.early, b4.late, b4.gkAvg, b4.gkLow] }));
 ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.8 && b0.low < 0.6 && b4.avg > 0.74 && b4.avg > b0.avg + 0.04 && b4.low > b0.low,   // (v305: wear, never rested -- 71% and 78%; v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
   'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with no physio your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
   + Math.round(b0.low * 100) + '%; with the best physio ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
+ok(b0.gkLow < 0.85 && b4.gkLow < 0.9 && b0.gkAvg < 0.95 && b0.gkAvg > b0.avg + 0.1,
+  'v313: a keeper with two games a week (a Wednesday after a Saturday, a Saturday after a Wednesday) tires: down to ' + Math.round(b0.gkLow * 100) + '% with no physio, ' + Math.round(b4.gkLow * 100) + '% with the best ('
+  + Math.round(b0.gkAvg * 100) + '% on average, the eight ' + Math.round(b0.avg * 100) + '%)');
 
 // THE CONTINENTAL CHAMPIONS CUP (v196; v197: Seville FC the twelfth from abroad, and the top four alone go in): the
 // leagues' new names; the twelve clubs from abroad, each in its own colours and letters; who's in -- the Premier

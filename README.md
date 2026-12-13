@@ -653,6 +653,28 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SQUAD OR PLAN; FACES ON DISCS; THE INSTRUCTIONS ON THE PITCH; KEEPERS STAY FRESH (v313).**
+  - **The dock under the team sheet is a switch: SQUAD or PLAN.** SQUAD shows the bench and then the men not taken in
+    one strip that scrolls sideways, a label and a count before each (BENCH 5, NOT TAKEN 7), so a man goes from one to
+    the other, or onto the pitch, in a single drag. PLAN holds the six chips (SHAPE, WIDTH, STYLE, SHOWING, INSTRUCTIONS,
+    QUICK SUBS). The switch itself shows the counts (SQUAD 5 + 7) and the shape (PLAN 3-3-2). Picking a man up opens
+    SQUAD; while you plan a quick sub SQUAD stays up with ✕ STOP at the strip's end, and PLAN waits till you're done.
+  - **The nine on the pitch are discs:** his face in a ring of your kit's colour, his rating on a badge at the
+    shoulder, his surname on a plate under it and his fitness as a bar under that. A tired man's ring goes amber, a spent
+    man's red. When a line is crowded on a small screen (four across the middle on a phone) the discs get a size
+    smaller, then smaller again, so every name shows and WIDTH still shows.
+  - **INSTRUCTIONS are drawn on the pitch.** The nine are dots in your kit, and the sheet of instructions covers the
+    half they aren't about: WITHOUT the ball over theirs, WITH BALL over ours (switched on the sheet). Each row's choices
+    are buttons, the one in force lit, with a dot by a row changed from the style's usual; a row the shape has no men for
+    is greyed with the reason (NO WINGERS IN A 3-3-2). Tap a choice and the pitch shows it: the men it moves lit, arrows
+    to where they go, the offside line for the trap, the opponents it's about, and its note under the pitch with the
+    style's usual. The DEF and ENGAGE lines (without the ball) and BACK LINE UP TO (with it) are dragged on the pitch,
+    or by their tags; BACK LINE UP TO also has − and +. Under the pitch: how many you've changed, and BACK TO USUAL. ✕
+    goes back to the team sheet.
+  - **Keepers stay fresh.** A game costs a keeper a quarter of what it costs an outfield man, as long as he's had five
+    days or more since his last one, and five days without a game clear his wear. So with a game a week he starts
+    every one at 97% to 99%. Two games a week (a Wednesday cup tie and the Saturday) cost him 0.8 of an outfield man's
+    each and the wear builds: under 85% within a fortnight. A keeper never tired during a match, and still doesn't.
 - **GAMEPLAN ON A PITCH; EVERY STAT ON HIS CARD (v312).** The team sheet is a pitch now, seen from the touchline
   with your goal on the left, in place of the rows and the small pitch beside them.
   - **The nine stand on their spots,** a tile each: his face, his rating at that spot, his own position (coloured by
@@ -4396,6 +4418,35 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v313: SQUAD or PLAN, the discs, the instructions on the pitch, keepers' fitness.** The dock: MGUI.shDock 'squad'
+  (the default) or 'plan' (data-mg shdock); dk is forced to squad while qm (PLAN disabled), and the drag's live line sets
+  it to squad. MGUI.shList, shlist and v311's flipAt hover are gone. .shSeg2 holds the two .tplSegB with a <b> each (nB +
+  nO, the form). SQUAD is .shDockW > .shDockL[data-v=squad]: .shDkLbl BENCH n, the bench tiles (k n8 to nb-1), .shDkLbl.nt
+  NOT TAKEN n, the rest; .shDkNone for an empty part; then .shDkNote (three spans, for J1) or button.shDkStop[data-mg
+  qpmode] ✕ STOP. The discs: .selRow.shTile.pc is a ring .shFW (img.shFace) with the .shTO badge and the .shTM plate
+  (.shTN, shBar); .tired and .spent recolour the ring; shFaceW. shPitchFit steps the box down to .sm (78 x 48) and then
+  .xs (66 x 40) when the push can't separate them or moves one more than 0.35 of its height from where it stood (its spot
+  clamped into the box). The instructions: mgInsTab(d) returns
+  .shI.<ph> with .shPf[data-shlines=ph] (shInsPf: svg.shDraw for lines and arrows, .shGh ghosts, .shThem opponents,
+  .shDot[data-ri] (.hot lit, .gk), .shTg tags; a line's tag is .b.near[data-shtag] and a handle for it), .shStrip
+  (.shChg N CHANGED or AS USUAL, .shReset tiusual), .shTipBox (.shTipH: label · value and .shUsual; .none: two short
+  spans) and .shSheet (.shShHd: INSTRUCTIONS, .shShSeg data-ctphase, .shShX data-tab Team sheet; .shShRows of
+  .shTi[data-tirow] with .shOpt[data-cti][data-v], .on the one in force, .n4 for four choices; .off rows disabled with an
+  em; atk's dp row − .shOptV +). shInsMen(d,o,ph) places the nine (without the ball by tiBlockAt and each group's mean,
+  capped to stay in sight; with it from dp); shInsPlan(men,o,ph,k) returns hot, hl, yl, arrows, ghosts, them and tags for
+  the key touched (SH_INS); shInsDraw() draws in px (markers #shAhY and #shAhW, arrows trimmed at both ends) and then
+  keeps dots and tags off the sheet and the two line tags apart; shInsLive(d) repaints the pitch, the note and the rows
+  (scroll kept) during a drag. The drag: pointerdown on .shPf takes the tag's line, else the nearest line within 7% of
+  the box, captures the pointer, and on each move calls tiSet on st.d.ti read afresh (ensureForms replaces d.ti on every
+  paint); its end saves and paints. Post-paint calls gpFitName, shPitchFit and shInsDraw (and resize does). Keepers:
+  KEEP_EASY 0.25, KEEP_TIGHT 0.8, KEEP_REST 5, isKeep(p) (role GK). condTire costs a keeper condCost x share x
+  (p.kd set ? KEEP_TIGHT : KEEP_EASY) and sets p.kd 0; mgRest adds the days to p.kd and at KEEP_REST deletes kd and wear
+  (yours and the computer's); mgFreshen deletes kd; wearTxt tells a keeper five days clear it. In a live match keepers
+  have no stamina to lose (they don't go through stepOutfield). Tests: manager-sheet (the dock and its SQUAD, the
+  instructions sheet, its drawing, drags, stepper, ✕, reset), manager-career (keepers: the two costs, wear cleared,
+  97% or more with a game a week, under 85% in a busy season), classic-tactics (the sheet's rows, choices, line drags by
+  tag and on the pitch), classic-ui, classic-qsubs, manager-pages, manager-select, manager-touch, manager-injury,
+  classic-copies.
 - **v312: the team sheet as a pitch.** mgSheetTab(d) returns .shT.shP: .tbMain holds .shPf (the pitch, absolute,
   80 px off the box's foot) and .shDock. The field is shPitchSvg() (cached in SH_SVG; viewBox 0 0 100 100,
   preserveAspectRatio none, lines non-scaling): the apron, the grass, six lighter stripes, nets, lines and the centre

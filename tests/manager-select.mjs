@@ -64,19 +64,13 @@ const set5 = L => L.bench.slice(0, 5).slice().sort().join(), rest = L => L.bench
 let L0 = await lu(); const s0 = await best(); const b1 = await drag(12, 9); let L1 = await lu(); const s1 = await best();
 ok(s0 && s1 && b1 === '9 lit' && set5(L1) === set5(L0) && rest(L1) === rest(L0),   // (the same men each side of the line, best first: two of one rating, as the copied extras can be, may stand either way round)
    'the bench\'s fourth dragged onto its first: the man he lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
-// (v311: the bench and the men not taken are one list or the other -- BENCH, NOT TAKEN -- so one not taken goes on the
-// bench by carrying his row over BENCH: held there, that list opens, and he's put down on the man there)
-const list = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(100); };
-const mid = async sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-const flipDrag = async (a, v, b) => { const A = await mid(await selAt(a)); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x, A.y + 4); await page.mouse.move(A.x, A.y + 10);
-  const S = await mid('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.mouse.move(S.x, S.y, { steps: 6 }); await page.waitForTimeout(120);
-  const held = await K(`!!document.querySelector('#bpBody .shSeg2 [data-v="${v}"].flipOver')`); await page.waitForTimeout(450);
-  const open = await K(`MGUI.shList==='rest'?'rest':'bench'`); const B = await mid(await selAt(b)); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(30);
-  const lit = await K(`[...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n=>n.dataset.k).join()`); await page.mouse.up(); await page.waitForTimeout(120); return { held, open, lit }; };
-await list('rest'); const b2 = await flipDrag(14, 'bench', 10); let L2 = await lu(); const s2 = await best();
-ok(s2 && b2.held && b2.open === 'bench' && b2.lit === '10' && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
-   'the first not taken carried over BENCH: it lights, the bench opens, and put down on the bench\'s second they change places (he\'s on the bench, the other not taken), each where his rating puts him (' + JSON.stringify(b2) + ')');
-await list('rest'); const b3 = await drag(16, 3); let L3 = await lu(); const s3 = await best();
+// (v311 to v312: the bench and the men not taken were one list or the other -- BENCH, NOT TAKEN -- a row carried over the
+// other opening it. v313: SQUAD has both side by side in one strip, so one not taken goes on the bench in a plain drag)
+const list = async () => { if(!(await page.$('#bpBody .shSeg2 [data-v="squad"].lit'))){ await page.click('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(100); } };
+await list(); const b2 = await drag(14, 10); let L2 = await lu(); const s2 = await best();
+ok(s2 && b2 === '10 lit' && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
+   'the first not taken carried along SQUAD\'s strip onto the bench\'s second (v313): lit while he\'s held, and put down they change places (he\'s on the bench, the other not taken), each where his rating puts him (' + JSON.stringify(b2) + ')');
+await list(); const b3 = await drag(16, 3); let L3 = await lu(); const s3 = await best();
 ok(s3 && b3 === '3 lit' && L3.atk[2] === L2.bench[7] && L3.bench.slice(5).includes(L2.atk[2]) && set5(L3) === set5(L2), 'one not taken dragged onto a man on the pitch: they change places (the one off among the rest, by his rating)');
 
 // --- NOBODY HURT IN THE NINE OR ON THE BENCH -------------------------------------------------------------------------------------

@@ -128,6 +128,7 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }
 await page.emulateMedia({ reducedMotion: 'reduce' });
 await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);   // (v311: the shape on GAMEPLAN's TEAM SHEET; v285 TACTICS, Formation's before)
+await page.click('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await page.waitForTimeout(80);   // (v313: the chips on the dock's PLAN)
 await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
 const cm = await page.$$eval('#bpBody [data-cform]', ns => ns.map(n => n.dataset.cform + (n.disabled ? '!' : '')));
 await page.click('#bpBody [data-cform="4-3-1 (2)"]'); await page.waitForTimeout(100);

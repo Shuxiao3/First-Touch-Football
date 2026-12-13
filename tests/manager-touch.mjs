@@ -33,14 +33,15 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 ok(await K('!!CAREER&&!!CAREER.data'), 'a new career from the menu, by taps');
 
 // --- MOVING A MAN BY FINGER, on GAMEPLAN's Team sheet (v311; its pitch v312): a man tapped, his card pops up (nothing to
-// press on it); a man carried by a finger onto another, the two swap; held over the other half of BENCH / NOT TAKEN, that
-// list opens; held at an end of the dock's strip, it rolls on --------------------------------------------------------------
+// press on it); a man carried by a finger onto another, the two swap (v313: the bench and the men not taken side by side
+// in SQUAD's strip; v311-v312 one list or the other, a man held over the other half opening it); held at an end of the
+// dock's strip, it rolls on --------------------------------------------------------------------------------------------------
 await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
 const row = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: a man's tile, on the pitch or in the dock)
 const nb = await K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return Math.min(L.length,1+lu.atk.length+BENCH_N); })()`);
 const listOf = k => k >= nb ? 'rest' : 'bench';
-const showList = async k => { if(k < 9) return; await page.tap('#bpBody [data-mg="shlist"][data-v="' + listOf(k) + '"]'); await page.waitForTimeout(100); };
+const showList = async k => { if(k < 9 || await page.$('#bpBody .shSeg2 [data-v="squad"].lit')) return; await page.tap('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(100); };
 const cdp = await ctx.newCDPSession(page), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 4 }] });
 const mid = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
 const glide = async (a, b, n = 6) => { for(let i = 1; i <= n; i++){ await finger('touchMove', a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n); await page.waitForTimeout(16); } };
@@ -48,8 +49,6 @@ const off = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(), L
   return !lr ? null : r.left < lr.left - 1 ? { x: lr.left + 4, y: lr.top + lr.height / 2 } : r.right > lr.right + 1 ? { x: lr.right - 4, y: lr.top + lr.height / 2 } : null; });
 const fingerSwap = async (from, to) => { await showList(from); await page.$eval(row(from), e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' })); const a = await mid(row(from)); await finger('touchStart', a.x, a.y); await page.waitForTimeout(30);
   let at = { x: a.x + 14, y: a.y + 14 }; await glide(a, at, 3);
-  if(to >= 9 && (from < 9 || listOf(from) !== listOf(to)) && await K(`MGUI.shList==='rest'?'rest':'bench'`) !== listOf(to)){
-    const sw = await mid('#bpBody [data-mg="shlist"][data-v="' + listOf(to) + '"]'); await glide(at, sw); at = sw; await page.waitForTimeout(520); }
   for(let n = 0; n < 60; n++){ const e = await off(row(to)); if(!e) break; await glide(at, e, 2); at = e; await page.waitForTimeout(50); }   // (v312: the strip rolls on to him)
   const t = await mid(row(to)); await glide(at, t); await page.waitForTimeout(40); await finger('touchEnd'); await page.waitForTimeout(200); };
 const before = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu); return { L, gk:lu.gk, keepers:L.map((ri,k)=>[k,d.roster[ri].role]).filter(x=>x[1]==='GK').map(x=>x[0]) }; })()`);
@@ -60,17 +59,17 @@ const k2 = before.keepers.find(k => k > 0);
 await fingerSwap(0, k2);
 const after = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { gk:lu.gk, card:MGUI.shCard, drag:MGUI.shDrag }; })()`);
 ok(card0.card && card0.btns === 0 && after.gk === before.L[k2] && after.card == null && after.drag == null,
-  'GAMEPLAN\'s Team sheet: your keeper tapped, his card (no buttons on it); carried by a finger onto the other keeper -- they swap (keeper ' + before.gk + ' to ' + after.gk + (k2 >= nb ? ', the other half of the switch held to open NOT TAKEN' : '') + ')');
+  'GAMEPLAN\'s Team sheet: your keeper tapped, his card (no buttons on it); carried by a finger onto the other keeper -- they swap (keeper ' + before.gk + ' to ' + after.gk + (k2 >= nb ? ', him among the men not taken in SQUAD\'s strip' : '') + ')');
 // a man not taken onto the pitch, by finger
 const r2 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), rest=L.findIndex((ri,k)=>k>=nb&&d.roster[ri].role!=='GK'); return { rest, ri:L[rest], xi:L[3] }; })()`);
 await fingerSwap(r2.rest, 3);
 const r3 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); return { inXi:lu.atk.includes(${r2.ri}), outXi:!lu.atk.includes(${r2.xi}), plans:qpPlans(d).length }; })()`);
 ok(r3.inXi && r3.outXi && r3.plans === 0, 'a man not taken carried by a finger onto one of your nine: he\'s in, the other out (and no quick sub planned by it)');
-// a man of the bench and one not taken: held over NOT TAKEN, the list opens, and put down on a man there
+// a man of the bench and one not taken: carried along SQUAD's strip (v313) and put down on a man there
 const r4 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), b=L.findIndex((ri,k)=>k>=n8&&k<nb&&d.roster[ri].role!=='GK'), r=L.findIndex((ri,k)=>k>=nb&&!d.roster[ri].inj); return { b, r, bi:L[b], ri:L[r] }; })()`);
 await fingerSwap(r4.b, r4.r);
-const r5 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), k=ri=>L.indexOf(ri); return { inB:k(${r4.ri})>=n8&&k(${r4.ri})<nb, out:k(${r4.bi})>=nb, list:MGUI.shList }; })()`);
-ok(r5.inB && r5.out, 'a man of the bench carried over NOT TAKEN by a finger: the list opens, and put down on a man there they change places (' + JSON.stringify(r5) + ')');
+const r5 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), k=ri=>L.indexOf(ri); return { inB:k(${r4.ri})>=n8&&k(${r4.ri})<nb, out:k(${r4.bi})>=nb, dock:MGUI.shDock||'squad' }; })()`);
+ok(r5.inB && r5.out, 'a man of the bench carried by a finger along SQUAD\'s strip onto a man not taken: they change places (' + JSON.stringify(r5) + ')');
 // a man on the pitch tapped: his card
 const tb = await K(`ensureLineup(CAREER.data).atk[1]`);
 await page.tap('#bpBody .shPf .shTile.pc[data-ri="' + tb + '"]'); await page.waitForTimeout(150);
