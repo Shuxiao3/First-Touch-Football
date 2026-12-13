@@ -41,7 +41,8 @@ const R = {};
 for(const [k, kind, bc] of [['bc2', 'at', 2], ['bc5', 'at', 5], ['bc9', 'at', 9], ['side', 'side', 5]]){ R[k] = []; for(let i = 0; i < 2; i++) R[k].push(await meet(kind, bc)); }
 info('knocked on in his stride (m off his middle, touching at; his pace m/s; how much quicker than him it goes on, m/s; m in front of him 0.15 s on): ' + JSON.stringify(R));
 const at = ['bc2', 'bc5', 'bc9'].flatMap(k => R[k]);
-ok(at.every(m => m && m.d <= m.touch + 0.15), 'straight at him on the run, it comes in to his foot before he knocks it on -- ' + at.map(m => m && m.d).join(', ') + ' m off his middle at Ball control 2, 5 and 9 (touching at ' + (at[0] && at[0].touch) + '; v291: 1.11, 1.38, 1.65)');
+// (v302: footWait meets it at his foot, STRIDE_FOOT off his body, the moment it gets there -- while he is still running in -- so 0.2 m, not 0.15)
+ok(at.every(m => m && m.d <= m.touch + 0.2), 'straight at him on the run, it comes in to his foot before he knocks it on -- ' + at.map(m => m && m.d).join(', ') + ' m off his middle at Ball control 2, 5 and 9 (touching at ' + (at[0] && at[0].touch) + '; v291: 1.11, 1.38, 1.65)');
 ok(R.side.every(m => m && m.d <= 1.1), 'going past a metre beside him, he takes it at its nearest (' + R.side.map(m => m && m.d).join(', ') + ' m; v291: 1.39, as it got into his reach)');
 ok([...at, ...R.side].every(m => m && m.v > 3 && m.ahead > 0.5 && m.front > 0.5), 'and knocks it on ahead of him in his stride, quicker than he\'s going (' + [...at, ...R.side].map(m => m && m.ahead).join(', ') + ' m/s more; ' + [...at, ...R.side].map(m => m && m.front).join(', ') + ' m in front 0.15 s on)');
 

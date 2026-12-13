@@ -8440,7 +8440,8 @@
   // it (MAG_K: a little at the edge of the pull, more the nearer it is; less if you're pushing away from it), and with the
   // stick left alone he goes to it. Not a shot or a cross, nor our pass on its way to someone else, nor a ball going away
   // from him quicker than he can run, nor one of theirs knocked on in their own stride. It's never his till it's at his
-  // feet: the magnet only steers him.
+  // feet: the magnet only steers him. (v302, the Trap Lab sheet's B: and not at a touch of his that's already at his feet,
+  // moving with him -- he stepped onto it, and the ball ended up inside him.)
   const MAG_R=2.6*MK, MAG_K=[0.25,0.6], MAG_FAST=380;
   function magnetPull(p,ix,iy){
     if(!p||ball.ownedBy||gkHold||ball.z>=24||p.state!=='normal'||skillOf(p)||(LAB.on&&LAB.kind!=='trap')) return null;   // (v214: in the Trap Lab too, as in a match -- a touch comes off him there now)
@@ -8453,7 +8454,9 @@
     const ux=dx/d, uy=dy/d, bs=Math.hypot(ball.vx,ball.vy);
     if(bs>MAG_FAST&&!(ball.dribbler===p&&ball.dribbleGrace>0)&&!(p.foxT>simNow)) return null;             // (a ball hit, not a loose one)
     if((ball.vx*ux+ball.vy*uy)>sprintSpeedOf(p)*0.9) return null;                       // (going away from him quicker than he can run)
-    if(!ix&&!iy) return {ix:ux, iy:uy};                                                 // (stick alone: he goes to it)
+    if(!ix&&!iy){                                                                       // (stick alone: he goes to it --
+      if(ball.dribbler===p&&ball.dribbleGrace>0&&d<controlROf(p)+ball.r-2&&Math.hypot(ball.vx-p.vx,ball.vy-p.vy)<150) return {ix:0,iy:0};   // v302: but not at his own touch, already at his feet and going with him: he stays where he is, no step onto it)
+      return {ix:ux, iy:uy}; }
     const into=ix*ux+iy*uy, near=1-d/MAG_R;
     let k=MAG_K[0]+(MAG_K[1]-MAG_K[0])*near; if(into<0) k*=0.5;                          // (pushing away from it: less)
     let mx=ix*(1-k)+ux*k, my=iy*(1-k)+uy*k; const ml=Math.hypot(mx,my)||1;
@@ -14955,6 +14958,24 @@
   // one going past beside him he takes at its nearest. (In v291 it was knocked on the moment it got into his reach -- up
   // to 1.9 m off his middle at Ball control 10 -- and from there: it never came in to him, as if off a forcefield.)
   const STRIDE_FOOT=2;
+  // (v302) EVERY GROUND BALL COMES TO HIS FOOT (the Trap Lab sheet's A): not only in his stride. Standing, or coming
+  // to it, a ball on the grass or below his waist that's still closing on him is met at his front foot (STRIDE_FOOT off
+  // his body), or at its nearest going past wide of him; and one that gets there during this frame is met there, where
+  // it got to him, not a frame later and further in. Before, a ball rolling in met the edge of his reach and was pulled
+  // in onto him (trapTouch's gather radius), or got a frame inside him before it was touched: the ball jumped at the
+  // touch, and ran through his body. (Cutting out their pass is still a stretch from his reach: strideOK.)
+  let frameDt=1/60;
+  function footWait(p,intercept){
+    if(ball.z>WAIST) return false;
+    if(intercept&&!strideOK(p,intercept)) return false;
+    const rx=ball.x-p.x, ry=ball.y-p.y, d=Math.hypot(rx,ry), R=p.r+ball.r+STRIDE_FOOT;
+    if(d<=R) return false;
+    const vx=ball.vx-p.vx, vy=ball.vy-p.vy, a=vx*vx+vy*vy, b=rx*vx+ry*vy; if(b>=0||a<1) return false;   // (not closing on him: now)
+    const c=d*d-R*R, disc=b*b-a*c, t=disc<0?-b/a:(-b-Math.sqrt(disc))/a;   // (when it gets to his foot; going past wide, when it's nearest)
+    if(t>frameDt) return true;                                    // (not there this frame: let it come)
+    if(t>0){ ball.x+=ball.vx*t; ball.y+=ball.vy*t; }              // (there this frame: met there)
+    return false;
+  }
   function strideWait(p,intercept){ if(!strideOK(p,intercept)) return false;
     const rx=ball.x-p.x, ry=ball.y-p.y; if(Math.hypot(rx,ry)<=p.r+ball.r+STRIDE_FOOT) return false;
     return (ball.vx-p.vx)*rx+(ball.vy-p.vy)*ry<0; }
@@ -15048,11 +15069,9 @@
     const bs=Math.hypot(ball.vx,ball.vy), bdx=bs>1?ball.vx/bs:0, bdy=bs>1?ball.vy/bs:0;
     const run=Math.max(0,p.vx*bdx+p.vy*bdy);
     const g=touchGeom(p,ball.vx-bdx*run,ball.vy-bdy*run), sp=g.sp, inZ=ball.z;
-    // Your reach (Ball control) is where you first meet the ball (and take it back after): the touch itself
-    // comes off the gather radius -- the same size for everyone -- so a bigger reach never sends it further
-    // away. (A defender stretching to cut a pass out still pokes it from where he met it.)
-    if(!damp){ const gp=dist(p,ball), cd=P.gatherR.val;
-      if(gp>cd){ ball.x=p.x+(ball.x-p.x)/gp*cd; ball.y=p.y+(ball.y-p.y)/gp*cd; } }
+    // (v302: the touch comes off where he met it. It was pulled in to the gather radius first -- the same size for
+    // everyone, so a bigger reach never sent it further away -- and the ball jumped in to him at the touch; a ball on
+    // the grass is met at his foot now, footWait, and one met higher up comes off from there.)
     const th0=Math.asin(g.u), side=g.u>0.02?1:g.u<-0.02?-1:(Math.random()<0.5?-1:1);
     const T={sp,e,s,damp:damp||0,g,th0,side,inZ};                  // the touch as it was made (a drag may still aim it: see aimLate)
     const aim=p===controlled?trapAim():null;
@@ -15189,7 +15208,7 @@
         if(runsInto(p)){ if(checkOffsideTouch(p))return; deflectOff(p); return; }
         continue;
       }
-      if(p===controlled?!oneTouchOK()&&!ftAimOK()&&strideWait(p,intercept):strideWait(p,intercept)) continue;   // (v292: in his stride, it comes to his foot first)
+      if(p===controlled?!oneTouchOK()&&!ftAimOK()&&footWait(p,intercept):footWait(p,intercept)) continue;   // (v292: in his stride, it comes to his foot first; v302: every ball on the grass does -- footWait)
       if(p===controlled){   // (v212: in the Trap Lab too -- its timed press is gone)
         // CLASSIC: no trap to time -- the touch is his own (touchQuality). A first-time pass or a flicked first touch
         // you asked for still go where you asked; a rocket you get in the way of (their shot, a hard-hit pass) is a block.
@@ -15448,9 +15467,9 @@
     const cx=p.x+Math.cos(p.carryAngle)*carryDist;
     const cy=p.y+Math.sin(p.carryAngle)*carryDist;
     const k=280,c=2*Math.sqrt(k);
-    if(isFinite(cx)&&isFinite(cy)){
-      ball.vx+=((cx-ball.x)*k-ball.vx*c)*dt;
-      ball.vy+=((cy-ball.y)*k-ball.vy*c)*dt;
+    if(isFinite(cx)&&isFinite(cy)){                                 // (v302, the Trap Lab sheet's G: its damping against his speed, not the ground's --
+      ball.vx+=((cx-ball.x)*k-(ball.vx-p.vx)*c)*dt;                 //  so on the run it rides at his feet where it's meant to sit, not dragged back
+      ball.vy+=((cy-ball.y)*k-(ball.vy-p.vy)*c)*dt;                 //  behind it by his pace)
     }
 
     if(speed>30){
@@ -16204,6 +16223,7 @@
     try{
     const rdt=Math.min(0.033,(t-last)/1000||0.016);last=t;
     const dt=LAB.on?rdt*LAB.slow:rdt;                  // the Trap Lab can run the game in slow motion
+    frameDt=dt;                                        // (v302: footWait meets a ball at his foot within this frame)
     if(menuOpen || pauseOpen || settingsOpen || skillsOpen || ctlOpen || htOpen || SCREEN!=='match'){ requestAnimationFrame(frame); return; }
     if(matchOver && careerFix && !careerFix.recorded){ careerFix.recorded=true; const cf=careerFix; setTimeout(()=>finishCareerMatch(cf),1600); }
     nanChk('FRAME-START');

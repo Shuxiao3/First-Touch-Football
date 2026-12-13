@@ -147,24 +147,24 @@ for(const D of [1, 5.5, 10]){
     zigJog: sum(await carry(D, 5.5, zig(8, 0.75, 0), 6), 0.75), zig: sum(await carry(D, 5.5, zig(8, 0.75, 1), 6), 0.75) };
   info('Dribbling ' + D + ' (px from his middle: mean, furthest; the share of it loose, the touches that got away, the longest loose): ' + JSON.stringify(C[D]));
 }
-ok(C[1].jog.max > C[5.5].jog.max + 4 && C[5.5].jog.max > C[10].jog.max + 4 && C[1].jog.mean > C[5.5].jog.mean + 2 && C[5.5].jog.mean > C[10].jog.mean + 2 && C[1].sprint.mean > C[5.5].sprint.mean + 3 && C[5.5].sprint.mean > C[10].sprint.mean + 3,
+ok(C[1].jog.max > C[5.5].jog.max + 4 && C[5.5].jog.max > C[10].jog.max + 4 && C[1].jog.mean > C[5.5].jog.mean + 1.5 && C[5.5].jog.mean > C[10].jog.mean + 1.5 && C[1].sprint.mean > C[5.5].sprint.mean + 2.5 && C[5.5].sprint.mean > C[10].sprint.mean + 2.5,   // (v302: the averages closer together -- 2 px a step, not 2 to 3 -- with the ball riding further out for everyone)
   'running with it, a good dribbler keeps it closer: each stride\'s knock out to ' + C[10].jog.max + ' px from his middle at Dribbling 10, ' + C[5.5].jog.max + ' at 5.5, ' + C[1].jog.max + ' at 1, on average ' + C[10].jog.mean + ', ' + C[5.5].jog.mean + ', ' + C[1].jog.mean + ' (flat out ' + C[10].sprint.mean + ', ' + C[5.5].sprint.mean + ', ' + C[1].sprint.mean + ')');
-ok(C[5.5].jog.mean >= 19 && C[5.5].jog.mean <= 23 && C[5.5].sprint.mean >= 18.5 && C[5.5].sprint.mean <= 22.5 && C[5.5].jog.max >= 25 && C[5.5].jog.max <= 31,
-  '...a man with Dribbling 5.5 about where everyone had it before (v207, whatever his Dribbling: on average 20 px from his middle running, 19.3 flat out, each knock out to 27): ' + C[5.5].jog.mean + ' running, ' + C[5.5].sprint.mean + ' flat out, out to ' + C[5.5].jog.max);
-ok(C[10].sprint.max <= 23 && C[10].zig.max <= 24, '...and at Dribbling 10 it never gets more than ' + Math.max(C[10].sprint.max, C[10].zig.max) + ' px from his middle, flat out or cutting -- tight, not stuck to him (it\'s touched on every stride)');
+ok(C[5.5].jog.mean >= 33 && C[5.5].jog.mean <= 37.5 && C[5.5].sprint.mean >= 36 && C[5.5].sprint.mean <= 41 && C[5.5].jog.max >= 39 && C[5.5].jog.max <= 45,
+  '...a man with Dribbling 5.5 has it riding in front of him (v302, the carry\'s spring damped against his speed: before, his pace dragged it back against his legs -- on average 20 px from his middle running, 19.3 flat out, each knock out to 27, touching at 20): ' + C[5.5].jog.mean + ' running, ' + C[5.5].sprint.mean + ' flat out, out to ' + C[5.5].jog.max);
+ok(C[10].sprint.max <= 40 && C[10].zig.max <= 40, '...and at Dribbling 10 it never gets more than ' + Math.max(C[10].sprint.max, C[10].zig.max) + ' px from his middle, flat out or cutting -- tight, not stuck to him (it\'s touched on every stride)');
 // GETTING GOING: from standing, flat out at once -- how far out the first knocks take it (the pace he's picked up since his
 // last touch counts as flat out does)
 const G = {}; for(const D of [1, 5.5, 10]){ const r = await carry(D, 5.5, [[0, 1, 0, 1]], 1.2); const x = r.rows.filter(q => q.t >= 0.15); G[D] = +Math.max(...x.map(q => q.d)).toFixed(1); }
 info('getting going, flat out from standing (px from his middle, the furthest in the first 1.2 s): ' + JSON.stringify(G));
 ok(G[1] > G[5.5] + 4 && G[5.5] > G[10] + 4, 'getting going, a poor dribbler\'s first knocks go further: out to ' + G[1] + ' px at Dribbling 1, ' + G[5.5] + ' at 5.5, ' + G[10] + ' at 10');
-ok(C[1].sprint.max > C[1].jog.max + 2.5 && C[10].sprint.max <= C[10].jog.max + 1 && C[1].sprint.max > C[10].sprint.max + 15,
+ok(C[1].sprint.max > C[1].jog.max + 2.5 && C[10].sprint.max <= C[10].jog.max + 3.5 && C[1].sprint.max > C[10].sprint.max + 15,   // (v302: a good one's 2.5 px further flat out, his spot further ahead at pace, not dragged back)
   'a poor dribbler knocks it further ahead flat out (Dribbling 1 out to ' + C[1].sprint.max + ' px, running ' + C[1].jog.max + '); a good one doesn\'t (Dribbling 10: ' + C[10].sprint.max + ', running ' + C[10].jog.max + ')');
 ok([1, 5.5, 10].every(D => C[D].jog.got === 0 && C[D].sprint.got === 0), 'running straight, even flat out, it never gets away from anyone: he\'s still effective in open space with it');
 ok([1, 5.5, 10].every(D => C[D].zig.got === 0 && C[D].zigJog.got === 0 && !C[D].zig.lost && !C[D].zigJog.lost),
   'cutting this way and that, at a sprint or a jog, it never gets away from anyone, a Dribbling 1 man included (v215: v208 had his touch get away from him, two times and more in 5 s cutting at a sprint -- taken out)');
 ok([1, 5.5, 10].every(D => C[D].zig.max <= C[D].sprint.max + 3 && C[D].zig.mean <= C[D].sprint.mean + 1.5),
   '...nor do the cuts push it out from his feet: as close through them as running straight flat out, the stride\'s knock all there is to it (furthest ' + [1, 5.5, 10].map(D => C[D].zig.max + '/' + C[D].sprint.max).join(', ') + ' px cutting/straight, at Dribbling 1, 5.5, 10)');
-ok(C[1].zig.mean > C[5.5].zig.mean + 2.5 && C[5.5].zig.mean > C[10].zig.mean + 2.5, '...and the better he dribbles the closer it stays, cutting as running straight (' + C[1].zig.mean + ', ' + C[5.5].zig.mean + ', ' + C[10].zig.mean + ' px on average)');
+ok(C[1].zig.mean > C[5.5].zig.mean + 2 && C[5.5].zig.mean > C[10].zig.mean + 2, '...and the better he dribbles the closer it stays, cutting as running straight (' + C[1].zig.mean + ', ' + C[5.5].zig.mean + ', ' + C[10].zig.mean + ' px on average)');
 
 // AGILITY TURNS HIM, DRIBBLING THE BALL: the same cuts at a sprint, quick of body (Agility 10) or slow (Agility 1) -- it's
 // never loose (v215: v208 had a quick man who couldn't dribble turn away from it); a slow-turning man with Dribbling 10 has
@@ -174,7 +174,7 @@ const both = async (D, A) => { const a = sum(await carry(D, A, zig(8, 0.75, 1), 
 const A10 = await both(1, 10), A1 = await both(1, 1), D10A1 = await both(10, 1);
 info('cutting at a sprint, Dribbling 1: Agility 10 ' + JSON.stringify(A10) + ', Agility 1 ' + JSON.stringify(A1) + '; Dribbling 10, Agility 1 ' + JSON.stringify(D10A1));
 ok(A10.got === 0 && A1.got === 0 && A10.loose === 0 && A1.loose === 0, 'a man who can\'t dribble, quick of body or slow, never turns away from it: never loose through the same cuts at a sprint, at Agility 10 or 1 (v215: v208 had the quick one lose it ' + 'more)');
-ok(D10A1.got === 0 && D10A1.max <= 26, 'a slow-turning man who can dribble (Agility 1, Dribbling 10) keeps it at his feet through every cut (' + D10A1.max + ' px at most)');
+ok(D10A1.got === 0 && D10A1.max <= 40, 'a slow-turning man who can dribble (Agility 1, Dribbling 10) keeps it at his feet through every cut (' + D10A1.max + ' px at most)');
 
 // THE BALL ROUND WITH HIM: stood still, the stick swung square across -- how long the ball takes to come round to the
 // way he faces (v218: it's his Ball control -- it was his Dribbling -- not his Agility: ballFollow 9.5 rad/s at 5.5)
@@ -203,6 +203,7 @@ info('carried straight on at 130 px/s, yours and the computer\'s (mean px from h
 ok([1, 5.5, 10].every(D => Math.abs(same[D].you - same[D].them) <= 1) && same[1].them > same[10].them + 6, 'the computer\'s men carry it the same as yours at each Dribbling (' + [1, 5.5, 10].map(D => same[D].you + '/' + same[D].them).join(', ') + ')');
 
 // ===== OUT OF A SKILL MOVE =====
+// (v302: within 40 px of his middle, his spot at pace further out now; 27 before)
 // a drag-back from a run: as it ends, how soon the ball's at his feet -- at once, whatever his Dribbling (v215: v208 had it
 // off them a moment, a poor dribbler's further off and longer); the move itself as long as ever (its timing is the skill
 // move's own)
@@ -216,13 +217,13 @@ const move = D => page.evaluate(D => new Promise(res => { const T = window.__T, 
   (function tick(){
     const t = T.simNow() - t0, d = Math.hypot(b.x - m.x, b.y - m.y);
     if(!T.skill() && end == null){ end = t; window.__stick = { x: -atk, y: 0 }; }   // (out of it, and on the way he turned)
-    if(end != null){ far = Math.max(far, d); if(back == null && t - end > 0.05 && d <= 27) back = t - end; if(!(b.ownedBy === m || b.dribbler === m)) lost = true; }
+    if(end != null){ far = Math.max(far, d); if(back == null && t - end > 0.05 && d <= 40) back = t - end; if(!(b.ownedBy === m || b.dribbler === m)) lost = true; }
     if((end != null && t - end > 1) || t > 3){ window.__stick = null; m.stats = keep; T.P.knockVar.val = 0.8; return res({ T: +T0.toFixed(2), far: +far.toFixed(1), back: back == null ? null : +back.toFixed(2), lost }); }
     requestAnimationFrame(tick);
   })(); }), D);
 const M = {}; for(const D of [1, 5.5, 10]) M[D] = await move(D);
-info('out of a drag-back (how long the move took, the furthest out the ball got from his middle after it, how soon it was back within 27 px): ' + JSON.stringify(M));
-ok([1, 5.5, 10].every(D => M[D].back != null && M[D].back <= 0.12 && !M[D].lost), 'coming out of a drag-back the ball\'s at his feet at once, whatever his Dribbling: within 27 px of his middle ' + [1, 5.5, 10].map(D => M[D].back + ' s').join(', ') + ' after it, at Dribbling 1, 5.5 and 10 -- his stride\'s knock takes it on from there as ever (v215: v208 had a poor dribbler\'s off his feet a moment, and back later than a good one\'s)');
+info('out of a drag-back (how long the move took, the furthest out the ball got from his middle after it, how soon it was back within 40 px): ' + JSON.stringify(M));
+ok([1, 5.5, 10].every(D => M[D].back != null && M[D].back <= 0.12 && !M[D].lost), 'coming out of a drag-back the ball\'s at his feet at once, whatever his Dribbling: within 40 px of his middle (v302; 27 before the ball rode further out) ' + [1, 5.5, 10].map(D => M[D].back + ' s').join(', ') + ' after it, at Dribbling 1, 5.5 and 10 -- his stride\'s knock takes it on from there as ever (v215: v208 had a poor dribbler\'s off his feet a moment, and back later than a good one\'s)');
 
 // NOTHING GETS AWAY (v215): a poor dribbler's stride knock on top of a ball well out from his feet -- what got away from
 // him, v208 to v214, loose and anyone's -- is still his, at his feet

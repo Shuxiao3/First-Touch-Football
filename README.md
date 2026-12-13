@@ -653,6 +653,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE FIRST TOUCH, CLEANED UP (v302).** Three of the nine changes tried on the Trap Lab sheet (A, B and G), for your
+  men and the computer's alike:
+  - **Every ball on the grass comes to his foot.** Standing or on the move, it now meets him at his front foot, where it
+    gets to him, instead of being pulled in from the edge of his reach or caught a frame late inside him. The ball no
+    longer jumps at the touch.
+  - **No step onto a ball already at his feet.** Just after a clean touch, with the ball sitting at his feet and going
+    with him, he stays where he is instead of stepping onto it, which put the ball inside him.
+  - **The ball rides with him.** Carried at pace it now sits 0.6 to 0.7 m in front of him instead of being dragged back
+    against his legs (it was inside him in about one carried frame in nine). Standing, it's where it always was. In test
+    matches the ball changed hands about as often as before.
 - **LET IT COME TO HIM (v292).** Taken in his stride, a ball now comes right in to your man's front foot before he
   knocks it on, whatever his Ball control. In v291 it was knocked on the moment it got into his reach, as far as 1.6 m off
   him with a good touch, so it looked to bounce off a forcefield round him. One going past beside him he takes at its
@@ -4225,6 +4235,20 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v302: the first touch (the Trap Lab sheet's A, B and G).** footWait(p,intercept) takes strideWait's place in
+  attemptCaptures' ground path (your man unless a one-touch or a late aim is armed, and everyone else): any ball at or
+  below WAIST still closing on him waits till it's p.r+ball.r+STRIDE_FOOT off him, or its nearest going past wide
+  (cutting out their pass still needs strideOK); solved for the time t it gets there, it's met there within the frame
+  (moved on by its velocity times t) when t <= frameDt, the frame's dt (set in frame()). strideWait stays on the loose
+  ball's stride path. trapTouch no longer pulls the ball in to P.gatherR before the touch. magnetPull, the stick alone:
+  {ix:0,iy:0} for his own touch (ball.dribbler===p, dribbleGrace) within controlROf(p)+ball.r-2 and under 150 px/s against
+  him. The carry's spring (k 280) damps ball.v-p.v, not ball.v: the steady lag of about 0.12 s of his pace behind the
+  carry spot is gone (carryDist unchanged). Measured: in the Trap Lab, rolled balls at 450 and 700, a jump over 3 px at
+  the touch on about one in three -> none, frames inside him after it on about half -> none (classic-footwait); in two
+  4-minute exhibitions, owned frames with the ball inside the carrier 809, 991 -> 35, 58, its gap off his body at pace
+  (median) about 0 -> 14 px, possession changes 50, 51 -> 47, 44; classic-dribble at Dribbling 5.5: 35.2 px from his
+  middle running (20), 38.7 flat out (19.3), each knock out to 41.9 (27). Tests: classic-footwait (new); classic-dribble
+  and classic-stridefoot retuned to the new distances.
 - **v292: at his foot; the middle kept; in behind; snatched; the slots.** strideWait(p,intercept): a ball he'd take in
   his stride isn't touched till it's within p.r+ball.r+STRIDE_FOOT (2 px) of him while it's still closing, and
   strideTouch snaps it onto his front foot (STRIDE_PLACE) only then; the ground and the air/knee triggers both wait (your
