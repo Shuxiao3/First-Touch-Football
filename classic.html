@@ -23959,12 +23959,12 @@
         +'<button class="shArr" data-cti="'+k+'" data-v="'+I.opts[(i+1)%n][0]+'"'+(ok?'':' disabled')+' aria-label="'+I.lbl.toLowerCase()+': the next">›</button></div>'; };
     const gone=[...new Set(ks('atk').filter(k=>!live(k)).map(k=>TI_OPTS[k].need))];
     const col=(ph,ttl)=>'<div class="mtPanel shTiCol"><div class="gpHd"><span>'+ttl+'</span></div><div class="shTiList">'+ks(ph).map(row).join('')+'</div>'
-      +(ph==='atk'&&gone.length?'<div class="shTiNone">'+gone.map(x=>x==='W'?'The winger rows open with a shape that has wingers.':'The wide-mid row opens with a shape that has wide midfielders.').join(' ')+'</div>':'')+'</div>';
+      +(ph==='atk'&&gone.length?'<div class="shTiNone">'+gone.map(x=>'<span>'+(x==='W'?'The winger rows need a shape with wingers.':'The wide-mid row needs a shape with wide mids.')+'</span>').join(' ')+'</div>':'')+'</div>';
     const sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1], I=nk&&TI_OPTS[nk];
     const tip=I?'<div class="shTipBox"><b>'+I.lbl+' · '+vl(nk,cur(nk))+'</b>'+I.tip[cur(nk)]+'<span class="shUsual">'+(cur(nk)===usual(nk)?'The usual for '+sty+'.':'Usual for '+sty+': '+vl(nk,usual(nk))+'.')+'</span></div>'
       :tiNoteK==='dp'?'<div class="shTipBox"><b>BACK LINE UP TO · '+Math.round(o.dp)+' m</b>The furthest up the back line goes with the ball: higher stays close to the play, deeper is safe from a ball over the top.'
         +'<span class="shUsual">'+(dpMoved?'Usual for '+sty+': '+Math.round(U.dp)+' m.':'The usual for '+sty+'.')+'</span></div>'
-      :'<div class="shTipBox none">Tap a row for what it does. Drag the lines on the pitches: without the ball, the back line and where you engage; with it, the furthest up the back line goes.</div>';
+      :'<div class="shTipBox none"><span>Tap a row for what it does.</span> <span>Drag a line on a pitch to move it.</span></div>';
     return '<div class="tacB1 tacMt tplPage shT shI"><div class="tbMain tplBox"><div class="shC1">'+col('atk','WITH THE BALL')+'</div><div class="shC2">'+col('def','WITHOUT THE BALL')+'</div>'
       +'<div class="tbRight shC3"><div class="mtPanel gpR shSide"><div class="gpHd"><span>THE LINES</span><b>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</b></div>'
       +'<span class="shPitchL">WITHOUT THE BALL</span>'+tiPitchHtml(o,'cti',false)+'<span class="shPitchL">WITH THE BALL</span>'+tiPitchHtml(o,'cti',false,'atk')+tip

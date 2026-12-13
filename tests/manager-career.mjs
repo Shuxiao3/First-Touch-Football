@@ -12,7 +12,7 @@
 // money, and opens the next buildings and levels (the stadium's too); the training pitch's level locks shapes, styles
 // and instructions; FITNESS AND THE CUPS (a game's cost, a day's rest by the physio, Division 2 league-only and always
 // fresh, the National Division's Coco and Fashion Cups midweek, the Premier Division's Continental Champions Cup, a busy season with no
-// physio against the best); WHO YOU TAKE, its Selection tab's list (a bar dragged onto the pitch's part, or off it, changes
+// physio against the best); WHO YOU TAKE, Gameplan's Team sheet (v311; Selection's list before: a bar dragged onto the nine, or off it, changes
 // places; on the bench or in the rest it goes in where it's put, the others moving along); the physio's level shows in
 // a match (half-time, tiring) and a simulated one; decorations bought one at a
 // time and put down anywhere free, moved, put away. Last, THE CAMPUS (the hub): drawn as the club has it -- the stadium
@@ -364,21 +364,17 @@ ok(r.pre === '{"club":4,"train":4,"physio":0,"market":1,"scouting":2,"academy":3
 // all open (v106) -- and the clubhouse says its level (v285) ------------------------------------------------------------------------
 const clubLv = await page.evaluate(() => { const d = __MG.d, c = d.lv.club; d.lv.club = 1; d.lv.train = 1; __MG.mgSave(d); return c; });   // (v285: the training pitch's level the clubhouse's -- the shed's for level 1)
 const tl1 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
-await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v285: the shape on its Tactics)
-const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v311: the shape on its Team sheet, v285-v310 its Tactics)
+const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); o.forms = await page.$$eval('#bpBody .formBtn.locked, #bpBody .formBtn[disabled]', ns => ns.map(n => n.dataset.cform)); o.open = await page.$$eval('#bpBody .formBtn:not([disabled])', ns => ns.length);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
-  if(await page.$('#bpBody .tbRight .tacBack')){ await page.click('#bpBody .tbRight .tacBack'); await page.waitForTimeout(60); }   // (v265: a man's card shut -- the menus in its place)
-  if(await page.$('#bpBody .tbRight .tbIns[data-cside="rate"]')){ await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); }   // (v260: the side's instructions shut first -- SHAPE, WIDTH and STYLE step aside while they're up)
   await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60); o.styles = await page.$$eval('#bpBody .tbOpt.locked, #bpBody .tbOpt[disabled]', ns => ns.length);
   o.free = await page.$$eval('#bpBody .tbOpt:not(.locked)', ns => ns.map(n => n.textContent).join()); await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60);
-  if(await page.$('#bpBody .tbRight .tbIns[data-cside="instr"]')){ await page.click('#bpBody .tbRight .tbIns'); await page.waitForTimeout(60); }   // (INSTRUCTIONS, in the menus: v116; v265 as in a match)
-  await page.click('#bpBody [data-ctphase="def"]:visible'); await page.waitForTimeout(60);   // (v161: the instructions are without the ball's; v260: the panel's own button, the top row stepping aside while it's open)
-  o.instr = await page.$$eval('#cTacRight .tiRow', ns => ns.map(n => (n.querySelector('.locked, [disabled]') ? 'locked ' : '') + n.querySelector('.tiLbl').textContent).join(', '));   // (v112: the team's instructions)
-  await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
+  await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80);   // (v311: the team's instructions their own tab, with the ball and without it side by side; v112 the team's)
+  o.instr = await page.$$eval('#bpBody .shI .shTi', ns => ns.map(n => (n.querySelector('.locked') ? 'locked ' : '') + n.querySelector('.shTiL').textContent).join(', '));
   return o; };
 const l1 = await locks(), nForms = await page.evaluate(() => Object.keys(__MG.FORMS).length);
-await page.evaluate(c => { const d = __MG.d; d.lv.club = c; __MG.mgSave(d); }, clubLv); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(80);
+await page.evaluate(c => { const d = __MG.d; d.lv.club = c; __MG.mgSave(d); }, clubLv); await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80);
 const l4 = await locks(), tl4 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 info('training locks: ' + JSON.stringify({ l1, l4, nForms }));
@@ -392,64 +388,65 @@ const pitchRow = await page.evaluate(() => { const r = [...document.querySelecto
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 ok(/^LEVEL 4 \| The training pitch is at level 4 with clubhouse 4: training ×0\.86\.$/.test(pitchRow), 'the clubhouse says where the training pitch is with it, and what it trains (v285: the Pitch tab gone): ' + pitchRow);
 
-// --- WHO YOU TAKE: the training pitch's Selection tab -- the squad (twenty-one at most) as one list, wrapped in three columns:
-// the keeper and the eight on the pitch, the bench's five, the rest not taken. A bar dragged onto another and the two
-// change places, spots and all, wherever they are (v262: on the bench or in the rest it went in where it was put and the
-// others moved along). The tactics pitch shows the nine and the five, and a match takes the fourteen --------------------
+// --- WHO YOU TAKE: Gameplan's Team sheet (v311; Selection before) -- the squad (twenty-one at most): the keeper and the
+// eight a row each, and beside them THE BENCH (five) or NOT TAKEN, one list or the other. A bar dragged onto another and
+// the two change places, spots and all (v262: on the bench or in the rest it went in where it was put and the others
+// moved along); a man of the bench and one not taken, a tap each way (his card, SWAP HIM, the other list, the other man).
+// The small pitch shows the nine, and a match takes the fourteen --------------------
 r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON.stringify({ roster: d.roster, lineup: d.lineup }); let id = 880000;
   while(d.roster.length < M.MG_MAX){ const p = JSON.parse(JSON.stringify(d.roster[d.roster.length % 12])); p.id = ++id; p.num = 60 + d.roster.length; p.name = 'Test Extra' + d.roster.length; d.roster.push(p); }
   d.lineup = null; const lu = M.ensureLineup(d); M.mgSave(d); M.renderHub();   // (picked afresh, as BEST 9 picks them)
   return { n: d.roster.length, max: M.MG_MAX, firstSub: d.roster[lu.bench[0]].role, benchGK: lu.bench.slice(0, 5).some(i => d.roster[i].role === 'GK'), keepers: d.roster.filter(p => p.role === 'GK').length }; });
-await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Selection")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN's Selection)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
 const selLu = () => page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), id = i => d.roster[i].id; return { gk: id(l.gk), atk: l.atk.map(id), def: l.def.map(id), bench: l.bench.map(id) }; });
-// (v274: the nine on the pitch, a man of them his card there; the bench and the men not taken a list that scrolls beside it,
-// and a bar out of its view reached by carrying the man to its edge: it rolls on)
-const selAt = k => page.evaluate(k => { const d = __MG.d, l = __MG.ensureLineup(d), L = [l.gk, ...l.atk, ...l.bench]; return k < 1 + l.atk.length ? '#bpBody .tpitch .ptk[data-ri="' + L[k] + '"]' : '#bpBody .gpList .selRow[data-k="' + k + '"]'; }, k);
-const selDrag = async (a, b) => { const at = async k => page.$eval(await selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
+const selAt = k => '#bpBody .shRow[data-k="' + k + '"]';
+const showFor = async k => { if(k < 9) return; await page.click('#bpBody [data-mg="shlist"][data-v="' + (k >= 14 ? 'rest' : 'bench') + '"]'); await page.waitForTimeout(60); };
+const selDrag = async (a, b) => { await showFor(a); await showFor(b); const at = async k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; });
-  await page.$eval(await selAt(a), e => e.scrollIntoView({ block: 'nearest' }));
+  await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest' }));
   const A = await at(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);
   for(let n = 0; n < 80; n++){ const B = await at(b); if(!B.up && !B.down) break; await page.mouse.move(A.x + 10, B.up ? B.lt + 4 : B.lb - 4); await page.waitForTimeout(50); }
   const B = await at(b); for(let i = 1; i <= 6; i++) await page.mouse.move(A.x + 10 + (B.x - A.x - 10) * i / 6, A.y + 10 + (B.y - A.y - 10) * i / 6);
   await page.waitForTimeout(30);
-  const mark = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), L = [l.gk, ...l.atk, ...l.bench];
-    return [...document.querySelectorAll('#bpBody .selRow.dropOver, #bpBody .ptk.dropOver')].map(n => (n.dataset.k != null ? n.dataset.k : L.indexOf(+n.dataset.ri)) + ' swap').join(); });
+  const mark = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n => n.dataset.k + ' swap').join());
   await page.mouse.up(); await page.waitForTimeout(80); return mark; };
-const lay = await page.evaluate(() => { const k = q => [...document.querySelectorAll(q + ' .selRow[data-k]')].map(r => r.dataset.k).join(' ');   // (v285: the bench the middle column's list, the men not taken the right column's)
-  return { cols: ['xi ' + document.querySelectorAll('#bpBody .tpitch .ptk').length, 'bench ' + k('#bpBody .tbMid .gpList'), 'rest ' + k('#bpBody .tbRight .gpList')],
-    imgs: document.querySelectorAll('#bpBody .gpList img').length, top: document.querySelector('#bpBody .tpitch .ptk[data-tac="gk"]') ? 'GK' : '' }; });
+// (v311) the bench and the men not taken: a tap each way -- his card, SWAP HIM (he's lit), the other list, the other man
+const selTapSwap = async (a, b) => { await showFor(a); await page.click(selAt(a)); await page.waitForTimeout(80); await page.click('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(80);
+  const lit = await page.$eval(selAt(a), e => e.classList.contains('qpOn')); await showFor(b); await page.$eval(selAt(b), e => e.scrollIntoView({ block: 'nearest' }));
+  await page.click(selAt(b)); await page.waitForTimeout(100); return lit ? b + ' swap' : ''; };
+const listKs = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(60); return page.$$eval('#bpBody .shBench .gpList .shRow[data-k]', ns => ns.map(r => r.dataset.k).join(' ')); };
+const nineKs = await page.$$eval('#bpBody .shNine .shRow[data-k]', ns => ns.map(r => r.dataset.k));
+const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shNine .shRow[data-k="0"] .shChip', e => e.textContent).catch(() => '') };
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places
 const m2 = await selDrag(12, 9), S2 = await selLu();                                 // the bench's fourth to its first: the others along one
-const m3 = await selDrag(14, 10), S3 = await selLu();                                // the rest's first to the bench's second: the bench's fifth drops out
+const m3 = await selTapSwap(14, 10), S3 = await selLu();                             // the rest's first to the bench's second (a tap each): the bench's fifth drops out
 const m4 = await selDrag(4, 11), S4 = await selLu();                                 // one on the pitch onto the bench: they change places
-const m5 = await selDrag(9, 20), S5 = await selLu();                                 // the bench's first onto the last of the rest: they change places (v262)
-const shown = await page.evaluate(() => [...document.querySelectorAll('#bpBody .tpitch .ptk, #bpBody .gpList .selRow')].map(x => x.dataset.ri || x.dataset.k));
+const m5 = await selTapSwap(9, 20), S5 = await selLu();                              // the bench's first and the last of the rest (a tap each): they change places (v262)
+const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await listKs('rest')).split(' ').length;
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
-await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);
-const tac = await page.evaluate(() => { const d = __MG.d; return { bench: document.querySelectorAll('#bpBody .tbBench, #bpBody [data-tlist]').length,   /* (v265: no bench beside the pitch -- it's Selection's) */
-  pitch: document.querySelectorAll('#bpBody .tpitch .ptk').length, match: __MG.careerLineupYours(d).squad.length }; });
+const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shC3 .shDot').length, match: __MG.careerLineupYours(d).squad.length }; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(80);
 const sqSum = await page.textContent('#bpBody .sqHead'); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v252: the squad's count in its box's well)
 await page.evaluate(() => { const d = __MG.d, k = JSON.parse(window.__keepSel); d.roster = k.roster; d.lineup = k.lineup; __MG.mgSave(d); __MG.renderHub(); });
-info('selection: ' + JSON.stringify({ r, lay, m: [m1, m2, m3, m4, m5], tac, sqSum }));
+info('selection: ' + JSON.stringify({ r, lay, m: [m1, m2, m3, m4, m5], tac, shown, sqSum }));
 // (v265: the bench and the men not taken each best first, whatever's dropped where -- a man goes to his place by his rating)
 const part = (L, i) => i < 5 ? L.bench.slice(0, 5) : L.bench.slice(5), same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
 const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(x)] === y && B.def[A.def.indexOf(x)] === y && part(B, A.bench.indexOf(y)).includes(x);
 ok(r.n === 21 && r.max === 21 && /21 PLAYERS OF 21/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 21, fewest 14" a tap on it)
   'a squad is twenty-one at most (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
-ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && !lay.imgs && lay.top === 'GK',
-  'the Selection tab (v274: GAMEPLAN\'s): the nine on the pitch, the keeper among them; beside it the bench\'s five, then (v285: a column of their own) the seven not taken, no faces');
+ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && lay.top === 'GK',
+  'the Team sheet (v311: GAMEPLAN\'s): the nine a row each, the keeper first; beside them BENCH, the five, or NOT TAKEN, the seven');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
 ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
   'the bench\'s fourth dragged onto its first: the same five, best first still (v265; v262-v264 the two changed places)');
 ok(m3 === '10 swap' && S3.bench.slice(0, 5).includes(S2.bench[5]) && S3.bench.slice(5).includes(S2.bench[1]) && S3.bench.length === S2.bench.length,
-  'the first not taken dragged onto the bench\'s second: they change places, he on the bench and the other not taken');
+  'the first not taken (his card, SWAP HIM, lit), BENCH, the bench\'s second tapped: they change places, he on the bench and the other not taken');
 ok(m4 === '11 swap' && sw(S3, S4, S3.atk[3], S3.bench[2]), 'one on the pitch dragged onto the bench: they change places');
-ok(m5 === '20 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown.length === 21 && sorted,
-  'the bench\'s first dragged onto the last bar: they change places -- and the bench and the men not taken each best first (v265)');
-ok(!tac.bench && tac.pitch === 9 && tac.match === 14, 'the tactics pitch shows the nine, no bench beside it (v265: Selection\'s); a match takes the fourteen');
+ok(m5 === '20 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown === 21 && sorted,
+  'the bench\'s first (SWAP HIM), NOT TAKEN, the last bar tapped: they change places -- and the bench and the men not taken each best first (v265)');
+ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s small pitch shows the nine; a match takes the fourteen');
 
 // --- THE PHYSIO: in a career match your side tires more slowly and gets more back at half-time; a little in a simulated
 // game too -------------------------------------------------------------------------------------------------------------

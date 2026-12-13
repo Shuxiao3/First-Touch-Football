@@ -144,7 +144,7 @@ await KP('LAB.on=false');
 ok(lab === 'none', 'in a lab it isn\'t there');
 await b3.close();
 
-// A CAREER: the training pitch's Selection tab, its QUICK SUBS column -- tap a man on the pitch and one on the bench to
+// A CAREER: Gameplan's Team sheet (v311; Selection before), its QUICK SUBS -- tap a man of the nine and one on the bench to
 // pair them; pair him again and the new pair takes the old one's place; ✕ takes one off; up to three. Then the match:
 // your pairs first on the list, nobody tired, and a tap on one is that sub
 const { browser: b4, page: pc, rep: r4 } = await open({ url: 'file://' + copy, papers: 'aside' });   // (a career: its Monday papers put aside)
@@ -153,17 +153,17 @@ await pc.click('#smItems [data-act="new"]'); await pc.waitForTimeout(150); await
 await pc.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await pc.fill('#mgName', 'Sam Okafor'); await pc.fill('#mgClubIn', 'Fenmoor Athletic');
 await pc.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
 if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="answer"]'); await pc.waitForTimeout(40); await pc.click('#storyModal [data-st="phone"]'); await pc.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
-// (v274) GAMEPLAN's Selection: the nine on the pitch, THE BENCH beside them, QUICK SUBS under it. + and a man of each (the
+// (v274) GAMEPLAN's Selection, v311 its Team sheet: the nine, THE BENCH beside them, QUICK SUBS under it. + and a man of each (the
 // pitch and the bench, either first) into the next free row -- the last when all three are planned; a row tapped, its
 // pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF,
 // REMOVE, DONE (no CHANGE); a row moved, the order changed
-await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Selection")'); await pc.waitForTimeout(120);
+await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v311: the Team sheet; Selection before)
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
-  rows: [...document.querySelectorAll('#bpBody .gpQs')].map(e => e.classList.contains('empty') ? '-' : e.querySelector('.slNm').textContent + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
-  head: (document.querySelector('#bpBody .gpHd.qs span') || {}).textContent || '', xi: document.querySelectorAll('#bpBody .tpitch .ptk').length,
+  rows: [...document.querySelectorAll('#bpBody .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
+  head: (document.querySelector('#bpBody .gpHd.qs span') || {}).textContent || '', xi: document.querySelectorAll('#bpBody .shNine .shRow').length,
   bench: (() => { const R = [...document.querySelector('#bpBody .gpList').children], s = R.findIndex(r => r.classList.contains('gpSub')); return (s < 0 ? R : R.slice(0, s)).length; })(),
-  can: document.querySelectorAll('#bpBody .ptk.qpCan').length + '/' + document.querySelectorAll('#bpBody .gpList .selRow.qpCan').length,
-  mode: !!document.querySelector('#bpBody .gpAdd.on'), off: document.querySelectorAll('#bpBody .ptk.offSel').length, lit: document.querySelectorAll('#bpBody .gpList .selRow.qpOn').length,
+  can: document.querySelectorAll('#bpBody .shNine .shRow.qpCan').length + '/' + document.querySelectorAll('#bpBody .gpList .selRow.qpCan').length,
+  mode: !!document.querySelector('#bpBody .gpAdd.on'), off: document.querySelectorAll('#bpBody .shNine .shRow.qpOn').length, lit: document.querySelectorAll('#bpBody .gpList .selRow.qpOn').length,
   paired: document.querySelectorAll('#bpBody .gpList .selRow.paired').length, at: [...document.querySelectorAll('#bpBody .gpQs')].findIndex(e => e.classList.contains('on')),
   pop: (document.querySelector('#bpBody .gpPop .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
   both: [...document.querySelectorAll('#bpBody .gpPop .gpBoth .tplSegB')].map(e => e.textContent + (e.classList.contains('lit') ? '*' : '')).join(),
@@ -171,7 +171,7 @@ const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
 const ids = await pc.evaluate(() => { const d = __MG.d, lu = __MG.ensureLineup(d), R = d.roster, bn = lu.bench.slice(0, 5).map((ri, i) => ({ ri, k: 10 + i - 1, gk: R[ri].role === 'GK' }));
   return { x: lu.atk.map(i => R[i].id), xri: lu.atk, b: bn.filter(x => !x.gk).map(x => R[x.ri].id), bk: bn.filter(x => !x.gk).map(x => x.k), gk: (bn.find(x => x.gk) || {}).k }; });
 const plus = async () => { await pc.click('#bpBody .gpAdd'); await pc.waitForTimeout(80); };
-const tapXi = async i => { await pc.click(`#bpBody .tpitch .ptk[data-ri="${ids.xri[i]}"]`); await pc.waitForTimeout(80); };
+const tapXi = async i => { await pc.click(`#bpBody .shNine .shRow[data-k="${i + 1}"]`); await pc.waitForTimeout(80); };   // (v311: the nine a row each, the keeper first)
 const tapB = async j => { await pc.click(`#bpBody .gpList .selRow[data-k="${ids.bk[j]}"]`); await pc.waitForTimeout(80); };
 const pop = async k => { await pc.click(`#bpBody .gpQs[data-qk="${k}"]`); await pc.waitForTimeout(100); };
 const mg = async (a, extra = '') => { await pc.click(`#bpBody .gpPop [data-mg="${a}"]${extra}`); await pc.waitForTimeout(80); };
@@ -183,7 +183,7 @@ await plus(); await tapXi(5); await tapB(2); const T3 = await tab();
 await plus(); const Tf = await tab(); await tapXi(6); await tapB(3); const T4 = await tab();
 info('Selection tab, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
 ok(noSubs && T0.xi === 9 && T0.bench === 5 && T0.head === 'QUICK SUBS · 0/3' && T0.rows.join() === '-,-,-' && !T0.mode,
-  'no Subs tab: GAMEPLAN\'s Selection, the nine on the pitch, THE BENCH\'s five beside them and QUICK SUBS · 0/3 under it (v285; 0 OF 3 before), three rows to fill');
+  'no Subs tab: GAMEPLAN\'s Team sheet (v311; Selection before), the nine a row each, THE BENCH\'s five beside them and QUICK SUBS · 0/3 under it (v285; 0 OF 3 before), three rows to fill');
 ok(Tm.mode && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.paired === 1 && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === 'QUICK SUBS · 1/3' && T1.rows[0] !== '-',
   '+ : the eight on the pitch and the bench\'s four lit to pick (its keeper not), the first row lit; a man on the pitch then one on the bench: paired into it (' + T1.rows[0] + ')');
 ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T3.head === 'QUICK SUBS · 3/3',
@@ -207,9 +207,9 @@ ok(/^QUICK SUB 2/.test(P0.pop) && P0.togs === 'OFF,OFF,OFF' && P1.togs === 'ON,O
     'v285: MAKE IT BY ITSELF (YOU TAP IT), and on: AT THE NEXT BREAK, the row says AUTO (' + PA.rows[1] + '); off again, gone from the plan; the foot REMOVE and DONE, no CHANGE'); }
 await pop(2); await mg('qpdel'); const T5 = await tab();
 ok(T5.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, qp2]) && T5.rows[2] === '-' && !T5.pop, 'REMOVE: the third gone, its row free again');
-// a row carried onto another: the order changes
+// a row carried onto another: the order changes (v311: the three tiles may sit side by side)
 const ctr = k => pc.$eval(`#bpBody .gpQs[data-qk="${k}"]`, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-{ const A = await ctr(1), B = await ctr(0); await pc.mouse.move(A.x, A.y); await pc.mouse.down(); for(let i = 1; i <= 8; i++){ await pc.mouse.move(A.x, A.y + (B.y - A.y) * i / 8); await pc.waitForTimeout(15); } await pc.mouse.up(); await pc.waitForTimeout(150); }
+{ const A = await ctr(1), B = await ctr(0); await pc.mouse.move(A.x, A.y); await pc.mouse.down(); for(let i = 1; i <= 8; i++){ await pc.mouse.move(A.x + (B.x - A.x) * i / 8, A.y + (B.y - A.y) * i / 8); await pc.waitForTimeout(15); } await pc.mouse.up(); await pc.waitForTimeout(150); }
 const T6 = await tab();
 ok(T6.plan === JSON.stringify([qp2, { off: ids.x[1], on: ids.b[0] }]) && !T6.pop, 'QS2 carried onto QS1: they change order, the pop-up not opened by it');
 // for the match: QS1 with no when (first on the list from the kick-off), QS2 past 60 minutes only
