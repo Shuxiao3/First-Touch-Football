@@ -23694,18 +23694,29 @@
   function shPitchFit(){ shDockMore(); const box=document.querySelector('#bpBody .shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
     const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
-    const P=ts.map(e=>({e, ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
-    const run=side=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, gx=w+4, gy=h+3; let worst=0;
-      const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,y0+h,H-4); };   // (y: his feet -- the tile stands on them)
-      if(!side) for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
+    const P=ts.map(e=>({e, ln:+(e.dataset.ln??-1), ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
+    // mode: none (from their spots), 'line' (from their spots, a line too tall for the box staggered first), 'x' (on from
+    // where the last left them, pushed sideways only)
+    const run=mode=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, o=ts[0].querySelector('.shTO'), up=o?Math.max(0,ts[0].getBoundingClientRect().top-o.getBoundingClientRect().top):0;
+      const gx=w+4, gy=h+up+2, lo=y0+h+up, hi=H-4; let worst=0;   // (v315: his badge stands up off the disc -- it counts, so it never sits on the plate of the man above)
+      const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,lo,hi); };   // (y: his feet -- the tile stands on them)
+      if(mode!=='x') for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
+      if(mode==='line'){ const L={}; for(const q of P) if(q.ln>=0) (L[q.ln]=L[q.ln]||[]).push(q);
+        for(const k in L){ const A=L[k].sort((a,b)=>a.ay-b.ay), n=A.length; if(n<3||(n-1)*gy<=hi-lo) continue;   // (a line that fits, top to bottom, is left to the push)
+          // (v315) A LINE TOO TALL FOR THE PITCH, STAGGERED: the outside men a step up the pitch, the next in a step back,
+          // so each man's neighbours are beside him, not under him -- only two on the same side need the height between them
+          const sd=n===4?[1,-1,-1,1]:A.map((q,i)=>i%2?-1:1), off=gx/2, cx=A.reduce((t,q)=>t+q.ax,0)/n, sp=A[n-1].ay-A[0].ay;
+          const S=clamp(sp,n===4?gy*1.8:gy,hi-lo), c=clamp((A[0].ay+A[n-1].ay)/2,lo+S/2,hi-S/2);
+          const ys=n===4?[c-S/2,c-gy/2,c+gy/2,c+S/2]:A.map((q,i)=>c-S/2+S*i/(n-1));
+          A.forEach((q,i)=>{ q.x=cx+sd[i]*off; q.y=ys[i]; keep(q); }); } }
       for(let it=0; it<80; it++){ worst=0;
         for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, ox=gx-Math.abs(dx), oy=gy-Math.abs(dy);
           if(ox<=0||oy<=0) continue;
-          if(side||ox/gx<oy/gy){ const m=ox/2+.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,ox); a.x-=s*m; b.x+=s*m; }
+          if(mode==='x'||ox/gx<oy/gy){ const m=ox/2+.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,ox); a.x-=s*m; b.x+=s*m; }
           else { const m=oy/2+.1, s=dy>0||(dy===0&&j%2)?1:-1; worst=Math.max(worst,oy); a.y-=s*m; b.y+=s*m; } }
         for(const q of P) keep(q); if(worst<0.5) break; }
-      return worst<0.5&&P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.35); };   // (pushed from where it stood, in the box)
-    if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()) run(true); } }   // (v313: a line too tall for a short pitch even at xs staggers sideways, from where the last push left it)
+      return worst<0.5&&(mode||P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.4)); };   // (pushed from where it stood, in the box; v315: .4 of his height, .35 before -- a line spaced for the badges moves a little further)
+    if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()&&!run('line')) run('x'); } }   // (v313: smaller, then smaller again; v315: then a line too tall staggered, and only then anything still touching pushed sideways)
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
   function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
   addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });
@@ -24021,7 +24032,7 @@
       else if(sp){ r=ovrAt(p,sp.role,sp.pos); fc=fitCls(fitPos(p),sp.role,sp.pos); } else r=p.ovr;
       const on=qm&&!!(sel&&sel.id===p.id), can=qm&&(nine?k>0:bench&&p.role!=='GK'), gk=sp?sp.role==='GK':p.role==='GK';
       let at2=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at2=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
-      return '<div class="selRow shTile '+(sp?'pc':'bn')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+at2+'>'
+      return '<div class="selRow shTile '+(sp?'pc':'bn')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at2+'>'
         +shFaceW(d,p,gk)+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
         +'<span class="shTN">'+(p.inj?'<b class="injX">✚</b>':'')+surname(p.name)+'</span></span>'+shBar(p)+(pl>=0?'<em class="shTQ">QS'+(pl+1)+'</em>':'')+'</div>'; };
     // the nine on the pitch, the keeper first; over the far stand what to do, how many are under 85% and BEST 9

@@ -61,10 +61,15 @@ const apart = (page, sel) => page.evaluate(sel => { const P = document.querySele
 // how far the eight spread across it (seen from the touchline: up and down the screen)
 const apartTiles = page => page.evaluate(() => { const P = document.querySelector('#bpBody .shPf'), pr = P.getBoundingClientRect(), sb = document.querySelector('#bpBody .shStrip').getBoundingClientRect().bottom;
   const E = [...P.querySelectorAll('.shTile.pc')], T = E.map(e => e.getBoundingClientRect());
-  let over = 0, out = 0; for(let i = 0; i < T.length; i++){ const a = T[i]; out = Math.max(out, pr.left - a.left, a.right - pr.right, sb - a.top, a.bottom - pr.bottom);
-    for(let j = i + 1; j < T.length; j++){ const b = T[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++; } }
-  const F = E.filter(e => e.dataset.k !== '0').map(e => e.getBoundingClientRect());
-  return { n: T.length, over, out: Math.round(out), span: F.length ? Math.round(Math.max(...F.map(r => r.bottom)) - Math.min(...F.map(r => r.top))) : 0, sm: P.classList.contains('sm') }; });
+  // (v315: what you see of each man -- his ring, the badge standing up off it and his plate -- not just his tile: a badge on the plate of the man above counts)
+  const V = E.map(e => { const rs = [...e.querySelectorAll('.shFW,.shTO,.shTM')].map(c => c.getBoundingClientRect()).filter(q => q.width); return { left: Math.min(...rs.map(q => q.left)), right: Math.max(...rs.map(q => q.right)), top: Math.min(...rs.map(q => q.top)), bottom: Math.max(...rs.map(q => q.bottom)) }; });
+  let over = 0, out = 0; for(let i = 0; i < T.length; i++){ const a = T[i], va = V[i]; out = Math.max(out, pr.left - a.left, a.right - pr.right, sb - Math.min(a.top, va.top), a.bottom - pr.bottom);
+    for(let j = i + 1; j < T.length; j++){ const b = T[j], vb = V[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++;
+      else if(Math.min(va.right, vb.right) - Math.max(va.left, vb.left) > 0.5 && Math.min(va.bottom, vb.bottom) - Math.max(va.top, vb.top) > 0.5) over++; } }
+  const F = E.filter(e => e.dataset.k !== '0').map(e => e.getBoundingClientRect()), VF = V.filter((v, i) => E[i].dataset.k !== '0');
+  // (v315: room -- how much of the pitch's height his outfield men have, from the strip to the foot, and vspan how much of it they fill, badges up)
+  return { n: T.length, over, out: Math.round(out), span: F.length ? Math.round(Math.max(...F.map(r => r.bottom)) - Math.min(...F.map(r => r.top))) : 0, sm: P.classList.contains('sm'),
+    vspan: VF.length ? Math.round(Math.max(...VF.map(r => r.bottom)) - Math.min(...VF.map(r => r.top))) : 0, room: Math.round(pr.bottom - sb) }; });
 // YOUR MAN'S WINDOW in a match, top right beside the menu: what it says (his number, name, position, how many of its
 // stars are lit, how far its stamina bar is filled) against the man you control, and where it sits among the HUD's chips
 const hudWin = page => page.evaluate(() => { const c = window.__T.controlled(), R = e => e.getBoundingClientRect(), W = R(document.getElementById('rPlayer')), M = R(document.getElementById('menuBtn')), S = R(document.getElementById('stageWrap'));
@@ -333,10 +338,20 @@ for(const [w, h] of SIZES){
     await set('3-4-1', '0.84'); const cpt = await apartTiles(page);
     await set('3-4-1', '1.18'); const wde = await apartTiles(page);
     await set('3-3-2', '0.84'); const c3 = await apartTiles(page); await set('3-3-2', '1.18'); const w3 = await apartTiles(page);
+    // (v315) EVERY SHAPE, with the ball and without: no man on another (his badge and plate counted), none off the pitch
+    const allBad = [], def0 = await page.evaluate(() => window.__MG.d.formDef);
+    for(const ph of ['atk', 'def']){
+      if(ph === 'def' && await page.$('#bpBody [data-ctphase="def"]')){ await page.tap('#bpBody [data-ctphase="def"]'); await page.waitForTimeout(100); }
+      for(const f of await page.evaluate(() => Object.keys(window.__MG.FORMS))){
+        await page.evaluate(([f, ph]) => { const M = window.__MG; M.setCareerForm(M.d, ph, f); M.paintBuilding(); }, [f, ph]); await page.waitForTimeout(40);
+        const t = await apartTiles(page); if(t.over || t.out > 0) allBad.push(f + ' ' + ph + ' ' + JSON.stringify(t)); }
+      if(ph === 'def' && await page.$('#bpBody [data-ctphase="atk"]')){ await page.tap('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(100); } }
+    await page.evaluate(f => { const M = window.__MG; M.setCareerForm(M.d, 'def', f); M.paintBuilding(); }, def0);   // (his shape without the ball as it was)
     await set(d0[0], String(d0[1])); await page.tap('.bpTopBack'); await page.waitForTimeout(80);
+    ok(!allBad.length, w + 'x' + h + ': every shape (' + 16 + '), with the ball and without -- no man on another, his badge and plate counted, none off the pitch (v315; v312-v314 counted the tiles only, and a badge sat on the plate of the man above)' + (allBad.length ? ' -- ' + allBad.slice(0, 4).join('; ') : ''));
     info(w + 'x' + h + ' the pitch: ' + JSON.stringify({ cpt, wde, c3, w3 }));
-    ok(cpt.n === 9 && !cpt.out && !wde.out && !c3.out && !w3.out && !cpt.over && !wde.over && !c3.over && !w3.over && w3.span > c3.span + 4,
-      w + 'x' + h + ': a four across the middle (3-4-1), COMPACT and WIDE -- no tile off the pitch, up in its strip, or on another (v312: shPitchFit' + (cpt.sm || wde.sm ? ', the small tiles' : '') + '); a three (3-3-2), WIDE spreads it ' + c3.span + ' -> ' + w3.span + ' px'
+    ok(cpt.n === 9 && !cpt.out && !wde.out && !c3.out && !w3.out && !cpt.over && !wde.over && !c3.over && !w3.over && (w3.span > c3.span + 4 || w3.span >= c3.span && c3.vspan >= c3.room - 12),
+      w + 'x' + h + ': a four across the middle (3-4-1), COMPACT and WIDE -- no tile off the pitch, up in its strip, or on another (v312: shPitchFit' + (cpt.sm || wde.sm ? ', the small tiles' : '') + '); a three (3-3-2), WIDE spreads it ' + c3.span + ' -> ' + w3.span + ' px' + (w3.span > c3.span + 4 ? '' : ' (v315: COMPACT already fills the pitch, ' + c3.vspan + ' of ' + c3.room + ' px, with every badge clear)')
       + (cpt.over + wde.over + c3.over + w3.over ? ' -- ' + (cpt.over + wde.over + c3.over + w3.over) + ' overlapping' : '')
       + (cpt.out + wde.out ? ' -- off the pitch by ' + Math.max(cpt.out, wde.out) + ' px' : '')); }
   { // A LIST OF PLAYERS SCROLLS (v171: the handoff's J3), never over pages -- a finger up it, no buttons. The market's at
