@@ -163,12 +163,24 @@ ok(dlv.v === dlv.want[0] && dl.v === dlv.want[1] && dl.on && dl.dot && dl.tip ==
   'DEFENDERS ›: the next setting, the row lit with a dot, its note on the right, 1 CHANGED, ALL BACK TO USUAL on (' + JSON.stringify(dl) + ')');
 await page.click('#bpBody .shTi[data-tirow="eng"] .shArr >> nth=0'); await page.waitForTimeout(120);
 ok(await page.$eval('#bpBody .shSide .gpHd b', e => e.textContent) === '2 CHANGED', 'ENGAGE WITH ‹: 2 CHANGED');
+// (v311) WITH THE BALL's pitch: the furthest up the back line goes, dragged
+const pits = await page.evaluate(() => ({ names: [...document.querySelectorAll('#bpBody .shSide .shPitchL')].map(e => e.textContent), n: document.querySelectorAll('#bpBody .shSide .tiPitch').length,
+  atk: [...document.querySelectorAll('#bpBody .shSide .tiPitch.atk .tiL')].map(e => e.dataset.til).join(','), tag: (document.querySelector('#bpBody .shSide .tiTag.dp') || {}).textContent }));
+const dlLoe0 = await K(`[CAREER.data.ti.dl, CAREER.data.ti.loe].join(',')`);
+{ const bx = await page.locator('#bpBody .shSide .tiPitch.atk').boundingBox(), y = bx.y + bx.height / 2;
+  await page.mouse.move(bx.x + bx.width * 0.58, y); await page.mouse.down(); await page.mouse.move(bx.x + bx.width * (70.2 / 99.75), y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200); }
+const dp = await page.evaluate(() => ({ head: document.querySelector('#bpBody .shSide .gpHd b').textContent, tip: (document.querySelector('#bpBody .shTipBox b') || {}).textContent, tag: (document.querySelector('#bpBody .shSide .tiTag.dp') || {}).textContent }));
+const dpv = await K(`[CAREER.data.ti.dp, CAREER.data.ti.dl, CAREER.data.ti.loe].join(',')`);
+ok(pits.names.join('|') === 'WITHOUT THE BALL|WITH THE BALL' && pits.n === 2 && pits.atk === 'dp' && pits.tag === 'BACK LINE UP TO 60 m'
+   && dpv.split(',')[0] === '70' && dpv.split(',').slice(1, 3).join(',') === dlLoe0 && dp.head === '3 CHANGED' && dp.tip === 'BACK LINE UP TO · 70 m' && dp.tag === 'BACK LINE UP TO 70 m',
+  'v311: two pitches, WITHOUT and WITH THE BALL; the back line\'s top dragged from 60 to 70 m (the other two lines stay put), 3 CHANGED, its note on the right (' + JSON.stringify({ pits, dp, dpv }) + ')');
 await page.click('#bpBody .shReset'); await page.waitForTimeout(150);
-const back = await K(`(()=>{ const d=CAREER.data, u=tiDefault(d.style); return TI_KEYS.every(k=>(d.ti[k]||TI_OPTS[k].dflt)===(u[k]||TI_OPTS[k].dflt)); })()`);
-ok(back && (await page.$$('#bpBody .shDotC')).length === 0, 'ALL BACK TO USUAL: every instruction the style\'s usual, no dots');
+const back = await K(`(()=>{ const d=CAREER.data, u=tiDefault(d.style); return TI_KEYS.every(k=>(d.ti[k]||TI_OPTS[k].dflt)===(u[k]||TI_OPTS[k].dflt))&&d.ti.dp===60; })()`);
+ok(back && (await page.$$('#bpBody .shDotC')).length === 0, 'ALL BACK TO USUAL: every instruction the style\'s usual (the back line\'s top 60 m again), no dots');
 // wingers in the shape: their rows open
-await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); return 1; })()`); await page.waitForTimeout(120);
-ok((await page.$$('#bpBody .shTi.off')).length === 0, 'a shape with wingers (3-2-3): the winger rows open');
+await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+{ const w = await page.evaluate(() => ({ off: [...document.querySelectorAll('#bpBody .shTi.off .shTiV')].map(e => e.textContent).join(','), open: ['wmove', 'wwidth'].every(k => !!document.querySelector('#bpBody .shTi[data-tirow="' + k + '"]:not(.off)')), note: (document.querySelector('#bpBody .shTiNone') || {}).textContent || '' }));
+  ok(w.open && w.off === 'NO WIDE MIDS' && /wide midfielders/.test(w.note), 'a shape with wingers (3-2-3): the winger rows open, WIDE MIDS shut (no wide midfielders in it) (' + JSON.stringify(w) + ')'); }
 
 // --- THE FITNESS WARNING'S BUTTON --------------------------------------------------------------------------------------------------
 const fw = await K(`/TO TEAM SHEET/.test(String(fitWarnShow))`);

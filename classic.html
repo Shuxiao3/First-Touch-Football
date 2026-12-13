@@ -1629,6 +1629,8 @@
   .tiL.dl{ background:#e8f6ff; box-shadow:0 0 0 1px #1d5fa8; } .tiL.loe{ background:#fff3d6; box-shadow:0 0 0 1px #b8501f; }
   .tiTag{ transform:translateX(-50%); padding:0 3px; border-radius:2px; font:7px/10px 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; color:#fff; font-weight:400; }
   .tiTag.dl{ bottom:2px; background:#1d5fa8; } .tiTag.loe{ top:2px; background:#b8501f; }
+  .tiL.dp{ background:#e8f6ff; box-shadow:0 0 0 1px #1d5fa8; } .tiTag.dp{ bottom:2px; background:#1d5fa8; }   /* (v311) with the ball: the back line's top */
+  .tiZone{ left:0; top:0; bottom:0; background:repeating-linear-gradient(135deg,rgba(29,95,168,.22) 0 4px,rgba(29,95,168,.1) 4px 8px); }
   .tpBox.l{ left:0; } .tpBox.r{ right:0; }
   /* (v226: THE PITCH UPRIGHT, on the pitch picture put in the Studio (Retro Pixel Soccer Field) -- your goal at the foot, theirs at
      the top, seen from behind your goal: the box holds the picture as big as it goes without stretching it (tvF), and the men stand on it (see
@@ -2772,7 +2774,9 @@
   #bpBody .shT .shDotC{ display:inline-block; width:6px; height:6px; margin-right:4px; vertical-align:1px; border-radius:50%; background:var(--acc); }
   #bpBody .shT .shTiV{ min-width:0; text-align:center; font:700 11px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--ink); }
   #bpBody .shT .shTiNone{ flex:none; padding:2px 4px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); }
-  #bpBody .shT .shI .tiPitch, #bpBody .shT.shI .tiPitch{ height:64px; }
+  #bpBody .shT .shI .tiPitch, #bpBody .shT.shI .tiPitch{ height:40px; }
+  #bpBody .shT.shI .shPitchL{ flex:none; margin:1px 0 -3px; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }   /* (v311) the two pitches' names */
+  #bpBody .shT.shI .tiTag{ font-size:8px; line-height:11px; }
   #bpBody .shT .shTipBox{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:7px 8px; border-radius:var(--rS); background:var(--win); font:12px/1.35 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
   #bpBody .shT .shTipBox b{ display:block; margin-bottom:4px; font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; color:var(--acc); }
   #bpBody .shT .shTipBox.none{ color:var(--dim); }
@@ -4738,6 +4742,7 @@
   // own: see TI_RUNS.) A style picked sets its own (TI_STYLE); change them as you like from there. (Before v112 each spot in a shape had its own. Before v116 how the side played out from the back was one
   // too, BUILD-UP: it comes with the style now -- buildOf.)
   const TI_DL=[15,50], TI_LOE=[30,80], TI_GAP=14;   // where the two lines can go (m from our goal line), and the least room between them
+  const TI_DP=[40,75];   // (v311) and, WITH THE BALL, the furthest up the back line may follow the play (dp)
   const TI_OPTS={
     eng:  {ph:'def', lbl:'ENGAGE WITH', dflt:'fwd', opts:[['fwd','FORWARDS'],['mid','MIDFIELD']],
            tip:{fwd:'The forwards stand on the line of engagement, the midfield between them and the back line.', mid:'The midfield stands on the line of engagement; the forwards play ahead of it, as FORWARDS says.'}},
@@ -4761,14 +4766,12 @@
            tip:{invert:'The wide midfielders come in and play as attacking midfielders do, between their lines, just wider.', bal:'The wide midfielders hold the width, and help in the build-up.', wide:'The wide midfielders stay out on the touchline.', run:'The wide midfielders help build it from the channel, then go up with the forwards and run in behind.'}},
     dover:{ph:'atk', lbl:'DEF OVERLAP', dflt:'final', opts:[['build','IN BUILD-UP'],['final','FINAL THIRD'],['never','NEVER']],
            tip:{build:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 38 m on, a little short of halfway.', final:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 58 m on, well into their half.', never:'The back line never goes past the ball: its outside men stay with it.'}},
-    // (v299) BACK LINE TO: how far up the men who stay at the back may follow the play (TI_PUSH, a share of the pitch's
-    // length); BALANCED is where it was before (60%)
-    dpush:{ph:'atk', lbl:'BACK LINE TO', dflt:'bal', opts:[['deep','OUR HALF'],['half','HALFWAY'],['bal','BALANCED'],['high','HIGH']],
-           tip:{deep:'The back line goes no further than 40 m, ten short of halfway, however far up the play is: safe against a ball over the top, but a long way behind the play.', half:'The back line follows the play up to halfway and no further.', bal:'The back line follows the play up to 60 m, ten past halfway.', high:'The back line follows the play up to 70 m, the edge of their third: it squeezes the play, but leaves the space behind it wide open.'}},
+    // (v299 to v310: BACK LINE TO was a row here, four steps of 40, 50, 60 and 70 m. v311: a line on a pitch, dragged
+    // as the defensive line is: dp, in metres, TI_DP -- see tiPitchHtml)
   };
   const TI_KEYS=Object.keys(TI_OPTS);
-  const TI_PUSH={deep:0.40, half:0.50, bal:0.60, high:0.70};   // (v299: BACK LINE TO's ceilings, x FW: 40, 50, 60 and 70 m)
-  const pushOf=t=>TI_PUSH[ti(t,'dpush')]||0.60;
+  const TI_PUSH={deep:40, half:50, bal:60, high:70};   // (v299 to v310: BACK LINE TO's four steps, in metres -- an old save's become its dp)
+  const pushOf=t=>ti(t,'dp')/PITCH_LEN;   // (v311) the back line's ceiling with the ball, a share of the pitch's length: the line where it's dragged to
   // WITH THE BALL, THE REST (v161: not yours to set): how far the centre-backs, the midfield and the forwards go forward,
   // the same for every side and every style -- the midfield one holding and the rest between their lines, a forward
   // pinning their line and one coming short. What makes a side's play its own with the ball is its style (STYLE_PLAN:
@@ -4789,30 +4792,31 @@
   const BUILD_STYLE={control:'short', direct:'long'};
   const buildOfStyle=s=>BUILD_STYLE[styleKey(s||'neutral')]||'mixed';
   const buildOf=t=>buildOfStyle(TAC[t]&&TAC[t].style);
-  function tiDefault(style){ const o={dl:32, loe:54}; for(const k of TI_KEYS) o[k]=TI_OPTS[k].dflt; return Object.assign(o, TI_STYLE[styleKey(style||'neutral')]||{}); }
+  function tiDefault(style){ const o={dl:32, loe:54, dp:60}; for(const k of TI_KEYS) o[k]=TI_OPTS[k].dflt; return Object.assign(o, TI_STYLE[styleKey(style||'neutral')]||{}); }
   // the two lines kept in range and apart: the one being moved (moved: 'dl' or 'loe') stops TI_GAP short of the other
   function tiLines(o,moved){
     let dl=clamp(Math.round(isFinite(+o.dl)?+o.dl:32),TI_DL[0],TI_DL[1]), loe=clamp(Math.round(isFinite(+o.loe)?+o.loe:54),TI_LOE[0],TI_LOE[1]);
     if(loe-dl<TI_GAP){ if(moved==='dl') dl=loe-TI_GAP; else loe=dl+TI_GAP; }
     if(loe>TI_LOE[1]){ loe=TI_LOE[1]; dl=Math.min(dl,loe-TI_GAP); }
     if(dl<TI_DL[0]){ dl=TI_DL[0]; loe=Math.max(loe,dl+TI_GAP); }
-    o.dl=dl; o.loe=loe; return o; }
+    o.dl=dl; o.loe=loe; o.dp=clamp(Math.round(isFinite(+o.dp)?+o.dp:60),TI_DP[0],TI_DP[1]); return o; }
   // a set as kept (an old save, a club's): every key there, each a setting it can be -- else its style's
   function tiClean(o,style){ const d=tiDefault(style); if(!o||typeof o!=='object') return d;
     for(const k of TI_KEYS){ const v=o[k]; if(TI_OPTS[k].opts.some(op=>op[0]===v)) d[k]=v; }
     if(isFinite(+o.dl)) d.dl=+o.dl; if(isFinite(+o.loe)) d.loe=+o.loe;
+    if(isFinite(+o.dp)) d.dp=+o.dp; else if(TI_PUSH[o.dpush]) d.dp=TI_PUSH[o.dpush];   // (v311: BACK LINE TO's step, as a line)
     return tiLines(d); }
   // each side's, for the match
   const TI={G:tiDefault(), R:tiDefault()};
-  function ti(team,k){ const o=TI[team]; return o&&o[k]!=null ? o[k] : k==='dl'?32 : k==='loe'?54 : TI_OPTS[k]?TI_OPTS[k].dflt:TI_RUNS[k]??null; }   // (v161: a line's runs with the ball, TI_RUNS -- a test may set one on TI to try the engine)
+  function ti(team,k){ const o=TI[team]; return o&&o[k]!=null ? o[k] : k==='dl'?32 : k==='loe'?54 : k==='dp'?60 : TI_OPTS[k]?TI_OPTS[k].dflt:TI_RUNS[k]??null; }   // (v161: a line's runs with the ball, TI_RUNS -- a test may set one on TI to try the engine)
   function tiM(team,k){ return ti(team,k)*MK; }                     // a line, in pitch units
   // THE OLD POSTURE, for the code that still reads one (TAC[team].def): a high press with the forwards pressing up and the
   // line of engagement in their half; a deep block with the back line deep; else a mid block
   function tiPosture(team){ return ti(team,'aline')==='press'&&ti(team,'loe')>=62 ? 'press' : ti(team,'dl')<=24 ? 'lowblock' : 'neutral'; }
   function setTI(team,o){ TI[team]=tiClean(o,TAC[team]&&TAC[team].style); if(TAC[team]) TAC[team].def=tiPosture(team); return TI[team]; }
-  // a setting on the tactics screen: one instruction, or a line dragged (k 'dl' or 'loe', v in metres)
+  // a setting on the tactics screen: one instruction, or a line dragged (k 'dl', 'loe' or 'dp', v in metres)
   function tiSet(o,k,v){ if(!o) return false;
-    if(k==='dl'||k==='loe'){ if(!isFinite(+v)) return false; o[k]=+v; tiLines(o,k); return true; }
+    if(k==='dl'||k==='loe'||k==='dp'){ if(!isFinite(+v)) return false; o[k]=+v; tiLines(o,k); return true; }
     const I=TI_OPTS[k]; if(!I||!I.opts.some(op=>op[0]===v)) return false; o[k]=v; return true; }
   // a side's line settings as its men play them (ROLE: the man's line in the phase -- see roleIn)
   const roleIn=(p,ph)=>{ const s=ph==='atk'?p.slotAtk:p.slotDef; return s?s.role:p.role; };
@@ -4884,23 +4888,30 @@
   function tiBlockAt(o){ const D=o.dl, L=o.loe, a=o.aline||'line', up=x=>a==='conserve'?Math.max(x,45):x;
     return o.eng==='mid' ? {D, M:L, F:up(L+(a==='line'?6:10.5))} : {D, M:D+Math.max(4,(L-D)/2), F:up(L)}; }
   // THE LINES' PITCH: a small one, our goal on the left, to scale -- the defensive line and the line of engagement to drag
-  // (a touch anywhere on it takes the nearer of the two), and the block's three lines as dots where they'd stand
-  function tiPitchHtml(o,ctx,ro){ const pc=m=>(m/PITCH_LEN*100).toFixed(1)+'%', B=tiBlockAt(o);
-    let h='<div class="tiPitch'+(ro?' ro':'')+'" data-tipitch="'+ctx+'"><i class="tiHalf"></i><i class="tiBox l"></i><i class="tiBox r"></i>';
-    for(const [k,m] of [['def',B.D],['mid',B.M],['att',B.F]]) for(const y of [22,50,78]) h+='<i class="tiDot '+k+'" data-tidot="'+k+'" style="left:'+pc(m)+';top:'+y+'%"></i>';
-    for(const k of ['dl','loe']) h+='<i class="tiL '+k+'" data-til="'+k+'" style="left:'+pc(o[k])+'"></i><b class="tiTag '+k+'" data-titag="'+k+'" style="left:'+pc(o[k])+'">'+(k==='dl'?'DEF ':'ENGAGE ')+Math.round(o[k])+' m</b>';
+  // (a touch anywhere on it takes the nearer of the two), and the block's three lines as dots where they'd stand. (v311)
+  // WITH THE BALL (ph 'atk'): one line, the furthest up the back line follows the play (dp), the back line's dots on it
+  // and the ground it may cover shaded
+  const TI_TAG={dl:'DEF ', loe:'ENGAGE ', dp:'BACK LINE UP TO '};
+  const tiTagTxt=(k,m)=>TI_TAG[k]+Math.round(m)+' m';
+  function tiPitchHtml(o,ctx,ro,ph){ const pc=m=>(m/PITCH_LEN*100).toFixed(1)+'%', B=tiBlockAt(o), atk=ph==='atk';
+    let h='<div class="tiPitch'+(ro?' ro':'')+(atk?' atk':'')+'" data-tipitch="'+ctx+'"'+(atk?' data-tiph="atk"':'')+'><i class="tiHalf"></i><i class="tiBox l"></i><i class="tiBox r"></i>';
+    if(atk){ h+='<i class="tiZone" data-tizone style="width:'+pc(o.dp)+'"></i>'; for(const y of [22,50,78]) h+='<i class="tiDot def" data-tidot="dp" style="left:'+pc(o.dp)+';top:'+y+'%"></i>'; }
+    else for(const [k,m] of [['def',B.D],['mid',B.M],['att',B.F]]) for(const y of [22,50,78]) h+='<i class="tiDot '+k+'" data-tidot="'+k+'" style="left:'+pc(m)+';top:'+y+'%"></i>';
+    for(const k of atk?['dp']:['dl','loe']) h+='<i class="tiL '+k+'" data-til="'+k+'" style="left:'+pc(o[k])+'"></i><b class="tiTag '+k+'" data-titag="'+k+'" style="left:'+pc(o[k])+'">'+tiTagTxt(k,o[k])+'</b>';
     return h+'</div>'; }
   // (while one's being dragged: the lines, their figures and the dots, where o has them now)
   function tiPitchPaint(el,o){ const pc=m=>(m/PITCH_LEN*100).toFixed(1)+'%', B=tiBlockAt(o);
-    for(const k of ['dl','loe']){ const l=el.querySelector('[data-til="'+k+'"]'), t=el.querySelector('[data-titag="'+k+'"]'); if(l) l.style.left=pc(o[k]); if(t){ t.style.left=pc(o[k]); t.textContent=(k==='dl'?'DEF ':'ENGAGE ')+Math.round(o[k])+' m'; } }
-    for(const d of el.querySelectorAll('[data-tidot]')) d.style.left=pc(B[{def:'D',mid:'M',att:'F'}[d.dataset.tidot]]); }
+    for(const l of el.querySelectorAll('[data-til]')) l.style.left=pc(o[l.dataset.til]);
+    for(const t of el.querySelectorAll('[data-titag]')){ t.style.left=pc(o[t.dataset.titag]); t.textContent=tiTagTxt(t.dataset.titag,o[t.dataset.titag]); }
+    const z=el.querySelector('[data-tizone]'); if(z) z.style.width=pc(o.dp);
+    for(const d of el.querySelectorAll('[data-tidot]')) d.style.left=pc(d.dataset.tidot==='dp'?o.dp:B[{def:'D',mid:'M',att:'F'}[d.dataset.tidot]]); }
   // (v161 to v283 WITH THE BALL had nothing to set: the panel said what the side did instead, by its style. v284: the wide
   // men's rows and DEF OVERLAP -- a row with a need only for a shape with that spot in it, WITH THE BALL: has, the spots
   // in that shape -- tiHas)
   const tiHas=f=>new Set(POS_OF[f]||[]);
   function tiPanelHtml(o,phase,attr,ro,ctx,back,has){ const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===phase&&(!TI_OPTS[k].need||!has||has.has(TI_OPTS[k].need)));
     let h='<div class="tiPanel'+(ro?' ro':'')+'"><div class="tiHead"><span>TEAM · '+(phase==='atk'?'WITH THE BALL':'WITHOUT THE BALL')+'</span>'+(back||'')+'</div>';
-    if(phase==='def') h+=tiPitchHtml(o,ctx||attr,ro);
+    h+=tiPitchHtml(o,ctx||attr,ro,phase);   // (v311: WITH THE BALL too -- the back line's top)
     for(const k of ks){ const I=TI_OPTS[k], v=o[k]||I.dflt;
       h+='<div class="tiRow" data-tirow="'+k+'"><span class="tiLbl">'+I.lbl+'</span><span class="tiOpts'+(I.opts.length>3?' four':'')+'">'
         +I.opts.map(op=>'<button class="tiOpt'+(op[0]===v?' on':'')+'" data-'+attr+'="'+k+'" data-v="'+op[0]+'"'+(ro?' disabled':'')+'>'+op[1]+'</button>').join('')+'</span></div>'; }
@@ -13013,7 +13024,7 @@
       const tt=clamp((uB-600)/1500,0,1), gFar=420+140*clamp(S.upKs,0,2);
       uCB=uB-(60+(gFar-60)*tt)*SP.restK;                     // ~level with the ball in our third .. 17-28 m behind it in theirs (as many as they've left up)
       if(uB>FW/3) uCB=Math.min(uCB,uTop-70);                // goal-side of any man they leave up
-      const cap=pushOf(team); uCB=clamp(uCB,200,FW*cap);                    // (v299: as high as BACK LINE TO lets it -- it was always 60%)
+      const cap=pushOf(team); uCB=clamp(uCB,200,FW*cap);                    // (v299: as high as BACK LINE TO lets it -- it was always 60%. v311: the line dragged)
       if(c===gkHold) uCB=Math.max(uCB,FW*0.28);                              // (the keeper about to go LONG: the back line up behind it, for the second ball)
       const n=defs.length, hs=(n>=3?440-170*bt:380-150*bt)*wf, cy=YC+(B.y-YC)*(0.12+0.13*bt), bsd=Math.sign(B.y-YC);
       // a centre-back told to STAY BACK sits a few yards deeper; one told to PUSH UP closes the gap to the play in the
@@ -23848,7 +23859,8 @@
   function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), has=tiHas(formForCareer(d,'atk'));
     const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
     const ks=ph=>TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), all=[...ks('atk'),...ks('def')], nk=all.includes(tiNoteK)&&live(tiNoteK)?tiNoteK:null;
-    const linesMoved=Math.round(o.dl)!==Math.round(U.dl)||Math.round(o.loe)!==Math.round(U.loe), nChg=all.filter(k=>live(k)&&cur(k)!==usual(k)).length+(linesMoved?1:0);
+    const linesMoved=Math.round(o.dl)!==Math.round(U.dl)||Math.round(o.loe)!==Math.round(U.loe), dpMoved=Math.round(o.dp)!==Math.round(U.dp);   // (v311: the back line's top a change of its own)
+    const nChg=all.filter(k=>live(k)&&cur(k)!==usual(k)).length+(linesMoved?1:0)+(dpMoved?1:0);
     const vl=(k,v)=>{ const x=TI_OPTS[k].opts.find(q=>q[0]===v); return x?x[1]:v; };
     const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k), n=I.opts.length, i=Math.max(0,I.opts.findIndex(x=>x[0]===v)), ch=ok&&v!==usual(k);
       return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL">'+(ch?'<i class="shDotC" title="changed from the usual"></i>':'')+I.lbl+'</span>'
@@ -23860,9 +23872,12 @@
       +(ph==='atk'&&gone.length?'<div class="shTiNone">'+gone.map(x=>x==='W'?'The winger rows open with a shape that has wingers.':'The wide-mid row opens with a shape that has wide midfielders.').join(' ')+'</div>':'')+'</div>';
     const sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1], I=nk&&TI_OPTS[nk];
     const tip=I?'<div class="shTipBox"><b>'+I.lbl+' · '+vl(nk,cur(nk))+'</b>'+I.tip[cur(nk)]+'<span class="shUsual">'+(cur(nk)===usual(nk)?'The usual for '+sty+'.':'Usual for '+sty+': '+vl(nk,usual(nk))+'.')+'</span></div>'
-      :'<div class="shTipBox none">Tap a row for what it does. On the pitch, drag the back line or the line you engage at.</div>';
+      :tiNoteK==='dp'?'<div class="shTipBox"><b>BACK LINE UP TO · '+Math.round(o.dp)+' m</b>The furthest up the back line goes with the ball: higher stays close to the play, deeper is safe from a ball over the top.'
+        +'<span class="shUsual">'+(dpMoved?'Usual for '+sty+': '+Math.round(U.dp)+' m.':'The usual for '+sty+'.')+'</span></div>'
+      :'<div class="shTipBox none">Tap a row for what it does. Drag the lines on the pitches: without the ball, the back line and where you engage; with it, the furthest up the back line goes.</div>';
     return '<div class="tacB1 tacMt tplPage shT shI"><div class="tbMain tplBox"><div class="shC1">'+col('atk','WITH THE BALL')+'</div><div class="shC2">'+col('def','WITHOUT THE BALL')+'</div>'
-      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide"><div class="gpHd"><span>THE LINES</span><b>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</b></div>'+tiPitchHtml(o,'cti',false)+tip
+      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide"><div class="gpHd"><span>THE LINES</span><b>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</b></div>'
+      +'<span class="shPitchL">WITHOUT THE BALL</span>'+tiPitchHtml(o,'cti',false)+'<span class="shPitchL">WITH THE BALL</span>'+tiPitchHtml(o,'cti',false,'atk')+tip
       +'<button class="tplBtn shReset" data-mg="tiusual"'+(nChg?'':' disabled')+'>ALL BACK TO USUAL</button></div></div></div></div>'; }
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
@@ -25992,11 +26007,11 @@
     const setOf=ctx=>ctx==='cti'?(CAREER&&CAREER.data&&CAREER.data.ti):ctx==='mti'?TI.G:null;
     const at=(el,x)=>{ const r=el.getBoundingClientRect(); return clamp((x-r.left)/Math.max(1,r.width),0,1)*PITCH_LEN; };
     addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('.tiPitch[data-tipitch]:not(.ro)'); if(!el||e.button>0) return;
-      const o=setOf(el.dataset.tipitch); if(!o) return; const m=at(el,e.clientX), k=Math.abs(m-o.dl)<=Math.abs(m-o.loe)?'dl':'loe';
+      const o=setOf(el.dataset.tipitch); if(!o) return; const m=at(el,e.clientX), k=el.dataset.tiph==='atk'?'dp':Math.abs(m-o.dl)<=Math.abs(m-o.loe)?'dl':'loe';   // (v311: WITH THE BALL's pitch has the one line)
       st={el, id:e.pointerId, o, k, ctx:el.dataset.tipitch}; tiSet(o,k,m); tiPitchPaint(el,o); e.preventDefault(); });
     addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); tiSet(st.o,st.k,at(st.el,e.clientX)); tiPitchPaint(st.el,st.o); },{passive:false});
     const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null;
-      if(s.ctx==='cti'){ const d=CAREER&&CAREER.data; if(d){ mgSave(d); paintCareerRight(d); } }
+      if(s.ctx==='cti'){ const d=CAREER&&CAREER.data; tiNoteK=s.k==='dp'?'dp':tiNoteK==='dp'?null:tiNoteK; if(d){ mgSave(d); paintCareerRight(d); } }   // (v311: the back line's top dragged, its note)
       else { TAC.G.def=tiPosture('G'); keepTI('G'); renderMatchTac(); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there

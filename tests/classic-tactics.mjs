@@ -141,7 +141,7 @@ let pn = await panel();
 const wb = await page.evaluate(() => { const P = document.querySelector('#cTacRight .tiPanel'); return P ? { text: P.innerText.replace(/\s+/g, ' '), opts: P.querySelectorAll('[data-cti]').length, go: !!P.querySelector('.tiGoDef[data-ctphase="def"]') } : null; });
 info('with the ball: ' + (wb && wb.text));
 ok(ib0.ins && ib0.menus && !ib0.btn && !ib0.best && !ib0.card && ib1.card && ib1.back && ib1.lit && !ib1.ins && ib1.menus && !ib1.flips && ibB.ins && !ibB.card && !ibB.lit
-   && pn && /WITH THE BALL/.test(pn.head) && !pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP,BACK LINE TO' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
+   && pn && /WITH THE BALL/.test(pn.head) && pn.pitch && String(pn.rows) === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && pn.on.includes('wmove=bal') && pn.on.includes('dover=final') && wb && !wb.go,
   'v285: the instructions in the right column from the start (no INSTRUCTIONS button, no BEST 9 here), the menus in the middle; a man tapped: his card in their place, ◀ INSTRUCTIONS over it (nothing on it turns it over), the man lit; ◀ INSTRUCTIONS: they\'re back -- with the ball (v284) the wingers\' rows for this shape, wingers in it, and DEF OVERLAP: ' + (pn && pn.rows.join(', ')) + ' -- ' + (pn && pn.on.join(' ')));
 await cti('wmove', 'feet'); await cti('dover', 'build'); d = await save();
 ok(d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
