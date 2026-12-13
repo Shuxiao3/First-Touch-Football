@@ -2745,6 +2745,67 @@
     font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; text-shadow:0 0 2px #000, 0 0 1px #000; box-shadow:0 0 0 1px var(--ol); cursor:pointer; }
   #bpBody .shT .shDot.tired{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--warn); } #bpBody .shT .shDot.inj{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--bad); }
   #bpBody .shT .shDot.lt{ color:#121a33; text-shadow:none; }
+  #bpBody .shT .shDot.on{ box-shadow:0 0 0 1px var(--ol), 0 0 0 4px var(--acc); z-index:2; }   /* (v311) the man SWAP HIM picked */
+  #bpBody .shT .shArm{ flex:none; display:flex; align-items:center; gap:6px; padding:5px 6px 5px 8px; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .shT .shArm span{ flex:1 1 auto; min-width:0; font:11px/1.25 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  #bpBody .shT .shArm b{ display:block; font:700 12px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .shT .shArm .tplBtn{ flex:none; height:28px; min-height:28px; margin:0; padding:0 10px; font-size:11px; }
+  /* (v311) A MAN'S CARD over the team sheet: his kit | fitness, the six, the buttons | where he plays */
+  #bpBody .shPop{ z-index:9; }
+  #bpBody .shCard{ width:min(640px, 97%); max-height:calc(100% - 8px); display:flex; gap:0; padding:0; overflow:hidden; background:var(--win); }
+  #bpBody .shKit{ width:128px; flex:none; display:flex; flex-direction:column; background:#1b2547; }
+  #bpBody .shKitUp{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:7px 8px 0; background:var(--kit); box-shadow:inset 0 -3px 0 rgb(0 0 0 / .22); }
+  #bpBody .shKitDn{ flex:none; display:flex; flex-direction:column; gap:4px; padding:5px 8px 8px; }
+  #bpBody .shKitTop{ display:flex; justify-content:space-between; align-items:flex-start; }
+  #bpBody .shKitR{ display:flex; flex-direction:column; align-items:center; padding:3px 6px 2px; border-radius:var(--rS); background:rgb(11 15 30 / .62); line-height:1; }
+  #bpBody .shKitR b{ font:700 24px/1 'Roboto Condensed','FTC Dot',sans-serif; color:#ffb366; }
+  #bpBody .shKitR i{ font:700 9px/1.25 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; color:var(--ink); white-space:nowrap; }
+  #bpBody .shKitNo{ font:700 18px/1 'Roboto Condensed','FTC Dot',sans-serif; color:rgb(255 255 255 / .6); text-shadow:0 1px 0 rgb(0 0 0 / .35); }
+  #bpBody .shKit.lt .shKitNo{ color:rgb(11 15 30 / .55); text-shadow:none; }
+  #bpBody .shKitBody{ flex:1 1 auto; min-height:46px; display:flex; align-items:flex-end; justify-content:center; padding-top:4px; }
+  #bpBody .shKitBody .cardBody{ width:auto; height:100%; max-height:84px; padding:0; margin:0; background:none; box-shadow:none; border:0; border-radius:0; }
+  #bpBody .shKitNm{ display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center; min-width:0; }
+  #bpBody .shKitNm b{ max-width:100%; font:700 14px/1.15 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .shKitNm > span{ font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  #bpBody .shKitNm .stars{ font-size:11px; }
+  #bpBody .shKit .pkRow{ justify-content:center; margin:0; }
+  #bpBody .shCardM{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; padding:7px 10px 8px; }
+  #bpBody .shFitB{ flex:none; padding:5px 8px 2px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); --fc:var(--good); }
+  #bpBody .shFitB.mid{ --fc:var(--warn); } #bpBody .shFitB.low, #bpBody .shFitB.inj{ --fc:var(--bad); }
+  #bpBody .shFitT{ display:flex; align-items:baseline; gap:6px; }
+  #bpBody .shFitL{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.12em; color:var(--ink2); }
+  #bpBody .shFitW{ flex:1 1 auto; min-width:0; font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .shFitN{ flex:none; font:700 22px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); }
+  #bpBody .shFitBar{ position:relative; height:12px; margin-top:3px; border-radius:3px; background:var(--ol); box-shadow:inset 0 0 0 1px var(--row); }
+  #bpBody .shFitBar i{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--fc); box-shadow:inset 0 4px 0 rgb(255 255 255 / .28); }
+  #bpBody .shFitBar u{ position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--ink); } #bpBody .shFitBar u.lo{ opacity:.5; }
+  #bpBody .shFitTk{ position:relative; height:10px; font:8px/10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); } #bpBody .shFitTk span{ position:absolute; transform:translateX(-50%); }
+  #bpBody .shSix{ flex:0 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:2px; }
+  #bpBody .shSixG{ flex:none; border-radius:var(--rS); }
+  #bpBody .shSixG.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .shSixR{ width:100%; height:20px; display:grid; grid-template-columns:70px minmax(0,1fr) 28px 10px; align-items:center; gap:7px; padding:0 7px; border:0; border-radius:var(--rS); background:transparent; color:var(--ink2); text-align:left; cursor:pointer; }
+  #bpBody .shSixG:not(.on) .shSixR:hover{ background:var(--win); }
+  #bpBody .shSixN{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; }
+  #bpBody .shSixBar{ height:7px; border-radius:2px; background:var(--ol); } #bpBody .shSixBar i{ display:block; height:100%; border-radius:2px; }
+  #bpBody .shSixR b{ text-align:right; font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .shChev{ font-size:9px; color:var(--rimLo); } #bpBody .shSixG.on .shChev{ color:var(--acc); }
+  #bpBody .shSixP{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:3px 14px; padding:1px 25px 6px 14px; } #bpBody .shSixP.one{ grid-template-columns:minmax(0,1fr); }
+  #bpBody .shSixP > div{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  #bpBody .shSixPT{ display:flex; justify-content:space-between; gap:4px; font:11px/1.15 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); white-space:nowrap; } #bpBody .shSixPT b{ font-weight:700; }
+  #bpBody .shSixPB{ height:3px; background:var(--ol); } #bpBody .shSixPB i{ display:block; height:100%; }
+  #bpBody .shCardBtns{ flex:none; margin-top:auto; display:flex; gap:6px; }
+  #bpBody .shCardBtns .tplBtn{ flex:1 1 0; min-width:0; height:30px; min-height:30px; margin:0; padding:0 6px; justify-content:center; font-size:11px; white-space:nowrap; }
+  #bpBody .shCardR{ width:106px; flex:none; display:flex; flex-direction:column; gap:4px; padding:7px 8px 8px 0; }
+  #bpBody .shCardRH{ flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; font:700 9px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
+  #bpBody .shX{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  #bpBody .shWhere{ position:relative; flex:1 1 auto; min-height:150px; border-radius:var(--rS); overflow:hidden; background:repeating-linear-gradient(180deg,#3e9a3c 0 12.5%,#47a845 12.5% 25%); box-shadow:0 0 0 2px var(--ol); }
+  #bpBody .shWhere::before{ content:''; position:absolute; inset:4px; border:2px solid rgb(255 255 255 / .7); }
+  #bpBody .shWh{ position:absolute; left:4px; right:4px; top:calc(50% - 1px); height:2px; background:rgb(255 255 255 / .7); }
+  #bpBody .shSpot{ position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; }
+  #bpBody .shSpot b{ min-width:24px; height:18px; padding:0 3px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:4px; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; box-shadow:0 0 0 1px var(--ol); }
+  #bpBody .shSpot i{ font:700 7px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; color:#fff; text-shadow:0 0 2px #000, 0 0 2px #000; }
+  #bpBody .shSpot.now b{ box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--ol); }
+  #bpBody .shSpot.f0 b{ background:#7fe08c; color:#0b2a12; } #bpBody .shSpot.f1 b{ background:#d9e86a; color:#2a2a00; } #bpBody .shSpot.f2 b{ background:#ffd84a; color:#2a1a00; } #bpBody .shSpot.f3 b{ background:#ff6d5e; color:#2a0800; }
   #bpBody .shT .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
   #bpBody .shT .shCardFt{ flex:none; display:flex; align-items:center; gap:6px; }
   #bpBody .shT .shCardFt span{ flex:1 1 auto; min-width:0; font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
@@ -23830,11 +23891,9 @@
       +'<div class="shQsList">'+qs+'</div></div>';
     // the right: the man picked's card -- or the shape small and upright, the numbers, BEST 9 and the three steppers
     let c3;
-    if(pp){ cardSide='rate'; c3='<div class="gpRightV"><button class="tplBtn tacBack" data-mg="gpunpick"><i class="hic" data-ic="back"></i>TEAM SHEET</button><div class="tacCard" id="cTacRight">'+tbCard(d,pri,ph,true)+'</div>'
-      +'<div class="shCardFt"><span>Tap another man: they swap.</span><button class="tplBtn" data-mg="gpcard" data-pid="'+pp.id+'">SQUAD CARD ▸</button></div></div>'; }
-    else { const kit=careerKit(d), shirt=kit?kit[0]:'#2f6bd6', gkTop=keeperKit(kit)[0], nine=[...S.keys()].filter(ri=>R[ri]);
+    { const kit=careerKit(d), shirt=kit?kit[0]:'#2f6bd6', gkTop=keeperKit(kit)[0], nine=[...S.keys()].filter(ri=>R[ri]);
       const dots=nine.map(ri=>{ const p=R[ri], sp=S.get(ri), c=condOf(p), gk=sp.role==='GK';
-        return '<button class="shDot'+(gk?' gk':'')+(shLight(gk?gkTop:shirt)?' lt':'')+(c<FIT_OK?' tired':'')+(p.inj?' inj':'')+'" data-tac="'+(gk?'gk':'field')+'" data-ri="'+ri+'" style="left:'+sp.x+'%;top:'+sp.y+'%;--kit:'+(gk?gkTop:shirt)+'" aria-label="#'+(p.num||'')+' '+mgEsc(surname(p.name))+'">'+(p.num||'')+'</button>'; }).join('');
+        return '<button class="shDot'+(gk?' gk':'')+(shLight(gk?gkTop:shirt)?' lt':'')+(c<FIT_OK?' tired':'')+(p.inj?' inj':'')+(ri===pri?' on':'')+'" data-tac="'+(gk?'gk':'field')+'" data-ri="'+ri+'" style="left:'+sp.x+'%;top:'+sp.y+'%;--kit:'+(gk?gkTop:shirt)+'" aria-label="#'+(p.num||'')+' '+mgEsc(surname(p.name))+'">'+(p.num||'')+'</button>'; }).join('');
       const avg=nine.reduce((a,ri)=>{ const sp=S.get(ri); return a+ovrAt(R[ri],sp.role,sp.pos); },0)/Math.max(1,nine.length);
       const fit=nine.reduce((a,ri)=>a+condOf(R[ri]),0)/Math.max(1,nine.length), under=nine.filter(ri=>condOf(R[ri])<FIT_OK).length;
       const form=ph==='def'?d.formDef:d.formation, wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1];
@@ -23846,15 +23905,46 @@
         +'<span class="shUnder'+(under?'':' ok')+'">'+(under?under+' under '+Math.round(FIT_OK*100)+'%':'All fresh')+'</span><span class="mtGap"></span>'
         +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div></div>'
         +(tacNote?'<div class="tacWarn">'+tacNote+'</div>':'')
-        +'<div class="shSteps">'+step('form','SHAPE',form)+step('width','WIDTH',wl)+step('style','STYLE',sl)+'</div>'; }
-    const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN):'';
+        +(pp?'<div class="shArm"><span><b>⇅ '+tagN(pp.id)+'</b>Tap another man: they swap.</span><button class="tplBtn" data-mg="gpunpick">CANCEL</button></div>'   // (v311: SWAP HIM on his card -- the steppers wait)
+          :'<div class="shSteps">'+step('form','SHAPE',form)+step('width','WIDTH',wl)+step('style','STYLE',sl)+'</div>'); }
+    if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
+    const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN):MGUI.shCard!=null&&!qm?shCardHtml(d,MGUI.shCard):'';
     return '<div class="tacB1 tacMt tplPage shT"><div class="tbMain tplBox"><div class="shC1">'+c1+'</div><div class="shC2">'+c2+'</div>'
-      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide'+(pp?' card':'')+'">'+c3+'</div></div></div>'+pop+'</div>'; }
+      +'<div class="tbRight shC3"><div class="mtPanel gpR shSide">'+c3+'</div></div></div>'+pop+'</div>'; }
   // SHAPE, WIDTH or STYLE a step on (dir 1) or back (-1), round from the last to the first
   function sheetStep(d,k,dir){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk', wrap=(n,i)=>((i%n)+n)%n;
     if(k==='form'){ const all=Object.keys(FORMS).filter(f=>!(ph==='def'?ATK_ONLY:DEF_ONLY).includes(f)), i=all.indexOf(ph==='def'?d.formDef:d.formation); setCareerForm(d,ph,all[wrap(all.length,i+dir)]); return; }
     if(k==='width'){ const i=WIDTHS.findIndex(x=>x[2]===widthSnap(d.width[ph])); setCareerWidth(d,ph,WIDTHS[wrap(WIDTHS.length,i+dir)][2]); return; }
     if(k==='style'){ const i=STYLE_LIST.findIndex(t=>t[0]===styleKey(d.style)), t=STYLE_LIST[wrap(STYLE_LIST.length,i+dir)]; d.style=setStyle('G',t[0]); d.ti=tiDefault(d.style); mgSave(d); mgRerender(); } }
+  // (v311) A MAN'S CARD, popped up over the team sheet (the design canvas's E1): him on his kit with his rating where he
+  // plays; his FITNESS up top, big, marked at 85% (FIT_OK: the pre-match warning) and 65%; the six a row each -- one
+  // tapped opens what it's made of where it is (sixOpen: it stays open for the next man); where he plays, his rating at
+  // every spot; SWAP HIM (the rows then show the swap: tap the other man), QUICK SUB (him in a planned sub) and his squad
+  // card. No form or mood: what matters picking a side is his legs and what he can do
+  const SH_WHERE=[['ST','ATT',50,11],['W','ATT',19,20],['AM','MID',50,30],['WM','MID',19,42],['CM','MID',50,46],['DM','MID',50,59],['FB','DEF',19,71],['CB','DEF',50,74]];
+  function shCardHtml(d,ri){ const p=d.roster[ri]; if(!p) return ''; const lu=ensureLineup(d), L=selList(lu), k=L.indexOf(ri), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N);
+    const ph=tacPhase==='def'?'def':'atk', sp=sheetSpots(d,ph).get(ri), gk=sp?sp.role==='GK':p.role==='GK', kit=careerKit(d), top=gk?keeperKit(kit)[0]:(kit?kit[0]:'#2f6bd6');
+    const r=sp?ovrAt(p,sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', sty=styleOf(p), st=mgStats(p), c=condOf(p), worn=wearOf(p)>=WEAR_SHOW;
+    const fk=p.inj?'inj':shFitC(c), fw=p.inj?'✚ Injured · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+' to go'
+      :(c>=FIT_OK?'Fresh: ready to start':c>=0.65?'Under 85%: he may tire early':'Under 65%: he’ll tire fast')+(worn?' · worn down':'');
+    const G=p.role==='GK'?SIX_GK:SIX, w=v=>((clamp(v,1,10)-1)/9*100).toFixed(0)+'%';
+    const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, on=sixOpen===key, col=sixCol(v);
+      return '<div class="shSixG'+(on?' on':'')+'"><button class="shSixR" data-six="'+key+'" aria-expanded="'+on+'"><span class="shSixN">'+name.toUpperCase()+'</span><span class="shSixBar"><i style="width:'+w(v)+';background:'+col+'"></i></span><b style="color:'+col+'">'+v.toFixed(1)+'</b><span class="shChev">'+(on?'▾':'▸')+'</span></button>'
+        +(on?'<div class="shSixP'+(ks.length<2?' one':'')+'">'+ks.map(x=>{ const y=+st[x]||0, cy=sixCol(y); return '<div><span class="shSixPT"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+cy+'">'+y.toFixed(1)+'</b></span><span class="shSixPB"><i style="width:'+w(y)+';background:'+cy+'"></i></span></div>'; }).join('')+'</div>':'')+'</div>'; }).join('');
+    const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?sp.pos:null;
+    const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=ovrAt(p,role,pos);
+      return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
+    const qsOk=(k>0&&k<n8)||(k>=n8&&k<nb&&p.role!=='GK'&&!p.inj);
+    return '<div class="gpPop shPop" data-mg="shcardx"><div class="shCard tplBox" data-mg="qpstay" role="dialog" aria-label="'+mgEsc(p.name)+'">'
+      +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
+      +'<div class="shKitBody">'+bodyImg({lookKey:p.id},gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
+      +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age+'</span>'+(p.role!=='GK'?starsHtml(careerStars(p),true):'')+'</div>'+perkChips(careerPerks(p))+'</div></div>'
+      +'<div class="shCardM"><div class="shFitB '+fk+'"><div class="shFitT"><span class="shFitL">FITNESS</span><span class="shFitW">'+fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
+      +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i><u style="left:'+Math.round(FIT_OK*100)+'%"></u><u class="lo" style="left:65%"></u></div><div class="shFitTk"><span style="left:'+Math.round(FIT_OK*100)+'%">'+Math.round(FIT_OK*100)+'</span><span style="left:65%">65</span></div></div>'
+      +'<div class="shSix">'+six+'</div>'
+      +'<div class="shCardBtns"><button class="tplBtn pri" data-mg="shswap" data-k="'+k+'"'+(k<0?' disabled':'')+'>⇅ SWAP HIM</button><button class="tplBtn" data-mg="shqs" data-k="'+k+'"'+(qsOk?'':' disabled')+'>QUICK SUB</button><button class="tplBtn" data-mg="gpcard" data-pid="'+p.id+'">SQUAD CARD</button></div></div>'
+      +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" data-mg="shcardx" aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
+      +'</div></div>'; }
   // INSTRUCTIONS: a row a setting, ‹ value › (round from the last to the first); a row tapped, its note on the right
   function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), has=tiHas(formForCareer(d,'atk'));
     const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
@@ -23925,7 +24015,8 @@
   // (v262) a swap that would put a man who's hurt in the nine or on the bench: him, else null
   function selHurtIn(d,from,to){ const lu=ensureLineup(d), L=selList(lu), nb=Math.min(L.length,1+lu.atk.length+BENCH_N), R=d.roster, a=R[L[from]], b=R[L[to]];
     return to<nb&&a&&a.inj?a:from<nb&&b&&b.inj?b:null; }
-  function selTap(d,k){ if(MGUI.selPick==null){ MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }   // (v274: GAMEPLAN's Selection, the pitch's men too: see gpSelTap)
+  function selTap(d,k){ if(MGUI.selPick==null){ if(curBldg==='plan'&&curTab.plan==='Team sheet'){ const ri=selList(ensureLineup(d))[k]; if(ri!=null){ MGUI.shCard=ri; MGUI.qpSel=null; rerenderOffice(); } return; }   // (v311: the team sheet -- his card; SWAP HIM on it picks him)
+      MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }   // (v274: GAMEPLAN's Selection, the pitch's men too: see gpSelTap)
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(sheetMove(d,from,k)) mgSave(d); rerenderOffice(); }
   function rerenderOffice(){ if(curBldg==='plan'||curBldg==='squad') paintBuilding(); }
@@ -25838,7 +25929,11 @@
       case 'dbuy': case 'dout': { const err=placeStart(d,ds.id,a==='dbuy'); if(err) say(err,'var(--bad)'); else return; break; }
       case 'scoutgrp': { const err=mgScoutGroup(d,+ds.t,ds.r); say(err||'Your scouts have reported back: see Reports.',err?'var(--bad)':'var(--good)'); break; }
       case 'best8': mgAutoLineup(d); statViewRi=null; MGUI.selPick=null; say('Your best nine are picked.','var(--good)'); break;
-      case 'gpunpick': MGUI.gpPick=null; MGUI.gpLast=null; MGUI.selPick=null; break;   // (v285: ◀ from a man's card on GAMEPLAN, back to the instructions or the men not taken)
+      case 'gpunpick': MGUI.gpPick=null; MGUI.gpLast=null; MGUI.selPick=null; MGUI.shCard=null; break;
+      case 'shcardx': MGUI.shCard=null; break;   // (v311: his card closed -- ✕, or a tap off it)
+      case 'shswap': { const k=+ds.k; MGUI.shCard=null; MGUI.selPick=k>=0?k:null; MGUI.qpSel=null; break; }   // (v311: SWAP HIM -- the rows show the swap; tap the other man)
+      case 'shqs': { const lu=ensureLineup(d), L=selList(lu), k=+ds.k, p=d.roster[L[k]], n8=1+lu.atk.length; MGUI.shCard=null; if(!p) break;
+        MGUI.qpMode=true; MGUI.qpAt=null; MGUI.selPick=null; MGUI.qpSel={side:k<n8?'xi':'bench', id:p.id}; break; }   // (v311: QUICK SUB -- him in the plan's next sub, the other man to tap)   // (v285: ◀ from a man's card on GAMEPLAN, back to the instructions or the men not taken)
       case 'qpick': { if(MGUI.selPick!=null){ const k=+ds.k; if(MGUI.selPick===k) MGUI.selPick=null; else { const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); } break; }   // (v158: a man picked to move: this is where he goes)
         const side=ds.side, id=+ds.qid, sel=MGUI.qpSel;            // (the Selection tab's quick subs: see mgSelectTab)
         if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===id?null:{side,id}; break; }
@@ -25848,7 +25943,7 @@
       case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; break;
       case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; break; }   // (v311: an empty tile, that one planned)
       case 'shlist': MGUI.shList=ds.v==='rest'?'rest':'bench'; MGUI.selPick=MGUI.selPick!=null&&MGUI.selPick<1+ensureLineup(d).atk.length?MGUI.selPick:null; break;   // (v311: THE BENCH or the men NOT TAKEN)
-      case 'gpcard': { const q=d.roster.find(x=>x.id===pid); if(!q) break; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q.id; mgSide='rate'; paintBuilding(); return; }   // (v311: the team sheet's card, to his squad card: his deal and talks)
+      case 'gpcard': { const q=d.roster.find(x=>x.id===pid); if(!q) break; MGUI.shCard=null; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q.id; mgSide='rate'; paintBuilding(); return; }   // (v311: the team sheet's card, to his squad card: his deal and talks)
       case 'tiusual': d.ti=tiDefault(d.style); tiNoteK=null; say('Your instructions are back to the usual for '+(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1].toLowerCase()+'.','var(--good)'); break;   // (v311)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
@@ -25934,7 +26029,7 @@
   document.getElementById('careerHub').addEventListener('click',e=>{
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){
-      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
+      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
     if(e.target.closest('#bpMsg')){ document.getElementById('bpMsg').classList.remove('on'); return; }
     const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; paintBuilding(); return; }
     const cd=e.target.closest('[data-cside]'); if(cd){ cardSide=cd.dataset.cside; paintBuilding(); return; }
