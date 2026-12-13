@@ -3541,6 +3541,11 @@
     dribTouch:{val:11,min:0,max:40,step:0.5,label:'Dribbling: touch each stride (px)',hint:'(v208) How far out in front of his feet each stride\'s knock takes the ball, running with it, at Dribbling 5.5: 1.5 times as far at 1, 0.4 times at 10. It is straight back (Dribbling: back at his feet). At 5.5 it goes as far, and is back as quick, as every man\'s touch did before v208, whatever his Dribbling.'},
     dribSprint:{val:6,min:0,max:20,step:0.5,label:'Dribbling: knocked on flat out (px)',hint:'(v208) How much further a knock goes flat out, or getting going (the pace he has picked up since his last touch), at Dribbling 1. About a third of it at 5.5, none at 10.'},
     dribBack:{val:6,min:1,max:16,step:0.5,label:'Dribbling: back at his feet (a second)',hint:'(v208) How quickly a ball out from his feet (one he has just got back, taken where it was) comes back to where it sits, at Dribbling 5.5: 0.6 times as quick at 1, 1.6 times at 10. A stride\'s knock comes back 6.7 times as quick again.'},
+    // (v303) WHERE IT SITS: off his feet standing, and how much closer in at pace. v302 had it 12 px further out flat out
+    // (+12 at 300 px/s: carryIn -12), riding a stride ahead once its spring was damped against his pace (the Trap Lab
+    // sheet's G); before that his pace dragged it back against his legs and, flat out, inside them
+    carryGap:{val:5,min:0,max:16,step:0.5,label:'Dribbling: ball off his feet (px)',hint:'(v303) How far off his feet the ball sits with it at his feet, standing, before each stride\'s knock takes it out (px from his body to the ball).'},
+    carryIn:{val:12,min:-12,max:16,step:0.5,label:'Dribbling: in closer at pace (px)',hint:'(v303) How much closer to his feet it sits running flat out (at 300 px/s, less the slower he goes) than standing, never inside him. 0 is as close as standing; v302 had it 12 px further out (-12).'},
     ballFollow:{val:9.5,min:3,max:16,step:0.5,label:'Ball control: the ball round to his front (rad/s)',hint:'(v218) How fast the ball comes round to his front, the way he is turning, as he turns with it or once he has it beside or behind him, at Ball control 5.5 (0.6 times that at 1, 1.3 times at 10). With it off his front, yours can turn away from it only half as fast, so it comes round before he does. (v208 to v217 it was his Dribbling, and one just received came round as fast as his Agility turned him.)'},
     // (v208) BALL CONTROL'S CONE: how wide a cone, centred on the way he faces, he takes a ball in; and his reach
     cone1:{val:120,min:60,max:240,step:5,label:'Ball control: cone at 1 (°)',hint:'(v208) How wide, in all, the cone in front of him that he takes a ball in, at Ball control 1. It is centred on the way he faces, not the way he is moving: half of it either side of his front.'},
@@ -3958,9 +3963,9 @@
     keeper:   ['gkReflex','keeperSpd','gkDiveRange','gkReach','gkHandling'],
     gkdist:   ['gkDistribution','keeperSpd'],
     firsttouch:['ballControl','cone1','cone5','cone10','coneCore','turnTouch','coneSpread','reachLo','reachHi','aiTouch','aiReact','firstTouchAcc'],
-    traplab:  ['ballControl','ftPush','ftAimLo','ftAimHi','ftWtLo','ftWtHi','cone1','cone5','cone10','coneCore','turnTouch','coneSpread','awayAngle','reachLo','reachHi','airKeepGood','airKeepBad','trapKeepGood','trapKeepBad','trapPop','gatherR','aiTouch','aiReact','bodyTurn','pedalSide','pedalBack'],   // (v212: the first touch as a match has it)
+    traplab:  ['ballControl','ftPush','ftAimLo','ftAimHi','ftWtLo','ftWtHi','cone1','cone5','cone10','coneCore','turnTouch','coneSpread','awayAngle','reachLo','reachHi','airKeepGood','airKeepBad','trapKeepGood','trapKeepBad','trapPop','gatherR','aiTouch','aiReact','bodyTurn','pedalSide','pedalBack','carryGap','carryIn','dribTouch'],   // (v212: the first touch as a match has it; v303: and where the ball sits as he goes with it)
     passlab:  ['oneTouchErr','oneTouchMax','turnPassErr','thruPace','passAcc','longPass','passLoft','passPace','passDtap','passDrag','thruLead','loftHang','lobCheck','ballControl','aiTouch','aiReact'],
-    dribblelab:['skSpinDist','skCroqDist','skCutPop','skRainbowDist','skRainbowH','skSpinT','skCroqT','skCutT','skRainbowT','ftPush','dribbling','dribBack','ballFollow','agility','tackle'],
+    dribblelab:['skSpinDist','skCroqDist','skCutPop','skRainbowDist','skRainbowH','skSpinT','skCroqT','skCutT','skRainbowT','ftPush','dribbling','dribBack','ballFollow','carryGap','carryIn','agility','tackle'],
     shootlab: ['shotPower','shotAcc','curve','longShots','swipeCurl','swipePow','swipeBow','swipeFree','swipeCross','blockReach','blockIQ','gkReflex','gkReach','gkDiveRange','gkHandling'],
     crosslab: ['crossing','curve','heading','offIQ','defIQ','gkReach','keeperSpd']
   };
@@ -7267,6 +7272,7 @@
     if(k==='ftErr'||k==='ftAimLo'||k==='ftAimHi') return v+'°';
     if(k==='ftWtLo'||k==='ftWtHi') return '±'+Math.round(v*100)+'%';   // (v217)
     if(k==='ftWin') return Math.round(v*1000)+' ms';
+    if(k==='carryGap'||k==='carryIn') return v+' px';
     if(k==='ftDrag') return Math.round(v)+' px';
     if(k==='ballControl'){ const pr={stats:{}}; return v.toFixed(1)+' · ring '+Math.round(controlROf(pr))+' · '+Math.round(trapWindowOf(pr)*1000)+' ms'; }
     return v.toFixed(2);
@@ -15463,7 +15469,7 @@
     { const lb=dribBackOf(p);
       if(p.touchOff>0&&isFinite(p.touchOff)){ p.touchOff*=Math.exp(-dt*lb); if(p.touchOff<0.2) p.touchOff=0; } else p.touchOff=0;
       if(p.touchKnock>0&&isFinite(p.touchKnock)){ p.touchKnock*=Math.exp(-dt*lb*STRIDE_SNAP); if(p.touchKnock<0.2) p.touchKnock=0; } else p.touchKnock=0; }
-    const carryDist=p.r+ball.r+5+(speed/300)*12+p.touchOff+p.touchKnock;
+    const carryDist=p.r+ball.r+Math.max(0,P.carryGap.val-(speed/300)*P.carryIn.val)+p.touchOff+p.touchKnock;   // (v303: carryGap off his feet, carryIn closer at pace -- v302's 5 and 12 px further out flat out had it a stride ahead)
     const cx=p.x+Math.cos(p.carryAngle)*carryDist;
     const cy=p.y+Math.sin(p.carryAngle)*carryDist;
     const k=280,c=2*Math.sqrt(k);

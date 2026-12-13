@@ -653,6 +653,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE BALL AT HIS FEET (v303).** Dribbling, the ball sits at his feet again. v302 had it riding a stride ahead of him at
+  pace, about 15 px off his body running and 19 flat out. Now it's about 6 and 8, each stride's knock taking it out and
+  him catching it up, and it still never drags back inside him the way it did before v302. The better he dribbles, the
+  closer it stays. Two new dials, Dribbling: ball off his feet and Dribbling: in closer at pace, are on the Trap Lab's
+  TUNE with the stride's knock, to try other distances.
 - **THE FIRST TOUCH, CLEANED UP (v302).** Three of the nine changes tried on the Trap Lab sheet (A, B and G), for your
   men and the computer's alike:
   - **Every ball on the grass comes to his foot.** Standing or on the move, it now meets him at his front foot, where it
@@ -4235,6 +4240,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v303: the ball at his feet.** carryDist is p.r+ball.r+max(0, P.carryGap.val-(speed/300)*P.carryIn.val) plus touchOff
+  and touchKnock: carryGap 5 (v302's 5), carryIn 12 (v302 had +12 px further out at 300 px/s, so -12), its spot clamped at
+  his body. Both are on the trap and dribble labs' dials with dribTouch (trap lab). Measured: classic-dribble at Dribbling
+  5.5, 25.9 px from his middle running (v302 35.2, v301 20), 27.7 flat out (38.7, 19.3), each knock out to 32.5 (41.9, 27);
+  Dribbling 10 within 26.4 (40, 24); the drag-back back within 27 px again in 0.07 s; in two 4-minute exhibitions its gap
+  off his body at pace (median) 5 px (v302 14, v301 about 0), owned frames with it inside the carrier 44, 68 (35, 58; 809,
+  991). Tests: classic-dribble back to v301's limits but the Dribbling 5.5 band (24 to 28 running, 25.5 to 30 flat out,
+  out to 29.5 to 35) and Dribbling 10's furthest (27.5 and 28; D10 slow turner 28).
 - **v302: the first touch (the Trap Lab sheet's A, B and G).** footWait(p,intercept) takes strideWait's place in
   attemptCaptures' ground path (your man unless a one-touch or a late aim is armed, and everyone else): any ball at or
   below WAIST still closing on him waits till it's p.r+ball.r+STRIDE_FOOT off him, or its nearest going past wide
