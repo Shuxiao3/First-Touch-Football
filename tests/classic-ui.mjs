@@ -326,6 +326,7 @@ for(const [w, h] of SIZES){
   { // THE WIDTH SHOWS ON THE PITCH and nobody overlaps: a four across the middle (3-4-1), COMPACT and WIDE, on the Gameplan's pitch (v312; v311 the team sheet's small one, the training pitch's before)
     await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });   // (every shape: the training pitch's locks are manager-career.mjs's)
     await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(120); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
+    await page.tap('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]'); await page.waitForTimeout(100);   // (v313: SHAPE and WIDTH are on the dock's PLAN)
     const d0 = await page.evaluate(() => [window.__MG.d.formation, window.__MG.d.width.atk]);
     const set = async (form, wd) => { await page.tap('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); await page.tap(`#bpBody [data-cform="${form}"]`); await page.waitForTimeout(80);
       await page.tap('#bpBody [data-tdrop="width"]'); await page.waitForTimeout(60); await page.tap(`#bpBody [data-cwidth="${wd}"]`); await page.waitForTimeout(80); };

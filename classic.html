@@ -2869,6 +2869,7 @@
   .selRow.shTile.pc.qpOn .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--acc); } .selRow.shTile.pc.qpOn .shTM{ background:var(--rowOn); }
   .selRow.shTile.pc.shPrev .shFW{ outline:2px dashed var(--acc); outline-offset:4px; }
   .selRow.shTile.lifted{ opacity:.35; } .selRow.shTile.pxGhost{ z-index:400; opacity:.95; } .selRow.shTile.pxGhost::before{ display:none; }
+  .selRow.shTile.pc.pxGhost{ background:none; box-shadow:none !important; filter:drop-shadow(2px 3px 0 rgb(0 0 0 / .35)); } .selRow.shTile.pc.pxGhost .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--acc); }   /* (v313: a disc carried is a disc, its ring lit, not a box) */
   #bpBody .shP .shTile .shTO{ color:var(--ink); } #bpBody .shP .shTile.bn .shTO{ color:var(--acc); } #bpBody .shP .shTile .injX{ color:var(--bad); }   /* (over the panel's orange b) */
   #bpBody .shP .shOnTag{ color:var(--accInk); } #bpBody .shP .tbMenu .tbOpt b{ color:inherit; } #bpBody .shCard{ min-height:min(264px, calc(100% - 8px)); } #bpBody .shP .shChT b{ color:inherit; } #bpBody .shFitB .shFitN{ color:var(--fc); }
   .selRow.shTile.shPrev{ opacity:.92; background:var(--rowOn); box-shadow:0 0 0 2px var(--ol); outline:2px dashed var(--acc); outline-offset:2px; }   /* (a man carried and held over another: him, where the carried man was) */
@@ -2877,13 +2878,13 @@
     color:var(--accInk); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
   .shTile.bn .shOnTag{ left:3px; right:3px; bottom:auto; top:3px; transform:none; padding:1px 2px; font-size:8px; letter-spacing:.02em; white-space:normal; text-align:center; }
   #bpBody .shP .shPf.sm .shTile.pc{ width:78px; height:48px; }   /* (shPitchFit: too tight for the full discs) */
-  #bpBody .shP .shPf.sm .shTile.pc .shFW{ width:30px; height:30px; } #bpBody .shP .shPf.sm .shTile.pc .shFace{ width:24px; height:24px; }
-  #bpBody .shP .shPf.sm .shTile.pc .shTO{ left:calc(50% + 6px); top:-6px; min-width:20px; height:15px; font-size:11px; } #bpBody .shP .shPf.sm .shTile.pc .shTN{ font-size:10px; } #bpBody .shP .shPf.sm .shTile.pc .shTP{ font-size:8px; }
-  #bpBody .shP .shPf.sm .shTile.pc .shTM{ padding:1px 4px 2px; }
+  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:30px; height:30px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:24px; height:24px; }
+  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:calc(50% + 6px); top:-6px; min-width:20px; height:15px; font-size:11px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:10px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:8px; }
+  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:1px 4px 2px; }
   #bpBody .shP .shPf.xs .shTile.pc{ width:66px; height:40px; gap:1px; }   /* (v313: a line of four on a phone) */
-  #bpBody .shP .shPf.xs .shTile.pc .shFW{ width:26px; height:26px; } #bpBody .shP .shPf.xs .shTile.pc .shFace{ width:21px; height:21px; }
-  #bpBody .shP .shPf.xs .shTile.pc .shTO{ left:calc(50% + 4px); top:-6px; min-width:17px; height:13px; padding:0 3px; font-size:10px; } #bpBody .shP .shPf.xs .shTile.pc .shTN{ font-size:9px; } #bpBody .shP .shPf.xs .shTile.pc .shTP{ font-size:7px; }
-  #bpBody .shP .shPf.xs .shTile.pc .shTM{ padding:1px 3px; gap:3px; } #bpBody .shP .shPf.xs .shTile.pc .shTQ{ left:calc(50% - 22px); }
+  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:26px; height:26px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:21px; height:21px; }
+  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:calc(50% + 4px); top:-6px; min-width:17px; height:13px; padding:0 3px; font-size:10px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:9px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; }
+  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:1px 3px; gap:3px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:calc(50% - 22px); }
   /* the dock */
   #bpBody .shP .shDock{ position:absolute; left:6px; right:6px; bottom:6px; height:70px; display:flex; gap:6px; }
   #bpBody .shP .shSeg2{ flex:0 0 52px; width:52px; height:auto; grid-auto-flow:row; grid-auto-rows:minmax(0,1fr); gap:4px; }
@@ -26396,6 +26397,7 @@
     addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return;
       if(!st.live){ if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)<(st.mouse?6:8)) return;
         const r0=st.el.getBoundingClientRect(), g=st.el.cloneNode(true); st.dx=st.x0-r0.left-10; st.dy=st.y0-r0.top+r0.height*0.7;   // (up and to the right of where it was: the bar under the finger shows)
+        const pf=st.el.closest('.shPf'); if(pf) for(const c of ['sm','xs']) if(pf.classList.contains(c)) g.classList.add('g'+c);   // (v313: a disc carried off the pitch keeps its pitch's size)
         g.classList.add('pxGhost'); g.style.cssText='left:'+r0.left+'px;top:'+r0.top+'px;width:'+r0.width+'px;height:'+r0.height+'px';
         document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted');
         if(curBldg==='plan'&&curTab.plan==='Team sheet'){ MGUI.shDrag=st.k; MGUI.shDock='squad'; tacDrop=null; repaint(true); } }   // (v311: the other rows show what he'd be worth at theirs, him at their spots; v313: the dock shows the squad)

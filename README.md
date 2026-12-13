@@ -659,10 +659,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the other, or onto the pitch, in a single drag. PLAN holds the six chips (SHAPE, WIDTH, STYLE, SHOWING, INSTRUCTIONS,
     QUICK SUBS). The switch itself shows the counts (SQUAD 5 + 7) and the shape (PLAN 3-3-2). Picking a man up opens
     SQUAD; while you plan a quick sub SQUAD stays up with ✕ STOP at the strip's end, and PLAN waits till you're done.
-  - **The nine on the pitch are discs:** his face in a ring of your kit's colour, his rating on a badge at the
-    shoulder, his surname on a plate under it and his fitness as a bar under that. A tired man's ring goes amber, a spent
-    man's red. When a line is crowded on a small screen (four across the middle on a phone) the discs get a size
-    smaller, then smaller again, so every name shows and WIDTH still shows.
+  - **The nine on the pitch are discs:** his face in a ring that is his fitness (green, amber under 85%, red under
+    65%, running down as he tires), his rating on a badge at the shoulder, his position and surname on a plate under
+    it, the plate ringed amber or red too. When a line is crowded (a 3-3-2 at 844 wide, four across the middle on a
+    phone) the discs get a size smaller, then smaller again, so every name shows and WIDTH still shows. A disc carried
+    stays a disc the size of the rest, its ring lit orange.
   - **INSTRUCTIONS are drawn on the pitch.** The nine are dots in your kit, and the sheet of instructions covers the
     half they aren't about: WITHOUT the ball over theirs, WITH BALL over ours (switched on the sheet). Each row's choices
     are buttons, the one in force lit, with a dot by a row changed from the style's usual; a row the shape has no men for
@@ -4426,7 +4427,9 @@ test, and like the Trap Lab the values are the game's settings.
   qpmode] ✕ STOP. The discs: .selRow.shTile.pc is a ring .shFW (img.shFace) with the .shTO badge and the .shTM plate
   (.shTN, shBar); .tired and .spent recolour the ring; shFaceW. shPitchFit steps the box down to .sm (78 x 48) and then
   .xs (66 x 40) when the push can't separate them or moves one more than 0.35 of its height from where it stood (its spot
-  clamped into the box). The instructions: mgInsTab(d) returns
+  clamped into the box). A disc carried (the drag's clone, appended to body) takes g+sm / g+xs from its .shPf, and the sm
+  and xs rules are written :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) so they reach it;
+  .shTile.pc.pxGhost has no box-shadow (a drop-shadow filter) and its .shFW the lit ring. The instructions: mgInsTab(d) returns
   .shI.<ph> with .shPf[data-shlines=ph] (shInsPf: svg.shDraw for lines and arrows, .shGh ghosts, .shThem opponents,
   .shDot[data-ri] (.hot lit, .gk), .shTg tags; a line's tag is .b.near[data-shtag] and a handle for it), .shStrip
   (.shChg N CHANGED or AS USUAL, .shReset tiusual), .shTipBox (.shTipH: label · value and .shUsual; .none: two short
