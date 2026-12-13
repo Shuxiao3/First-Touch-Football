@@ -2412,6 +2412,8 @@
   #paperWarn .pwRow{ grid-template-columns:132px minmax(0,1fr) auto; gap:8px; padding:5px 0; border-top-color:#d1c8ab; font-size:13px; }
   #paperWarn .pwRow i{ min-width:0; overflow:hidden; text-overflow:ellipsis; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.14em; } #paperWarn .pwRow b{ font-weight:700; }
   #paperWarn .pwRow em{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; }
+  #paperWarn .pwRow.fw{ grid-template-columns:78px minmax(0,1fr) auto; } #paperWarn .pwRow.fw i{ color:#1f2340; } #paperWarn .pwRow.fw i .dn{ color:#a82028; } #paperWarn .pwRow.fw i .wn{ color:#9a5a00; }   /* (v310: BEFORE KICK-OFF -- a man, his fitness: red when tired) */
+  #paperWarn .pwRow.fw em.up{ color:#0e7a3c; } #paperWarn .pwRow.fw .dim{ color:#7a7262; font-weight:400; }
   /* a cutting with more on it than fits: set closer, and closer again */
   #pileModal .plPaper.dense .plTitle, #paperWarn .plPaper.dense .plTitle{ font-size:15px; margin-bottom:5px; }
   #pileModal .plPaper.dense .plLine{ font-size:12px; line-height:1.35; } #pileModal .plPaper.dense .plMor span{ font-size:11px; line-height:1.35; } #pileModal .plPaper.dense .plMor b{ font-size:11px; line-height:1.35; }
@@ -21373,6 +21375,23 @@
       +(nd?'<div class="plLine"><span class="dim">A decision you leave waits in next Monday’s papers, while it stands.</span></div>':'')+'</div></div><i class="plPin"></i>'
       +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="go">'+plSlipTx('CONTINUE WITHOUT READING ▶')+'</button><button class="pauseBtn plSlip" data-pw="read">READ THEM</button></div></div>';   // (v272: READ THEM on the left, CONTINUE WITHOUT READING on the right -- GO ON ANYWAY before)
     m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
+  // (v310) BEFORE KICK-OFF: PLAY MATCH or SIMULATE with a man of your nine under FIT_OK, a word first, on the cutting the
+  // papers left unread have: a row a man, the least fit first (his position and fitness, worn, and the best man for his
+  // place today among those not in the nine, as the fitness report has him: fitPlan). TO SELECTION goes back to Gameplan's
+  // Selection to change them; PLAY ANYWAY (SIMULATE ANYWAY) goes on; a tap off it leaves things as they were. -> whether it's shown
+  const FW_NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
+  function fitWarnShow(d,how){ const m=document.getElementById('paperWarn'); if(!m||!mgNextGame(d)) return false;
+    const plan=fitPlan(d), n=plan.length; if(!n) return false;
+    const pc=c=>Math.round(c*100)+'%', shown=plan.slice(0,PW_ROWS), more=n-shown.length, card=m.querySelector('.pwCard');
+    card.innerHTML='<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE KICK-OFF</span></div>'
+      +'<div class="plTitle">'+(FW_NW[n]||n)+' of your nine '+(n>1?'are':'is')+' under '+pc(FIT_OK)+'</div>'
+      +'<div class="pwRows">'+shown.map(({p,q})=>'<div class="pwRow fw" data-pid="'+p.id+'"><i>'+natPos(p)+' · <span class="'+(condOf(p)<FIT_TIRED?'dn':'wn')+'">'+pc(condOf(p))+'</span></i>'
+          +'<b>'+mgEsc(p.name)+(wearOf(p)>=WEAR_SHOW?' <span class="dim">· worn</span>':'')+'</b>'
+          +'<em'+(q?' class="up"':'')+'>'+(q?'IN: '+mgEsc(surname(q.name)).toUpperCase()+' '+pc(condOf(q)):'NOBODY FRESHER')+'</em></div>').join('')
+      +(more?'<div class="pwRow fw more"><i></i><b>and '+more+' more</b><em></em></div>':'')+'</div>'
+      +'<div class="plLine"><span class="dim">A man short of his best plays below his rating today, and tires sooner.</span></div></div></div><i class="plPin"></i>'
+      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="'+(how==='sim'?'sim':'play')+'">'+plSlipTx((how==='sim'?'SIMULATE':'PLAY')+' ANYWAY ▶')+'</button><button class="pauseBtn plSlip" data-pw="sel">TO SELECTION</button></div></div>';
+    m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
   const pileNm=(d,pid)=>{ const p=d.roster.find(q=>q.id===pid); return p?mgEsc(p.name):'—'; };
   const pileDelta=v=>(v>0?'<span class="up">+':'<span class="dn">')+v.toFixed(1)+'</span>';
   const pileOffer=(d,p)=>'<div class="plYrs">OR OFFER <button data-pile="ofr" data-dir="-1" data-pid="'+p.id+'">−</button><b>'+money(cOfferOf(d,p))+' A WEEK</b><button data-pile="ofr" data-dir="1" data-pid="'+p.id+'">+</button></div>';
@@ -21600,7 +21619,9 @@
   document.getElementById('paperWarn').addEventListener('click',e=>{ const m=e.currentTarget, b=e.target.closest('[data-pw]'), d=CAREER&&CAREER.data;
     if(!b){ if(e.target===m||e.target.classList.contains('pileCard')) m.classList.remove('on'); return; }   // (a tap off it: as it was)
     m.classList.remove('on'); if(!d) return;
-    if(b.dataset.pw==='read') pileShow(d,true); else mgAct('forward',{sure:'1'}); });
+    const w=b.dataset.pw; if(w==='read') pileShow(d,true);
+    else if(w==='sel'){ curTab.plan='Selection'; openBuilding('plan'); paintBuilding(); }   // (v310: BEFORE KICK-OFF, back to change them)
+    else if(w==='play'||w==='sim') mgAct(w,{sure:'1'}); else mgAct('forward',{sure:'1'}); });
   document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||(!d.pile&&MGUI.trayX==null)) return;
     const a=b.dataset.pile; let err=null;
     if(a==='close'&&MGUI.trayX!=null){ trayShut(); return; }   // (v309: a put-down paper, back to Transfers)
@@ -25514,8 +25535,8 @@
     const say=(msg,col)=>{ MGUI.msg=msg||''; MGUI.msgCol=col||'var(--warn)'; };
     MGUI.msg='';
     switch(a){
-      case 'play': mgPlay(d); return;
-      case 'sim': mgSim(d); return;
+      case 'play': case 'sim': if(!ds.sure&&!window.__fwOff&&fitWarnShow(d,a)) return;   // (v310: a man of the nine under 85%: a word first)
+        if(a==='play') mgPlay(d); else mgSim(d); return;
       case 'forward': { if(document.getElementById('careerHub').classList.contains('dayscene')) return;   // (one at a time)
         if(!ds.sure&&!window.__pwOff&&paperWarnShow(d)) return;   // (v241: papers still unread -- a word first: paperWarnShow)
         const was=d.phase; mgForward(d); mgSave(d); MGUI.noPile=true; renderHub();

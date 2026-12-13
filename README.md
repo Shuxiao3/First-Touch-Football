@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **BEFORE KICK-OFF: A WORD ABOUT TIRED LEGS (v310).** Press PLAY MATCH or SIMULATE with any of your nine under 85%
+  and a cutting comes up first: how many of your nine are under 85%, then a row for each, the least fit first, with his
+  position, his fitness (red when he's tired, under 70%), worn if he is, and the best man to come in for him today among
+  the men not in your nine (as the matchday fitness report picks him), or NOBODY FRESHER. TO SELECTION takes you back to
+  Gameplan's Selection to change them; PLAY ANYWAY (or SIMULATE ANYWAY) goes on with the side as it is; a tap off it
+  leaves things as they were. With all nine at 85% or more nothing gets in the way.
 - **THE SUBS BUTTON REMADE; LATER PUTS A TRANSFER PAPER DOWN (v309).** The SUBS chip in a match is new: arrows up
   and down, SUBS, and a pip for each sub you have left (lit, ringed while one waits for a break, dark once used). A man
   tiring, or hurt, lights it amber with a count in its corner. Pressed, it opens a box under it: QUICK SUBS and how many
@@ -4346,6 +4352,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v310: before kick-off.** mgAct 'play' and 'sim' call fitWarnShow(d,a) first (not with ds.sure, nor window.__fwOff,
+  which the test harness sets unless fitWarn: true). fitWarnShow: no next game or an empty fitPlan(d) -> false; else
+  #paperWarn's .pwCard gets a cutting with no note or papers under it: stamp BEFORE KICK-OFF, title FW_NW[n] of your nine
+  is/are under 85%, a .pwRow.fw per man of fitPlan (PW_ROWS 4, then "and n more"; data-pid; i natPos · pct, .dn under
+  FIT_TIRED else .wn; b name and · worn at WEAR_SHOW; em.up IN: SURNAME pct, or NOBODY FRESHER), the dim line, slips
+  data-pw play or sim (PLAY ANYWAY or SIMULATE ANYWAY) and sel (TO SELECTION). #paperWarn's click: sel opens plan on
+  Selection; play and sim call mgAct with sure. CSS: .pwRow.fw 78 px first column, ink, .dn red, .wn amber, em.up green.
+  Tests: manager-fitwarn (new); _harness.mjs's fitWarn option.
 - **v309: the SUBS chip remade; LATER puts a transfer paper down.** #qsBtn: a .hW well (the .qsIco pixel arrows), .hP
   (SUBS over #qsPips, a pip a sub of SUB_MAX: on, .wait for SUBS.G.q, .used), #qsHot the count of tired, trig or hurt
   men (.hot rings the chip), .open while the box is down. qsRender: #qsDrop 256 px under the chip, clamped to the

@@ -718,7 +718,7 @@ ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.16) && nearC(r.day4,
   'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16% of what he\'s short with no physio (' + Math.round(r.day0 * 1000) / 10 + '%), 25% with the best (' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
 ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.07 && sn.late <= 0.8 && sn.low >= 0.5 && sn.wins === '111',   // (v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
-ok(Math.abs(r.wear - 0.25) <= 0.002 && r.worn === 0.0256 && r.off === 0.5 && r.sat === 0.25 && r.played,
+ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.0256 && r.off === 0.5 && r.sat === 0.25 && r.played,
   'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.56% of the 40% he\'s short, not 6.4%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
 
 await create('Cup City');

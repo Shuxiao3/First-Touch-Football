@@ -65,13 +65,14 @@ export async function pileAside(page){
   });
 }
 
-export async function open({ fastFrames = false, url = GAME, papers, signs } = {}){
+export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn } = {}){
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1100, height: 1000 } });
   await page.addInitScript(STAR);
   const career = /(^|[\/\\])manager-[^\/\\]*$/.test(process.argv[1] || '');
   if(papers === 'aside' || (papers === undefined && career)) await pileAside(page);
   if(career && signs !== true) await signAside(page);   // (v164: the papers left be or not)
+  if(fitWarn !== true) await page.addInitScript(() => { window.__fwOff = true; });   // (v310: no BEFORE KICK-OFF word on PLAY or SIMULATE with a man under 85% -- fitWarn: true for a test of it)
   const rep = reporter();
   page.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
   page.on('console', m => { if(m.type() === 'error') rep.errs.push('CONSOLE: ' + m.text()); });
