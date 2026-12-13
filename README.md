@@ -653,6 +653,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **A FITNESS REPORT ON MATCHDAY, AND FRESH LEGS IN (v308).** The morning of each of your games, under the table in
+  the matchday papers, comes THE FITNESS REPORT: your nine's fitness on average, how many are tired (under 70%) and
+  worn, the bench's fitness, then the nine man by man with what each has in his legs (green from 85%, red under 70%,
+  WORN by a man worn down game after game). For each man under 85%, the worst first (three rows at most), it names the
+  best man for his place today among the men not in your nine: his rating at that spot, as Selection shows it, less
+  what he's lost to tiredness, and at least 10 points fresher; a keeper only for a keeper, never a man who's hurt. So
+  the stand-in can be a man of another position who suits the spot. REST HIM makes that change (the tired man takes
+  the stand-in's place, on the bench or out of the squad), PUT HIM BACK undoes it, REST ALL makes every row's change,
+  and TO SELECTION opens Gameplan's Selection to do it by hand. It needs no answer: go on without it and it's one to
+  read. The hub's word on tired men now points to Gameplan · Selection and this report, not Training.
 - **SHORTER BUTTON MEMORY; A SHOT FROM DEEP SLOWS LIKE A PASS (v307).** PASS pressed with the ball on its way to you
   is kept 1 s now (it was 2), and only while the ball is still coming your way: knocked off its path, left to roll on
   past him or bobbling away for more than 0.15 s, and the press is forgotten, so a ball he picks up later is his to
@@ -4324,6 +4334,17 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v308: the fitness report.** pileMatchday ends with {k:'fit', sw:[]} after the table (PILE_STAMP fit 'THE FITNESS
+  REPORT'). fitPlan(d): the nine (gk and atk) under FIT_OK 0.85, least fit first; for each, the pool (not in the nine,
+  not inj, GK for the keeper only, condOf at least FIT_GAIN 0.1 over his) not yet used, best by condOvr(ovr at his spot
+  via fitAt: careerSlots(formation,'atk')[j], ovrAt(role, spotFit)), or none. fitSwap(d,a,b) swaps one man of the nine
+  with one not in it through gk, atk, def and bench, then benchSort; it refuses both in, neither in, or the incoming man
+  hurt. pileBody 'fit': facts THE NINE / TIRED (under FIT_TIRED 0.7) / WORN (wearOf at WEAR_SHOW) / THE BENCH (the
+  uninjured five), the .plMor.plFit grid (column flow, three rows, GK/DEF/MID/ATT order; .in green for a man brought in
+  here), FIT_ROWS 3 plRows with frest1 (REST HIM), x.sw rows with fback (PUT HIM BACK), slips next, fsel (TO SELECTION:
+  done, plan building on the Selection tab), frest (REST ALL n, two or more). PILE_READ {next, fsel, frest}: a paper
+  whose buttons are all in it is one to read in paperWarnShow. The hub's tired warning names Gameplan · Selection.
+  Tests: manager-fitreport; manager-deadline expects table, fit on matchday.
 - **v307: shorter button memory; a shot's drag by where it's struck.** queueOneTouch keeps oneTouch ONE_TOUCH_MEM
   (1 s; simNow+2 before). oneTouchStep (passStep, every frame, before crossFlush) drops it once it's not his
   controlled man's, past until, the ball owned or in a keeper's hands, or off its way for over ONE_TOUCH_OFF (0.15 s

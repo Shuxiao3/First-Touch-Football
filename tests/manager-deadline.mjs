@@ -80,9 +80,12 @@ for(let i = 0; i < 8 && !/PLAY/.test(await page.textContent('#chBottom')); i++){
 r = await K(`(()=>{ const d=CAREER.data, m=document.getElementById('pileModal'); return { wday:d.wday, md:d.md, kinds:pileLeft(d).map(x=>x.k), day:d.pile&&d.pile.day, modal:m.classList.contains('on'),
   stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, rows:m.querySelectorAll('.plTr').length, you:m.querySelectorAll('.plTr.you').length, opp:m.querySelectorAll('.plTr.opp').length,
   btn:document.getElementById('chBottom').textContent }; })()`);
-ok(r.wday === 'sat' && r.modal && r.kinds.join() === 'table' && r.day === 'sat' && r.stamp === 'MATCHDAY' && r.rows === 14 && r.you === 1 && r.opp === 1 && /The season starts today/.test(r.title),
-  'the morning of the first game: the matchday paper opens by itself -- the table (' + r.rows + ' clubs, yours and today\'s opponents marked): "' + r.title + '"');
+ok(r.wday === 'sat' && r.modal && r.kinds.join() === 'table,fit' && r.day === 'sat' && r.stamp === 'MATCHDAY' && r.rows === 14 && r.you === 1 && r.opp === 1 && /The season starts today/.test(r.title),
+  'the morning of the first game: the matchday paper opens by itself -- the table (' + r.rows + ' clubs, yours and today\'s opponents marked): "' + r.title + '", and under it the fitness report (v308)');
 ok(/PLAY/.test(r.btn) && /SIMULATE/.test(r.btn) && !/PAPERS/.test(r.btn), 'and the hub has PLAY and SIMULATE, as before (' + r.btn.trim() + ')');
+await page.click('#pileModal .plBtns [data-pile="next"]'); await page.waitForTimeout(100);
+r = await K(`(()=>{ const m=document.getElementById('pileModal'); return { stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent }; })()`);
+ok(r.stamp === 'THE FITNESS REPORT' && r.title === 'Your nine are fresh for today', 'NEXT: the fitness report, "' + r.title + '" (all fresh on the first day: see manager-fitreport)');
 await page.click('#pileModal .plBtns [data-pile="next"]'); await page.waitForTimeout(100);
 r = await K(`(()=>{ const d=CAREER.data; return { left:pileLeft(d).length }; })()`);
 ok(!(await on('pileModal')) && r.left === 0, 'NEXT: read, and gone');

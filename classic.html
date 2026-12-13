@@ -2390,6 +2390,7 @@
   #pileModal .plMor{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 14px; margin:0 0 5px; }
   #pileModal .plMor span{ grid-template-columns:minmax(0,1fr) 30px 34px; gap:4px; font-size:12px; line-height:1.5; border-top-color:#d1c8ab; }
   #pileModal .plMor b{ font:700 12px/1.5 'Roboto Condensed','FTC Dot',sans-serif; text-align:right; } #pileModal .plMor em{ font-size:11px; }
+  #pileModal .plFit{ grid-auto-flow:column; grid-template-rows:repeat(3,auto); } #pileModal .plFit span.in i{ color:#0e7a3c; font-weight:700; } #pileModal .plFit em{ font:700 9px/1.5 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }   /* (v308: THE FITNESS REPORT -- a man brought in; WORN) */
   #paperWarn .pwRow{ grid-template-columns:132px minmax(0,1fr) auto; gap:8px; padding:5px 0; border-top-color:#d1c8ab; font-size:13px; }
   #paperWarn .pwRow i{ min-width:0; overflow:hidden; text-overflow:ellipsis; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.14em; } #paperWarn .pwRow b{ font-weight:700; }
   #paperWarn .pwRow em{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; }
@@ -20670,7 +20671,31 @@
     const T=mgTable(d,d.tier), now=Object.fromEntries(T.map((r,i)=>[r.id,i+1]));
     if(!d.tbl||d.tbl.s!==d.season||d.tbl.md!==d.md){ d.tbl0=d.tbl&&d.tbl.s===d.season?d.tbl:null; d.tbl={s:d.season, md:d.md, pos:now}; }   // (the round's moves: against the last round's table)
     const was=(d.tbl0&&d.tbl0.pos)||{}, rows=T.map((r,i)=>({id:r.id, p:r.p, gd:r.gf-r.ga, pts:r.pts, mv:was[r.id]?was[r.id]-(i+1):0}));
-    d.pile={w:d.weeks||0, day:d.wday, list:[{id:(d.pileSeq=(d.pileSeq||0)+1), k:'table', rows, tier:d.tier, opp:g.opp, label:g.label, home:g.home, kind:g.kind}], opened:false}; }
+    d.pile={w:d.weeks||0, day:d.wday, list:[{id:(d.pileSeq=(d.pileSeq||0)+1), k:'table', rows, tier:d.tier, opp:g.opp, label:g.label, home:g.home, kind:g.kind},
+      {id:(d.pileSeq=d.pileSeq+1), k:'fit', sw:[]}], opened:false}; }   // (v308: THE FITNESS REPORT, under the table)
+  // (v308) THE FITNESS REPORT: the morning of each of your games, under the table, a paper on your nine's legs -- each
+  // man's fitness (what he starts the game with in his legs) and his wear, the side's and the bench's, read as it is now
+  // (a change in Selection shows). For each man short of his best (under FIT_OK, the worst first) the best man for his
+  // spot on the day among the men not in the nine at least FIT_GAIN fresher and not hurt: his rating at that spot, as
+  // Selection shows it (ovrAt: out of his position it's less), less his fitness (condOvr); a keeper for the keeper, never
+  // an outfielder; nobody put up for two. REST HIM swaps them as Selection does (he
+  // takes the other's place on the bench, or among the men not taken), PUT HIM BACK undoes it, REST ALL does every one,
+  // and TO SELECTION opens Gameplan's Selection
+  const FIT_OK=0.85, FIT_TIRED=0.7, FIT_GAIN=0.1, FIT_ROWS=3;
+  function fitAt(d,p,j){ if(j<0) return p.ovr; const sl=careerSlots(d.formation,'atk')[j]; return sl?ovrAt(p,sl.role,spotFit(sl)):p.ovr; }   // (his rating at the nine's j'th spot; -1 the keeper's)
+  function fitPlan(d){ const lu=ensureLineup(d), R=d.roster, nine=[lu.gk,...lu.atk], used=new Set(), out=[];
+    const pool=R.map((p,i)=>i).filter(i=>!nine.includes(i)&&!R[i].inj);
+    for(const i of nine.filter(i=>R[i]).sort((a,b)=>condOf(R[a])-condOf(R[b]))){ const p=R[i]; if(condOf(p)>=FIT_OK) continue;
+      const gk=i===lu.gk, j=gk?-1:lu.atk.indexOf(i), day=k=>condOvr(R[k],fitAt(d,R[k],j));
+      const k=pool.filter(k=>!used.has(k)&&(R[k].role==='GK')===gk&&condOf(R[k])>=condOf(p)+FIT_GAIN).sort((a,b)=>day(b)-day(a))[0];
+      if(k!=null) used.add(k); out.push({p, q:k!=null?R[k]:null, j}); }
+    return out; }
+  // two men swapped, one in the nine and one not, each to the other's place (the nine's shapes with and without the ball,
+  // the bench) -> null, or why not
+  function fitSwap(d,aId,bId){ const lu=ensureLineup(d), R=d.roster, a=R.findIndex(p=>p.id===aId), b=R.findIndex(p=>p.id===bId);
+    if(a<0||b<0) return 'He has gone.'; const nine=[lu.gk,...lu.atk], ina=nine.includes(a), inb=nine.includes(b);
+    if(ina===inb) return 'That change has been made already.'; const q=R[ina?b:a]; if(q.inj) return q.name+' is hurt.';
+    const f=x=>x===a?b:x===b?a:x; lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); benchSort(d,lu); return null; }
   // the scouts' week: up to three men worth a look -- at a club in your league or a step up or down, better than the
   // weakest of yours in his part of the side, whose club's price you could pay, who'd come; the ones you know most about first
   function pileScout(d){ const R=d.roster, worst={}; for(const p of R) worst[p.role]=Math.min(worst[p.role]??99,p.ovr);
@@ -21257,7 +21282,7 @@
   const PILE_STAMP={mor:'THE DRESSING ROOM', offer:'A BID FOR ONE OF YOURS', bid:'YOUR BID', sponsor:'A SPONSOR CALLS', contract:'A NEW DEAL', ending:'DEALS RUNNING OUT', gold:'THE LEAGUE', out:'HE WANTS TO LEAVE',
     word:'A WORD', bidoff:'YOUR BID', spend:'SPONSORS', phys:'THE PHYSIO', dev:'THE COACHES', scout:'THE SCOUTS', next:'NEXT UP', money:'THE WEEK’S MONEY',
     potm:'THE LEAGUE', poty:'THE LEAGUE', windfall:'GOOD NEWS', comm:'THE COMMUNITY', cup:'THE CUP DRAW', derby:'DERBY WEEK', loanout:'A LOAN', loanin:'A LOAN', loanback:'BACK FROM LOAN',
-    deadline:'DEADLINE DAY', bboffer:'A BUYBACK DEAL', bbback:'THE BUYBACK CLAUSE', bbend:'THE BUYBACK CLAUSE', shirts:'THE CLUB SHOP', table:'MATCHDAY'};
+    deadline:'DEADLINE DAY', bboffer:'A BUYBACK DEAL', bbback:'THE BUYBACK CLAUSE', bbend:'THE BUYBACK CLAUSE', shirts:'THE CLUB SHOP', table:'MATCHDAY', fit:'THE FITNESS REPORT'};
   const pileStamp=(d,x)=>x.k==='offer'&&((d.offers||[]).find(o=>o.id===x.oid)||{}).dd?'A DEADLINE-DAY BID':x.k==='table'&&x.kind==='cup'?'CUP DAY':x.k==='table'&&x.kind==='playoff'?'PLAYOFF DAY':PILE_STAMP[x.k];
   // the table, for the matchday paper: two columns, the places that go up (green), to the playoffs (gold) and down
   // (red) marked down the side; who's moved since the last round; yours shaded, today's opponents in red
@@ -21283,9 +21308,9 @@
   // (v241) THE PAPERS LEFT UNREAD: on with papers still on the desk, a word first -- what's still there, a row each, the ones
   // that need an answer marked. READ THEM opens the pile; CONTINUE WITHOUT READING (v272; GO ON ANYWAY before) goes on (a decision left waits in next Monday's
   // papers while it stands, as before); a tap off it leaves things as they were. -> whether it's shown
-  const PW_ROWS=4;
+  const PW_ROWS=4, PILE_READ=new Set(['next','fsel','frest']);   // (v308: the fitness report's REST ALL and TO SELECTION answer nothing)
   function paperWarnShow(d){ const m=document.getElementById('paperWarn'), left=pileLeft(d); if(!m||!left.length) return false;
-    const rows=left.map(x=>{ const [title,,B]=pileBody(d,x); return { st:pileStamp(d,x), t:String(title).replace(/<[^>]*>/g,''), dec:B.some(([,a])=>a!=='next') }; }), nd=rows.filter(r=>r.dec).length;
+    const rows=left.map(x=>{ const [title,,B]=pileBody(d,x); return { st:pileStamp(d,x), t:String(title).replace(/<[^>]*>/g,''), dec:B.some(([,a])=>!PILE_READ.has(a)) }; }), nd=rows.filter(r=>r.dec).length;
     const shown=rows.filter(r=>r.dec).concat(rows.filter(r=>!r.dec)).slice(0,PW_ROWS), more=rows.length-shown.length, moreDec=nd-shown.filter(r=>r.dec).length;   // (those that need an answer first; four at most, so it fits a phone held sideways)
     const card=m.querySelector('.pwCard');   // (v248: a cutting on top of the pile, the papers left under it, the note counting them, READ THEM and CONTINUE WITHOUT READING on slips -- v272)
     card.innerHTML=plNote(left.length)+plUnder(rows.map(r=>r.st))
@@ -21351,6 +21376,25 @@
         L.push(pileTable(d,x)); const gp=pileGaps(d,x); if(gp) L.push(gp+(mv?' · '+(mv>0?'<span class="up">up '+mv:'<span class="dn">down '+(-mv))+'</span> since the last round':'')+'.');
         if(x.rows.every(r=>!r.p)){ next(); return ['The season starts today: everyone on nothing',L,B]; }
         next(); return [(me>=0?ordinal(me+1)+' in '+lgThe(x.tier):MG_LEAGUE[x.tier])+(me>=0&&x.rows[me].p?', '+x.rows[me].pts+' point'+(x.rows[me].pts===1?'':'s'):''),L,B]; }
+      case 'fit': { const lu=ensureLineup(d), R=d.roster, nine=[lu.gk,...lu.atk].map(i=>R[i]).filter(Boolean), bench=lu.bench.slice(0,BENCH_N).map(i=>R[i]).filter(p=>p&&!p.inj);
+        const pc=c=>Math.round(c*100)+'%', avg=A=>A.length?A.reduce((t,p)=>t+condOf(p),0)/A.length:1, cls=c=>c<FIT_TIRED?'dn':c>=FIT_OK?'up':'', worn=p=>wearOf(p)>=WEAR_SHOW;
+        const nm=p=>{ const sn=surname(p.name); return d.roster.some(q=>q!==p&&surname(q.name)===sn)?String(p.name).charAt(0)+'. '+sn:sn; };
+        const tired=nine.filter(p=>condOf(p)<FIT_TIRED), short=nine.filter(p=>condOf(p)<FIT_OK), W=nine.filter(worn), plan=fitPlan(d), can=plan.filter(r=>r.q);
+        const sw=(x.sw||[]).filter(([o,n])=>nine.some(p=>p.id===n)&&!nine.some(p=>p.id===o)), byId=id=>d.roster.find(q=>q.id===id);
+        L.push(plF([['THE NINE',pc(avg(nine)),cls(avg(nine))],tired.length&&['TIRED',String(tired.length),'dn'],W.length&&['WORN',String(W.length),'dn'],bench.length&&['THE BENCH',pc(avg(bench)),cls(avg(bench))]]));
+        const LINE={GK:0,DEF:1,MID:2,ATT:3}, byLine=nine.map((p,i)=>[p,i]).sort((a,b)=>((LINE[a[0].role]??2)-(LINE[b[0].role]??2))||a[1]-b[1]).map(e=>e[0]);   // (keeper, the back, the middle, the front: down the columns)
+        L.push('<div class="plMor plFit">'+byLine.map(p=>'<span'+(sw.some(([,n])=>n===p.id)?' class="in"':'')+' title="'+mgEsc(p.name)+'"><i>'+natPos(p)+' '+mgEsc(nm(p))+'</i><b class="'+cls(condOf(p))+'">'+pc(condOf(p))+'</b>'
+          +'<em class="'+(worn(p)?'dn':'')+'">'+(worn(p)?'WORN':'')+'</em></span>').join('')+'</div>');
+        for(const {p,q,j} of plan.slice(0,FIT_ROWS)) L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' '+ovrShownOf(p,fitAt(d,p,j))+' · '+pc(condOf(p))+(worn(p)?' · worn':'')
+          +(q?' · rest him for <b>'+mgEsc(q.name)+'</b> · '+natPos(q)+' '+ovrShownOf(q,fitAt(d,q,j))+' · <span class="up">'+pc(condOf(q))+'</span>':' · <span class="dim">nobody fresher for his place</span>')+'</span>'
+          +(q?'<button data-pile="frest1" data-x="'+x.id+'" data-pid="'+p.id+'" data-in="'+q.id+'">REST HIM</button>':'')+'</div>');
+        if(plan.length>FIT_ROWS) L.push('<span class="dim">…and '+(plan.length-FIT_ROWS)+' more under '+pc(FIT_OK)+': Selection has them all.</span>');
+        for(const [o,n] of sw){ const P0=byId(o), P1=byId(n); if(P0&&P1) L.push('<div class="plRow"><span><span class="up">In:</span> <b>'+mgEsc(P1.name)+'</b> for '+mgEsc(P0.name)+'</span><button data-pile="fback" data-x="'+x.id+'" data-pid="'+n+'" data-in="'+o+'">PUT HIM BACK</button></div>'); }
+        if(!short.length) L.push('Everyone starts with his legs: nobody under '+pc(FIT_OK)+'.');
+        L.push('<span class="dim">Each man starts the game with that much in his legs. A game out clears half a man’s wear.</span>');
+        next(); B.push(['TO SELECTION','fsel']); if(can.length>1) B.push(['REST ALL '+can.length,'frest']);
+        const NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'], n=tired.length||short.length;
+        return [tired.length?NW[n]+' of your nine '+(n>1?'are':'is')+' tired':short.length?NW[n]+' of your nine '+(n>1?'are':'is')+' short of '+(n>1?'their':'his')+' best':'Your nine are fresh for today',L,B]; }
       case 'offer': { const o=d.offers.find(y=>y.id===x.oid), p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.club];
         L.push(plF([['WORTH',money(mgValue(d,p))],d.listed&&d.listed[p.id]&&['LISTED',money(d.listed[p.id])],['RATED',String(ovrShownOf(p))],['AGE',String(p.age)],['WAGE',plWk(p.wage)],['DEAL','S'+(p.until||d.season)]]));
         L.push('<b>'+mgEsc(p.name)+'</b> · '+natPos(p));
@@ -21515,9 +21559,15 @@
     if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=d.pile.list.find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
+    if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Selection'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection)
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
     switch(a){
       case 'next': x.done=true; break;
+      case 'frest1': { const o=+b.dataset.pid, n=+b.dataset.in, nO=d.roster.find(q=>q.id===o), nI=d.roster.find(q=>q.id===n); err=fitSwap(d,o,n);   // (v308: THE FITNESS REPORT)
+        if(!err){ (x.sw||(x.sw=[])).push([o,n]); showNote(nI.name+' in for '+nO.name+'.','var(--good)'); } break; }
+      case 'fback': { const n=+b.dataset.pid, o=+b.dataset.in; err=fitSwap(d,n,o); if(!err) x.sw=(x.sw||[]).filter(([a0,b0])=>!(a0===o&&b0===n)); break; }
+      case 'frest': { let k=0; for(const {p,q} of fitPlan(d)) if(q&&!fitSwap(d,p.id,q.id)){ (x.sw||(x.sw=[])).push([p.id,q.id]); k++; }
+        if(k) showNote(k+' fresh m'+(k>1?'en':'an')+' in.','var(--good)'); break; }
       case 'later': d.pile.list.splice(d.pile.list.indexOf(x),1); d.pile.list.push(x); break;
       case 'accept': err=mgAcceptOffer(d,x.oid); x.done=true; if(!err) showNote('Sold.','var(--good)'); break;
       case 'reject': { const msg=mgRejectOffer(d,x.oid); x.done=true; if(msg) showNote(msg,'var(--warn)'); break; }   // (v156: HE HEARS OF IT)
@@ -24991,7 +25041,7 @@
       w.push(info(S.length+' sponsor'+(S.length>1?'s’ offers':'’s offer')+lapse(S.length,last)+' · Stadium')); } }
     if(mgWindowOpen(d)&&lvOf(d,'market')&&!isDeadline(d)){ const wl=mgWindowWeeks(d); if(wl<=2) w.push(info('The transfer window shuts '+(wl<=1?'this week':'in two weeks'))); }
     { const A=d.roster.filter(p=>p.cAsk); if(A.length) w.push(info(A.map(p=>mgEsc(surname(p.name))).join(', ')+(A.length>1?' want':' wants')+' a new deal · Squad')); }
-    { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Training'));
+    { const tired=mgStarters(d).filter(p=>condOf(p)<0.7).length; if(tired&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(tired+' of your nine '+(tired>1?'are':'is')+' tired — rest '+(tired>1?'them':'him')+' in Gameplan · Selection, or from the fitness report on matchday'));
       const worn=mgStarters(d).filter(p=>condOf(p)>=0.7&&wearOf(p)>=0.5).length; if(worn&&(d.phase==='league'||d.phase==='playoffs')) w.push(info(worn+' of your nine '+(worn>1?'are':'is')+' worn down by game after game: a game out clears half of it')); }   // (v305)
     { const tm=d.tm??MOR0; if(tm<4.5||tm>=8) w.push((tm<4.5?bad:info)('The dressing room is '+tmWord(tm))); }
     { const out=d.roster.filter(p=>p.wantsOut); if(out.length) w.push(info(out.map(p=>surname(p.name)).join(', ')+(out.length>1?' want':' wants')+' to leave')); }
