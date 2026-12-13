@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE MONEY: shirt sales (passive, with each week's money: your fans, a star, the club's mood); the
 // boards come with the stands, bare to start -- one round a new ground, nobody on it and no offers (v103) -- and the
 // sponsors who call are the club's size: local businesses for a new club (a coffee shop, the tyre place), the town's
-// firms a league up, national companies and global brands at the top, each paying its size's fee; and a sponsor's
-// deal pays a base fee every week and, from a town firm up, a bonus at the season's end for hitting its target -- a
+// firms a league up, national companies and global brands at the top, each paying by results (v304: a local business a
+// steady deal, the bigger the firm the riskier its terms); a season target pays 60% of its fee every week and a bonus at the season's end for hitting its target -- a
 // league finish, wins, goals, clean sheets or full crowds, in one to three tiers, the highest reached paying -- shown on
 // its offer, by the deal through the season, and in the season's review. On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
@@ -53,26 +53,32 @@ ok(!r.kit && !r.stand && !r.ground && /^First build 3 more parts/.test(r.blocked
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), was={tier:d.tier, lvl:S.lvl, fans:d.fans, pres:d.pres, md:d.md};
   const gen=(k,n)=>{ const L=[]; for(let i=0;i<n;i++){ const o=spOfferFor(d,k,new Set()); if(o) L.push(o); } return L; }, out={};
   const at=(tier,lvl,fans)=>{ d.tier=tier; S.lvl=lvl; d.fans=Math.round(FAN_USUAL[tier]*fans); d.pres=PRES_USUAL[tier]; d.md=0; return Math.round(spStanding(d)*10)/10; };
-  out.st=[at(1,1,1)]; const loc=gen('board',80); out.loc={sz:[...new Set(loc.map(o=>o.sz))].join(), names:loc.slice(0,4).map(o=>o.sp.name+' $'+o.wk), fee:loc.every(o=>o.wk>=2250&&o.wk<=6000), bonus:loc.some(o=>o.m), yrs:loc.every(o=>o.yrs===1),
+  out.st=[at(1,1,1)]; const loc=gen('board',80); out.loc={sz:[...new Set(loc.map(o=>o.sz))].join(), names:loc.slice(0,4).map(o=>o.sp.name+' $'+o.wk), fee:loc.every(o=>o.wk>=2250&&o.wk<=6000), bonus:loc.some(o=>o.m), yrs:loc.every(o=>o.yrs===1), steady:loc.every(o=>o.t&&o.t.k==='steady'&&o.t.base===r10(o.wk*0.55)&&o.t.pt===r10(o.wk*0.25)),
     trades:loc.every(o=>SP_SIZES[0].b.some(t=>o.sp.name.endsWith(' '+t))), short:loc.every(o=>o.sp.short.length<=12)};
   out.st.push(at(2,2,1)); const town=gen('board',80); out.town={sz:town.filter(o=>o.sz===1).length, n:town.length};
-  out.st.push(at(4,5,2)); const top=gen('kit',60); out.top={sz:[...new Set(top.map(o=>o.sz))].sort().join(), fee:Math.min(...top.map(o=>o.wk))};
+  out.st.push(at(4,5,2)); const top=gen('kit',60); out.top={sz:[...new Set(top.map(o=>o.sz))].sort().join(), fee:Math.min(...top.map(o=>o.wk)), steady:top.filter(o=>o.t.k==='steady').length};
+  // (v304) the terms by the size of firm: a local business steady, the town's firms mostly, the bigger the riskier
+  out.bySz=[0,1,2,3,4].map(sz=>{ const C={}; for(let i=0;i<300;i++){ const k=spTermsFor(d,'kit',sz,10000,Math.random).t.k; C[k]=(C[k]||0)+1; } return C; });
+  out.risky=out.bySz.map(C=>Math.round(100*Object.entries(C).reduce((a,[k,n])=>a+(SP_TERMS[k].risk===2?n:0),0)/300));
   // the places' bonuses, from a town firm up
-  at(3,4,1); const kinds=['kit','ground','N'], all=[]; for(const k of kinds) for(const o of gen(k,40)) all.push([k,o]);
+  at(3,4,1); const kinds=['kit','ground','N'], all=[]; for(const k of kinds) for(const o of gen(k,120)) if(o.t.k==='target') all.push([k,o]);   // (v304: a season target's bonus; the other terms have none)
   const pick={kit:DEAL_PICK.kit, ground:DEAL_PICK.ground, N:DEAL_PICK.stand};
   out.metOk=all.every(([k,o])=>o.m&&pick[k].includes(o.m.k)); out.tiers=[...new Set(all.map(([k,o])=>o.m.t.length))].sort().join();
   out.harder=all.every(([k,o])=>o.m.t.every((x,i,A)=>!i||(x[1]>A[i-1][1]&&(o.m.k==='pos'?x[0]<A[i-1][0]:x[0]>A[i-1][0]))));
-  out.kinds=[...new Set(all.map(([k,o])=>o.m.k))].sort().join(); out.base=all.every(([k,o])=>o.wk>0); out.gname=all.filter(([k])=>k==='ground').every(([k,o])=>o.ground&&o.sz>=1);
+  out.kinds=[...new Set(all.map(([k,o])=>o.m.k))].sort().join(); out.base=all.every(([k,o])=>o.m&&o.t.base===r10(o.wk*0.6)); out.gname=all.filter(([k])=>k==='ground').every(([k,o])=>o.ground&&o.sz>=1);
   const kit=all.find(([k,o])=>k==='kit'&&o.m.t.length===3)[1]; out.kit={wk:kit.wk, t:kit.m.t, txt:dealMetTxt(kit.m)};
   d.tier=was.tier; S.lvl=was.lvl; d.fans=was.fans; d.pres=was.pres; d.md=was.md; return out; })()`);
 info('who calls: ' + JSON.stringify(r));
-ok(r.st[0] === 0 && r.loc.sz === '0' && r.loc.fee && !r.loc.bonus && r.loc.yrs && r.loc.trades && r.loc.short,
-  'a new club: only local businesses call (' + r.loc.names.join(', ') + '), $2,250 to $6,000 a week for a board (v149: the real game\'s money -- it was $45 to $120, and $15 to $40 before v130), to the season\'s end, no bonus');
+ok(r.st[0] === 0 && r.loc.sz === '0' && r.loc.fee && !r.loc.bonus && r.loc.yrs && r.loc.trades && r.loc.short && r.loc.steady,
+  'a new club: only local businesses call (' + r.loc.names.join(', ') + '), worth $2,250 to $6,000 a week flat for a board (v149: the real game\'s money -- it was $45 to $120, and $15 to $40 before v130), to the season\'s end; a steady deal (v304): 55% of that every week, a quarter of it for every league point');
 ok(r.st[1] > 22 && r.town.sz > r.town.n * 0.5 && r.st[2] > 88 && /4/.test(r.top.sz) && r.top.fee >= 2050,   // (a national company's $2,300 and up, a three-season deal a tenth less a week; v130: it was $2,000)
-  'a league up and a bigger ground, mostly the town\'s firms (' + r.town.sz + ' of ' + r.town.n + '); at the top with a grand stadium, national companies and global brands (sizes ' + r.top.sz + '), the shirt for ' + r.top.fee + ' a week and up');
+  'a league up and a bigger ground, mostly the town\'s firms (' + r.town.sz + ' of ' + r.town.n + '); at the top with a grand stadium, national companies and global brands (sizes ' + r.top.sz + '), the shirt worth ' + r.top.fee + ' a week and up');
+ok(Object.keys(r.bySz[0]).join() === 'steady' && r.bySz[1].steady > 120 && !r.bySz[4].steady && !r.bySz[4].target && ['top', 'run', 'big', 'reach'].every(k => r.bySz[4][k] > 30) && r.top.steady === 0
+  && r.risky[0] === 0 && r.risky[1] < r.risky[2] && r.risky[2] <= r.risky[4] + 15 && r.risky[4] >= 40,
+  'what they ask for (v304): a local business steady, the town\'s firms mostly steady, the bigger the firm the riskier -- a place in the table, win runs, big games, global presence (risky by size: ' + r.risky.join('%, ') + '%)');
 ok(r.metOk && r.base && r.tiers === '1,2,3' && r.harder && /pos/.test(r.kinds) && /crowd/.test(r.kinds) && /goals|cs/.test(r.kinds) && r.gname,
-  'from a town firm up, a base fee and a bonus for a target: the shirt\'s a finish or wins, the ground\'s full crowds, a stand\'s goals, clean sheets or crowds (' + r.kinds + '); one to three tiers, each harder one paying more');
-ok(r.kit.t.map(x => x[1]).join() === [3, 7, 12].map(w => Math.max(10, Math.round(r.kit.wk * w / 10) * 10)).join(), 'a three-tier bonus: 3, 7 and 12 weeks of its fee (' + r.kit.txt + ', on ' + r.kit.wk + ' a week)');
+  'a season target (v304, from a town firm up): 60% of the fee a week and a bonus for a target: the shirt\'s a finish or wins, the ground\'s full crowds, a stand\'s goals, clean sheets or crowds (' + r.kinds + '); one to three tiers, each harder one paying more');
+ok(r.kit.t.map(x => x[1]).join() === [5, 13, 22].map(w => Math.max(10, Math.round(r.kit.wk * w / 10) * 10)).join(), 'a three-tier target: 5, 13 and 22 weeks of the flat fee (v304; it was 3, 7 and 12 on top of the whole fee every week -- ' + r.kit.txt + ', on ' + r.kit.wk + ')');
 
 // --- the season: where you stand, the bonus, the review --------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d); S.deals={};
@@ -95,14 +101,14 @@ await page.click('#chCampus [data-bldg="stadium"]'); await page.waitForSelector(
 const deals = await page.$$eval('#bpBody .spBonus', ns => ns.map(n => n.textContent));
 const boards = await page.$$eval('#bpBody .spOpenRow .clChip', ns => ns.map(n => n.textContent).filter(t => /BOARD/.test(t)).join());   // (v264: the bare boards among what's OPEN, under YOUR SPONSORS)
 const putUp = await page.$('#bpBody [data-stad="board"]');
-await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<40;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
+await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<200;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
 await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: the offers under OFFERS)
-const offers = await page.$$eval('#bpBody .spRow:has([data-stad="spsign"]) + .spBonus', ns => ns.map(n => n.textContent));
+const offers = await page.$$eval('#bpBody .spRow:has([data-stad="spsign"])', ns => ns.map(n => { const a = n.nextElementSibling, b = a && a.nextElementSibling; return (a ? a.textContent : '') + ' | ' + (b ? b.textContent : ''); }));
 info('the Sponsors tab: ' + JSON.stringify({ deals, boards, offers }));
 ok(deals.some(t => /^BONUS · top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(t)) && deals.some(t => /75% full \+\$2\.4K · now 70% full/.test(t)) && /^\d+ BOARDS?$/.test(boards) && !putUp,
   'the Sponsors tab: each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards among what\'s open (' + boards + ') with no buying');
-ok(offers.length === 2 && offers.every(t => /^BONUS · /.test(t)), 'the offers waiting under OFFERS (v264), each with its bonus ("' + offers[0] + '")');
+ok(offers.length === 2 && offers.every(t => /^TARGET · SOME RISK · \$[\d.]+K a week, and a bonus at the season’s end \| BONUS · /.test(t)), 'the offers waiting under OFFERS (v264), each with its terms (v304) and its bonus ("' + offers[0] + '")');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},

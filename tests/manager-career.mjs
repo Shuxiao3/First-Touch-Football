@@ -29,7 +29,7 @@ let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)
 const anchor = '  // ===== END MANAGER CAREER';
 if(src.split(anchor).length !== 2) throw new Error('instrumenting: anchor not found once: ' + anchor);
 src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }, mgForward, mgPlayGame, mgPos, mgWindowOpen, mgNextGame, mgSave, renderHub, mgStarters, '
-  + 'mgMarketOpen, stadOf, stadUpgrade, partBuy, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
+  + 'mgMarketOpen, stadOf, stadUpgrade, partBuy, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, spWeekExp, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
   + 'CAMPUS, CAMPUS_META, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, cpPieces, decoFree, decoMakeRoom, physioWear, physioBack, get FORMS(){ return FORMS; }, '
   + 'get DECO_SHOP(){ return DECO_SHOP; }, get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, get PLACE(){ return PLACE; }, set fix(v){ careerFix=v; }, '
   + 'mgFreeAsk, mgDemand, mgNewFreeAgent, mgIdleYear, mgSetOvr, devTick, devUnpack, mgToFree, mgRerender, get MGUI(){ return MGUI; }, ensureLineup, careerLineupYours, get MG_MAX(){ return MG_MAX; }, '
@@ -283,13 +283,13 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, S = M.stadOf(d), out = 
   const b1 = d.budget; d.budget = 100000; out.poor = M.stadUpgrade(d); d.budget = b1;
   out.up = M.stadUpgrade(d); out.lvl2 = { lvl: S.lvl, cap: M.computeFinance(d).capacity, cost: 1000000 - d.budget };
   const b0 = d.budget; out.board = M.boardBuy(d); out.boardCost = b0 - d.budget; out.boardsN = S.boards; out.bare = M.computeFinance(d).boardsWk;
-  const ob = offer('board'); out.bsign = M.spSign(d, ob.id); out.bagain = M.spSign(d, ob.id); out.boardWk = [ob.wk, M.computeFinance(d).boardsWk, S.ads.length];
+  const ob = offer('board'); out.bsign = M.spSign(d, ob.id); out.bagain = M.spSign(d, ob.id); out.boardWk = [M.spWeekExp(d, S.ads[0]), M.computeFinance(d).boardsWk, S.ads.length, S.ads[0].t && S.ads[0].t.k];   /* (v304: a local firm's a steady deal -- about this a week, as things stand) */
   out.kitShut = M.spOpen(d, 'kit'); const ok0 = offer('kit'); out.kitNo = M.spSign(d, ok0.id);
   d.season = 2; out.kitStill = M.spOpen(d, 'kit'); d.lv = d.lv || {}; d.lv.club = 2; out.kitOpen = M.spOpen(d, 'kit'); const ok1 = offer('kit');   /* (v108: the cabin opens the shirt, not the second season) */ out.sign = M.spSign(d, ok1.id); out.deal = S.deals.kit && { wk: S.deals.kit.wk, until: S.deals.kit.until, yrs: ok1.yrs, s: d.season };
   const ok2 = offer('kit'); out.again = M.spSign(d, ok2.id);
   const oe = offer('E'); out.east = M.spSign(d, oe.id);
   S.lvl = 4; const og = offer('ground'); out.gsign = M.spSign(d, og.id); out.gname = M.groundOfYours(d).name; out.gwant = og.ground;
-  const f2 = M.computeFinance(d); out.dealsWk = f2.dealsWk; out.sumWk = [S.deals.kit.wk + S.deals.ground.wk, f2.poolWk, f2.sponsorWk + f2.broadcastWk + f2.boardsWk + f2.dealsWk + f2.shirtWk];
+  const f2 = M.computeFinance(d); out.dealsWk = f2.dealsWk; out.sumWk = [M.spWeekExp(d, S.deals.kit) + M.spWeekExp(d, S.deals.ground), f2.poolWk, f2.sponsorWk + f2.broadcastWk + f2.boardsWk + f2.dealsWk + f2.shirtWk];
   const opp = d.div[1].find(id => id !== d.clubId);
   M.mgSetTeams(d, { opp, home: true }); out.home = { lvl: M.G.lvl, boards: M.G.boards.length, want: S.boards, bare: M.G.boards.filter(b => b.short === 'YOUR AD HERE').length, venue: M.V, kit: M.T.G.kit.slice() };
   M.mgSetTeams(d, { opp, home: false }); const theirs = M.groundOfClub(d.world.clubs[opp]); out.away = { lvl: M.G.lvl, want: theirs.lvl, boards: M.G.boards.length, wantB: theirs.boards.length, venue: M.V, name: theirs.name };
@@ -306,11 +306,11 @@ ok(r.start.lvl === 1 && r.start.cap === 900 && r.start.boards === 1 && r.start.a
 ok(/^First build 3 more parts/.test(r.needs) && /costs \$500,000/.test(r.poor) && r.up === null && r.lvl2.lvl === 2 && r.lvl2.cap === 3600 && r.lvl2.cost === 830000,
   'the next level (four stands, 3,600 seats) waits for the parts it needs ($330,000: the South bleachers and the two extensions), then costs $500,000 -- and waits till you have it');
 ok(/part by part/.test(r.board) && r.boardCost === 0 && r.boardsN === 1 && r.bare === 0, 'no boards to buy here: they\'re parts of the stands (one at level 2 till one\'s bought), bare');
-ok(r.bsign === null && /gone/.test(r.bagain) && r.boardWk[0] === r.boardWk[1] && r.boardWk[2] === 1, 'a local firm\'s offer for a board signed: its fee (' + r.boardWk[0] + ') every week; the same offer twice, no');
+ok(r.bsign === null && /gone/.test(r.bagain) && r.boardWk[0] === r.boardWk[1] && r.boardWk[2] === 1 && r.boardWk[3] === 'steady', 'a local firm\'s offer for a board signed: a steady deal (v304), about ' + r.boardWk[0] + ' a week in the books; the same offer twice, no');
 ok(!r.kitShut && /isn’t open/.test(r.kitNo) && !r.kitStill && r.kitOpen && r.sign === null && r.deal && r.deal.until === r.deal.s + r.deal.yrs - 1 && /already/.test(r.again),
   'the shirt: shut to sponsors on the shed ("' + r.kitNo + '") and still in the second season; open once you move into the cabin (v108); one signed, and then it\'s taken');
 ok(/isn’t open/.test(r.east) && r.gsign === null && r.gname === r.gwant, 'no East End to name at level 2; with four stands, the ground renamed for its sponsor (' + r.gname + ')');
-ok(r.sumWk[1] === r.sumWk[2] && r.dealsWk === r.sumWk[0], 'the deals paid every week, with the partners, TV, boards and shirt sales');
+ok(r.sumWk[1] === r.sumWk[2] && r.dealsWk === r.sumWk[0], 'the deals in the week\'s books (about what they pay, as things stand: v304), with the partners, TV, boards and shirt sales');
 ok(r.home.lvl === 4 && r.home.boards === r.home.want && r.home.bare === r.home.want - 1 && r.home.venue === r.gname && r.home.kit.length === 5,
   'at home: your stand drawn, your boards up (' + r.home.boards + ', ' + r.home.bare + ' of them YOUR AD HERE), at ' + r.home.venue + ', the sponsor on the shirt');
 ok(r.away.lvl === r.away.want && r.away.boards === r.away.wantB && r.away.venue === r.away.name, 'away: their ground (' + r.away.name + ', level ' + r.away.lvl + ')');

@@ -653,6 +653,23 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SPONSORS PAY BY RESULTS (v304).** Every sponsor now pays by how you do, and what it asks for goes with its size.
+  A local business wants a steady deal: some of its money every week and the rest for each league point you take, so
+  a bad run costs a little and no more. The town's firms mostly do the same, or ask for a season target, or a place in
+  the table. The bigger the firm, the riskier the deal:
+  - **Table:** so much a week while you're in the top so many after a league game (a place better than you're expected
+    to finish, two for a national company or a global brand), nothing below.
+  - **Win runs:** a little for each league win, a big bonus for three in a row, and more for every win the run goes on.
+  - **Big games:** a little a week, and a big bonus for every game, cup ties too, against a club whose global presence
+    is over its mark (about the third biggest in your league; a global brand's the second).
+  - **Global reach:** so much a week for every point of your global presence.
+  - **Season target:** 60% of it a week, and a bonus at the season's end for a finish, wins, goals, clean sheets or crowds.
+  Each is set so a club that finishes where it's expected to gets about what a flat fee would have paid: a steady deal a
+  little less, the risky ones a little more. Do better and the risky ones pay far more; do worse and they can pay
+  nothing. In one simulated season a side that finished 14th of 14 got 74% of the flat fee from a steady deal, 60% from
+  a season target, 16% from win runs and nothing from a table deal. Each deal's row says what it pays, with a line under
+  it naming the kind, its risk (SAFE, SOME RISK, RISKY, the colour of its edge) and where you stand on it now; the
+  Monday papers' offer says the same. Deals signed before this version keep paying as they did.
 - **THE BALL AT HIS FEET (v303).** Dribbling, the ball sits at his feet again. v302 had it riding a stride ahead of him at
   pace, about 15 px off his body running and 19 flat out. Now it's about 6 and 8, each stride's knock taking it out and
   him catching it up, and it still never drags back inside him the way it did before v302. The better he dribbles, the
@@ -3634,6 +3651,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       offer shows its bonus (BONUS · top 10 +$990 · top 6 +$2.3K · top 2 +$4.0K), each deal where you stand as the
       season goes, the season's review the bonuses paid (SPONSORS' BONUSES), and the news. The base is about 15%
       under what a deal paid before bonuses came in: a middling season comes out about even, a good one ahead.
+    - **Paid by results** (v304): every new deal is one of six kinds, from its flat fee (the size's range above) and
+      where the club is expected to finish. A local business: STEADY (55% of the fee a week, a quarter of it for every
+      league point). The town's firms mostly steady, or a TARGET (60% a week and the bonus above, 5, 13 and 22 weeks
+      of the fee for three tiers) or TABLE. Bigger firms ask for TABLE (2 times the fee a week while you're in the top
+      so many, a place better than expected; 2.6 times and two places for a national company or global brand), WIN
+      RUNS (55% of the fee a win, 6 weeks of it at three in a row, 3 for each win more, scaled up for a club expected
+      low down), BIG GAMES (35% a week and a bonus for every game, cup ties too, against a club over its mark of global
+      presence) or GLOBAL REACH (so much a week a point of your presence). A club that finishes where it was expected
+      gets about the flat fee from each (steady 0.9 of it, the risky ones 1.15 to 1.2). A deal from before keeps its fee
+      and bonus.
     - **Away**, a club's ground is about as big as its league's tend to be, every board let, now and then a
       sponsor's name on it; its shirt may carry a sponsor too.
     - A save from before gets the level that seats as many as it had (6,000 seats: covered stands, 8,500); one from
@@ -4240,6 +4267,25 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v304: sponsors pay by results.** spOfferFor still draws o.wk from SP_SIZES (the flat fee) and adds o.t from
+  spTermsFor(d,place,sz,wk,R): a kind from SP_MIX[sz] (local {steady}; town {steady 5, target 3, top 2}; region {steady 2,
+  target 3, top 3, run 2}; nation {target 2, top 3, run 3, big 2, reach 2}; world {top 3, run 2, big 3, reach 3}), set
+  from wk and spExpRank(d) (its top nine's ovr rank in its league, moving toward mgPos by 0.7×md/26) so a club finishing
+  where expected comes out about SP_EDGE×wk. steady: 0.55wk a week + 0.25wk a league point (0.9; a champion about 1.06,
+  the bottom side 0.75). target: 0.6wk + DEAL_BONUS2 {1:[14], 2:[7,18], 3:[5,13,22]} weeks for its m (DEAL_PICK.board
+  added: wins, goals, pos). reach: 1.1wk / presence at signing for each point. top: n = round(e)-1 (nation and world -2),
+  2wk (2.6wk) a week while mgPos<=n. run: 0.55wk a win, 6wk at three in a row, 3wk each win more, all
+  ×clamp(1.15/runEv(e), 0.6, 2.5) (RUN_EV from a model of a 14-club league). big: 0.35wk a week + 0.8wk×26/(2n) a game
+  against a club with presOfClub >= x (bigMark: the third biggest presence among the others in the league, a world
+  brand's the second), cups too (spCupPaid). presOfClub: a computer club's PRES_USUAL[tier]×(0.6 to 1.5 by hashStr of
+  its name), a club from abroad 55+5×bias. applyWeek pays spPaid(d,mine) (spWeekPay a deal; d.winRun, league wins in a
+  row, reset each season; one news line a game for the bonuses, spBonusNews) instead of f.commercialWk, and returns it
+  as sp (the FUND SUMMARY's sponsors); computeFinance's boardsWk and dealsWk are spWeekExp, about a week as things
+  stand. A deal with no t (from before v304) pays x.wk and its m as before. The Sponsors rows: spAmtTxt, then a .spTerms
+  line (edge .r0/.r1/.r2 by SP_TERMS risk) and the BONUS line, each deal in a .spDeal.fitWhole so the pager keeps it on
+  one page; the papers' card shows the kind and risk, and "They'd pay ...". Tests: manager-money (what each size asks
+  for, the steady split, a target's 5/13/22 weeks, the offers' terms), manager-career (a local board is a steady deal,
+  the books' deals are spWeekExp), manager-papers (the card's STEADY SAFE and terms).
 - **v303: the ball at his feet.** carryDist is p.r+ball.r+max(0, P.carryGap.val-(speed/300)*P.carryIn.val) plus touchOff
   and touchKnock: carryGap 5 (v302's 5), carryIn 12 (v302 had +12 px further out at 300 px/s, so -12), its spot clamped at
   his body. Both are on the trap and dribble labs' dials with dribTouch (trap lab). Measured: classic-dribble at Dribbling
