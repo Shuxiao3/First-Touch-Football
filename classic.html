@@ -1495,7 +1495,7 @@
     font:9px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; }
   #qsMsg{ display:none; position:absolute; top:calc(100% + 4px); right:0; white-space:nowrap; padding:4px 8px; border-radius:var(--r);
     background:rgba(20,26,44,.92); box-shadow:var(--pxOut); font:10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--good); }
-  #qsMsg.on{ display:block; }
+  #qsMsg.on{ display:block; } #qsMsg .them{ color:var(--warn); }   /* (v306: their subs) */
   #labResult, .labTallyRow{ background:rgba(20,26,44,.9); border:0; border-radius:var(--r); box-shadow:var(--pxOut); }
   .bldg.sel, .exhClub.open, .labChip.on, .mkPick.on, .slotRow.sel, .pphase.active{ background:var(--rowOn); border-color:var(--acc); box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc); }
   .exhClub{ border:0; border-radius:var(--r); }
@@ -16519,6 +16519,7 @@
     netRelax(dt);
     checkOutOfPlay();                                  // (v138: over a line, it's out)
     subsAtBreak();                                     // (v179: a sub waiting, the ball dead: on he comes)
+    aiSubs();                                          // (v306: and theirs)
 
     if(scoredT>0){scoredT-=dt;if(scoredT<=0){
       celebEnd();
@@ -16923,7 +16924,7 @@
   }
   function newMatch(){
     labOff(); if(practice){ practice=null; pball.on=false; prioritizeDials(null); }   // matches never run as a drill
-    meMatch=null; SUBS={G:{used:0,on:[],off:[],q:[]},R:{used:0,on:[],off:[],q:[]}}; qsReset(); HURT.G.clear(); HURT.R.clear(); MSTAT.G={}; MSTAT.R={};
+    meMatch=null; SUBS={G:{used:0,on:[],off:[],q:[]},R:{used:0,on:[],off:[],q:[]}}; AIS.brk=false; qsReset(); HURT.G.clear(); HURT.R.clear(); MSTAT.G={}; MSTAT.R={};
     goalLog=[];scoreG=0;scoreR=0;matchClock=0;half=1;matchOver=false;breakT=0; celebEnd(); tikiRun={G:0,R:0};
     ball.lastTouchP=null;ball.prevTouchP=null;
     advOn=false;
@@ -16999,6 +17000,7 @@
       switchEnds();                 // swap which goal each team attacks
       resetKickoff('R');            // the team that didn't start (Red) kicks off the second half
       subsAtBreak();                // (v179: subs waiting come on at the whistle, before the card)
+      aiSubs(true);                 // (v306: theirs at the break)
       if(htWants()) htShow();       // (v148: the break -- the score, the numbers so far, subs and tactics)
       return;
     }
@@ -18632,6 +18634,36 @@
     if(matchOver){ SUBS.G.q=[]; return; }
     if(!deadBall()) return;
     SUBS.G.q=[]; for(const s of Q) qsDo(s); }
+  // (v306) THEIR SUBS: the computer's side makes its own from its bench (aiBench: five, its next keeper first), at a
+  // break in play as yours come on, looked at once a break. A man hurt goes at the first, for the bench's best at his spot.
+  // A tired man (his ceiling under AI_TIRED, as lights your chip) from the AI_SUB_MIN-th minute, or at half-time; from the
+  // AI_LATE_MIN-th one flagging too (under AI_FLAG) -- the most tired first, when the bench has a man who'd do his job
+  // better on fresh legs than he can now: his rating at the spot, as fresh as he comes on, against the tired man's taken
+  // down by half of what he's short (aiLegs: a ceiling of 70%, 85% of himself -- he can't get his breath back past it, so
+  // more than his top speed goes), the bench's man a point better at least. A sub kept back for a man hurt till the
+  // AI_KEEP_MIN-th. Two at a break at most. Each is said under the SUBS chip, their name first. (Before v306 the computer never made one: a man hurt or run into the ground played on
+  // to the whistle.)
+  const AI_TIRED=0.7, AI_FLAG=0.85, AI_SUB_MIN=55, AI_LATE_MIN=70, AI_KEEP_MIN=75, AI_SUB_AT_ONCE=2, AIS={brk:false};
+  const aiLegs=c=>0.5+0.5*c;
+  function aiSlot(t,si){ const k=LINEUP[t].atk.indexOf(si), sl=k>=0?slotsFor(t,formFor(t,'atk'),'atk')[k]:null; return sl?{role:sl.role,pos:sl.pos,fit:sl.fit}:null; }
+  function aiSubs(ht){ const t='R', li=LINEUP[t], sq=SQUAD[t];
+    if(!li||!sq||practice||LAB.on||matchOver) return;
+    if(!ht){ if(!deadBall()){ AIS.brk=false; return; } if(AIS.brk) return; }
+    AIS.brk=true;
+    let left=SUB_MAX-SUBS[t].used; if(left<=0) return;
+    const bench=mtBench(t).filter(si=>sq[si]&&sq[si].role!=='GK'); if(!bench.length) return;
+    const min=matchMin(), made=[];
+    const best=(si,bar)=>{ const sl=aiSlot(t,si); if(!sl) return null; let b=null, bv=bar; for(const x of bench){ const e=sq[x], v=mtRating(e,sl.role,spotFit(sl))*qsLegs(e.cond??1); if(v>bv){ bv=v; b=x; } } return b; };
+    const go=(p,inn)=>{ const out=p.squadIdx, hurt=isHurt(p), eo=sq[out], ei=sq[inn]; if(!matchSub(t,out,inn)) return; bench.splice(bench.indexOf(inn),1); left--; made.push({eo,ei,hurt}); };
+    const men=()=>players.filter(p=>p.team===t&&p.squadIdx!=null&&aiSlot(t,p.squadIdx));
+    for(const p of men()){ if(made.length>=AI_SUB_AT_ONCE||left<=0||!bench.length) break; if(!isHurt(p)) continue; const inn=best(p.squadIdx,-1); if(inn!=null) go(p,inn); }
+    if(ht||min>=AI_SUB_MIN){ const bar=min>=AI_LATE_MIN?AI_FLAG:AI_TIRED, tired=men().filter(p=>!isHurt(p)&&(p.staminaCap??1)<bar).sort((a,b)=>(a.staminaCap??1)-(b.staminaCap??1));
+      for(const p of tired){ if(made.length>=AI_SUB_AT_ONCE||!bench.length||left<=(min<AI_KEEP_MIN?1:0)) break;
+        const sl=aiSlot(t,p.squadIdx), eo=sq[p.squadIdx], inn=best(p.squadIdx,mtRating(eo,sl.role,spotFit(sl))*aiLegs(p.staminaCap??1)+1); if(inn!=null) go(p,inn); } }
+    if(made.length) aiSubSay(made); }
+  function aiSubSay(made){ const m=document.getElementById('qsMsg'); if(!m) return; const code=mgEsc((TEAM.R&&TEAM.R.code||'').toUpperCase());
+    const h=made.map(x=>'<span class="them">'+code+' '+(x.hurt?'✚ '+mgEsc(surname(x.eo.name))+' HURT · '+mgEsc(surname(x.ei.name))+' ON':mgEsc(surname(x.ei.name))+' ON · '+mgEsc(surname(x.eo.name))+' OFF')+'</span>').join('<br>');
+    m.innerHTML=QS.msgT>0&&m.innerHTML?m.innerHTML+'<br>'+h:h; QS.msgT=3; QS.key=''; }
   // WHAT EACH MAN DID in a career match (by side and squad index): passes tried (pa) and found (pc), shots (sh) and on
   // target (son), goals (g), own goals (og), assists (a), tackles won (tk), interceptions (int), the ball lost (lost), a
   // keeper's saves (sav) -- read at the end for his rating (see MATCH RATINGS)
@@ -20155,13 +20187,23 @@
   // THE MARKET AS THE REAL ONE HAS IT (v149): $150,000 for a central midfielder of 55 in his prime, each rating point
   // 22% more -- $1.1M at 65, $7.9M at 75, $17M at 79, $57M at 85, $153M at 90 -- by his age and what he could become, then
   // by his position: a striker or a winger (a wide midfielder counts as one) a tenth more, an attacking midfielder a
-  // twentieth, a holding midfielder two-thirds as much, a centre-back 55%, a full-back 45%, a keeper 38% -- and never
+  // twentieth, a holding midfielder two-thirds as much, a centre-back 55%, a full-back 45%, a keeper 38% (v306: a
+  // full-back and a keeper by his level -- see VAL_LOW) -- and never
   // more than the most the real game has paid for one: $200M for a striker or a winger, $190M an attacking midfielder,
   // $180M a central one, $120M a holding one, $100M a centre-back, $80M a full-back, $70M a keeper (only the generational
   // reach them, from about 92). The veteran's slide steeper: three-tenths at 32 and 33, 15% from 34 (two-fifths and a
   // quarter before). It was $2,000 at 55 and each point a third more: a striker of 79 $2.7M, of 90 $34M
-  const VAL_POS={STK:[1.1,200e6], WNG:[1.1,200e6], WM:[1.1,200e6], AM:[1.05,190e6], CM:[1,180e6], DM:[0.68,120e6], CB:[0.55,100e6], FB:[0.45,80e6], GK:[0.38,70e6]};
-  const valPos=p=>VAL_POS[natPos(p)]||(p.role==='ATT'?VAL_POS.STK:p.role==='DEF'?VAL_POS.CB:p.role==='GK'?VAL_POS.GK:VAL_POS.CM);
+  // (v306) FULL-BACKS AND KEEPERS BY LEVEL: lower down a man's rating is what you pay for, whatever his position, so a
+  // full-back or a keeper there fetches nearly what a midfielder of his rating does -- 85% and 75% of it at Division 2's
+  // level (VAL_LOW, a rating of 57 and under) -- the gap opening with his rating to the real game's at the Premier
+  // Division's (81 and up): 55% and 50%. In between, a straight line: a full-back of 65 at 75%, a keeper 67%; of 73, 65%
+  // and 58%. (Before v306, 45% and 38% at every level: a good full-back or keeper lower down came at half what his
+  // rating was worth.)
+  const VAL_POS={STK:[1.1,200e6], WNG:[1.1,200e6], WM:[1.1,200e6], AM:[1.05,190e6], CM:[1,180e6], DM:[0.68,120e6], CB:[0.55,100e6], FB:[0.55,80e6], GK:[0.5,70e6]};
+  const VAL_LOW={FB:0.85, GK:0.75};
+  const valKey=p=>VAL_POS[natPos(p)]?natPos(p):p.role==='ATT'?'STK':p.role==='DEF'?'CB':p.role==='GK'?'GK':'CM';
+  function valPos(p){ const k=valKey(p), v=VAL_POS[k], lo=VAL_LOW[k]; if(lo==null) return v;
+    const t=clamp(((p.ovr||0)-MG_LEVEL[1])/(MG_LEVEL[4]-MG_LEVEL[1]),0,1); return [lo+(v[0]-lo)*t, v[1]]; }
   const valCurve=ovr=>150000*Math.pow(10,0.086*(ovr-57));   // (v229: two up with the ratings -- $17M at 81)
   const valCap=p=>valPos(p)[1];
   function mgValue(d,p){ const age=p.age||25;
@@ -20358,6 +20400,9 @@
     const L=mgPlayersOf(d,id);
     if(MG_LIVE_XI&&MG_LIVE_XI.id===id){ const xi=MG_LIVE_XI.ids.map(k=>L.find(p=>p.id===k)).filter(Boolean); if(xi.length) return xi; }
     return mgPickEight(L,ctx,d,d.world.clubs[id]); }
+  // (v306) the computer's men who came on in the game you played: a game each, and a share of its goals
+  function mgTheirSubsOn(d,id){ if(!SQUAD.R||!MG_LIVE_XI||MG_LIVE_XI.id!==id) return []; const P=mgPlayersOf(d,id);
+    return SUBS.R.on.map(si=>SQUAD.R[si]).filter(Boolean).map(e=>P.find(p=>p.id===e.lookKey)).filter(Boolean); }
   const mgCtxOf=g=>g.kind==='cup'?{kind:'cup',key:g.key,r:g.r}:{kind:g.kind};
   // a game over: the men who played it pay for it. Yours after a live one by what they played (a man taken off 0.6 of
   // it, one brought on 0.4), the side you played by its nine on the pitch
@@ -20477,7 +20522,7 @@
       else { const r=mgSimHome(d,m,xh,xa,ctx); m[2]=r[0]; m[3]=r[1]; }
       if(mq){ const you=home?m[2]:m[3], them=home?m[3]:m[2], opp=home?m[1]:m[0];
         mine={opp,home,you,them,win:you>them,draw:you===them,oppOvr:home?ovrs[1]:ovrs[0],competition:'league'};
-        mgCreditYours(d,mine,yours&&yours.logs); mgCredit(home?xa:xh,them); }
+        mgCreditYours(d,mine,yours&&yours.logs); mgCredit((home?xa:xh).concat(live?mgTheirSubsOn(d,opp):[]),them); }
       else { mgCredit(xh,m[2]); mgCredit(xa,m[3]); }
       mgTireGame(d,m[0],xh,live); mgTireGame(d,m[1],xa,live); mgRateGame(d,m,xh,xa,live,false); }
     d.md++;   // (the days after it: see the week)
@@ -23028,9 +23073,14 @@
   // a club's nine for a match: in a shape, its keeper, then in each spot the man who's best there -- in his own position
   // if it has one of its men for it, else in one of his second ones (see POSITIONS); short of a position, the best man
   // left. (No shape: the first nine.)
-  function careerSquad(club,form,pool){   // (pool: the men it picked for the game, else its whole squad)
+  // (v306) A COMPUTER SIDE'S BENCH for a game you play: BENCH_N of its fit men not in its nine, as yours is -- its next
+  // keeper first, then the best of the rest as fresh as they are. Its subs come from them (aiSubs)
+  function aiBench(club,xi){ const inXI=new Set(xi), L=(club.players||[]).filter(p=>!inXI.has(p)&&!p.inj).sort((a,b)=>condOvr(b)-condOvr(a)), k=L.findIndex(p=>p.role==='GK');
+    if(k>0) L.unshift(L.splice(k,1)[0]); return L.slice(0,BENCH_N); }
+  function careerSquad(club,form,pool,bench){   // (pool: the men it picked for the game, else its whole squad; bench, v306: its subs, after the nine)
     const d=CAREER&&CAREER.data, ps=pool||club.players||[], ent=(p,i)=>({ name:p.name, num:p.num||i+1, role:p.role, subRole:p.subRole, style:careerStyle(p), uniq:p.uniq, defPers:p.defPers||'default', stats:Object.assign({},mgStats(p)), ovr:p.ovr, lookKey:p.id, stars:careerStars(p), cond:condOf(p), risk:d&&p.role!=='GK'?injRisk(d,p,1,club):0, pk:careerPerks(p) });
-    if(!form||!FORMS[form]) return ps.slice(0,1+OUTFIELD).map(ent);
+    const subs=(bench||[]).map((p,i)=>ent(p,1+OUTFIELD+i));
+    if(!form||!FORMS[form]) return ps.slice(0,1+OUTFIELD).map(ent).concat(subs);
     const used=new Set(), best=f=>{ let b=null; for(const p of ps) if(!used.has(p)&&f(p)&&(!b||condOvr(p)>condOvr(b))) b=p; if(b) used.add(b); return b; };
     const gk=best(p=>p.role==='GK')||best(()=>true);
     // each spot to whoever's best in it on the day (his rating there, as fresh as he is, a little extra in his own
@@ -23042,8 +23092,8 @@
     V.sort((a,b)=>b.v-a.v);
     for(const c of V){ if(line[c.si]||used.has(c.p)) continue; line[c.si]=c.p; used.add(c.p); }
     for(let si=0;si<line.length;si++) if(!line[si]) line[si]=best(()=>true);  // (short of outfielders: anyone)
-    if(!gk||line.some(p=>!p)) return ps.slice(0,1+OUTFIELD).map(ent);           // (a squad too small to fill it)
-    return [gk,...line].map(ent);
+    if(!gk||line.some(p=>!p)) return ps.slice(0,1+OUTFIELD).map(ent).concat(subs);   // (a squad too small to fill it)
+    return [gk,...line].map(ent).concat(subs);
   }
   // A CLUB'S SHAPE: from how it plays -- a passing side keeps men in midfield, a wing side has wingers, a direct one two
   // up front, a counter-attacking one a back three -- and which of those its name draws (the same every season)
@@ -23705,7 +23755,7 @@
     const me=careerLineupYours(d); SQUAD.G=me.squad; LINEUP.G=me.lineup; myForm=d.formation; myFormDef=d.formDef; setTI('G',d.ti); setTI('R',opp.ti||null);   // (theirs: their style's -- v205: or their own, set on the sheet)
     rForm=cwFormFor(opp); rFormDef=cwDefFormFor(opp,rForm);             // they line up in their own shapes
     const oxi=mgPickEight(opp.players||[],mgCtxOf(g),d,opp); MG_LIVE_XI={id:opp.id,ids:oxi.map(p=>p.id)};   // (their nine for it: the same choice as a simulated game's)
-    SQUAD.R=careerSquad(opp,rForm,oxi); LINEUP.R=defaultLineup(); LINEUP.R.def=mapDefOrder('R',LINEUP.R.atk);
+    SQUAD.R=careerSquad(opp,rForm,oxi,aiBench(opp,oxi)); LINEUP.R=defaultLineup(); LINEUP.R.def=mapDefOrder('R',LINEUP.R.atk);
     { const b=crowdBand(d,g.home?d.clubId:g.opp,g.home?g.opp:d.clubId,{kind:g.kind}), Q=g.home?SQUAD.G:SQUAD.R;   // (v281: THE HOME CROWD BOOST, to the home side's men)
       if(b) for(const e of Q) e.stats=crowdStats(e.stats,b); }
     careerFix={opp:g.opp, home:g.home, kind:g.kind, recorded:false, train:lvOf(d,'train'), physio:lvOf(d,'physio')};

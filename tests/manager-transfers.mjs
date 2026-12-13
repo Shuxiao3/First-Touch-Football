@@ -56,7 +56,8 @@ r = await K(`(()=>{ const d=CAREER.data, C=mgAiClubs(d), a=C[0], b=C[1];
   const g=man(19,85); a.players.push(g); const s0=a.sc; a.sc=0; out.gem0=mgAsk(d,g,a); mgBidSeen(g,out.gem0*1.1,out.gem0); out.gem1=mgAsk(d,g,a);
   mgBidSeen(g,out.gem0*1.3,out.gem0); out.gem2=mgAsk(d,g,a); out.mk=g.mk; a.players.pop(); a.sc=s0;
   out.eyes=C.map(c=>mgClubEye(c).sc); out.temps=C.map(c=>c.gr);
-  const as=(role,sub)=>{ const p=mgNewPlayer(d,role,66,25,{sub,pot:66,until:d.season+2}); p.ovr=66; p.pot=66; return p; }, ps=[['ATT','STK'],['ATT','WNG'],['MID','CM'],['DEF','CB'],['GK','GK']].map(x=>as(...x));
+  const as=(role,sub)=>{ const p=mgNewPlayer(d,role,66,25,{sub,pot:66,until:d.season+2}); p.ovr=66; p.pot=66; return p; }, ps=[['ATT','STK'],['ATT','WNG'],['MID','CM'],['DEF','CB'],['GK','GK'],['DEF','FB']].map(x=>as(...x));
+  out.low=[['MID','CM'],['DEF','FB'],['GK','GK']].map(x=>{ const p=as(...x); p.ovr=p.pot=55; return mgValue(d,p); }); out.top=[['MID','CM'],['DEF','FB'],['GK','GK']].map(x=>{ const p=as(...x); p.ovr=p.pot=82; return mgValue(d,p); });
   out.pos=ps.map(p=>at(a,0.5,1,p)); out.posVal=ps.map(p=>mgValue(d,p));
   return out; })()`);
 info('asks: ' + JSON.stringify(r));
@@ -67,8 +68,9 @@ ok(r.form[1] > r.form[0], 'a man in fine form gets noticed, even by poor scouts:
 ok(r.temper[0] !== r.temper[1] && new Set(r.temps).size > 1 && new Set(r.eyes).size > 1, 'no two clubs quite alike: the same man ' + r.temper.join(' or ') + ' (temperaments ' + r.temps.slice(0, 5).join(', ') + '...; scouts ' + r.eyes.slice(0, 5).join(', ') + '...)');
 const dn = a => a.every((v, i) => !i || a[i - 1] > v);
 const nearK = (a, b, k) => Math.abs(a / b - k) <= 0.06;   // (v149: the change list's prices by position -- rounded to the $10,000 or $100,000)
-ok(nearK(r.posVal[0], r.posVal[2], 1.1) && nearK(r.posVal[1], r.posVal[2], 1.1) && nearK(r.posVal[3], r.posVal[2], 0.55) && nearK(r.posVal[4], r.posVal[2], 0.38) && r.pos[0] > r.pos[2] && r.pos[1] > r.pos[2] && r.pos[3] < r.pos[2] * 0.7 && r.pos[4] < r.pos[3],
-  'by position, as the real market has it (v149: the change list\'s -- a striker or a winger a tenth over a midfielder, a centre-back 55%, a keeper 38%): the same man, rated 66 at 25, asked ' + r.pos.join(', ') + ' as a striker, a winger, a midfielder, a centre-back and a keeper (worth to you ' + r.posVal.join(', ') + ')');
+ok(nearK(r.posVal[0], r.posVal[2], 1.1) && nearK(r.posVal[1], r.posVal[2], 1.1) && nearK(r.posVal[3], r.posVal[2], 0.55) && nearK(r.posVal[4], r.posVal[2], 0.656) && nearK(r.posVal[5], r.posVal[2], 0.737) && r.pos[0] > r.pos[2] && r.pos[1] > r.pos[2] && r.pos[3] < r.pos[2] * 0.7 && r.pos[4] < r.pos[2] * 0.75 && r.pos[4] > r.pos[3]
+   && nearK(r.low[1], r.low[0], 0.85) && nearK(r.low[2], r.low[0], 0.75) && nearK(r.top[1], r.top[0], 0.55) && nearK(r.top[2], r.top[0], 0.5),   // (v306: a full-back and a keeper by his level)
+  'by position, as the real market has it (v149: the change list\'s -- a striker or a winger a tenth over a midfielder, a centre-back 55%; v306: a full-back and a keeper by his level, 85% and 75% of a midfielder\'s at 57 and under, 55% and 50% from 81 -- at 66, 74% and 66%): the same man, rated 66 at 25, asked ' + r.pos.join(', ') + ' as a striker, a winger, a midfielder, a centre-back, a keeper and a full-back (worth to you ' + r.posVal.join(', ') + '; at 55, a midfielder, a full-back and a keeper ' + r.low.join(', ') + '; at 82 ' + r.top.join(', ') + ')');
 ok(r.gem1 === r.gem0 && r.mk.n === 2 && r.gem2 >= r.gem0 * 1.3 * 1.08 - 10, 'one bid over their price changes nothing (' + r.gem1 + '); a second, and they know they have a gem: ' + r.gem2 + ', over the best bid');
 
 // --- YOUR BIDS ------------------------------------------------------------------------------------------------------------

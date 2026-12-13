@@ -653,6 +653,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THEY MAKE SUBS TOO; FULL-BACKS AND KEEPERS PRICED BY LEVEL (v306).** In a career match you play, the other side
+  has a bench of five now (its next keeper first, then its best fit men) and makes its own subs at a break in play,
+  as yours come on: a man of theirs hurt goes at the first break, for the bench's best at his spot; a tired one
+  (under 70% of his legs) from the 55th minute or at half-time, and one flagging (under 85%) from the 70th, when
+  someone on the bench would do his job better on fresh legs. Two at a break at most, and one sub kept back for a man
+  hurt till the 75th. Each is said under your SUBS chip in amber, their name first ("EAS ✚ Dagher HURT · Brady ON").
+  Their men who come on get the game and its minutes. Full-backs and keepers cost more lower down: in Division 2 a
+  full-back fetches 85% of what a midfielder of his rating does and a keeper 75% (it was 45% and 38% in every league,
+  so a good one came at half what his rating was worth), the gap opening with his rating to 55% and 50% at the
+  Premier Division's level. Centre-backs and holding midfielders are as they were.
 - **WORN DOWN BY GAME AFTER GAME (v305).** Fitness no longer settles after a few games. Under it there's now wear: each
   game a man plays adds some (about 7% for an ordinary man, more with poor Stamina or past 30), and the more he
   carries, the less each day gives back, up to 60% less when fully worn. Days alone don't clear it: it halves each
@@ -1549,6 +1559,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     wait a half; since v138 the ball goes out. ALL SUBS opens TACTICS for any other sub. The keeper is never one of
     the quick subs' lines. With no subs left it goes, and it isn't there in a lab. (In v63 it was twice the size, and
     it dropped down by itself.)
+  - **Their subs** (v306): the other side brings a bench of five (its next keeper first, then its best fit men) and
+    makes its own subs at a break in play, looked at once a break: a man hurt at the first, for the bench's best at his
+    spot; a tired man (under 70%) from the 55th minute or at half-time, one flagging (under 85%) from the 70th, when
+    the bench has a man who'd do his job better on fresh legs; two at a break at most; a sub kept back for a man hurt
+    till the 75th. Each is said under the SUBS chip in amber, their name first. You can see their bench on the
+    match's PLAYER SWAP with their side picked. (Before v306 they never made one.)
   - **The match report** (v106), after a career match you played, is two screens. THE RESULT: the score between
     the two clubs with their crests, each side's goals -- the minute, the scorer, who made it -- anyone hurt, and
     where it leaves you (the league position and how it moved; through or out of a cup; the playoffs); NEXT. YOUR
@@ -3270,6 +3286,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       third on a man's price -- so a striker a point below a midfielder, or at a club pricing him a little low, cost the
       same or less, and strikers looked cheap. Now the cheapest strikers in the world, for their rating and age, ask
       more than the dearest midfielders.)
+    - **Full-backs and keepers by level (v306)**: lower down a man's rating is what you pay for, so a full-back or a
+      keeper rated 57 or under fetches 85% and 75% of a midfielder of his rating, the gap opening with his rating to
+      55% and 50% from 81 (a full-back of 65 about 75%, a keeper 67%). Before, 45% and 38% at every level: a good one in
+      the lower leagues came at half what his rating was worth.
     - **His rating and his age**: the younger the dearer. A man rated 60 asks about 2.4 times as much at 19 as at 29,
       four times as much as at 33.
     - **His potential, as far as the club's scouts can see it.** Each club has its own scouts, better as a rule the
@@ -4294,6 +4314,18 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v306: their subs; full-backs and keepers by level.** aiBench(club,xi): BENCH_N of its fit men not in the nine,
+  its next keeper first, then by condOvr; careerSquad takes it as a fourth argument and puts it after the nine, so
+  mtBench('R') is its bench. aiSubs(ht) runs each frame after subsAtBreak (and at the half-time whistle with ht):
+  once a break (AIS.brk, cleared with the ball in play), with SUB_MAX-SUBS.R.used left and the bench's outfielders:
+  isHurt men first (any minute; the bench's best by mtRating at aiSlot × qsLegs(cond)); then, from AI_SUB_MIN 55 or
+  at half-time, men under AI_TIRED 0.7 (AI_FLAG 0.85 from AI_LATE_MIN 70), most tired first, when that best beats
+  mtRating × aiLegs(cap) + 1 (aiLegs = 0.5 + 0.5c), keeping one sub while under AI_KEEP_MIN 75; AI_SUB_AT_ONCE 2.
+  matchSub('R') does the swap; aiSubSay writes #qsMsg (.them, amber, TEAM.R.code first, lines joined). After it:
+  mgTireGame and mgRateGame read SUBS.R as they did; mgTheirSubsOn adds the men who came on to mgCredit (a game each).
+  Prices: VAL_POS FB 0.55 and GK 0.5 at the top; VAL_LOW FB 0.85 and GK 0.75; valPos lerps from VAL_LOW at MG_LEVEL[1]
+  (57) to VAL_POS at MG_LEVEL[4] (81) by p.ovr (valKey: natPos, else the role's). Tests: manager-theirsubs (new),
+  manager-transfers (the prices by position at 55, 66 and 82).
 - **v305: wear; sponsor lengths, buyouts and rivals.** Wear: p.wear 0..1 (wearOf). condTire adds cost×share×WEAR_GAME
   (0.25); mgRest's k is ×(1-WEAR_SLOW×wear) (0.6); wearOff halves it (WEAR_OFF 0.5, deleted under 0.01): mgTireGame
   clears it for every man of the club who didn't play that game (live: share 0 or not in SQUAD; simulated: not in the
