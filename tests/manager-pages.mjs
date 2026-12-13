@@ -67,12 +67,12 @@ await back();
 
 // --- GAMEPLAN (v274; v285 two tabs), TRAINING (v285: its staff, no tabs) AND THE SQUAD (v269) ---------------------------------
 p = await rail('plan');
-r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { cols:['.shT .shC1 .shNine','.shT .shC2 .shBench','.shT .shC3 .shSide'].map(q=>!!B.querySelector(q)).join(), heads:[...B.querySelectorAll('.gpHd span')].map(n=>n.textContent).join('|'),
-  seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), dots:B.querySelectorAll('.shC3 .shDot').length, best:!!B.querySelector('.shC3 [data-mg="best8"]') }; })()`);
-ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Instructions' && p.on === 'Team sheet' && r.cols === 'true,true,true' && /^THE NINE\|QUICK SUBS · \d\/3$/.test(r.heads) && r.seg === 'BENCH,NOT TAKEN' && r.dots === 9 && r.best,
-  'GAMEPLAN (v311): Team sheet and Instructions, the Team sheet first -- THE NINE; BENCH or NOT TAKEN over QUICK SUBS; the shape small with BEST 9 on the right -- ' + p.tabs + ' ' + JSON.stringify(r));
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { parts:['.shP .shPf .shField','.shP .shStrip [data-mg="best8"]','.shP .shDock .shDockL','.shP .shDock .shChips'].map(q=>!!B.querySelector(q)).join(),
+  seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), men:B.querySelectorAll('.shPf .shTile.pc').length, chips:[...B.querySelectorAll('.shChips .shCh .shChT i')].map(n=>n.textContent).join() }; })()`);
+ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Instructions' && p.on === 'Team sheet' && r.parts === 'true,true,true,true' && r.seg === 'BENCH,NOT TAKEN' && r.men === 9 && r.chips === 'SHAPE,WIDTH,STYLE,SHOWING,INSTRUCTIONS,QUICK SUBS',
+  'GAMEPLAN (v311; the pitch v312): Team sheet and Instructions, the Team sheet first -- the nine on the pitch, BEST 9 over it; under it BENCH or NOT TAKEN and six chips -- ' + p.tabs + ' ' + JSON.stringify(r));
 await page.click('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
-r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { heads:[...B.querySelectorAll('.shI .gpHd span')].map(n=>n.textContent).slice(0,2).join('|'), rows:B.querySelectorAll('.shI .shTi').length, pitches:B.querySelectorAll('.shI .tiPitch').length, nine:!!B.querySelector('.shNine') }; })()`);
+r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { heads:[...B.querySelectorAll('.shI .gpHd span')].map(n=>n.textContent).slice(0,2).join('|'), rows:B.querySelectorAll('.shI .shTi').length, pitches:B.querySelectorAll('.shI .tiPitch').length, nine:!!B.querySelector('.shPf') }; })()`);
 ok(/^WITH THE BALL\|WITHOUT THE BALL$/.test(r.heads) && r.rows >= 8 && r.pitches === 2 && !r.nine, 'GAMEPLAN\'s Instructions (v311): the instructions, with the two pitches (without the ball and with it) -- ' + JSON.stringify(r));
 await back();
 p = await rail('train');

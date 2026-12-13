@@ -653,6 +653,27 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **GAMEPLAN ON A PITCH; EVERY STAT ON HIS CARD (v312).** The team sheet is a pitch now, seen from the touchline
+  with your goal on the left, in place of the rows and the small pitch beside them.
+  - **The nine stand on their spots,** a tile each: his face, his rating at that spot, his own position (coloured by
+    how well the spot suits him: amber out of position, red far out of it), his name and his fitness as a bar along the
+    foot (ringed when he's under 85%). On a small screen the tiles get smaller rather than sit on each other.
+  - **Over the far stand:** what a tap or a carry does (TAP FOR HIS CARD · DRAG TO SWAP), how many of the nine are
+    under 85% (or ALL FRESH), and BEST 9.
+  - **Under the pitch, the dock:** BENCH or NOT TAKEN with how many each has, their men as tiles in a strip that
+    scrolls sideways (a › at its end when there are more), and six chips: SHAPE, WIDTH and STYLE (each a menu that
+    opens upward over the pitch), SHOWING (WITH BALL or WITHOUT; a tap shows the other), INSTRUCTIONS (AS USUAL, or how
+    many you've changed; a tap opens the tab) and QUICK SUBS (how many of the three are planned).
+  - **Moving men:** drag a man onto another and they change places, as before. While he's carried every other man
+    shows the swap: a man of the nine carried, each other man's rating at his spot; a man off the pitch carried, his
+    rating at each of the nine's spots. Held over a man, the carried man's own tile shows who'd take his place there
+    ("DUNN ON HERE", or TO THE BENCH, or LEFT OUT). Held at either end of the dock's strip, it rolls on.
+  - **Quick subs:** the QUICK SUBS chip pops up the three. + ADD, then tap one of the nine and a man on the bench (the
+    rest step aside: the keepers can't be picked); the three come back with the new one in place. Tap a planned one for
+    when it's suggested, drag one to change the order, as before.
+  - **His card shows every stat:** the six two by two (PACE, PHYSICAL, TECHNIQUE, PASSING, SHOOTING, DEFENDING, or the
+    keeper's own six), each with its number and every stat in it underneath with its own bar and number, nothing to open.
+    A keeper's one-stat groups (DIVING, REFLEXES, REACH, SPEED, HANDLING) are a single bar; KICKING lists its four.
 - **GAMEPLAN AS A TEAM SHEET; HIS CARD POPS UP; THE BACK LINE'S TOP A LINE TO DRAG (v311).** Gameplan has two tabs
   now, TEAM SHEET and INSTRUCTIONS, in place of Tactics and Selection.
   - **Team sheet:** THE NINE as rows, a line at a time from the keeper up, each with his spot, his face, his name (and
@@ -4375,6 +4396,30 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v312: the team sheet as a pitch.** mgSheetTab(d) returns .shT.shP: .tbMain holds .shPf (the pitch, absolute,
+  80 px off the box's foot) and .shDock. The field is shPitchSvg() (cached in SH_SVG; viewBox 0 0 100 100,
+  preserveAspectRatio none, lines non-scaling): the apron, the grass, six lighter stripes, nets, lines and the centre
+  circle, all through shAt(u,v) (u along from our goal, v across from the far side; SH_FY0 21 and SH_FY1 97 the far and
+  near touchlines, SH_FW0 76 and SH_FW1 97 their lengths, in % of the box). A man's tile is tile(k,sp): a .selRow.shTile
+  (so the selection drag takes it unchanged) with data-k, data-ri, data-o (his own rating) and data-np (natPos); .pc on
+  the pitch (104 x 42, translate(-50%,-100%) at shAt(1-sp.y/100, sp.x/100)) and .bn in the dock (56 x 70); .shTO his
+  rating there (ovrShownOf), .shTP natPos coloured FIT_COL[fitCls], .shTN surname, shBar, .shTQ QSn; classes .tired,
+  .inj, .at, .qpCan/.qpNo/.qpOn, .paired. .shStrip: .shTip (.go while carrying or planning), .shUnder (.ok: ALL FRESH),
+  best8. The dock: .shSeg2 (shlist), .shDockW/.shDockL (overflow-x auto; .more when it scrolls on, shDockMore), .shChips
+  (3 x 2: data-tdrop form/width/style with tbMenuHtml inside .shChW, opening upward; SHOWING data-ctphase the other
+  phase; INSTRUCTIONS data-tab with tiChanged(d), now shared with mgInsTab; QUICK SUBS data-mg shqs, or qpmode as ✕ STOP).
+  MGUI.shQs (shqs on, shqsx off; qpat and qpmode clear it; gpSelTap sets it again after a pair on the Team sheet) pops
+  .shQsPop with the three .gpQs.shQs tiles (data-qk, or empty data-mg qpat). Pop-up order: qpEdit, then shQs, then
+  shCard. shPitchFit() (after gpFitName in paintBuilding, on resize and on scroll) pushes overlapping tiles apart in
+  pairs (gaps w+4, h+3), keeps them under the strip and inside the box (80 rounds), else .shPf.sm (84 x 34). The selection
+  drag: LIST covers .shDockL (scrollLeft kept on repaint), roll() scrolls it sideways, and shPreview(a) copies the target
+  tile's innerHTML into the lifted one with .shPrev and a .shOnTag (ON HERE, TO THE BENCH, LEFT OUT), restored from
+  st.pv; .selRow.shTile.pxGhost keeps z-index 400. tokSpots/tokSlide include the pitch's tiles (a -100% base). The
+  card's six: .shSixA of .shSG[data-grp] (.shSGH name and mean; .shSGP rows, a stat each with .shSGB; .one: a single bar);
+  sixOpen no longer used by it. The old sheet's CSS (rows, chips, small pitch, steppers, the six's accordion) is gone,
+  which also ends the card's FITNESS figure always showing green. .gpPopC.tplBox is solid (rgb 20 26 44), so the pitch's
+  men don't show through a pop-up. Tests: manager-sheet rewritten; classic-ui, tactics,
+  qsubs, career, injury, pages, select and touch follow the pitch (classic-ui lets .shDockL scroll sideways).
 - **v311: the team sheet.** curTab.plan is 'Team sheet' or 'Instructions' (MG_BLDGS.plan.tabs); mgSheetTab(d) and
   mgInsTab(d). mgSheetTab: sheetSpots(d,ph) (ri to role, pos, lbl, line, x, y), rows .shRow data-k in selList order
   (.nine, .inj, .qpOn, .paired, .qpCan/.qpNo, .at while a man is carried, MGUI.shDrag: the others at his spot or him

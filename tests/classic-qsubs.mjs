@@ -153,58 +153,58 @@ await pc.click('#smItems [data-act="new"]'); await pc.waitForTimeout(150); await
 await pc.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await pc.fill('#mgName', 'Sam Okafor'); await pc.fill('#mgClubIn', 'Fenmoor Athletic');
 await pc.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
 if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="answer"]'); await pc.waitForTimeout(40); await pc.click('#storyModal [data-st="phone"]'); await pc.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
-// (v274) GAMEPLAN's Selection, v311 its Team sheet: the nine, THE BENCH beside them, QUICK SUBS under it. + and a man of each (the
-// pitch and the bench, either first) into the next free row -- the last when all three are planned; a row tapped, its
+// (v274) GAMEPLAN's Selection, v311 its Team sheet, v312 its pitch: the nine on it, THE BENCH in the dock under it, QUICK SUBS a
+// chip there popping up the three. + ADD and a man of each (the pitch and the bench, either first) into the next free one,
+// the three popping up again; a quick sub tapped, its
 // pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF,
 // REMOVE, DONE (no CHANGE); a row moved, the order changed
 await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v311: the Team sheet; Selection before)
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
-  rows: [...document.querySelectorAll('#bpBody .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
-  head: (document.querySelector('#bpBody .gpHd.qs span') || {}).textContent || '', xi: document.querySelectorAll('#bpBody .shNine .shRow').length,
-  bench: (() => { const R = [...document.querySelector('#bpBody .gpList').children], s = R.findIndex(r => r.classList.contains('gpSub')); return (s < 0 ? R : R.slice(0, s)).length; })(),
-  can: document.querySelectorAll('#bpBody .shNine .shRow.qpCan').length + '/' + document.querySelectorAll('#bpBody .gpList .selRow.qpCan').length,
-  mode: !!document.querySelector('#bpBody .gpAdd.on'), off: document.querySelectorAll('#bpBody .shNine .shRow.qpOn').length, lit: document.querySelectorAll('#bpBody .gpList .selRow.qpOn').length,
-  paired: document.querySelectorAll('#bpBody .gpList .selRow.paired').length, at: [...document.querySelectorAll('#bpBody .gpQs')].findIndex(e => e.classList.contains('on')),
-  pop: (document.querySelector('#bpBody .gpPop .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
+  rows: [...document.querySelectorAll('#bpBody .shQsPop .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
+  head: (document.querySelector('#bpBody .shQsPop .gpPopHd b') || {}).textContent || '', chip: (document.querySelector('#bpBody .shCh[data-mg="shqs"] b') || {}).textContent || '',
+  xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, bench: document.querySelectorAll('#bpBody .shDockL .shTile').length,
+  can: document.querySelectorAll('#bpBody .shPf .shTile.qpCan').length + '/' + document.querySelectorAll('#bpBody .shDockL .shTile.qpCan').length,
+  mode: !!document.querySelector('#bpBody .shCh[data-mg="qpmode"]'), off: document.querySelectorAll('#bpBody .shPf .shTile.qpOn').length, lit: document.querySelectorAll('#bpBody .shDockL .shTile.qpOn').length,
+  paired: document.querySelectorAll('#bpBody .shDockL .shTile.paired').length, at: window.__K.ev('MGUI.qpAt'),
+  pop: (document.querySelector('#bpBody .gpPop[data-mg="qpclose"] .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
   both: [...document.querySelectorAll('#bpBody .gpPop .gpBoth .tplSegB')].map(e => e.textContent + (e.classList.contains('lit') ? '*' : '')).join(),
-  auto: (document.querySelector('#bpBody .gpPop .gpAuto .gpPopX') || {}).textContent || '', foot: [...document.querySelectorAll('#bpBody .gpPop .gpPopFoot button')].map(e => e.textContent).join() }));   // (v285: AUTO's line; the foot REMOVE and DONE)
+  auto: (document.querySelector('#bpBody .gpPop .gpAuto .gpPopX') || {}).textContent || '', foot: [...document.querySelectorAll('#bpBody .gpPop[data-mg="qpclose"] .gpPopFoot button')].map(e => e.textContent).join() }));   // (v285: AUTO's line; the foot REMOVE and DONE)
 const ids = await pc.evaluate(() => { const d = __MG.d, lu = __MG.ensureLineup(d), R = d.roster, bn = lu.bench.slice(0, 5).map((ri, i) => ({ ri, k: 10 + i - 1, gk: R[ri].role === 'GK' }));
   return { x: lu.atk.map(i => R[i].id), xri: lu.atk, b: bn.filter(x => !x.gk).map(x => R[x.ri].id), bk: bn.filter(x => !x.gk).map(x => x.k), gk: (bn.find(x => x.gk) || {}).k }; });
-const plus = async () => { await pc.click('#bpBody .gpAdd'); await pc.waitForTimeout(80); };
-const tapXi = async i => { await pc.click(`#bpBody .shNine .shRow[data-k="${i + 1}"]`); await pc.waitForTimeout(80); };   // (v311: the nine a row each, the keeper first)
-const tapB = async j => { await pc.click(`#bpBody .gpList .selRow[data-k="${ids.bk[j]}"]`); await pc.waitForTimeout(80); };
-const pop = async k => { await pc.click(`#bpBody .gpQs[data-qk="${k}"]`); await pc.waitForTimeout(100); };
+const three = async () => { if(!(await pc.$('#bpBody .shQsPop'))){ await pc.click('#bpBody .shCh[data-mg="shqs"]'); await pc.waitForTimeout(80); } };   // (v312: the QUICK SUBS chip pops the three up)
+const plus = async () => { await three(); await pc.click('#bpBody .shQsPop .shQs.empty'); await pc.waitForTimeout(80); };
+const tapXi = async i => { await pc.click(`#bpBody .shPf .shTile[data-k="${i + 1}"]`); await pc.waitForTimeout(80); };   // (v312: the nine on the pitch, the keeper k 0)
+const tapB = async j => { await pc.click(`#bpBody .shDockL .shTile[data-k="${ids.bk[j]}"]`); await pc.waitForTimeout(80); };
+const pop = async k => { await three(); await pc.click(`#bpBody .shQsPop .gpQs[data-qk="${k}"]`); await pc.waitForTimeout(100); };
 const mg = async (a, extra = '') => { await pc.click(`#bpBody .gpPop [data-mg="${a}"]${extra}`); await pc.waitForTimeout(80); };
-const T0 = await tab();
-await plus(); const Tm = await tab(); const gkNo = await pc.$eval(`#bpBody .gpList .selRow[data-k="${ids.gk}"]`, e => e.classList.contains('qpNo'));
+const C0 = await tab(); await three(); const T0 = await tab();
+await plus(); const Tm = await tab(); const gkNo = await pc.$eval(`#bpBody .shDockL .shTile[data-k="${ids.gk}"]`, e => e.classList.contains('qpNo'));
 await tapXi(1); const Tl = await tab(); await tapB(0); const T1 = await tab();
 await plus(); await tapB(1); const Tb = await tab(); await tapXi(4); const T2 = await tab();
-await plus(); await tapXi(5); await tapB(2); const T3 = await tab();
-await plus(); const Tf = await tab(); await tapXi(6); await tapB(3); const T4 = await tab();
-info('Selection tab, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
-ok(noSubs && T0.xi === 9 && T0.bench === 5 && T0.head === 'QUICK SUBS · 0/3' && T0.rows.join() === '-,-,-' && !T0.mode,
-  'no Subs tab: GAMEPLAN\'s Team sheet (v311; Selection before), the nine a row each, THE BENCH\'s five beside them and QUICK SUBS · 0/3 under it (v285; 0 OF 3 before), three rows to fill');
-ok(Tm.mode && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.paired === 1 && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === 'QUICK SUBS · 1/3' && T1.rows[0] !== '-',
-  '+ : the eight on the pitch and the bench\'s four lit to pick (its keeper not), the first row lit; a man on the pitch then one on the bench: paired into it (' + T1.rows[0] + ')');
-ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T3.head === 'QUICK SUBS · 3/3',
-  '...the bench first, then the pitch: just the same, into the next free row; a third');
-ok(Tf.at === 2 && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
-  '...and with all three planned, + lights the last row: the new pair takes its place');
+await plus(); await tapXi(6); await tapB(3); const T4 = await tab();
+info('Team sheet, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
+ok(noSubs && C0.chip === '0 OF 3' && !C0.head && T0.xi === 9 && T0.bench === 5 && T0.head === '0 OF 3' && T0.rows.join() === '-,-,-' && !T0.mode,
+  'no Subs tab: GAMEPLAN\'s Team sheet, the nine on the pitch, THE BENCH\'s five in the dock and QUICK SUBS a chip there, 0 OF 3 (v312; a list under the bench v311); tapped, the three pop up to fill');
+ok(Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && !T1.mode && T1.paired === 1 && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === '1 OF 3' && T1.rows[0] !== '-',
+  '+ ADD: the three out of the way, the eight on the pitch and the bench\'s four lit to pick (its keeper not), the first to plan; a man on the pitch then one on the bench: paired into it, the three up again (' + T1.rows[0] + ')');
+ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T4.head === '3 OF 3' && !T4.rows.includes('-') && T4.chip === '3 OF 3'
+   && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
+  '...the bench first, then the pitch: just the same, into the next free one; a third, and no + ADD left (' + T4.chip + ')');
 // the pop-up: QS2 tapped -- nothing set (ALWAYS FIRST ON THE LIST); his stamina ON (70%), down a step; the match ON (60′), up a step; BOTH
 await pop(1); const P0 = await tab();
 await mg('qpst'); await mg('qpstd', '[data-d="-1"]'); await mg('qpmn'); await mg('qpmnd', '[data-d="1"]'); const P1 = await tab();
 await mg('qpboth', '[data-v="1"]'); const P2 = await tab();
-await mg('qpauto'); const PA = await tab(); await mg('qpauto'); const PB = await tab();   // (v285: MAKE IT BY ITSELF on, and off again)
+await mg('qpauto'); const PA = await tab(); await mg('qpclose'); const PAr = (await tab()).rows[1]; await pop(1); await mg('qpauto'); const PB = await tab();   // (v312: the three are under the pop-up: AUTO read with it shut)   // (v285: MAKE IT BY ITSELF on, and off again)
 await mg('qpclose'); const P3 = await tab();
 const qp2 = JSON.parse(P3.plan)[1];
-info('the pop-up: ' + JSON.stringify({ P0: [P0.pop, P0.togs, P0.auto, P0.foot], P1: [P1.togs, P1.both], P2: P2.both, PA: [PA.togs, PA.auto, PA.rows[1]], row: P3.rows[1], qp2 }));
+info('the pop-up: ' + JSON.stringify({ P0: [P0.pop, P0.togs, P0.auto, P0.foot], P1: [P1.togs, P1.both], P2: P2.both, PA: [PA.togs, PA.auto, PAr], row: P3.rows[1], qp2 }));
 ok(/^QUICK SUB 2/.test(P0.pop) && P0.togs === 'OFF,OFF,OFF' && P1.togs === 'ON,ON,OFF' && P1.both === 'EITHER*,BOTH' && P2.both === 'EITHER,BOTH*' && !P3.pop
    && qp2.st === 0.65 && qp2.min === 65 && qp2.both === true && / ≤65% & 65′$/.test(P3.rows[1]),
   'a quick sub tapped: its pop-up -- SUGGEST IT WHEN his stamina\'s under (70%, a step down: 65%) and the match is past (60′, a step on: 65′), EITHER or BOTH; DONE, and the row says so (' + P3.rows[1] + ')');
 { const q = JSON.parse(PA.plan)[1], q2 = JSON.parse(PB.plan)[1];
-  ok(P0.auto === 'YOU TAP IT' && P0.foot === 'REMOVE,DONE' && PA.togs === 'ON,ON,ON' && PA.auto === 'AT THE NEXT BREAK' && q.auto === true && / · AUTO$/.test(PA.rows[1])
-     && PB.auto === 'YOU TAP IT' && !('auto' in q2) && !/AUTO/.test(PB.rows[1]),
-    'v285: MAKE IT BY ITSELF (YOU TAP IT), and on: AT THE NEXT BREAK, the row says AUTO (' + PA.rows[1] + '); off again, gone from the plan; the foot REMOVE and DONE, no CHANGE'); }
+  ok(P0.auto === 'YOU TAP IT' && P0.foot === 'REMOVE,DONE' && PA.togs === 'ON,ON,ON' && PA.auto === 'AT THE NEXT BREAK' && q.auto === true && / · AUTO$/.test(PAr)
+     && PB.auto === 'YOU TAP IT' && !('auto' in q2),
+    'v285: MAKE IT BY ITSELF (YOU TAP IT), and on: AT THE NEXT BREAK, the row says AUTO (' + PAr + '); off again, gone from the plan; the foot REMOVE and DONE, no CHANGE'); }
 await pop(2); await mg('qpdel'); const T5 = await tab();
 ok(T5.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, qp2]) && T5.rows[2] === '-' && !T5.pop, 'REMOVE: the third gone, its row free again');
 // a row carried onto another: the order changes (v311: the three tiles may sit side by side)
@@ -217,6 +217,7 @@ await pop(0); await mg('qpst'); await mg('qpmn'); await mg('qpclose'); await pop
 const plan = await pc.evaluate(() => JSON.stringify(__MG.d.qsubs));
 ok(plan === JSON.stringify([{ off: ids.x[4], on: ids.b[1] }, { off: ids.x[1], on: ids.b[0], min: 60 }]), 'both of its whens OFF, QS1 is first on the list from the kick-off again; QS2 waits for the hour (' + plan + ')');
 // the match: weeks on to the first game (a new career starts in pre-season), the plan as it was, then kick-off
+await pc.click('#bpBody .shQsPop .gpPopFoot [data-mg="shqsx"]'); await pc.waitForTimeout(80);   // (v312: the three shut with DONE)
 await pc.click('#bldgPanel .bpTopBack'); await pc.waitForTimeout(100);
 const kept = await pc.evaluate(() => { const d = __MG.d, was = JSON.stringify(d.qsubs); let n = 0; while(!__MG.mgNextGame(d) && n++ < 400) __MG.mgForward(d); __MG.mgSave(d);
   return { days: n, same: JSON.stringify(d.qsubs) === was }; });

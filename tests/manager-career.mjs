@@ -399,32 +399,31 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON
   return { n: d.roster.length, max: M.MG_MAX, firstSub: d.roster[lu.bench[0]].role, benchGK: lu.bench.slice(0, 5).some(i => d.roster[i].role === 'GK'), keepers: d.roster.filter(p => p.role === 'GK').length }; });
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
 const selLu = () => page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), id = i => d.roster[i].id; return { gk: id(l.gk), atk: l.atk.map(id), def: l.def.map(id), bench: l.bench.map(id) }; });
-const selAt = k => '#bpBody .shRow[data-k="' + k + '"]';
+const selAt = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: the nine on the pitch, the rest in the dock under it)
 const showFor = async k => { if(k < 9) return; await page.click('#bpBody [data-mg="shlist"][data-v="' + (k >= 14 ? 'rest' : 'bench') + '"]'); await page.waitForTimeout(60); };
-const selDrag = async (a, b) => { await showFor(a); await showFor(b); const at = async k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; });
-  await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest' }));
-  const A = await at(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);
-  for(let n = 0; n < 80; n++){ const B = await at(b); if(!B.up && !B.down) break; await page.mouse.move(A.x + 10, B.up ? B.lt + 4 : B.lb - 4); await page.waitForTimeout(50); }
-  const B = await at(b); for(let i = 1; i <= 6; i++) await page.mouse.move(A.x + 10 + (B.x - A.x - 10) * i / 6, A.y + 10 + (B.y - A.y - 10) * i / 6);
+// where a man's tile is, and whether it's off either end of the dock's strip (it scrolls sideways)
+const tileAt = k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.shDockL'), lr = L && L.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2 }; });
+const rollTo = async b => { for(let n = 0; n < 80; n++){ const B = await tileAt(b); if(!B.lf && !B.rt) break; await page.mouse.move(B.lf ? B.ll + 4 : B.lr - 4, B.ly); await page.waitForTimeout(50); } };   // (held at an end of the strip, it rolls on)
+const selDrag = async (a, b) => { await showFor(a); await showFor(b);
+  await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  const A = await tileAt(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);
+  await rollTo(b); const B = await tileAt(b); await page.mouse.move(B.x, B.y, { steps: 6 });
   await page.waitForTimeout(30);
   const mark = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n => n.dataset.k + ' swap').join());
   await page.mouse.up(); await page.waitForTimeout(80); return mark; };
-// (v311) the bench and the men not taken: his row carried over the other half of BENCH / NOT TAKEN, held till that list
-// opens, then put down on the other man (the list rolls on to him if he's out of view)
-const selFlip = async (a, b) => { await showFor(a); await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest' }));
+// (v311) the bench and the men not taken: his tile carried over the other half of BENCH / NOT TAKEN, held till that list
+// opens, then put down on the other man (the strip rolls on to him if he's out of view)
+const selFlip = async (a, b) => { await showFor(a); await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   const mid = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   const A = await mid(selAt(a)); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);
   const S = await mid('#bpBody [data-mg="shlist"][data-v="' + (b >= 14 ? 'rest' : 'bench') + '"]'); await page.mouse.move(S.x, S.y, { steps: 6 }); await page.waitForTimeout(520);
-  const at = async k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; });
-  for(let n = 0; n < 80; n++){ const B = await at(b); if(!B.up && !B.down) break; await page.mouse.move(B.x, B.up ? B.lt + 4 : B.lb - 4); await page.waitForTimeout(50); }
-  const B = await at(b); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(30);
+  await rollTo(b); const B = await tileAt(b); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(30);
   const mark = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.dropOver')].map(n => n.dataset.k + ' swap').join());
   await page.mouse.up(); await page.waitForTimeout(100); return mark; };
-const listKs = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(60); return page.$$eval('#bpBody .shBench .gpList .shRow[data-k]', ns => ns.map(r => r.dataset.k).join(' ')); };
-const nineKs = await page.$$eval('#bpBody .shNine .shRow[data-k]', ns => ns.map(r => r.dataset.k));
-const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shNine .shRow[data-k="0"] .shChip', e => e.textContent).catch(() => '') };
+const listKs = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(60); return page.$$eval('#bpBody .shDockL .shTile[data-k]', ns => ns.map(r => r.dataset.k).join(' ')); };
+const nineKs = await page.$$eval('#bpBody .shPf .shTile.pc[data-k]', ns => ns.map(r => r.dataset.k));
+const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shPf .shTile[data-k="0"] .shTP', e => e.textContent).catch(() => '') };
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places
 const m2 = await selDrag(12, 9), S2 = await selLu();                                 // the bench's fourth to its first: the others along one
 const m3 = await selFlip(14, 10), S3 = await selLu();                                // the rest's first carried over BENCH onto the bench's second: they change places
@@ -432,7 +431,7 @@ const m4 = await selDrag(4, 11), S4 = await selLu();                            
 const m5 = await selFlip(9, 20), S5 = await selLu();                                 // the bench's first carried over NOT TAKEN onto the last of the rest: they change places (v262)
 const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await listKs('rest')).split(' ').length;
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
-const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shC3 .shDot').length, match: __MG.careerLineupYours(d).squad.length }; });
+const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, match: __MG.careerLineupYours(d).squad.length }; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(80);
 const sqSum = await page.textContent('#bpBody .sqHead'); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v252: the squad's count in its box's well)
@@ -444,7 +443,7 @@ const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(
 ok(r.n === 21 && r.max === 21 && /21 PLAYERS OF 21/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 21, fewest 14" a tap on it)
   'a squad is twenty-one at most (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
 ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && lay.top === 'GK',
-  'the Team sheet (v311: GAMEPLAN\'s): the nine a row each, the keeper first; beside them BENCH, the five, or NOT TAKEN, the seven');
+  'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it BENCH, the five, or NOT TAKEN, the seven');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
 ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
@@ -453,8 +452,8 @@ ok(m3 === '10 swap' && S3.bench.slice(0, 5).includes(S2.bench[5]) && S3.bench.sl
   'the first not taken carried over BENCH (held, the bench opens) onto the bench\'s second: they change places, he on the bench and the other not taken');
 ok(m4 === '11 swap' && sw(S3, S4, S3.atk[3], S3.bench[2]), 'one on the pitch dragged onto the bench: they change places');
 ok(m5 === '20 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown === 21 && sorted,
-  'the bench\'s first carried over NOT TAKEN onto the last bar: they change places -- and the bench and the men not taken each best first (v265)');
-ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s small pitch shows the nine; a match takes the fourteen');
+  'the bench\'s first carried over NOT TAKEN onto the last man there (the strip rolling on to him): they change places -- and the bench and the men not taken each best first (v265)');
+ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s pitch shows the nine; a match takes the fourteen');
 
 // --- THE PHYSIO: in a career match your side tires more slowly and gets more back at half-time; a little in a simulated
 // game too -------------------------------------------------------------------------------------------------------------

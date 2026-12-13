@@ -163,8 +163,8 @@ await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ delete p.inj; } c
 await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 const warn = await page.textContent('#chWarn');
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
-const tok = await page.$$eval('#bpBody .shDot.inj', ns => ns.length);   // (v311: the team sheet's small pitch; the tactics pitch's before)
-const sel = await page.$$eval('#bpBody .shRow.inj .injX', ns => ns.length);   // (v311: the team sheet's rows; Selection's before)
+const tok = await page.$$eval('#bpBody .shPf .shTile.inj', ns => ns.length);   // (v312: the Gameplan's pitch; v311 the team sheet's small one)
+let sel = 0; for(const v of ['bench', 'rest']){ await page.click(`#bpBody [data-mg="shlist"][data-v="${v}"]`); await page.waitForTimeout(80); sel += await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length); }   // (v312: the dock's BENCH and NOT TAKEN; v311 the team sheet's rows)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
@@ -173,7 +173,7 @@ await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: 
 const card = await page.innerText('#bpBody .mgCard').catch(() => '');
 info('marked: ' + JSON.stringify({ warn, tok, sel, row, card: card.split('\n').find(l => /INJURED/.test(l)) }));
 ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && /INJURED · a strain · 2 weeks/.test(card),
-  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the team sheet\'s small pitch, once in its rows, the squad (' + row[0] + '), his card');
+  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + '), his card');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

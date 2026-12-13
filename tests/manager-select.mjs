@@ -43,14 +43,15 @@ await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#b
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), bench:l.bench.map(id) }; })()`);
 // (v274: the nine are on the pitch beside the list -- a man of them is his card there; the bench and the men not taken a
 // list that scrolls: a bar out of view is reached by carrying the man to the list's edge, and it rolls on)
-// (v311: the team sheet -- the nine a row each, the bench and the men not taken the list beside them that scrolls)
-const selAt = async k => '#bpBody .shRow[data-k="' + k + '"]';
-const drag = async (a, b) => { const at = async k => { const sel = await selAt(k); return page.$eval(sel, e => { const r = e.getBoundingClientRect(), L = e.closest('.gpList'), lr = L && L.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, up: !!lr && r.top < lr.top - 1, down: !!lr && r.bottom > lr.bottom + 1, lt: lr && lr.top, lb: lr && lr.bottom }; }); };
-  const sa = await selAt(a); await page.$eval(sa, e => e.scrollIntoView({ block: 'nearest' }));
+// (v311: the team sheet -- the nine a row each, the bench and the men not taken the list beside them that scrolls; v312:
+// the nine on the pitch, the bench and the men not taken a strip under it that scrolls sideways)
+const selAt = async k => '#bpBody .shTile[data-k="' + k + '"]';
+const drag = async (a, b) => { const at = async k => { const sel = await selAt(k); return page.$eval(sel, e => { const r = e.getBoundingClientRect(), L = e.closest('.shDockL'), lr = L && L.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2 }; }); };
+  const sa = await selAt(a); await page.$eval(sa, e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   const A = await at(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x, A.y + 4); await page.mouse.move(A.x, A.y + 10);
-  // (v274) a bar out of the list's view: carried to its edge, the list rolls on till it's there
-  for(let n = 0; n < 60; n++){ const B = await at(b); if(!B.up && !B.down) break; await page.mouse.move(A.x, B.up ? B.lt + 4 : B.lb - 4); await page.waitForTimeout(50); }
+  // (v274) a man out of the strip's view: carried to its end, it rolls on till he's there
+  for(let n = 0; n < 60; n++){ const B = await at(b); if(!B.lf && !B.rt) break; await page.mouse.move(B.lf ? B.ll + 4 : B.lr - 4, B.ly); await page.waitForTimeout(50); }
   const B = await at(b);
   for(let i = 1; i <= 6; i++) await page.mouse.move(A.x + (B.x - A.x) * i / 6, A.y + 10 + (B.y - A.y - 10) * i / 6);
   await page.waitForTimeout(30);
@@ -62,7 +63,7 @@ const best = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), o=i=>d.rost
 const set5 = L => L.bench.slice(0, 5).slice().sort().join(), rest = L => L.bench.slice(5).slice().sort().join();
 let L0 = await lu(); const s0 = await best(); const b1 = await drag(12, 9); let L1 = await lu(); const s1 = await best();
 ok(s0 && s1 && b1 === '9 lit' && set5(L1) === set5(L0) && rest(L1) === rest(L0),   // (the same men each side of the line, best first: two of one rating, as the copied extras can be, may stand either way round)
-   'the bench\'s fourth dragged onto its first: the bar it lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
+   'the bench\'s fourth dragged onto its first: the man he lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
 // (v311: the bench and the men not taken are one list or the other -- BENCH, NOT TAKEN -- so one not taken goes on the
 // bench by carrying his row over BENCH: held there, that list opens, and he's put down on the man there)
 const list = async v => { await page.click('#bpBody [data-mg="shlist"][data-v="' + v + '"]'); await page.waitForTimeout(100); };
@@ -89,7 +90,7 @@ await list('rest'); const hurtK = await page.evaluate(() => [...document.querySe
 const before = await lu(); const red = await drag(hurtK[0], 2); const after = await lu();
 const note = await page.textContent('#chNote').catch(() => '');
 info('a hurt man carried to the pitch: ' + red + ' -- ' + note);
-ok(red === '2 red' && JSON.stringify(after) === JSON.stringify(before) && /is injured/.test(note), 'a hurt man carried onto a man on the pitch: the bar lights red, nothing moves, and a note says he\'s injured');
+ok(red === '2 red' && JSON.stringify(after) === JSON.stringify(before) && /is injured/.test(note), 'a hurt man carried onto a man on the pitch: that man lights red, nothing moves, and a note says he\'s injured');
 
 // --- TRANSFERS: TEAM ----------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.market=1; mgMarketOpen(d); mgSave(d); return 1; })()`);
