@@ -665,10 +665,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     injured and for how long). Under it the six (PACE, PHYSICAL, TECHNIQUE, PASSING, SHOOTING, DEFENDING; the keeper's
     own six for a keeper), a bar and a number each; tap one and its stats open under it. On the right WHERE HE PLAYS: his
     rating at each spot, coloured by how well it suits him, where he is now ringed. No form or mood on it.
-  - **Moving men:** SWAP HIM on his card lights him; tap another man and the two change places (a man picked stays
-    picked when you switch between BENCH and NOT TAKEN, so a man not taken can go on the bench). CANCEL lets him go.
-    QUICK SUB starts planning a quick sub with him; SQUAD CARD opens his card in the Squad. Dragging a row onto another
-    still swaps them.
+  - **Moving men:** drag a man's row onto another's and the two change places. While he's carried, every other row
+    shows what he'd be rated at that man's spot (or that man at his), and his number is ringed on the small pitch.
+    Hold him over the other half of BENCH / NOT TAKEN and that list opens, so a man of the bench can go out for one
+    not taken. The card has no buttons; a quick sub starts from an empty QUICK SUBS tile.
   - **Instructions:** WITH THE BALL and WITHOUT THE BALL a column each, every row ‹ value ›, a dot on any row changed
     from your style's usual; the winger and wide-mid rows shut when your shape has no wingers or wide midfielders. On the
     right THE LINES: two small pitches to drag on, a row tapped explains itself, and ALL BACK TO USUAL.
@@ -4377,24 +4377,24 @@ test, and like the Trap Lab the values are the game's settings.
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
 - **v311: the team sheet.** curTab.plan is 'Team sheet' or 'Instructions' (MG_BLDGS.plan.tabs); mgSheetTab(d) and
   mgInsTab(d). mgSheetTab: sheetSpots(d,ph) (ri to role, pos, lbl, line, x, y), rows .shRow data-k in selList order
-  (.nine, .inj, .qpOn, .paired, .qpCan/.qpNo, .at while a man is picked: the others at his spot or him at theirs),
-  MGUI.shList 'bench' or 'rest' (data-mg shlist; a pick survives it), .shQs tiles (data-qk; empty ones data-mg qpat),
-  .shDot per man on the small pitch (data-tac, data-ri; .tired under FIT_OK, .on for the man picked), the steppers
-  (data-cstep, .shVal data-tdrop with tbMenuHtml) and best8. A tap with nothing picked sets MGUI.shCard (roster
-  index): shCardHtml(d,ri) in a .gpPop.shPop (data-mg shcardx closes; the card data-mg qpstay): .shKit (bodyImg on his
-  kit, rating at his spot by FIT_COL, perkChips), .shFitB (condOf; good, mid, low or inj; ticks at FIT_OK and 0.65),
-  .shSix from SIX or SIX_GK with sixOpen (data-six, opened in the careerHub click before data-mg), .shWhere from
-  SH_WHERE (eight spots, plus GK for a keeper) with fitCls f0 to f3 (his spot ringed at the first of a two-way pos
-  such as CB/FB), and shswap (selPick), shqs (qpMode with qpSel xi or bench; off for the keeper and hurt men) and
-  gpcard (clears shCard, opens Squad's Contracts on him). While picked, .shArm replaces the steppers (CANCEL is
-  gpunpick); the header's tip reads TAP A MAN FOR HIS CARD. mgInsTab: TI_OPTS rows by phase (.shTi, .off without the
-  need W or WM, .shDotC when changed), THE LINES with nChg (rows, lines moved, dp moved), tiPitchHtml(o,'cti',false)
-  and (…,'atk'), the tip (tiNoteK) and tiusual. The back line's top: TI_DP [40,75], ti dp default 60 (tiDefault,
-  tiLines clamps, tiClean takes an old dpush through TI_PUSH deep 40, half 50, bal 60, high 70), pushOf = dp /
-  PITCH_LEN; the atk pitch's .tiL.dp line and BACK LINE UP TO tag drag k 'dp' (data-tiph atk), with a .tiZone hatch
-  and three def dots. The fitness paper's and fitWarn's slip reads TO TEAM SHEET and opens the Team sheet. Tests:
-  manager-sheet (new); classic-wideins (dp); copies, fitwarn, fitreport, injury, select, pages, touch, career, qsubs,
-  ui and tactics follow the new tabs.
+  (.nine, .inj, .qpOn, .paired, .qpCan/.qpNo, .at while a man is carried, MGUI.shDrag: the others at his spot or him
+  at theirs), MGUI.shList 'bench' or 'rest' (data-mg shlist; a row held 380 ms over the other half opens it, flipAt in
+  the row drag, which repaints keeping the row lifted), .shQs tiles (data-qk; empty ones data-mg qpat), .shDot per man
+  on the small pitch (data-tac, data-ri; .tired under FIT_OK, .on for the man picked), the steppers (data-cstep,
+  .shVal data-tdrop with tbMenuHtml) and best8. A tap with nothing picked sets MGUI.shCard (roster index):
+  shCardHtml(d,ri) in a .gpPop.shPop (data-mg shcardx closes; the card data-mg qpstay): .shKit (bodyImg on his kit,
+  rating at his spot by FIT_COL, perkChips), .shFitB (condOf; good, mid, low or inj; ticks at FIT_OK and 0.65), .shSix
+  from SIX or SIX_GK with sixOpen (data-six, opened in the careerHub click before data-mg), .shWhere from SH_WHERE
+  (eight spots, plus GK for a keeper) with fitCls f0 to f3 (his spot ringed at the first of a two-way pos such as
+  CB/FB); no buttons on it (SWAP HIM, QUICK SUB and SQUAD CARD came off before release). The header's tip reads TAP
+  FOR HIS CARD · DRAG TO SWAP, and PUT HIM ON A MAN: THEY SWAP while one is carried. mgInsTab: TI_OPTS rows by phase
+  (.shTi, .off without the need W or WM, .shDotC when changed), THE LINES with nChg (rows, lines moved, dp moved),
+  tiPitchHtml(o,'cti',false) and (…,'atk'), the tip (tiNoteK) and tiusual. The back line's top: TI_DP [40,75], ti dp
+  default 60 (tiDefault, tiLines clamps, tiClean takes an old dpush through TI_PUSH deep 40, half 50, bal 60, high
+  70), pushOf = dp / PITCH_LEN; the atk pitch's .tiL.dp line and BACK LINE UP TO tag drag k 'dp' (data-tiph atk), with
+  a .tiZone hatch and three def dots. The fitness paper's and fitWarn's slip reads TO TEAM SHEET and opens the Team
+  sheet. Tests: manager-sheet (new); classic-wideins (dp); copies, fitwarn, fitreport, injury, select, pages, touch,
+  career, qsubs, ui and tactics follow the new tabs.
 - **v310: before kick-off.** mgAct 'play' and 'sim' call fitWarnShow(d,a) first (not with ds.sure, nor window.__fwOff,
   which the test harness sets unless fitWarn: true). fitWarnShow: no next game or an empty fitPlan(d) -> false; else
   #paperWarn's .pwCard gets a cutting with no note or papers under it: stamp BEFORE KICK-OFF, title FW_NW[n] of your nine

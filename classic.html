@@ -2721,6 +2721,7 @@
   #bpBody .shT .shRow .qpTo{ font-weight:700; }
   #bpBody .shT .shSeg2{ flex:none; height:26px; } #bpBody .shT .shSeg2 .tplSegB{ height:26px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
   #bpBody .shT .shSeg2 .tplSegB b{ margin-left:5px; color:var(--ink); } #bpBody .shT .shSeg2 .tplSegB:disabled{ opacity:.45; cursor:default; }
+  #bpBody .shT .shSeg2 .tplSegB.flipOver{ box-shadow:inset 0 0 0 2px var(--acc); }   /* (v311: a row carried over the other list's half: it opens) */
   #bpBody .shT .shBench .gpList{ gap:3px; }
   #bpBody .shT .shQsList{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
   #bpBody .shT .shQs{ height:42px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:0 5px; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
@@ -2793,8 +2794,6 @@
   #bpBody .shSixP > div{ display:flex; flex-direction:column; gap:2px; min-width:0; }
   #bpBody .shSixPT{ display:flex; justify-content:space-between; gap:4px; font:11px/1.15 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); white-space:nowrap; } #bpBody .shSixPT b{ font-weight:700; }
   #bpBody .shSixPB{ height:3px; background:var(--ol); } #bpBody .shSixPB i{ display:block; height:100%; }
-  #bpBody .shCardBtns{ flex:none; margin-top:auto; display:flex; gap:6px; }
-  #bpBody .shCardBtns .tplBtn{ flex:1 1 0; min-width:0; height:30px; min-height:30px; margin:0; padding:0 6px; justify-content:center; font-size:11px; white-space:nowrap; }
   #bpBody .shCardR{ width:106px; flex:none; display:flex; flex-direction:column; gap:4px; padding:7px 8px 8px 0; }
   #bpBody .shCardRH{ flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; font:700 9px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
   #bpBody .shX{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
@@ -23857,7 +23856,7 @@
     const plans=qpPlans(d), qm=!!MGUI.qpMode, sel=MGUI.qpSel, tgt=qm?qpTarget(d):-1, byId=id=>R.find(p=>p.id===id);
     const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
     if(MGUI.selPick!=null&&R[L[MGUI.selPick]]==null) MGUI.selPick=null;
-    const S=sheetSpots(d,ph), pk=qm?null:MGUI.selPick, pri=pk!=null?L[pk]:null, pp=pri!=null?R[pri]:null, psp=pri!=null?S.get(pri):null;
+    const S=sheetSpots(d,ph), pk=qm?null:MGUI.selPick!=null?MGUI.selPick:MGUI.shDrag!=null?MGUI.shDrag:null, pri=pk!=null?L[pk]:null, pp=pri!=null?R[pri]:null, psp=pri!=null?S.get(pri):null;
     const list=MGUI.shList==='rest'&&!qm?'rest':'bench';
     // a man's row (k: his place in selList; sp: his spot, one of the nine): a man picked, the rest show the swap -- a man
     // of the nine picked, each other man at his spot; one off the pitch picked, him at each of the nine's
@@ -23877,7 +23876,7 @@
     const lines=[]; for(const [ri,sp] of S){ const k=L.indexOf(ri); if(k<0||k>=n8) continue; let g=lines.find(x=>x.line===sp.line); if(!g){ g={line:sp.line,men:[]}; lines.push(g); } g.men.push({k,sp}); }
     lines.sort((a,b)=>a.line-b.line); for(const g of lines) g.men.sort((a,b)=>a.sp.x-b.sp.x);
     const tracks=lines.map(g=>g.men.map(()=>'minmax(0,30px)').join(' ')).join(' 3px ');
-    const c1='<div class="mtPanel shNine"><div class="gpHd"><span>THE NINE'+(ph==='def'?' · WITHOUT':'')+'</span><em class="shTip">'+(qm?(sel?'NOW THE OTHER MAN':'ONE OFF, ONE ON'):pp?'NOW ANOTHER MAN: THEY SWAP':'TAP A MAN FOR HIS CARD')+'</em></div>'
+    const c1='<div class="mtPanel shNine"><div class="gpHd"><span>THE NINE'+(ph==='def'?' · WITHOUT':'')+'</span><em class="shTip">'+(qm?(sel?'NOW THE OTHER MAN':'ONE OFF, ONE ON'):pp?(MGUI.selPick!=null?'NOW ANOTHER MAN: THEY SWAP':'PUT HIM ON A MAN: THEY SWAP'):'TAP FOR HIS CARD · DRAG TO SWAP')+'</em></div>'
       +'<div class="shLines" style="grid-template-rows:'+tracks+'">'+lines.map(g=>g.men.map(x=>row(x.k,x.sp)).join('')).join('<i class="shGap"></i>')+'</div></div>';
     // THE BENCH or the men NOT TAKEN; YOUR QUICK SUBS, three tiles (the one being planned lit)
     let lst=''; if(list==='bench'){ for(let k=n8;k<nb;k++) lst+=row(k,null); } else for(let k=nb;k<L.length;k++) lst+=row(k,null);
@@ -23905,7 +23904,7 @@
         +'<span class="shUnder'+(under?'':' ok')+'">'+(under?under+' under '+Math.round(FIT_OK*100)+'%':'All fresh')+'</span><span class="mtGap"></span>'
         +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div></div>'
         +(tacNote?'<div class="tacWarn">'+tacNote+'</div>':'')
-        +(pp?'<div class="shArm"><span><b>⇅ '+tagN(pp.id)+'</b>Tap another man: they swap.</span><button class="tplBtn" data-mg="gpunpick">CANCEL</button></div>'   // (v311: SWAP HIM on his card -- the steppers wait)
+        +(pp&&MGUI.selPick!=null?'<div class="shArm"><span><b>⇅ '+tagN(pp.id)+'</b>Tap another man: they swap.</span><button class="tplBtn" data-mg="gpunpick">CANCEL</button></div>'   // (v311: SWAP HIM on his card -- the steppers wait)
           :'<div class="shSteps">'+step('form','SHAPE',form)+step('width','WIDTH',wl)+step('style','STYLE',sl)+'</div>'); }
     if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
     const pop=MGUI.qpEdit!=null&&plans[MGUI.qpEdit]?qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN):MGUI.shCard!=null&&!qm?shCardHtml(d,MGUI.shCard):'';
@@ -23922,7 +23921,7 @@
   // every spot; SWAP HIM (the rows then show the swap: tap the other man), QUICK SUB (him in a planned sub) and his squad
   // card. No form or mood: what matters picking a side is his legs and what he can do
   const SH_WHERE=[['ST','ATT',50,11],['W','ATT',19,20],['AM','MID',50,30],['WM','MID',19,42],['CM','MID',50,46],['DM','MID',50,59],['FB','DEF',19,71],['CB','DEF',50,74]];
-  function shCardHtml(d,ri){ const p=d.roster[ri]; if(!p) return ''; const lu=ensureLineup(d), L=selList(lu), k=L.indexOf(ri), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N);
+  function shCardHtml(d,ri){ const p=d.roster[ri]; if(!p) return '';
     const ph=tacPhase==='def'?'def':'atk', sp=sheetSpots(d,ph).get(ri), gk=sp?sp.role==='GK':p.role==='GK', kit=careerKit(d), top=gk?keeperKit(kit)[0]:(kit?kit[0]:'#2f6bd6');
     const r=sp?ovrAt(p,sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', sty=styleOf(p), st=mgStats(p), c=condOf(p), worn=wearOf(p)>=WEAR_SHOW;
     const fk=p.inj?'inj':shFitC(c), fw=p.inj?'✚ Injured · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+' to go'
@@ -23934,7 +23933,6 @@
     const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?String(sp.pos).split('/')[0]:null;   // (a back three's outside spot fits CB/FB: he's ringed at CB)
     const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=ovrAt(p,role,pos);
       return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
-    const qsOk=(k>0&&k<n8)||(k>=n8&&k<nb&&p.role!=='GK'&&!p.inj);
     return '<div class="gpPop shPop" data-mg="shcardx"><div class="shCard tplBox" data-mg="qpstay" role="dialog" aria-label="'+mgEsc(p.name)+'">'
       +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
       +'<div class="shKitBody">'+bodyImg({lookKey:p.id},gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
@@ -23942,7 +23940,7 @@
       +'<div class="shCardM"><div class="shFitB '+fk+'"><div class="shFitT"><span class="shFitL">FITNESS</span><span class="shFitW">'+fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
       +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i><u style="left:'+Math.round(FIT_OK*100)+'%"></u><u class="lo" style="left:65%"></u></div><div class="shFitTk"><span style="left:'+Math.round(FIT_OK*100)+'%">'+Math.round(FIT_OK*100)+'</span><span style="left:65%">65</span></div></div>'
       +'<div class="shSix">'+six+'</div>'
-      +'<div class="shCardBtns"><button class="tplBtn pri" data-mg="shswap" data-k="'+k+'"'+(k<0?' disabled':'')+'>⇅ SWAP HIM</button><button class="tplBtn" data-mg="shqs" data-k="'+k+'"'+(qsOk?'':' disabled')+'>QUICK SUB</button><button class="tplBtn" data-mg="gpcard" data-pid="'+p.id+'">SQUAD CARD</button></div></div>'
+      +'</div>'   // (v311: no buttons under it -- drag a row onto another to swap; an empty QUICK SUBS tile plans one)
       +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" data-mg="shcardx" aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
       +'</div></div>'; }
   // INSTRUCTIONS: a row a setting, ‹ value › (round from the last to the first); a row tapped, its note on the right
@@ -24015,7 +24013,7 @@
   // (v262) a swap that would put a man who's hurt in the nine or on the bench: him, else null
   function selHurtIn(d,from,to){ const lu=ensureLineup(d), L=selList(lu), nb=Math.min(L.length,1+lu.atk.length+BENCH_N), R=d.roster, a=R[L[from]], b=R[L[to]];
     return to<nb&&a&&a.inj?a:from<nb&&b&&b.inj?b:null; }
-  function selTap(d,k){ if(MGUI.selPick==null){ if(curBldg==='plan'&&curTab.plan==='Team sheet'){ const ri=selList(ensureLineup(d))[k]; if(ri!=null){ MGUI.shCard=ri; MGUI.qpSel=null; rerenderOffice(); } return; }   // (v311: the team sheet -- his card; SWAP HIM on it picks him)
+  function selTap(d,k){ if(MGUI.selPick==null){ if(curBldg==='plan'&&curTab.plan==='Team sheet'){ const ri=selList(ensureLineup(d))[k]; if(ri!=null){ MGUI.shCard=ri; MGUI.qpSel=null; rerenderOffice(); } return; }   // (v311: the team sheet -- his card; a row is moved by carrying it)
       MGUI.selPick=k; MGUI.qpSel=null; rerenderOffice(); return; }   // (v274: GAMEPLAN's Selection, the pitch's men too: see gpSelTap)
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(sheetMove(d,from,k)) mgSave(d); rerenderOffice(); }
@@ -25931,9 +25929,6 @@
       case 'best8': mgAutoLineup(d); statViewRi=null; MGUI.selPick=null; say('Your best nine are picked.','var(--good)'); break;
       case 'gpunpick': MGUI.gpPick=null; MGUI.gpLast=null; MGUI.selPick=null; MGUI.shCard=null; break;
       case 'shcardx': MGUI.shCard=null; break;   // (v311: his card closed -- ✕, or a tap off it)
-      case 'shswap': { const k=+ds.k; MGUI.shCard=null; MGUI.selPick=k>=0?k:null; MGUI.qpSel=null; break; }   // (v311: SWAP HIM -- the rows show the swap; tap the other man)
-      case 'shqs': { const lu=ensureLineup(d), L=selList(lu), k=+ds.k, p=d.roster[L[k]], n8=1+lu.atk.length; MGUI.shCard=null; if(!p) break;
-        MGUI.qpMode=true; MGUI.qpAt=null; MGUI.selPick=null; MGUI.qpSel={side:k<n8?'xi':'bench', id:p.id}; break; }   // (v311: QUICK SUB -- him in the plan's next sub, the other man to tap)   // (v285: ◀ from a man's card on GAMEPLAN, back to the instructions or the men not taken)
       case 'qpick': { if(MGUI.selPick!=null){ const k=+ds.k; if(MGUI.selPick===k) MGUI.selPick=null; else { const from=MGUI.selPick; MGUI.selPick=null; if(selMove(d,from,k,true)) mgSave(d); } break; }   // (v158: a man picked to move: this is where he goes)
         const side=ds.side, id=+ds.qid, sel=MGUI.qpSel;            // (the Selection tab's quick subs: see mgSelectTab)
         if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===id?null:{side,id}; break; }
@@ -25942,8 +25937,7 @@
       // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
       case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; break;
       case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; break; }   // (v311: an empty tile, that one planned)
-      case 'shlist': MGUI.shList=ds.v==='rest'?'rest':'bench'; break;   // (v311: THE BENCH or the men NOT TAKEN -- a man picked stays picked, so one not taken can go on the bench)
-      case 'gpcard': { const q=d.roster.find(x=>x.id===pid); if(!q) break; MGUI.shCard=null; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q.id; mgSide='rate'; paintBuilding(); return; }   // (v311: the team sheet's card, to his squad card: his deal and talks)
+      case 'shlist': MGUI.shList=ds.v==='rest'?'rest':'bench'; break;   // (v311: THE BENCH or the men NOT TAKEN; a row carried over the other half opens it, see flipAt)
       case 'tiusual': d.ti=tiDefault(d.style); tiNoteK=null; say('Your instructions are back to the usual for '+(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1].toLowerCase()+'.','var(--good)'); break;   // (v311)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
@@ -26150,9 +26144,18 @@
       if(!st.live){ if(Math.hypot(e.clientX-st.x0,e.clientY-st.y0)<(st.mouse?6:8)) return;
         const r0=st.el.getBoundingClientRect(), g=st.el.cloneNode(true); st.dx=st.x0-r0.left-10; st.dy=st.y0-r0.top+r0.height*0.7;   // (up and to the right of where it was: the bar under the finger shows)
         g.classList.add('pxGhost'); g.style.cssText='left:'+r0.left+'px;top:'+r0.top+'px;width:'+r0.width+'px;height:'+r0.height+'px';
-        document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted'); }
+        document.body.appendChild(g); st.ghost=g; st.live=true; st.el.classList.add('lifted');
+        if(curBldg==='plan'&&curTab.plan==='Team sheet'){ MGUI.shDrag=st.k; repaint(true); } }   // (v311: the other rows show what he'd be worth at theirs, him at their spots)
       e.preventDefault(); st.ghost.style.left=(e.clientX-st.dx)+'px'; st.ghost.style.top=(e.clientY-st.dy)+'px';
-      st.px=e.clientX; st.py=e.clientY; reaim(); if(!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
+      st.px=e.clientX; st.py=e.clientY; reaim(); flipAt(st.px,st.py); if(!st.raf) st.raf=requestAnimationFrame(roll); },{passive:false});
+    // (v311) the team sheet drawn again while a row's carried: the bench's list where it was (unless it changed), the row still lifted
+    function repaint(keep){ const g=document.querySelector('#bpBody .gpList'), y=g?g.scrollTop:0; rerenderOffice(); const g2=document.querySelector('#bpBody .gpList'); if(keep&&g2) g2.scrollTop=y;
+      const r=document.querySelector('#bpBody .selRow[data-k="'+st.k+'"]'); if(r){ r.classList.add('lifted'); st.el=r; } }
+    // (v311) the team sheet shows BENCH or NOT TAKEN: a row held over the other half of the switch opens that list, to be put down on a man there
+    function flipAt(x,y){ const u=document.elementFromPoint(x,y), sw=u&&u.closest('#bpBody .shSeg2 [data-mg="shlist"]:not(:disabled)');
+      const v=sw&&sw.dataset.v!==(MGUI.shList==='rest'?'rest':'bench')?sw.dataset.v:null; if(v===(st.flipV||null)) return;
+      clearTimeout(st.flipT); st.flipV=v; document.querySelectorAll('#bpBody .flipOver').forEach(e=>e.classList.remove('flipOver')); if(!v) return; sw.classList.add('flipOver');
+      st.flipT=setTimeout(()=>{ if(!st||!st.live||st.flipV!==v) return; MGUI.shList=v; st.flipV=null; repaint(false); st.aim=null; unmark(); reaim(); },380); }
     function reaim(){ const a=aim(st.px,st.py);
       if((!a)!==(!st.aim)||(a&&(a.el!==st.aim.el||a.cls!==st.aim.cls))){ unmark(); st.aim=a; if(a) a.el.classList.add(a.cls); } }
     // (v274) the bench's list scrolls: a bar carried to its top or its bottom edge rolls it on, faster the further in
@@ -26160,10 +26163,10 @@
       const r=L.getBoundingClientRect(), x=st.px, y=st.py, E=26; if(x<r.left-30||x>r.right+30||y<r.top-60||y>r.bottom+60) return;
       const v=y<r.top+E?-Math.min(9,Math.ceil((r.top+E-y)/5)):y>r.bottom-E?Math.min(9,Math.ceil((y-r.bottom+E)/5)):0; if(!v) return;
       const was=L.scrollTop; L.scrollTop+=v; if(L.scrollTop!==was) reaim(); st.raf=requestAnimationFrame(roll); }
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf);
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf); clearTimeout(s.flipT);
       if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d) gpSelTap(d,s.k); } return; }   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
-      s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet();
-      const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&sheetMove(d,s.k,s.aim.k)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } };
+      s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet(); const was=MGUI.shDrag!=null; MGUI.shDrag=null;
+      const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&sheetMove(d,s.k,s.aim.k)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } else if(was) rerenderOffice(); };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
 
   // (v274) GAMEPLAN'S QUICK SUBS BY HAND: a planned sub's row tapped opens its pop-up; moved, a copy follows the finger,

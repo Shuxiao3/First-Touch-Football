@@ -109,7 +109,7 @@ async function drag(a, b, peek){ const p = await centre(a), q = await centre(b);
 // anyone anywhere: the keeper out, a defender in goal (v311: his row dragged onto the keeper's; the tactics pitch's men before)
 const gkBefore = d.lineup.gk, field = d.lineup.atk[0];
 await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);
-ok(!(await page.$('[data-imove]')), 'no MOVE button: a man is moved by dragging his row onto another\'s (v311: or SWAP HIM on his card)');
+ok(!(await page.$('[data-imove]')), 'no MOVE button: a man is moved by dragging his row onto another\'s (v311)');
 await drag('#bpBody .shRow[data-k="1"]', '#bpBody .shRow[data-k="0"]');
 d = await save();
 ok(d.lineup.gk === field && d.lineup.atk.includes(gkBefore) && d.lineup.def.includes(gkBefore), 'an outfielder in goal, the keeper outfield (both phases)');
@@ -175,14 +175,12 @@ ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && 
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
 await tab('Team sheet'); await page.click('#bpBody [data-ctphase="atk"]'); await page.waitForTimeout(60);   // (back to the shape with the ball)
 
-// two of the nine swapped (v311: on the Team sheet -- his card, SWAP HIM, and the other rows show what he'd be worth at
-// each man's spot; the other man tapped. The tactics pitch's drag before)
+// two of the nine swapped (v311: on the Team sheet -- his row carried onto the other's, and while it's carried the other
+// rows show what he'd be worth at each man's spot. The tactics pitch's drag before)
 const a0 = lu.atk[1], b0 = lu.atk[2], def0 = d.lineup.def.slice();
-await page.click('#bpBody .shRow[data-k="2"]'); await page.waitForTimeout(80); await page.click('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(80);
-const fits = await page.$$eval('#bpBody .shNine .shRow.at', ns => ns.length);
-await page.click('#bpBody .shRow[data-k="3"]'); await page.waitForTimeout(100);
+const fits = await drag('#bpBody .shRow[data-k="2"]', '#bpBody .shRow[data-k="3"]', () => document.querySelectorAll('#bpBody .shNine .shRow.at').length);
 d = await save();
-ok(fits >= 6, 'while a man is up to swap, the other rows show what he\'d be worth at their spots (' + fits + ' of the nine)');
+ok(fits >= 6, 'while a man is carried, the other rows show what he\'d be worth at their spots (' + fits + ' of the nine)');
 ok(d.lineup.atk[1] === b0 && d.lineup.atk[2] === a0 && d.lineup.def.indexOf(a0) === def0.indexOf(b0) && d.lineup.def.indexOf(b0) === def0.indexOf(a0),
   'swapped with another WITH BALL: they change places with the ball and without it (v311: the sheet; WITHOUT only where they defend, manager-sheet.mjs)');
 const dots = await page.$$eval('#bpBody .shC3 .shDot[data-ri]', ns => ns.length);

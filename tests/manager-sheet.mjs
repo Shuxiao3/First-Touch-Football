@@ -2,8 +2,8 @@
 // NINE as rows, a line at a time from the keeper up (the spot's chip, his face, his name, "X AT Y" off his own spot, his
 // fitness, his rating there); THE BENCH or NOT TAKEN beside it; QUICK SUBS three tiles (an empty one plans that one); on
 // the right the shape small and upright (a shirt number a man), TEAM and FITNESS, BEST 9 and SHAPE, WIDTH, STYLE each
-// ‹ value ›. A man tapped is picked: the other rows show the swap, the right is his card (◀ TEAM SHEET; SQUAD CARD ▸ to
-// the Squad); a second man tapped and the two change places. WITHOUT, two of the nine swapped change only where they
+// ‹ value ›. A man tapped: his card pops up (nothing to press on it). A row carried: the other rows show the swap; put
+// down on another row, the two change places. WITHOUT, two of the nine swapped change only where they
 // defend. INSTRUCTIONS: rows ‹ value › in two columns, a dot on each changed from the style's usual, the winger rows shut
 // without wingers, a row's note on the right, ALL BACK TO USUAL. On a copy the test can reach.
 import { open } from './_harness.mjs';
@@ -59,7 +59,7 @@ const card = () => page.evaluate(() => { const c = document.querySelector('#bpBo
   return { name: q('.shKitNm b').textContent, rate: q('.shKitR b').textContent, at: q('.shKitR i').textContent, fit: q('.shFitN').textContent, fitW: q('.shFitW').textContent, fitCls: q('.shFitB').className,
     ticks: [...c.querySelectorAll('.shFitBar u')].map(u => u.style.left).join(','), six: [...c.querySelectorAll('.shSixR')].map(r => r.dataset.six + ' ' + r.querySelector('b').textContent),
     open: [...c.querySelectorAll('.shSixG.on .shSixPT')].map(e => e.textContent), spots: c.querySelectorAll('.shWhere .shSpot').length, now: [...c.querySelectorAll('.shWhere .shSpot.now i')].map(e => e.textContent).join(','),
-    btns: [...c.querySelectorAll('.shCardBtns .tplBtn')].map(b => b.textContent + (b.disabled ? '(off)' : '')), form: /FORM|MOOD|MORALE/i.test(c.textContent) }; });
+    btns: c.querySelectorAll('button.tplBtn, [data-mg="shswap"], [data-mg="shqs"], [data-mg="gpcard"]').length, form: /FORM|MOOD|MORALE/i.test(c.textContent) }; });
 await K(`(()=>{ sixOpen=null; return 1; })()`);
 await page.click(rowOf(2)); await page.waitForTimeout(150);
 const c2 = await card();
@@ -69,8 +69,8 @@ const want2 = await K(`(()=>{ const d=CAREER.data, ri=selList(d.lineup)[2], p=d.
 const lit0 = await page.$$eval('#bpBody .shRow.qpOn, #bpBody .shRow.at', r => r.length);
 ok(c2 && c2.name === want2.name && c2.rate === want2.rate && c2.at === want2.at && c2.fit === want2.fit && c2.ticks === '85%,65%' && /fresh|85%|65%|injured/i.test(c2.fitW) && !c2.form && lit0 === 0,
   'a man tapped: his card pops up over the sheet -- his name, his rating where he plays (' + (c2 && c2.rate + ' ' + c2.at) + '), FITNESS up top, big (' + (c2 && c2.fit + ', "' + c2.fitW + '"') + '), marked at 85% and 65%; no form or mood; nobody picked behind it');
-ok(c2 && c2.six.join() === want2.six.join() && c2.open.length === 0 && c2.spots === 8 && c2.now === want2.pos && c2.btns.join() === '⇅ SWAP HIM,QUICK SUB,SQUAD CARD',
-  'the six a row each, his own numbers (' + (c2 && c2.six.join(', ')) + '), none open; where he plays: his rating at the eight spots, where he is now ringed (' + (c2 && c2.now) + '); SWAP HIM, QUICK SUB, SQUAD CARD');
+ok(c2 && c2.six.join() === want2.six.join() && c2.open.length === 0 && c2.spots === 8 && c2.now === want2.pos && c2.btns === 0,
+  'the six a row each, his own numbers (' + (c2 && c2.six.join(', ')) + '), none open; where he plays: his rating at the eight spots, where he is now ringed (' + (c2 && c2.now) + '); no buttons under it (v311: SWAP HIM, QUICK SUB and SQUAD CARD taken off)');
 await page.click('#bpBody .shCard [data-six="DEF"]'); await page.waitForTimeout(150);
 const c2d = await card();
 ok(c2d && c2d.open.join() === want2.def.join() && !!(await page.$('#bpBody .shPop .shCard')), 'DEFENDING tapped: it opens where it is, its four stats under it (' + (c2d && c2d.open.join(', ')) + '), the card still up');
@@ -85,32 +85,35 @@ const offAt = await page.evaluate(() => { const a = document.querySelector('#bpB
 await page.mouse.click(offAt.x, offAt.y); await page.waitForTimeout(120);
 ok(!(await page.$('#bpBody .shPop')), 'a tap off the card: it shuts');
 await K(`(()=>{ sixOpen=null; return 1; })()`);
-// SWAP HIM: his row lit, every other row the swap; the steppers wait
-const swapHim = async k => { await page.click(rowOf(k)); await page.waitForTimeout(100); await page.click('#bpBody .shCard [data-mg="shswap"]'); await page.waitForTimeout(120); };
-await swapHim(2);
-const pick = await page.evaluate(() => ({ on: [...document.querySelectorAll('#bpBody .shRow.qpOn')].map(r => +r.dataset.k), at: document.querySelectorAll('#bpBody .shRow.at').length, card: !!document.querySelector('#bpBody .shPop'),
-  arm: (document.querySelector('#bpBody .shSide .shArm b') || {}).textContent, dot: (document.querySelector('#bpBody .shDot.on') || { dataset: {} }).dataset.ri, steps: document.querySelectorAll('#bpBody .shStep').length, tip: document.querySelector('#bpBody .shNine .shTip').textContent }));
-const ri2 = await K(`selList(CAREER.data.lineup)[2]`), num2 = await K(`'#'+CAREER.data.roster[selList(CAREER.data.lineup)[2]].num`);
-ok(pick.on.join() === '2' && !pick.card && pick.at === 13 && /THEY SWAP/.test(pick.tip) && (pick.arm || '').startsWith('⇅ ' + num2) && +pick.dot === ri2 && pick.steps === 0,
-  'SWAP HIM: the card shuts, his row lit and his number on the small pitch, every other row (eight of the nine, the five on the bench) the swap, a strip with CANCEL where the steppers were (' + JSON.stringify(pick) + ')');
-const atOK = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup), S=sheetSpots(d,'atk'), sp=S.get(L[2]), r=[...document.querySelectorAll('#bpBody .shRow.at')];
-  return r.every(e=>{ const p=d.roster[L[+e.dataset.k]]; return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`);
-ok(atOK, 'each of them his rating at the picked man\'s spot');
-await page.click('#bpBody .shArm [data-mg="gpunpick"]'); await page.waitForTimeout(120);
-ok(!(await page.$('#bpBody .shRow.qpOn')) && (await page.$$('#bpBody .shStep')).length === 3, 'CANCEL: nobody picked, the steppers back');
-// a man off the bench picked: the nine show him at each of their spots
-await swapHim(10);
-const benchAt = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup), p=d.roster[L[10]], S=sheetSpots(d,'atk'), r=[...document.querySelectorAll('#bpBody .shNine .shRow.at')];
-  return r.length===9 && r.every(e=>{ const sp=S.get(L[+e.dataset.k]); return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`);
-ok(benchAt, 'SWAP HIM on a man of the bench: each of the nine\'s rows shows him at that spot');
-// the other man tapped: they change places (a man of the bench for one of the nine)
+// A ROW CARRIED: it lifts, every other row shows the swap (what each would be worth at the other's spot), his number
+// ringed on the small pitch, the tip PUT HIM ON A MAN; the steppers stay. Put down on another row, the two swap
+const mid = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+const carry = async (from, to, peek) => { const A = await mid(rowOf(from)); await page.mouse.move(A.x, A.y); await page.mouse.down();
+  await page.mouse.move(A.x + 5, A.y + 5); await page.mouse.move(A.x + 12, A.y + 12); await page.waitForTimeout(60);
+  const seen = peek ? await page.evaluate(peek) : null;
+  const B = to == null ? await mid('#bpBody .shNine .gpHd') : await mid(rowOf(to)); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(40);
+  await page.mouse.up(); await page.waitForTimeout(150); return seen; };
+const ri2 = await K(`selList(CAREER.data.lineup)[2]`);
 let before = await lu();
-await page.click(rowOf(4)); await page.waitForTimeout(150);
+const pick = await carry(2, null, () => ({ lifted: [...document.querySelectorAll('#bpBody .shRow.lifted')].map(r => +r.dataset.k), at: document.querySelectorAll('#bpBody .shRow.at').length, card: !!document.querySelector('#bpBody .shPop'),
+  arm: !!document.querySelector('#bpBody .shArm'), dot: (document.querySelector('#bpBody .shDot.on') || { dataset: {} }).dataset.ri, steps: document.querySelectorAll('#bpBody .shStep').length, tip: document.querySelector('#bpBody .shNine .shTip').textContent,
+  atOK: window.__K.ev(`(()=>{ const d=CAREER.data, L=selList(d.lineup), S=sheetSpots(d,'atk'), sp=S.get(L[2]); return [...document.querySelectorAll('#bpBody .shRow.at')].every(e=>{ const p=d.roster[L[+e.dataset.k]]; return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`) }));
 let after = await lu();
-ok(after.atk[3] === before.bench[1] && after.bench.includes(before.atk[3]) && !(await page.$('#bpBody .shRow.qpOn')) && !(await page.$('#bpBody .shPop')), 'the other man tapped: the man of the bench and the one of the nine change places, nobody picked, no card');
+ok(pick.lifted.join() === '2' && !pick.card && pick.at === 13 && /PUT HIM ON A MAN/.test(pick.tip) && !pick.arm && +pick.dot === ri2 && pick.steps === 3,
+  'a row carried: it lifts, every other row (eight of the nine, the five on the bench) the swap, his number ringed on the small pitch, the steppers still there (' + JSON.stringify(pick) + ')');
+ok(pick.atOK, 'each of them his rating at the carried man\'s spot');
+ok(JSON.stringify(after) === JSON.stringify(before) && !(await page.$('#bpBody .shRow.at')) && !(await page.$('#bpBody .shPop')) && /TAP FOR HIS CARD/.test(await page.$eval('#bpBody .shNine .shTip', e => e.textContent)),
+  'let go off the rows: nothing moves, the swap shown no more, no card; the tip TAP FOR HIS CARD · DRAG TO SWAP again');
+// a man off the bench carried: the nine show him at each of their spots; put down on one, they change places
+before = await lu();
+const benchAt = await carry(10, 4, () => window.__K.ev(`(()=>{ const d=CAREER.data, L=selList(d.lineup), p=d.roster[L[10]], S=sheetSpots(d,'atk'), r=[...document.querySelectorAll('#bpBody .shNine .shRow.at')];
+  return r.length===9 && r.every(e=>{ const sp=S.get(L[+e.dataset.k]); return e.querySelector('.shOvr').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`));
+after = await lu();
+ok(benchAt, 'a man of the bench carried: each of the nine\'s rows shows him at that spot');
+ok(after.atk[3] === before.bench[1] && after.bench.includes(before.atk[3]) && !(await page.$('#bpBody .shRow.at')) && !(await page.$('#bpBody .shPop')), 'put down on one of the nine: the man of the bench and the one of the nine change places, no card');
 // two of the nine WITH BALL: everywhere
 before = await lu();
-await swapHim(1); await page.click(rowOf(2)); await page.waitForTimeout(150);
+await carry(1, 2);
 after = await lu();
 const di = (l, id) => l.def.indexOf(id);
 ok(after.atk[0] === before.atk[1] && after.atk[1] === before.atk[0] && di(after, before.atk[0]) === di(before, before.atk[1]) && di(after, before.atk[1]) === di(before, before.atk[0]), 'two of the nine WITH BALL: they change places with the ball and without it');
@@ -120,7 +123,7 @@ const hd = await page.$eval('#bpBody .shNine .gpHd span', e => e.textContent);
 ok(/WITHOUT/.test(hd), 'WITHOUT: the nine\'s head says so (' + hd + ')');
 before = await lu();
 const kd = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); return [L.indexOf(d.lineup.def[0]), L.indexOf(d.lineup.def[2])]; })()`);
-await swapHim(kd[0]); await page.click(rowOf(kd[1])); await page.waitForTimeout(150);
+await carry(kd[0], kd[1]);
 after = await lu();
 ok(after.atk.join() === before.atk.join() && after.def[0] === before.def[2] && after.def[2] === before.def[0], 'two of the nine WITHOUT: only their spots without the ball change');
 await page.click('#bpBody .shPh [data-ctphase="atk"]'); await page.waitForTimeout(500);
@@ -129,21 +132,7 @@ await page.click('#bpBody .shPh [data-ctphase="atk"]'); await page.waitForTimeou
 const ri5 = await K(`selList(CAREER.data.lineup)[5]`), nm5 = await K(`CAREER.data.roster[selList(CAREER.data.lineup)[5]].name`);
 await page.click('#bpBody .shDot[data-ri="' + ri5 + '"]'); await page.waitForTimeout(120);
 ok(((await card()) || {}).name === nm5, 'a shirt number on the small pitch tapped: his card, as his row (' + nm5 + ')');
-// QUICK SUB on the card: him in the next sub, the other man to tap
-await page.click('#bpBody .shCard [data-mg="shqs"]'); await page.waitForTimeout(120);
-const qsc = await K(`({m:MGUI.qpMode, sel:MGUI.qpSel, id:CAREER.data.roster[selList(CAREER.data.lineup)[5]].id, card:!!document.querySelector('#bpBody .shPop')})`);
-ok(qsc.m && qsc.sel && qsc.sel.side === 'xi' && qsc.sel.id === qsc.id && !qsc.card, 'QUICK SUB on his card: planning a quick sub with him going off, one of the bench to tap (' + JSON.stringify(qsc) + ')');
-await page.click('#bpBody [data-mg="qpmode"]'); await page.waitForTimeout(100);
-const gkQs = await K(`(()=>{ MGUI.shCard=CAREER.data.lineup.gk; paintBuilding(); const b=document.querySelector('#bpBody .shCard [data-mg="shqs"]'); const r=b&&b.disabled; MGUI.shCard=null; paintBuilding(); return r; })()`);
-ok(gkQs, 'the keeper\'s card: QUICK SUB off (a quick sub is one of the eight for one of the bench)');
-
-// --- SQUAD CARD --------------------------------------------------------------------------------------------------------------------
-await page.click(rowOf(3)); await page.waitForTimeout(100);
-const pid3 = await K(`CAREER.data.roster[selList(CAREER.data.lineup)[3]].id`);
-await page.click('#bpBody .shCard [data-mg="gpcard"]'); await page.waitForTimeout(200);
-const sq = await K(`({b:curBldg, t:curTab.squad, sel:MGUI.sel})`);
-ok(sq.b === 'squad' && sq.t === 'Contracts' && sq.sel === pid3, 'SQUAD CARD: the Squad open on him (' + JSON.stringify(sq) + ')');
-await K(`(()=>{ curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); return 1; })()`); await page.waitForTimeout(150);
+await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(120);
 
 // --- THE STEPPERS ------------------------------------------------------------------------------------------------------------------
 await page.click('#bpBody .shStep:nth-child(1) .shArr[data-d="1"]'); await page.waitForTimeout(150);
