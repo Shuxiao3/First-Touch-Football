@@ -658,7 +658,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Team sheet:** THE NINE as rows, a line at a time from the keeper up, each with his spot, his face, his name (and
     "CM AT DM" in amber or red when he's out of his own position), his fitness and his rating at that spot. Beside them
     BENCH or NOT TAKEN (a switch between the two), and QUICK SUBS as three tiles under it (an empty one is + ADD). On the
-    right the shape small and upright, a shirt number a man (ringed when he's under 85%), the side's TEAM rating and
+    right the shape small and upright, a shirt number a man (ringed when he's under 85%; never one on another), the side's TEAM rating and
     FITNESS, BEST 9, WITH BALL or WITHOUT, and SHAPE, WIDTH and STYLE each as ‹ value ›.
   - **His card:** tap a man (a row, or his number on the small pitch) and his card pops up over the sheet. FITNESS is
     big at the top, with marks at 85% and 65% and a word on what it means (fresh, may tire early, will tire fast,
@@ -4387,14 +4387,18 @@ test, and like the Trap Lab the values are the game's settings.
   from SIX or SIX_GK with sixOpen (data-six, opened in the careerHub click before data-mg), .shWhere from SH_WHERE
   (eight spots, plus GK for a keeper) with fitCls f0 to f3 (his spot ringed at the first of a two-way pos such as
   CB/FB); no buttons on it (SWAP HIM, QUICK SUB and SQUAD CARD came off before release). The header's tip reads TAP
-  FOR HIS CARD · DRAG TO SWAP, and PUT HIM ON A MAN: THEY SWAP while one is carried. mgInsTab: TI_OPTS rows by phase
-  (.shTi, .off without the need W or WM, .shDotC when changed), THE LINES with nChg (rows, lines moved, dp moved),
-  tiPitchHtml(o,'cti',false) and (…,'atk'), the tip (tiNoteK) and tiusual. The back line's top: TI_DP [40,75], ti dp
-  default 60 (tiDefault, tiLines clamps, tiClean takes an old dpush through TI_PUSH deep 40, half 50, bal 60, high
-  70), pushOf = dp / PITCH_LEN; the atk pitch's .tiL.dp line and BACK LINE UP TO tag drag k 'dp' (data-tiph atk), with
-  a .tiZone hatch and three def dots. The fitness paper's and fitWarn's slip reads TO TEAM SHEET and opens the Team
-  sheet. Tests: manager-sheet (new); classic-wideins (dp); copies, fitwarn, fitreport, injury, select, pages, touch,
-  career, qsubs, ui and tactics follow the new tabs.
+  FOR HIS CARD · DRAG TO SWAP, and PUT HIM ON A MAN: THEY SWAP while one is carried. A row tapped calls quiet() before
+  gpSelTap: on a finger the click after the tap landed on the card's backdrop (data-mg shcardx) and shut it, on the
+  lower rows. shDotsFit (after gpFitName in paintBuilding, and on resize) measures .shDots (inset 8px 4px) and pushes
+  apart numbers whose squares touch, along the axis they're furthest apart on (same line: sideways), clamped to the
+  pitch; if any still touch, .shDots.sm makes them 16 px. mgInsTab: TI_OPTS rows by phase (.shTi, .off without the
+  need W or WM, .shDotC when changed), THE LINES with nChg (rows, lines moved, dp moved), tiPitchHtml(o,'cti',false)
+  and (…,'atk'), the tip (tiNoteK) and tiusual. The back line's top: TI_DP [40,75], ti dp default 60 (tiDefault,
+  tiLines clamps, tiClean takes an old dpush through TI_PUSH deep 40, half 50, bal 60, high 70), pushOf = dp /
+  PITCH_LEN; the atk pitch's .tiL.dp line and BACK LINE UP TO tag drag k 'dp' (data-tiph atk), with a .tiZone hatch
+  and three def dots. The fitness paper's and fitWarn's slip reads TO TEAM SHEET and opens the Team sheet. Tests:
+  manager-sheet (new); classic-wideins (dp); copies, fitwarn, fitreport, injury, select, pages, touch, career, qsubs,
+  ui and tactics follow the new tabs.
 - **v310: before kick-off.** mgAct 'play' and 'sim' call fitWarnShow(d,a) first (not with ds.sure, nor window.__fwOff,
   which the test harness sets unless fitWarn: true). fitWarnShow: no next game or an empty fitPlan(d) -> false; else
   #paperWarn's .pwCard gets a cutting with no note or papers under it: stamp BEFORE KICK-OFF, title FW_NW[n] of your nine

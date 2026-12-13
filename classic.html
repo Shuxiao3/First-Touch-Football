@@ -2741,11 +2741,12 @@
   #bpBody .shT .shCirc{ position:absolute; left:50%; top:50%; width:26%; aspect-ratio:1; transform:translate(-50%,-50%); box-sizing:border-box; border:2px solid rgb(255 255 255 / .75); border-radius:50%; }
   #bpBody .shT .shBox{ position:absolute; left:27%; right:27%; height:12%; box-sizing:border-box; border:2px solid rgb(255 255 255 / .75); }
   #bpBody .shT .shBox.t{ top:5px; border-top:0; } #bpBody .shT .shBox.b{ bottom:5px; border-bottom:0; }
-  #bpBody .shT .shDots{ position:absolute; inset:8px 7px; }
+  #bpBody .shT .shDots{ position:absolute; inset:8px 4px; }   /* (v311: 4px a side, so four across fit at full size) */
   #bpBody .shT .shDot{ position:absolute; width:20px; height:20px; padding:0; transform:translate(-50%,-50%); box-sizing:border-box; border:2px solid #f4f4f4; border-radius:50%; background:var(--kit); color:#fff;
     font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; text-shadow:0 0 2px #000, 0 0 1px #000; box-shadow:0 0 0 1px var(--ol); cursor:pointer; }
   #bpBody .shT .shDot.tired{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--warn); } #bpBody .shT .shDot.inj{ box-shadow:0 0 0 1px var(--ol), 0 0 0 3px var(--bad); }
   #bpBody .shT .shDot.lt{ color:#121a33; text-shadow:none; }
+  #bpBody .shT .shDots.sm .shDot{ width:16px; height:16px; font-size:8px; border-width:1.5px; }   /* (v311: shDotsFit -- too tight for 20 px numbers) */
   #bpBody .shT .shDot.on{ box-shadow:0 0 0 1px var(--ol), 0 0 0 4px var(--acc); z-index:2; }   /* (v311) the man SWAP HIM picked */
   #bpBody .shT .shArm{ flex:none; display:flex; align-items:center; gap:6px; padding:5px 6px 5px 8px; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 2px var(--acc); }
   #bpBody .shT .shArm span{ flex:1 1 auto; min-width:0; font:11px/1.25 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
@@ -23582,6 +23583,25 @@
     rp.innerHTML=tbCard(d, gp?MGUI.gpPick:statViewRi, tacPhase, curBldg==='plan'); gpFitName(); }
   // (v285) GAMEPLAN's card is in its narrower right column: a long name a size or two smaller, then with his first name's
   // initial, as the match's window has it -- never cut
+  // (v311) THE TEAM SHEET'S SMALL PITCH: its numbers kept apart once it's drawn and measured -- two whose squares touch
+  // pushed off each other along the way they're furthest apart (side by side, sideways, so a line stays a line), kept on
+  // the pitch; still touching, a size smaller
+  function shDotsFit(){ const box=document.querySelector('#bpBody .shT .shDots'); if(!box||!box.clientWidth) return; box.classList.remove('sm');
+    const ds=[...box.querySelectorAll('.shDot')], W=box.clientWidth, H=box.clientHeight; if(ds.length<2) return;
+    const P=ds.map(e=>({e, x:(parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left))))/100*W, y:(parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top))))/100*H}));
+    const run=D=>{ for(const q of P){ q.x=parseFloat(q.e.dataset.x0)/100*W; q.y=parseFloat(q.e.dataset.y0)/100*H; }
+      let worst=0;
+      for(let it=0; it<60; it++){ worst=0;
+        for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const a=P[i], b=P[j], dx=b.x-a.x, dy=b.y-a.y, ax=Math.abs(dx), ay=Math.abs(dy);
+          if(ax>=D||ay>=D) continue;   // (apart as squares, so their rings and shadows don't touch either)
+          if(ax>=ay||ay<3){ const m=(D-ax)/2+0.1, s=dx>0||(dx===0&&j%2)?1:-1; worst=Math.max(worst,D-ax); a.x-=s*m; b.x+=s*m; }   // (side by side: sideways)
+          else { const m=(D-ay)/2+0.1, s=dy>0?1:-1; worst=Math.max(worst,D-ay); a.y-=s*m; b.y+=s*m; } }   // (one over the other: up and down)
+        for(const q of P){ q.x=clamp(q.x,D/2,W-D/2); q.y=clamp(q.y,D/2,H-D/2); }
+        if(worst<0.5) break; }
+      return worst<0.5; };
+    let D=ds[0].offsetWidth+1; if(!run(D)){ box.classList.add('sm'); D=ds[0].offsetWidth+1; run(D); }
+    for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
+  addEventListener('resize',()=>{ if(curBldg==='plan') shDotsFit(); });
   function gpFitName(){ const nm=document.querySelector('#bpBody :is(.gp3,.shT) #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
     let fs=parseFloat(getComputedStyle(nm).fontSize); const min=Math.max(12,fs-3);
     while(nm.scrollWidth>nm.clientWidth&&fs>min){ fs-=1; nm.style.fontSize=fs+'px'; }
@@ -25810,7 +25830,7 @@
     const foot=document.getElementById('bpFoot'); foot.innerHTML=''; body.querySelectorAll('.bpPin').forEach(el=>foot.appendChild(el));   // its main button(s) stay put
     foot.classList.toggle('on',foot.children.length>0); foot.dataset.rv='';
     if(id==='review'){ fitNow(); rvFoot(); }   // (v242: the review's NEXT, from its pages)
-    if(id==='plan') gpFitName();
+    if(id==='plan'){ gpFitName(); shDotsFit(); }
     paintBpMsg(); }
   let _bpMsgShown='', _bpMsgT=null;
   function paintBpMsg(){ const el=document.getElementById('bpMsg'); if(!el) return; const m=MGUI.msg||'';
@@ -26164,7 +26184,7 @@
       const v=y<r.top+E?-Math.min(9,Math.ceil((r.top+E-y)/5)):y>r.bottom-E?Math.min(9,Math.ceil((y-r.bottom+E)/5)):0; if(!v) return;
       const was=L.scrollTop; L.scrollTop+=v; if(L.scrollTop!==was) reaim(); st.raf=requestAnimationFrame(roll); }
     const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; if(s.raf) cancelAnimationFrame(s.raf); clearTimeout(s.flipT);
-      if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d) gpSelTap(d,s.k); } return; }   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
+      if(!s.live){ if(e.type==='pointerup'&&!s.el.dataset.mg){ const d=CAREER&&CAREER.data; if(d){ quiet(); gpSelTap(d,s.k); } } return; }   // (v311: quiet -- on a finger the click after it would land on the card's backdrop and shut it)   // (v158: A TAP TO MOVE A MAN; v274: or, planning a quick sub, one of the pair)
       s.ghost.remove(); s.el.classList.remove('lifted'); unmark(); quiet(); const was=MGUI.shDrag!=null; MGUI.shDrag=null;
       const d=CAREER&&CAREER.data; if(d&&s.aim&&e.type==='pointerup'&&sheetMove(d,s.k,s.aim.k)){ mgSave(d); selShowK(d,s.aim.k); rerenderOffice(); } else if(was) rerenderOffice(); };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();

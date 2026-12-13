@@ -72,6 +72,11 @@ const tb = await K(`ensureLineup(CAREER.data).atk[1]`);
 await page.tap('#bpBody .shDot[data-ri="' + tb + '"]'); await page.waitForTimeout(150);
 ok(await K(`MGUI.shCard===${tb}&&!!document.querySelector('#bpBody .shPop .shCard')`), 'a shirt number on the small pitch tapped: his card');
 await page.tap('#bpBody .shCard .shX'); await page.waitForTimeout(120);
+// the lowest rows tapped by a finger: the card stays up (v311: the click after the tap landed on its backdrop and shut it)
+for(const k of [7, 8]){ await page.tap(row(k)); await page.waitForTimeout(200);
+  const up = await K(`MGUI.shCard===selList(ensureLineup(CAREER.data))[${k}]&&!!document.querySelector('#bpBody .shPop .shCard')`);
+  ok(up, 'the nine\'s row ' + (k + 1) + ' tapped by a finger: his card pops up and stays up');
+  if(up){ await page.tap('#bpBody .shCard .shX'); await page.waitForTimeout(120); } }
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------

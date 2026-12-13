@@ -331,9 +331,10 @@ for(const [w, h] of SIZES){
     await set('3-4-1', '1.18'); const wde = await apartDots(page, '#bpBody .shPitch');
     await set('3-3-2', '0.84'); const c3 = await apartDots(page, '#bpBody .shPitch'); await set('3-3-2', '1.18'); const w3 = await apartDots(page, '#bpBody .shPitch');
     await set(d0[0], String(d0[1])); await page.tap('.bpTopBack'); await page.waitForTimeout(80);
-    info(w + 'x' + h + ' the small pitch (v311: its shirt numbers 20 px, so a compact four across the middle may touch -- counted here, not failed): ' + JSON.stringify({ cpt, wde, c3, w3 }));
-    ok(cpt.n === 9 && !cpt.out && !wde.out && !c3.out && !w3.out && w3.span > c3.span + 4,
-      w + 'x' + h + ': a four across the middle (3-4-1), COMPACT and WIDE -- no shirt number off the team sheet\'s small pitch (v311; the training pitch\'s men before, none on another); a three (3-3-2), WIDE spreads it ' + c3.span + ' -> ' + w3.span + ' px'
+    info(w + 'x' + h + ' the small pitch: ' + JSON.stringify({ cpt, wde, c3, w3 }));
+    ok(cpt.n === 9 && !cpt.out && !wde.out && !c3.out && !w3.out && !cpt.over && !wde.over && !c3.over && !w3.over && w3.span > c3.span + 4,
+      w + 'x' + h + ': a four across the middle (3-4-1), COMPACT and WIDE -- no shirt number off the team sheet\'s small pitch or on another (v311: shDotsFit; the training pitch\'s men before); a three (3-3-2), WIDE spreads it ' + c3.span + ' -> ' + w3.span + ' px'
+      + (cpt.over + wde.over + c3.over + w3.over ? ' -- ' + (cpt.over + wde.over + c3.over + w3.over) + ' overlapping' : '')
       + (cpt.out + wde.out ? ' -- off the pitch by ' + Math.max(cpt.out, wde.out) + ' px' : '')); }
   { // A LIST OF PLAYERS SCROLLS (v171: the handoff's J3), never over pages -- a finger up it, no buttons. The market's at
     // 844x390: no pager, eleven rows and more on the screen at once, the count over it the rows in it, a swipe moves it and
