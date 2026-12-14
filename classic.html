@@ -10574,13 +10574,13 @@
     const ca=Math.cos(dev),sa=Math.sin(dev);
     let ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     let speed=shotPowerOf(p,longShot&&hasPk(p,'apex')?PK('apex').shot:0,PK('apex').over)*(0.68+0.32*charge)*(1-longPen*LONG_PACE*(longShot&&hasPk(p,'screamer')?1-PK('screamer').loss/100:1))*(1-0.45*Math.min(1,xb));   // (v237: Screamer, less of its pace lost)
-    // (v292) STRUCK FIRST TIME, or THROUGH ON GOAL: see SNATCHED
-    const vd=vol?volleyHard(p,dx,dy):0, oo=oneOnOne(p,gx), acc1=shotAccOf(p);
+    // (v292) STRUCK FIRST TIME: see SNATCHED
+    const vd=vol?volleyHard(p,dx,dy):0, acc1=shotAccOf(p);
     if(vd>0){ const e=VOL_DEV*vd*(1-0.4*acc1)*(Math.random()*2-1), ce=Math.cos(e), se=Math.sin(e), rx=ax*ce-ay*se; ay=ax*se+ay*ce; ax=rx; speed*=1-VOL_PACE*vd; }
-    let skied=false;
-    if(Math.random()<clamp(VOL_SNATCH*vd*(1-0.4*acc1)+OO_SNATCH*oo*(1-0.6*composureOf(p,'final')),0,0.6)){
-      if(Math.random()<SKY_SHARE) skied=true;
-      else { const s=Math.sign(postTy-YC)||Math.sign(ball.y-YC)||(Math.random()<0.5?-1:1), wy=YC+s*(GOAL_W/2+12+50*Math.random()), wx=gx-ball.x, l=Math.hypot(wx,wy-ball.y)||1;
+    let overZ=0;   // (snatched over the bar: how high it crosses the line)
+    if(vd>0&&Math.random()<clamp(VOL_SNATCH*vd*(1-0.4*acc1),0,0.6)){ const m=Math.random()**MISS_POW, clr=ball.r+2;   // (how far off: from a whisker to skied, mostly a whisker)
+      if(Math.random()<MISS_OVER) overZ=GOAL_H+clr+MISS_UP*m;
+      else { const s=Math.sign(postTy-YC)||Math.sign(ball.y-YC)||(Math.random()<0.5?-1:1), wy=YC+s*(GOAL_W/2+clr+MISS_WIDE*m), wx=gx-ball.x, l=Math.hypot(wx,wy-ball.y)||1;
         ax=wx/l; ay=(wy-ball.y)/l; curlSpin=0; curlK=0; }   // (dragged wide of the post it was going for -- and if it's bent, it bends to there)
     }
     // SWIPE CURL (touch): the swipe's bow sets the spin (-1..1, sign = which way it bends; Curve stat sets how
@@ -10600,7 +10600,7 @@
     ball.vy=ay*speed+p.vy*0.2;
     p.shotPoseDir={x:ax,y:ay}; p.shotPoseT=0.5;   // hold the shooting still frame, facing the strike
     ball.vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600));
-    if(skied){ const t=Math.max(0.12,Math.abs(gx-ball.x)/Math.max(150,Math.abs(ball.vx))), zT=GOAL_H+18+60*Math.random();   // (v292: up and over the bar -- no drag in the air)
+    if(overZ){ const t=Math.max(0.12,Math.abs(gx-ball.x)/Math.max(150,Math.abs(ball.vx))), zT=overZ;   // (v292: up and over the bar -- no drag in the air)
       ball.vz=Math.max(ball.vz,(zT-ball.z+260*t*t)/t); }
     ball.ownedBy=null;p.noTouchT=0.3;
     ball.lastTouch=p.team;
@@ -10617,17 +10617,15 @@
   // and the more it comes across the way he's striking it (VOL_ACROSS, at its pace -- VOL_ROLL: a firm low cross side-on
   // as hard as a ball at his waist; one rolled back to him, a cut-back, hardly at all): volleyHard, 0 to 1. Beyond what it costs his accuracy
   // (volleyMul), it sprays up to VOL_DEV either way more, goes VOL_PACE slower, and he snatches at it -- VOL_SNATCH of the
-  // time, less the truer he is (his Shot accuracy). A ONE-ON-ONE -- through on goal, none of theirs but the keeper in the
-  // way (oneOnOne) -- he snatches at OO_SNATCH of the time, less the more composed (Final third composure). Snatched,
-  // SKY_SHARE of the time it's skied, over the bar; else dragged wide of the post it was going for. (Till v292 a volley off
-  // a low cross went as true as a ball at his feet, and nothing was ever skied: a shot's height was its pace's alone.)
-  const VOL_DEV=0.12, VOL_PACE=0.25, VOL_ACROSS=0.75, VOL_ROLL=[60,320], VOL_SNATCH=0.45, OO_SNATCH=0.22, OO_FAR=20*MK, SKY_SHARE=0.6;   // (VOL_ROLL: px/s it comes across him at -- from a walking-pace roll to a firm 15 m/s ball, all of VOL_ACROSS)
+  // time, less the truer he is (his Shot accuracy). Snatched, it misses: MISS_OVER of the time over the bar, else wide of
+  // the post it was going for, and by how much runs from a whisker (clear of the frame by a hair) to skied, MISS_UP over
+  // the bar (4 m) or MISS_WIDE past the post (3 m) -- mostly a whisker (MISS_POW: three in five within a metre, one in seven
+  // skied 2.5 m or more over). (v318: before, a snatched one was skied three times in five, 1 to 3.5 m over, or dragged
+  // wide; and a man through on his own snatched at it too, by his composure -- no more: a shot from his feet goes where
+  // he puts it. Till v292 a volley off a low cross went as true as a ball at his feet, and nothing was ever skied.)
+  const VOL_DEV=0.12, VOL_PACE=0.25, VOL_ACROSS=0.75, VOL_ROLL=[60,320], VOL_SNATCH=0.45, MISS_OVER=0.55, MISS_POW=4, MISS_UP=90, MISS_WIDE=70;   // (VOL_ROLL: px/s it comes across him at -- from a walking-pace roll to a firm 15 m/s ball, all of VOL_ACROSS)
   function volleyHard(p,ux,uy){ const o=oneTouchDifficulty(p), rx=ball.vx-p.vx, ry=ball.vy-p.vy, rl=Math.hypot(rx,ry)||1;
     return clamp(o.d+VOL_ACROSS*Math.abs(rx*uy-ry*ux)/rl*clamp((rl-VOL_ROLL[0])/(VOL_ROLL[1]-VOL_ROLL[0]),0,1),0,1); }
-  function oneOnOne(p,gx){ const bx=ball.x, by=ball.y, dG=Math.abs(gx-bx); if(Math.hypot(gx-bx,YC-by)>OO_FAR||dG<1) return 0;
-    for(const o of players){ if(o.team===p.team||o.isGK||o.benched) continue; const d=Math.abs(gx-o.x); if(d>=dG) continue;   // (goal-side of the ball)
-      const k=1-d/dG, lo=by+(YC-GOAL_W/2-by)*k-1.5*MK, hi=by+(YC+GOAL_W/2-by)*k+1.5*MK; if(o.y>lo&&o.y<hi) return 0; }   // (in the way: between it and the posts)
-    return 1; }
   // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a fifth less,
   // and a shot along the ground (its height never above a third of the goal's) at the far post a fifth more. From the
   // middle, or from outside the box, as it was.

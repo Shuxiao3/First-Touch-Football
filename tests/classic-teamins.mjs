@@ -123,18 +123,18 @@ ok(bu.long.join() === '3,0' && bu.short.join() === '0,3', 'the build-up by the s
 const kept = await page.evaluate(() => { const T = window.__T; T.setTI('G', { wide: 'feet', aruns: 'run', mruns: 'fwd', druns: 'push' }); const o = T.TI().G; return ['druns', 'mruns', 'aruns', 'wide'].filter(k => k in o); });
 ok(!kept.length, 'the old with-the-ball settings are gone: a set with WIDE MEN, FORWARDS, MIDFIELD or DEFENDERS in it keeps none of them (' + (kept.join(', ') || 'none kept') + ') -- v284\'s are the wide men\'s and DEF OVERLAP: classic-wideins.mjs');
 
-// --- THE PANEL, WITHOUT THE BALL, ON THE SMALLEST PHONES: the lines' pitch and every row on the screen, in a match ----------
+// --- THE PANEL, WITHOUT THE BALL, ON THE SMALLEST PHONES: the lines' pitch and every row on the screen, in a match (v318: its Gameplan) ----------
 for(const [w, h] of [[640, 360], [844, 340]]){
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true }); const pg = await ctx.newPage();
   await pg.goto('file://' + copy); await pg.waitForTimeout(500);
   await pg.tap('#smItems [data-act="exhibition"]'); await pg.waitForSelector('#exhPanel.show'); await pg.tap('#exhGo'); await pg.waitForTimeout(1200);
   await pg.evaluate(() => document.getElementById('menuBtn').click()); await pg.waitForTimeout(200);
   await pg.tap('#pauseGrid [data-pause="tactics"]'); await pg.waitForTimeout(250);
-  await pg.tap('#mtacOv [data-mtph="def"]'); await pg.waitForTimeout(150); await pg.tap('#mtacOv [data-cside="instr"]'); await pg.waitForTimeout(200);
-  const f = await pg.evaluate(() => { const R = document.querySelector('#mtacOv .tbRight'), P = R.querySelector('.tiPanel'), all = [...R.querySelectorAll('.tiOpt, .tiPitch, .tiNote')];
-    const r0 = R.getBoundingClientRect(); return { rows: P ? P.querySelectorAll('.tiRow').length : 0, pitch: !!R.querySelector('.tiPitch'), fits: R.scrollHeight <= R.clientHeight + 1,
-      inside: all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= r0.bottom + 1 && r.right <= innerWidth + 1; }) }; });
-  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the lines' pitch and its ${f.rows} rows (v315: no ENGAGE WITH), all of it on the screen`);
+  await pg.tap('#mtacOv [data-mtph="def"]'); await pg.waitForTimeout(250);   // (v318: the match's Gameplan opens on TACTICS from the pause; its instructions in the card beside the pitch)
+  const f = await pg.evaluate(() => { const B = document.querySelector('#mtacBody .shI.def'), P = B && B.querySelector('.shSheet'), all = P ? [...P.querySelectorAll('.shTi, .shRail')] : [];
+    const r0 = P ? P.getBoundingClientRect() : { top: 0, bottom: 0 }; return { rows: P ? P.querySelectorAll('.shShRows .shTi').length : 0, pitch: !!(P && P.querySelector('.shRail')) && !!B.querySelector('.shPf[data-shlines="def"]'), fits: !!P && P.scrollHeight <= P.clientHeight + 1,
+      inside: all.length > 0 && all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= Math.min(r0.bottom, innerHeight) + 1 && r.right <= innerWidth + 1; }) }; });
+  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the Gameplan's pitch, its lines' rail and its ${f.rows} rows (v315: no ENGAGE WITH; v318 as the career's), all of it on the screen`);
   await ctx.close();
 }
 
