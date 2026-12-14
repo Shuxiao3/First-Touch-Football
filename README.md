@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER'S KNOCK-ON GOES ROUND YOUR MAN (v330).** One of theirs knocks it past your man only on the side your man
+  isn't on, and only with him far enough off that he can't poke it off his foot as it's struck. Before, he'd knock it
+  straight past a man in his path, and in breaks played out in the game your man got a toe to it and had it 3 times in 5.
+  Straight at a man he carries it or shields it instead.
 - **THE COMPUTER'S KNOCK-ON, AS FAR AS YOURS (v329).** One of theirs knocking the ball past one of ours and running onto
   it now knocks it exactly as far as you do with your knock-on: his pace that way plus the knock-on push, as far as his
   Dribbling reaches, about 4 to 8 m off his foot (7.6 m against your 7.7 m at the same pace). Before, he aimed it 7 to
@@ -4675,6 +4679,11 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v330: the knock-on's early reach.** krClear also runs t from 0 to AI_KR_REACT: the ball (at his feet till T, then
+  rolling) against where the man is carrying on to (d + v t), with his full reach, winReachR + ball.r; under 0, no knock.
+  So it goes past him on his open side or not at all. In 36 breaks (probe, BRK, ai, R) v329 knocked 5 times and ours had
+  3 of them; v330 knocked none. Tests: classic-aimoves (3.5 m off and 2 m to one side, charging: on, and his again 4 of 4;
+  10 m off, or straight in his path: off).
 - **v329: the computer's knock-on weight.** knockStop(p, ux, uy) also returns T (skCutT / skillPaceOf); its weight is
   mkSkill's KNOCK-ON (sp0 along the line + skCutPop x skillReachOf), so obKnockRunOpt picks only the line, AI_KR_ANG
   [10,25,40,55,70] either side, and obExec's knockrun passes no v to aiSkillMove. Gone: the 7 to 16 m len and 4 to 13 m

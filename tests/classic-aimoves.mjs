@@ -6,7 +6,9 @@
 // A computer man running at one of yours who's coming to meet him, with grass behind him: he knocks it past him and
 // races him to it, and gets there first. With a second man covering behind, he doesn't. (v329) His knock goes no further
 // than your knock-on does: the same weight, his pace that way and the knock-on push -- so it's on with the man close and
-// charging at him (3.5 m), not with him 7 m off, and played as he plays it, it goes no further than yours at his pace.
+// charging at him (3.5 m), not with him 10 m off, and played as he plays it, it goes no further than yours at his pace.
+// (v330) And only past him on the side he isn't on: with the man straight in his path, a knock that short goes by
+// within his reach before he's read it, so it isn't on.
 import { reporter, STAR } from './_harness.mjs';
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -58,16 +60,17 @@ window.__touch = (roll, inBox, mine, front) => { window.__park(); const T = wind
         return res({ ft: !!ft, push: ft ? ft.push : false, fwd: ft ? +(atk * ft.a.x).toFixed(2) : 0, away: ft ? ft.a.x * (rc.x - d.x) + ft.a.y * (rc.y - d.y) > 0 : false, owner: b.ownedBy ? b.ownedBy.team + (b.ownedBy === rc ? '*' : '') : '-', gone: ft ? Math.round(Math.abs(b.x - ft.x0) / T.MK) : 0 }); }
       requestAnimationFrame(tick); })(); }); };
 // RUNNING AT ONE OF OURS: theirs (R) on the ball on a break, 38 m out from our goal at a good lick (180 px/s), on it a
-// while (past his first look); ours coming to meet him, 3.5 m off and charging (200 px/s) -- far: 7 m off. cover: a
+// while (past his first look); ours coming to meet him, 3.5 m off and 2 m to one side, charging (200 px/s) -- far: 10 m
+// off; inLine: straight in his path (v330). cover: a
 // second man of ours 5 m straight behind him. live: he plays the knock as the computer plays it (obExec), and we watch.
-window.__run = (cover, live, far) => { window.__park(); const T = window.__T, b = T.ball(), atk = T.atkOf('R'), gx = atk > 0 ? T.FW : 0;
+window.__run = (cover, live, far, inLine) => { window.__park(); const T = window.__T, b = T.ball(), atk = T.atkOf('R'), gx = atk > 0 ? T.FW : 0;
   const R = T.players().filter(q => q.team === 'R' && !T.keepers().includes(q)), c = R.find(q => q.role === 'ATT') || R[0];
   const G = T.players().filter(q => q.team === 'G' && !T.keepers().includes(q)), d = G.find(q => q.role === 'DEF') || G[0], d2 = G.find(q => q !== d);
   if(T.controlled() === d || T.controlled() === d2) T.setCtl(G.find(q => q !== d && q !== d2));
   stat(c, { speed: 8, acceleration: 7, dribbling: 7, offIQ: 7 }); stat(d, { speed: 5.5, acceleration: 5.5, agility: 5.5 });
   c.x = gx - atk * 38 * T.MK; c.y = T.YC; c.vx = atk * 180; c.vy = 0; c.facing = { x: atk, y: 0 }; c.stamina = c.staminaCap = 1;
   c.ob = { since: T.simNow() - 1, seen: T.simNow(), look: T.simNow() - 0.5, next: T.simNow() + 9, scanT: -9, plan: null, pressed: false, done: false };
-  d.x = c.x + atk * (far ? 7 : 3.5) * T.MK; d.y = T.YC; d.vx = -atk * 200; d.vy = 0; d.facing = { x: -atk, y: 0 };
+  d.x = c.x + atk * (far ? 10 : 3.5) * T.MK; d.y = T.YC + (inLine ? 0 : 2 * T.MK); d.vx = -atk * 200; d.vy = 0; d.facing = { x: -atk, y: 0 };
   if(cover){ d2.x = d.x + atk * 5 * T.MK; d2.y = T.YC; d2.facing = { x: -atk, y: 0 }; }
   b.ownedBy = c; b.x = c.x + atk * 12; b.y = c.y; b.lastTouch = 'R';
   const C = T.obCtx(c, atk, gx), o = T.obKnockRunOpt(c, C), opt = o ? { P: +o.P.toFixed(2), m: +o.m.toFixed(2) } : null;
@@ -127,10 +130,12 @@ ok(!mine.ft, 'your own man never: his first touch is yours (a flick on SKILL)');
 const open1 = await page.evaluate(() => window.__run(false, false));
 const cov = await page.evaluate(() => window.__run(true, false));
 const far = await page.evaluate(() => window.__run(false, false, true));
-info('his options -- one man charging at him 3.5 m off: ' + JSON.stringify(open1) + '; a second covering behind him: ' + JSON.stringify(cov) + '; the one 7 m off: ' + JSON.stringify(far));
-ok(open1.opt && open1.opt.m > 0.1, 'running at one of ours charging at him a few metres off, grass behind: a knock past him and a race he\'d win is on');
+const inl = await page.evaluate(() => window.__run(false, false, false, true));
+info('his options -- one man charging at him 3.5 m off, 2 m to one side: ' + JSON.stringify(open1) + '; a second covering behind him: ' + JSON.stringify(cov) + '; the one 10 m off: ' + JSON.stringify(far) + '; straight in his path: ' + JSON.stringify(inl));
+ok(open1.opt && open1.opt.m > 0.1, 'running at one of ours charging at him a few metres off and a little to one side, grass behind: a knock past him on the other side and a race he\'d win is on');
 ok(!cov.opt, 'with a second man of ours covering behind him, it isn\'t');
-ok(!far.opt, '(v329) with him 7 m off, it isn\'t: a knock as short as yours doesn\'t get past a man that far off (it used to, hit 20 m)');
+ok(!far.opt, '(v329) with him 10 m off, it isn\'t: a knock as short as yours doesn\'t get past a man that far off (it used to, hit 20 m)');
+ok(!inl.opt, '(v330) with him straight in his path, it isn\'t: a knock that short goes by within his reach before he\'s even read it');
 const live = [];
 for(let i = 0; i < 4; i++) live.push(await page.evaluate(() => window.__run(false, true)));
 info('played as he plays it: ' + JSON.stringify(live));
