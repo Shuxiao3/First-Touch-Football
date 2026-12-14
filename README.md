@@ -653,6 +653,24 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE MATCH'S TACTICS AS THE GAMEPLAN; THE SUB'S WORD BESIDE THE CHIP; MISSES BY A WHISKER (v318).**
+  - The tactics page in a match looks and works like the career's Gameplan: GAMEPLAN, with its TEAM SHEET and TACTICS
+    tabs, and a tab for each side. It's the same page from the pause menu's TACTICS, at half-time, from ALL SUBS and
+    before an exhibition's kick-off. PLAYER SWAP is gone.
+  - TEAM SHEET: the nine on the pitch seen from the touchline, each with his face, his rating at his spot, his position
+    and his stamina bar, the bench and the men subbed off in the dock under it. Tap a man for his card, with his STAMINA
+    where the career shows fitness. Drag one of the nine onto another and they swap places; drag a bench man onto one
+    of the nine and he comes on for him (while the ball's in play, at the next break). Before kick-off that's a change
+    of team and uses no sub. Their side you can look at but not touch.
+  - TACTICS: the nine as dots, with the ball and without, the instructions' card beside them with the lines' rail, and
+    SHAPE, WIDTH and STYLE under the pitch with BACK TO THE GAME (KICK OFF before the game).
+  - It opens on TACTICS from the pause menu and half-time's tactics, and on TEAM SHEET from ALL SUBS, half-time's subs
+    and before kick-off.
+  - The word about a sub you've made sits to the left of the SUBS chip, level with it, no longer under it over the
+    match.
+  - A volley he snatches at misses by a whisker more often than not: of those that go over the bar, about three in five
+    clear it by under a metre and one in seven is skied 2.5 m or more over. Wide, it's the same from just past the post
+    to 3 m wide. A man through on goal with the ball at his feet doesn't snatch at it any more.
 - **THE MEN NOT TAKEN, TWO HIGH; SQUADS OF 22 (v317).**
   - On the Team sheet's strip the men not taken are small tiles without their faces, half a bench man's height and
     two to a column: name on top, rating and position under it, fitness along the foot. At 844 wide a full squad of 22
@@ -4467,6 +4485,24 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v318: the match's Gameplan; the sub's word; snatched misses.** MT is {team, phase, drop, pre, fromHT, view:
+  'sheet'|'tac', card} (view 'tac'|'swap', off, on, sel and arm before). The Gameplan's helpers take a root and their
+  data: shInsMen(S,who,o,ph), shInsPf(men,o,ph,nk), shInsDraw(root), shPitchFit(root), shDockNote(root), shInsHtml(c)
+  (mgInsTab wraps it for the career), shInsPut(root,html), shCardOf(m) (shCardHtml wraps it; m.gkit the keeper's kit).
+  291 rules widened from #bpBody to :is(#bpBody,#mtacBody). mtSpots(t,ph): a Map by squad index, the keeper then
+  careerSlots(formFor, ph, widthSnap) paired with LINEUP. mtSheetHtml(t): .selRow.shTile.pc|bn with data-mk
+  gk|field|bench, data-si, data-ln and data-pos; the men off .shNt.mtOff in .shDkNt, no data-mk. mtCardHtml(t,si,S):
+  shCardOf with fl STAMINA, at mtRating and the match's words. mtPlanHtml: SHAPE, WIDTH, STYLE and mtGoBtn. mtTacHtml:
+  shInsHtml with a.ti 'mti' and a.ph 'mtph', ro for their side. Gone: mtPos, mtTok, mtCard, sixVals, legCol,
+  mtTacPanel, mtSwapPanel. openMatchTac(pre,view): view 'tac' or 'sheet', else TACTICS once kicked off and TEAM SHEET
+  before. pxDrag on '#mtacBody .shT:not(.ro) .shTile[data-mk]': lift shows each target's rating (qpNo on the rest),
+  over a preview and a shOnTag, drop mtSwap. The lines' rail drag's ctx(el) takes the match's (TI.G; TAC.G.def from
+  tiPosture, keepTI, renderMatchTac) or the career's. #mtacOv's head copies #bldgPanel's (.bpTopBack, .bpTab).
+  #qsMsg sits at right:calc(100% + 6px), top 0, the chip's height. shootAt: the one-on-one snatch gone (oneOnOne,
+  OO_SNATCH, OO_FAR, SKY_SHARE); a snatched volley (VOL_SNATCH*vd*(1-0.4*acc), 0.6 at most) takes m=random^MISS_POW
+  (4): MISS_OVER (0.55) of them cross the line at GOAL_H+ball.r+2+MISS_UP*m (90 px), the rest wide of their post by
+  GOAL_W/2+ball.r+2+MISS_WIDE*m (70 px). Tests: classic-exh, classic-tactics, manager-touch, classic-midfield,
+  classic-copies, classic-teamins, classic-ui, classic-snatch, classic-shots.
 - **v317: NOT TAKEN two high; MG_MAX 22.** mgSheetTab's tile(k,sp,nt): nt adds .shNt; the men not taken go in .shDkNt
   (grid, grid-auto-flow column, two rows, 54px columns, gap 4) after the NOT TAKEN label (margin-left 4, 8 before).
   .selRow.shTile.bn.shNt: width and height auto (the grid's cell, 54x33), padding 1px 2px 5px; its .shFW stays in the
