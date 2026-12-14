@@ -653,6 +653,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **HOLD FOR A TIP (v322).** The lines of grey instructions and descriptions are gone from the screens. Hold your
+  finger on a choice, a button or a heading for about a third of a second and a small tip floats over it with what it
+  does; let go and it fades. A hold never picks the thing it's on. A heading with a dotted line under it has a tip that
+  shows on a plain tap too.
+  - **Where:** the Settings rows and their choices; the button layout editor's two halves and its title; the career
+    maker's wells (IN YOUR KIT, YOUR FORMATION, YOU AND YOUR CLUB, ON THE SCOREBOARD); the Gameplan's instruction
+    choices; the team sheet strip, whose line about tapping and dragging is now a small ?; the quick sub slots, their
+    heading and FORCE SUB; THE GROUND in the Stadium; the player talks; the wonderkid's styles; the papers' LEFT UNREAD
+    and UNDER 85% warnings; the dressing room; a ? for a man your scouts haven't seen; HOME TO STAY; the bids note on
+    FOR YOUR MEN; and what the league's places mean, on the table's #.
+  - A talk you can't have still says why under it, and a keeper's style still says he has none to pick.
 - **GOAL REPLAYS (v322).** Every goal can be watched again.
   - **Straight after it,** once the goal's been celebrated and before the kick-off, its replay plays by itself: the last
     5 seconds before the ball went in and a second and a half after, the last moment and the finish at half speed. A
@@ -695,7 +706,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     scrolls down, then QUICK SUBS at its foot. In a match its head says SUBS and how many you have left, with a pip for
     each; BACK TO THE GAME (KICK OFF before one) sits at its foot. The grey line about dragging a man is gone.
   - **TACTICS' panel:** INSTRUCTIONS, and which half it's for, over its rows. A row of four choices is two rows of two;
-    a row your shape has no use for is one thin bar. Tap a choice and what it does shows under the rows.
+    a row your shape has no use for is one thin bar. Hold a choice and what it does shows in a small tip over it.
   - **The lines are dragged on the pitch only.** The rail and the steppers beside the pitch are gone. Each line has a
     short name: BACK LINE and ENGAGE without the ball, DEF HEIGHT with it, each with ⇆. The metres show while you hold
     one.
@@ -4601,6 +4612,15 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v322: hold tips.** Any element with data-tip (and data-tiph, its head) shows a .hTip bubble when held: a capture
+  pointerdown starts a 380 ms timer (cancelled by a move past 8 px, a second button or a disabled element), holdTipShow
+  places the bubble above the element (below if there's no room) and the click that follows within 500 ms is eaten
+  (HTIP.eat), so a hold never picks. tipAt(text, head) writes the attributes, escaped; a hoisted function, so markup
+  built before it in the file can call it. A .tipQ label (a dotted underline) shows its tip on a plain tap too, from
+  pointerup, for 1.2 to 4 s by its length. contextmenu is stopped on [data-tip] so a long press doesn't open the
+  browser's menu. SH_HOW is the team sheet's how-to, on the strip's ? (shTip q). POT_Q sits on a POT cell of ?;
+  mkPotHint returns ''. The old data-xpl taps (xq) are unchanged. Tests: manager-sheet, manager-squad, manager-stands,
+  manager-career and manager-formation read the tips where they read the lines.
 - **v322: goal replays.** The RP module sits before goal(side). Constants RP_PRE 5, RP_POST 1.5, RP_SLOW [1.0, 0.35]
   (the half-speed stretch around the goal). RP = {ring, clips, pend, on, eat, ft}.
   - Recording: SPRITE.draw keeps what it drew on the man (p._rp, [name, f, dx, dy] or ['throw', pose]), drawKeeper on the

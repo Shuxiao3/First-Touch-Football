@@ -70,7 +70,7 @@ const lay = await page.evaluate(() => { const f = document.querySelector('#bpBod
     for(let j = i + 1; j < T.length; j++){ const b = T[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++; } }
   return { over, out: Math.round(out) }; });
 ok(!lay.over && lay.out <= 0, 'no tile on another, none off the pitch or up in the strip (' + JSON.stringify(lay) + ')');
-const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, how: q('.shTip').dataset.tip === SH_HOW && /Drag him onto another man/.test(SH_HOW), under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
+const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, how: /^Tap a man for his card\. Drag him onto another man/.test(q('.shTip').dataset.tip || ''), under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
   tired: document.querySelectorAll('#bpBody .shPf .shTile.pc.tired').length }; });
 ok(strip.tip === '?' && strip.how && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: a ? that says how the sheet works when held or tapped (v322; it said TAP FOR HIS CARD · DRAG TO SWAP), "2 UNDER 85%" (those two ringed); BEST 9 up in the SQUAD panel\'s head (v322) (' + JSON.stringify(strip) + ')');
 const chips = async () => { await tabTo('Tactics'); return page.$$eval('#bpBody .shPlan .shChips .shCh', cs => cs.map(c => c.querySelector('.shChT i').textContent + ' ' + c.querySelector('.shChT b').textContent)); };

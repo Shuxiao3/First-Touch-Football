@@ -101,7 +101,7 @@ r = await K(`(()=>{ const d=CAREER.data, L=d.lg[d.tier], m=L.fx[Math.max(d.md+1,
   const md=Math.max(d.md+1,1)+1, shown=()=>{ const row=mgFixturesTab(d).split('<div class="mgFx').find(x=>x.includes('<span class="md">'+md+'</span>')); return row?+(row.match(/class="fxR">(\\d+)</)||[])[1]:null; };   // (v253: their rating, in its own span)
   const a=shown(), s0=mgStrength(d,opp); for(const p of c.players) p.cond=0.7; const b=shown(), s1=mgStrength(d,opp); for(const p of c.players) p.cond=1;
   const by=(x,y)=>y.ovr-x.ovr, P=c.players.filter(p=>!p.inj), xi=P.filter(p=>p.role==='GK').sort(by).slice(0,1).concat(P.filter(p=>p.role!=='GK').sort(by).slice(0,OUTFIELD));
-  return { a, b, s0:+s0.toFixed(1), s1:+s1.toFixed(1), want:Math.round(xi.reduce((t,p)=>t+p.ovr,0)/xi.length) }; })()`);
+  return { a, b, s0:+s0.toFixed(1), s1:+s1.toFixed(1), want:Math.round(xi.reduce((t,p)=>t+ovrShownOf(p),0)/xi.length) }; })()`);
 ok(r.a === r.want && r.b === r.a && r.s1 < r.s0 - 1, 'a club\'s rating in the fixtures is its best nine\'s, ' + r.a + ', all week -- its men tired, still ' + r.b + ' (its strength on the day went ' + r.s0 + ' to ' + r.s1 + ': that\'s what was shown)');
 
 // --- HIS NUMBER NAMED -------------------------------------------------------------------------------------------------------------------

@@ -135,7 +135,7 @@ await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(200)
 const panel = () => page.evaluate(() => { const B = document.getElementById('bpBody'), g = B.querySelector('.tkGrid'), c = B.querySelector('.mgPaneR .mgCard'), box = B.querySelector('.mgPaneR');
   const tabs = c && c.querySelector('.mgSideT.back'), bb = box.getBoundingClientRect(), tb = tabs && tabs.getBoundingClientRect();
   return g ? { opts: [...g.querySelectorAll('.tkOpt')].map(b => (b.disabled ? '-' : '') + b.querySelector('b').textContent + (b.disabled ? '=' + b.querySelector('span').textContent : '')),
-    scrolls: g.scrollHeight > g.clientHeight + 4, more: (B.querySelector('.tkWrap .plMore') || {}).textContent || '', tabsIn: tb ? tb.bottom <= bb.bottom : false } : null; });
+    scrolls: g.scrollHeight > g.clientHeight + 4, seen: [...g.querySelectorAll('.tkOpt')].every(b => b.getBoundingClientRect().top <= g.getBoundingClientRect().bottom - 18), more: (B.querySelector('.tkWrap .plMore') || {}).textContent || '', tabsIn: tb ? tb.bottom <= bb.bottom : false } : null; });
 let p = await panel();
 info('his card, HOW TO PUT IT: ' + JSON.stringify(p));
 ok(p && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/-/g, '') === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST'
@@ -143,7 +143,7 @@ ok(p && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/-/
   'ten ways on his card, the captain\'s own greyed with why (' + p.opts.filter(o => o.startsWith('-')).join('; ') + '); the card\'s tabs on it');
 for(const [w, h] of [[844, 340], [640, 360]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); p = await panel();
-  ok(p && p.scrolls && /^\d+ MORE$/.test(p.more) && p.tabsIn, w + 'x' + h + ': the list scrolls (' + p.more + ' on its fade), the card\'s tabs stay on it');
+  ok(p && (p.more ? p.scrolls && /^\d+ MORE$/.test(p.more) : p.seen) && p.tabsIn, w + 'x' + h + ': the list scrolls (' + (p.more || 'every way at least in sight, the ways a name each since v322') + ' on its fade); the card\'s tabs stay on it (' + JSON.stringify(p && { scrolls: p.scrolls, more: p.more, seen: p.seen, tabsIn: p.tabsIn }) + ')');
 }
 await page.setViewportSize({ width: 852, height: 393 }); await page.waitForTimeout(200);
 // no talks left: the row offers the captain's word; in the list only it, the rest greyed under NO TALKS LEFT

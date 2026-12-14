@@ -681,7 +681,8 @@ ok(!s1b.on && s2.on && /HOMETOWN HERO/.test(s2.text) && vet && vet.ovr >= 72 && 
   'then a veteran comes home: ' + (vet ? vet.age + ', rated ' + vet.ovr + ', ' + vet.role + ' (never a keeper), on ' + money(vet.wage) + '/wk (he\'d ask ' + money(vet.fair) + ')' : 'nobody') + ' -- "' + s2.text.slice(0, 90) + '..."');
 await games(2); const s4 = await story(); await games(1); const s5 = await story();
 await page.click('#storyModal [data-st="pos"][data-v="WNG"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="sty"][data-v="invwinger"]'); await page.waitForTimeout(40);
-const s6 = await story(); await page.click('#storyModal [data-st="sign"]'); await page.waitForTimeout(60); const s7 = await story();
+const s6 = await story(); s6.text = await page.$eval('#storyModal [data-st="sty"][data-v="invwinger"]', e => e.dataset.tip || '');   // (v322: what the style does, a hold on it)
+await page.click('#storyModal [data-st="sign"]'); await page.waitForTimeout(60); const s7 = await story();
 const kid = await page.evaluate(() => { const d = __MG.d, p = d.roster.find(x => x.id === d.story.kidId); return p && { age: p.age, ovr: p.ovr, pot: p.pot, role: p.role, sub: p.subRole, style: p.style, story: d.story.kid }; });
 ok(!s4.on && s5.on && /WONDERKID/.test(s5.text) && /Cuts inside from the flank/.test(s6.text) && !s7.on && kid && kid.age === 16 && kid.ovr >= 61 && kid.ovr <= 72 && kid.pot >= 87 && kid.pot <= 93
    && kid.role === 'ATT' && kid.sub === 'WNG' && kid.style === 'invwinger' && kid.story === 2,   // (v143: an inverted winger -- the inside forward's gone)
