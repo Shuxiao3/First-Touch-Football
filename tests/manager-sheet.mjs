@@ -8,8 +8,10 @@
 // shows who'd take it; put down, the two change places (a man not taken onto a bench man too). WITHOUT, two of the nine
 // swapped change only where they defend. INSTRUCTIONS (v313): the pitch again, the nine as numbered dots; the sheet over
 // the half they don't use (WITHOUT THE BALL on the right, WITH THE BALL on the left), each choice a button, the winger
-// rows greyed without wingers; the row last touched drawn on the pitch, its note under it; the lines dragged on the pitch;
-// N CHANGED and BACK TO USUAL over the far stand. On a copy the test can reach.
+// rows greyed without wingers; the row last touched drawn on the pitch; the lines dragged on the pitch. (v315: the sheet
+// slides across when the side flips; no ENGAGE WITH row, FORWARDS two ways; no note, N CHANGED or BACK TO USUAL -- under
+// the pitch the lines' rail, the whole pitch small, a line taken along it anywhere, under the sheet too.) On a copy the
+// test can reach.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -92,8 +94,8 @@ const cardWant = k => K(`(()=>{ const d=CAREER.data, ri=selList(d.lineup)[${k}],
 await page.click(tileOf(2)); await page.waitForTimeout(150);
 const c2 = await card(), want2 = await cardWant(2);
 const lit0 = await page.$$eval('#bpBody .shTile.qpOn, #bpBody .shTile.at', r => r.length);
-ok(c2 && c2.name === want2.name && c2.rate === want2.rate && c2.at === want2.at && c2.fit === want2.fit && c2.ticks === '85%,65%' && /fresh|85%|65%|injured/i.test(c2.fitW) && !c2.form && lit0 === 0,
-  'a man tapped: his card pops up over the pitch -- his name, his rating where he plays (' + (c2 && c2.rate + ' ' + c2.at) + '), FITNESS up top, big (' + (c2 && c2.fit + ', "' + c2.fitW + '"') + '), marked at 85% and 65%; no form or mood; nobody picked behind it');
+ok(c2 && c2.name === want2.name && c2.rate === want2.rate && c2.at === want2.at && c2.fit === want2.fit && c2.ticks === '' && /fresh|85%|65%|injured/i.test(c2.fitW) && !c2.form && lit0 === 0,
+  'a man tapped: his card pops up over the pitch -- his name, his rating where he plays (' + (c2 && c2.rate + ' ' + c2.at) + '), FITNESS up top, big (' + (c2 && c2.fit + ', "' + c2.fitW + '"') + '), its bar unmarked (v315: no marks at 85% and 65%); no form or mood; nobody picked behind it');
 ok(c2 && c2.six.join('|') === want2.six.join('|') && !c2.toOpen, 'the six two by two, every stat in each showing with its own bar, nothing to open (v312: D3\'s grid; one at a time before) (' + (c2 && c2.six.join(' | ')) + ')');
 ok(c2 && c2.spots === 8 && c2.now === want2.pos && !c2.btns, 'where he plays: his rating at the eight spots, where he is now ringed (' + (c2 && c2.now) + '); no buttons under it');
 await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(120);
@@ -218,51 +220,71 @@ const insSeen = () => page.evaluate(() => { const q = s => document.querySelecto
   return { ph: q('.shPf').dataset.shlines, side: sh.left < f.left + f.width / 2 ? 'left' : 'right', rows: [...document.querySelectorAll('#bpBody .shI .shTi')].map(r => r.dataset.tirow || 'off'),
     off: [...document.querySelectorAll('#bpBody .shI .shTi.off em')].map(e => e.textContent), offBtns: document.querySelectorAll('#bpBody .shI .shTi.off .shOpt:disabled').length,
     dots: document.querySelectorAll('#bpBody .shI .shDot').length, hot: document.querySelectorAll('#bpBody .shI .shDot.hot').length, tags: [...document.querySelectorAll('#bpBody .shI .shTg[data-shtag]')].map(e => e.textContent),
-    chg: q('.shChg').textContent, reset: q('.shReset').disabled, tip: (q('.shTipBox b') || {}).textContent || '', dotC: document.querySelectorAll('#bpBody .shI .shDotC').length,
-    seg: (q('.shShSeg .tplSegB.lit') || {}).textContent }; });
+    dotC: document.querySelectorAll('#bpBody .shI .shDotC').length, seg: (q('.shShSeg .tplSegB.lit') || {}).textContent,
+    // (v315) no count, no BACK TO USUAL, no note; the lines' rail where the note was, on the free side
+    gone: document.querySelectorAll('#bpBody .shI .shStrip, #bpBody .shI .shChg, #bpBody .shI .shReset, #bpBody .shI .shTipBox, #bpBody .shI .shUsual').length,
+    rail: [...document.querySelectorAll('#bpBody .shI .shRail .shRlTg')].map(e => e.textContent + (e.classList.contains('y') ? '*' : '')),
+    railSide: (r => r ? (r.left + r.width / 2 < f.left + f.width / 2 ? 'left' : 'right') : '')(q('.shRail') && q('.shRail').getBoundingClientRect()) }; });
 let iv = await insSeen();
 ok(iv.ph === 'atk' && iv.side === 'left' && iv.seg === 'WITH BALL' && iv.rows.join() === 'off,off,wmmove,dover,dp' && iv.dots === 9 && iv.tags.join() === 'BACK LINE UP TO 60 m ⇆',
   'INSTRUCTIONS, WITH THE BALL: the nine as dots on the pitch, the sheet on the left over our half, its rows WINGER RUNS, WINGER WIDTH, WIDE MIDS, DEF OVERLAP and BACK LINE UP TO, the line on the pitch (' + JSON.stringify(iv) + ')');
 ok(iv.off.length === 2 && iv.off.every(x => x === 'NO WINGERS IN A 3-3-2') && iv.offBtns === 6, 'no wingers in 3-3-2: the two winger rows greyed, NO WINGERS IN A 3-3-2, their choices shut');
-info('gegenpress set above: ' + iv.chg + ', reset ' + (iv.reset ? 'off' : 'on'));
+ok(!iv.gone && iv.railSide === 'right' && iv.rail.join() === 'BACK LINE UP TO 60 m ⇆', 'no N CHANGED, BACK TO USUAL or note on it (v315); under the pitch on the right the lines\' rail, BACK LINE UP TO on it (' + JSON.stringify(iv) + ')');
 await K(`(()=>{ const d=CAREER.data; d.style=setStyle('G','neutral'); d.ti=tiDefault(d.style); mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
 iv = await insSeen();
-ok(iv.reset && iv.chg === 'AS USUAL' && !iv.dotC && iv.tip === '', 'as the style has them: AS USUAL, BACK TO USUAL off, no dots, no note yet');
-await page.click('#bpBody .shI .shShSeg [data-ctphase="def"]'); await page.waitForTimeout(200);
+ok(!iv.dotC, 'as the style has them: no dots');
+// (v315) the side flipped: the sheet slides across, eased, and ends on the other side
+const sl0 = await page.$eval('#bpBody .shI .shSheet', e => e.getBoundingClientRect().left);
+await page.click('#bpBody .shI .shShSeg [data-ctphase="def"]'); await page.waitForTimeout(60);
+const sl1 = await page.$eval('#bpBody .shI .shSheet', e => ({ left: e.getBoundingClientRect().left, tr: getComputedStyle(e).transitionProperty, ms: getComputedStyle(e).transitionDuration }));
+await page.waitForTimeout(600);
 iv = await insSeen();
-ok(iv.ph === 'def' && iv.side === 'right' && iv.seg === 'WITHOUT' && iv.rows.join() === 'eng,dline,dtk,mtk,aline,fsprint' && iv.tags.join() === 'DEF 32 m ⇆,ENGAGE 54 m ⇆',
-  'WITHOUT: the sheet on the right over their half, six rows, the DEF and ENGAGE lines on the pitch (' + JSON.stringify(iv) + ')');
+const sl2 = await page.$eval('#bpBody .shI .shSheet', e => ({ left: e.getBoundingClientRect().left, tf: getComputedStyle(e).transform }));
+ok(sl1.left < sl0 + 100 && /transform/.test(sl1.tr) && sl1.ms === '0.45s' && sl2.left > sl0 + 300 && sl2.tf === 'none',
+  'WITHOUT tapped: the sheet slides from the left to the right in 0.45 s, eased (' + Math.round(sl0) + ' -> ' + Math.round(sl1.left) + ' after 60 ms -> ' + Math.round(sl2.left) + ' px) (v315)');
+ok(iv.ph === 'def' && iv.side === 'right' && iv.seg === 'WITHOUT' && iv.rows.join() === 'dline,dtk,mtk,aline,fsprint' && iv.tags.join() === 'DEF 32 m ⇆,ENGAGE 54 m ⇆' && iv.railSide === 'left' && iv.rail.join() === 'DEF 32 m ⇆,ENGAGE 54 m ⇆',
+  'WITHOUT: the sheet on the right over their half, five rows (v315: no ENGAGE WITH -- it comes with the style), the DEF and ENGAGE lines on the pitch and on the rail, on the left (' + JSON.stringify(iv) + ')');
+{ const fo = await page.$$eval('#bpBody .shI [data-cti="aline"]', e => e.map(x => x.textContent).join());
+  const eng = await K(`[tiDefault('counter').eng, tiDefault('neutral').eng, tiClean({eng:'mid'},'neutral').eng, tiClean({aline:'conserve'},'neutral').aline]`);
+  ok(fo === 'DEFEND THE LINE,PRESS UP' && String(eng) === 'mid,fwd,fwd,line', 'FORWARDS: DEFEND THE LINE or PRESS UP (v315: no CONSERVE, a kept one DEFEND THE LINE); ENGAGE WITH the style\'s -- a COUNTER-ATTACK\'s midfield, the rest\'s forwards, a kept one dropped (' + fo + '; ' + eng + ')'); }
 await page.click('#bpBody .shI [data-cti="dline"][data-v="trap"]'); await page.waitForTimeout(150);
 iv = await insSeen();
 const trap = await page.evaluate(() => ({ on: [...document.querySelectorAll('#bpBody .shI .shTi[data-tirow="dline"] .shOpt.on')].map(e => e.textContent).join(), row: document.querySelector('#bpBody .shI .shTi[data-tirow="dline"]').classList.contains('on'),
   gh: document.querySelectorAll('#bpBody .shI .shGh').length, yl: document.querySelectorAll('#bpBody .shI .shDraw line.yl').length, ar: document.querySelectorAll('#bpBody .shI .shDraw line.ar').length,
   tags: [...document.querySelectorAll('#bpBody .shI .shTg:not([data-shtag])')].map(e => e.textContent).join(), usual: (document.querySelector('#bpBody .shI .shUsual') || {}).textContent }));
-ok(await K(`CAREER.data.ti.dline`) === 'trap' && trap.on === 'OFFSIDE TRAP' && trap.row && iv.dotC === 1 && iv.tip === 'DEFENDERS · OFFSIDE TRAP' && /HOLD THE LINE/.test(trap.usual) && iv.chg === '1 CHANGED' && !iv.reset,
-  'OFFSIDE TRAP tapped: lit orange, the row lit with a dot, its note and the usual (HOLD THE LINE) under the pitch, 1 CHANGED, BACK TO USUAL on (' + JSON.stringify({ iv, trap }) + ')');
+ok(await K(`CAREER.data.ti.dline`) === 'trap' && trap.on === 'OFFSIDE TRAP' && trap.row && iv.dotC === 1 && !trap.usual && !iv.gone,
+  'OFFSIDE TRAP tapped: lit orange, the row lit with a dot (v315: no note or usual under the pitch, no count) (' + JSON.stringify({ iv, trap }) + ')');
 ok(iv.hot === 3 && trap.gh === 3 && trap.ar === 3 && trap.yl === 1 && /OFFSIDE LINE/.test(trap.tags) && /OFFSIDE(,|$)/.test(trap.tags), 'drawn on the pitch: the back three lit, stepping up (arrows, where they end), the offside line and a runner caught OFFSIDE (' + JSON.stringify(trap) + ')');
-await page.click('#bpBody .shI [data-cti="eng"][data-v="mid"]'); await page.waitForTimeout(120);
-ok((await insSeen()).chg === '2 CHANGED', 'ENGAGE WITH: MIDFIELD, 2 CHANGED');
 // the lines, dragged on the pitch
 const lineAt = (k, v) => K(`(()=>{ const el=document.querySelector('#bpBody .shI .shPf'), r=el.getBoundingClientRect(), [x,y]=shAt(CAREER.data.ti.${k}/PITCH_LEN,${v}); return {x:r.left+x/100*r.width, y:r.top+y/100*r.height}; })()`);
 const pxPerM = await K(`document.querySelector('#bpBody .shI .shPf').getBoundingClientRect().width*(SH_FW0+(SH_FW1-SH_FW0)*.5)/100/PITCH_LEN`);
 const loe0 = await K(`CAREER.data.ti.loe`);
 { const A = await lineAt('dl', .5); await page.mouse.move(A.x + 2, A.y); await page.mouse.down(); await page.mouse.move(A.x + 2 + 6 * pxPerM, A.y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200); }
 iv = await insSeen();
-ok(await K(`CAREER.data.ti.dl`) === 38 && await K(`CAREER.data.ti.loe`) === loe0 && iv.tags[0] === 'DEF 38 m ⇆' && iv.tip === 'DEF LINE · 38 m' && iv.chg === '3 CHANGED',
-  'the DEF line dragged up 6 m on the pitch: 38 m, ENGAGE where it was, its note, 3 CHANGED (' + JSON.stringify(iv) + ')');
+ok(await K(`CAREER.data.ti.dl`) === 38 && await K(`CAREER.data.ti.loe`) === loe0 && iv.tags[0] === 'DEF 38 m ⇆' && iv.rail.join() === 'DEF 38 m ⇆*,ENGAGE 54 m ⇆',
+  'the DEF line dragged up 6 m on the pitch: 38 m, ENGAGE where it was; the rail with it, DEF lit (' + JSON.stringify(iv) + ')');
+// (v315) THE RAIL: ENGAGE taken along it to 75 m -- under the sheet on the pitch above, its stretch shaded on the rail
+{ const R = await page.$eval('#bpBody .shI .shRail .shRlP', e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const T = await page.$eval('#bpBody .shI .shRail .shRlTg[data-shrail-k="loe"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const L = await K('PITCH_LEN'); await page.mouse.move(T.x, T.y); await page.mouse.down(); await page.mouse.move(T.x + (75 - loe0) / L * R.w, T.y, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(200);
+  const rv = await page.evaluate(() => { const off = document.querySelector('#bpBody .shI .shRlOff'), sh = document.querySelector('#bpBody .shI .shSheet').getBoundingClientRect(), tg = document.querySelector('#bpBody .shI .shTg[data-shtag="loe"]').getBoundingClientRect();
+    return { off: parseFloat(off.style.left), tagIn: tg.right <= sh.left + 1 }; });
+  iv = await insSeen();
+  ok(await K(`CAREER.data.ti.loe`) === 75 && await K(`CAREER.data.ti.dl`) === 38 && iv.rail.join() === 'DEF 38 m ⇆,ENGAGE 75 m ⇆*' && iv.tags.join() === 'DEF 38 m ⇆,ENGAGE 75 m ⇆' && rv.tagIn && rv.off > 40 && rv.off < 75 / L * 100,
+    'ENGAGE taken along the rail to 75 m, under the sheet up on the pitch (its tag held at the sheet\'s edge), the rail shaded from ' + Math.round(rv.off) + '% where the sheet hides the pitch (v315) (' + JSON.stringify({ iv, rv }) + ')'); }
+{ const R = await page.$eval('#bpBody .shI .shRail .shRlP', e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), L = await K('PITCH_LEN');
+  await page.mouse.click(R.x + 60 / L * R.w, R.y + R.h / 2); await page.waitForTimeout(150);
+  ok(await K(`CAREER.data.ti.loe`) === 60 && await K(`CAREER.data.ti.dl`) === 38, 'a tap on the rail at 60 m: the nearer line, ENGAGE, put there'); }
 await page.click('#bpBody .shI .shShSeg [data-ctphase="atk"]'); await page.waitForTimeout(200);
 await page.click('#bpBody .shI .shTi[data-tirow="dp"] .shOpt.st >> nth=1'); await page.waitForTimeout(120);
-ok(await K(`CAREER.data.ti.dp`) === 61 && (await page.$eval('#bpBody .shI .shOptV', e => e.textContent)) === '61 m' && (await insSeen()).tip === 'BACK LINE UP TO · 61 m', 'WITH BALL, BACK LINE UP TO +: 61 m, its note');
+ok(await K(`CAREER.data.ti.dp`) === 61 && (await page.$eval('#bpBody .shI .shOptV', e => e.textContent)) === '61 m' && (await insSeen()).rail.join() === 'BACK LINE UP TO 61 m ⇆*', 'WITH BALL, BACK LINE UP TO +: 61 m, on the rail too');
 { const A = await lineAt('dp', .5); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 9 * pxPerM, A.y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(200); }
 iv = await insSeen();
-ok(await K(`CAREER.data.ti.dp`) === 70 && iv.tags.join() === 'BACK LINE UP TO 70 m ⇆' && iv.tip === 'BACK LINE UP TO · 70 m' && iv.chg === '4 CHANGED' && await K(`CAREER.data.ti.dl`) === 38,
-  'its line dragged on the pitch to 70 m (the others put), 4 CHANGED (' + JSON.stringify(iv) + ')');
+ok(await K(`CAREER.data.ti.dp`) === 70 && iv.tags.join() === 'BACK LINE UP TO 70 m ⇆' && iv.rail.join() === 'BACK LINE UP TO 70 m ⇆*' && await K(`CAREER.data.ti.dl`) === 38,
+  'its line dragged on the pitch to 70 m (the others put) (' + JSON.stringify(iv) + ')');
 await page.click('#bpBody .shI .shShX'); await page.waitForTimeout(150);
-ok((await chips())[4] === 'INSTRUCTIONS 4 CHANGED' && (await page.$eval('#bpTabs .bpTab.on', e => e.textContent)) === 'Team sheet', '✕: back on the team sheet, the INSTRUCTIONS chip counts them: 4 CHANGED');
+ok((await chips())[4] === 'INSTRUCTIONS 3 CHANGED' && (await page.$eval('#bpTabs .bpTab.on', e => e.textContent)) === 'Team sheet', '✕: back on the team sheet, the INSTRUCTIONS chip counts them: 3 CHANGED (OFFSIDE TRAP, the lines, BACK LINE UP TO)');
 await chip('#bpBody .shCh[data-tab="Instructions"]'); await page.waitForTimeout(150);
-await page.click('#bpBody .shI .shReset'); await page.waitForTimeout(150);
-const back = await K(`(()=>{ const d=CAREER.data, u=tiDefault(d.style); return TI_KEYS.every(k=>(d.ti[k]||TI_OPTS[k].dflt)===(u[k]||TI_OPTS[k].dflt))&&d.ti.dp===60&&d.ti.dl===32; })()`);
-ok(back && (await page.$$('#bpBody .shDotC')).length === 0 && (await insSeen()).chg === 'AS USUAL', 'BACK TO USUAL: every instruction the style\'s usual (the lines where they were), no dots, AS USUAL');
 // wingers in the shape: their rows open
 await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
 { const w = await insSeen();

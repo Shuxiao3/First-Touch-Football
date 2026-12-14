@@ -273,7 +273,7 @@ for(const [w, h] of SIZES){
     if(!tabs.length){ await check(b, ['.bpTopBack', '#bpBody', '.mgPager', '#bpFoot .mgBtn', '#bpBody .clGo .mgBtn', '#bpBody .clGo .tplBtn', '#bpBody .bsTiles', '#bpBody .thRow', '#bpBody .clKv']);
       if(w === 844 && h === 390 && ['club', 'squad', 'history'].includes(b)) for(const x of await page.evaluate(J1)) audit.push(b + ': "' + x.slice(0, 70) + '"'); }   // (v263: the pages with no tabs now, in J1's audit as they were as tabs; v269: the SQUAD's)
     for(const t of tabs){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(80);
-      await check(b + ' / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.mgPager', '.tbBestS', '.selRow', '.shTile', '.shCh', '.shSeg2 .tplSegB', '.shDkLbl', '.shOpt', '.shShSeg .tplSegB', '.shShX', '.shReset']);   // (v311: GAMEPLAN's Team sheet -- v312 its pitch, the tiles, the dock's chips and switch, BEST 9; v313 the dock's SQUAD -- and Instructions, v313 their sheet's choices and switch, ✕ and BACK TO USUAL)
+      await check(b + ' / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.mgPager', '.tbBestS', '.selRow', '.shTile', '.shCh', '.shSeg2 .tplSegB', '.shDkLbl', '.shOpt', '.shShSeg .tplSegB', '.shShX', '.shRlTg']);   // (v311: GAMEPLAN's Team sheet -- v312 its pitch, the tiles, the dock's chips and switch, BEST 9; v313 the dock's SQUAD -- and Instructions, v313 their sheet's choices and switch, ✕ and BACK TO USUAL; v315 the rail's tags, BACK TO USUAL gone)
       if(w === 844 && h === 390 && b !== 'news') for(const x of await page.evaluate(J1)) audit.push(b + ' / ' + t + ': "' + x.slice(0, 70) + '"');   // (v177: J1's audit -- the news is the game's voice)
       if(b === 'stadium' && t === 'Stands'){ await page.tap('#bpBody .sgS[data-stad="stand"]'); await page.waitForTimeout(80);   // (v264: a stand's own panel, at every size)
         await check(b + ' / ' + t + ' / a stand', ['#bpBody .sgWell', '#bpBody .sgBack', '#bpBody .sgRow', '#bpBody .sgUp .tplBtn']);
@@ -618,13 +618,13 @@ for(const [w, h] of SIZES){
   ok(!own.midStyles.some(x => /WNG|Winger/.test(x)) && !own.wngNotAtt && own.wm > 0, 'a winger is an attacker: no midfielder is a winger; wide midfielders are WM (' + own.wm + ' in the world; midfield styles ' + own.midStyles.join(', ') + ')');
   // THE TEAM'S INSTRUCTIONS (v311: their own tab; v285-v310 the right column of the Tactics; v313 on the pitch, the nine
   // as dots and a sheet over half of it, WITH BALL or WITHOUT): a row a setting, DEF OVERLAP among them with the ball, no
-  // ratings -- and a choice's note once one's tapped (J1: no sentence till then)
+  // ratings; v315 no note (J1: no sentence), the lines' rail under the pitch instead
   await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150); await page.tap('#bpBody .shShSeg [data-ctphase="atk"]'); await page.waitForTimeout(150);
-  const ins = () => page.evaluate(() => { const t = document.querySelector('#bpBody .shTipBox'); return { rows: document.querySelectorAll('#bpBody .shI .shTi').length, dover: !!document.querySelector('#bpBody [data-cti="dover"]'),
-    dots: document.querySelectorAll('#bpBody .shI .shPf .shDot').length, sheet: !!document.querySelector('#bpBody .shI .shSheet'), none: !!t && t.classList.contains('none'), note: !!t && !t.classList.contains('none') && !!t.querySelector('b'), six: document.querySelectorAll('#bpBody .shSixG, #bpBody .sixC, #bpBody .shI .shTO').length }; });
+  const ins = () => page.evaluate(() => { return { rows: document.querySelectorAll('#bpBody .shI .shTi').length, dover: !!document.querySelector('#bpBody [data-cti="dover"]'),
+    dots: document.querySelectorAll('#bpBody .shI .shPf .shDot').length, sheet: !!document.querySelector('#bpBody .shI .shSheet'), rail: document.querySelectorAll('#bpBody .shI .shRail .shRlTg').length, gone: document.querySelectorAll('#bpBody .shTipBox, #bpBody .shReset').length, six: document.querySelectorAll('#bpBody .shSixG, #bpBody .sixC, #bpBody .shI .shTO').length }; });
   const i0 = await ins(); await page.tap('#bpBody .shTi[data-tirow="dover"] .shOpt.on'); await page.waitForTimeout(120); const i1 = await ins();
-  ok(i0.rows === 5 && i0.dover && i0.dots === 9 && i0.sheet && i0.none && !i0.six && i1.note && i1.rows === i0.rows,
-    'the team\'s instructions on their own tab (v311): v313 the nine as dots on the pitch, the sheet WITH BALL over it (' + i0.rows + ' rows, DEF OVERLAP among them), no ratings; no note till a choice is tapped (J1), then its note');
+  ok(i0.rows === 5 && i0.dover && i0.dots === 9 && i0.sheet && i0.rail === 1 && !i0.gone && !i0.six && i1.rail === 1 && !i1.gone && i1.rows === i0.rows,
+    'the team\'s instructions on their own tab (v311): v313 the nine as dots on the pitch, the sheet WITH BALL over it (' + i0.rows + ' rows, DEF OVERLAP among them), no ratings; v315 no note, tapped or not, the rail with BACK LINE UP TO under the pitch');
   await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
   // (v311: the tactics pitch's tokens -- their room, their faces, no box for the other phase's man -- gone with it; v312 the pitch's tiles in their place)
   await page.tap('[data-tdrop="style"]'); await page.waitForTimeout(100);
@@ -673,11 +673,11 @@ for(const [w, h] of SIZES){
       await shut(); }
     return { n, views, bad }; };
   const wo = await walk();
-  // (and the team's instructions, their own tab: v313 the sheet over the pitch, with the ball then without; a choice's note open)
+  // (and the team's instructions, their own tab: v313 the sheet over the pitch, with the ball then without; a choice tapped; v315 the rail)
   await page.tap('#bpTabs .bpTab:text-is("Instructions")'); await page.waitForTimeout(150);
   for(const ph of ['atk', 'def']){ await page.tap(`#bpBody .shShSeg [data-ctphase="${ph}"]`); await page.waitForTimeout(150); await page.tap('#bpBody .shTi[data-tirow] .shOpt.on >> nth=0'); await page.waitForTimeout(100);
-    const off = await onScreen(page, ['#bpBody .shSheet', '#bpBody .shShHd', '#bpBody .shTipBox', '#bpBody .shReset', '#bpBody .shTg[data-shtag]']);
-    if(off.length || (ph === 'atk' && !(await page.$('#bpBody [data-cti="dover"]'))) || (await page.$$('#bpBody .shPf .shDot')).length !== 9 || !(await page.$('#bpBody .shTipBox:not(.none) b'))) wo.bad.push('the team\'s instructions ' + ph + (off.length ? ': ' + off[0] : '')); else wo.views++; }
+    const off = await onScreen(page, ['#bpBody .shSheet', '#bpBody .shShHd', '#bpBody .shRail', '#bpBody .shRlTg', '#bpBody .shTg[data-shtag]']);
+    if(off.length || (ph === 'atk' && !(await page.$('#bpBody [data-cti="dover"]'))) || (await page.$$('#bpBody .shPf .shDot')).length !== 9 || (await page.$('#bpBody .shTipBox'))) wo.bad.push('the team\'s instructions ' + ph + (off.length ? ': ' + off[0] : '')); else wo.views++; }
   await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
   await page.tap('.bpTopBack'); await page.waitForTimeout(100);
   for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)

@@ -2723,7 +2723,7 @@
   #bpBody .shKitNm .stars{ font-size:11px; }
   #bpBody .shKit .pkRow{ justify-content:center; margin:0; }
   #bpBody .shCardM{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; padding:7px 10px 8px; }
-  #bpBody .shFitB{ flex:none; padding:5px 8px 2px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); --fc:var(--good); }
+  #bpBody .shFitB{ flex:none; padding:5px 8px 7px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); --fc:var(--good); }
   #bpBody .shFitB.mid{ --fc:var(--warn); } #bpBody .shFitB.low, #bpBody .shFitB.inj{ --fc:var(--bad); }
   #bpBody .shFitT{ display:flex; align-items:baseline; gap:6px; }
   #bpBody .shFitL{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.12em; color:var(--ink2); }
@@ -2731,8 +2731,6 @@
   #bpBody .shFitN{ flex:none; font:700 22px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); }
   #bpBody .shFitBar{ position:relative; height:12px; margin-top:3px; border-radius:3px; background:var(--ol); box-shadow:inset 0 0 0 1px var(--row); }
   #bpBody .shFitBar i{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--fc); box-shadow:inset 0 4px 0 rgb(255 255 255 / .28); }
-  #bpBody .shFitBar u{ position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:var(--ink); } #bpBody .shFitBar u.lo{ opacity:.5; }
-  #bpBody .shFitTk{ position:relative; height:10px; font:8px/10px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); } #bpBody .shFitTk span{ position:absolute; transform:translateX(-50%); }
   #bpBody .shCardR{ width:106px; flex:none; display:flex; flex-direction:column; gap:4px; padding:7px 8px 8px 0; }
   #bpBody .shCardRH{ flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; font:700 9px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
   #bpBody .shX{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
@@ -2783,16 +2781,25 @@
   #bpBody .shI .shTg.w{ box-shadow:0 0 0 1px rgb(255 255 255 / .6); color:#fff; }
   #bpBody .shI .shTg.b{ background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff; } #bpBody .shI .shTg.b.y{ background:#ffd84a; color:#2a1200; }
   #bpBody .shI .shTg.up{ --ty:calc(-100% - 14px); } #bpBody .shI .shTg.l, #bpBody .shI .shTg.r{ --ty:-50%; } #bpBody .shI .shTg.near{ --ty:calc(-100% - 3px); } #bpBody .shI .shTg.far{ --ty:calc(-100% - 2px); }
-  #bpBody .shI .shStrip{ gap:6px; }
-  #bpBody .shI.def .shStrip{ right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shStrip{ left:calc(max(42%, 300px) + 12px); justify-content:flex-end; }
-  #bpBody .shI .shStrip .shUnder{ margin-left:0; height:24px; color:var(--acc); } #bpBody .shI .shStrip .shUnder.ok{ color:var(--good); }
-  #bpBody .shI .shStrip .shReset{ flex:none; height:24px; min-height:24px; padding:0 10px; font-size:11px; } #bpBody .shI .shStrip .shReset:disabled{ opacity:.5; cursor:default; }
-  #bpBody .shI .shTipBox{ position:absolute; bottom:6px; height:70px; box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; padding:6px 10px; border-radius:var(--r);
-    background:var(--well); box-shadow:0 0 0 2px var(--ol); font:12px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
-  #bpBody .shI.def .shTipBox{ left:6px; right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shTipBox{ right:6px; left:calc(max(42%, 300px) + 12px); }
-  #bpBody .shI .shTipH{ display:flex; align-items:baseline; gap:8px; margin-bottom:3px; font:700 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
-  #bpBody .shI .shTipH b{ flex:1 1 auto; min-width:0; color:var(--acc); } #bpBody .shI .shTipH .shUsual{ flex:none; color:var(--dim); letter-spacing:.04em; }
-  #bpBody .shI .shTipBox.none{ display:flex; flex-direction:column; justify-content:center; gap:2px; color:var(--dim); }
+  /* (v315) THE LINES' RAIL under the pitch on the free side (where the note was): the whole pitch flat and small, our goal
+     on the left; each line on it, blue (yellow the one last touched), its tag under it -- DEF's ending at its line, ENGAGE's
+     starting at its own, so the two never meet; the stretch the sheet hides above shaded. A finger anywhere on it takes
+     the nearer line there (its tag: from where it is) */
+  #bpBody .shI .shRail{ position:relative; flex:none; height:36px; box-sizing:border-box; border-radius:var(--r); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); touch-action:none; cursor:ew-resize; }   /* (v315: in the card, under its rows) */
+  #bpBody .shI .shPlan{ position:absolute; bottom:6px; height:70px; z-index:7; }   /* (v315: the plan's chips where the card leaves the bottom free) */
+  #bpBody .shI.def .shPlan{ left:6px; right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shPlan{ right:6px; left:calc(max(42%, 300px) + 12px); }
+  #bpBody .shI .shPlan .shChips{ height:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #bpBody .shI .shRlP{ position:absolute; left:14px; right:14px; top:4px; height:28px; border-radius:2px; background:repeating-linear-gradient(90deg,#3e9a3c 0 10%,#47a845 10% 20%);
+    box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 0 1.5px var(--ol); }
+  #bpBody .shI .shRlH{ position:absolute; left:50%; top:0; bottom:0; width:1.5px; margin-left:-.75px; background:rgb(255 255 255 / .8); }
+  #bpBody .shI .shRlB{ position:absolute; top:24%; bottom:24%; width:15.7%; box-sizing:border-box; border:1.5px solid rgb(255 255 255 / .8); }
+  #bpBody .shI .shRlB.l{ left:0; border-left:0; } #bpBody .shI .shRlB.r{ right:0; border-right:0; }
+  #bpBody .shI .shRlOff{ position:absolute; top:0; bottom:0; left:0; right:100%; background:rgb(11 15 30 / .5); }
+  #bpBody .shI .shRlLn{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:#6aa8f8; box-shadow:0 0 0 1px var(--ol); }
+  #bpBody .shI .shRlLn.y{ background:#ffd84a; }
+  #bpBody .shI .shRlTg{ position:absolute; top:50%; transform:translate(var(--tx,-50%),-50%);   /* (v315: a handle on its line, in the strip) */ padding:3px 7px; border-radius:3px; background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff;
+    font:700 10px/1.15 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; }
+  #bpBody .shI .shRlTg.l{ --tx:calc(-100% + 8px); } #bpBody .shI .shRlTg.r{ --tx:-8px; } #bpBody .shI .shRlTg.y{ background:#ffd84a; color:#2a1200; }
   #bpBody .shI .shSheet{ position:absolute; top:4px; bottom:4px; z-index:6; width:max(42%, 300px); box-sizing:border-box; display:flex; flex-direction:column; gap:5px; padding:5px 8px 7px;
     background:var(--well); box-shadow:0 0 0 2px var(--ol); }
   #bpBody .shI.def .shSheet{ right:4px; border-radius:var(--r); } #bpBody .shI.atk .shSheet{ left:4px; border-radius:var(--r); }
@@ -2939,19 +2946,16 @@
   #bpBody .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
   #bpBody .gpPopHd{ flex:none; justify-content:space-between; } #bpBody .gpPopHd b{ color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .gpPopRow{ height:32px; display:flex; align-items:center; gap:8px; padding:0 6px; border-radius:var(--rS); background:var(--win); }
-  #bpBody .gpTog{ flex:none; width:40px; height:22px; border:0; border-radius:var(--rS); background:var(--well); color:var(--dim); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; cursor:pointer; }
-  #bpBody .gpTog.on{ background:var(--acc); color:var(--accInk); }
   #bpBody .gpPopL{ flex:1 1 auto; min-width:0; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .gpStep{ flex:none; display:flex; align-items:center; gap:4px; } #bpBody .gpStep b{ min-width:38px; text-align:center; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); }
   #bpBody .gpStep.off b{ color:var(--dim); } #bpBody .gpStep .mgAdj{ width:26px; height:22px; min-height:22px; padding:0; }
-  #bpBody .gpPopNone{ height:32px; display:flex; align-items:center; justify-content:center; font:600 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
   #bpBody .gpPopFoot{ display:flex; gap:6px; } #bpBody .gpPopFoot .tplBtn{ flex:1 1 0; height:30px; }
   #bpBody .gpSw{ flex:none; position:relative; width:44px; height:24px; padding:0; border:0; border-radius:12px; background:var(--well); box-shadow:inset 0 0 0 2px rgb(0 0 0 / .25); cursor:pointer; transition:background .12s; }
   #bpBody .gpSw i{ position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--dim); box-shadow:0 2px 0 rgb(0 0 0 / .3); transition:left .12s, background .12s; }
   #bpBody .gpSw.on{ background:var(--acc); } #bpBody .gpSw.on i{ left:23px; background:#fff; }
   #bpBody .gpSw.two, #bpBody .gpSw.two.on{ background:var(--well); } #bpBody .gpSw.two i{ background:var(--acc); }   /* (EITHER / BOTH: two ways, neither off) */
-  #bpBody .gpBoth{ justify-content:center; gap:12px; } #bpBody .gpSwW{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); } #bpBody .gpSwW.lit{ color:var(--acc); }
-  #bpBody .gpAuto .gpSw{ margin-left:auto; }   /* (v314: MAKE IT BY ITSELF and its switch, no line after it) */
+  #bpBody .gpTogs{ justify-content:space-between; gap:12px; } #bpBody .gpBoth, #bpBody .gpAuto{ display:flex; align-items:center; gap:10px; }
+  #bpBody .gpBoth.off{ opacity:.4; } #bpBody .gpBoth.off .gpSwW{ color:var(--dim); } #bpBody .gpSw:disabled{ cursor:default; } #bpBody .gpSwW{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); } #bpBody .gpSwW.lit{ color:var(--acc); }
   @media (prefers-reduced-motion:reduce){ #bpBody .gpSw, #bpBody .gpSw i{ transition:none; } }
   /* (v274) THE NEWS, THE FIXTURES AND THE LEAGUE SCROLL under their heads, "N MORE" on a fade at the foot (they went over pages) */
   #bpBody .tplScrolls > .tplScroll{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding-bottom:22px; box-sizing:border-box; }
@@ -4901,7 +4905,9 @@
   const TI_DL=[15,50], TI_LOE=[30,80], TI_GAP=14;   // where the two lines can go (m from our goal line), and the least room between them
   const TI_DP=[40,75];   // (v311) and, WITH THE BALL, the furthest up the back line may follow the play (dp)
   const TI_OPTS={
-    eng:  {ph:'def', lbl:'ENGAGE WITH', dflt:'fwd', opts:[['fwd','FORWARDS'],['mid','MIDFIELD']],
+    // (v315: ENGAGE WITH isn't yours to set any more: it comes with the style, as BUILD-UP does -- a COUNTER-ATTACK
+    // engages with its midfield, every other style with its forwards. ph 'style': no row shows it, tiClean takes the style's)
+    eng:  {ph:'style', lbl:'ENGAGE WITH', dflt:'fwd', opts:[['fwd','FORWARDS'],['mid','MIDFIELD']],
            tip:{fwd:'The forwards stand on the line of engagement, the midfield between them and the back line.', mid:'The midfield stands on the line of engagement; the forwards play ahead of it, as FORWARDS says.'}},
     dline:{ph:'def', lbl:'DEFENDERS', dflt:'hold', opts:[['hold','HOLD THE LINE'],['trap','OFFSIDE TRAP'],['follow','FOLLOW RUNNERS'],['press','PRESS UP']],
            tip:{hold:'Hold their height, and drop with a runner only once he’s on his way.', trap:'Step up together as the pass is about to be played, to leave their runners offside. Get it wrong and they’re through.', follow:'Pick up a runner early and go with him, all the way.', press:'Step out to a man dropping in front of them, and get tight on him.'}},
@@ -4909,8 +4915,9 @@
            tip:{front:'The back line jockeys: goal-side, a yard off, in only when the ball’s there to win.', bal:'The back line picks its moment.', tackle:'The back line gets tight and goes in for the ball.'}},
     mtk:  {ph:'def', lbl:'MID TACKLES', dflt:'bal', opts:[['front','STAY IN FRONT'],['bal','BALANCED'],['tackle','TACKLE']],
            tip:{front:'The midfield jockeys: goal-side, a yard off, in only when the ball’s there to win.', bal:'The midfield picks its moment.', tackle:'The midfield gets tight and goes in for the ball.'}},
-    aline:{ph:'def', lbl:'FORWARDS', dflt:'line', opts:[['conserve','CONSERVE'],['line','DEFEND THE LINE'],['press','PRESS UP']],
-           tip:{conserve:'Stay up the pitch for the ball out, and save their legs.', line:'Hold the line of engagement, in the way of the passes into midfield.', press:'Go at the ball beyond the line of engagement, and mark the men it could go to.'}},
+    // (v315: DEFEND THE LINE or PRESS UP -- CONSERVE gone, a kept one DEFEND THE LINE; the engine's CONSERVE paths don't run)
+    aline:{ph:'def', lbl:'FORWARDS', dflt:'line', opts:[['line','DEFEND THE LINE'],['press','PRESS UP']],
+           tip:{line:'Hold the line of engagement, in the way of the passes into midfield.', press:'Go at the ball beyond the line of engagement, and mark the men it could go to.'}},
     fsprint:{ph:'def', lbl:'FWD SPRINT', dflt:'sprint', opts:[['sprint','SPRINT'],['jog','JOG']],
            tip:{sprint:'The forwards sprint when it matters: to close a man down, or to get back when they’re caught upfield.', jog:'The forwards never sprint while the other side has the ball: they jog to where they’re told and keep their legs for when it’s won.'}},
     // WITH THE BALL (v284): the wide men and the back line's outside men (need: a row shown only for a shape with that spot
@@ -4959,7 +4966,7 @@
     o.dl=dl; o.loe=loe; o.dp=clamp(Math.round(isFinite(+o.dp)?+o.dp:60),TI_DP[0],TI_DP[1]); return o; }
   // a set as kept (an old save, a club's): every key there, each a setting it can be -- else its style's
   function tiClean(o,style){ const d=tiDefault(style); if(!o||typeof o!=='object') return d;
-    for(const k of TI_KEYS){ const v=o[k]; if(TI_OPTS[k].opts.some(op=>op[0]===v)) d[k]=v; }
+    for(const k of TI_KEYS){ const v=o[k]; if(TI_OPTS[k].ph!=='style'&&TI_OPTS[k].opts.some(op=>op[0]===v)) d[k]=v; }   // (v315: ENGAGE WITH always the style's)
     if(isFinite(+o.dl)) d.dl=+o.dl; if(isFinite(+o.loe)) d.loe=+o.loe;
     if(isFinite(+o.dp)) d.dp=+o.dp; else if(TI_PUSH[o.dpush]) d.dp=TI_PUSH[o.dpush];   // (v311: BACK LINE TO's step, as a line)
     return tiLines(d); }
@@ -5182,7 +5189,8 @@
   // each club in its own shape and its own way of playing (style: see STYLE_TAC) -- yours too, until you change it
   // (then it's kept with the club: clubSide, saveClubSides). (v205: as set on the Signature Players sheet -- and a club
   // can have its own shape without the ball, dform; its own width, width; and its own team instructions, ti: else its
-  // style's. Paris Eiffel and Bohemia Munich play wide, Paris in a 3-3-2 without the ball, its forwards conserving.)
+  // style's. Paris Eiffel and Bohemia Munich play wide, Paris in a 3-3-2 without the ball, its forwards conserving --
+  // v315: defending the line, CONSERVE gone.)
   const CLUBS=[
     {id:'ARS',name:'Arsenal',           form:'3-2-3', style:'neutral', str:1.2, home:['#d4202a','#ffffff','#ffffff'], away:['#f2d23c','#1d2b5c','#1d2b5c']},
     {id:'AVL',name:'Aston Villa',       form:'3-4-1', style:'neutral', str:0.8, home:['#7a1e3c','#8fc5ea','#ffffff'], away:['#8fc5ea','#7a1e3c','#7a1e3c']},
@@ -5215,7 +5223,7 @@
     {id:'ROY', name:'Madrid Royale',      bias:7,  colors:['#f4f4f4','#5a2d82'], alt:true,  land:'es', form:'3-1-3-1', style:'control'},
     {id:'CAT', name:'Catalunya Garnet',   bias:5,  colors:['#7a1e3c','#1d4fa3'], alt:false, land:'es', form:'3-2-3',   style:'control'},
     {id:'ATH', name:'Madrid Athletics',   bias:3,  colors:['#d4202a','#1d4fa3'], alt:false, land:'es', form:'4-2-2',   style:'counter'},
-    {id:'PAR', name:'Paris Eiffel',       bias:6,  colors:['#132257','#d4202a'], alt:true,  land:'fr', form:'3-2-3',   style:'neutral', dform:'3-3-2', width:{atk:1.18, def:1}, ti:{dl:32, loe:54, eng:'fwd', dline:'hold', dtk:'bal', mtk:'bal', aline:'conserve'}},
+    {id:'PAR', name:'Paris Eiffel',       bias:6,  colors:['#132257','#d4202a'], alt:true,  land:'fr', form:'3-2-3',   style:'neutral', dform:'3-3-2', width:{atk:1.18, def:1}, ti:{dl:32, loe:54, eng:'fwd', dline:'hold', dtk:'bal', mtk:'bal', aline:'line'}},
     {id:'CEN', name:'Milan Centrale',     bias:4,  colors:['#1d4fa3','#161616'], alt:false, land:'it', form:'3-1-2-2', style:'neutral'},
     {id:'RED', name:'Milan Red',          bias:1,  colors:['#d4202a','#161616'], alt:false, land:'it', form:'4-3-1',   style:'wing'},
     {id:'JUV', name:'Bergamont Juvenile', bias:0,  colors:['#161616','#f4f4f4'], alt:false, land:'it', form:'3-2-2-1', style:'counter'},
@@ -23794,13 +23802,13 @@
   // middle on the screen, by its man (data-ri on the training pitch, data-si in a match), taken just before the board is
   // painted afresh; tokSlide: the new cards drawn at those spots, then eased to their own. Not with Reduce Motion on.
   function tokSpots(root){ const m=new Map(); if(!root) return m;
-    for(const el of root.querySelectorAll('.tpitch .ptk, .shPf .shTile.pc')){ const k=el.dataset.ri??el.dataset.si, r=el.getBoundingClientRect(); if(k!=null&&r.width) m.set(k,{x:r.left+r.width/2, y:r.top+r.height/2}); }   // (v312: the Gameplan's tiles too)
+    for(const el of root.querySelectorAll('.tpitch .ptk, .shPf .shTile.pc, .shI .shDot[data-ri]')){ const k=el.dataset.ri??el.dataset.si, r=el.getBoundingClientRect(); if(k!=null&&r.width) m.set(k,{x:r.left+r.width/2, y:r.top+r.height/2}); }   // (v312: the Gameplan's tiles too; v315: the Instructions' dots)
     return m; }
   const TOK_SLIDE=0.42;   // (s)
   function tokSlide(root,before){ if(!root||!before||!before.size) return 0;
     try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return 0; }catch(e){}
     const moved=[];
-    for(const el of root.querySelectorAll('.tpitch .ptk, .shPf .shTile.pc')){ const k=el.dataset.ri??el.dataset.si, b=k!=null&&before.get(k); if(!b) continue;
+    for(const el of root.querySelectorAll('.tpitch .ptk, .shPf .shTile.pc, .shI .shDot[data-ri]')){ const k=el.dataset.ri??el.dataset.si, b=k!=null&&before.get(k); if(!b) continue;
       const r=el.getBoundingClientRect(), dx=b.x-(r.left+r.width/2), dy=b.y-(r.top+r.height/2); if(Math.hypot(dx,dy)<1) continue;
       el.style.transition='none'; el.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px), calc('+(el.classList.contains('shTile')?'-100%':'-50%')+' + '+dy.toFixed(1)+'px))'; moved.push(el);   // (a tile stands on his spot: -100%)
       const sh=root.querySelector('.tpitch .ptkSh[data-shk="'+k+'"]'); if(sh){ sh.style.transition='none'; sh.style.transform=el.style.transform; moved.push(sh); } }   // (v245: his shadow with him)
@@ -23809,6 +23817,17 @@
     for(const el of moved){ el.style.transition='transform '+TOK_SLIDE+'s cubic-bezier(.3,.7,.25,1)'; el.style.transform='';
       el.addEventListener('transitionend',()=>{ el.style.transition=''; },{once:true}); }
     return moved.length; }
+  // (v315) THE INSTRUCTIONS' SHEET SLIDING ACROSS when the side flips (WITH BALL / WITHOUT): drawn where it was, then eased
+  // over to its own side (slow at both ends) -- the dots gliding with it (tokSlide) and the lines, arrows and rail fading
+  // in behind. Not with Reduce Motion on
+  const shSheetAt=root=>{ const sh=root&&root.querySelector('.shI .shSheet'); return sh?sh.getBoundingClientRect():null; };
+  function shSheetSlide(root,was){ const sh=was&&root.querySelector('.shI .shSheet'); if(!sh) return;
+    try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+    const dx=was.left-sh.getBoundingClientRect().left; if(Math.abs(dx)<1) return;
+    sh.style.transition='none'; sh.style.transform='translateX('+dx.toFixed(1)+'px)'; void sh.offsetWidth;
+    sh.style.transition='transform .45s cubic-bezier(.65,0,.35,1)'; sh.style.transform='';
+    sh.addEventListener('transitionend',()=>{ sh.style.transition=''; },{once:true});
+    for(const el of root.querySelectorAll('.shI .shDraw, .shI .shPf .shTg, .shI .shPf .shGh, .shI .shPf .shThem, .shI .shPlan')) try{ el.animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}],{duration:450,easing:'ease-out'}); }catch(e){} }
   function tbMenuHtml(d, phase){ let h='<div class="tbMenu'+(tacDrop==='style'?' r':'')+'">';
     if(tacDrop==='form'){ const form=phase==='def'?d.formDef:d.formation;
       h+='<div class="tbMenuGrid">'+Object.keys(FORMS).map(fm=>{ const off=(phase==='def'?ATK_ONLY:DEF_ONLY).includes(fm);
@@ -24017,11 +24036,9 @@
     return TI_KEYS.filter(k=>(TI_OPTS[k].ph==='atk'||TI_OPTS[k].ph==='def')&&live(k)&&cur(k)!==usual(k)).length
       +(Math.round(o.dl)!==Math.round(U.dl)||Math.round(o.loe)!==Math.round(U.loe)?1:0)+(Math.round(o.dp)!==Math.round(U.dp)?1:0); }
   function mgSheetTab(d){ ensureForms(d); const lu=ensureLineup(d), R=d.roster, ph=tacPhase==='def'?'def':'atk', n8=1+lu.atk.length, L=selList(lu), nb=Math.min(L.length,n8+BENCH_N);
-    const plans=qpPlans(d), qm=!!MGUI.qpMode, sel=MGUI.qpSel, byId=id=>R.find(p=>p.id===id);
-    const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
+    const plans=qpPlans(d), qm=!!MGUI.qpMode, sel=MGUI.qpSel;
     if(MGUI.selPick!=null&&R[L[MGUI.selPick]]==null) MGUI.selPick=null;
     const S=sheetSpots(d,ph), pk=qm?null:MGUI.selPick!=null?MGUI.selPick:MGUI.shDrag!=null?MGUI.shDrag:null, pri=pk!=null?L[pk]:null, pp=pri!=null?R[pri]:null, psp=pri!=null?S.get(pri):null;
-    const dk=qm||MGUI.shDock!=='plan'?'squad':'plan';   // (v313: SQUAD, the bench and the men not taken side by side, or PLAN, the six chips)
     // A MAN'S TILE (k: his place in selList; sp: his spot, one of the nine -- on the pitch, standing on it), the dock's
     // the same inside: his face, his rating and position (coloured by how he fits there), his name, his fitness under
     // them. A man carried, the rest show the swap: one of the nine carried, each other man at his spot; one off the pitch,
@@ -24042,37 +24059,42 @@
     const strip='<div class="shStrip"><span class="shTip'+(pp||qm?' go':'')+'">'+tip+'</span>'
       +'<span class="shUnder'+(under?'':' ok')+'"><i></i>'+(under?under+' UNDER '+Math.round(FIT_OK*100)+'%':'ALL FRESH')+'</span>'
       +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>';
-    // THE DOCK (v313, the canvas's G3): SQUAD -- the bench, then the men not taken, in one strip that scrolls sideways, so
-    // a man goes from one to the other in a drag -- or PLAN, the six chips. A man carried off the pitch opens SQUAD
+    // THE DOCK (v313, the canvas's G3): the bench, then the men not taken, in one strip that scrolls sideways, so a man
+    // goes from one to the other in a drag. (v313-v314 it had a switch, SQUAD or PLAN, the six chips: v315 the Team sheet
+    // is the men's places alone, the plan under the pitch on TACTICS -- shPlanHtml)
     const nB=Math.max(0,nb-n8), nO=Math.max(0,L.length-nb), lbl=(t,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+t+'</span><b>'+n+'</b></span>';
     let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
     lst+=lbl('NOT TAKEN',nO,'nt'); for(let k=nb;k<L.length;k++) lst+=tile(k,null); if(!nO) lst+='<span class="shDkNone">EVERYONE’S IN</span>';
     lst+=qm?'<button class="mgBtn shDkStop" data-mg="qpmode" aria-label="stop planning a quick sub">✕ STOP</button>'
-      :'<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>PLAN has the shape, style and the rest.</span></span>';
-    const form=ph==='def'?d.formDef:d.formation;
-    const sw=(v,t,n,dis)=>'<button class="tplSegB'+(dk===v?' lit':'')+'" data-mg="shdock" data-v="'+v+'"'+(dis?' disabled':'')+'><span>'+t+'</span><b>'+n+'</b></button>';
-    const seg='<div class="tplSeg shSeg2">'+sw('squad','SQUAD',nB+' + '+nO,false)+sw('plan','PLAN',form,qm)+'</div>';
-    const wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1], nChg=tiChanged(d);
-    const chip=(lbl,val,attr,ic,on)=>'<button class="shCh'+(on?' on':'')+'" '+attr+'><span class="shChT"><i>'+lbl+'</i><b>'+val+'</b></span>'+(ic?'<span class="shChI">'+ic+'</span>':'')+'</button>';
-    const drop=(k,lbl,val)=>'<span class="tbDropW shChW">'+chip(lbl,val,'data-tdrop="'+k+'"','▲',tacDrop===k)+(tacDrop===k?tbMenuHtml(d,ph):'')+'</span>';
-    const chips='<div class="shChips">'+drop('form','SHAPE',form)+drop('width','WIDTH',wl)+drop('style','STYLE',sl)
-      +chip('SHOWING',ph==='def'?'WITHOUT':'WITH BALL','data-ctphase="'+(ph==='def'?'atk':'def')+'" aria-label="showing them '+(ph==='def'?'without the ball: show them with it':'with the ball: show them without it')+'"','⇄')
-      +chip('INSTRUCTIONS',nChg?nChg+' CHANGED':'AS USUAL','data-tab="Instructions"','›')
-      +(qm?chip('QUICK SUBS','✕ STOP','data-mg="qpmode" aria-label="stop planning a quick sub"','',true):chip('QUICK SUBS',plans.length+' OF '+SUB_MAX,'data-mg="shqs"','▲'))+'</div>';
-    const dock='<div class="shDock">'+seg+(dk==='squad'?'<div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>':chips)+'</div>';
+      :'<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
+    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div></div>';
     // a pop-up over it all: a quick sub's (when it's suggested), the three quick subs, or a man's card
     if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
-    let pop='';
-    if(MGUI.qpEdit!=null&&plans[MGUI.qpEdit]) pop=qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN);
-    else if(MGUI.shQs&&!qm){ const qn=(off,on)=>'<span class="shQn"><i class="qOff">▼</i>'+off+'</span><span class="shQn"><i class="qOn">▲</i>'+on+'</span>';
-      let qs=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k];
-        qs+=q?'<div class="qpRow gpQs shQs" data-qk="'+k+'">'+qn(tag(q.off),tag(q.on))+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
-          :'<div class="qpRow gpQs shQs empty" data-mg="qpat" data-k="'+k+'"><span class="shQe">+ ADD</span></div>'; }
-      pop='<div class="gpPop" data-mg="shqsx"><div class="gpPopC shQsPop tplBox" data-mg="qpstay" role="dialog" aria-label="quick subs"><div class="tplWell gpPopHd"><span>QUICK SUBS</span><b>'+plans.length+' OF '+SUB_MAX+'</b></div>'
-        +'<span class="shQsNote">'+(plans.length?'Tap one for when it’s suggested; drag one to change the order. ':'')+'+ ADD, then tap one of the nine and a man on the bench.</span>'
-        +'<div class="shQsList">'+qs+'</div><div class="gpPopFoot"><button class="tplBtn pri" data-mg="shqsx">DONE</button></div></div></div>'; }
-    else if(MGUI.shCard!=null&&!qm) pop=shCardHtml(d,MGUI.shCard);
+    let pop=shQsPopHtml(d,qm);
+    if(!pop&&MGUI.shCard!=null&&!qm) pop=shCardHtml(d,MGUI.shCard);
     return '<div class="tacB1 tacMt tplPage shT shP"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+dock+'</div>'+pop+'</div>'; }
+  // (v315) THE QUICK SUBS' POP-UPS, over either tab: one being set (qpPopHtml: when the match suggests it), or the three
+  function shQsPopHtml(d,qm){ const plans=qpPlans(d), R=d.roster, byId=id=>R.find(p=>p.id===id);
+    const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
+    if(MGUI.qpEdit!=null&&plans[MGUI.qpEdit]) return qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN);
+    if(!MGUI.shQs||qm) return ''; let pop='';
+    const qn=(off,on)=>'<span class="shQn"><i class="qOff">▼</i>'+off+'</span><span class="shQn"><i class="qOn">▲</i>'+on+'</span>';
+    let qs=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k];
+      qs+=q?'<div class="qpRow gpQs shQs" data-qk="'+k+'">'+qn(tag(q.off),tag(q.on))+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
+        :'<div class="qpRow gpQs shQs empty" data-mg="qpat" data-k="'+k+'"><span class="shQe">+ ADD</span></div>'; }
+    pop='<div class="gpPop" data-mg="shqsx"><div class="gpPopC shQsPop tplBox" data-mg="qpstay" role="dialog" aria-label="quick subs"><div class="tplWell gpPopHd"><span>QUICK SUBS</span><b>'+plans.length+' OF '+SUB_MAX+'</b></div>'
+      +'<span class="shQsNote">'+(plans.length?'Tap one for when it’s suggested; drag one to change the order. ':'')+'+ ADD, then tap one of the nine and a man on the bench.</span>'
+      +'<div class="shQsList">'+qs+'</div><div class="gpPopFoot"><button class="tplBtn pri" data-mg="shqsx">DONE</button></div></div></div>';
+    return pop; }
+  // (v315) THE PLAN, under the pitch on TACTICS where the side's free (v313-v314 the Team sheet dock's PLAN): SHAPE, WIDTH
+  // and STYLE, each a menu, and QUICK SUBS -- the shape and width the ones of the side the card shows (WITH BALL or WITHOUT).
+  // (v313's SHOWING and INSTRUCTIONS chips gone: the card has both)
+  function shPlanHtml(d,ph,qm){ const plans=qpPlans(d), form=ph==='def'?d.formDef:d.formation;
+    const wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1];
+    const chip=(lbl,val,attr,ic,on)=>'<button class="shCh'+(on?' on':'')+'" '+attr+'><span class="shChT"><i>'+lbl+'</i><b>'+val+'</b></span>'+(ic?'<span class="shChI">'+ic+'</span>':'')+'</button>';
+    const drop=(k,lbl,val)=>'<span class="tbDropW shChW">'+chip(lbl,val,'data-tdrop="'+k+'"','▲',tacDrop===k)+(tacDrop===k?tbMenuHtml(d,ph):'')+'</span>';
+    return '<div class="shPlan"><div class="shChips">'+drop('form','SHAPE',form)+drop('width','WIDTH',wl)+drop('style','STYLE',sl)
+      +(qm?chip('QUICK SUBS','✕ STOP','data-mg="qpmode" aria-label="stop planning a quick sub"','',true):chip('QUICK SUBS',plans.length+' OF '+SUB_MAX,'data-mg="shqs"','▲'))+'</div></div>'; }
   // SHAPE, WIDTH or STYLE a step on (dir 1) or back (-1), round from the last to the first
   function sheetStep(d,k,dir){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk', wrap=(n,i)=>((i%n)+n)%n;
     if(k==='form'){ const all=Object.keys(FORMS).filter(f=>!(ph==='def'?ATK_ONLY:DEF_ONLY).includes(f)), i=all.indexOf(ph==='def'?d.formDef:d.formation); setCareerForm(d,ph,all[wrap(all.length,i+dir)]); return; }
@@ -24101,7 +24123,7 @@
       +'<div class="shKitBody">'+bodyImg({lookKey:p.id},gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
       +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age+'</span>'+(p.role!=='GK'?starsHtml(careerStars(p),true):'')+'</div>'+perkChips(careerPerks(p))+'</div></div>'
       +'<div class="shCardM"><div class="shFitB '+fk+'"><div class="shFitT"><span class="shFitL">FITNESS</span><span class="shFitW">'+fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
-      +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i><u style="left:'+Math.round(FIT_OK*100)+'%"></u><u class="lo" style="left:65%"></u></div><div class="shFitTk"><span style="left:'+Math.round(FIT_OK*100)+'%">'+Math.round(FIT_OK*100)+'</span><span style="left:65%">65</span></div></div>'
+      +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i></div></div>'   // (v315: no marks at 85 and 65 -- the colour and the words say it)
       +'<div class="shSixA">'+six+'</div>'
       +'</div>'   // (v311: no buttons under it -- drag a row onto another to swap; an empty QUICK SUBS tile plans one)
       +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" data-mg="shcardx" aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
@@ -24112,10 +24134,8 @@
   // shape with no wingers greys their rows). The row last touched is drawn on the pitch, who it moves and where; its note
   // and the style's usual under the pitch on the free side. The lines (DEF and ENGAGE without the ball, BACK LINE UP TO
   // with it) drag on the pitch itself; over the far stand, how many settings aren't the usual and BACK TO USUAL. (v311 to
-  // v312: three columns -- the two phases' rows, ‹ value ›, and the lines on two small pitches with the note)
-  const SH_LNOTE={dl:['DEF LINE','Where the back line holds without the ball, in metres from our goal. Higher squeezes the room between the lines; deeper is safe from a ball over the top.'],
-    loe:['LINE OF ENGAGEMENT','Where the block starts to go at the ball. The forwards stand on it, or the midfield, as ENGAGE WITH says.'],
-    dp:['BACK LINE UP TO','The furthest up the back line goes with the ball: higher stays close to the play, deeper is safe from a ball over the top.']};
+  // v312: three columns -- the two phases' rows, ‹ value ›, and the lines on two small pitches with the note. v315: no
+  // note, no count, no BACK TO USUAL; under the pitch the lines' rail, and the sheet slides across when the side flips)
   let SH_INS=null;   // (the drawing's lines and arrows, in % of the pitch's box: shInsDraw puts them in pixels once it's laid out)
   // where each of the eleven stands (u along the pitch from our goal, v across it from the far touchline): without the
   // ball each line where tiBlockAt has it, a man a little up or back from his line's middle as his spot is; with it the
@@ -24149,7 +24169,6 @@
       a.forEach(x=>{ const w=x.v+.07; g.them.push([x.u+m(6),w]); if(v==='tackle') ar([x.u,x.v],[x.u+m(5),w-.01]); else if(v==='front') ar([x.u,x.v],[x.u-m(6),x.v],true); }); }
     else if(k==='aline'){ hot(ATT);
       if(v==='press'){ ATT.forEach(x=>ar([x.u,x.v],[x.u+m(3),x.v+(x.v<.5?.13:-.13)])); if(ATT.length) tag(ATT.reduce((t,x)=>t+x.u,0)/ATT.length-m(4),0,'AT THEIR BACK LINE','y','far'); }
-      else if(v==='conserve'){ if(ATT.length) tag(ATT.reduce((t,x)=>t+x.u,0)/ATT.length,0,'STAY UP FOR THE BALL OUT','y','far'); }
       else g.hl='loe'; }
     else if(k==='fsprint'){ hot(ATT); ATT.forEach(x=>ar([x.u,x.v],[x.u-m(12),x.v],v==='jog')); }
     else if(k==='wmove'||k==='wwidth'||k==='wmmove'){ const a=wide(men,k==='wmmove'?'WM':'W'); hot(a);
@@ -24191,11 +24210,19 @@
     if(def) for(const el of box.querySelectorAll('.shDot')){ const x=parseFloat(el.style.left)/100*W; if(x+12>edge) el.style.left=Math.max(12,edge-12)+'px'; }
     const nudge=(el,dx)=>{ el.style.left=(el.style.left.endsWith('%')?parseFloat(el.style.left)/100*W:parseFloat(el.style.left))+dx+'px'; };
     for(const el of box.querySelectorAll('.shTg')){ const t=el.getBoundingClientRect(); if(def&&t.right>q.left-4) nudge(el,q.left-4-t.right); else if(!def&&t.left<q.right+4) nudge(el,q.right+4-t.left); }
-    const a=box.querySelector('.shTg[data-shtag="dl"]'), b=box.querySelector('.shTg[data-shtag="loe"]'); if(a&&b){ const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(); if(ra.right>rb.left-4) nudge(a,rb.left-4-ra.right); } }
+    const a=box.querySelector('.shTg[data-shtag="dl"]'), b=box.querySelector('.shTg[data-shtag="loe"]'); if(a&&b){ const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(); if(ra.right>rb.left-4) nudge(a,rb.left-4-ra.right); }
+    // (v315) the rail: the stretch the sheet hides on the pitch above shaded on it (by the near touchline, where the lines'
+    // tags stand), and its tags kept inside it and off each other
+    const rl=box.parentElement.querySelector('.shRail'), rP=rl&&rl.querySelector('.shRlP'); if(!rP) return;
+    let u0=0, u1=1; for(let i=0;i<22;i++){ const m=(u0+u1)/2; if(shAt(m,1)[0]*W/100<edge) u0=m; else u1=m; }
+    const off=rP.querySelector('.shRlOff'), ue=clamp((u0+u1)/2,0,1); if(off){ off.style.left=def?(ue*100).toFixed(2)+'%':'0'; off.style.right=def?'0':((1-ue)*100).toFixed(2)+'%'; }
+    const RR=rl.getBoundingClientRect(), tg=[...rP.querySelectorAll('.shRlTg')], mv=(el,dx)=>{ el.style.marginLeft=((parseFloat(el.style.marginLeft)||0)+dx)+'px'; };
+    for(const el of tg){ const t=el.getBoundingClientRect(); if(t.left<RR.left+5) mv(el,RR.left+5-t.left); else if(t.right>RR.right-5) mv(el,RR.right-5-t.right); }
+    if(tg.length===2){ const ta=tg[0].getBoundingClientRect(), tb=tg[1].getBoundingClientRect(); if(ta.right>tb.left-4){ const o2=ta.right-tb.left+4;
+      if(tb.right+o2<=RR.right-5) mv(tg[1],o2); else mv(tg[0],-o2); } } }
   function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), form=formForCareer(d,'atk'), has=tiHas(form), ph=tacPhase==='def'?'def':'atk';
     const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
-    const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), lk=ph==='def'?['dl','loe']:['dp'], nk=ks.includes(tiNoteK)&&live(tiNoteK)||lk.includes(tiNoteK)?tiNoteK:null, nChg=tiChanged(d);
-    const vl=(k,v)=>{ const x=TI_OPTS[k].opts.find(q=>q[0]===v); return x?x[1]:v; }, sty=(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1];
+    const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), lk=ph==='def'?['dl','loe']:['dp'], nk=ks.includes(tiNoteK)&&live(tiNoteK)||lk.includes(tiNoteK)?tiNoteK:null;
     const dot=ch=>ch?'<i class="shDotC" title="changed from the usual"></i>':'';
     const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k);
       return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL"><span>'+I.lbl+'</span>'+dot(ok&&v!==usual(k))
@@ -24206,40 +24233,43 @@
       rows+='<div class="shTi'+(nk==='dp'?' on':'')+'" data-tirow="dp"><span class="shTiL"><span>BACK LINE UP TO</span>'+dot(dp!==Math.round(U.dp))+'<em>OR DRAG ITS LINE ON THE PITCH</em></span><span class="shOpts">'
         +'<button class="shOpt st" data-cti="dp" data-v="'+(dp-1)+'"'+(dp<=TI_DP[0]?' disabled':'')+' aria-label="back line up to: a metre less">−</button><b class="shOptV">'+dp+' m</b>'
         +'<button class="shOpt st" data-cti="dp" data-v="'+(dp+1)+'"'+(dp>=TI_DP[1]?' disabled':'')+' aria-label="back line up to: a metre more">+</button></span></div>'; }
-    const us=(same,u)=>'<span class="shUsual">'+(same?'THE USUAL FOR '+sty:'USUAL FOR '+sty+': '+u)+'</span>';
-    const note=nk&&TI_OPTS[nk]?'<div class="shTipH"><b>'+TI_OPTS[nk].lbl+' · '+vl(nk,cur(nk))+'</b>'+us(cur(nk)===usual(nk),vl(nk,usual(nk)))+'</div>'+TI_OPTS[nk].tip[cur(nk)]
-      :nk?'<div class="shTipH"><b>'+SH_LNOTE[nk][0]+' · '+Math.round(o[nk])+' m</b>'+us(Math.round(o[nk])===Math.round(U[nk]),Math.round(U[nk])+' m')+'</div>'+SH_LNOTE[nk][1]:'';
+    // (v315) THE LINES' RAIL, in the card under its rows (the note, N CHANGED and BACK TO USUAL gone): the whole pitch,
+    // flat and small, our goal on the left, and each line on it with its tag. A line taken along it goes anywhere it may --
+    // under the card too, where the pitch can't show it (that stretch shaded: shInsDraw)
+    const rp=m=>(m/PITCH_LEN*100).toFixed(2)+'%';
+    const rail='<div class="shRail" data-shrail="'+ph+'"><div class="shRlP"><i class="shRlH"></i><i class="shRlB l"></i><i class="shRlB r"></i><i class="shRlOff"></i>'
+      +lk.map(k=>'<i class="shRlLn'+(nk===k?' y':'')+'" style="left:'+rp(o[k])+'"></i>').join('')
+      +lk.map(k=>'<b class="shRlTg '+(k==='dl'?'l':k==='loe'?'r':'c')+(nk===k?' y':'')+'" data-shrail-k="'+k+'" style="left:'+rp(o[k])+'">'+tiTagTxt(k,o[k])+' ⇆</b>').join('')+'</div></div>';
     const kit=careerKit(d), sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
     const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-ctphase="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-ctphase="def">WITHOUT</button></div>';
+    const qm=!!MGUI.qpMode;   // (v315: the plan under the pitch, where the card leaves it free -- shPlanHtml)
     return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+'"><div class="tbMain tplBox">'
-      +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(d,o,ph,nk)
-      +'<div class="shStrip"><span class="shUnder shChg'+(nChg?'':' ok')+'"><i></i>'+(nChg?nChg+' CHANGED':'AS USUAL')+'</span><button class="tplBtn shReset" data-mg="tiusual"'+(nChg?'':' disabled')+'>BACK TO USUAL</button></div></div>'
-      +'<div class="shTipBox'+(note?'':' none')+'">'+(note||'<span>Tap a choice for what it does.</span><span>Drag a line on the pitch to move it.</span>')+'</div>'
-      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" data-tab="Team sheet" aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div></div>'
-      +'</div></div>'; }
-  // (a line being dragged: the pitch, the note, the rows and the count drawn again where they are)
+      +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(d,o,ph,nk)+'</div>'
+      +shPlanHtml(d,ph,qm)
+      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" data-tab="Team sheet" aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div>'+rail+'</div>'
+      +'</div>'+shQsPopHtml(d,qm)+'</div>'; }
+  // (a line being dragged: the pitch, the rail and the rows drawn again where they are)
   function shInsLive(d){ const box=document.querySelector('#bpBody .shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=mgInsTab(d);
-    const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), tb=box.querySelector('.shTipBox'), tb2=t.querySelector('.shTipBox'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
-    if(pf&&pf2) pf.innerHTML=pf2.innerHTML; if(tb&&tb2){ tb.className=tb2.className; tb.innerHTML=tb2.innerHTML; } if(r0&&r2){ const sc=r0.scrollTop; r0.innerHTML=r2.innerHTML; r0.scrollTop=sc; }
+    const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), rl=box.querySelector('.shRail'), rl2=t.querySelector('.shRail'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
+    if(pf&&pf2) pf.innerHTML=pf2.innerHTML; if(rl&&rl2) rl.innerHTML=rl2.innerHTML; if(r0&&r2){ const sc=r0.scrollTop; r0.innerHTML=r2.innerHTML; r0.scrollTop=sc; }   // (the rail itself kept: a finger on it holds it)
     shInsDraw(); }
   // a quick sub's pop-up: when the match suggests it
-  function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null;
-    const tg=(on,a)=>'<button class="gpTog'+(on?' on':'')+'" data-mg="'+a+'" aria-pressed="'+on+'">'+(on?'ON':'OFF')+'</button>';
+  function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null, two=st&&mn;
     const sw=(on,a,c,x)=>'<button class="gpSw'+c+(on?' on':'')+'" data-mg="'+a+'" role="switch" aria-checked="'+on+'"'+x+'><i></i></button>';   // (v314: a sliding switch)
     const step=(a,v,txt,on)=>'<span class="gpStep'+(on?'':' off')+'"><button class="mgAdj" data-mg="'+a+'" data-d="-1"'+(on?'':' disabled')+' aria-label="less">−</button><b>'+txt+'</b><button class="mgAdj" data-mg="'+a+'" data-d="1"'+(on?'':' disabled')+' aria-label="more">+</button></span>';
     return '<div class="gpPop" data-mg="qpclose"><div class="gpPopC tplBox" data-mg="qpstay" role="dialog" aria-label="quick sub '+(k+1)+'"><div class="tplWell gpPopHd"><span>QUICK SUB '+(k+1)+'</span><b>'+tag(q.off)+' ▸ '+tag(q.on)+'</b></div>'
-      +'<div class="gpPopRow">'+tg(st,'qpst')+'<span class="gpPopL">HIS STAMINA UNDER</span>'+step('qpstd',q.st,st?Math.round(q.st*100)+'%':'–',st)+'</div>'
-      +'<div class="gpPopRow">'+tg(mn,'qpmn')+'<span class="gpPopL">THE MATCH PAST</span>'+step('qpmnd',q.min,mn?q.min+'′':'–',mn)+'</div>'
-      +(st&&mn?'<div class="gpPopRow gpBoth"><span class="gpSwW'+(q.both?'':' lit')+'">EITHER</span>'+sw(!!q.both,'qpboth',' two',' data-v="'+(q.both?0:1)+'" aria-label="either or both"')+'<span class="gpSwW'+(q.both?' lit':'')+'">BOTH</span></div>'   // (v314: a switch, EITHER one way and BOTH the other)
-        :'<div class="gpPopNone">'+(st||mn?'':'ALWAYS FIRST ON THE LIST')+'</div>')
-      +'<div class="gpPopRow gpAuto"><span class="gpPopL">MAKE IT BY ITSELF</span>'+sw(!!q.auto,'qpauto','',' aria-label="make it by itself"')+'</div>'   // (v285: AUTO; v314: a switch, nothing more)
+      // (v315) THE SWITCHES IN ONE ROW, ON TOP: EITHER / BOTH (greyed unless both whens are on) and AUTO, made by itself
+      +'<div class="gpPopRow gpTogs"><span class="gpBoth'+(two?'':' off')+'"><span class="gpSwW'+(q.both?'':' lit')+'">EITHER</span>'+sw(!!q.both,'qpboth',' two',' data-v="'+(q.both?0:1)+'" aria-label="either or both"'+(two?'':' disabled'))+'<span class="gpSwW'+(q.both?' lit':'')+'">BOTH</span></span>'
+        +'<span class="gpAuto"><span class="gpSwW'+(q.auto?' lit':'')+'">AUTO</span>'+sw(!!q.auto,'qpauto','',' aria-label="auto: make it by itself"')+'</span></div>'   // (v285: AUTO; v314 MAKE IT BY ITSELF, a switch; v315: AUTO again, beside EITHER / BOTH)
+      +'<div class="gpPopRow">'+sw(st,'qpst','',' aria-label="his stamina under"')+'<span class="gpPopL">HIS STAMINA UNDER</span>'+step('qpstd',q.st,st?Math.round(q.st*100)+'%':'–',st)+'</div>'   // (v315: a switch for each, not ON / OFF)
+      +'<div class="gpPopRow">'+sw(mn,'qpmn','',' aria-label="the match past"')+'<span class="gpPopL">THE MATCH PAST</span>'+step('qpmnd',q.min,mn?q.min+'′':'–',mn)+'</div>'
       +'<div class="gpPopFoot"><button class="tplBtn" data-mg="qpdel" data-k="'+k+'">REMOVE</button><button class="tplBtn pri" data-mg="qpclose">DONE</button></div></div></div>'; }   // (v285: no CHANGE -- REMOVE and plan it again)
   // a man of the list (k: his place in selList) or of the pitch tapped on the Selection tab
   function gpSelTap(d,k){ const lu=ensureLineup(d), L=selList(lu), n8=1+lu.atk.length, nb=Math.min(L.length,n8+BENCH_N), p=d.roster[L[k]]; if(!p) return;
     if(MGUI.qpMode){ const side=k>0&&k<n8?'xi':k>=n8&&k<nb&&p.role!=='GK'?'bench':null;
       if(!side){ showNote(k===0?'Not your keeper: a man of the eight on the pitch.':k>=nb?surname(p.name)+' isn’t on the bench.':'Not a keeper: one of the bench.','var(--warn)'); return; }
       const sel=MGUI.qpSel; if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===p.id?null:{side,id:p.id}; rerenderOffice(); return; }
-      const off=side==='xi'?p.id:sel.id, on=side==='bench'?p.id:sel.id; qpPairAt(d,off,on,qpTarget(d)); MGUI.qpMode=false; MGUI.qpSel=null; MGUI.qpAt=null; if(curBldg==='plan'&&curTab.plan==='Team sheet') MGUI.shQs=true; mgSave(d); rerenderOffice(); return; }   // (v312: the three show again, the new one in them)
+      const off=side==='xi'?p.id:sel.id, on=side==='bench'?p.id:sel.id; qpPairAt(d,off,on,qpTarget(d)); MGUI.qpMode=false; MGUI.qpSel=null; MGUI.qpAt=null; if(curBldg==='plan'){ if(MGUI.qpFrom) curTab.plan=MGUI.qpFrom; MGUI.shQs=true; } MGUI.qpFrom=null; mgSave(d); rerenderOffice(); return; }   // (v312: the three show again, the new one in them)
     selTap(d,k); }
   // the pair into row k of the plan (each man out of any other row he was in)
   function qpPairAt(d,off,on,k){ const plans=qpPlans(d), keep=plans[k]&&plans[k].off===off&&plans[k].on===on?plans[k]:null, rest=plans.filter((x,i)=>i!==k&&x.off!==off&&x.on!==on);
@@ -24800,7 +24830,7 @@
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
     club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
-    plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Instructions']},   // (v311: a team sheet and the instructions)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
+    plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Tactics']},   // (v311: a team sheet and the instructions; v315 TACTICS, the plan with them)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
     train:   {title:'TRAINING', sub:'your coaches, and what each trains'},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
     market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
@@ -26082,7 +26112,7 @@
     else if(id==='history') h+=mgClubTab(d);
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
-    else if(id==='plan') h+=t==='Instructions'?mgInsTab(d):mgSheetTab(d);   // (v311: the team sheet and the instructions)   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
+    else if(id==='plan') h+=t==='Tactics'?mgInsTab(d):mgSheetTab(d);   // (v311: the team sheet and the instructions)   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
     else if(id==='train') h+=mgStaffTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches; v285: the coaches alone)
     else if(id==='squad') h+=t==='Contracts'?mgSquadTab(d):mgSquadMood(d);   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=mgPhysioBody(d);
@@ -26194,10 +26224,10 @@
         const err=qpPair(d,side==='xi'?id:sel.id,side==='bench'?id:sel.id); MGUI.qpSel=null; if(err) say(err); break; }
       case 'qpdel': { const plans=qpPlans(d); plans.splice(+ds.k,1); d.qsubs=plans; MGUI.qpSel=null; MGUI.qpEdit=null; break; }
       // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
-      case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; MGUI.shQs=null; break;
-      case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; MGUI.shQs=null; break; }   // (v311: an empty tile, that one planned; v312: the pop-up gives way to the pitch)
+      case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; MGUI.shQs=null; if(!MGUI.qpMode&&MGUI.qpFrom){ curTab.plan=MGUI.qpFrom; MGUI.qpFrom=null; } break;
+      case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; MGUI.shQs=null;
+        if(MGUI.qpMode&&curBldg==='plan'&&curTab.plan==='Tactics'){ MGUI.qpFrom='Tactics'; curTab.plan='Team sheet'; } break; }   // (v315: from TACTICS, to the Team sheet for the two men, then back)   // (v311: an empty tile, that one planned; v312: the pop-up gives way to the pitch)
       case 'shdock': MGUI.shDock=ds.v==='plan'?'plan':'squad'; tacDrop=null; break;   // (v313: SQUAD or PLAN -- v311 to v312 the dock had BENCH or NOT TAKEN, a row held over the other half opening it)
-      case 'tiusual': d.ti=tiDefault(d.style); tiNoteK=null; say('Your instructions are back to the usual for '+(STYLE_LIST.find(t=>t[0]===styleKey(d.style))||STYLE_LIST[0])[1].toLowerCase()+'.','var(--good)'); break;   // (v311)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
       case 'qpst': case 'qpmn': case 'qpstd': case 'qpmnd': case 'qpboth': case 'qpauto': { const q=qpPlans(d)[MGUI.qpEdit]; if(!q) break;
@@ -26282,7 +26312,7 @@
   document.getElementById('careerHub').addEventListener('click',e=>{
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){
-      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null,shQs:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
+      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpFrom:null,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null,shQs:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
     if(e.target.closest('#bpMsg')){ document.getElementById('bpMsg').classList.remove('on'); return; }
     const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; paintBuilding(); return; }
     const cd=e.target.closest('[data-cside]'); if(cd){ cardSide=cd.dataset.cside; paintBuilding(); return; }
@@ -26292,7 +26322,7 @@
     const cf=e.target.closest('[data-cform]'); if(cf){ const d=CAREER&&CAREER.data; tacDrop=null; if(d&&!cf.disabled) setCareerForm(d, cf.dataset.cphase, cf.dataset.cform); return; }
     const cw=e.target.closest('[data-cwidth]'); if(cw){ const d=CAREER&&CAREER.data; tacDrop=null; if(d) setCareerWidth(d, cw.dataset.cphase, +cw.dataset.cwidth); return; }
     const cst=e.target.closest('[data-cstep]'); if(cst){ const d=CAREER&&CAREER.data; tacDrop=null; if(d) sheetStep(d,cst.dataset.cstep,+cst.dataset.d); return; }   // (v311: the team sheet's SHAPE, WIDTH, STYLE ‹ ›)
-    const cph=e.target.closest('[data-ctphase]'); if(cph){ const box=document.getElementById('bpBody'), was=tokSpots(box); tacPhase=cph.dataset.ctphase; tacDrop=null; rerenderOffice(); tokSlide(box,was); return; }   // (v161: the men slide to their spots)
+    const cph=e.target.closest('[data-ctphase]'); if(cph){ const box=document.getElementById('bpBody'), was=tokSpots(box), sw=shSheetAt(box); tacPhase=cph.dataset.ctphase; tacDrop=null; rerenderOffice(); tokSlide(box,was); shSheetSlide(box,sw); return; }   // (v315: the Instructions' sheet slides across)   // (v161: the men slide to their spots)
     const ci=e.target.closest('[data-cti]'); if(ci){ const d=CAREER&&CAREER.data; tiNoteK=ci.dataset.cti; if(d&&!ci.disabled){ ensureForms(d); if(tiSet(d.ti,ci.dataset.cti,ci.dataset.v)) mgSave(d); } paintCareerRight(d); return; }   // a team instruction
     const cr=e.target.closest('[data-tirow]'); if(cr){ const d=CAREER&&CAREER.data; tiNoteK=cr.dataset.tirow; if(d) paintCareerRight(d); return; }       // (its note)
     const cs=e.target.closest('[data-cstyle]'); if(cs){ const d=CAREER&&CAREER.data; tacDrop=null; if(d&&!cs.disabled){ d.style=setStyle('G',cs.dataset.cstyle); d.ti=tiDefault(d.style); mgSave(d); mgRerender(); } return; }   // (a style sets its instructions too)
@@ -26367,13 +26397,21 @@
   (function(){ let st=null;
     const mAt=(el,x,y)=>{ const r=el.getBoundingClientRect(), v=clamp(((y-r.top)/Math.max(1,r.height)*100-SH_FY0)/(SH_FY1-SH_FY0),0,1), w=SH_FW0+(SH_FW1-SH_FW0)*v;
       return {m:clamp(((x-r.left)/Math.max(1,r.width)*100-50)/w+.5,0,1)*PITCH_LEN, w}; };
+    // (v315) on the rail under it: the whole pitch, so a line goes there wherever it may, under the sheet too -- its tag
+    // taken from where it is, anywhere else the nearer line put where the finger is
+    const rAt=(el,x)=>{ const P=el.querySelector('.shRlP'), r=P?P.getBoundingClientRect():el.getBoundingClientRect(); return clamp((x-r.left)/Math.max(1,r.width),0,1)*PITCH_LEN; };
+    addEventListener('pointerdown',e=>{ const rl=e.target.closest&&e.target.closest('#bpBody .shI .shRail[data-shrail]'); if(!rl||e.button>0) return;
+      const d=CAREER&&CAREER.data, o=d&&d.ti; if(!o) return; const m=rAt(rl,e.clientX), tg=e.target.closest('.shRlTg[data-shrail-k]'); let k=tg&&tg.dataset.shrailK;
+      if(!k){ let far=1e9; for(const q of rl.dataset.shrail==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(m-o[q]); if(dm<far){ far=dm; k=q; } } }
+      if(!k||o[k]==null) return; st={el:rl, rail:true, id:e.pointerId, k, d, off:tg?o[k]-m:0}; try{ rl.setPointerCapture(e.pointerId); }catch(_){}
+      tiNoteK=k; if(!tg) tiSet(o,k,m); shInsLive(d); e.preventDefault(); });
     addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .shI .shPf[data-shlines]'); if(!el||e.button>0||e.target.closest('button,.shStrip')) return;
       const d=CAREER&&CAREER.data, o=d&&d.ti; if(!o) return; const p=mAt(el,e.clientX,e.clientY), tg=e.target.closest('.shTg[data-shtag]'); let k=tg&&tg.dataset.shtag, far=0;
       if(!k){ far=1e9; for(const q of el.dataset.shlines==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(p.m-o[q]); if(dm<far){ far=dm; k=q; } } }   // (its tag taken: that line, though the tag's been nudged off it)
       if(!k||o[k]==null||far/PITCH_LEN*p.w>7) return;   // (more than about 7% of the box off a line: not on it)
       st={el, id:e.pointerId, k, d, off:o[k]-p.m}; try{ el.setPointerCapture(e.pointerId); }catch(_){}   // (held where it was taken: no jump to the finger)
       tiNoteK=k; shInsLive(d); e.preventDefault(); });
-    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.d.ti, was=o[st.k]; tiSet(o,st.k,mAt(st.el,e.clientX,e.clientY).m+st.off); if(o[st.k]!==was) shInsLive(st.d); },{passive:false});   // (d.ti afresh: a paint cleans it into a new one)
+    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.d.ti, was=o[st.k]; tiSet(o,st.k,(st.rail?rAt(st.el,e.clientX):mAt(st.el,e.clientX,e.clientY).m)+st.off); if(o[st.k]!==was) shInsLive(st.d); },{passive:false});   // (d.ti afresh: a paint cleans it into a new one)
     const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; mgSave(s.d); paintCareerRight(s.d); };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there

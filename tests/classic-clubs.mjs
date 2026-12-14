@@ -133,7 +133,7 @@ const ex = await K(`(()=>{ localStorage.removeItem('ft_clubsq'); const p=clubSid
   return { pd:p.dform, pa:p.ti&&p.ti.aline, pw:wd('PAR'), bw:wd('BRE'), jw:wd('JUV'), lw:wd('LIV'),
     jolla:clubSquadGen(clubById('JUV')).findIndex(e=>e.star==='jolla'), avl:clubSquadGen(clubById('AVL')).some(e=>e.star==='jolla') }; })()`);
 info('an exhibition: Paris Eiffel ' + ex.pd + ' without the ball, its forwards ' + ex.pa + ', ' + ex.pw + ' wide; Brentford ' + ex.bw + ', Bergamont Juvenile ' + ex.jw + ', Liverpool ' + ex.lw);
-ok(ex.pd === '3-3-2' && ex.pa === 'conserve' && ex.pw === '1.18/1', 'Paris Eiffel as it\'s set: a 3-2-3 that defends in a 3-3-2, its forwards conserving, WIDE with the ball');
+ok(ex.pd === '3-3-2' && ex.pa === 'line' && ex.pw === '1.18/1', 'Paris Eiffel as it\'s set: a 3-2-3 that defends in a 3-3-2, its forwards defending the line (v315: conserving before), WIDE with the ball');
 ok(ex.bw === '1.18/1' && ex.jw === '0.84/0.84' && ex.lw === '1/1', 'a club with no width of its own plays its style\'s: Brentford\'s WING PLAY wide with the ball, Bergamont Juvenile\'s COUNTER-ATTACK compact both ways, Liverpool\'s GEGENPRESS balanced');
 ok(ex.jolla === 8 && !ex.avl, 'Paul Jolla plays for Bergamont Juvenile, up front in its 3-2-2-1 (' + ex.jolla + '), and not for Aston Villa');
 const ko = await K(`(()=>{ localStorage.removeItem('ft_clubsq'); EXH.you='ARS'; EXH.opp='PAR'; TAC.R.def='lowblock'; kickOffExhibition();
@@ -141,7 +141,7 @@ const ko = await K(`(()=>{ localStorage.removeItem('ft_clubsq'); EXH.you='ARS'; 
   EXH.opp='ATH'; TAC.R.def='press'; kickOffExhibition(); const ath={ df:rFormDef, a:TI.R.aline, w:TAC.R.width.atk+'/'+TAC.R.width.def };
   localStorage.removeItem('ft_clubsq'); return { par, ath }; })()`);
 info('kicked off: against Paris Eiffel ' + JSON.stringify(ko.par) + ', against Madrid Athletics ' + JSON.stringify(ko.ath));
-ok(ko.par.df === '3-3-2' && ko.par.a === 'conserve' && ko.par.w === '1.18/1', 'in the match, Paris Eiffel defend in their 3-3-2 with their forwards conserving, WIDE with the ball');
+ok(ko.par.df === '3-3-2' && ko.par.a === 'line' && ko.par.w === '1.18/1', 'in the match, Paris Eiffel defend in their 3-3-2 with their forwards defending the line, WIDE with the ball');
 ok(ko.ath.df === '4-3-1' && ko.ath.w === '0.84/0.84', 'a club with no shape of its own without the ball defends in its style\'s block -- Madrid Athletics\' COUNTER-ATTACK 4-2-2 sits deep in a 4-3-1 -- whatever the last match left (it went by that till v205)');
 const cx = await K(`(()=>{ const d=${newCareer}, by=n=>Object.values(d.world.clubs).find(c=>c.name===n), par=by('Paris Eiffel'), jv=by('Bergamont Juvenile'), av=by('Ashton Town');
   const out={ par:par?[par.form, par.dform, par.ti&&par.ti.aline, JSON.stringify(cwWidthFor(par)), cwDefFormFor(par), cwDefFormFor(par,'4-2-2')].join(' '):'none', jv:!!(jv&&jv.players.some(p=>p.star==='jolla')) };
@@ -149,7 +149,7 @@ const cx = await K(`(()=>{ const d=${newCareer}, by=n=>Object.values(d.world.clu
   const s=STARS.find(x=>x.key==='jolla'), p=jv.players.find(x=>x.star==='jolla'); jv.players.splice(jv.players.indexOf(p),1); av.players.push(p);
   p.starSig=hashStr(JSON.stringify([s.name,'AVL','Ashton Town',s.pos,s.base,s.age,s.sk,s.v])); mgMigrate(d); out.moved=jv.players.includes(p)&&!av.players.includes(p); return out; })()`);
 info('a new career: Paris Eiffel ' + cx.par + '; loaded with them gone: ' + cx.back);
-ok(cx.par === '3-2-3 3-3-2 conserve {"atk":1.18,"def":1} 3-3-2 4-2-2' && cx.back === '3-3-2 conserve 1.18', 'in a career, Paris Eiffel as they\'re set -- their 3-3-2 without the ball (put in another shape, its style\'s: BALANCED keeps a 4-2-2 a 4-2-2), their forwards conserving, WIDE -- in a new career and a saved one');
+ok(cx.par === '3-2-3 3-3-2 line {"atk":1.18,"def":1} 3-3-2 4-2-2' && cx.back === '3-3-2 line 1.18', 'in a career, Paris Eiffel as they\'re set -- their 3-3-2 without the ball (put in another shape, its style\'s: BALANCED keeps a 4-2-2 a 4-2-2), their forwards conserving, WIDE -- in a new career and a saved one');
 ok(cx.jv === true && cx.moved === true, 'in a career Paul Jolla is at Bergamont Juvenile, and a career saved with him at Ashton Town sees him go there when it\'s loaded');
 
 process.exitCode = rep.finish() ? 1 : 0;

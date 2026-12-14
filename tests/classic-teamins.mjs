@@ -1,9 +1,9 @@
 // FOOTBALL CLASSIC, THE TEAM'S INSTRUCTIONS (v112: they replace every man's -- every spot's -- own). WITHOUT THE BALL: the
 // defensive line and the line of engagement (dragged on the lines' own little pitch: in range, never closer than 14 m),
 // which line stands on the line of engagement (the forwards, the midfield between them and the back line; or the
-// midfield, the forwards ahead of it), what the back line does about a runner (HOLD THE LINE, OFFSIDE TRAP, FOLLOW
+// midfield, the forwards ahead of it; v315 not set any more, the style's: COUNTER-ATTACK's the midfield), what the back line does about a runner (HOLD THE LINE, OFFSIDE TRAP, FOLLOW
 // RUNNERS, PRESS UP), how the back and middle lines go into a man (STAY IN FRONT, BALANCED, TACKLE), and what the forwards
-// do (CONSERVE, DEFEND THE LINE, PRESS UP). (v161: nothing WITH IT any more -- how far each line went forward and what
+// do (DEFEND THE LINE, PRESS UP; v315: CONSERVE gone). (v161: nothing WITH IT any more -- how far each line went forward and what
 // the wide men looked for: with the ball a side plays to its style, and its men to theirs.) A style picked sets its own -- and how the side plays out from the back is its style's (v116: no BUILD-UP to set). Here: the lines' rules; where the block stands for them; the
 // panel on the smallest phones; and computer v computer matches (every man on the computer, a virtual clock), one side
 // told one thing and then another, the other side on its defaults. On a copy of the game that lets the test reach it.
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, gkHold:()=>gkHold, ball:()=>ball, now:()=>simNow, atkOf, heldBy, FW, MK, YC, over:()=>matchOver, setStyle, buildOfStyle, TI:()=>TI, TAC, tiDefault, tiLines, tiSet, tiPosture, own, setControlled, SIT:()=>SIT,\n'
-  + '    setTI:(t,o)=>{ setTI(t,Object.assign(tiDefault(TAC[t].style),o)); }, block:t=>{ blockCache[t]=null; return defBlock(t); }, seen:(t,x,y)=>{ const e=seenBall(t); e.x=x; e.y=y; },\n'
+  + '    setTI:(t,o)=>setTI(t,Object.assign(tiDefault(TAC[t].style),o)), block:t=>{ blockCache[t]=null; return defBlock(t); }, seen:(t,x,y)=>{ const e=seenBall(t); e.x=x; e.y=y; },\n'
   + '    freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; kickT=0; kickBy=null; kickTo=null; restartInfo=null; for(const t of ["G","R"]) Object.assign(pressSt[t],{until:-9,cd:-9,t:-1,on:false,swarm:-9,lastU:null}); },\n'   // (v136: the press\'s memory of the ball cleared too -- a side could be pressing by chance)
   + '    hold:kp=>{ kp.mode="hold"; kp.holdT=1.0; kp.heldT=0; kp.x=kp.homeX; kp.y=YC; gkHold=kp; ball.ownedBy=null; ball.dribbler=null; ball.intendedRcv=null; ball.x=kp.x-kp.side*18; ball.y=kp.y; ball.z=6; ball.vx=ball.vy=ball.vz=0; }};\n  const LAB_TITLE=');
 patch('\n    draw();\n', '\n    if(!window.__noDraw) draw();\n');
@@ -47,8 +47,10 @@ const R = await page.evaluate(() => { const T = window.__T, L = (o, k) => { cons
   out.noBuild = !('build' in T.tiDefault('control')) && !('build' in T.tiDefault('direct'));
   // the block with the ball far off (their keeper's end), each way of standing on the line of engagement
   T.freeze(); const atk = T.atkOf('G'), far = atk > 0 ? T.FW - 60 : 60, m = u => +(u / T.MK).toFixed(1);
-  const at = o => { T.setTI('G', o); T.seen('G', far, T.FW / 2 > 0 ? 765 : 765); const B = T.block('G'); return [m(B.uD), m(B.uM), m(B.uF)]; };
-  out.block = { fwd: at({ dl: 30, loe: 56 }), mid: at({ dl: 30, loe: 56, eng: 'mid' }), midPress: at({ dl: 30, loe: 56, eng: 'mid', aline: 'press' }), deep: at({ dl: 18, loe: 36 }), high: at({ dl: 46, loe: 70 }) };
+  const at = (o, sty) => { const was = T.TAC.G.style; T.TAC.G.style = sty; T.setTI('G', o); T.TAC.G.style = was;   // (v315: the style holds ENGAGE WITH)
+    T.seen('G', far, T.FW / 2 > 0 ? 765 : 765); const B = T.block('G'); return [m(B.uD), m(B.uM), m(B.uF)]; };
+  out.block = { fwd: at({ dl: 30, loe: 56 }, 'neutral'), mid: at({ dl: 30, loe: 56, eng: 'mid' }, 'counter'), midPress: at({ dl: 30, loe: 56, eng: 'mid', aline: 'press' }, 'counter'), deep: at({ dl: 18, loe: 36 }, 'neutral'), high: at({ dl: 46, loe: 70 }, 'neutral') };
+  out.engKept = T.setTI('G', { dl: 30, loe: 56, eng: 'mid' }).eng;   // (and kept only with its style: here BALANCED's, the forwards)
   out.posture = ['neutral', 'gegen', 'counter'].map(s => { T.setStyle('G', s); return T.TAC.G.def; });
   return out; });
 info('lines: ' + JSON.stringify(R.lines) + ' -- styles: ' + JSON.stringify(R.styles) + ' -- block (back, middle, first, m): ' + JSON.stringify(R.block));
@@ -58,8 +60,8 @@ ok(R.noBuild && R.styles.neutral === '32/54/fwd/line/bal/mixed' && R.styles.gege
   'a style picked sets its own: BALANCED a mid block, GEGENPRESS high and at them, COUNTER-ATTACK a little deep with the midfield on its line (v204: where DIRECT COUNTER sat at 20 and 34); and plays out from the back its way, no BUILD-UP to set -- CONTROL short, DIRECT long, the rest mixed: ' + JSON.stringify(R.styles));
 const near = (a, b, e) => Math.abs(a - b) <= (e || 0.6);
 ok(near(R.block.fwd[0], 30) && near(R.block.fwd[2], 56) && near(R.block.fwd[1], 43) && near(R.block.mid[1], 56) && near(R.block.mid[2], 62) && near(R.block.midPress[2], 66.5)
-   && near(R.block.deep[0], 18) && near(R.block.deep[2], 36) && near(R.block.high[0], 46) && near(R.block.high[2], 70),
-  'the block, the ball far off: the back line on its line, the forwards on the line of engagement and the midfield halfway (' + R.block.fwd + '); the midfield on it, the forwards a few yards ahead (' + R.block.mid + '), further told to PRESS UP (' + R.block.midPress + ')');
+   && near(R.block.deep[0], 18) && near(R.block.deep[2], 36) && near(R.block.high[0], 46) && near(R.block.high[2], 70) && R.engKept === 'fwd',
+  'the block, the ball far off: the back line on its line, the forwards on the line of engagement and the midfield halfway (' + R.block.fwd + '); the midfield on it, the forwards a few yards ahead (' + R.block.mid + '), further told to PRESS UP (' + R.block.midPress + '); v315 the midfield only with a COUNTER-ATTACK, a BALANCED side\'s forwards (' + R.engKept + ')');
 ok(R.posture.join() === 'neutral,press,lowblock', 'and the old code\'s posture follows them: ' + R.posture.join(', '));
 
 // --- A MAN SITTING ON IT beyond their line: yours, 12 m out from our goal, stood still on the ball -- they wait at their line
@@ -132,7 +134,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   const f = await pg.evaluate(() => { const R = document.querySelector('#mtacOv .tbRight'), P = R.querySelector('.tiPanel'), all = [...R.querySelectorAll('.tiOpt, .tiPitch, .tiNote')];
     const r0 = R.getBoundingClientRect(); return { rows: P ? P.querySelectorAll('.tiRow').length : 0, pitch: !!R.querySelector('.tiPitch'), fits: R.scrollHeight <= R.clientHeight + 1,
       inside: all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= r0.bottom + 1 && r.right <= innerWidth + 1; }) }; });
-  ok(f.rows === 6 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the lines' pitch and its ${f.rows} rows, all of it on the screen`);
+  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the lines' pitch and its ${f.rows} rows (v315: no ENGAGE WITH), all of it on the screen`);
   await ctx.close();
 }
 

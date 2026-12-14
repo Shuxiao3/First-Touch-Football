@@ -192,7 +192,7 @@ const rows = await page.evaluate(() => { const T = window.__T, r = f => { const 
   return { w: r('3-2-3'), wm: r('3-3-2'), none: r('4-2-2'), def: (() => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'def', 'mti', false, null, '', T.tiHas('3-2-3')); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); })() }; });
 ok(rows.w === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && rows.wm === 'WIDE MIDS,DEF OVERLAP' && rows.none === 'DEF OVERLAP',
   `WITH THE BALL, the rows by the shape: wingers (3-2-3) ${rows.w}; wide midfielders (3-3-2) ${rows.wm}; neither (4-2-2) ${rows.none}`);
-ok(rows.def === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT', 'WITHOUT: ' + rows.def);
+ok(rows.def === 'DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT', 'WITHOUT (v315: no ENGAGE WITH, it comes with the style): ' + rows.def);
 const sty = await page.evaluate(() => { const T = window.__T; return { wing: T.tiDefault('wing').dover, counter: T.tiDefault('counter').dover, neutral: T.tiDefault('neutral').dover, fs: T.tiDefault('gegen').fsprint }; });
 ok(sty.wing === 'build' && sty.counter === 'never' && sty.neutral === 'final' && sty.fs === 'sprint', 'a style picked sets its overlap: WING PLAY ' + sty.wing + ', COUNTER-ATTACK ' + sty.counter + ', the rest ' + sty.neutral + '; the forwards SPRINT by default');
 

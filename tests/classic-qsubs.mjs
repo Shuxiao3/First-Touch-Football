@@ -156,7 +156,7 @@ if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="
 // (v274) GAMEPLAN's Selection, v311 its Team sheet, v312 its pitch: the nine on it, THE BENCH in the dock under it, QUICK SUBS a
 // chip there popping up the three. + ADD and a man of each (the pitch and the bench, either first) into the next free one,
 // the three popping up again; a quick sub tapped, its
-// pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF,
+// pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF (v315: AUTO, a switch beside EITHER / BOTH on top),
 // REMOVE, DONE (no CHANGE); a row moved, the order changed
 await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v311: the Team sheet; Selection before)
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
@@ -166,10 +166,12 @@ const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
   can: document.querySelectorAll('#bpBody .shPf .shTile.qpCan').length + '/' + document.querySelectorAll('#bpBody .shDockL .shTile.qpCan').length,
   mode: !!document.querySelector('#bpBody .shDock [data-mg="qpmode"]'), off: document.querySelectorAll('#bpBody .shPf .shTile.qpOn').length, lit: document.querySelectorAll('#bpBody .shDockL .shTile.qpOn').length,
   paired: document.querySelectorAll('#bpBody .shDockL .shTile.paired').length, at: window.__K.ev('MGUI.qpAt'),
-  pop: (document.querySelector('#bpBody .gpPop[data-mg="qpclose"] .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpTog')].map(e => e.textContent).join(),
+  pop: (document.querySelector('#bpBody .gpPop[data-mg="qpclose"] .gpPopHd') || {}).textContent || '', togs: [...document.querySelectorAll('#bpBody .gpPop .gpPopRow:not(.gpTogs) .gpSw[role="switch"]')].map(e => e.classList.contains('on') && e.getAttribute('aria-checked') === 'true' ? 'ON' : 'OFF').join(),   // (v315: a switch each, not ON / OFF)
+  order: [...document.querySelectorAll('#bpBody .gpPop .gpPopRow')].map(r => r.classList.contains('gpTogs') ? [...r.querySelectorAll('.gpSwW')].map(e => e.textContent).join('/') : (r.querySelector('.gpPopL') || {}).textContent).join(' | '),
+  bothOff: !!document.querySelector('#bpBody .gpPop .gpBoth.off .gpSw:disabled'),
   both: [...document.querySelectorAll('#bpBody .gpPop .gpBoth .gpSwW')].map(e => e.textContent + (e.classList.contains('lit') ? '*' : '')).join() + (document.querySelector('#bpBody .gpPop .gpBoth') && !document.querySelector('#bpBody .gpPop .gpBoth .gpSw[role="switch"]') ? ' (no switch)' : ''),   // (v314: EITHER, a switch, BOTH)
   auto: (e => e ? (e.classList.contains('on') && e.getAttribute('aria-checked') === 'true' ? 'ON' : 'OFF') : '')(document.querySelector('#bpBody .gpPop .gpAuto .gpSw[role="switch"]')),   // (v314: MAKE IT BY ITSELF a switch, no line after it)
-  words: (e => e ? (/SUGGEST IT WHEN/.test(e.textContent) ? 'SUGGEST ' : '') + (e.querySelector('.gpPopX') ? 'LINE' : '') : '')(document.querySelector('#bpBody .gpPop .gpPopC')),
+  words: (e => e ? (/SUGGEST IT WHEN/.test(e.textContent) ? 'SUGGEST ' : '') + (/MAKE IT BY ITSELF|ALWAYS FIRST/.test(e.textContent) ? 'OLD ' : '') + (e.querySelector('.gpPopX, .gpTog') ? 'LINE' : '') : '')(document.querySelector('#bpBody .gpPop .gpPopC')),
   foot: [...document.querySelectorAll('#bpBody .gpPop[data-mg="qpclose"] .gpPopFoot button')].map(e => e.textContent).join() }));   // (v285: the foot REMOVE and DONE)
 const ids = await pc.evaluate(() => { const d = __MG.d, lu = __MG.ensureLineup(d), R = d.roster, bn = lu.bench.slice(0, 5).map((ri, i) => ({ ri, k: 10 + i - 1, gk: R[ri].role === 'GK' }));
   return { x: lu.atk.map(i => R[i].id), xri: lu.atk, b: bn.filter(x => !x.gk).map(x => R[x.ri].id), bk: bn.filter(x => !x.gk).map(x => x.k), gk: (bn.find(x => x.gk) || {}).k }; });
@@ -193,21 +195,21 @@ ok(Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 
 ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T4.head === '3 OF 3' && !T4.rows.includes('-') && T4.chip === '3 OF 3'
    && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
   '...the bench first, then the pitch: just the same, into the next free one; a third, and no + ADD left (' + T4.chip + ')');
-// the pop-up: QS2 tapped -- nothing set (ALWAYS FIRST ON THE LIST); his stamina ON (70%), down a step; the match ON (60′), up a step; BOTH
+// the pop-up: QS2 tapped -- nothing set (EITHER / BOTH greyed); his stamina ON (70%), down a step; the match ON (60′), up a step; BOTH
 await pop(1); const P0 = await tab();
 await mg('qpst'); await mg('qpstd', '[data-d="-1"]'); await mg('qpmn'); await mg('qpmnd', '[data-d="1"]'); const P1 = await tab();
 await mg('qpboth', '[data-v="1"]'); const P2 = await tab();
 await mg('qpauto'); const PA = await tab(); await mg('qpclose'); const PAr = (await tab()).rows[1]; await pop(1); await mg('qpauto'); const PB = await tab();   // (v312: the three are under the pop-up: AUTO read with it shut)   // (v285: MAKE IT BY ITSELF on, and off again)
 await mg('qpclose'); const P3 = await tab();
 const qp2 = JSON.parse(P3.plan)[1];
-info('the pop-up: ' + JSON.stringify({ P0: [P0.pop, P0.togs, P0.auto, P0.words, P0.foot], P1: [P1.togs, P1.both, P1.words], P2: P2.both, PA: [PA.togs, PA.auto, PAr], row: P3.rows[1], qp2 }));
-ok(/^QUICK SUB 2/.test(P0.pop) && P0.togs === 'OFF,OFF' && P1.togs === 'ON,ON' && P1.both === 'EITHER*,BOTH' && P2.both === 'EITHER,BOTH*' && !P3.pop
-   && qp2.st === 0.65 && qp2.min === 65 && qp2.both === true && / ≤65% & 65′$/.test(P3.rows[1]) && P0.words === '' && P1.words === '',
-  'a quick sub tapped: its pop-up -- his stamina under (70%, a step down: 65%) and the match past (60′, a step on: 65′), each ON or OFF, no SUGGEST IT WHEN over them (v314); with both on, EITHER or BOTH on a switch (v314; two buttons before); DONE, and the row says so (' + P3.rows[1] + ')');
+info('the pop-up: ' + JSON.stringify({ P0: [P0.pop, P0.togs, P0.order, P0.bothOff, P0.auto, P0.words, P0.foot], P1: [P1.togs, P1.both, P1.bothOff, P1.words], P2: P2.both, PA: [PA.togs, PA.auto, PAr], row: P3.rows[1], qp2 }));
+ok(/^QUICK SUB 2/.test(P0.pop) && P0.order === 'EITHER/BOTH/AUTO | HIS STAMINA UNDER | THE MATCH PAST' && P0.togs === 'OFF,OFF' && P0.bothOff && P1.togs === 'ON,ON' && !P1.bothOff
+   && P1.both === 'EITHER*,BOTH' && P2.both === 'EITHER,BOTH*' && !P3.pop && qp2.st === 0.65 && qp2.min === 65 && qp2.both === true && / ≤65% & 65′$/.test(P3.rows[1]) && P0.words === '' && P1.words === '',
+  'a quick sub tapped: its pop-up -- on top one row of switches, EITHER / BOTH and AUTO (v315), then his stamina under (70%, a step down: 65%) and the match past (60′, a step on: 65′), each with a switch (v315; ON / OFF buttons before); EITHER / BOTH greyed till both are on, then a switch; no SUGGEST IT WHEN (v314); DONE, and the row says so (' + P3.rows[1] + ')');
 { const q = JSON.parse(PA.plan)[1], q2 = JSON.parse(PB.plan)[1];
   ok(P0.auto === 'OFF' && P0.foot === 'REMOVE,DONE' && PA.togs === 'ON,ON' && PA.auto === 'ON' && PA.words === '' && q.auto === true && / · AUTO$/.test(PAr)
      && PB.auto === 'OFF' && !('auto' in q2),
-    'MAKE IT BY ITSELF a switch, off, and on (v314: no AT THE NEXT BREAK / YOU TAP IT after it; v285 an ON/OFF button), the row says AUTO (' + PAr + '); off again, gone from the plan; the foot REMOVE and DONE, no CHANGE'); }
+    'AUTO a switch, off, and on (v315: AUTO, beside EITHER / BOTH; v314 MAKE IT BY ITSELF; v285 an ON/OFF button), the row says AUTO (' + PAr + '); off again, gone from the plan; the foot REMOVE and DONE, no CHANGE'); }
 await pop(2); await mg('qpdel'); const T5 = await tab();
 ok(T5.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, qp2]) && T5.rows[2] === '-' && !T5.pop, 'REMOVE: the third gone, its row free again');
 // a row carried onto another: the order changes (v311: the three tiles may sit side by side)

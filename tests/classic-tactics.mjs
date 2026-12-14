@@ -127,15 +127,15 @@ ok(d.roster[d.lineup.gk].role === 'GK', 'BEST 9 (v312: over the pitch\'s far sta
 // and the overlaps). v311: a tab of their own, INSTRUCTIONS. v313: on the pitch -- the nine as dots, a sheet over the half
 // they aren't about (WITH BALL over ours, WITHOUT over theirs) with a row of choices each, the one picked lit, a row the
 // shape has no men for greyed; the lines (without the ball the defensive line and the line of engagement: in range, never
-// closer than 14 m; with it the back line's top) dragged on the pitch, or by their tags; under it the note of the last row
-// touched. Kept with the career, a style's own when it's picked. (v285-v310: in TACTICS' right column, a man tapped his
+// closer than 14 m; with it the back line's top) dragged on the pitch, or by their tags; v315: under the pitch a rail with
+// the lines' tags, which drags them where the sheet covers them (no note, no ENGAGE WITH row: it comes with the style). Kept with the career, a style's own when it's picked. (v285-v310: in TACTICS' right column, a man tapped his
 // card in their place; v311-v312 two columns of ‹ value › rows beside two small pitches)
 const panel = () => page.evaluate(() => { const B = document.querySelector('#bpBody .shI'); if(!B) return null;
   const rows = [...B.querySelectorAll('.shShRows .shTi')], lbl = r => r.querySelector('.shTiL > span').textContent;
   return { head: B.querySelector('.shShHd > span').textContent, seg: (B.querySelector('.shShSeg .tplSegB.lit') || {}).textContent, ph: B.querySelector('.shPf').dataset.shlines,
     rows: rows.filter(r => !r.classList.contains('off')).map(lbl), off: rows.filter(r => r.classList.contains('off')).map(lbl),
     on: [...B.querySelectorAll('.shOpt.on[data-cti]')].map(b => b.dataset.cti + '=' + b.dataset.v), tags: [...B.querySelectorAll('.shTg[data-shtag]')].map(n => n.textContent.replace(' ⇆', '')),
-    dots: B.querySelectorAll('.shDot').length, note: (B.querySelector('.shTipBox') || {}).textContent || '', men: B.querySelectorAll('.shTile, .shPop').length, best: !!B.querySelector('[data-mg="best8"]') }; });
+    dots: B.querySelectorAll('.shDot').length, rail: [...B.querySelectorAll('.shRail .shRlTg')].map(n => n.textContent.replace(' ⇆', '')), gone: B.querySelectorAll('.shTipBox, .shReset, [data-cti="eng"]').length, men: B.querySelectorAll('.shTile, .shPop').length, best: !!B.querySelector('[data-mg="best8"]') }; });
 // a choice tapped: lit once it's taken
 const setTi = async (k, v) => { const b = await page.$(`#bpBody .shI .shOpt[data-cti="${k}"][data-v="${v}"]`); if(!b) return false; await b.click(); await page.waitForTimeout(80);
   return !!(await page.$(`#bpBody .shI .shOpt.on[data-cti="${k}"][data-v="${v}"]`)); };
@@ -151,7 +151,7 @@ const w1 = await setTi('wmove', 'feet'), w2 = await setTi('dover', 'build'); d =
 ok(w1 && w2 && d.ti.wmove === 'feet' && d.ti.dover === 'build', 'with the ball, set and kept with the career: WINGER RUNS ' + d.ti.wmove + ', DEF OVERLAP ' + d.ti.dover);
 await page.click('#bpBody .shI .shShSeg [data-ctphase="def"]'); await page.waitForTimeout(150);
 pn = await panel();
-ok(pn && pn.seg === 'WITHOUT' && pn.ph === 'def' && String(pn.rows) === 'ENGAGE WITH,DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT' && !pn.off.length,
+ok(pn && pn.seg === 'WITHOUT' && pn.ph === 'def' && String(pn.rows) === 'DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT' && !pn.off.length,
   'WITHOUT: ' + (pn && pn.rows.join(', ')));
 ok(String(pn.tags) === 'DEF 46 m,ENGAGE 68 m' && pn.on.includes('dtk=tackle') && pn.on.includes('mtk=tackle') && pn.on.includes('aline=press'), 'GEGENPRESS picked, its instructions came with it: ' + pn.tags.join(', ') + ' -- ' + pn.on.join(' '));
 // the lines dragged (v313: on the pitch, or by a line's tag, which may sit off it, clear of the sheet): the line of engagement
@@ -168,9 +168,9 @@ await dragLine('loe', -34, true); d = await save(); const l3 = [d.ti.dl, d.ti.lo
 pn = await panel();
 ok(l1[0] === 46 && Math.abs(l1[1] - 74) <= 1 && l2.join() === '50,' + l1[1] && l3.join() === '50,64' && String(pn.tags) === 'DEF 50 m,ENGAGE 64 m',
   'the lines dragged: the line of engagement up by its tag (' + l1 + '), the back line up into it on the pitch stopping at its highest (' + l2 + '), the line of engagement down into it stopping 14 m short (' + l3 + ')');
-await setTi('eng', 'mid'); await setTi('dline', 'trap'); await setTi('dtk', 'front');
+await setTi('dline', 'trap'); await setTi('dtk', 'front');
 pn = await panel();
-ok(/^DEF TACKLES · /.test(pn.note), 'the note under the pitch is the last row touched: ' + pn.note.slice(0, 60));
+ok(String(pn.rail) === String(pn.tags) && !pn.gone, 'v315: no note under the pitch (nor an ENGAGE WITH row), the lines\' rail there, its tags the lines\': ' + pn.rail.join(', '));
 // back on the Team sheet a man tapped: his card pops up over it (the instructions on their own tab, as they were)
 await tab('Team sheet'); await page.click('#bpBody .shTile[data-k="5"]'); await page.waitForTimeout(80);
 const cardUp = !!(await page.$('#bpBody .shPop .shCard')); await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(60);
@@ -178,8 +178,8 @@ await tab('Instructions'); pn = await panel();
 ok(cardUp && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'a man tapped on the Team sheet: his card; back on INSTRUCTIONS the same set, the team\'s -- ' + (pn && pn.on.join(' ')));
 d = await save();
 const tiKeep = d.ti;
-ok(tiKeep.eng === 'mid' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
-  'kept with the career, and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
+ok(tiKeep.eng === 'fwd' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
+  'kept with the career (v315: ENGAGE WITH the style\'s, GEGENPRESS\'s forwards), and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
 await tab('Team sheet'); await phase('atk');   // (back to the shape with the ball)
 
