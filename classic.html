@@ -1490,6 +1490,7 @@
   #qsDrop{ display:none; position:absolute; top:calc(100% + 6px); left:0; width:256px; padding:6px; box-sizing:border-box; flex-direction:column; gap:4px;
     background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); z-index:6; }
   #qsWrap.open #qsDrop{ display:flex; animation:qsDrop .12s steps(3) both; }
+  #qsWrap.open{ z-index:8; }   /* (v322: the open box sits over the SKILL, SHOOT and CROSS buttons, which are z-index 6 and later on the page) */
   @keyframes qsDrop{ from{ transform:translateY(-6px); opacity:0; } to{ transform:none; opacity:1; } }
   #qsDrop .qsHd{ display:flex; align-items:center; gap:8px; height:24px; padding:0 0 0 8px; border-radius:var(--rS); background:var(--well); }
   #qsDrop .qsHd b{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--acc); }
