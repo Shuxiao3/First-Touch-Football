@@ -653,6 +653,18 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE BREAK, AS COACHED (v328).** From the Coaching the Attack sheet. On a break the two men nearest the man on the
+  ball (not the back line) now run with him at a sprint, level with the ball, each in his own lane about 13 m off him:
+  one each side of him when there are two. They never run offside: they stop short of the last defender, or of the ball
+  once it's past him. Before, they kept their places in the shape, 15 to 20 m behind the ball, and the man on the ball
+  ran on his own.
+  - **The ball into the space ahead:** a man running with a break gets the pass played into the space ahead of him while
+    he's still up to 12 m short of their last man. Before, it went to his feet until he was level with that man.
+  - **The diagonal:** his runners all on one side of him and a defender in front, the man on the ball bends his run away
+    from them, and the gap that opens is where that pass goes. With a runner each side, or when he's the wider man, he
+    goes straight on.
+  - In 60 breaks played out against the computer's defending (2 v 1 and 3 v 2), the man running with him got the ball
+    in 34 (5 before), and the breaks ended in 16 goals (13 before), 36 shots (31) and 20 balls lost (26).
 - **SHIELDING TIRES YOU, AND A TIRED MAN IS WEAKER (v327).** Shielding the ball (SKILL held, the stick left alone)
   counted as standing still, so a man got his breath back while he did it. Now it costs him a little: four tenths of
   what running with the ball costs, about 1% to 1.6% of his bar a second by his Stamina. Standing with the ball without
@@ -4658,6 +4670,18 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v328: the break's runners.** planBreak(S, c, atk, U, uol, mates), before teamPlan, runs after the near-ball
+  spaceNear step when SP.brk, not kpPhase or boxPhase, not the keeper's ball or a restart, and the man on the ball more
+  than BRK_SUP.box (22 m) from their goal line; otherwise S.brkC is cleared. BRK_SUP {n 2, reach 30, gap 13, minGap 9,
+  lead 1, look 0.5, onside 1.5, line 4, box 22}: the n nearest outfielders not in the back line (roleIn atk DEF) within reach m get job BREAK, sprint,
+  at U(c) + look x his speed upfield + lead, capped at max(uol, U(ball)) - onside; across, a lane kept in S.brkLane for
+  as long as c has it (the first man on his own side, gap m off; the second the other side; flipped when inside line m
+  of a touchline; never under minGap). JOB_PRI BREAK 7. QUICK and ALL OUT keep BREAK jobs (sprint, tr) out of their
+  spaceNear move. passLead: a through ball also when onBreak(mate.team) and the mate's within BRK_THRU (12 m) of
+  lastDefX. obCarryOpts: bSide from PLAN[team].last's BREAK runners within BRK_DIAG.near (25 m), only with one of theirs
+  in the 120 degrees ahead; none with runners both sides or the carrier more than 2 m wider than a runner; forward
+  headings (atk x ux over 0.5) away from them (uy x bSide under -0.3) x BRK_DIAG.k (1.12), into their lane (over 0.3)
+  x BRK_DIAG.into (0.85). Tests: classic-breakrun.
 - **v327: shielding's cost, and strength's legs.** strengthOf multiplies by legsOf(p), as top speed does
   ((0.78 + 0.22 x stamina) x (0.74 + 0.26 x staminaCap)); holdStrength's SHIELD_PLANT by legsOf too. stepOutfield: a
   branch before running with it, hasBall and (shieldingNow(p) or p.shieldT === simNow), drains drainCarryOf x

@@ -11100,7 +11100,10 @@
     for(const o of players){ if(o.team===mate.team||o.role==='G') continue; haveLine=true; if(atk>0 ? o.x>lastDefX : o.x<lastDefX) lastDefX=o.x; }
     const goingForward = atk*mate.vx>25 || mate.gapRun>0;          // moving goalward / committed run
     const pastLine     = haveLine && atk*(mate.x-lastDefX) > -90;  // level with / breaking beyond the last line
-    const through      = goingForward && pastLine;
+    // (v328) ON THE BREAK a man running up level with the ball gets it into the space ahead of him while he's still up to
+    // BRK_THRU m short of their last man: the ball runs him in behind (the Coaching the Attack sheet)
+    const brkThru      = onBreak(mate.team) && haveLine && atk*(mate.x-lastDefX) > -BRK_THRU*MK;
+    const through      = goingForward && (pastLine || brkThru);
     // DEFAULT: pass to the receiver's FEET (where they are now), NOT ahead of them.
     if(!through){ return {x:mate.x, y:mate.y, running:false}; }
     // THROUGH-BALL: play it into the open space ahead (goalward) that runs them in behind, carrying a
@@ -12952,6 +12955,16 @@
     // -- rather than carrying it into his run
     const ws=Math.sign(p.y-YC); let ovl=0;
     for(const q of teamOf(p.team)) if(q!==p && q.runTarget && Math.sign(q.y-YC)===ws && ws*(q.y-p.y)>0 && ws*(q.runTarget.y-p.y)>-60 && dist(q,p)<500) ovl=ws;
+    // (v328) THE BREAK'S DIAGONAL: his runners (planBreak) all on one side of him and a man of theirs in front, he bends
+    // away from them -- a run forward and away from them worth BRK_DIAG.k more, forward into their lane BRK_DIAG.into -- and
+    // the gap that opens is where the ball into the space ahead of them goes (the Coaching the Attack sheet). With a
+    // runner each side, or wider than a runner (he'd be bending out to the touchline), he goes straight on
+    let bSide=0;
+    if(onBreak(p.team) && ahead<1e9){ const J=PLAN[p.team]&&PLAN[p.team].last; let l=0, r=0;
+      if(J) for(const [q,a] of J) if(a.job==='BREAK' && q!==p && dist(q,p)<BRK_DIAG.near*MK){
+        if(Math.abs(p.y-YC)>Math.abs(q.y-YC)+2*MK){ l=r=1; break; }   // (he's the wider man: no bend out toward the touchline)
+        if(q.y<p.y) l++; else r++; }
+      bSide=l&&!r?-1:r&&!l?1:0; }
     for(let i=0;i<OB_HEAD.length;i++){
       const a=a0+OB_HEAD[i], ux=Math.cos(a), uy=Math.sin(a), far=C.atk*ux>0.3, vF=far||won?vR:vC;
       // how far he gets before anyone could be on him. THE RUN IN: toward goal, on past that to the best he could
@@ -12984,6 +12997,7 @@
       const fw=clamp(C.atk*ux,0,1); v+=C.vHere*(0.35*fw*fw*space*C.M.carry-0.03*tE);
       if((ey<110&&uy<-0.3)||(ey>FH-110&&uy>0.3)) v*=0.92;                // toward the touchline: toward trouble
       if(ovl && uy*ovl>0.25) v*=0.8;                                     // (into the overlap's lane)
+      if(bSide && C.atk*ux>0.5){ if(uy*bSide<-0.3) v*=BRK_DIAG.k; else if(uy*bSide>0.3) v*=BRK_DIAG.into; }   // (v328: THE BREAK'S DIAGONAL)
       if(p.role==='DEF'&&C.atk*(ex-FW/2)>FW*0.05&&!onBreak(p.team)) v*=0.85;   // a centre-back's job is behind it
       const isRun=run>v; if(isRun) v=run;
       if(terr){ const uE=C.atk>0?ex:FW-ex; if(C.u<FW*2/3&&uE>=FW*2/3) v*=1+TERR_IN; else if(uE<C.u) v-=C.vHere*obTerrCut(C,uE); }
@@ -13392,7 +13406,7 @@
   }
   function mkPlanState(){ return {t:-1, jobs:new Map(), last:null, lastT:-9, sup:[], supT:-9, supC:null, runs:[], runGapT:-9, ov:new Map()}; }
   const PLAN={G:mkPlanState(), R:mkPlanState()};
-  const JOB_PRI={RUN:6, SUPPORT:5, REST:4, PIVOT:4, BUILD:4, INVERT:4, NEARPOST:3, FARPOST:3, BOXMID:3, BOXBACK:3, BOXEDGE:3, BOX:3, BACKPOST:3, CUTBACK:3, LATE:3, PIN:3, TARGET:3, OVERLAP:3, UNDERLAP:3, OUTLET:3, HOLDLINE:3, SHORT:4, WIDTH:2, INSIDE:2, SECOND:2, FALSE9:2, FREE:2, HOLE:2, POCKET:1};
+  const JOB_PRI={BREAK:7, RUN:6, SUPPORT:5, REST:4, PIVOT:4, BUILD:4, INVERT:4, NEARPOST:3, FARPOST:3, BOXMID:3, BOXBACK:3, BOXEDGE:3, BOX:3, BACKPOST:3, CUTBACK:3, LATE:3, PIN:3, TARGET:3, OVERLAP:3, UNDERLAP:3, OUTLET:3, HOLDLINE:3, SHORT:4, WIDTH:2, INSIDE:2, SECOND:2, FALSE9:2, FREE:2, HOLE:2, POCKET:1};
   // WAITING FOR A CROSS: with the ball out wide in their third, the men going in the box -- the forwards, a midfielder
   // told to get in it, the far winger come in to the back post -- wait where a cross can find them: one man on his own in
   // the middle of the box; two, one favouring each post; three, the posts and one in the middle a little further out,
@@ -13461,6 +13475,34 @@
   const PIVOT_GAP=[320,80];   // (v132: the pivot off the back line, px: settled, and more building from the back -- see teamPlan)
   const SUP_MID=0.8;          // (v132: what a support spot 6 to 11 m ahead of the ball costs a central midfielder in the build-up: see planSupport)
   const MID_UP=10*MK;         // (v132: how far short of his spot a midfielder sprints to it, building up: see teamPlan)
+  // (v328) THE BREAK, from the Coaching the Attack sheet: the BRK_SUP.n men nearest the man on the ball (BRK_SUP.reach m),
+  // not the back line, run with him at a sprint, level with the ball (BRK_SUP.lead m on from where it'll be in
+  // BRK_SUP.look s) and never offside (BRK_SUP.onside m short of their last man, or of the ball past him), each in his
+  // own lane BRK_SUP.gap m off him: one each side for two. A runner keeps his lane for as long as the man on the ball
+  // keeps it, so when he bends away from him (BRK_DIAG) the gap between them opens and the ball into the space ahead of
+  // him is on (BRK_THRU). Before, they kept their places in the shape, 15 to 20 m behind the ball, and the man on the
+  // ball ran on his own. (Not with the keeper's ball, at a restart, or within BRK_SUP.box m of their goal line: the box
+  // spots take over there)
+  const BRK_SUP={n:2, reach:30, gap:13, minGap:9, lead:1, look:0.5, onside:1.5, line:4, box:22};
+  const BRK_THRU=12;                                  // (v328: m short of their last man a runner on a break still gets the ball ahead of him: see passLead)
+  const BRK_DIAG={k:1.12, into:0.85, near:25};        // (v328: his runs bending away from his runners, and into their lane: see obCarryOpts)
+  function planBreak(S,c,atk,U,uol,mates){
+    if(S.brkC!==c){ S.brkC=c; S.brkLane=new Map(); }
+    const uC=U(c.x)+Math.max(0,atk*c.vx)*BRK_SUP.look, top=Math.max(uol,U(ball.x))-BRK_SUP.onside*MK;   // (onside: short of their last man, or of the ball once it's past him)
+    const cand=mates.filter(q=>q!==c && !q.isGK && roleIn(q,'atk')!=='DEF' && q.state==='normal' && Math.hypot(q.x-c.x,q.y-c.y)<BRK_SUP.reach*MK)
+      .sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).slice(0,BRK_SUP.n);
+    let first=0; const lo=BRK_SUP.line*MK, hi=FH-BRK_SUP.line*MK;
+    for(const q of cand){
+      let y=S.brkLane.get(q);
+      if(y==null){   // his lane: on his own side of the man on the ball (the second man the other side), off the touchline
+        let s=first?-first:(Math.sign(q.y-c.y)||(c.y<YC?1:-1)); y=c.y+s*BRK_SUP.gap*MK;
+        if(y<lo||y>hi){ s=-s; y=c.y+s*BRK_SUP.gap*MK; } y=clamp(y,lo,hi); S.brkLane.set(q,y); }
+      if(!first) first=Math.sign(y-c.y)||1;
+      if(Math.abs(y-c.y)<BRK_SUP.minGap*MK){ const s=Math.sign(y-c.y)||1; y=clamp(c.y+s*BRK_SUP.minGap*MK,lo,hi); }   // (not into the man on the ball's path)
+      if(q===controlled) continue;
+      S.jobs.set(q,{x:clamp(U(Math.min(uC+BRK_SUP.lead*MK, top)),40,FW-40), y, job:'BREAK', sprint:true});
+    }
+  }
   function teamPlan(team,dt){
     const S=PLAN[team]; if(S.t===simNow) return S;
     S.t=simNow; S.jobs=new Map();
@@ -13709,6 +13751,8 @@
       for(const [q,a] of S.jobs) if((a.job==='PIVOT'||a.job==='WIDTH'||a.job==='POCKET'||a.job==='INSIDE'||a.job==='SECOND'||a.job==='FALSE9'||a.job==='INVERT'||a.job==='FREE'||a.job==='HOLE') && Math.hypot(a.x-c.x,a.y-c.y)<passRangeOf(c)*1.3){
         const sp=spaceNear(q,c,a.x,a.y,atk,dt||1/60); a.x=sp.x; a.y=sp.y; }
     }
+    if(SP.brk && !kpPhase && !boxPhase && c!==gkHold && !c.isGK && !(restartT>0) && U(c.x)<FW-BRK_SUP.box*MK) planBreak(S,c,atk,U,uol,mates);   // (v328: THE BREAK)
+    else S.brkC=null;
     // on winning it back, the men going up the pitch get up there at a sprint
     // (v322) TRANSITION, with the ball, the five seconds after it's won (trWon): PATIENT, nobody sprints -- into the shape at a
     // jog; QUICK, the midfield and the forwards sprint into the open space they see (spaceNear, from their spots), the back line
@@ -13720,6 +13764,7 @@
         if(roleIn(q,'atk')==='DEF'){ if(trA==='quick'){ a.sprint=false; continue; }
           a.x=clamp(U(Math.max(U(a.x),uDp)),40,FW-40); if(U(a.x)-U(q.x)>40) a.sprint=a.tr=true; continue; }
         if(a.job==='REST') continue;
+        if(a.job==='BREAK'){ a.sprint=a.tr=true; continue; }   // (v328: the break's runners keep their lanes)
         const sp=spaceNear(q,c,U(Math.min(U(a.x)+6*MK,uOn)),a.y,atk,dt||1/60); if(U(sp.x)>=U(a.x)-2*MK){ a.x=sp.x; a.y=sp.y; }   // (up into space: never back off his spot for it)
         if(U(a.x)-U(q.x)>40||Math.hypot(a.x-q.x,a.y-q.y)>90) a.sprint=a.tr=true; } }
     else if(transitionT[team]>0) for(const [q,a] of S.jobs) if(a.job!=='REST' && a.job!=='PIVOT' && atk*(a.x-q.x)>(SP.brk?150:350)) a.sprint=true;
