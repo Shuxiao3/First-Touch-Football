@@ -653,6 +653,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SHIELDING TIRES YOU, AND A TIRED MAN IS WEAKER (v327).** Shielding the ball (SKILL held, the stick left alone)
+  counted as standing still, so a man got his breath back while he did it. Now it costs him a little: four tenths of
+  what running with the ball costs, about 1% to 1.6% of his bar a second by his Stamina. Standing with the ball without
+  shielding it still gets his breath back. And Strength now goes with his legs the way his speed does: his stamina now
+  and the ceiling the match has worn it down to. Fresh, he's at full strength; tired, about a tenth weaker; at the very
+  worst, about a third. So a tired man holds one of theirs off less well when he shields it, and a tired defender is
+  easier to barge off the ball. The computer's shield works the same way, and it no longer sprints while it shields
+  (it did, and paid a sprint's legs for it).
 - **THE COMPUTER KEEPS THE GROUND (v326).** The changes picked in the lab are in the game: A, B, D and F (from v322)
   and G. With the ball in your half the computer won't give the ground back. A ball back may drop 30 m behind the
   furthest up it's got, down to 10 m as that nears your third; once it's been in your third, no further back than 10 m
@@ -4650,6 +4658,13 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v327: shielding's cost, and strength's legs.** strengthOf multiplies by legsOf(p), as top speed does
+  ((0.78 + 0.22 x stamina) x (0.74 + 0.26 x staminaCap)); holdStrength's SHIELD_PLANT by legsOf too. stepOutfield: a
+  branch before running with it, hasBall and (shieldingNow(p) or p.shieldT === simNow), drains drainCarryOf x
+  SHIELD_DRAIN (0.4) a second, the ceiling untouched (it fell through to standing still's full recovery). The
+  computer's shield (obMove's OB-SHIELD with a man within 160 px) sets p.shieldT, and the sprint call drops p.sprint
+  for it (the critical calls had it sprinting at a quarter pace: a sprint's drain and the ceiling's wear). Tests:
+  classic-shieldstam (new).
 - **v326: the lab's pick (A, B, D, F, G).** TERR_ON true (v324's G). OB_RECYCLE_ON false: obUrge's floor after a ball
   back and obPassOpt's OB_RECYCLE[2] on another both skip, as v321 (the lab's C). AI_FT_ON false: aiTouchAim returns
   null first, as v321 (the lab's E). A, B, D and F (OB_SETTLE's ball forward first time, a ball back boxed in at its

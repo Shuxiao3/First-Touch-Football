@@ -141,8 +141,9 @@ ok(tk.length >= 4 && tk.every(a => a <= 62), 'a strong man standing with it is o
 const keen = await page.evaluate(() => { const T = window.__T, R = T.players().filter(q => q.team === 'R'), out = {};
   const st = R.find(q => q.slotAtk && q.slotAtk.pos === 'ST') || R.find(q => q.role === 'ATT'), keep = st.stats, slot = st.slotAtk;
   st.slotAtk = Object.assign({}, slot, { pos: 'ST' });   // (the centre-forward, whatever the shape)
+  const legs = [st.stamina, st.staminaCap]; st.stamina = st.staminaCap = 1;   // (v327: fresh -- tired, his strength is less: legsOf)
   for(const s of [5.5, 9]){ st.stats = Object.assign({}, keep, { strength: s }); out[s] = T.obMods(st).hold; }
-  st.stats = keep; st.slotAtk = slot; return out; });
+  st.stats = keep; st.slotAtk = slot; [st.stamina, st.staminaCap] = legs; return out; });
 info('keenness to hold it up (his position and style aside): ' + JSON.stringify(keen));
 ok(Math.abs(keen[9] / keen[5.5] - 1.6) < 0.01, 'a centre-forward of Strength 9 is 1.6 times as keen to hold it up as one of 5.5');
 

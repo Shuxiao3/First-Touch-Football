@@ -6639,7 +6639,7 @@
     return pl>0.15*il?{ix:px/pl*il, iy:py/pl*il}:{ix:0,iy:0};
   }
   const shieldingNow=c=>(!!holdMode&&holdMode.p===c&&holdMode.kind==='shield'&&ball.ownedBy===c)||guardOn(c);
-  const holdStrength=c=>strengthOf(c)+(shieldingNow(c)?SHIELD_PLANT:0);
+  const holdStrength=c=>strengthOf(c)+(shieldingNow(c)?SHIELD_PLANT*legsOf(c):0);   // (v327: planted as his legs let him)
   function shieldFrom(p){ let o=null, od=SHIELD_SEE;
     for(const q of players){ if(q.team===p.team||q.state!=='normal') continue; const d=dist(p,q); if(d<od){ od=d; o=q; } }
     return o; }
@@ -9253,6 +9253,7 @@
   const CAP_SAVE=0.9;
   // STAMINA stat -> the five stamina rates. Higher stat = less drain, faster recovery.
   function drainCarryOf(p){     return statLerp(statOf(p,'stamina',P.stamina.val),0.04,0.025); }  // jogging with the ball (a little)
+  const SHIELD_DRAIN=0.4;   // (v327) shielding it: this much of what running with it costs -- 0.016 a second at Stamina 1, 0.01 at 10
   function drainSprintOf(p){    return statLerp(statOf(p,'stamina',P.stamina.val),0.18,0.08); }   // sprint, no ball
   function drainSprintBallOf(p){return statLerp(statOf(p,'stamina',P.stamina.val),0.19,0.09); }   // sprint + ball (a touch more)
   function staminaRecOf(p){     return statLerp(statOf(p,'stamina',P.stamina.val),0.30,0.60); }   // recovery
@@ -9270,12 +9271,14 @@
   function trapWindowOf(p){  return statLerp(statOf(p,'ballControl',P.ballControl.val),0.10,0.20)*P.trapWin.val; }
 
   // STRENGTH stat (1..10) -> physics 0.1..1.0. per-player stats.strength overrides the team dial.
+  // (v327) AND HIS LEGS: tired, he's weaker, as he's slower -- legsOf, his stamina now and the ceiling the match has worn
+  // it down to, so 1 fresh, about 0.9 a tired man, 0.64 at the very worst
   function strengthOf(p){
     let stat;
     if(p&&p.stats&&isFinite(p.stats.strength)) stat=statOf(p,'strength',p.stats.strength);   // (v234: with his perks)
     else if(p&&p.team==='R') stat=P.strengthR.val;
     else stat=P.strengthG.val;
-    return statLerp(stat,0.1,1.0);
+    return statLerp(stat,0.1,1.0)*(p?legsOf(p):1);
   }
   // DRIBBLING stat (1..10) -> ball-carry penalties (fraction of speed/accel/agility lost while
   // carrying). Endpoints: speed 1=>0.2 / 10=>0.05; accel 1=>0.4 / 10=>0.1; agility 1=>0.6 / 10=>0.2.
@@ -13310,6 +13313,7 @@
     const d=C.presser;
     if(aiSombrero(p,d,C)){ p.dbgTag='OB-SKILL'; return {ix:0,iy:0}; }     // (the move takes it from here: skillStep)
     if(d&&C.prD<160){
+      p.shieldT=simNow;                                                   // (v327: shielding it -- it tires him: SHIELD_DRAIN)
       const ax=p.x-d.x, ay=p.y-d.y, al=Math.hypot(ax,ay)||1;
       // his back to the man on him -- turning to it as quickly as he reads it (Off IQ), as your shield turns (shieldTurn),
       // the ball coming round with him at the carry's rate. (It snapped there every frame, the ball spinning round him to
@@ -15316,6 +15320,11 @@
       // trying to sprint with NOTHING left -> burns into the max (cap) itself
       p.staminaCap=clamp(p.staminaCap - dt*0.035*capRate()*staminaCapDrainOf(p)*physioWear(p), 0.30, 1);
       p.stamina=0;
+    } else if(hasBall && (shieldingNow(p) || p.shieldT===simNow)){
+      // (v327) SHIELDING IT -- yours (SKILL held, the stick left alone; or guarding it after a tackle), or the computer's,
+      // his back to a man on him: holding him off is work, so it costs him a little (SHIELD_DRAIN of running with it), where
+      // standing still with it gave him his breath back
+      p.stamina=clamp(p.stamina - dt*drainCarryOf(p)*SHIELD_DRAIN, 0, p.staminaCap);
     } else if(hasBall && moving){
       // running WITH the ball (not sprinting) tires him a little -- or a quick man could sprint, ease off, and sprint
       // again the length of the pitch with it
@@ -17138,6 +17147,7 @@
         // (v322) TRANSITION PATIENT: the five seconds after it's won, nobody off the ball sprints -- a loose ball his to get aside
         if(doSprint && !carrying && !closeChase && trWon(p.team)==='patient' && heldBy() && heldBy().team===p.team) doSprint=false;
         p.sprint = reacting ? false : (doSprint && (ai.ix||ai.iy));
+        if(p.shieldT===simNow&&ball.ownedBy===p) p.sprint=false;   // (v327: shielding it, his back to a man on him, he doesn't sprint -- the calls above had him, and his shield cost him a sprint's legs)
         if(!reacting) p.preTouchAi=ai;
         stepOutfield(p,ai.ix,ai.iy,dt);
       }
