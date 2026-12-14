@@ -23,7 +23,7 @@ patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keep
 patch("    mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots');\n", "    mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots'); window.__acc=accMul; if(window.__shot) window.__shot(p, p.state==='slide'?'sliding finish':ball.ownedBy===p?'after his touch':'first time');\n");
 patch("    lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;\n  }", "    lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;\n    if(window.__shot) window.__shot(p,'header');\n  }");
 patch("    startSlideShot(p,A.x,A.y); return true;\n", "    if(window.__aiss) window.__aiss(p); startSlideShot(p,A.x,A.y); return true;\n");
-patch("e=u*Math.abs(u)*statLerp(", "e=window.__sserr!==undefined?window.__sserr:u*Math.abs(u)*statLerp(");   // (his timing, pinned by a scene)
+patch("const e=(Math.random()*2-1)*statLerp(", "const e=window.__sserr!==undefined?window.__sserr:(Math.random()*2-1)*statLerp(");   // (his timing, pinned by a scene)
 patch("if(inOffsidePos(p)||Math.random()>statLerp(", "if(inOffsidePos(p)||(window.__keen===undefined?Math.random():window.__keen)>statLerp(");   // (the look's roll, pinned by a scene)
 patch("    p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;", "    if(window.__slide) window.__slide(p); p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;");
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-loose-')), 'classic.html');

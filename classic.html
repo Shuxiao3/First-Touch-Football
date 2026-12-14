@@ -10098,10 +10098,10 @@
   // in the middle), and none of his own will get there first on his feet. He looks every AI_SS_LOOK s, and goes for it on
   // a look AI_SS_KEEN[0] of the time at Off IQ 1 to AI_SS_KEEN[1] at 10. (Before v321 only your man ever did.)
   // HIS TIMING: he reads where it'll be only so well. He goes in where the ball will be up to AI_SS_ERR[0] s off at Off IQ
-  // 1 (AI_SS_ERR[1] at 10), early or late at random, mostly only a little off (the square of a random fraction of it): a
-  // little off, he still gets a foot to it but scuffs it (his shot's accuracy down by as much as AI_SS_SCUFF); well off,
-  // it's past him or he's gone in front of it, and he's on the ground with nothing. Late is the worse: at full stretch a
-  // twentieth of a second late and it's past him, where he can be early by a sixth and still meet it.
+  // 1 (AI_SS_ERR[1] at 10), early or late, any amount up to that alike: a little off, he still gets a foot to it but
+  // scuffs it (his shot's accuracy down by as much as AI_SS_SCUFF); well off, it's past him or he's gone in front of it,
+  // and he's on the ground with nothing. Late is the worse: at full stretch a twentieth of a second late and it's past
+  // him, where he can be early by a sixth and still meet it.
   const AI_SS_XG=0.08, AI_SS_LOOK=0.1, AI_SS_KEEN=[0.25,0.7], AI_SS_ERR=[0.24,0.1], AI_SS_SCUFF=0.5;
   function aiSlideShot(p){
     if(p===controlled||LAB.on||practice||p.state!=='normal'||p.tackleCd>0||ball.ownedBy||gkHold||restartOn()||ball.z>30) return false;
@@ -10113,7 +10113,7 @@
     if(inOffsidePos(p)||Math.random()>statLerp(iq,AI_SS_KEEN[0],AI_SS_KEEN[1])) return false;
     const S=slideShotFor(p); if(!S||obXg0(S.x,S.y,gx)<AI_SS_XG) return false;
     for(const q of players) if(q!==p&&q.team===p.team&&q.state==='normal'&&meetTimeOf(q,controlROf(q)+ball.r+4,sprintSpeedOf(q)*0.9,0.15)<=S.t+0.1) return false;   // (one of ours gets there on his feet)
-    const u=Math.random()*2-1, e=u*Math.abs(u)*statLerp(iq,AI_SS_ERR[0],AI_SS_ERR[1]), A=e?ballAt(Math.max(0,S.t+e)):S;   // (his timing: early, e > 0, or late)
+    const e=(Math.random()*2-1)*statLerp(iq,AI_SS_ERR[0],AI_SS_ERR[1]), A=e?ballAt(Math.max(0,S.t+e)):S;   // (his timing: early, e > 0, or late)
     p.ssScuff=1-AI_SS_SCUFF*Math.min(1,Math.abs(e)/AI_SS_ERR[0]);
     startSlideShot(p,A.x,A.y); return true;
   }
