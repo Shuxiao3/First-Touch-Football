@@ -628,9 +628,8 @@ for(const [w, h] of SIZES){
   const i0 = await ins(); await page.tap('#bpBody .shTi[data-tirow="dover"] .shOpt.on'); await page.waitForTimeout(120); const i1 = await ins();
   ok(i0.rows === 5 && i0.dover && i0.dots === 9 && i0.sheet && i0.rail === 1 && !i0.gone && !i0.six && i1.rail === 1 && !i1.gone && i1.rows === i0.rows,
     'the team\'s instructions on their own tab (v311): v313 the nine as dots on the pitch, the sheet WITH BALL over it (' + i0.rows + ' rows, DEF OVERLAP among them), no ratings; v315 no note, tapped or not, the rail with BACK LINE UP TO under the pitch');
-  await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
   // (v311: the tactics pitch's tokens -- their room, their faces, no box for the other phase's man -- gone with it; v312 the pitch's tiles in their place)
-  await page.tap('[data-tdrop="style"]'); await page.waitForTimeout(100);
+  await page.tap('#bpBody .shPlan [data-tdrop="style"]'); await page.waitForTimeout(100);   // (v315: STYLE under the TACTICS pitch; v313-v314 the Team sheet dock's PLAN)
   const opts = await page.$$eval('.tbMenu .tbOpt', ns => ns.map(n => ({ t: n.textContent, i: n.querySelectorAll('i').length }))), offMenu = await onScreen(page, ['.tbMenu .tbOpt']);
   ok(opts.length === 6 && opts.every(o => !o.i) && !offMenu.length, 'the style menu: six names (v204: one COUNTER-ATTACK), no descriptions, all of it on the screen (' + opts.map(o => o.t).join(', ') + ')' + (offMenu.length ? ' -- ' + offMenu[0] : ''));
   await ctx.close(); }
