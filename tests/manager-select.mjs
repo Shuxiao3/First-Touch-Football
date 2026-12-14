@@ -57,21 +57,31 @@ const drag = async (a, b) => { const at = async k => { const sel = await selAt(k
   await page.waitForTimeout(30);
   const lit = await K(`(()=>{ const L=selList(ensureLineup(CAREER.data)); return [...document.querySelectorAll('#bpBody .selRow.dropOver, #bpBody .selRow.dropNo, #bpBody .ptk.dropOver, #bpBody .ptk.dropNo')].map(n => (n.dataset.k!=null ? n.dataset.k : L.indexOf(+n.dataset.ri)) + ' ' + (n.classList.contains('dropOver') ? 'lit' : 'red')).join(); })()`);
   await page.mouse.up(); await page.waitForTimeout(100); return lit; };
-// (v265: the bench and the men not taken each best first -- benchSort -- whatever's dropped where: a man put on the bench
-// goes to his place on it by his rating, the one he put off to his among the rest)
+// (v265: the bench and the men not taken each best first -- benchSort. v323: not while you're moving them -- each man stays
+// where he was put down, the other where he went -- till you're off the team sheet: another tab, or the building left)
 const best = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), o=i=>d.roster[i].ovr||0, dn=a=>a.every((x,i)=>!i||o(a[i-1])>=o(x)); return dn(l.bench.slice(0,BENCH_N))&&dn(l.bench.slice(BENCH_N)); })()`);
 const set5 = L => L.bench.slice(0, 5).slice().sort().join(), rest = L => L.bench.slice(5).slice().sort().join();
-let L0 = await lu(); const s0 = await best(); const b1 = await drag(12, 9); let L1 = await lu(); const s1 = await best();
-ok(s0 && s1 && b1 === '9 lit' && set5(L1) === set5(L0) && rest(L1) === rest(L0),   // (the same men each side of the line, best first: two of one rating, as the copied extras can be, may stand either way round)
-   'the bench\'s fourth dragged onto its first: the man he lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
+let L0 = await lu(); const s0 = await best(); const b1 = await drag(12, 9); let L1 = await lu();
+ok(s0 && b1 === '9 lit' && L1.bench[0] === L0.bench[3] && L1.bench[3] === L0.bench[0] && L1.bench.slice(5).join() === L0.bench.slice(5).join(),
+   'the bench\'s fourth dragged onto its first: the man he lands on lit while he\'s carried, and put down the two change places -- nothing sorted while you move them (v323; v265 to v322 sorted by rating at once)');
 // (v311 to v312: the bench and the men not taken were one list or the other -- BENCH, NOT TAKEN -- a row carried over the
 // other opening it. v313: SQUAD has both side by side in one strip, so one not taken goes on the bench in a plain drag)
 const list = async () => {};   // (v315: the dock the squad alone, no SQUAD / PLAN switch)
-await list(); const b2 = await drag(14, 10); let L2 = await lu(); const s2 = await best();
-ok(s2 && b2 === '10 lit' && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
-   'the first not taken carried along SQUAD\'s strip onto the bench\'s second (v313): lit while he\'s held, and put down they change places (he\'s on the bench, the other not taken), each where his rating puts him (' + JSON.stringify(b2) + ')');
-await list(); const b3 = await drag(16, 3); let L3 = await lu(); const s3 = await best();
-ok(s3 && b3 === '3 lit' && L3.atk[2] === L2.bench[7] && L3.bench.slice(5).includes(L2.atk[2]) && set5(L3) === set5(L2), 'one not taken dragged onto a man on the pitch: they change places (the one off among the rest, by his rating)');
+await list(); const b2 = await drag(14, 10); let L2 = await lu();
+ok(b2 === '10 lit' && L2.bench[1] === L1.bench[5] && L2.bench[5] === L1.bench[1] && L2.bench.length === L1.bench.length,
+   'the first not taken carried along SQUAD\'s strip onto the bench\'s second (v313): lit while he\'s held, and put down they change places, each where the other was (' + JSON.stringify(b2) + ')');
+await list(); const b3 = await drag(16, 3); let L3 = await lu();
+ok(b3 === '3 lit' && L3.atk[2] === L2.bench[7] && L3.bench[7] === L2.atk[2] && set5(L3) === set5(L2), 'one not taken dragged onto a man on the pitch: they change places, the one off where the other was');
+const s3 = await best();
+await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
+let L4 = await lu(); const s4 = await best();
+await drag(13, 9); const s5 = await best();
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80); await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show');
+await page.click('#bldgPanel .bpTab:text-is("Team sheet")').catch(() => {}); await page.waitForTimeout(120);
+const s6 = await best();
+info('the bench sorted: ' + JSON.stringify({ s0, s3, s4, s5, s6 }));
+ok(!s3 && s4 && set5(L4) === set5(L3) && rest(L4) === rest(L3) && !s5 && s6,
+   'off the team sheet and back -- to TACTICS and back, or the building left and opened again -- the bench and the men not taken are each best first again (v323), the same men; moved again, they stay put till then');
 
 // --- NOBODY HURT IN THE NINE OR ON THE BENCH -------------------------------------------------------------------------------------
 let r = await K(`(()=>{ const d=CAREER.data, R=d.roster, l=ensureLineup(d), s=R[l.atk[1]], b=R[l.bench[2]]; s.inj={k:'strain',d:14}; b.inj={k:'knock',d:6};

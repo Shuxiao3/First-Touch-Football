@@ -241,7 +241,7 @@ for(const [w, h] of SIZES){
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once; NEXT DAY's sunset is manager-career.mjs's)
   const audit = [];   // (v177, the handoff's J1: no sentence longer than a label on a building's screen, by default -- its words a tap away)
-  const HUBBOX = { news: '#careerHub .chNews', fixtures: '#careerHub .chFix', history: '#careerHub .chOver' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes)
+  const HUBBOX = { news: '#careerHub .chNews', fixtures: '#careerHub .chFix', history: '#careerHub .chOver .chWell' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes)
   const PANEL = () => { const box = document.querySelector('#bpBody .sgSide.sgOne'); if(!box) return 'no panel';   // (v264: a stand's panel -- its well, four rows and two cards in its box, the cards under the rows, each row's things on its line)
     const R = box.getBoundingClientRect(), rows = [...box.querySelectorAll('.sgRow')], ups = box.querySelector('.sgUps'), bad = [];
     for(const e of box.querySelectorAll('.sgWell, .sgRow, .sgUp, .sgUp .tplBtn')){ const r = e.getBoundingClientRect(); if(r.bottom > R.bottom + 1 || r.top < R.top - 1 || r.right > R.right + 1 || r.left < R.left - 1) bad.push(e.className + ' out of its box'); }
@@ -417,7 +417,7 @@ for(const [w, h] of SIZES){
         cols: bw.length === 2 && Math.abs(bw[0] - (5 * cw + 32)) <= 2 && Math.abs(bw[1] - (7 * cw + 48)) <= 2, tall: bh.every(v => Math.abs(v - br.height) <= 1), bw: bw.map(Math.round), cw: Math.round(cw * 10) / 10,
         pic: !!B.querySelector('.bpL .bpPic img'), lvl: (B.querySelector('.bpL .bpLvl') || {}).textContent,
         nodes: q('.clNodes:not(.thCosts) .clNode').map(e => e.className.replace('clNode ', '') + ':' + e.textContent).join(' / '), have: !!B.querySelector('.clHave'),
-        costs: q('.thCost').map(e => e.textContent + (e.classList.contains('short') ? ' short' : '')).join(' / '), bank: (document.querySelector('#bpTabs .bpBank') || {}).textContent || '',
+        costs: q('.thCost').map(e => e.textContent + (e.classList.contains('short') ? ' short' : '')).join(' / '), bank: (B.querySelector('.bpL .bpLvl .thBank') || {}).textContent || '',
         well: (B.querySelector('.bpR .tplWell') || {}).textContent, rows: q('.thRow').map(e => e.querySelector('span').textContent + (e.querySelector('em') ? ' NEW' : '') + ':' + e.querySelector('b').textContent + (e.querySelector('.hic svg') ? '*' : '')).join(' / '),
         h28: q('.thRow').every(e => Math.round(e.getBoundingClientRect().height) === 28), btn: (B.querySelector('.bpR .tplBtn') || {}).textContent, off: !!(B.querySelector('.bpR .tplBtn') || {}).disabled,
         others: q('[data-mg="up"], [data-mg="goto"], [data-mg="goclub"]').filter(e => e.dataset.b !== 'club').length, noTap: q('.thRow, .thCost:not(.dim)').filter(e => !e.dataset.xpl).map(e => e.textContent).concat(q('.clNode').filter(e => e.dataset.mg !== 'thlv').map(e => e.textContent)) }; });
@@ -426,22 +426,22 @@ for(const [w, h] of SIZES){
     await page.evaluate(([lv, b0]) => { const d = __MG.d; d.lv.club = lv; d.budget = b0; __MG.mgSave(d); __MG.paintBuilding(); }, [lv0, b0]); await page.waitForTimeout(150); await lvTap(lv0);
     const c4 = await hall();
     if(w === 844 && h === 390) info('the Clubhouse, a town hall: ' + JSON.stringify(c) + ' / LEVEL 2 tapped: ' + JSON.stringify({ nodes: c2.nodes, well: c2.well, rows: c2.rows, btn: c2.btn, off: c2.off }) + ' / LEVEL 3: ' + JSON.stringify({ well: c3.well, btn: c3.btn }) + ' / at clubhouse ' + lv0 + ': ' + JSON.stringify({ lvl: c4.lvl, nodes: c4.nodes, costs: c4.costs, well: c4.well, rows: c4.rows, btn: c4.btn }));
-    ok(!c.tabs && !c.paged && !c.out.length && !c.cut.length && c.n === 2 && c.cols && c.tall && c.pic && c.lvl === 'THE SHEDLEVEL 1 OF 4'
+    ok(c.tabs === 5 && !c.paged && !c.out.length && !c.cut.length && c.n === 2 && c.cols && c.tall && c.pic && /^THE SHEDLEVEL 1 OF 4BANK \$/.test(c.lvl)
        && c.nodes === 'now pick:LEVEL 1 / next:LEVEL 2 / later:LEVEL 3 / later:LEVEL 4' && /^NOW \/ \$400K short \/ \$[\d.]+[KM] \/ \$[\d.]+[KM]$/.test(c.costs) && !c.have && /BANK/.test(c.bank) && /250/.test(c.bank)
        && c.well === 'OPEN AT LEVEL 1THE SHED' && c.rows === 'TRAINING PITCH:LEVEL 1* / STADIUM:UP TO LEVEL 2*' && c.btn === undefined && c.h28
        && c2.nodes === 'now:LEVEL 1 / next pick:LEVEL 2 / later:LEVEL 3 / later:LEVEL 4' && c2.well === 'LEVEL 2 WOULD UNLOCKTHE CABIN'
        && c2.rows === 'TRAINING PITCH:LEVEL 2* / PHYSIO NEW:UP TO LEVEL 2* / SCOUTS’ HOUSE NEW:LEVEL 1* / STADIUM:UP TO LEVEL 3* / SHIRT SPONSOR NEW:ON OFFER*' && c2.h28
        && c2.btn === 'UPGRADE · $400K' && c2.off && !c2.out.length && !c2.cut.length && c3.btn === 'LEVEL 2 FIRST' && !c.others && !c2.others && !c.noTap.length && !c2.noTap.length
-       && lv0 === 4 && !c4.tabs && !c4.paged && !c4.out.length && !c4.cut.length && c4.lvl === 'THE HALLLEVEL 4 OF 4' && c4.nodes === 'done:✓ LEVEL 1 / done:✓ LEVEL 2 / done:✓ LEVEL 3 / now pick:LEVEL 4' && c4.costs === 'BUILT / BUILT / BUILT / NOW'
+       && lv0 === 4 && c4.tabs === 5 && !c4.paged && !c4.out.length && !c4.cut.length && /^THE HALLLEVEL 4 OF 4BANK \$/.test(c4.lvl) && c4.nodes === 'done:✓ LEVEL 1 / done:✓ LEVEL 2 / done:✓ LEVEL 3 / now pick:LEVEL 4' && c4.costs === 'BUILT / BUILT / BUILT / NOW'
        && c4.well === 'EVERYTHING OPENTHE HALL' && c4.rows.split(' / ').length === 7 && /^TRAINING PITCH:LEVEL 4\* .* \/ DECORATIONS:OPEN\* \/ SHIRT SPONSOR:OPEN\*$/.test(c4.rows) && c4.btn === undefined && c4.h28 && !c4.others,
-      w + 'x' + h + ': the Clubhouse as one page, a town hall (v274: the bank top right, a cost under each level, a level tapped to see it) -- no tabs, two boxes of five and seven columns, the page\'s height, no pages, nothing off it or cut; at the shed THE SHED · LEVEL 1 OF 4, the levels as a path, NOW / $400K in red / the rest\'s prices under them, OPEN AT LEVEL 1: what the shed has; LEVEL 2 tapped: WOULD UNLOCK THE CABIN, five rows of 28 with their marks (v285: the training pitch at LEVEL 2 with it, nothing to build), UPGRADE · $400K not to be tapped; LEVEL 3: LEVEL 2 FIRST; no other building\'s upgrade; at the hall EVERYTHING OPEN, seven rows, no button'
+      w + 'x' + h + ': the Clubhouse as one page, a town hall (v274: a cost under each level, a level tapped to see it; v323: its five tabs, the bank in the level panel) -- two boxes of five and seven columns, the page\'s height, no pages, nothing off it or cut; at the shed THE SHED · LEVEL 1 OF 4, the levels as a path, NOW / $400K in red / the rest\'s prices under them, OPEN AT LEVEL 1: what the shed has; LEVEL 2 tapped: WOULD UNLOCK THE CABIN, five rows of 28 with their marks (v285: the training pitch at LEVEL 2 with it, nothing to build), UPGRADE · $400K not to be tapped; LEVEL 3: LEVEL 2 FIRST; no other building\'s upgrade; at the hall EVERYTHING OPEN, seven rows, no button'
       + (c.paged || c.out.length || c.cut.length || c.noTap.length || !c.cols || !c.tall || c4.out.length || c4.cut.length ? ' -- ' + JSON.stringify({ paged: c.paged, out: c.out, cut: c.cut, noTap: c.noTap.concat(c2.noTap), cols: c.cols, bw: c.bw, cw: c.cw, tall: c.tall, out4: c4.out, cut4: c4.cut }) : ''));
     await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
   { // (v263) THE CLUB, from the hub's club overview (the Clubhouse's Club tab, v251-v262, without THE BUILDINGS) -- at every
     // size: no tabs, three boxes of four columns, the page's height, no frame, no pages, nothing off it and no words cut;
     // THE CLUB NOW (Bank, Fans, v285 Loyalty and Global presence, a week, Morale) and HISTORY (Seasons, Promotions, Titles, Now) as rows of 24 with their
     // marks, RECORDS as seven rows; every row a tap from its sentence
-    await page.tap('#careerHub .chOver'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+    await page.tap('#careerHub .chOver .chWell'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
     const c = await page.evaluate(() => { const B = document.getElementById('bpBody'), br = B.getBoundingClientRect(), q = s => [...B.querySelectorAll(s)];
       const out = q('.clTpl *').filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.top < br.top - 1 || r.left < br.left - 1); }).map(e => e.className).slice(0, 3);
       const cut = q('.clKv .clLbl').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
@@ -450,13 +450,14 @@ for(const [w, h] of SIZES){
       return { title: document.getElementById('bpTitle').textContent, tabs: document.querySelectorAll('#bpTabs .bpTab').length, paged: !!document.querySelector('#bldgPanel .fitPager'), out, cut, n: boxes.length,
         four: bw.every(v => Math.abs(v - (4 * cw + 24)) <= 2), tall: bh.every(v => Math.abs(v - br.height) <= 1), frame: getComputedStyle(B).boxShadow,
         wells: q('.clTpl .tplWell').map(e => e.textContent).join(' | '), rows: q('.clKv:not(.clRk)').map(e => e.querySelector('.clLbl').textContent + (e.querySelector('.hic svg') ? '*' : '')).join(' / '),
-        h24: q('.clKv').every(e => Math.round(e.getBoundingClientRect().height) === 24), recs: q('.clRk .clLbl').map(e => e.textContent).join(' / '), noTap: q('.clKv').filter(e => !e.dataset.xpl).map(e => e.textContent),
+        h24: q('.clKv').every(e => Math.round(e.getBoundingClientRect().height) === 24), recs: q('.clRk .clLbl').map(e => e.textContent).join(' / '), noTap: q('.clKv').filter(e => !e.dataset.xpl && !e.dataset.tip).map(e => e.textContent), go: q('.clKv.clGoT').map(e => e.dataset.t).join(),
+        on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent,
         bld: q('.clBld, [data-mg="up"], [data-mg="goto"]').length }; });
     if(w === 844 && h === 390) info('THE CLUB: ' + JSON.stringify(c));
-    ok(/THE CLUB/.test(c.title) && !c.tabs && !c.paged && !c.out.length && !c.cut.length && c.n === 3 && c.four && c.tall && c.frame === 'none' && c.wells === 'THE CLUB NOW | HISTORY | RECORDS'
+    ok(/CLUBHOUSE/.test(c.title) && c.tabs === 5 && c.on === 'Club overview' && c.go === 'Fans,Loyalty,Global presence' && !c.paged && !c.out.length && !c.cut.length && c.n === 3 && c.four && c.tall && c.frame === 'none' && c.wells === 'THE CLUB NOW | HISTORY | RECORDS'
        && c.rows === 'Bank* / Fans* / Loyalty* / Global presence* / A week, pre-season* / Morale* / Seasons* / Promotions* / Titles* / Now*' && c.h24
        && c.recs === 'Most games / Most goals / Youngest / Youngest scorer / Biggest win / Record signing / Record sale' && !c.noTap.length && !c.bld,
-      w + 'x' + h + ': THE CLUB from the hub\'s club overview -- three boxes of four columns, the page\'s height, no frame, no pages, nothing off it or cut; the club now, its history and its seven records as rows (24 high, the first ten with their marks; v285: Loyalty and Global presence among them), every row a tap from its sentence; no buildings on it'
+      w + 'x' + h + ': the Club overview from the hub\'s (v323: the Clubhouse\'s tab; THE CLUB before; Fans, Loyalty and Global presence a tap to theirs) -- three boxes of four columns, the page\'s height, no frame, no pages, nothing off it or cut; the club now, its history and its seven records as rows (24 high, the first ten with their marks; v285: Loyalty and Global presence among them), every row a tap from its sentence; no buildings on it'
       + (c.paged || c.out.length || c.cut.length || c.noTap.length || !c.four || !c.tall ? ' -- ' + JSON.stringify({ paged: c.paged, out: c.out, cut: c.cut, noTap: c.noTap, four: c.four, tall: c.tall }) : ''));
     await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
   if(w === 844 && h === 390){ // THE GROUND FROM ABOVE (v175: the handoff's J4) -- the Stands tab: the pitch and its stands round it, each with

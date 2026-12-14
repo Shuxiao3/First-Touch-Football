@@ -150,23 +150,25 @@ const shortOf = t => [t.cm, t.cm2].find(j => j && j.job === 'SHORT') || t.cm;
 { const t = tri.s6, m = shortOf(t); ok(t.cl && t.cl.job === 'UNDERLAP' && inn(t.cl) > inn(t.lw) + 5 && t.cl.u > t.lw.u + 8 && m.job === 'SHORT' && Math.abs(m.u - t.lw.u) < 5,
   `6. ... on the touchline, no room: under him (${t.cl.job} ${t.cl.u}, ${inn(t.cl)} m in), the midfielder SHORT (${m.job} ${m.u}, ${inn(m)} m in)`); }
 
-// --- AFTER THE RUN (v301): the back three's left man on his run, then the ball goes back inside -- he holds his width at
-// his depth; kept in their half 4 s, the swap sticks (he's the winger, the winger inside); switched to the far side he
-// tucks in as the third man of the line; lost up the pitch, a central midfielder stands in his place till he's back ---
+// --- AFTER THE RUN (v301): the back three's left man on his run, then the ball goes back to the back line (v323: back
+// inside with a midfielder, he's still on it -- ON WITH THE ATTACK, below) -- he holds his width at his depth; kept in
+// their half 4 s, the swap sticks (he's the winger, the winger inside); switched to the far side he tucks in as the third
+// man of the line; lost up the pitch, a central midfielder stands in his place till he's back ---
 const aft = await page.evaluate(() => { const T = window.__T; T.setTeamForm('G', 'atk', '3-2-3'); window.__plain(); T.reset(); window.__clearIns(); T.TI().G.dover = 'build';
   window.__liv(); window.__city(25, [-10, 2, 12], 35);
   const cm = window.__by('G', 'CM', 'atk', 0), cl = window.__by('G', 'CB', 'atk', 0), lw = window.__men('G').find(m => T.posOf(m, 'atk') === 'W' && T.wideSide(m) < 0);
   const J = q => { const S = T.PLAN().G, a = S.pos.get(q);   // (before the supports and the runs)
  if(!a) return null; const [u, w] = window.__uw('G', a.x, a.y); return { job: a.job, u, w }; };
-  const step = (u, w, dt) => { T.adv(dt); window.__at(cm, u, w); window.__give(cm); T.teamPlan('G', 1 / 60); };
+  const cb = window.__by('G', 'CB', 'atk', 1);
+  const step = (u, w, dt, q) => { q = q || cm; T.adv(dt); window.__at(q, u, w); window.__give(q); T.teamPlan('G', 1 / 60); };
   const out = {};
   window.__at(lw, 66, -32); step(60, -26, 0.02); out.run = J(cl);
-  window.__at(cl, 73, -30); step(60, -2, 0.3); out.hold = J(cl);
-  step(60, -2, 1.0); out.hold2 = J(cl);
-  step(46, -2, 3.0); out.back = J(cl);
+  window.__at(cl, 73, -30); step(55, -2, 0.3, cb); out.hold = J(cl);
+  step(55, -2, 1.0, cb); out.hold2 = J(cl);
+  step(46, -2, 3.0, cb); out.back = J(cl);
   // the swap: the ball kept in their half
   T.reset(); window.__liv(); window.__city(25, [-10, 2, 12], 35); window.__at(lw, 66, -32);
-  step(60, -26, 0.02); for(let i = 0; i < 9; i++) step(60, -26, 0.5); window.__at(cl, 73, -30); step(60, -2, 0.3); out.swap = J(cl); out.swapW = J(lw);
+  step(60, -26, 0.02); for(let i = 0; i < 9; i++) step(60, -26, 0.5); window.__at(cl, 73, -30); step(60, -2, 0.3, cb); out.swap = J(cl); out.swapW = J(lw);
   step(60, 24, 0.3); out.tuck = J(cl);
   // lost with him up there
   step(60, -26, 0.3); window.__at(cl, 75, -30); step(60, -26, 0.02);
@@ -179,13 +181,34 @@ const aft = await page.evaluate(() => { const T = window.__T; T.setTeamForm('G',
   return out; });
 info('AFTER THE RUN: ' + JSON.stringify(aft));
 ok(aft.run && (aft.run.job === 'OVERLAP' || aft.run.job === 'UNDERLAP') && aft.hold && aft.hold.job === 'WIDTH' && Math.abs(aft.hold.u - 73) < 2 && aft.hold.w < -28 && aft.hold2.job === 'WIDTH' && Math.abs(aft.hold2.u - 73) < 2,
-  `not found, the ball back inside: he holds his width where he is (${aft.hold && aft.hold.job} ${aft.hold && aft.hold.u},${aft.hold && aft.hold.w}; a second on, ${aft.hold2 && aft.hold2.job} ${aft.hold2 && aft.hold2.u}) -- not straight back (his run: ${aft.run && aft.run.job})`);
+  `not found, the ball back to the back line: he holds his width where he is (${aft.hold && aft.hold.job} ${aft.hold && aft.hold.u},${aft.hold && aft.hold.w}; a second on, ${aft.hold2 && aft.hold2.job} ${aft.hold2 && aft.hold2.u}) -- not straight back (his run: ${aft.run && aft.run.job})`);
 ok(aft.back && aft.back.job === 'REST', `the ball 27 m behind him, 4 s on: back in the line (${aft.back && aft.back.job} ${aft.back && aft.back.u})`);
 ok(aft.swap && aft.swap.job === 'WIDTH' && aft.swap.w < -28 && aft.swap.u > 58 && aft.swap.u < aft.hold.u - 4 && aft.swapW && aft.swapW.job === 'INSIDE',
   `the ball kept in their half 4 s: the swap sticks -- he's out wide where the winger stands (${aft.swap && aft.swap.job} ${aft.swap && aft.swap.u},${aft.swap && aft.swap.w}; holding, he was up at ${aft.hold && aft.hold.u}), the winger inside (${aft.swapW && aft.swapW.job} ${aft.swapW && aft.swapW.w})`);
 ok(aft.tuck && aft.tuck.job === 'REST' && Math.abs(aft.tuck.w + 18) < 1.5, `switched to the far side: he tucks in, the third man of the line (${aft.tuck && aft.tuck.job} ${aft.tuck && aft.tuck.u},${aft.tuck && aft.tuck.w}: 18 m from the middle)`);
 ok(aft.cover.away && aft.cover.has && aft.cover.d < 1 && !aft.coverAfter && aft.awayAfter == null,
   `lost with him up the pitch: a central midfielder (${aft.cover.pos}) stands in his place in the line (${aft.cover.d} m off it), and stops once he's back (${aft.coverAfter ? 'still' : 'stopped'})`);
+
+// --- ON WITH THE ATTACK (v323): the back three's left man on his run past the wide mid, then the ball goes to a
+// striker, an attacking midfielder, a holding one back at 52 m or the wide mid cutting inside -- he stays on his run with
+// each, as with a central midfielder on it, 0.3 s, 1.8 s and 5.8 s on (before, the ball in off his flank ended it) ---
+const onw = await page.evaluate(() => { const T = window.__T; T.setTeamForm('G', 'atk', '3-1-3-1'); window.__plain(); const out = {};
+  const J = q => { const a = T.PLAN().G.pos.get(q); if(!a) return null; const [u, w] = window.__uw('G', a.x, a.y); return { job: a.job, u, w }; };
+  const step = (q, u, w, dt) => { T.adv(dt); window.__at(q, u, w); window.__give(q); T.teamPlan('G', 1 / 60); };
+  for(const [k, pos, u, w] of [['st', 'ST', 78, 1], ['am', 'AM', 68, -3], ['dm', 'DM', 52, -1], ['wm', 'WM', 64, -12]]){
+    T.reset(); window.__clearIns(); T.TI().G.dover = 'build'; window.__liv(); window.__city(25, [-10, 2, 12], 35);
+    const cl = window.__by('G', 'CB', 'atk', 0), wm = window.__men('G').find(m => T.posOf(m, 'atk') === 'WM' && T.wideSide(m) < 0);
+    const q = pos === 'WM' ? wm : window.__by('G', pos, 'atk', 0);
+    step(wm, 60, -26, 0.02); const run = J(cl); window.__at(cl, 73, -30);
+    const r = { run: run && run.job };
+    step(q, u, w, 0.3); r.a = J(cl); for(let i = 0; i < 3; i++) step(q, u, w, 0.5); r.b = J(cl); for(let i = 0; i < 8; i++) step(q, u, w, 0.5); r.c = J(cl);
+    out[k] = r; }
+  return out; });
+info('ON WITH THE ATTACK: ' + JSON.stringify(onw));
+{ const RUN = ['OVERLAP', 'UNDERLAP', 'OUTLET'], on = r => r && [r.a, r.b, r.c].every(j => j && RUN.includes(j.job));
+  const say = r => r ? [r.a, r.b, r.c].map(j => j ? j.job + ' ' + j.u + ',' + j.w : '-').join(' / ') : '-';
+  ok(['st', 'am', 'dm', 'wm'].every(k => onw[k] && RUN.includes(onw[k].run) && on(onw[k])),
+    `the ball to a striker (${say(onw.st)}), an AM (${say(onw.am)}), a DM back at 52 m (${say(onw.dm)}) or the wide mid inside (${say(onw.wm)}): he stays on his run`); }
 
 // --- THE PANEL: the wide men's rows by the shape ---------------------------------------------------------------------------
 const rows = await page.evaluate(() => { const T = window.__T, r = f => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'atk', 'mti', false, null, '', T.tiHas(f)); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); };

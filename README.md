@@ -653,6 +653,31 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE CLUBHOUSE'S TABS: FANS, GLOBAL PRESENCE AND LOYALTY (v323).** The Clubhouse has five tabs now: CLUBHOUSE (the
+  building and its levels, as before), CLUB OVERVIEW (the club now, its history and its records, which the hub's CLUB
+  OVERVIEW box opened as THE CLUB), FANS, GLOBAL PRESENCE and LOYALTY. The bank has moved from the header into the row
+  under the clubhouse's picture, at its right.
+  - **Each of the three** has a graph of the number and what moved it. Pick the stretch at the top: MONTH (4 weeks),
+    6 MONTHS (26), SEASON (this one) or 5 SEASONS; it stays picked as you go from one to another. Three tiles: where it
+    is NOW, what the stretch did to it (green up, red down), and where it's going (HEADING FOR for the fans and the
+    global presence, SETTLES AT for the loyalty). The graph has the league's usual dashed across it (NORMAL 35 for the
+    loyalty) and the seasons along its foot. Hold the name for what the number is and what moves it.
+  - **WHAT MOVED IT,** down the right, lists each change in the stretch, the latest first, with its season and week
+    and how much it moved: each game (the score, who against, away, the derby, a cup tie or a playoff), each week's
+    drift, the honours (champions, a cup, promoted, relegated), the awards (Player of the Year, the Golden Boot and
+    Glove, Player of the Month), the press conference, a day in the community, a fans' favourite sold and a star signed.
+    Hold a row to read it in full.
+  - **To get there,** tap a tab, or tap Fans, Loyalty or Global presence (each with a › now) on the Club overview or
+    on the hub's CLUB OVERVIEW box; the rest of that box opens the Club overview.
+  - The record starts with a new career, or the first time an older career is loaded, and keeps five seasons.
+- **THE BENCH STAYS WHERE YOU PUT IT (v323).** On the Gameplan's Team sheet, a swap or a drag no longer sorts the
+  bench: each man stays where he was dropped or swapped to. It sorts itself again once you leave the Team sheet (for
+  TACTICS, or out of the Gameplan) and come back.
+- **THE FULL-BACK KEEPS GOING (v323).** A full-back on his overlap, underlap or outlet run now keeps it going when the
+  striker, a wide midfielder, the holding midfielder or the attacking midfielder has the ball, as he already did for a
+  central midfielder or the winger. He used to stop and drop back when the ball went to one of them, with the attack
+  still on. He still stops once the ball's back behind the line where runs end, switched out wide to the far side, or
+  lost.
 - **HOLD FOR A TIP (v322).** The lines of grey instructions and descriptions are gone from the screens. Hold your
   finger on a choice, a button or a heading for about a third of a second and a small tip floats over it with what it
   does; let go and it fades. A hold never picks the thing it's on. A heading with a dotted line under it has a tip that
@@ -4612,6 +4637,33 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v323: the overlap kept.** ovKeep(q), in teamPlan after ovOut: a man already going (S.last) keeps his run while c
+  (heldBy()||gkHold) is another MID or ATT, whatever the slot (DM, AM, WM, CM, STK, W), the ball at or past resetLine
+  and not out wide on the far side (|B.y-YC| over FH*0.17 opposite wideSide(q)). The run's test is ovKeep(q) or the old
+  ovOut test with its hold. The triangle's cCM is any MID or ATT who isn't a wide man (isWideMan), so a striker on it
+  reads as the central midfielder. Tests: classic-wideins ON WITH THE ATTACK (3-1-3-1: the left CB's run, then the
+  ball to ST, AM, DM and WM; his job OVERLAP, UNDERLAP or OUTLET at 0.3, 1.8 and 5.8 s; v322 fails it), and AFTER THE
+  RUN now gives the ball back to a centre-back for hold, back and swap.
+- **v323: the bench held.** benchSort returns early while benchHold is set: benchHoldOn() in careerSwap (past its
+  same-row return) and both selMove branches, only with curBldg 'plan' on its Team sheet; openBuilding, hideBldg and
+  paintBuilding off the Team sheet clear it. The match's sheet (mtBench) never sorted, and BEST 9 sorts its own.
+  Tests: manager-select (each drag an exact swap and unsorted; sorted again after TACTICS and back, and after leaving
+  and reopening), manager-career (sorted once you've left the Gameplan).
+- **v323: the fans' record and the Clubhouse's tabs.** d.fl = {p, e}. flPoint(d) adds [t, season, fans, loyalty,
+  presence] (t = flT: d.weeks, plus 0.4 on a Wednesday and 0.7 on a Saturday; the last two to 1 dp), replacing a point
+  at the same t; flNote(d, x, before, h) logs {t, s, w (wkN), x, v (the three changes), h} when any moved, then a point;
+  flAround(d, x, f) wraps a change. Hooks: mgWeekStart (x 'week', h = [fanGoal, presTarget]), mgPlayGame (fl0 after the
+  match is played, before applyLoyalty; noted after the win's fanBump), the season's end (League champions, a cup won,
+  Promoted, Relegated), the awards, commDo, pressAnswer, favSold and starSigned. Five seasons and 400 rows kept; the
+  first point in mgNewCareer, or in mgMigrate for an older save. fanGoal(d) out of fanWeek. MG_BLDGS.club has the tabs
+  Clubhouse, Club overview, Fans, Global presence and Loyalty (MG_BLDGS.history gone); mgAct cltab (a row to its tab)
+  and flrg (MGUI.flRg); the hub's chOver rows carry data-ft, the box's rest opens Club overview; cpGo and goclub open
+  the Clubhouse tab. flTab(d, k) with FL_K and FL_RG: an SVG at viewBox 0 0 100 100 (preserveAspectRatio none) under
+  HTML labels (.flY, .flRefT, .flDot, .flX, .flTk). The BANK (.thBank) in the town hall's .clId row, its separator off.
+  bpTabsFit() after the tabs are painted (and on a resize): tabs wider than their room get .tight (3 px apart, 7 px
+  padding, no 60 px minimum), then TAB_SHORT's names (Overview, Presence) if still too wide.
+  Tests: manager-pages (the tabs, the bank, a 16-day run whose rows add up to each number's change, the stretch kept
+  across tabs, the rows' taps), classic-ui (five tabs at every size, J1's audit on each), manager-career, manager-story.
 - **v322: hold tips.** Any element with data-tip (and data-tiph, its head) shows a .hTip bubble when held: a capture
   pointerdown starts a 380 ms timer (cancelled by a move past 8 px, a second button or a disabled element), holdTipShow
   places the bubble above the element (below if there's no room) and the click that follows within 500 ms is eaten

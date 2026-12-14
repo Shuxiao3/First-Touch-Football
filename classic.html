@@ -2528,6 +2528,7 @@
   #bldgPanel .bpTabs{ gap:4px; }
   #bldgPanel .bpTab{ min-width:60px; height:36px; min-height:36px; padding:0 10px; text-transform:uppercase; border:0; border-radius:var(--r); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
   #bldgPanel .bpTab.on{ background:var(--fillAcc); color:var(--accInk); box-shadow:var(--pxBtnOn); }
+  #bldgPanel .bpTabs.tight{ gap:3px; } #bldgPanel .bpTabs.tight .bpTab{ min-width:0; padding:0 7px; letter-spacing:.02em; }   /* (v323: tabs that don't fit beside the title, closer) */
   /* the season review: the result in a box 88 high (the season at its top left, the place at 28 in a well over the middle
      four columns, what it meant under it), the prize money, top scorer and next season in three boxes of four columns 104
      high; then a box a page -- its heading in the well, rows of 24 eight apart -- and NEXT four columns wide bottom right,
@@ -2581,7 +2582,42 @@
   #bpBody .clTpl .clBld.best{ background:var(--win); box-shadow:none; color:var(--good); cursor:help; }
   #bpBody .clTpl .clBld.lock{ opacity:.55; } #bpBody .clTpl .clBld .clLk{ width:12px; height:12px; }
   @media (max-width:700px){ #bpBody .clTpl .clBld{ padding:0 8px; gap:6px; letter-spacing:.03em; } }
-  @media (max-height:350px){ #bpBody .clTpl .clBox{ gap:3px; } #bpBody .clTpl .tplWell.clGap{ margin-top:0; } }   /* (a short screen, Safari's bar showing: the club now and its history, ten rows, still in the box) */
+  @media (max-height:350px){ #bpBody .clTpl .clBox{ gap:3px; } #bpBody .clTpl .tplWell.clGap{ margin-top:0; } }
+  /* (v323) THE CLUBHOUSE'S TABS: the club overview's fans' rows a tap to their tab; the bank in the level panel; FANS,
+     GLOBAL PRESENCE and LOYALTY -- the graph and its stretch on the left, WHAT MOVED IT on the right */
+  #bpBody .clTpl .clKv.clGoT{ cursor:pointer; } #bpBody .clTpl .clKv.clGoT .clGoA{ font-style:normal; color:var(--acc); margin-left:6px; }
+  @media (hover:hover){ #bpBody .clTpl .clKv.clGoT:hover{ background:var(--rowOn); } }
+  #bpBody .bpTpl .bpLvl .clChip.clChip.thBank::before{ content:none; } #bpBody .clId .thBank{ margin-left:auto; } #bpBody .clId .thBank b{ color:var(--ink); margin-left:4px; } #bpBody .clId .thBank.red b{ color:var(--bad); }
+  #careerHub .chOver .chKv[data-ft]{ cursor:pointer; }
+  #bpBody .flTpl{ display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px; height:100%; min-height:0; }
+  #bpBody .flTpl .flBox{ display:flex; flex-direction:column; gap:4px; min-width:0; min-height:0; overflow:hidden; }
+  #bpBody .flTpl .tplWell{ flex:none; } #bpBody .flTpl .tplWell .hic{ width:12px; height:12px; margin-right:6px; vertical-align:-2px; }
+  #bpBody .flRg{ margin-left:auto; display:flex; gap:2px; }
+  #bpBody .flRg button{ height:18px; padding:0 6px; border:0; border-radius:var(--rS); background:transparent; color:var(--dim); font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; cursor:pointer; white-space:nowrap; }
+  #bpBody .flRg button.on{ background:var(--acc); color:var(--accInk); }
+  #bpBody .flTiles{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  #bpBody .flTile{ height:40px; box-sizing:border-box; padding:6px 8px; border-radius:var(--rS); background:var(--win); display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+  #bpBody .flTile span{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .flTile b{ font:700 15px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; } #bpBody .flTile b.up{ color:var(--good); } #bpBody .flTile b.dn{ color:var(--bad); }
+  #bpBody .flGraph{ position:relative; flex:1 1 auto; min-height:50px; margin:8px 10px 18px 34px; }
+  #bpBody .flGraph svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  #bpBody .flGraph .flArea{ fill:var(--acc); opacity:.16; } #bpBody .flGraph .flLine{ fill:none; stroke:var(--acc); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+  #bpBody .flGraph .flRefL{ stroke:var(--dim); stroke-width:1; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; opacity:.7; }
+  #bpBody .flGraph i{ position:absolute; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.04em; color:var(--dim); white-space:nowrap; pointer-events:none; }
+  #bpBody .flGraph .flY{ left:-34px; width:28px; text-align:right; transform:translateY(-50%); }
+  #bpBody .flGraph .flRefT{ right:0; transform:translateY(-130%); }
+  #bpBody .flGraph .flX{ top:calc(100% + 6px); transform:translateX(-50%); } #bpBody .flGraph .flX.l{ transform:none; } #bpBody .flGraph .flX.r{ transform:translateX(-100%); }
+  #bpBody .flGraph .flTk{ top:0; bottom:0; width:0; border-left:1px dashed var(--well); }
+  #bpBody .flGraph .flDot{ width:8px; height:8px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 2px var(--boxBg); transform:translate(-50%,-50%); }
+  #bpBody .flGraph .flNew{ left:50%; top:30%; transform:translateX(-50%); color:var(--ink); opacity:.8; font-size:10px; }
+  #bpBody .flTpl .flN{ margin-left:auto; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  #bpBody .flEv{ flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:3px; scrollbar-width:thin; }
+  #bpBody .flRow{ flex:none; height:24px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 8px; border-radius:var(--rS); background:var(--win); }
+  #bpBody .flRow em{ flex:none; width:44px; font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.04em; color:var(--dim); white-space:nowrap; }
+  #bpBody .flRow span{ flex:1 1 auto; min-width:0; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .flRow b{ flex:none; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; } #bpBody .flRow b.up{ color:var(--good); } #bpBody .flRow b.dn{ color:var(--bad); }
+  #bpBody .flRow.wk{ background:transparent; box-shadow:inset 0 0 0 1px var(--win); } #bpBody .flRow.wk span{ color:var(--dim); font-weight:500; }
+  #bpBody .flNone{ padding:8px; font:500 11px/1.4 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }   /* (a short screen, Safari's bar showing: the club now and its history, ten rows, still in the box) */
   /* (v252) A LIST AND ITS MAN AS THE TEMPLATE'S TWO BOXES (the squad's first): the list seven columns wide, its man five;
      the list's well, its columns' heads, then rows of 28 two apart, the one picked lit; the man in short -- a well 48
      high, rows of 24, SELL and NEW DEAL at the foot -- or his card, or the little pitch */
@@ -3521,9 +3557,9 @@
       <div class="chKv"><i class="hic" data-ic="leaguepos"></i><span>League position</span><b id="chPos"></b></div>
       <div class="chKv"><i class="hic" data-ic="formation"></i><span>Record</span><b id="chRec"></b></div>
       <div class="chKv"><i class="hic" data-ic="funds"></i><span>Funds</span><b id="chBudget">$0</b></div>
-      <div class="chKv"><i class="hic" data-ic="fans"></i><span>Fans</span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></div>
-      <div class="chKv"><i class="hic" data-ic="loyalty"></i><span>Loyalty</span><b id="chLoy">55</b></div>
-      <div class="chKv"><i class="hic" data-ic="presence"></i><span>Global presence</span><b id="chPres">5</b></div>
+      <div class="chKv" data-ft="Fans"><i class="hic" data-ic="fans"></i><span>Fans</span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></div>
+      <div class="chKv" data-ft="Loyalty"><i class="hic" data-ic="loyalty"></i><span>Loyalty</span><b id="chLoy">55</b></div>
+      <div class="chKv" data-ft="Global presence"><i class="hic" data-ic="presence"></i><span>Global presence</span><b id="chPres">5</b></div>
     </div></div>
     <div class="cfFoot" aria-hidden="true"><i class="cfL"></i><i class="cfM"></i><i class="cfR"></i></div>
     <div id="bldgPanel"><div class="bpInner">
@@ -13413,12 +13449,18 @@
     const wbs=[], invs=[], ovs=new Set(), tucks=[];
     const going=q=>{ const j=S.last&&S.last.get(q); return !!(j&&OV_RUNS.has(j.job)); };
     const ovOut=q=>{ const sd=wideSide(q); return sd===bs && Math.sign(B.y-YC)===sd && Math.abs(B.y-YC)>FH*(going(q)?0.10:0.17); };
+    // (v323) ON WITH THE ATTACK: once he's going, he stays on his run whoever of our midfielders or forwards has it -- a
+    // striker, an AM, a DM or a wide mid as a CM, the ball inside or not -- till it's back behind resetLine m, back with a
+    // defender or the keeper, or switched out to the far flank (then AFTER THE RUN, below). Before, the ball in off his
+    // flank ended the run there and then.
+    const ovKeep=q=>going(q) && c!==q && (c.role==='MID'||c.role==='ATT') && uB>=OVT.resetLine*MK &&
+      !(Math.sign(B.y-YC)===-wideSide(q) && Math.abs(B.y-YC)>FH*0.17);
     const ovU=R=>R==='attack'?OV_BUILD*MK:OV_FINAL*MK;   // (v299, the overlap sheet: 38 and 58 m from our goal line -- it was 42% and 65% of the pitch, 41.9 and 64.8 m)
     if(!kpPhase && defs.length>=3){
       for(const q of [defs[0],defs[defs.length-1]]){ const fb=posOf(q,'atk')==='FB', R=insOf(q,'fbRuns');
         if(R==='back') continue;
         if(fb && q.style==='invfb'){ if(uB>FW*0.27) invs.push(q); continue; }
-        if(ovOut(q) && uB>ovU(R)-(going(q)?OVT.hold*MK:0) && (going(q)||!OVT.stam||q.stamina*100>=OVT.stam) && ![...ovs].some(o=>wideSide(o)===wideSide(q))){ wbs.push(q); ovs.add(q); }   // (v301: OVT.hold and OVT.stam, both off; one man a flank)
+        if((ovKeep(q) || (ovOut(q) && uB>ovU(R)-(going(q)?OVT.hold*MK:0))) && (going(q)||!OVT.stam||q.stamina*100>=OVT.stam) && ![...ovs].some(o=>wideSide(o)===wideSide(q))){ wbs.push(q); ovs.add(q); }   // (v301: OVT.hold and OVT.stam, both off; one man a flank)
         else if(fb && (R==='attack' ? uB>FW*0.36 : uB>FW*0.66)) wbs.push(q); }
       // (v301) AFTER THE RUN (S.ov: who's been on one, since when). Not found, or the ball gone back inside, he holds his
       // width (OVT.holdT s), then goes back once the ball's dropBack m behind him; the ball kept in their half swapT s,
@@ -13528,7 +13570,7 @@
       const flank=wides.filter(q=>q!==f && !wbs.includes(q) && wideSide(q)===side).sort((a,b)=>(a.role==='ATT'?0:1)-(b.role==='ATT'?0:1));
       const cW=c!==f && c.role!=='DEF' && (flank.includes(c) || isWideMan(c)), w=cW?c:(flank[0]||null);   // (a wide man on the ball on this flank, his own or switched over to it)
       const wps=w?posOf(w,'atk'):'', stayW=!!w && insOf(w,wps==='W'?'wWidth':'wmWidth')==='wide';
-      const dC=dl(c), cWide=dC<OVT.laneW*MK, room=dC>OVT.room*MK, third=uB>FW*2/3, cCM=c.role==='MID'&&!isWideMan(c);
+      const dC=dl(c), cWide=dC<OVT.laneW*MK, room=dC>OVT.room*MK, third=uB>FW*2/3, cCM=(c.role==='MID'||c.role==='ATT')&&!isWideMan(c);   // (v323: a striker on it as a central midfielder)
       const run=m=>clamp(uBk+m*MK, uCB+300, Math.max(uCB+300, Math.min(uOn, FW-OVT.byline*MK))), ru=run(third?OVT.runF:OVT.runB);
       const T=(q,u,y,job)=>{ if(q && q!==c) tri.set(q,{u,y,job}); };
       const inSpot=()=>[clamp(Math.max(uBk+SP.wideAdv*0.5, wps==='W'?FW*0.46:FW*0.38, uB+OVT.wHigh*MK), uCB+380, uOn), at(Math.max(FH/2-FH*wy(0.22), dC+8*MK))];
@@ -20528,7 +20570,7 @@
       if(news) mgNews(d,p.name+' ('+clubCode(d,id)+')'+(/^Golden/.test(t)?' wins '+lgThe(d.tier)+'’s '+t:' is '+lgThe(d.tier)+'’s '+t.toLowerCase())+' ('+v+').'); };
     give(pos,'Player of the Year',lg+' Player of the Year',pos&&avg(pos[0]).toFixed(1),1);
     if(pos&&pos[1]===d.clubId){ const prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*4, fans=Math.round(fansOf(d)*0.04), p=pos[0];   // (yours: THE PLAYER OF THE YEAR's prize; v281 4% more fans)
-      d.budget+=prize; fansTo(d,fansOf(d)+fans); p.mor=clamp((p.mor??MOR0)+1.5,1,10); R.poty={name:p.name, prize, fans};
+      d.budget+=prize; flAround(d,p.name+', Player of the Year',()=>fansTo(d,fansOf(d)+fans)); p.mor=clamp((p.mor??MOR0)+1.5,1,10); R.poty={name:p.name, prize, fans};
       mgNews(d,'The league pays '+d.clubName+' '+money(prize)+' for '+p.name+'’s year, and the fans can’t get enough of him.'); }
     if(pos) popBump(d,pos[0],20,10);   // (POPULARITY: the year's best is famous for it)
     if(pos) wkLog(d).poty={pid:pos[0].id, name:pos[0].name, club:mgNameOf(d,pos[1]), avg:Math.round(avg(pos[0])*10)/10, n:pos[0].rn||0, g:pos[0].goals||0, you:pos[1]===d.clubId, prize:R.poty&&R.poty.prize, fans:R.poty&&R.poty.fans};
@@ -20537,7 +20579,7 @@
     give(glove,'Golden Glove',lg+' Golden Glove',glove&&glove[0].cs+' clean sheet'+(glove[0].cs>1?'s':''),1);
     { const gold={}; for(const [k,x,n] of [['boot',top,top&&top[0].goals],['glove',glove,glove&&glove[0].cs]]){ if(!x) continue; const [p,id]=x, you=id===d.clubId; popBump(d,p,15,8);   // (POPULARITY: famous for it)
         const g=gold[k]={pid:p.id, name:p.name, club:mgNameOf(d,id), n, you};
-        if(you){ g.prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*2; g.fans=Math.round(fansOf(d)*0.02); d.budget+=g.prize; fansTo(d,fansOf(d)+g.fans); p.mor=clamp((p.mor??MOR0)+1,1,10);
+        if(you){ g.prize=(POTM_PRIZE[d.tier]||POTM_PRIZE[1])*2; g.fans=Math.round(fansOf(d)*0.02); d.budget+=g.prize; flAround(d,p.name+', '+(k==='boot'?'Golden Boot':'Golden Glove'),()=>fansTo(d,fansOf(d)+g.fans)); p.mor=clamp((p.mor??MOR0)+1,1,10);
           mgNews(d,'The league pays '+d.clubName+' '+money(g.prize)+' for '+p.name+'’s '+(k==='boot'?'Golden Boot':'Golden Glove')+'.'); } }
       if(gold.boot||gold.glove) wkLog(d).gold=gold; }   // (the summer's first papers: THE LEAGUE)
     give(mine&&[mine,d.clubId],'Your Player of the Year',code+' Player of the Year',mine&&avg(mine).toFixed(1),0);
@@ -21368,11 +21410,13 @@
     if(!score) mgFitXI(d);   // (a simulated game: nobody hurt in your nine -- a live one's was made fit at kick-off)
     const posBefore=mgPos(d), loyBefore=loyOf(d), budBefore=d.budget, yours=score?{score,logs}:null; INJ_NOW.length=0; RAT_NOW.length=0;
     const mine=g.kind==='league'?mgMatchday(d,yours):g.kind==='cup'?mgMidweek(d,yours):mgPlayoffRound(d,yours);
+    const fl0=flNow(d);   // (v323: the fans' record)
     if(mine){ mine.derby=isDerby(d,mine.opp); const L0=loyOf(d); applyLoyalty(d,mine); morAfterGame(d,mine);
       if(mine.cup==='cl'&&mine.round>=6&&mine.through) d.clKo=(d.clKo||0)+1;   // (v281: a Champions Cup knockout round won: global presence)
       if(mine.derby){ d.loy=Math.round(clamp(L0+(d.loy-L0)*DERBY_X,0,100)*100)/100; const R=d.derbyRec=d.derbyRec||{w:0,d:0,l:0}; R[mine.win?'w':mine.draw?'d':'l']++;
         for(const n of mine.scorers||[]) popBump(d,d.roster.find(p=>p.name===n),mine.win?3:1.5,1); }   // (THE DERBY: the fans feel it more; a goal in one, they won't forget)
-      if(mine.win) fanBump(d,FAN_WIN); }   // (v297: a win brings fans of its own)
+      if(mine.win) fanBump(d,FAN_WIN);   // (v297: a win brings fans of its own)
+      flNote(d,(g.kind==='cup'?g.short+': ':g.kind==='playoff'?'Playoff: ':'')+(mine.win?'Won ':mine.draw?'Drew ':'Lost ')+mine.you+'–'+mine.them+' v '+mgNameOf(d,mine.opp)+(mine.home?'':' (away)')+(mine.pens?(mine.through?', through on penalties':', out on penalties'):'')+(mine.derby?', the derby':''),fl0); }
     const wk=g.kind==='cup'?applyCupGame(d,mine):applyWeek(d,mine), budAfter=d.budget;
     const rep={g,mine,wk,budAfter,posBefore,posAfter:mgPos(d),loyDelta:Math.round((loyOf(d)-loyBefore)*10)/10,budBefore,live:!!score,inj:INJ_NOW.slice(),rat:RAT_NOW.slice().sort((a,b)=>b.r-a.r)};
     if(mine) d.loyD=rep.loyDelta;   // (v172: the fans your last game won or lost -- the Clubhouse's ▲ ▼; v281 the loyalty)
@@ -21400,7 +21444,7 @@
     injTraining(d);                           // (a week's training: a knock now and then)
     morWeek(d); mgCaptains(d);                // (your men's moods, and the side's)
     popWeek(d);                               // (POPULARITY: each man a fifth of the way to what the fans make of him)
-    fanWeek(d);                               // (v281: THE FANS and the global presence, a little of the way to where they head)
+    { const a=flNow(d), h=[Math.round(fanGoal(d)),Math.round(presTarget(d)*10)/10]; fanWeek(d); flNote(d,'week',a,h); }   // (v281: THE FANS and the global presence, a little of the way to where they head; v323 on the record)
     mgContractAsks(d);                        // (a man who's come on: a new deal)
     mgBidReplies(d);                          // (the clubs answer your bids -- or the window's shut on them)
     spOffers(d);                              // (sponsors: a call now and then about a free place)
@@ -21555,7 +21599,7 @@
   function wkCommunity(d){ if((d.weeks||0)<2||Math.random()>0.17) return null; const c=mgPick(COMMUNITY); return {ck:c.k, cost:c.cost?c.cost[(d.tier||1)-1]:0}; }
   const commFans=(d,c)=>Math.round(c.fans*loyGain(loyOf(d))*10)/10;   // (v281: loyalty points -- it was that share of the fans, in fans; v296: what it comes to, less above 35)
   function commDo(d,x){ const c=COMMUNITY.find(y=>y.k===x.ck); if(!c) return 'That has gone.'; if(x.cost>d.budget) return 'That costs '+money(x.cost)+'.';
-    d.budget-=x.cost; ledg(d,'events',-x.cost); loyBump(d,c.fans);
+    d.budget-=x.cost; ledg(d,'events',-x.cost); flAround(d,'In the community: '+c.yes,()=>loyBump(d,c.fans));
     if(c.tm) tmAdd(d,c.tm);   // (v291: by its headroom)
     if(c.tire) for(const p of mgStarters(d)) p.cond=Math.max(0.3,condOf(p)-c.tire);
     mgNews(d,d.clubName+' '+c.yes+'.'); return null; }
@@ -21683,7 +21727,7 @@
     for(const id of d.div[d.tier]||[]) for(const p of mgPlayersOf(d,id)){ const z=S[p.id]||[0,0,0], n=(p.rn||0)-z[1]; if(n<3) continue; L.push({p,id,n,avg:((p.rs||0)-z[0])/n,g:(p.goals||0)-z[2]}); }
     potmSnap(d); if(!L.length) return; L.sort((a,b)=>b.avg-a.avg||b.g-a.g); const w=L[0], you=w.id===d.clubId; popBump(d,w.p,10,5);   // (POPULARITY)
     const out={pid:w.p.id, name:w.p.name, club:mgNameOf(d,w.id), avg:Math.round(w.avg*10)/10, n:w.n, g:w.g, you};
-    if(you){ out.prize=POTM_PRIZE[d.tier]||POTM_PRIZE[1]; out.fans=Math.round(fansOf(d)*0.01); d.budget+=out.prize; fansTo(d,fansOf(d)+out.fans); w.p.mor=clamp((w.p.mor??MOR0)+1,1,10);
+    if(you){ out.prize=POTM_PRIZE[d.tier]||POTM_PRIZE[1]; out.fans=Math.round(fansOf(d)*0.01); d.budget+=out.prize; flAround(d,w.p.name+', Player of the Month',()=>fansTo(d,fansOf(d)+out.fans)); w.p.mor=clamp((w.p.mor??MOR0)+1,1,10);
       careerEv(d,w.p,LG_SHORT[d.tier]+' Player of the Month'); }
     else { const m=L.find(x=>x.id===d.clubId); if(m) out.best={name:m.p.name, avg:Math.round(m.avg*10)/10}; }
     mgNews(d,w.p.name+' ('+clubCode(d,w.id)+') is '+lgThe(d.tier)+'’s Player of the Month ('+out.avg.toFixed(1)+')'+(you?': '+money(out.prize)+' to the club.':'.'));
@@ -21882,7 +21926,7 @@
   const PRESS_TM=0.5;
   function pressAnswer(d,ai){ const P=d.press, q=P&&P.qs[P.i], a=q&&q.a[ai]; if(!a) return null; const fx=a.fx||{}, out=[];
     if(fx.tm){ tmAdd(d,fx.tm>0?fx.tm*PRESS_TM:fx.tm); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
-    if(fx.fans){ const n=loyBump(d,Math.round(fx.fans*5)/10); out.push(fx.fans>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points; v296: what it came to)
+    if(fx.fans){ const n=flAround(d,'The press conference',()=>loyBump(d,Math.round(fx.fans*5)/10)); out.push(fx.fans>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points; v296: what it came to)
     if(fx.mor){ const p=d.roster.find(q=>q.id===fx.mor[0]); if(p){ p.mor=clamp(Math.round(((p.mor??MOR0)+fx.mor[1])*100)/100,1,10); out.push(p.name+(fx.mor[1]>0?' was chuffed.':' read it, and wasn’t happy.')); } }
     if(fx.pop){ const p=d.roster.find(q=>q.id===fx.pop[0]); if(p){ popBump(d,p,fx.pop[1],fx.pop[1]>0?fx.pop[1]/2:0); out.push(fx.pop[1]>0?'The fans think even more of '+p.name+' (popularity '+popOf(d,p)+').':'The fans took note: '+p.name+'’s popularity is down to '+popOf(d,p)+'.'); } }
     if(!out.length) out.push('Nobody took much notice.');
@@ -22671,8 +22715,8 @@
     R.cups=['coco','fashion','cl'].map(k=>[k,mgCupRun(d,k)]).filter(x=>x[1]); R.cupWin={};
     for(const k of ['coco','fashion','cl']){ const C=d.cup&&d.cup.s===d.season&&d.cup[k]; if(C&&C.win) R.cupWin[k]=C.win; }
     { const F0=fansOf(d), Y0=loyOf(d);   // (v281: THE FANS -- the global presence 8 for a title and 5 for a cup; promoted loyalty +5, relegated loyalty -8. v294: a title 15% more fans, a cup 8%, promoted 40% -- they were 10, 5 and 30 -- and the new ones less loyal: fansTo. v297: a title 10%, promoted 15%)
-      if(pos===1){ fanBump(d,FAN_TITLE); presHonour(d,8); } for(const k in R.cupWin) if(R.cupWin[k]===d.clubId){ fanBump(d,FAN_CUP); presHonour(d,5); }
-      if(up){ fanBump(d,FAN_PROMO); loyBump(d,5); } else if(down) loyBump(d,-8);
+      if(pos===1) flAround(d,'League champions',()=>{ fanBump(d,FAN_TITLE); presHonour(d,8); }); for(const k in R.cupWin) if(R.cupWin[k]===d.clubId) flAround(d,(CUP[k]?CUP[k].name:'The cup')+' won',()=>{ fanBump(d,FAN_CUP); presHonour(d,5); });
+      if(up) flAround(d,'Promoted',()=>{ fanBump(d,FAN_PROMO); loyBump(d,5); }); else if(down) flAround(d,'Relegated',()=>loyBump(d,-8));   // (v323: on the fans' record)
       R.fans={was:F0, now:fansOf(d), loy0:Y0, loy:loyOf(d)}; }
     d.clQual=R.moves[4].table.slice(0,4);   // (the Premier Division's top four: next season's Continental Champions Cup -- v197; v196 kept the fifth and the holders too)
     mgSeasonStory(d,R);   // (the awards, what your men won, each man's season for the record: see HIS STORY)
@@ -23211,7 +23255,8 @@
   // each Monday: the fans 1.5% of the way to where they head (the league's usual, doubled for every 10 points of presence
   // over its usual; v294, it was 1% and 12; v297, 2.5%: FAN_UP) -- down more slowly the more loyal they are (0.6% a week at 100, 1.05% at 35);
   // the presence 2% of the way
-  function fanWeek(d){ const t=d.tier||1, F=fansOf(d), Y=loyOf(d), P=presOf(d), goal=(FAN_USUAL[t]||1e4)*Math.pow(2,(P-(PRES_USUAL[t]||5))/10);
+  const fanGoal=d=>{ const t=d.tier||1; return (FAN_USUAL[t]||1e4)*Math.pow(2,(presOf(d)-(PRES_USUAL[t]||5))/10); };   // (where the fans head: v323, out of fanWeek for the Fans tab)
+  function fanWeek(d){ const F=fansOf(d), Y=loyOf(d), P=presOf(d), goal=fanGoal(d);
     d.loy=Y; fansTo(d,F+(goal-F)*(goal>F?FAN_UP:(1.6-loyFx(Y)/100)/100));
     d.pres=Math.round((P+(presTarget(d)-P)*0.02)*100)/100; }
   // (v294) the fans to a new count: new ones come in at LOY_NEW, and the loyalty becomes everyone's average
@@ -23219,6 +23264,21 @@
     if(n>F&&F>0) d.loy=Math.round(clamp((F*Y+(n-F)*LOY_NEW)/n,0,100)*100)/100;
     d.fans=n; }
   const fanBump=(d,pct)=>fansTo(d,fansOf(d)*(1+pct/100));            // (an honour, promotion, a star signed: a share more at once)
+  // (v323) THE FANS' RECORD, for the Clubhouse's Fans, Global presence and Loyalty tabs: d.fl.p a point each time any of
+  // the three moves -- [week (the career's, a game day a fraction on), season, fans, loyalty, presence] -- and d.fl.e what
+  // moved them, a row each: {t, s, w (the season's week), x (what: 'week' for the Monday drift), v:[fans, loyalty,
+  // presence] by how much, h (the drift's: where the fans and the presence head)}. Five seasons kept, 400 rows at most.
+  // A save from before v323 starts its record the week it's loaded
+  const flT=d=>Math.round(((d.weeks||0)+({wed:0.4,sat:0.7}[d.wday]||0))*10)/10;
+  const flNow=d=>[fansOf(d),loyOf(d),presOf(d)];
+  const flLog=d=>{ const L=d.fl&&Array.isArray(d.fl.p)&&Array.isArray(d.fl.e)?d.fl:(d.fl={p:[],e:[]}); return L; };
+  function flPoint(d){ const L=flLog(d), v=flNow(d), row=[flT(d),d.season||1,Math.round(v[0]),Math.round(v[1]*10)/10,Math.round(v[2]*10)/10], last=L.p[L.p.length-1];
+    if(last&&last[0]===row[0]&&last[1]===row[1]) L.p[L.p.length-1]=row; else L.p.push(row);
+    const s0=(d.season||1)-4; while(L.p.length&&L.p[0][1]<s0) L.p.shift(); while(L.e.length&&L.e[0].s<s0) L.e.shift(); if(L.e.length>400) L.e.splice(0,L.e.length-400); }
+  function flNote(d,x,a,h){ const b=flNow(d), v=[Math.round(b[0]-a[0]),Math.round((b[1]-a[1])*10)/10,Math.round((b[2]-a[2])*10)/10];
+    if(v.some(n=>n)){ const e={t:flT(d),s:d.season||1,w:d.wkN||0,x,v}; if(h) e.h=h; flLog(d).e.push(e); }
+    flPoint(d); }
+  const flAround=(d,x,f)=>{ const a=flNow(d), r=f(); flNote(d,x,a); return r; };
   // (loyalty points; v296: a gain by loyGain -- what it came to, back)
   const loyBump=(d,n)=>{ const Y=loyOf(d); d.loy=Math.round(clamp(Y+(n>0?n*loyGain(Y):n),0,100)*100)/100; return Math.round((d.loy-Y)*10)/10; };
   const presHonour=(d,n)=>{ d.presH=(d.presH||0)+n; d.pres=Math.round(clamp(presOf(d)+n/2,0,100)*100)/100; };   // (an honour: half its points at once, the rest as the presence heads there)
@@ -23231,7 +23291,7 @@
     else { d.fans=fansOf(d); d.loy=loyOf(d); }
     delete d.loyalty; if(d.loyD) d.loyD=0; d.pres=Math.round(presTarget(d)*100)/100; }
   // a fans' favourite sold (popularity 70 or more): loyalty -5 at once; a man of 70 or more signed: 1% more fans
-  const FAV_POP=70, favSold=(d,p)=>{ if(p&&popOf(d,p)>=FAV_POP) loyBump(d,-5); }, starSigned=(d,p,c)=>{ if(p&&popOf(d,p,c)>=FAV_POP) fanBump(d,1); };
+  const FAV_POP=70, favSold=(d,p)=>{ if(p&&popOf(d,p)>=FAV_POP) flAround(d,'Sold '+p.name+', a fans’ favourite',()=>loyBump(d,-5)); }, starSigned=(d,p,c)=>{ if(p&&popOf(d,p,c)>=FAV_POP) flAround(d,'Signed '+p.name,()=>fanBump(d,1)); };
   function broadcastFor(d){ const base=TIER_BROADCAST[d.tier]||TIER_BROADCAST[1], pos=d.lg?mgPos(d):0;
     return Math.round(base*(pos>0?1+(MG_CLUBS-pos)/MG_CLUBS*0.8:1)*presTv(d)); }
   // (v281) the TV by global presence: 8% for every 10 points over or under the league's usual, 70% to 160% of the league's
@@ -24095,7 +24155,12 @@
   // (v265) THE BENCH AND THE MEN NOT TAKEN, EACH BEST FIRST, whenever the side is read: the five on the bench by their
   // rating, the highest first, and the men not taken the same under them -- as Selection shows them, a man put on the bench
   // goes to his place on it by his rating, and the one he put off to his among the rest (ties as they were)
-  function benchSort(d,lu){ const R=d.roster||[], B=lu.bench, n=Math.min(BENCH_N,B.length), by=(a,b)=>((R[b]||{}).ovr||0)-((R[a]||{}).ovr||0);
+  // (v323) NOT WHILE YOU'RE MOVING THEM: a swap on the team sheet holds the order -- each man stays where he was put
+  // down, and the one he swapped with where he went -- till you're off the sheet (another tab, the building closed or
+  // left); back on it, it's sorted again. benchHold is the page's, never saved
+  let benchHold=false;
+  const benchHoldOn=()=>{ if(curBldg==='plan'&&curTab.plan==='Team sheet') benchHold=true; };
+  function benchSort(d,lu){ if(benchHold) return; const R=d.roster||[], B=lu.bench, n=Math.min(BENCH_N,B.length), by=(a,b)=>((R[b]||{}).ovr||0)-((R[a]||{}).ovr||0);
     const top=B.slice(0,n).sort(by), rest=B.slice(n).sort(by); B.splice(0,B.length,...top,...rest); }
   // (v262) NOBODY HURT IN YOUR NINE OR ON YOUR BENCH, whenever the side is read: a man hurt in the nine gives his place to
   // the fittest best fit for it on the bench (a keeper's to a keeper), else among the men not taken; one hurt on the bench
@@ -24430,7 +24495,7 @@
     if(tacMan&&statViewRi===ri){ tacMan=false; rerenderOffice(); return; }   // (v265: him again, the tactics again)
     statViewRi=ri; tacMan=true; cardToRate(document.getElementById('bpBody')); rerenderOffice(); }   // (v265: his card has the well; v260-v264 it was always up, under the menus)
   // two men change places (a: the one picked up, b: the one he's put on), as the career's lineup has them
-  function careerSwap(d,a,b,ph){ const lu=ensureLineup(d); tacNote=''; if(a.ri===b.ri) return;
+  function careerSwap(d,a,b,ph){ const lu=ensureLineup(d); tacNote=''; if(a.ri===b.ri) return; benchHoldOn();
     const kinds=[a.kind,b.kind].sort().join('+');
     if(kinds==='field+field'){                                            // swap spots, this phase only
       const ia=lu[ph].indexOf(a.ri), ib=lu[ph].indexOf(b.ri);
@@ -24807,9 +24872,9 @@
   function selMove(d,from,to,swap){ const lu=ensureLineup(d), n8=1+lu.atk.length, L=selList(lu), a=L[from], b=L[to];
     if(from===to||a==null||b==null) return false;
     { const no=selHurtIn(d,from,to); if(no){ showNote(surname(no.name)+' is injured: he can’t be in the nine or on the bench.','var(--bad)'); return false; } }   // (v262)
-    if(swap){ const f=x=>x===a?b:x===b?a:x; lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); return true; }
+    if(swap){ const f=x=>x===a?b:x===b?a:x; lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); benchHoldOn(); return true; }
     if(from<n8||to<n8) return false;
-    const B=lu.bench, m=B.splice(from-n8,1)[0]; B.splice(to-n8,0,m); return true; }
+    const B=lu.bench, m=B.splice(from-n8,1)[0]; B.splice(to-n8,0,m); benchHoldOn(); return true; }
   // A TAP TO MOVE A MAN (v158), as a drag does, on Training's Selection: your keeper or a man not taken, tapped, is
   // picked (lit); then any man -- the two change places (a tap on him again lets him go). Taps on your nine and the bench
   // still plan your quick subs, unless a man's picked. On a phone without dragging, he could be moved only by dragging
@@ -25347,7 +25412,7 @@
   let matchReturn='menu';   // where Esc/finish returns after a match: 'menu' or 'hub'
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
-    club:    {title:'CLUBHOUSE', sub:'the clubhouse: its level, and what the next one unlocks', tabs:null},   // (v263: one page, its town hall -- v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
+    club:    {title:'CLUBHOUSE', sub:'the clubhouse, the club, its fans, its name abroad and their loyalty', tabs:['Clubhouse','Club overview','Fans','Global presence','Loyalty']},   // (v323: tabs again -- the building, THE CLUB's page, and the fans' three numbers a graph each; v263-v322 one page, its town hall; v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
     plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Tactics']},   // (v311: a team sheet and the instructions; v315 TACTICS, the plan with them)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
     train:   {title:'TRAINING', sub:'your coaches, and what each trains'},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
@@ -25360,7 +25425,6 @@
     decor:   {title:'DECORATE', sub:'trees, flowers and things for the campus', tabs:['Trees','Garden','Plaza']},
     news:    {title:'NEWS', sub:'the club’s news', tabs:null},   // (v263: the hub's NEWS box -- the Clubhouse's News before)
     fixtures:{title:'FIXTURES', sub:'your games, and the league', tabs:['Fixtures','League']},   // (v263: the hub's FIXTURES box)
-    history: {title:'THE CLUB', sub:'the club now, its history and its records', tabs:null},   // (v263: the hub's CLUB OVERVIEW box -- the Clubhouse's Club before)
   };
   // THE CLUB'S BUILDINGS. The clubhouse is the club's keep: a new career has the shed, the stadium as it is and a rough
   // training pitch, and each clubhouse after it -- the money's all it takes (v108: it used to wait for the next league up
@@ -25454,13 +25518,13 @@
   const CL_IC={club:'clubhouse',train:'training',stadium:'stadium',physio:'physio',scouting:'scouting',academy:'academy'};
   function mgClubTab(d){ const pos=mgPos(d), M=d.manager, R=d.rec||{};
     const f=computeFinance(d), pre=d.phase==='summer'||d.phase==='winter', nv=pre?shirtSales(d).wk:weekNetNow(d,f), tm=d.tm??MOR0, fans=fansOf(d), fd=d.loyD||0, b=Math.round(d.budget||0);
-    const kv=(ic,l,v,x,col,cls)=>'<div class="clKv'+(cls?' '+cls:'')+'" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span class="clLbl">'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
+    const kv=(ic,l,v,x,col,cls,go)=>'<div class="clKv'+(cls?' '+cls:'')+(go?' clGoT" data-mg="cltab" data-t="'+go+'"'+tipAt(x,l.toUpperCase()):'" data-xpl="'+xq(x)+'"')+'><i class="hic" data-ic="'+ic+'"></i><span class="clLbl">'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+(go?'<i class="clGoA">›</i>':'')+'</b></div>';   // (v323 go: a tap opens that tab, its words a hold)
     const H=M.history, seasons=H.length+(d.phase==='review'?0:1);
     const now='<div class="tplBox clBox"><div class="tplWell">THE CLUB NOW</div>'
       +kv('funds','Bank',kMoney(b),'Budget: '+money(b)+(b<0?', in the red.':'.'),b<0?'var(--bad)':'')
-      +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three.')
-      +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.')
-      +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, the TV money and the biggest sponsors.')
+      +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three; tap for how they’ve moved.','','','Fans')
+      +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.','','','Loyalty')
+      +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, the TV money and the biggest sponsors.','','','Global presence')
       +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
       +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
@@ -25479,6 +25543,53 @@
       +rec('Record signing',R.fp,R.fp&&kPrice(R.fp.fee),R.fp&&sur(R.fp),R.fp&&'The record signing: '+R.fp.name+', '+money(R.fp.fee)+'.','with your first fee paid')
       +rec('Record sale',R.fs,R.fs&&kPrice(R.fs.fee),R.fs&&sur(R.fs),R.fs&&'The record sale: '+R.fs.name+', '+money(R.fs.fee)+'.','with your first fee taken')+'</div>';
     return '<div class="clTpl tplPage">'+now+recs+'</div>'; }   // (v263: THE BUILDINGS gone -- the clubhouse's its own page, each building's on its own)
+  // (v323) FANS, GLOBAL PRESENCE AND LOYALTY, A TAB EACH IN THE CLUBHOUSE (a tap on their rows in the club overview, or on
+  // the hub's). On the left, in its well, the number (its words a hold) and the stretch -- MONTH (4 weeks), 6 MONTHS (26),
+  // SEASON, 5 SEASONS; three tiles: where it is, what the stretch did to it, where it's heading; and the graph -- its line
+  // through the stretch, the league's usual dashed across it (35, NORMAL, for the loyalty), the top and the bottom up the
+  // left, the seasons along the foot. On the right WHAT MOVED IT: each change in the stretch, the latest first -- a game,
+  // an honour, a man sold or signed, an award, the press, and the week's drift (dim) -- and by how much (d.fl, flNote)
+  const FL_K={f:{i:0,nm:'FANS',ic:'fans'}, l:{i:1,nm:'LOYALTY',ic:'loyalty'}, p:{i:2,nm:'GLOBAL PRESENCE',ic:'presence'}};
+  const FL_RG=[['month','MONTH'],['six','6 MONTHS'],['season','SEASON'],['five','5 SEASONS']];
+  function flTab(d,k){ const K=FL_K[k], i=K.i, L=flLog(d), now=flT(d), S=d.season||1, rg=FL_RG.some(r=>r[0]===MGUI.flRg)?MGUI.flRg:'season', tier=d.tier||1;
+    const cur=flNow(d)[i], fmt=v=>k==='f'?fansShort(v):String(Math.round(v)), sgn=v=>(v>0?'+':v<0?'−':'')+(k==='f'?fansShort(Math.abs(v)):(Math.round(Math.abs(v)*10)/10).toString());
+    const first5=L.p.find(p=>p[1]>=S-4);
+    let x0=rg==='month'?now-4:rg==='six'?now-26:rg==='season'?now-Math.max(1,d.wkN||0):(first5?first5[0]:now-1); if(now-x0<1) x0=now-1;
+    const inR=(t,s)=>t>=x0-1e-9&&(rg!=='season'||s===S)&&(rg!=='five'||s>=S-4);
+    const P=L.p.filter(p=>inR(p[0],p[1])).map(p=>[p[0],p[2+i]]), before=L.p.filter(p=>p[0]<x0-1e-9).pop();
+    if(before&&rg!=='season'&&rg!=='five') P.unshift([x0,before[2+i]]);   // (the line carried in from the left)
+    if(!P.length||P[P.length-1][0]<now) P.push([now,cur]); else P[P.length-1][1]=cur;
+    const ref=k==='f'?(FAN_USUAL[tier]||1e4):k==='l'?LOY0:(PRES_USUAL[tier]||5), refL=k==='l'?'NORMAL':'LEAGUE’S USUAL';
+    let lo=Math.min(ref,...P.map(p=>p[1])), hi=Math.max(ref,...P.map(p=>p[1])); const pad=(hi-lo)*0.14||(k==='f'?Math.max(50,hi*0.05):2); lo=Math.max(0,lo-pad); hi=hi+pad; if(k!=='f') hi=Math.min(100,hi);
+    const X=t=>clamp((t-x0)/(now-x0),0,1)*100, Y=v=>(1-(v-lo)/(hi-lo))*100, pc=n=>n.toFixed(2);
+    const pts=P.map(p=>pc(X(p[0]))+','+pc(Y(p[1]))).join(' '), fx=P[0], lx=P[P.length-1];
+    let g='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+      +'<line x1="0" x2="100" y1="'+pc(Y(ref))+'" y2="'+pc(Y(ref))+'" class="flRefL"/>'
+      +'<polygon points="'+pc(X(fx[0]))+',100 '+pts+' '+pc(X(lx[0]))+',100" class="flArea"/><polyline points="'+pts+'" class="flLine"/></svg>';
+    g+='<i class="flY" style="top:0">'+fmt(hi)+'</i><i class="flY" style="top:100%">'+fmt(lo)+'</i><i class="flRefT" style="top:'+pc(Y(ref))+'%">'+refL+' '+fmt(ref)+'</i>'
+      +'<i class="flDot" style="left:'+pc(X(lx[0]))+'%;top:'+pc(Y(lx[1]))+'%"></i>';
+    const ticks=[]; if(rg==='five'||rg==='six') for(const s of [...new Set(L.p.map(p=>p[1]))]){ const f=L.p.find(p=>p[1]===s); if(f&&f[0]>x0+0.5&&f[0]<now-0.5) ticks.push([f[0],'S'+s]); }
+    g+=ticks.map(t=>'<i class="flTk" style="left:'+pc(X(t[0]))+'%"></i><i class="flX" style="left:'+pc(X(t[0]))+'%">'+t[1]+'</i>').join('')
+      +'<i class="flX l" style="left:0">'+(rg==='month'?'4 WEEKS AGO':rg==='six'?'26 WEEKS AGO':rg==='season'?'SEASON '+S:'SEASON '+(first5?first5[1]:S))+'</i><i class="flX r" style="left:100%">NOW</i>';
+    if(L.p.length<2) g+='<i class="flNew">The record starts here, a week at a time.</i>';
+    const ch=cur-P[0][1], head=k==='f'?'Fans: '+Math.round(cur).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. They head for the league’s usual, doubled for every 10 points of global presence over its usual: more slowly down the more loyal they are. A win, an honour, promotion, an award or a star signed brings more at once.'
+      :k==='l'?'Loyalty: '+loyTxt(cur)+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy. A win lifts it, a defeat and dear tickets drop it, and each game it drifts toward where it settles; new fans come in less loyal.'
+      :'Global presence: '+presTxt(cur)+' of 100 (the league’s usual is '+(PRES_USUAL[tier]||5)+'): how well known the club is beyond its town. Each week it goes a little of the way to where it heads: the league’s usual, the Champions Cup, your most popular men, honours, seasons in the top league and the owner’s box.';
+    const goal=k==='f'?['HEADING FOR',fansShort(fanGoal(d)),'Where the fans head now: '+Math.round(fanGoal(d)).toLocaleString()+', a little of the way each week.']
+      :k==='l'?['SETTLES AT',String(Math.round(loySettle(d))),'Where the loyalty drifts, 5% of the way each game: 25 at the foot of the table to 45 at the top, more with terraces and local men in the side, less the more fans live abroad.']
+      :['HEADING FOR',String(Math.round(presTarget(d))),'Where the global presence heads, 2% of the way each week.'];
+    const tile=(l,v,x,cls)=>'<div class="flTile"'+tipAt(x,l)+'><span>'+l+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b></div>';
+    const left='<div class="tplBox flBox"><div class="tplWell"><span class="tipQ"'+tipAt(head,K.nm)+'><i class="hic" data-ic="'+K.ic+'"></i>'+K.nm+'</span><span class="flRg">'
+      +FL_RG.map(r=>'<button data-mg="flrg" data-r="'+r[0]+'" class="'+(r[0]===rg?'on':'')+'" aria-pressed="'+(r[0]===rg)+'">'+r[1]+'</button>').join('')+'</span></div>'
+      +'<div class="flTiles">'+tile('NOW',k==='f'?Math.round(cur).toLocaleString():fmt(cur),head)
+      +tile(rg==='month'?'THE MONTH':rg==='six'?'6 MONTHS':rg==='season'?'THE SEASON':'5 SEASONS',Math.abs(ch)<(k==='f'?1:0.05)?'–':sgn(ch),'What the stretch did to it: from '+fmt(P[0][1])+' to '+fmt(cur)+'.',ch>0?'up':ch<0?'dn':'')
+      +tile(goal[0],goal[1],goal[2])+'</div><div class="flGraph">'+g+'</div></div>';
+    const ev=L.e.filter(e=>e.v[i]&&inR(e.t,e.s)).reverse().slice(0,80);
+    const txt=e=>e.x!=='week'?e.x:k==='f'?'The week: heading for '+fansShort((e.h||[])[0]||0):k==='p'?'The week: heading for '+Math.round((e.h||[])[1]||0):e.v[1]<0&&e.v[0]>0?'The week: new fans, less loyal':'The week';
+    const row=e=>{ const v=e.v[i], t=txt(e); return '<div class="flRow'+(e.x==='week'?' wk':'')+'"'+tipAt(t+' ('+sgn(v)+(k==='f'?' fans':'')+'), season '+e.s+', week '+e.w+'.',K.nm)+'><em>S'+e.s+' · W'+e.w+'</em><span>'+mgEsc(t)+'</span><b class="'+(v>0?'up':'dn')+'">'+sgn(v)+'</b></div>'; };
+    const right='<div class="tplBox flBox"><div class="tplWell">WHAT MOVED IT<b class="flN">'+ev.length+'</b></div><div class="flEv">'
+      +(ev.length?ev.map(row).join(''):'<div class="flNone">Nothing has moved it in this stretch yet.</div>')+'</div></div>';
+    return '<div class="flTpl tplPage">'+left+right+'</div>'; }
   // (v263) THE CLUBHOUSE AS ONE PAGE: the club's town hall. On the left, as a building's page: its picture, the clubhouse
   // it is and its level lit (THE CABIN · LEVEL 2 OF 4), its four levels in a row (done ✓, the one it's at lit, the next
   // with its price) and your money against the next. On the right, in its well, what the next clubhouse UNLOCKS: a row a
@@ -25500,7 +25611,7 @@
     if(k===2) L.push(['shirt','SHIRT SPONSOR',true,'ON OFFER',by+' opens the shirt to sponsors: their offers come in the Monday papers.']);
     return L; }
   // (v274) THE LEVELS TAP: on the left each level a button, its cost under it (BUILT for one you have), no money
-  // against the next (the bank's top right, in the head); on the right what the level picked has -- the one you're at
+  // against the next (the bank's top right, in the head; v323: at the right of the name row above the levels); on the right what the level picked has -- the one you're at
   // first: everything open at it -- and a level to come, what it would unlock, NEW by what it puts up, UPGRADE under
   // them for the next one
   function thHave(k){ const L=[];   // everything open at clubhouse k: [icon, NAME, new?, what, in words] a row
@@ -25512,7 +25623,8 @@
     return L; }
   function mgTownHall(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, top=L>=mx, nx=L+1, b=Math.round(d.budget||0), why=top?null:bldBlock(d,'club');
     const sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:L, S=CLUB_LV[sel];
-    let l='<div class="bpPic">'+bldPic(d,CAMPUS_META.club[L],'club'+L)+'</div><div class="clId bpLvl'+(top?' lit':'')+'"><span class="clChip" data-xpl="'+xq(CLUB_LV[L].n+': clubhouse '+L+' of '+mx+'.')+'">'+CLUB_LV[L].n.toUpperCase()+'</span><span class="clChip">LEVEL '+L+' OF '+mx+'</span></div>';
+    let l='<div class="bpPic">'+bldPic(d,CAMPUS_META.club[L],'club'+L)+'</div><div class="clId bpLvl'+(top?' lit':'')+'"><span class="clChip" data-xpl="'+xq(CLUB_LV[L].n+': clubhouse '+L+' of '+mx+'.')+'">'+CLUB_LV[L].n.toUpperCase()+'</span><span class="clChip">LEVEL '+L+' OF '+mx+'</span>'
+      +'<span class="clChip thBank'+(b<0?' red':'')+'" data-xpl="'+xq('Budget: '+money(b)+'.')+'">BANK <b>'+(b<0?'−':'')+kMoney(Math.abs(b))+'</b></span></div>';   // (v323: the bank, in the level panel's name row, at its right)
     const node=k=>{ const st=k<L?'done':k===L?'now':k===nx?'next':'later';
       return '<button class="clNode '+st+(k===sel?' pick':'')+'" data-mg="thlv" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><b>'+(st==='done'?'✓ ':'')+'LEVEL '+k+'</b></button>'; };
     const cost=k=>{ const C=CLUB_LV[k]; return k<=L?'<span class="thCost dim">'+(k===L?'NOW':'BUILT')+'</span>'
@@ -26491,7 +26603,7 @@
   try{ new ResizeObserver(()=>cpFitStats()).observe(document.querySelector('#careerHub .chTop')); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>cpFitStats()); }catch(e){}
   const cpStill=()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
   // a building's button, or the building itself on the campus: its button lit, the camera in on it (its name over it), in
-  function cpGo(id){ const d=CAREER&&CAREER.data; if(CPV.busy||!d||!MG_BLDGS[id]) return;
+  function cpGo(id){ const d=CAREER&&CAREER.data; if(CPV.busy||!d||!MG_BLDGS[id]) return; if(id==='club') curTab.club='Clubhouse';   // (v323: the building itself)
     document.querySelectorAll('#chCampus .bldg').forEach(e=>e.classList.toggle('sel',e.dataset.bldg===id));
     const v=document.getElementById('cpView'), box=id==='market'?null:(cpBoxes(d).find(x=>x[0]===id)||[])[1], M=CAMPUS_META;
     if(cpStill()||!box||!v||!v.clientWidth){ openBuilding(id); return; }
@@ -26506,7 +26618,7 @@
   function cpBack(){ document.querySelectorAll('#chCampus .bldg.sel').forEach(e=>e.classList.remove('sel'));
     if(!CPV.zoomed) return; CPV.zoomed=null; cpWorld(!cpStill(),CPV.s,CPV.tx,CPV.ty); }
   try{ new ResizeObserver(()=>cpFit()).observe(document.getElementById('cpView')); }catch(e){ addEventListener('resize',()=>cpFit()); }
-  function hideBldg(){ tacDrop=null; curBldg=null; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('bpBody').innerHTML=''; cpBack(); }   // (none of it left behind in the page)
+  function hideBldg(){ tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('bpBody').innerHTML=''; cpBack(); }   // (none of it left behind in the page)
   function hideHub(){ document.getElementById('careerHub').classList.remove('show'); hideBldg();
     const dy=document.getElementById('cpDay'); if(dy&&dy.onclick) dy.onclick();   // (left part way: the day's end ends, a decoration being put down is left)
     if(PLACE.on){ PLACE.on=false; placeUI(); } }
@@ -26515,6 +26627,7 @@
     resumable=false; hideStartMenu(); hideBldg(); showHubScreen(); }
   function mgMigrate(d){ careerTo7(d); careerTo8(d);   // (v124: a career saved with seven outfielders gets its eighth before anything reads its side)
     fanMigrate(d);   // (v281: the fans' three numbers)
+    if(!flLog(d).p.length) flPoint(d);   // (v323: the fans' record starts here)
     d.listed=d.listed||{}; d.offers=d.offers||[]; d.kn=d.kn||{}; for(const id in d.scouted||{}) d.kn[id]=Math.max(d.kn[id]||0,1); delete d.scouted; d.rec=d.rec||{};
     for(const c of d.staff||[]){ if(c.k==='tac') c.k='def'; coachSpec(c); }   // (the coaches as they are now: see THE STAFF)
     if(d.cand&&d.cand.list.some(c=>!COACH_AREA[c.k]||!c.up)) d.cand=null;   // (the first team's men to hire: no youth coach among them)
@@ -26593,21 +26706,30 @@
       d.pace267=true; }
     return d; }
   let curBldg=null; const curTab={};
-  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; statViewRi=null; MGUI.selPick=null; TARM=null;
+  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
     Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,ntier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now'});   // (the Search's filters stay as you left them; none of its drop-downs open)
     document.getElementById('bpTitle').innerHTML=b.title;
     if(b.tabs&&!curTab[id]) curTab[id]=b.tabs[0];
     document.getElementById('bldgPanel').classList.add('show'); paintBuilding(true); }
   // THE BUILDING SCREEN: its tabs up in the header line, its body below (over pages if it's long, or holding panes that
   // are), and a message, if there is one, as a toast along the bottom. A fresh building or tab starts on page 1.
+  // (v323) TABS THAT DON'T FIT beside the title (the Clubhouse's five, on a narrower phone): closer together first, then
+  // their short names (OVERVIEW, PRESENCE). Again when the window changes size
+  const TAB_SHORT={'Club overview':'Overview','Global presence':'Presence'};
+  function bpTabsFit(){ const T=document.getElementById('bpTabs'); if(!T||!T.children.length) return; T.classList.remove('tight');
+    for(const b of T.children) if(b.dataset.tab&&b.textContent!==b.dataset.tab) b.textContent=b.dataset.tab;
+    const over=()=>T.scrollWidth>T.clientWidth+1; if(!over()) return; T.classList.add('tight'); if(!over()) return;
+    for(const b of T.children){ const x=TAB_SHORT[b.dataset.tab]; if(x) b.textContent=x; } }
+  addEventListener('resize',()=>{ if(curBldg) bpTabsFit(); });
   function paintBuilding(top){ const id=curBldg, b=MG_BLDGS[id]; if(!b) return; if(b.tabs&&!b.tabs.includes(curTab[id])) curTab[id]=b.tabs[0]; const t=b.tabs?curTab[id]:null;   // (a tab that's gone: the first)
+    if(!(id==='plan'&&t==='Team sheet')) benchHold=false;   // (v323: off the team sheet, the bench sorts again)
     { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
     const tabN=x=>id==='market'&&x==='Offers'&&D?(lvOf(D,'market')?laterLeft(D).length:0):0;   // (v309: the papers put down, counted on OFFERS)
     document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'"'+(tabN(x)?' data-n="'+tabN(x)+'"':'')+'>'+x+'</button>').join('')
-      :id==='club'&&D?'<span class="bpBank'+(D.budget<0?' red':'')+'" data-xpl="'+xq('Budget: '+money(Math.round(D.budget||0))+'.')+'"><i class="hic" data-ic="funds"></i>BANK<b>'+(D.budget<0?'−':'')+kMoney(Math.abs(Math.round(D.budget||0)))+'</b></span>':'';   // (v274: the clubhouse's head, the bank top right)
-    if(id==='club') tpIcons(document.getElementById('bpTabs'));
+      :'';   // (v274-v322 the clubhouse's BANK here, with no tabs: v323 in its level panel)   // (v274: the clubhouse's head, the bank top right)
+    bpTabsFit();
     const body=document.getElementById('bpBody');
     if(top) fitForget(':'+id+'/');
     body.innerHTML=renderBuildingBody(id); tpIcons(body); const panes=!!body.querySelector('.mgPanes,.tacB1,.selB'); body.classList.toggle('panes',panes); body.classList.toggle('tplBody',id==='review'||!!body.querySelector('.tplPage'));   // (v250: its marks; the review's boxes on the page itself)
@@ -26627,8 +26749,7 @@
     if(BLD_LV[id]&&!lvOf(d,id)) return mgBuildBody(d,id);                                         // (not up yet: what it'd cost, or what it needs)
     if(id==='decor'&&lvOf(d,'club')<DECOR_CL) return mgDecorLocked(d);
     const t=b.tabs?(b.tabs.includes(curTab[id])?curTab[id]:b.tabs[0]):null;   // (a tab that's gone -- v116's Subs, Concessions -- the first)
-    if(id==='club') h+=mgTownHall(d);   // (v263: one page)
-    else if(id==='history') h+=mgClubTab(d);
+    if(id==='club') h+=t==='Club overview'?mgClubTab(d):t==='Fans'?flTab(d,'f'):t==='Global presence'?flTab(d,'p'):t==='Loyalty'?flTab(d,'l'):mgTownHall(d);   // (v323: its tabs; v263-v322 one page, THE CLUB the hub's)
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
     else if(id==='plan') h+=t==='Tactics'?mgInsTab(d):mgSheetTab(d);   // (v311: the team sheet and the instructions)   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
@@ -26728,7 +26849,9 @@
         curTab.market='Selling'; MGUI.sel=p.id; mgSide='sum'; openBuilding('market'); return; }
       case 'sqback': mgSide='sum'; break;   // (v252: his card's ◀, back to him in short)
       case 'thlv': MGUI.thLv=+ds.k; break;   // (v274: the clubhouse's level picked: what it has, or would unlock)
-      case 'goclub': openBuilding('club'); return;
+      case 'goclub': curTab.club='Clubhouse'; openBuilding('club'); return;
+      case 'cltab': if(MG_BLDGS.club.tabs.includes(ds.t)){ curTab.club=ds.t; paintBuilding(true); } return;   // (v323: a row of the club overview, to its tab)
+      case 'flrg': MGUI.flRg=ds.r; break;   // (v323: the fans' graphs' range)
       case 'goto': if(MG_BLDGS[ds.b]) openBuilding(ds.b); return;   // (v172: a tile on the Clubhouse's campus strip)
       case 'dbuy': case 'dout': { const err=placeStart(d,ds.id,a==='dbuy'); if(err) say(err,'var(--bad)'); else return; break; }
       case 'scoutgrp': { const err=mgScoutGroup(d,+ds.t,ds.r); say(err||'Your scouts have reported back: see Reports.',err?'var(--bad)':'var(--good)'); break; }
@@ -26858,7 +26981,7 @@
     else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nothing new in the papers.'); return; } pileShow(d,true); pilesBtn(d); } }
     else if(h.dataset.hub==='news') openBuilding('news');   // (v244: the news box; v263: its own page)
     else if(h.dataset.hub==='fixtures'){ curTab.fixtures='Fixtures'; openBuilding('fixtures'); }   // (and the fixtures box, the fixtures and the league)
-    else if(h.dataset.hub==='overview') openBuilding('history');   // (v263: the club overview, THE CLUB -- now, its history, its records)
+    else if(h.dataset.hub==='overview'){ const f=e.target.closest('[data-ft]'); curTab.club=f?f.dataset.ft:'Club overview'; openBuilding('club'); }   // (v263: the club overview, THE CLUB -- now, its history, its records; v323 the Clubhouse's tab, the fans' rows theirs)
     else if(h.dataset.hub==='warnall'){ MGUI.warnAll=!MGUI.warnAll; renderHub(); }   // (v153: every warning, or the first three)
     else if(h.dataset.hub==='move'){ hideBldg(); Object.assign(PLACE,{on:true,k:null,idx:-1,move:true,buy:false}); placeUI(); }
   });
@@ -27055,6 +27178,7 @@
     mgNews(d,o.manager+' takes charge of '+o.clubName+' in '+lgThe(1)+'. '+MG_WINDOW.summer+' weeks of pre-season; the transfer window is open to the end of the winter break.');
     d.wkN=d.weeks=1; mgAiBids(d,1.5);   // (its first Monday: the world as made, the computer clubs' business from the next)
     mgRivalPick(d); d.potm={s:d.season, snap:{}};   // (the club down the road; the month's players from the first game)
+    flPoint(d);   // (v323: the fans' record, from the first day)
     try{ localStorage.removeItem('ft_mgr_cleared'); }catch(e){}
     return d; }
   // the card: CLUB (your name, the club's, its short name for the scoreboard), KIT (its colours), CREST (shape,

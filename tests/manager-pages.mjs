@@ -1,10 +1,11 @@
 // FOOTBALL CLASSIC, THE CAREER'S PAGES REARRANGED (v263; v274: GAMEPLAN, and FINANCES gone -- its Contracts the
 // SQUAD's, its Sponsors the Stadium's). The rail: CLUBHOUSE, GAMEPLAN, TRAINING, SQUAD, STADIUM, TRANSFERS, then the
-// physio, the scouts and the academy. The Clubhouse one page, the club's town hall: what's open at the level it's at, a
-// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it. GAMEPLAN: Team sheet and
+// physio, the scouts and the academy. The Clubhouse, the club's town hall: what's open at the level it's at, a
+// level tapped for what it'd unlock, UPGRADE, and no other building's upgrade on it (v323: and tabs -- Club overview, Fans,
+// Global presence, Loyalty, each with its graph and WHAT MOVED IT, the BANK in the level panel). GAMEPLAN: Team sheet and
 // Instructions (v311; v285 Tactics and Selection). TRAINING: its staff, no tabs (v285: the pitch's tab gone). SQUAD: Mood (the dressing room's mood in its well, a row a man, the dressing room
 // beside them) and Contracts (the squad and their deals). The Stadium: Ticket (a price a stand, no BACK TO THE GOING
-// RATE), Stands and Sponsors. NEWS, FIXTURES (and the League) and THE CLUB from the hub's boxes; DECORATE a button on the
+// RATE), Stands and Sponsors. NEWS, FIXTURES (and the League) and the Club overview from the hub's boxes; DECORATE a button on the
 // campus, a padlock on it till clubhouse 3. The SQUAD counts the men asking for a new deal, the Stadium the sponsors'
 // offers waiting. On a copy the test can reach.
 import { open } from './_harness.mjs';
@@ -48,20 +49,23 @@ ok(R.ids === 'club,plan,train,squad,stadium,market,physio,scouting,academy' && /
 let B = await badges();
 ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: nothing counted on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
 
-// --- THE CLUBHOUSE: ONE PAGE, THE CLUB'S TOWN HALL ---------------------------------------------------------------------------
+// --- THE CLUBHOUSE: THE CLUB'S TOWN HALL, AND ITS TABS ---------------------------------------------------------------------------
 let p = await rail('club');
 const thNow = await K(`(document.querySelector('#bpBody .thWell')||{}).textContent`);
 await page.click('#bpBody .clNode[data-k="2"]'); await page.waitForTimeout(100);   // (v274: the level you're at first; the next a tap)
 let r = await K(`(()=>{ const B=document.getElementById('bpBody'), u=B.querySelector('.bpR .tplBtn'); return { well:(B.querySelector('.thWell')||{}).textContent, btn:u&&u.textContent, off:!!(u&&u.disabled), rows:B.querySelectorAll('.thRow').length,
   others:[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"],[data-mg="goclub"]')].filter(e=>e.dataset.b!=='club').length }; })()`);
-ok(/CLUBHOUSE/.test(p.title) && p.tabs === '' && thNow === 'OPEN AT LEVEL 1THE SHED' && r.well === 'LEVEL 2 WOULD UNLOCKTHE CABIN' && r.rows === 5 && r.btn === 'UPGRADE · $400K' && r.off && !r.others,
-  'the Clubhouse: one page, no tabs -- OPEN AT LEVEL 1, and LEVEL 2 tapped: WOULD UNLOCK THE CABIN, five rows, UPGRADE · $400K (not with $250K), and no other building\'s upgrade on it');
+const bank = await page.evaluate(() => { const b = [...document.querySelectorAll('#bldgPanel .thBank')]; return { n: b.length, inLvl: !!(b[0] && b[0].closest('.bpLvl')), t: b[0] && b[0].textContent, dot: b[0] && getComputedStyle(b[0], '::before').content }; });
+ok(p.tabs === 'Clubhouse,Club overview,Fans,Global presence,Loyalty' && p.on === 'Clubhouse' && bank.n === 1 && bank.inLvl && bank.t === 'BANK $250K' && (bank.dot === 'none' || bank.dot === 'normal'),
+  'the Clubhouse\'s tabs (v323): Clubhouse, Club overview, Fans, Global presence, Loyalty, on the Clubhouse; the BANK in its level panel, no dot before it (' + JSON.stringify(bank) + ')');
+ok(/CLUBHOUSE/.test(p.title) && thNow === 'OPEN AT LEVEL 1THE SHED' && r.well === 'LEVEL 2 WOULD UNLOCKTHE CABIN' && r.rows === 5 && r.btn === 'UPGRADE · $400K' && r.off && !r.others,
+  'the Clubhouse: OPEN AT LEVEL 1, and LEVEL 2 tapped: WOULD UNLOCK THE CABIN, five rows, UPGRADE · $400K (not with $250K), and no other building\'s upgrade on it');
 await K(`(()=>{ const d=CAREER.data; d.budget=1000000; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
 await page.click('#bpBody .bpR [data-mg="up"][data-b="club"]'); await page.waitForTimeout(250);
 r = await K(`(()=>{ const d=CAREER.data, B=document.getElementById('bpBody'); return { lv:lvOf(d,'club'), budget:d.budget, lvl:(B.querySelector('.bpLvl')||{}).textContent, well:(B.querySelector('.thWell')||{}).textContent,
   btn:(B.querySelector('.bpR .tplBtn')||{}).textContent, physio:!document.querySelector('#chCampus [data-bldg="physio"]').classList.contains('locked') }; })()`);
 info('UPGRADE: ' + JSON.stringify(r));
-ok(r.lv === 2 && r.budget === 600000 && r.lvl === 'THE CABINLEVEL 2 OF 4' && r.well === 'OPEN AT LEVEL 2THE CABIN' && r.btn === undefined && r.physio,
+ok(r.lv === 2 && r.budget === 600000 && r.lvl === 'THE CABINLEVEL 2 OF 4BANK $600K' && r.well === 'OPEN AT LEVEL 2THE CABIN' && r.btn === undefined && r.physio,
   'UPGRADE with $1M: the cabin ($400K paid), the page now what the cabin has open (v274: the next a tap away); the physio\'s plot open on the rail');
 await back();
 
@@ -126,9 +130,9 @@ const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll(
   loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap') }; })()`);
 ok(ov.rows === 'League position,Record,Funds,Fans,Loyalty,Global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap,
   'the hub\'s CLUB OVERVIEW box (v285): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' under Fans, the club\'s own, no Capacity (' + ov.rows + ')');
-p = await box('#careerHub .chOver');
+p = await box('#careerHub .chOver .chWell');
 const wells = await page.$$eval('#bpBody .clTpl .tplWell', ns => ns.map(n => n.textContent).join(' | '));
-ok(/THE CLUB/.test(p.title) && p.tabs === '' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s CLUB OVERVIEW (MORE ›): THE CLUB, the club now, its history and its records (' + wells + ')');
+ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s CLUB OVERVIEW (MORE ›): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
 await back();
 
 // --- DECORATE ON THE CAMPUS ------------------------------------------------------------------------------------------------------
@@ -150,6 +154,50 @@ await page.waitForTimeout(100);
 B = await badges();
 info('the rail\'s counts: ' + JSON.stringify(B));
 ok(B.squad === '1|1 man wants a new deal' && B.stadium === '1|1 sponsor’s offer waiting' && B.club === '' && !('finance' in B), 'a man asking for a new deal and a sponsor\'s offer: the SQUAD 1 and the Stadium 1, each said on it (v274: FINANCES 2 before); the Clubhouse counts nothing');
+
+// --- (v323) FANS, GLOBAL PRESENCE AND LOYALTY: A TAB EACH IN THE CLUBHOUSE, A GRAPH AND WHAT MOVED IT ------------------------------
+const sim = await K(`(()=>{ const d=CAREER.data, f0=d.fl&&d.fl.p[0]&&d.fl.p[0].slice(); let k=0; while(k++<16){ if(d.phase==='review'){ mgNewSeason(d); continue; } if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); }
+  mgSave(d); renderHub(); const L=d.fl, l=L.p[L.p.length-1], sum=i=>L.e.reduce((a,e)=>a+e.v[i],0);
+  return { f0, pts:L.p.length, ev:L.e.length, games:L.e.filter(e=>/^(Won|Drew|Lost) \\d+–\\d+ v /.test(e.x)).length, weeks:L.e.filter(e=>e.x==='week').length,
+    gap:[Math.abs(sum(0)-(l[2]-L.p[0][2])), Math.abs(sum(1)-(l[3]-L.p[0][3])), Math.abs(sum(2)-(l[4]-L.p[0][4]))].map(n=>Math.round(n*10)/10), tol:[L.e.length, L.e.length*0.1] }; })()`);
+info('the fans\' record after 16 days: ' + JSON.stringify(sim));
+ok(sim.f0 && sim.f0[0] === 1 && sim.games >= 3 && sim.weeks >= 3 && sim.pts > sim.games && sim.gap[0] <= sim.tol[0] && sim.gap[1] <= sim.tol[1] + 0.05 && sim.gap[2] <= sim.tol[1] + 0.05,
+  'the fans\' record: a point from the first day, ' + sim.games + ' games and ' + sim.weeks + ' weeks among what moved them, and those moves add up to where each went (off by ' + sim.gap.join(', ') + ')');
+const flv = () => page.evaluate(() => { const B = document.getElementById('bpBody'), t = (s, e) => ((e || B).querySelector(s) || {}).textContent || '';
+  return { on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent || '', name: t('.flTpl .tipQ'), rg: [...B.querySelectorAll('.flRg button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(','),
+    tiles: [...B.querySelectorAll('.flTile span')].map(e => e.textContent).join(','), line: !!B.querySelector('.flGraph polyline.flLine'), ref: t('.flRefT'), rows: B.querySelectorAll('.flRow').length,
+    first: t('.flRow span'), n: t('.flTpl .flN'), tip: !!(B.querySelector('.flTpl .tipQ') || {}).dataset?.tip }; });
+await page.click('#careerHub .chOver .chKv[data-ft="Fans"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+let fv = await flv();
+info('Fans: ' + JSON.stringify(fv));
+ok(fv.on === 'Fans' && fv.name === 'FANS' && fv.tip && fv.rg === 'MONTH,6 MONTHS,SEASON*,5 SEASONS' && fv.tiles === 'NOW,THE SEASON,HEADING FOR' && fv.line && /^LEAGUE’S USUAL /.test(fv.ref) && fv.rows > 0 && +fv.n === fv.rows,
+  'the hub\'s Fans row: the Clubhouse\'s Fans tab -- FANS (a hold for its words), MONTH, 6 MONTHS, SEASON (on) and 5 SEASONS, NOW, THE SEASON and HEADING FOR, the graph with the league\'s usual, and WHAT MOVED IT (' + fv.rows + ' rows, the latest ' + fv.first + ')');
+await page.click('#bpBody .flRg [data-r="month"]'); await page.waitForTimeout(120);
+const sv = fv;
+fv = await flv();
+const mo = fv;
+await page.click('#bpTabs .bpTab[data-tab="Loyalty"]'); await page.waitForTimeout(150);
+const lv = await flv();
+await page.click('#bpTabs .bpTab[data-tab="Global presence"]'); await page.waitForTimeout(150);
+const pv = await flv();
+ok(mo.rg === 'MONTH*,6 MONTHS,SEASON,5 SEASONS' && mo.tiles === 'NOW,THE MONTH,HEADING FOR' && mo.rows > 0 && mo.rows < sv.rows &&
+   lv.name === 'LOYALTY' && lv.rg.startsWith('MONTH*') && lv.tiles === 'NOW,THE MONTH,SETTLES AT' && lv.ref === 'NORMAL 35' && lv.line &&
+   pv.name === 'GLOBAL PRESENCE' && pv.rg.startsWith('MONTH*') && pv.tiles === 'NOW,THE MONTH,HEADING FOR' && /^LEAGUE’S USUAL /.test(pv.ref) && pv.line,
+  'MONTH: the month\'s moves (' + mo.rows + ' of the season\'s ' + sv.rows + '), and the stretch kept on the other two tabs -- Loyalty (NORMAL 35, SETTLES AT; ' + lv.rows + ' rows) and Global presence (HEADING FOR; ' + pv.rows + ' rows)');
+await page.click('#bpBody .flRg [data-r="season"]'); await page.waitForTimeout(100);
+await page.click('#bpTabs .bpTab[data-tab="Club overview"]'); await page.waitForTimeout(150);
+const go = await page.$$eval('#bpBody .clTpl .clKv.clGoT', ns => ns.map(n => n.dataset.t + (n.querySelector('.clGoA') ? '›' : '') + (n.dataset.tip ? '+tip' : '')).join(','));
+await page.click('#bpBody .clKv.clGoT[data-t="Loyalty"]'); await page.waitForTimeout(150);
+const toL = await flv();
+await back();
+await page.click('#careerHub .chOver .chKv[data-ft="Global presence"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+const toP = await flv();
+await back();
+await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+const toC = await at();
+await back();
+ok(go === 'Fans›+tip,Loyalty›+tip,Global presence›+tip' && toL.on === 'Loyalty' && toL.name === 'LOYALTY' && toP.on === 'Global presence' && toP.name === 'GLOBAL PRESENCE' && toC.on === 'Clubhouse',
+  'the Club overview\'s Fans, Loyalty and Global presence rows (a › and a hold each) tap to their tabs, as do the hub\'s; the campus\'s CLUBHOUSE opens on the Clubhouse (' + go + ')');
 
 process.exitCode = rep.finish();
 await browser.close();
