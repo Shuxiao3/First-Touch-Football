@@ -776,8 +776,8 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     w + 'x' + h + ': a full squad of 22 (v317): the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); under it the dock\'s SQUAD, BENCH then NOT TAKEN in one strip (v313; one or the other v311-v312), '
     + s20.cols + ', in order, every bench tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, every man not taken ' + s20.nt + ' px, two high without his face (v317), the strip scrolling sideways (no pages, v274) or all of it in view (at 844 wide all 22, no › at its edge), BEST 9 on the screen, QUICK SUBS a chip at the strip\'s end (v316)');
   await grow(23); await redraw(); const s22 = await sel();   // (a squad from before the limit)
-  ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && !/^no/.test(s22.nt) && s22.inside && (s22.scrolls || s22.allIn && !s22.more) && !s22.pg,
-    w + 'x' + h + ': a squad of 23 from before: still the nine and the pitch its height; NOT TAKEN nine long (' + s22.nt + '), the bench ' + s22.w[0] + 'x' + s22.h[0] + ' px, the strip all in view or scrolling sideways');
+  ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && !/^no/.test(s22.nt) && s22.inside && (s22.allIn ? !s22.more : s22.more) && !s22.pg,
+    w + 'x' + h + ': a squad of 23 from before: still the nine and the pitch its height; NOT TAKEN nine long (' + s22.nt + '), the bench ' + s22.w[0] + 'x' + s22.h[0] + ' px, the strip all in view, or the › at its edge for the rest');
   await ctx.close(); }
 
 // AS WIDE AS THE PHONE: no bands -- the game screen is the screen, wider than 920 (more pitch across); the buttons
