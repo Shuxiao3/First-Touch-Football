@@ -653,6 +653,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE MEN NOT TAKEN, TWO HIGH; SQUADS OF 22 (v317).**
+  - On the Team sheet's strip the men not taken are small tiles without their faces, half a bench man's height and
+    two to a column: name on top, rating and position under it, fitness along the foot. At 844 wide a full squad of 22
+    (five on the bench, eight not taken) fits the strip without scrolling.
+  - A squad is now twenty-two at most, every club's (twenty-one before).
+  - The strip's hint (Drag a man from one list to the other...) shows only when it fits whole, so with a small squad;
+    the › at the strip's edge only while men are off it.
 - **QUICK SUBS AT THE END OF THE TEAM SHEET'S STRIP (v316).**
   - QUICK SUBS sits at the right end of the Team sheet's strip, past the bench and the men not taken, reading how many
     are planned (0 OF 3). A tap pops up the three; + ADD lets you pick the pair right there on the same pitch, and while
@@ -2933,7 +2940,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   you name yourself and your club and give it a three-letter short name (it suggests one from the club's name,
   shown on a scoreboard as you type); KIT, its colours; and CREST, its badge. START works from any of them. You
   start in Division 2, the bottom of four 14-club leagues (Division 2, Division 1, National Division,
-  Premier Division), with a weak squad of 15 and $350,000 (v271; $250,000 from v149, $20,000 before). A squad is twenty-one at most (every club's), thirteen at
+  Premier Division), with a weak squad of 15 and $350,000 (v271; $250,000 from v149, $20,000 before). A squad is twenty-two at most (every club's; twenty-one v124-v316), thirteen at
   least; nine start, five are on the bench, and the rest aren't taken (the training pitch's Selection tab: see
   **Selection**). It was fifteen at most, with a bench of four, then twenty with eight starting (v124: a man more
   each for nine a side, a fifth defender among a new squad's fifteen). The game is buying and selling players:
@@ -4458,6 +4465,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v317: NOT TAKEN two high; MG_MAX 22.** mgSheetTab's tile(k,sp,nt): nt adds .shNt; the men not taken go in .shDkNt
+  (grid, grid-auto-flow column, two rows, 54px columns, gap 4) after the NOT TAKEN label (margin-left 4, 8 before).
+  .selRow.shTile.bn.shNt: width and height auto (the grid's cell, 54x33), padding 1px 2px 5px; its .shFW stays in the
+  markup (shPreview copies innerHTML both ways) but is hidden; .shCond 2px at 2px. shPreview's tag on a .shNt is NAME
+  OUT (LEFT OUT on a bench tile). shDockNote (from shPitchFit) adds .cut (display none) to .shDkNote unless it fits whole
+  at scrollLeft 0. MG_MAX 22 (21 v124-v316). Tests: manager-sheet (the .shDkNt box: no face showing, half height, two
+  rows, ceil(n/2) columns), classic-ui (22 men: bench tiles one size, men not taken another, half as tall; at 844 all in
+  the strip, no ›), manager-career (22 PLAYERS OF 22; rest 14-21; listKs reads into .shDkNt).
 - **v316: QUICK SUBS on the Team sheet.** mgSheetTab's .shDock is .shDockW (flex 1, .shDockL inside) then .shDkQs (flex
   0 0 118px): one .shCh, data-mg shqs reading N OF SUB_MAX with ▲, or in qpMode lit (.on), data-mg qpmode, ✕ STOP (the
   in-strip .shDkStop gone). The strip's note shows only out of qpMode, hidden under max-width 700px. shPlanHtml(d,ph)
@@ -6070,7 +6085,7 @@ test, and like the Trap Lab the values are the game's settings.
   at the corners of the box and the full-backs up toward the touchlines (with seven outfielders a back four only ever
   defended). Every exhibition club keeps its eight men and gets a ninth, a centre-back of its own in the middle of its
   back line; the outside centre-backs of a back three that's a back four now are full-backs (City's, Palace's,
-  Ipswich's, United's and Sunderland's two). A career squad is fifteen to start (a fifth defender), twenty-one at most
+  Ipswich's, United's and Sunderland's two). A career squad is fifteen to start (a fifth defender), twenty-two at most (v317)
   and thirteen at least, and BEST 9 picks the side. A career, a club's side or the quick match's squads kept from before
   get their eighth outfielder off the bench (the first fit defender there) in the middle of the back line, everyone else
   in his spot. On a phone a five across the back fits the tactics pitch (on the shortest, right to its edges).
