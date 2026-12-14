@@ -219,7 +219,7 @@
   .leStage{ position:relative; overflow:hidden; border:1px solid var(--well); touch-action:none;
     background:repeating-linear-gradient(90deg,#1f4a2a 0 46px,#22512e 46px 92px); }   /* (the pitch, darkened) */
   .leZone{ position:absolute; top:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-    color:rgba(223,230,212,.38); font:600 11px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; pointer-events:none; padding:0 12px; }
+    color:rgba(223,230,212,.38); font:600 11px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; padding:0 12px; }   /* (v322: what each side does, a hold tip on it) */
   .leZone b{ font-size:15px; letter-spacing:2px; color:rgba(223,230,212,.5); }
   .leL{ left:0; width:50%; border-right:1px dashed rgba(223,230,212,.25); }
   .leR{ left:50%; width:50%; }
@@ -3036,6 +3036,8 @@
   .hTip::after{ content:''; position:absolute; left:var(--ax,50%); top:100%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--rimLo); }
   .hTip.dn::after{ top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--rimLo); }
   [data-tip]{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.tipQ{ text-decoration:underline dotted; text-decoration-color:rgb(255 255 255 / .35); text-underline-offset:3px; text-decoration-thickness:1px; cursor:help; }   /* (a label with a hold tip: a tap shows it too) */
+:is(#bpBody,#mtacBody) .shP .shTip.q{ flex:none; width:22px; justify-content:center; padding:0; text-decoration:none; }
   /* (v322, the canvas's J1: C3's cards back, v313-v321 a disc) ON THE PITCH A CARD: his face on the left, his rating and position over
      his name, his fitness a bar along its foot, its rim in the fitness colour once he's under 85% -- standing on his spot */
   .selRow.shTile.pc{ width:88px; height:38px; flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; padding:0 4px 3px 4px;
@@ -3633,10 +3635,10 @@
     <div class="tplHead"><button class="smBtn tplBack" data-setclose="1"><i class="hic" data-ic="back"></i>BACK</button><h3 class="tplTitle">SETTINGS</h3></div>
     <div class="setBox tplBox"><div class="pScroll setMid setScroll">
       <div class="setRows" id="setRows"></div>
-      <div class="setRow layoutEntry"><div class="setLbl">BUTTON LAYOUT<i>where the match buttons sit, and how big they are</i></div><div class="setOpts"><button class="pauseBtn" data-setlayout="1">BUTTON LAYOUT ›</button></div></div>
-      <div class="setRow setMenuOnly"><div class="setLbl">SKILL MOVES<i>every move: how to do it, and its stars</i></div><div class="setOpts"><button class="pauseBtn" data-setskills="1">SKILL MOVES ›</button></div></div>
-      <div class="setRow setMenuOnly"><div class="setLbl">LABS<i>the five labs: practise one thing at a time</i></div><div class="setOpts"><button class="pauseBtn" data-setlabs="1">LABS ›</button></div></div>
-      <div class="setRow devOnly"><div class="setLbl">ADVANCED<i>the game's dials, for its makers</i></div><div class="setOpts"><button class="pauseBtn" data-setdev="1">ADVANCED · DEV ›</button></div></div>
+      <div class="setRow layoutEntry"><div class="setLbl" data-tip="Where the match buttons sit, and how big they are." data-tiph="BUTTON LAYOUT">BUTTON LAYOUT</div><div class="setOpts"><button class="pauseBtn" data-setlayout="1" data-tip="Where the match buttons sit, and how big they are." data-tiph="BUTTON LAYOUT">BUTTON LAYOUT ›</button></div></div>
+      <div class="setRow setMenuOnly"><div class="setLbl" data-tip="Every move: how to do it, and its stars." data-tiph="SKILL MOVES">SKILL MOVES</div><div class="setOpts"><button class="pauseBtn" data-setskills="1" data-tip="Every move: how to do it, and its stars." data-tiph="SKILL MOVES">SKILL MOVES ›</button></div></div>
+      <div class="setRow setMenuOnly"><div class="setLbl" data-tip="The five labs: practise one thing at a time." data-tiph="LABS">LABS</div><div class="setOpts"><button class="pauseBtn" data-setlabs="1" data-tip="The five labs: practise one thing at a time." data-tiph="LABS">LABS ›</button></div></div>
+      <div class="setRow devOnly"><div class="setLbl" data-tip="The game&#39;s dials, for its makers." data-tiph="ADVANCED">ADVANCED</div><div class="setOpts"><button class="pauseBtn" data-setdev="1" data-tip="The game&#39;s dials, for its makers." data-tiph="ADVANCED">ADVANCED · DEV ›</button></div></div>
       <div id="settingsDials"></div>
       <div class="setCredits">The career's campus is drawn from tilesets by TerribleJared, with VeonTrainer and Ekat99, and HimuraKenshin2010's shop items. The font is Roboto Condensed by the Roboto Project Authors (SIL Open Font License); its symbols are DotGothic16's, by Fontworks (SIL Open Font License).</div>
     </div>
@@ -3652,13 +3654,12 @@
 </div>
 <div id="layoutEd">
   <div class="leStage" id="leStage">
-    <div class="leZone leL"><b>MOVE</b><span>drag anywhere on this side</span></div>
-    <div class="leZone leR"><b>SWITCH</b><span>tap a team-mate: switch to him (or pass to him, with the ball) · tap anywhere else to switch · hold SWITCH: your man jockeys by himself</span></div>
+    <div class="leZone leL" data-tip="Drag anywhere on this side to move your man." data-tiph="MOVE"><b>MOVE</b></div>
+    <div class="leZone leR" data-tip="Tap a team-mate to switch to him (or pass to him, with the ball). Tap anywhere else to switch. Hold SWITCH and your man jockeys by himself." data-tiph="SWITCH"><b>SWITCH</b></div>
     <div class="leB" data-k="kick">PASS</div><div class="leB" data-k="shoot">SHOOT</div><div class="leB" data-k="cross">CROSS</div><div class="leB" data-k="skill">SKILL</div>
   </div>
   <div class="leBar">
-    <span class="leTitle">BUTTON LAYOUT</span>
-    <span class="leHint">drag a button to move it · tap one to size it</span>
+    <span class="leTitle" data-tip="Drag a button to move it. Tap one to size it." data-tiph="BUTTON LAYOUT">BUTTON LAYOUT</span>
     <label class="leSize"><span id="leSel">PASS</span><input type="range" id="leSizeIn" min="0.7" max="1.8" step="0.05" value="1"><b id="leSizeV">100%</b></label>
     <button class="leBtn" data-le="reset">RESET</button><button class="leBtn leDone" data-le="done">DONE</button>
   </div>
@@ -19296,7 +19297,7 @@
         +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span></span>'
         +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
     const nine=[...S.keys()].filter(si=>SQUAD[t][si]), men=nine.map(si=>tile(si,S.get(si),si===li.gk?'gk':'field')).join(''), tired=nine.filter(si=>mtLegsOf(t,si,true)<=0.6).length;
-    const strip='<div class="shStrip"><span class="shTip">'+(mine?'TAP FOR HIS CARD · DRAG TO SWAP':'THEIR SIDE: LOOK, DON’T TOUCH')+'</span>'
+    const strip='<div class="shStrip">'+(mine?'<span class="shTip q tipQ"'+tipAt(SH_HOW,'THE TEAM SHEET')+'>?</span>':'<span class="shTip">THEIR SIDE: LOOK, DON’T TOUCH</span>')   // (v322: how it works, a ? to hold or tap)
       +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+'</div>';
     const lbl=(tx,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+tx+'</span><b>'+n+'</b></span>';
     let lst=lbl('BENCH',bench.length)+bench.map(si=>tile(si,null,'bench')).join(''); if(!bench.length) lst+='<span class="shDkNone">NOBODY</span>';
@@ -19507,7 +19508,7 @@
     const row=(s,wait,force)=>{ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn], pc=Math.round(s.cap*100), hurt=HURT.G.has(s.out), sl=qsSlot(s.out);
       const r0=s.rOut??(sl&&eo?mtRating(eo,sl.role,spotFit(sl)):null), r1=s.rIn??(sl&&ei?mtRating(ei,sl.role,spotFit(sl)):null);
       const rO=r0!=null?Math.round(r0*qsLegs(s.cap)):null, rI=r1!=null?Math.round(r1*qsLegs(ei.cond??1)):null, d=rO!=null&&rI!=null?rI-rO:null;   // (on the day: his rating at the spot on the legs he has, as the suggestion weighs them)
-      return '<button class="qsRow'+(s.planned?' plan':'')+(s.tired?' tired':'')+(hurt?' hurt':'')+(wait?' wait':'')+(force?' force':'')+'" data-qs="'+(force?'force':s.out+':'+s.inn)+'" title="'+(s.pos||'')+(r0!=null?' · on fresh legs '+r0+' and '+r1+'; today '+rO+' and '+rI:'')+(wait?' · at the next break: tap to keep him on':'')+'">'
+      return '<button class="qsRow'+(s.planned?' plan':'')+(s.tired?' tired':'')+(hurt?' hurt':'')+(wait?' wait':'')+(force?' force':'')+'" data-qs="'+(force?'force':s.out+':'+s.inn)+'"'+(force?tipAt('Nobody needs to come off, but this is your most tired man, if you want him off.','FORCE SUB'):'')+' title="'+(s.pos||'')+(r0!=null?' · on fresh legs '+r0+' and '+r1+'; today '+rO+' and '+rI:'')+(wait?' · at the next break: tap to keep him on':'')+'">'
         +'<span class="who off"><i></i>'+(hurt?'<b class="injX">✚</b>':'')+'<b>'+mgEsc(surname(eo.name))+'</b><em>#'+eo.num+'</em></span>'
         +'<span class="val">'+(hurt?'<span class="hurtT">HURT</span>':'<span class="statBar"><i style="width:'+pc+'%;background:'+(pc>=85?'var(--good)':pc>60?'var(--acc)':pc>30?'var(--warn)':'var(--bad)')+'"></i></span>'+pc+'%')+'</span>'
         +'<span class="who on"><i></i><b>'+mgEsc(surname(ei.name))+'</b><em>#'+ei.num+'</em></span>'
@@ -19515,7 +19516,7 @@
     const rows=Q.map(s=>row(s,true)).join('')+sug.map(s=>row(s,false)).join(''), f=rows?null:qsForce();
     const dr=document.getElementById('qsDrop');
     dr.innerHTML='<div class="qsHd"><b>QUICK SUBS</b><span>'+left+' LEFT'+(Q.length?' · '+Q.length+' AT THE BREAK':'')+'</span><button class="qsX" data-qs="close" aria-label="shut the quick subs">✕</button></div>'
-      +(rows||'<div class="qsNone">No one’s tired yet<small>'+(f?'The most tired man, if you want one off (FORCE SUB):':'Nobody on the bench can come on.')+'</small></div>'+(f?row(f,false,true):''))
+      +(rows||'<div class="qsNone">No one’s tired yet<small>'+(f?'FORCE SUB':'Nobody on the bench can come on.')+'</small></div>'+(f?row(f,false,true):''))   // (v322: FORCE SUB, what it is the row's hold tip; before, the most tired man, if you want one off)
       +'<button class="qsAll" data-qs="all"><i class="hic" data-ic="sub"></i>ALL SUBS</button>'; tpIcons(dr);
     dr.style.left='0px'; const r=dr.getBoundingClientRect(), vw=window.innerWidth||r.right;
     if(r.right>vw-8) dr.style.left=Math.round(Math.max(8-r.left,vw-8-r.right))+'px'; }   // (on the screen: moved left if it would run off it)
@@ -19680,12 +19681,12 @@
   // opponents at their own stats (v278; ELITE, +3 each, till then) and the career's text as it is, always; SKILL MOVES and LABS open from here, but not in a match)
   // (v272: no CAMPUS MENU -- the buildings are always down the hub's left, as your note on the templates has it)
   const SET_ROWS=[
-    ['halfMin','MATCH LENGTH',[[3,'3 MIN'],[4,'4 MIN'],[5,'5 MIN']],'a half; the clock still reads 1–90'],
-    ['ht','HALF-TIME',[['wait','A BREAK'],['on','PLAY ON']],'a break for subs and tactics, or straight on'],
-    ['tips','TIPS',[[1,'ON'],[0,'OFF']],'a word on the controls the first time each comes up']];   // (v246: the lines as the template has them, each on one line)
+    ['halfMin','MATCH LENGTH',[[3,'3 MIN'],[4,'4 MIN'],[5,'5 MIN']],'How long a half lasts. The clock still reads 1 to 90.'],
+    ['ht','HALF-TIME',[['wait','A BREAK'],['on','PLAY ON']],'A break at half-time for subs and tactics, or straight on into the second half.'],
+    ['tips','TIPS',[[1,'ON'],[0,'OFF']],'A word on the controls the first time each one comes up.']];   // (v246: the lines as the template has them, each on one line)
   function renderSetRows(){ const el=document.getElementById('setRows'); if(!el) return;
-    el.innerHTML=SET_ROWS.map(([k,lbl,opts,hint])=>'<div class="setRow"><div class="setLbl">'+lbl+'<i>'+hint+'</i></div><div class="setOpts">'
-      +opts.map(([v,t])=>'<button class="setOpt'+(PREFS[k]===v?' on':'')+'" data-pref="'+k+'" data-val="'+v+'">'+t+'</button>').join('')+'</div></div>').join(''); }
+    el.innerHTML=SET_ROWS.map(([k,lbl,opts,hint])=>'<div class="setRow"><div class="setLbl"'+tipAt(hint,lbl)+'>'+lbl+'</div><div class="setOpts">'   // (v322: what it's for, a hold tip -- before, a line under it)
+      +opts.map(([v,t])=>'<button class="setOpt'+(PREFS[k]===v?' on':'')+'" data-pref="'+k+'" data-val="'+v+'"'+tipAt(hint,lbl)+'>'+t+'</button>').join('')+'</div></div>').join(''); }
   function setPref(k,raw){ PREFS[k]=k==='art'?raw==='true':(k==='side'||k==='ht'||k==='text')?raw:+raw; if(k==='tips'&&PREFS.tips) PREFS.tipsSeen=''; savePrefs(); applyPrefs(); saveSettings(); renderSetRows(); }
   function showDevDials(on){ const dials=document.getElementById('dials'), box=document.getElementById('settingsDials');
     if(on&&DEV&&dials){ if(!_dialsHome){ _dialsHome=dials.parentNode; _dialsAnchor=dials.nextSibling; } box.appendChild(dials); box.classList.add('on'); }
@@ -20151,6 +20152,7 @@
   // (v322) HOLD TIPS: a button with data-tip (data-tiph its head) says what it does in a small bubble once it's held a moment
   // -- tipAt(text, head) writes the two -- and the hold isn't a tap: let go and nothing's chosen. A finger that moves first is
   // a drag or a scroll, no tip. The bubble stays a moment after (longer for more words), and any touch anywhere hides it
+  const SH_HOW='Tap a man for his card. Drag him onto another man to swap them, or onto one on the bench.';   // (the team sheet's ?: see shStrip)
   function tipAt(t,h){ return t?' data-tip="'+mgEsc(t)+'"'+(h?' data-tiph="'+mgEsc(h)+'"':''):''; }
   const HTIP={t:0, el:null, x:0, y:0, on:false, eat:0, box:null, off:0};
   function holdTipShow(el){ let b=HTIP.box; if(!b||!b.isConnected){ b=HTIP.box=document.createElement('div'); b.className='hTip'; b.setAttribute('role','tooltip'); document.body.appendChild(b); }
@@ -20163,7 +20165,9 @@
   addEventListener('pointerdown',e=>{ holdTipHide(); HTIP.eat=0; const el=e.target.closest&&e.target.closest('[data-tip]'); if(!el||e.button>0||el.disabled) return;
     HTIP.el=el; HTIP.x=e.clientX; HTIP.y=e.clientY; HTIP.t=setTimeout(()=>{ if(HTIP.el===el&&el.isConnected) holdTipShow(el); },380); },true);
   addEventListener('pointermove',e=>{ if(HTIP.el&&!HTIP.on&&Math.hypot(e.clientX-HTIP.x,e.clientY-HTIP.y)>8){ clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null; } },true);
-  addEventListener('pointerup',()=>{ clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null; if(HTIP.on){ HTIP.eat=performance.now(); HTIP.off=setTimeout(holdTipHide,Math.min(4000,Math.max(1200,HTIP.len*28))); } },true);
+  addEventListener('pointerup',()=>{ const el=HTIP.el; clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null;
+    if(!HTIP.on&&el&&el.isConnected&&el.classList.contains('tipQ')){ holdTipShow(el); HTIP.off=setTimeout(holdTipHide,Math.min(4000,Math.max(1200,HTIP.len*28))); return; }   // (a label's, .tipQ: a tap shows it too)
+    if(HTIP.on){ HTIP.eat=performance.now(); HTIP.off=setTimeout(holdTipHide,Math.min(4000,Math.max(1200,HTIP.len*28))); } },true);
   addEventListener('pointercancel',()=>holdTipHide(),true);
   addEventListener('scroll',()=>{ if(HTIP.on) holdTipHide(); },true);
   addEventListener('click',e=>{ if(HTIP.eat&&performance.now()-HTIP.eat<500){ HTIP.eat=0; e.stopPropagation(); e.preventDefault(); } },true);   // (the hold's own click: eaten)
@@ -20468,7 +20472,7 @@
         +(said&&!open?'<div class="mindSaid">'+said.map(mgEsc).join(' · ')+'</div>':'');
       if(open){ const g=talkGrace(d,p), ago=talkAgo(d,p);   // (v285: PLAYER TALKS -- how to put it, in his card's place)
         const opt=([k,n,t])=>{ const why=talkCan(d,p,k), spent=!left&&!TALK_FREE(k), no=why||spent;   // (v286: ten ways; one that doesn't apply says why -- none left, greyed as they are)
-          return '<button class="tkOpt'+(no?' off':'')+'"'+(no?' disabled':'')+' data-mg="talkdo" data-k="'+k+'" data-pid="'+p.id+'"><b>'+n+'</b><span>'+mgEsc(why||t)+'</span></button>'; };
+          return '<button class="tkOpt'+(no?' off':'')+'"'+(no?' disabled':'')+' data-mg="talkdo" data-k="'+k+'" data-pid="'+p.id+'"'+(no?'':tipAt(t,n))+'><b>'+n+'</b>'+(no?'<span>'+mgEsc(why)+'</span>':'')+'</button>'; };   // (v322: what it is, a hold tip; why one can't be had still under it)
         return h+'<div class="tkPanel"><div class="tkHd"><span>HOW TO PUT IT</span>'+(!left?'<em class="soon" data-xpl="'+xq('Two talks a month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'. The captain’s word costs none.')+'">NO TALKS LEFT</em>':'<em'+(g<1?' class="soon"':'')+' data-xpl="'+xq(g<1?'You last talked to him '+(ago?ago+' week'+(ago>1?'s':'')+' ago':'this week')+': a lift now is '+graceWord(g)+' of what it would be. Three months on, all of it.':'No talk with him in the last three months: a lift is all it can be.')+'">'
           +(g<1?'LAST TALK '+(ago?ago+' WK'+(ago>1?'S':'')+' AGO':'THIS WEEK')+' · '+graceWord(g).toUpperCase():'FULL EFFECT')+'</em>')+'</div>'
           +'<div class="tkWrap"><div class="tkGrid plPane">'+TALK_KINDS.map(opt).join('')+'</div><div class="plFade end"><b class="plMore"></b></div></div></div>'; } }
@@ -21975,8 +21979,8 @@
       h='<div class="stFace">'+bodyImg({lookKey:'kid:'+A.name},careerKit(d))+'</div><div class="stTop"><div class="stTitle">A WONDERKID ASKS TO JOIN</div>'
         +'<div class="stName">'+mgEsc(A.name)+'<i> · 16</i></div><div class="stKvs">'+kv('RATED',ovrShown(A.ovr))+kv('CEILING',rangeShown(kidPot(A)))+'</div></div>'
         +'<div class="stLbl">POSITION</div><div class="stRow tplSeg">'+KID_POS.map(k=>'<button class="mgChip'+(k===pos?' on':'')+'" data-st="pos" data-v="'+k+'">'+k+'</button>').join('')+'</div>'
-        +'<div class="stLbl">STYLE</div><div class="stRow tplSeg stSty">'+(L.length?L.map(k=>'<button class="mgChip'+(k===sty?' on':'')+'" data-st="sty" data-v="'+k+'">'+STYLES[k].name.toUpperCase()+'</button>').join(''):'<span class="stBlurb">A keeper has no style to pick.</span>')+'</div>'
-        +'<div class="stBlurb">'+(sty&&STYLES[sty]?mgEsc(STYLES[sty].blurb):'')+'</div>'+go('sign','SIGN HIM','contract'); }
+        +'<div class="stLbl">STYLE</div><div class="stRow tplSeg stSty">'+(L.length?L.map(k=>'<button class="mgChip'+(k===sty?' on':'')+'" data-st="sty" data-v="'+k+'"'+tipAt(STYLES[k].blurb,STYLES[k].name.toUpperCase())+'>'+STYLES[k].name.toUpperCase()+'</button>').join(''):'<span class="stBlurb">A keeper has no style to pick.</span>')+'</div>'
+        +go('sign','SIGN HIM','contract'); }   // (v322: each style's blurb, its chip's hold tip; the one picked under them before)
     card.classList.toggle('stBig',big); card.innerHTML=h; tpIcons(card); }
   document.getElementById('storyModal').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'), d=CAREER&&CAREER.data; if(!b||!d||!d.story) return;
     const a=b.dataset.st;
@@ -22129,10 +22133,10 @@
     const card=m.querySelector('.pwCard');   // (v248: a cutting on top of the pile, the papers left under it, the note counting them, READ THEM and CONTINUE WITHOUT READING on slips -- v272)
     card.innerHTML=plNote(left.length)+plUnder(rows.map(r=>r.st))
       +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE YOU GO ON</span></div>'
-      +'<div class="plTitle">You haven’t read '+(left.length===1?'one of this week’s papers':left.length+' of this week’s papers')+'</div>'
+      +'<div class="plTitle'+(nd?' tipQ"'+tipAt('A decision you leave waits in next Monday’s papers, while it stands.','LEFT UNREAD'):'"')+'>You haven’t read '+(left.length===1?'one of this week’s papers':left.length+' of this week’s papers')+'</div>'
       +'<div class="pwRows">'+shown.map(r=>'<div class="pwRow"><i>'+r.st+'</i><b>'+r.t+'</b><em'+(r.dec?' class="dec"':'')+'>'+(r.dec?'NEEDS AN ANSWER':'TO READ')+'</em></div>').join('')
       +(more?'<div class="pwRow more"><i></i><b>and '+more+' more</b><em'+(moreDec?' class="dec"':'')+'>'+(moreDec?moreDec+' NEED'+(moreDec>1?'':'S')+' AN ANSWER':'TO READ')+'</em></div>':'')+'</div>'
-      +(nd?'<div class="plLine"><span class="dim">A decision you leave waits in next Monday’s papers, while it stands.</span></div>':'')+'</div></div><i class="plPin"></i>'
+      +'</div></div><i class="plPin"></i>'   // (v322: what a decision left does, the title's hold tip)
       +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="go">'+plSlipTx('CONTINUE WITHOUT READING ▶')+'</button><button class="pauseBtn plSlip" data-pw="read">READ THEM</button></div></div>';   // (v272: READ THEM on the left, CONTINUE WITHOUT READING on the right -- GO ON ANYWAY before)
     m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
   // (v310) BEFORE KICK-OFF: PLAY MATCH or SIMULATE with a man of your nine under FIT_OK, a word first, on the cutting the
@@ -22144,12 +22148,12 @@
     const plan=fitPlan(d), n=plan.length; if(!n) return false;
     const pc=c=>Math.round(c*100)+'%', shown=plan.slice(0,PW_ROWS), more=n-shown.length, card=m.querySelector('.pwCard');
     card.innerHTML='<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE KICK-OFF</span></div>'
-      +'<div class="plTitle">'+(FW_NW[n]||n)+' of your nine '+(n>1?'are':'is')+' under '+pc(FIT_OK)+'</div>'
+      +'<div class="plTitle tipQ"'+tipAt('A man short of his best plays below his rating today, and tires sooner.','UNDER '+pc(FIT_OK))+'>'+(FW_NW[n]||n)+' of your nine '+(n>1?'are':'is')+' under '+pc(FIT_OK)+'</div>'
       +'<div class="pwRows">'+shown.map(({p,q})=>'<div class="pwRow fw" data-pid="'+p.id+'"><i>'+natPos(p)+' · <span class="'+(condOf(p)<FIT_TIRED?'dn':'wn')+'">'+pc(condOf(p))+'</span></i>'
           +'<b>'+mgEsc(p.name)+(wearOf(p)>=WEAR_SHOW?' <span class="dim">· worn</span>':'')+'</b>'
           +'<em'+(q?' class="up"':'')+'>'+(q?'IN: '+mgEsc(surname(q.name)).toUpperCase()+' '+pc(condOf(q)):'NOBODY FRESHER')+'</em></div>').join('')
       +(more?'<div class="pwRow fw more"><i></i><b>and '+more+' more</b><em></em></div>':'')+'</div>'
-      +'<div class="plLine"><span class="dim">A man short of his best plays below his rating today, and tires sooner.</span></div></div></div><i class="plPin"></i>'
+      +'</div></div><i class="plPin"></i>'   // (v322: what it costs, the title's hold tip)
       +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="'+(how==='sim'?'sim':'play')+'">'+plSlipTx((how==='sim'?'SIMULATE':'PLAY')+' ANYWAY ▶')+'</button><button class="pauseBtn plSlip" data-pw="sel">TO TEAM SHEET</button></div></div>';
     m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
   const pileNm=(d,pid)=>{ const p=d.roster.find(q=>q.id===pid); return p?mgEsc(p.name):'—'; };
@@ -24568,8 +24572,8 @@
     // the nine on the pitch, the keeper first; over the far stand what to do, how many are under 85% and BEST 9
     const nine=[...S.keys()].filter(ri=>R[ri]), under=nine.filter(ri=>condOf(R[ri])<FIT_OK).length;
     const men=nine.map(ri=>{ const k=L.indexOf(ri); return k>=0&&k<n8?tile(k,S.get(ri)):''; }).join('');
-    const tip=qm?(sel?'NOW THE OTHER MAN':'ONE OF THE NINE, ONE OFF THE BENCH'):pp?(MGUI.selPick!=null?'NOW ANOTHER MAN: THEY SWAP':'PUT HIM ON A MAN: THEY SWAP'):'TAP FOR HIS CARD · DRAG TO SWAP';
-    const strip='<div class="shStrip"><span class="shTip'+(pp||qm?' go':'')+'">'+tip+'</span>'
+    const tip=qm?(sel?'NOW THE OTHER MAN':'ONE OF THE NINE, ONE OFF THE BENCH'):pp?(MGUI.selPick!=null?'NOW ANOTHER MAN: THEY SWAP':'PUT HIM ON A MAN: THEY SWAP'):'';
+    const strip='<div class="shStrip">'+(tip?'<span class="shTip go">'+tip+'</span>':'<span class="shTip q tipQ"'+tipAt(SH_HOW,'THE TEAM SHEET')+'>?</span>')   // (v322: how it works, a ? to hold or tap; v311-v321 TAP FOR HIS CARD · DRAG TO SWAP there)
       +'<span class="shUnder'+(under?'':' ok')+'"><i></i>'+(under?under+' UNDER '+Math.round(FIT_OK*100)+'%':'ALL FRESH')+'</span>'
       +'</div>';
     // THE DOCK (v313, the canvas's G3): the bench, then the men not taken, in one strip that scrolls sideways, so a man
@@ -24599,10 +24603,9 @@
     if(!MGUI.shQs||qm) return ''; let pop='';
     const qn=(off,on)=>'<span class="shQn"><i class="qOff">▼</i>'+off+'</span><span class="shQn"><i class="qOn">▲</i>'+on+'</span>';
     let qs=''; for(let k=0;k<SUB_MAX;k++){ const q=plans[k];
-      qs+=q?'<div class="qpRow gpQs shQs" data-qk="'+k+'">'+qn(tag(q.off),tag(q.on))+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
-        :'<div class="qpRow gpQs shQs empty" data-mg="qpat" data-k="'+k+'"><span class="shQe">+ ADD</span></div>'; }
-    pop='<div class="gpPop" data-mg="shqsx"><div class="gpPopC shQsPop tplBox" data-mg="qpstay" role="dialog" aria-label="quick subs"><div class="tplWell gpPopHd"><span>QUICK SUBS</span><b>'+plans.length+' OF '+SUB_MAX+'</b></div>'
-      +'<span class="shQsNote">'+(plans.length?'Tap one for when it’s suggested; drag one to change the order. ':'')+'+ ADD, then tap one of the nine and a man on the bench.</span>'
+      qs+=q?'<div class="qpRow gpQs shQs" data-qk="'+k+'"'+tipAt('Tap it to set when it’s suggested. Drag it to change the order.','QUICK SUB '+(k+1))+'>'+qn(tag(q.off),tag(q.on))+(qpWhen(q)?'<em class="qpWhen">'+qpWhen(q)+'</em>':'')+'</div>'
+        :'<div class="qpRow gpQs shQs empty" data-mg="qpat" data-k="'+k+'"'+tipAt('Tap it, then one of the nine and a man on the bench.','+ ADD')+'><span class="shQe">+ ADD</span></div>'; }
+    pop='<div class="gpPop" data-mg="shqsx"><div class="gpPopC shQsPop tplBox" data-mg="qpstay" role="dialog" aria-label="quick subs"><div class="tplWell gpPopHd"><span class="tipQ"'+tipAt((plans.length?'Tap one for when it’s suggested; drag one to change the order. ':'')+'+ ADD, then tap one of the nine and a man on the bench.','QUICK SUBS')+'>QUICK SUBS</span><b>'+plans.length+' OF '+SUB_MAX+'</b></div>'   // (v322: how, a hold tip; a note under it before)
       +'<div class="shQsList">'+qs+'</div><div class="gpPopFoot"><button class="tplBtn pri" data-mg="shqsx">DONE</button></div></div></div>';
     return pop; }
   // (v315) THE PLAN, under the pitch on TACTICS where the side's free (v313-v314 the Team sheet dock's PLAN): SHAPE, WIDTH
@@ -24861,7 +24864,7 @@
     const plan='<div class="sgPlan">'+cor('NW')+blk('n','N')+cor('NE')+blk('w','W')+'<div class="sgPitch" data-stad="stand" data-id=""></div>'+blk('e','E')+cor('SW')+blk('s','S')+cor('SE')
       +(chips.length?'<div class="sgPrem">'+chips.map(x=>{ const L=lastSeat(d,x.id), pct=L&&L.cap?Math.round(L.att/L.cap*100):null; return '<span class="clChip" data-xpl="'+xq(x.n+': '+x.cap+' seats at $'+x.price+(x.away?', for the visitors’ fans':'')+(pct!=null?'; '+pct+'% sold at the last home game.':'.'))+'">'+mgEsc(x.n.toUpperCase())+' $'+x.price+(pct!=null?' · '+pct+'%':'')+'</span>'; }).join('')+'</div>':'')+'</div>';
     let pic=''; try{ const u=PITCH.picture(groundOfYours(d),190); if(u) pic='<img class="stadPic sgPic" src="'+u+'" alt="" data-xpl="'+xq('The North Stand as it is, its boards and all.')+'">'; }catch(e){}   // (your ground, as the match shows it: not on a short phone)
-    const left='<div class="sgLeft tplBox"><div class="tplWell sgHd"><i class="hic" data-ic="stadium"></i>THE GROUND'+(pick?'':'<em>TAP A STAND</em>')+'</div>'+plan+pic+'</div>';
+    const left='<div class="sgLeft tplBox"><div class="tplWell sgHd"><i class="hic" data-ic="stadium"></i><span class="tipQ"'+tipAt('Tap a stand to see it, and what you can build there.','THE GROUND')+'>THE GROUND</span></div>'+plan+pic+'</div>';   // (v322: how, its hold tip; TAP A STAND beside it before)
     if(pick) return '<div class="sgWrap sgTpl fitWhole">'+left+'<div class="sgSide tplBox sgOne">'+standSide(d,f,pick)+'</div></div>';
     const L=STAD_PLAN[lv], nx=STAD_PLAN[lv+1], cl=lvOf(d,'club'), b=Math.round(d.budget||0), need=nx?STAD_CL[lv+1]:0, lock=nx&&cl<need, nd=stadNeeds(S), capN=stadCapNext(S), why=nx?stadBlock(d):'';
     let side='<div class="clId"><span class="bsIco">'+bldSvg('stadium')+'</span><b class="clName" data-xpl="'+xq(L.n+': '+L.what+'.')+'">'+mgEsc(groundName(d).toUpperCase())+'</b><span class="clChip">LEVEL '+lv+' OF '+STAD_MAX+'</span>'
@@ -25647,7 +25650,7 @@
   function mgRow(d,p,o){ const mine=(d.roster||[]).includes(p)||(d.youth||[]).includes(p);
     return '<button class="mgRow pl'+(o.sel?' on':'')+(o.edge?' '+o.edge:'')+'" data-mg="sel" data-pid="'+p.id+'"><span class="pos pc '+(p.role||'')+'">'+(p.subRole||p.role)+'</span>'
       +'<span class="nm">'+mgEsc(p.name)+(o.trend?trendHtml(p):'')+'<span class="sub">'+p.age+(o.club?' · '+mgEsc(o.club):'')+'</span>'+(p.inj&&!o.noInj?plSt('OUT '+injShort(p.inj.d).toUpperCase(),'bad inj'):'')+(o.tags||'')+'</span>'
-      +'<span class="ovr">'+o.ovr+'</span>'+(o.pot!=null?'<span class="pt">'+o.pot+'</span>':'')+(mine?plMor(p)+plFit(p):'')+(o.right===null?'':'<span class="amt">'+(o.right||'')+'</span>')+'</button>'; }   // (o.pot: the POT column; o.right null: no amount)
+      +'<span class="ovr">'+o.ovr+'</span>'+(o.pot!=null?'<span class="pt"'+(o.pot==='?'?tipAt(POT_Q,'POT ?'):'')+'>'+o.pot+'</span>':'')+(mine?plMor(p)+plFit(p):'')+(o.right===null?'':'<span class="amt">'+(o.right||'')+'</span>')+'</button>'; }   // (o.pot: the POT column; o.right null: no amount)
   // ...and the list's head, fixed over it as it scrolls: what it holds (its count -- every row in it -- and, the squad's,
   // the wage bill), its filters, and what each column is
   function plHead(top,amt,other,pot){ return '<div class="plTop">'+top+'<div class="plCols"><span class="pc">POS</span><span class="nm">NAME</span><span class="ovr">OVR</span>'+(pot?'<span class="pt">POT</span>':'')
@@ -25767,7 +25770,7 @@
   // out, and on the selling screen he says so. He plays, renews, retires or goes when his deal ends, as anyone does
   const HOME_MSG='He came home to finish his career here. He won’t be sold.';
   function mgSaleActions(d,p){ let h='<div class="mgFacts">'+mgFact('VALUE',money(mgValue(d,p)))+mgFact('WAGE',money(p.wage)+'/wk')+'</div>';
-    if(p.hometown) return h+'<div class="mgHint">'+HOME_MSG+'</div>';
+    if(p.hometown) return h+'<div class="mgHint mkHome"><span class="plSt tipQ"'+tipAt(HOME_MSG,'HOME TO STAY')+'>HOME TO STAY</span></div>';
     const O=(d.offers||[]).filter(o=>o.pid===p.id&&d.world.clubs[o.club]).sort((a,b)=>b.fee-a.fee);
     for(const o of O.slice(0,2)){ const c=d.world.clubs[o.club];
       h+=mgActRow('BID <b style="color:var(--warn)">'+money(o.fee)+'</b> '+mgEsc(c.code||c.name),
@@ -25859,7 +25862,7 @@
     const rf=d.rf||[], fo=Math.round(roomForm(d)*ROOM_FORM_X*10)/10, fit=roomFit(d), fv=Math.round(fit.v*10)/10, sg=v=>(v>0?'+':'')+v.toFixed(1), wdl=r=>r>0.3?'W':r<-0.3?'L':'D';   // (v291: its results against the bar, and its fit)
     const fitX=('How the men get on. '+(fit.good.length?'For it: '+fit.good.join(', ')+'. ':'')+(fit.bad.length?'Against it: '+fit.bad.join(', ')+'. ':'')
       +(!fit.good.length&&!fit.bad.length?'Nobody stands out either way. ':'')+(fit.hid?'Some of it is in traits you haven’t seen yet.':'')).trim();
-    return '<div class="mgCard sqSum sqRoom"><div class="sqMan"><i class="hic" data-ic="squad"></i><span class="sqWho"><b>THE DRESSING ROOM</b><i>'+plCount(R.length)+'</i></span></div>'
+    return '<div class="mgCard sqSum sqRoom"><div class="sqMan"><i class="hic" data-ic="squad"></i><span class="sqWho"><b class="tipQ"'+tipAt('Tap a player in the list to see how he feels. Tap any line here for what it means.','THE DRESSING ROOM')+'>THE DRESSING ROOM</b><i>'+plCount(R.length)+'</i></span></div>'
       +kv('morale','Mood',tmWord(tm).toUpperCase()+' '+tm.toFixed(1),'The side’s mood, 1 to 10. Each week it moves a third of the way to where its men’s moods, its results and how the men get on put it.',morCol(tm))
       +kv('leaguepos','Results',rf.length?(fo>=0.5?'GOOD RUN ':fo<=-0.5?'POOR RUN ':'MIXED ')+sg(fo):'NONE YET',
         rf.length?'The last '+rf.length+' against what the room expected of them: '+rf.map(wdl).join(' ')+'. A win lifts it, a draw only against a better side, a defeat it didn’t expect hurts most.':'No games yet. The room judges each result against what it expected of you.',fo>=0.5?'var(--good)':fo<=-0.5?'var(--bad)':'')
@@ -25870,7 +25873,7 @@
       +'<div class="sqMoods">'+SQ_MOODS.map(w=>'<span data-xpl="'+xq(n(w)+' '+(n(w)===1?'man is':'men are')+' '+w.toLowerCase()+'.')+'"><b style="color:'+MC[w]+'">'+n(w)+'</b><i>'+w.toUpperCase()+'</i></span>').join('')+'</div>'
       +kv('transfers','Want out',String(out.length),out.length?out.map(p=>p.name).join(', ')+(out.length>1?' want':' wants')+' to leave.':'Nobody wants to leave.',out.length?'var(--bad)':'')
       +kv('press','To talk to',String(talk.length),talk.length?talk.map(p=>p.name).join(', ')+': unsettled or unhappy, and not spoken to in the last four weeks.':'Nobody unsettled is waiting for a word.',talk.length?'var(--warn)':'')
-      +'<div class="mgPick0">Tap a player to see how he feels.</div></div>'; }
+      +'</div>'; }   // (v322: Tap a player to see how he feels, the head's hold tip)
   // (v252) A LIST AND ITS MAN AS THE TEMPLATE'S TWO BOXES: the list's head (its well, its filters, its columns) over the
   // rows, which scroll in the box, N MORE at its foot; the man on the right, in a box of his own
   function mgTplPanes(head,list,right){ const k=(curBldg||'')+'/'+((curBldg&&curTab[curBldg])||'');
@@ -25962,7 +25965,8 @@
   // a list of [man, his club, his price] in the order SORT picks (a tie: the better man first)
   function mkSorted(d,L,srt){ const key={pot:x=>-mgPotSort(d,x[0]), cheap:x=>x[2], dear:x=>-x[2], age:x=>x[0].age, old:x=>-x[0].age}[srt]||(x=>-mgSortOvr(d,x[0]));
     return L.sort((a,b)=>key(a)-key(b)||mgSortOvr(d,b[0])-mgSortOvr(d,a[0])); }
-  const mkPotHint=(d,L,srt)=>srt==='pot'&&L.some(x=>mgPotSort(d,x[0])<0)?'<div class="mgHint">A man your scouts haven’t looked at closely: his potential’s a ?, and he’s last.</div>':'';
+  const mkPotHint=()=>'';   // (v322: what a ? means is a hold on the ? itself)
+  const POT_Q='Your scouts haven’t looked at him closely, so his potential’s a ?. Sorted by POT, he goes last.';
   const mkArchOpts=pos=>[['ALL','ALL']].concat(Object.keys(STYLES).filter(k=>pos==='ALL'||STYLES[k].sub===pos).map(k=>[k,STYLES[k].name,STYLES[k].sub]));
   // (v262) the TEAM filter's choices: ALL, then the league's clubs (yours not among them) by name
   // (each [id, name, code, code]: the menu has the name, its code before it; the button, set, the code, as the rows have it)
@@ -26024,7 +26028,7 @@
         +kv('price',L?'Listed':'Worth',money(L||mgValue(d,p)),L?'On the transfer list at '+money(L)+'.':'What he’s worth: '+money(mgValue(d,p))+'.',L?'var(--warn)':'')
         +kv('morale','Mood',m.toFixed(1),'His mood, 1 to 10: '+morWord(m).toLowerCase()+'.',morCol(m))
         +kv('fitness','Fitness',Math.round(cd*100)+'%','Fitness: '+Math.round(cd*100)+'%.'+wearTxt(p),cd>=0.9?'var(--good)':cd>=0.75?'var(--warn)':'var(--bad)');
-      if(p.hometown) h+='<div class="mgHint mkHome">'+HOME_MSG+'</div>';
+      if(p.hometown) h+='<div class="mgHint mkHome"><span class="plSt tipQ"'+tipAt(HOME_MSG,'HOME TO STAY')+'>HOME TO STAY</span></div>';
       else foot=O.length?btn(true,'data-mside="deal"','bid',O.length+' BID'+(O.length>1?'S':'')+' FOR HIM'):L?btn(false,'data-mg="unlist" data-pid="'+p.id+'"','','TAKE HIM OFF')
         :btn(false,'data-mside="deal"','price','SET A PRICE')+btn(true,'data-mg="list" data-pid="'+p.id+'"','','PUT UP FOR SALE'); }
     return '<div class="mgCard sqSum mkSum" data-side="sum">'+h+(foot?'<div class="sqFoot'+(foot.split('<button').length>2?'':' one')+'">'+foot+'</div>':'')+'</div>'; }
@@ -26058,7 +26062,7 @@
     if(T.length){ h+='<div class="tplWell sqHead fitKeep mkDownHd"><i class="hic" data-ic="news"></i><span>PUT DOWN · '+T.length+'</span>'+(O.length?'':mkWin(d))+'</div>';   // (v309: the papers you put down with LATER)
       for(const x of T){ const [title]=pileBody(d,x);
         h+='<div class="mgOffer fitWhole mkDown"><div class="mkDownTx"><i>'+pileStamp(d,x)+'</i><b>'+title+'</b></div><div class="mgBtns"><button class="mgBtn go" data-mg="trayopen" data-x="'+x.id+'">READ IT</button></div></div>'; } }
-    if(O.length||!T.length) h+='<div class="tplWell sqHead fitKeep"><i class="hic" data-ic="bid"></i><span>FOR YOUR MEN</span>'+mkWin(d)+'</div>'+(nb?'<div class="mgHint mkSub fitKeep">Your own bids ('+nb+' out) are in Bids.</div>':'');
+    if(O.length||!T.length) h+='<div class="tplWell sqHead fitKeep"><i class="hic" data-ic="bid"></i><span'+(nb?' class="tipQ"'+tipAt('Your own bids ('+nb+' out) are in Bids.','FOR YOUR MEN'):'')+'>FOR YOUR MEN</span>'+mkWin(d)+'</div>';
     if(!O.length&&!T.length) h+=mkNone('NO OFFERS',Object.keys(d.listed||{}).length?'No club has bid for your listed men yet.':'Clubs bid for the men you put up for sale (Selling), and now and then for the ones you didn’t.');
     for(const o of O){ const p=d.roster.find(x=>x.id===o.pid), c=d.world.clubs[o.club];
       h+='<div class="mgOffer fitWhole"><div><b>'+mgEsc(c.name)+'</b> <span class="mgCardSub">('+MG_LEAGUE[c.tier]+')</span> bid <b style="color:var(--warn)">'+money(o.fee)+'</b> for <b>'+mgEsc(p.name)+'</b></div>'
@@ -26094,7 +26098,7 @@
     return mgTplPanes(mkWell(d,plCount(L.length),'Pick a man to put him on the transfer list at your price. Clubs bid for listed men every day a window is open, and now and then for your best men anyway.')
       +(away.length?'<div class="mgHint mkSub">On loan: '+away.join(', ')+', back at the season’s end.</div>':'')+mkCols('PRICE'),
       '<div class="mgList plList">'+L.map(p=>mgRow(d,p,{ovr:String(ovrShownOf(p)), trend:true, right:p.hometown?'':d.listed[p.id]?money(d.listed[p.id]):money(mgValue(d,p)), sel:MGUI.sel===p.id,
-      edge:d.listed[p.id]?'listed':'', tags:p.hometown?plSt('HOME TO STAY'):''})).join('')+'</div>', card||mkPick0(d)); }
+      edge:d.listed[p.id]?'listed':'', tags:p.hometown?'<span class="plSt"'+tipAt(HOME_MSG,'HOME TO STAY')+'>HOME TO STAY</span>':''})).join('')+'</div>', card||mkPick0(d)); }
 
   // ---- scouting ----
   function mgReportsTab(d){ const K=d.kn||{}, L=Object.keys(K).filter(id=>K[id]>=1).map(Number).map(id=>mgFind(d,id)).filter(f=>f&&!f.mine&&!f.youth).sort((a,b)=>b.p.ovr-a.p.ovr);
@@ -26130,11 +26134,11 @@
   function mgHeadlinesTab(d){ const N=(d.news||[]).slice(0,45);
     return '<div class="tplBox nwBox tplRows tplPage tplScrolls"><div class="tplWell"><i class="hic" data-ic="news"></i>SEASON '+d.season+' · '+mgEsc(mgWeekShort(d)).toUpperCase()+'</div><div class="tplScroll plPane" data-pl="NW:news/">'   // (v274: the news scrolls under the well; it went over pages)
       +(N.length?N.map(n=>'<div class="mgNews nwRow"><i>S'+n.s+' · '+mgEsc(n.w).toUpperCase()+'</i><b>'+mgEsc(n.t)+'</b></div>').join(''):'<div class="mgNews nwRow"><b>No news yet.</b></div>')+'</div><div class="plFade end"><b class="plMore"></b></div></div>'; }
-  function mgTableHtml(d,t){ const T=mgTable(d,t);
-    let h='<table class="mgTbl"><thead><tr><th>#</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead>';
+  function mgTableHtml(d,t){ const T=mgTable(d,t), key=(t<4?'Top 2 go up. 3rd to 6th play off.':'The top league: no promotion.')+(t>1?' Bottom 3 go down.':'');
+    let h='<table class="mgTbl"><thead><tr><th class="tipQ"'+tipAt(key,'THE PLACES')+'>#</th><th>CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead>';
     T.forEach((r,i)=>{ const z=(t<4&&i<2)?'up':(t<4&&i<6)?'po':(t>1&&i>=MG_CLUBS-3)?'dn':'';
       h+='<tr class="'+z+(r.id===d.clubId?' you':'')+'"><td>'+(i+1)+'</td><td>'+mgEsc(mgNameOf(d,r.id))+'</td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+(r.gd>0?'+':'')+r.gd+'</td><td>'+r.pts+'</td></tr>'; });
-    return h+'</table><div class="mgHint">'+(t<4?'Top 2 up · 3rd–6th play off':'The top league: no promotion')+(t>1?' · bottom 3 down':'')+'</div>'; }
+    return h+'</table>'; }   // (v322: what the places mean is a hold on the #)
   // (v253) THE CLUBHOUSE'S LEAGUE AS ITS TEMPLATE: a box across the page, the four divisions a row of choices at its top
   // (on every page), the table in rows of 24 with your club lit, what the places mean under it; then, each from a page of
   // its own, the division's top scorers and its last results (the playoffs' too) -- the pages at its foot
@@ -27080,22 +27084,22 @@
       +'<span class="mkSbTeams"><span><img id="mkSbCrest" alt=""><em id="mkSbCode"></em></span><span><i class="mkSbOpp"></i><em>OPP</em></span></span>'
       +'<span class="mkSbNums"><b>0</b><s></s><b>0</b></span></div>';
     if(MM.tab==='kit'){ L='<div class="tplWell">YOUR KIT</div><div class="mgLbl">SHIRT</div>'+sw('pri',MM.pri)+'<div class="mgLbl">TRIM &amp; SHORTS</div>'+sw('sec',MM.sec);
-      R='<div class="tplWell">IN YOUR KIT</div><div class="mkRBody"><canvas id="mgKitCv" width="72" height="72"></canvas><div class="mkCap">your men in it at home</div></div>'; }
+      R='<div class="tplWell tipQ"'+tipAt('Your men in it at home.','IN YOUR KIT')+'>IN YOUR KIT</div><div class="mkRBody"><canvas id="mgKitCv" width="72" height="72"></canvas></div>'; }   // (v322: the line under it, a hold tip)
     else if(MM.tab==='crest'){ const cr=MM.crest, row=(k,lbl,list)=>'<div class="mkCrRow"><span class="mgLbl">'+lbl+'</span><button class="mkAdj" data-mm="cr" data-k="'+k+'" data-d="-1" aria-label="previous '+lbl.toLowerCase()+'">◀</button><span class="mkCrVal">'+list[cr[k]]+'</span><button class="mkAdj" data-mm="cr" data-k="'+k+'" data-d="1" aria-label="next '+lbl.toLowerCase()+'">▶</button></div>';
       L='<div class="tplWell">YOUR CREST</div>'+row('s','SHAPE',CREST_SHAPES)+row('p','PATTERN',CREST_PATTERNS)+row('e','EMBLEM',CREST_EMBLEMS)
         +'<div class="mkCrRow"><span class="mgLbl">COLOUR</span>'+['FIELD','PATTERN','EMBLEM'].map((n,i)=>'<button class="mkPart'+(MM.part===i?' on':'')+'" data-mm="part" data-i="'+i+'"><i style="background:'+cr.c[i]+'"></i>'+n+'</button>').join('')+'</div>'
         +sw('crc',cr.c[MM.part]);
       R='<div class="tplWell">ON THE SCOREBOARD</div><div class="mkRBody"><canvas id="mgCrestCv" width="80" height="90"></canvas>'+sb+'</div>'; }
     else if(MM.tab==='form'){   // (v282) the sixteen shapes, four by four as the match's SHAPE menu has them; on the right, yours on a pitch in your kit
-      L='<div class="tplWell">YOUR FORMATION</div><div class="mkForms">'+Object.keys(FORMS).filter(f=>!DEF_ONLY.includes(f)).map(f=>'<button class="formBtn'+(MM.form===f?' on':'')+'" data-mm="form" data-f="'+f+'">'+f+'</button>').join('')+'</div>'
-        +'<div class="mkStep">The shape you start in. Your first squad is picked for it, with a man for every spot. You can change it any time in GAMEPLAN.</div>';
-      R='<div class="tplWell">WITH THE BALL</div><div class="mkRBody">'+mmPitch()+'<div class="mkCap">'+MM.form+' · your first squad is picked for it</div></div>'; }
-    else { L='<div class="tplWell">YOU AND YOUR CLUB</div>'
+      L='<div class="tplWell tipQ"'+tipAt('The shape you start in. Your first squad is picked for it, with a man for every spot. You can change it any time in GAMEPLAN.','YOUR FORMATION')+'>YOUR FORMATION</div><div class="mkForms">'+Object.keys(FORMS).filter(f=>!DEF_ONLY.includes(f)).map(f=>'<button class="formBtn'+(MM.form===f?' on':'')+'" data-mm="form" data-f="'+f+'">'+f+'</button>').join('')+'</div>'
+        ;   // (v322: what it is, the well's hold tip)
+      R='<div class="tplWell">WITH THE BALL</div><div class="mkRBody">'+mmPitch()+'<div class="mkCap">'+MM.form+'</div></div>'; }
+    else { L='<div class="tplWell tipQ"'+tipAt('You are the manager. You start in '+MG_LEAGUE[1]+', the bottom of four leagues, with a weak squad and '+money(MG_START_BANK)+'.','YOU AND YOUR CLUB')+'>YOU AND YOUR CLUB</div>'
         +'<label class="mgLbl" for="mgName">YOUR NAME</label><input class="mkInput" id="mgName" maxlength="22" autocomplete="off" placeholder="Manager name" value="'+mgEsc(MM.name)+'">'
         +'<label class="mgLbl" for="mgClubIn">YOUR CLUB · 20 LETTERS AT MOST</label><input class="mkInput" id="mgClubIn" maxlength="20" autocomplete="off" placeholder="Club name" value="'+mgEsc(MM.club)+'">'
         +'<label class="mgLbl" for="mgCode">SHORT NAME · 3 LETTERS</label><input class="mkInput mkCode" id="mgCode" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC" value="'+mgEsc(MM.codeSet?MM.code:'')+'">'
-        +'<div class="mkStep">You are the manager. You start in '+MG_LEAGUE[1]+', the bottom of four leagues, with a weak squad and '+money(MG_START_BANK)+'.</div>';   // (v273: the bank a career starts with -- it read $20,000, the money of long before)
-      R='<div class="tplWell">ON THE SCOREBOARD</div><div class="mkRBody"><img class="mkCrestBig" id="mkCrestBig" alt="">'+sb+'<div class="mkCap">your crest and short name as they will read in a match</div></div>'; }
+        ;   // (v273: the bank a career starts with -- it read $20,000, the money of long before; v322: it's the well's hold tip)
+      R='<div class="tplWell tipQ"'+tipAt('Your crest and short name as they will read in a match.','ON THE SCOREBOARD')+'>ON THE SCOREBOARD</div><div class="mkRBody"><img class="mkCrestBig" id="mkCrestBig" alt="">'+sb+'</div>'; }
     card.innerHTML='<div class="tplHead"><button class="smBtn tplBack" data-mm="cancel"><i class="hic" data-ic="back"></i>CANCEL</button><h3 class="tplTitle">NEW CAREER</h3>'
       +'<div class="tplTabs mkTabs">'+tab('club','CLUB')+tab('kit','KIT')+tab('crest','CREST')+tab('form','FORMATION')+'</div></div>'
       +'<div class="mkL tplBox">'+L+'</div>'

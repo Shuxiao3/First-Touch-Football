@@ -70,9 +70,9 @@ const lay = await page.evaluate(() => { const f = document.querySelector('#bpBod
     for(let j = i + 1; j < T.length; j++){ const b = T[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++; } }
   return { over, out: Math.round(out) }; });
 ok(!lay.over && lay.out <= 0, 'no tile on another, none off the pitch or up in the strip (' + JSON.stringify(lay) + ')');
-const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
+const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, how: q('.shTip').dataset.tip === SH_HOW && /Drag him onto another man/.test(SH_HOW), under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
   tired: document.querySelectorAll('#bpBody .shPf .shTile.pc.tired').length }; });
-ok(strip.tip === 'TAP FOR HIS CARD · DRAG TO SWAP' && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: TAP FOR HIS CARD · DRAG TO SWAP, "2 UNDER 85%" (those two ringed); BEST 9 up in the SQUAD panel\'s head (v322) (' + JSON.stringify(strip) + ')');
+ok(strip.tip === '?' && strip.how && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: a ? that says how the sheet works when held or tapped (v322; it said TAP FOR HIS CARD · DRAG TO SWAP), "2 UNDER 85%" (those two ringed); BEST 9 up in the SQUAD panel\'s head (v322) (' + JSON.stringify(strip) + ')');
 const chips = async () => { await tabTo('Tactics'); return page.$$eval('#bpBody .shPlan .shChips .shCh', cs => cs.map(c => c.querySelector('.shChT i').textContent + ' ' + c.querySelector('.shChT b').textContent)); };
 let ch = await chips();
 ok(ch.join('|') === 'SHAPE 3-3-2|WIDTH BALANCED|STYLE BALANCED', 'the plan\'s three chips, under TACTICS\' pitch (v316: QUICK SUBS gone to the Team sheet; v315 four; the Team sheet dock\'s six v313-v314) (' + ch.join(', ') + ')');
@@ -138,8 +138,8 @@ const atWant = await K(`(()=>{ const l=CAREER.data.lineup; return 8+selList(l).l
 ok(pick.lifted.join() === '2' && pick.ghost && !pick.card && pick.at === atWant && pick.tip === 'PUT HIM ON A MAN: THEY SWAP' && pick.go,
   'a man carried: he lifts, a copy follows the finger, every other man (eight of the nine, the bench and the men not taken) the swap, the tip PUT HIM ON A MAN (' + JSON.stringify(pick) + ', want ' + atWant + ')');
 ok(pick.atOK, 'each of them his rating at the carried man\'s spot');
-ok(JSON.stringify(after) === JSON.stringify(before) && !(await page.$('#bpBody .shTile.at')) && !(await page.$('#bpBody .shPop')) && (await page.$eval('#bpBody .shTip', e => e.textContent)) === 'TAP FOR HIS CARD · DRAG TO SWAP',
-  'let go off the men: nothing moves, the swap shown no more, no card; the tip TAP FOR HIS CARD · DRAG TO SWAP again');
+ok(JSON.stringify(after) === JSON.stringify(before) && !(await page.$('#bpBody .shTile.at')) && !(await page.$('#bpBody .shPop')) && (await page.$eval('#bpBody .shTip', e => e.textContent)) === '?',
+  'let go off the men: nothing moves, the swap shown no more, no card; the ? again');
 // a man off the bench carried: the nine show him at each of their spots; held over one, his tile shows that man, TO THE BENCH; put down, they change places
 before = await lu();
 const nm4 = await K(`surname(CAREER.data.roster[selList(CAREER.data.lineup)[4]].name)`);

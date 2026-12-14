@@ -653,6 +653,18 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **GOAL REPLAYS (v322).** Every goal can be watched again.
+  - **Straight after it,** once the goal's been celebrated and before the kick-off, its replay plays by itself: the last
+    5 seconds before the ball went in and a second and a half after, the last moment and the finish at half speed. A
+    band along the foot says REPLAY, the minute, who scored and for which side, with a line for how far through it is.
+    The stick and the buttons are put away while it plays, and the match waits. Tap anywhere (or Esc, Enter or Space)
+    to skip it.
+  - **In the match's menu,** REPLAYS sits under SIM THE REST once there's been a goal. It lists the goals, a row each;
+    tap one to watch it, and you're back at the list after. BACK returns to the menu.
+  - **At full time** a card shows the score and the goals, a row each to watch again, then CONTINUE (a career match) or
+    PLAY AGAIN (an exhibition). A match with no goals goes straight on as before.
+  - The men are shown as they were drawn, every frame, so their runs, tricks and the keeper's dive are all there, with
+    the camera as it moved. A new match keeps none of the last one's goals. Not in practice or the labs.
 - **TRANSITION, WITH THE BALL AND WITHOUT (v322).** A row in each of Tactics' panels for the five seconds after the
   ball changes hands. After that your men go back to how they play the rest of the time. A throw-in, a corner, a goal
   kick or a kick-off ends the five seconds.
@@ -667,7 +679,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     other style starts on BALANCED, both rows. Sprinting costs fitness as it always has; ALL OUT costs nothing extra.
   - **On a small screen the rows scroll** (WITHOUT THE BALL has six now), fading at the foot while there's more below.
     A tap on one keeps your place.
-  - MEASURED_TR
+  - **Measured,** computer against computer, a match each with one side told one thing and the other on its defaults,
+    counted in the five seconds. BACK: nobody pressed, 4.4 men sprinted at a time (3.1 on BALANCED), and those upfield
+    of their places got back at 5.2 m a second (4.7). QUICK PRESS: pressing all five seconds (42% of them on BALANCED),
+    3.1 men closing on the ball (2.7). PATIENT: nobody off the ball sprinted (0.7 on BALANCED). QUICK: 3.5 of the
+    midfield and forwards sprinting at a time (0.7), the back line not. ALL OUT: 6.2 sprinting, the back line's highest
+    man 47 m from his goal (32).
 - **THE GAMEPLAN: THE PITCH ON THE LEFT, THE PANEL DOWN THE RIGHT (v322).** GAMEPLAN, in the career and in a match, is
   laid out as the design canvas's J has it.
   - **The whole pitch on the left,** always. Under it, WITH BALL / WITHOUT and the plan's three chips (SHAPE, WIDTH,
@@ -4584,6 +4601,31 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v322: goal replays.** The RP module sits before goal(side). Constants RP_PRE 5, RP_POST 1.5, RP_SLOW [1.0, 0.35]
+  (the half-speed stretch around the goal). RP = {ring, clips, pend, on, eat, ft}.
+  - Recording: SPRITE.draw keeps what it drew on the man (p._rp, [name, f, dx, dy] or ['throw', pose]), drawKeeper on the
+    keeper (kp._rp, [row, f, bob]). rpRec(), after the actors are drawn each frame, pushes a frame {t: simNow, cam: camX,
+    b: the ball, m: the men, k: the keepers} to the ring, trimmed to RP_PRE+RP_POST+1 s. Not in practice, the labs, while
+    one plays or after the final whistle; while scoredT>0 with nothing pending the ring is cleared (the celebration).
+  - goal() ends with rpGoal(team), which marks pend {t, g: the goalLog entry, team}; rpCut() keeps RP_PRE before to RP_POST
+    after as a clip (more than 10 frames), once simNow passes pend.t+RP_POST.
+  - Playing: rpPlay(c, then) sets RP.on and body.rpOn (the pad, the action buttons, the tap ring and the corner set
+    hidden). frame() hands each frame to rpStep(rdt) while RP.on, ahead of the match. rpDraw puts camX and the ball where
+    the frame had them, draws drawPitchBase() (draw()'s first part, now its own function), the men by depth through
+    SPRITE.drawRec (rpMan's plain bodies when the art's off), the ball, the goals' fronts, and rpChrome's band, then puts
+    them back. rpStop() restores camX and calls then.
+  - Straight after a goal: the celebration's countdown wraps its restart as go and calls rpAuto(go) first, which plays the
+    last clip once (c.auto) and the restart after it. Off with window.__rpOff (the test harness sets it), __aiAll,
+    practice or LAB.
+  - Skipping: capture listeners on window. A pointerdown while one plays (not on #menuBtn) stops it and marks RP.eat; the
+    click of that same touch is eaten (within 450 ms, and a new pointerdown clears the mark). Escape, Enter or Space stop it.
+  - The pause menu: a REPLAYS button (data-pause="replays", shown while RP.clips has any) and #rpPauseList, rows from
+    rpRows('pause') and BACK (rpback). rpPauseList(on) swaps it with #pauseGrid; openPause and rpReset call it with false.
+  - Full time: frame(), at matchOver, asks rpFTWants() (any clips, not practice, the labs, __aiAll or __rpOff). rpFT(then)
+    fills #htModal's card (FULL TIME, the crests and score, rpRows('ht'), and data-ht="ftgo": CONTINUE ▶ with a career
+    fixture, then finishCareerMatch; PLAY AGAIN ▶ without, then newMatch). htGo runs rpFTGo while RP.ft is open. The
+    canvas tap that started a new match waits while RP.on or RP.ft. newMatch calls rpReset().
+  - Tests: classic-replay (new); _harness's STAR sets window.__rpOff = true unless a test set it.
 - **v322: the computer on the ball.** (C) OB_SETTLE [8, 0.3, 1.4]: in obChoose, a pass 8 m or more forward is skipped
   while looking only past oneTouchMax x 1.4, and its first-time penalty is x 0.3. (D) obCtx: presser2/pr2 (the second
   nearest of theirs) and C.boxed (prD < OB_BOXED[0] 4 m or pr2 < OB_BOXED[1] 6 m); the ball-back costs (back, backHigh,

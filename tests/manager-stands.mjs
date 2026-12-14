@@ -49,7 +49,7 @@ const look = () => page.evaluate(() => { const B = document.getElementById('bpBo
   const prow = e => { const b = e.querySelector('button'), pn = e.querySelector('.sgPn');
     return [pn.firstChild.textContent, e.querySelector('.sgMk').textContent, ...[...e.querySelectorAll('.sgTag')].map(t)].filter(Boolean).join(' ') + (b ? ' [' + t(b) + (b.disabled ? ' off' : '') + ']' : ''); };
   const hd = B.querySelector('.sgParts .sgLvHd'), go = B.querySelector('.clGo'), gb = go && go.querySelector('button');
-  return { tap: t(B.querySelector('.sgHd em')),
+  return { tap: (B.querySelector('.sgHd .tipQ') || { dataset: {} }).dataset.tip || null,
     stands: q('.sgPlan .sgS').map(e => [...e.classList].find(c => c.length === 1) + (e.classList.contains('none') ? (e.dataset.stad ? ':build' : ':none') : '')).join(' '),
     corners: q('.sgPlan .sgC').map(e => [...e.classList].find(c => c.length === 2) + (e.classList.contains('none') ? ':none' : '')).join(' '),
     lit: q('.sgPlan .on').map(e => e.dataset.id).join(' '), seatsE: t(B.querySelector('.sgS.e .sgSeats')),
@@ -66,9 +66,9 @@ const st = () => K(`(()=>{ const d=CAREER.data, S=stadOf(d), f=computeFinance(d)
 await open_('stadium'); await tab('Stands');
 let a = await look();
 info('the bleachers: ' + JSON.stringify(a));
-ok(a.tap === 'TAP A STAND' && !a.lit && a.name === null && a.path && a.tiles === 'SEATS|900|LEVEL 2 ▸ 3,600 / LAST CROWD|— / BOARDS|0 OF 1|LEVEL 2 ▸ 4'
+ok(/^Tap a stand to see it/.test(a.tap) && !a.lit && a.name === null && a.path && a.tiles === 'SEATS|900|LEVEL 2 ▸ 3,600 / LAST CROWD|— / BOARDS|0 OF 1|LEVEL 2 ▸ 4'
    && a.stands === 'n w:none e:none s:build' && a.corners === '' && a.hd === 'LEVEL 1 · BLEACHERS|3 NEEDED',
-  'the Stands tab: the ground from above, TAP A STAND -- the North bleachers, the South to build; the tiles SEATS 900 (3,600 at four stands), LAST CROWD, BOARDS 0 OF 1; the five levels; the parts, 3 NEEDED');
+  'the Stands tab: the ground from above, a hold on THE GROUND says tap a stand (v322; it was TAP A STAND) -- the North bleachers, the South to build; the tiles SEATS 900 (3,600 at four stands), LAST CROWD, BOARDS 0 OF 1; the five levels; the parts, 3 NEEDED');
 ok(a.parts.join(' / ') === 'South bleachers NEEDED [$150K] / North extension NEEDED [$90K] / South extension NEEDED [$90K off] / An ad board on the South bleachers [$50K off] / North bleachers ✓ BUILT'
    && a.why === 'Build the South Bleachers first. / Build the South Bleachers first.'
    && a.go === 'BUILD THE 3 NEEDED FIRSTLEVEL 2' && a.goOff && a.goWhy === 'First build 3 more parts: the South bleachers and the North extension and the rest.',
@@ -78,7 +78,7 @@ ok(a.parts.join(' / ') === 'South bleachers NEEDED [$150K] / North extension NEE
 await tap('#bpBody .sgS.n');
 a = await look();
 info('the North bleachers: ' + JSON.stringify(a));
-ok(a.lit === 'N' && a.tap === null && a.name === 'NORTH BLEACHERS' && a.gback === 'THE GROUND' && !a.path
+ok(a.lit === 'N' && a.name === 'NORTH BLEACHERS' && a.gback === 'THE GROUND' && !a.path
    && a.rows.join(' / ') === 'SEATS|900 / LAST CROWD|— / NAME|SECOND TIER / BOARDS|FREE|0 OF 1' && a.hd === 'ITS PARTS|$25 A SEAT, THE GROUND'
    && a.parts.join(' / ') === 'North bleachers ✓ BUILT / North extension NEEDED [$90K] / North rebuilt as a stand LEVEL 2 / North Stand upgrade LEVEL 2 · $120K',
   'a stand tapped: lit, its own panel -- NORTH BLEACHERS, THE GROUND to go back; SEATS 900, LAST CROWD none yet, NAME once it has a second tier, BOARDS one, bare; ITS PARTS to the next level');

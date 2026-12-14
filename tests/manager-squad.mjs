@@ -53,7 +53,7 @@ const page0 = () => page.evaluate(() => { const B = document.getElementById('bpB
     why: rows.map(r => (r.querySelector('.sub') || {}).textContent || ''),
     room: !!B.querySelector('.sqRoom'), kv: [...B.querySelectorAll('.sqRoom .sqKv')].map(e => e.querySelector('span').textContent + '=' + e.querySelector('b').textContent),
     grid: [...B.querySelectorAll('.sqRoom .sqMoods span')].map(e => e.querySelector('i').textContent + '=' + e.querySelector('b').textContent).join(','),
-    hint: (B.querySelector('.sqRoom .mgPick0') || {}).textContent || '' }; });
+    hint: (B.querySelector('.sqRoom .tipQ') || { dataset: {} }).dataset.tip || '', pick0: !!B.querySelector('.sqRoom .mgPick0') }; });
 let r = await page0();
 info('the SQUAD page: ' + JSON.stringify({ head: r.head, badges: r.badges, moods: r.moods, tags: r.tags.slice(0, 4), why: r.why.slice(0, 4), kv: r.kv, grid: r.grid }));
 const sorted = r.moods.every((m, i) => !i || m >= r.moods[i - 1]);
@@ -65,8 +65,8 @@ ok(/leave/.test(r.why[0]) && !/WANTS OUT/.test(r.tags[0]) && r.why.every(w => w.
   'why under every name; the man who wants out says so there, so no WANTS OUT tag beside it (' + r.why[0] + ')');
 const kv = Object.fromEntries(r.kv.map(x => x.split('=')));
 ok(r.room && kv['Mood'] === 'SETTLED 5.8' && /^[+-]?\d\.\d$/.test(kv['On the day']) && / · /.test(kv['Captain · vice']) && kv['Want out'] === '1' && kv['To talk to'] === '3'
-   && r.grid === 'DELIGHTED=1,CONTENT=0,SETTLED=' + (N - 4) + ',UNSETTLED=1,UNHAPPY=2' && r.hint === 'Tap a player to see how he feels.',
-  'beside them, the dressing room: ' + r.kv.join(', ') + '; ' + r.grid + '; ' + r.hint);
+   && r.grid === 'DELIGHTED=1,CONTENT=0,SETTLED=' + (N - 4) + ',UNSETTLED=1,UNHAPPY=2' && /^Tap a player in the list to see how he feels\./.test(r.hint) && !r.pick0,
+  'beside them, the dressing room: ' + r.kv.join(', ') + '; ' + r.grid + '; what to tap a hold on its head (v322; it was a line at its foot): ' + r.hint);
 
 // --- A MAN TAPPED: HIS PERSONALITY -----------------------------------------------------------------------------------------------
 await page.evaluate(id => document.querySelector(`#bpBody .sqMoodL .mgRow[data-pid="${id}"]`).click(), ID[1]); await page.waitForTimeout(200);

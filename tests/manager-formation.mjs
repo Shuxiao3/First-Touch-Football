@@ -45,10 +45,10 @@ await page.click('#mgrMaker [data-mm="form"][data-f="4-2-2"]');
 await page.click('#mgrMaker [data-mm="tab"][data-t="club"]'); await page.click('#mgrMaker [data-mm="tab"][data-t="form"]');
 { const r = await step(); ok(r.on === '4-2-2' && r.dots === 'GK FB CB CB FB CM CM ST ST', 'back to CLUB and on again: 4-2-2 still picked'); }
 { const fit = await page.evaluate(() => { const box = document.querySelector('#mgrMaker .mkR').getBoundingClientRect(), p = document.querySelector('#mgrMaker .mkPitch').getBoundingClientRect(), g = document.getElementById('mgGo').getBoundingClientRect(),
-    l = document.querySelector('#mgrMaker .mkL').getBoundingClientRect(), st = document.querySelector('#mgrMaker .mkL .mkStep').getBoundingClientRect(),
+    l = document.querySelector('#mgrMaker .mkL').getBoundingClientRect(), st = document.querySelector('#mgrMaker .mkL .mkForms').getBoundingClientRect(),
     dots = [...document.querySelectorAll('#mgrMaker .mkPitch b')].map(b => b.getBoundingClientRect());
     return { pitch: p.bottom <= g.top && p.left >= box.left && p.right <= box.right, dots: dots.every(d => d.left >= p.left - 1 && d.right <= p.right + 1 && d.top >= p.top - 1 && d.bottom <= p.bottom + 1), step: st.bottom <= l.bottom }; });
-  ok(fit.pitch && fit.dots && fit.step, 'at 852x393 it fits: the pitch above START, every man on it, the line under the shapes inside its box ' + JSON.stringify(fit)); }
+  ok(fit.pitch && fit.dots && fit.step, 'at 852x393 it fits: the pitch above START, every man on it, the shapes inside their box ' + JSON.stringify(fit)); }
 await page.click('#mgGo'); await page.waitForSelector('#careerHub.show', { timeout: 6000 });
 
 // --- the career it makes -----------------------------------------------------------------
