@@ -10089,10 +10089,28 @@
     p.state='slide'; p.stateT=0.45*L*staFac; p.tackleCd=1.2; p.slideTried=false; p.slideShot=true;
     p.vx=p.slideDx*470*L*staFac; p.vy=p.slideDy*470*L*staFac;
     const left=p.stamina-SLIDE_COST*0.5; p.stamina=clamp(left,0,p.staminaCap); if(left<=SLIDE_EMPTY) p.gassed=true;
-    lastGrade='SLIDING IN'; gradeColor='#9dff3c'; gradeFade=0.8;
+    lastGrade='SLIDING IN'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=0.8;
+  }
+  // THE COMPUTER'S SLIDING FINISH (v321): one of the computer's men -- either side's, any man you're not on -- after a loose
+  // ball near their goal that he can't get to on his feet before one of theirs or their keeper (a ball through with the
+  // keeper coming, one running across the box, a rebound) slides in and strikes it, as SHOOT does for yours: where his
+  // slide meets it is a chance of AI_SS_XG or better (about the width of the six-yard box out to the penalty spot, more
+  // in the middle), and none of his own will get there first on his feet. He looks every AI_SS_LOOK s, and goes for it on
+  // a look AI_SS_KEEN[0] of the time at Off IQ 1 to AI_SS_KEEN[1] at 10. (Before v321 only your man ever did.)
+  const AI_SS_XG=0.08, AI_SS_LOOK=0.1, AI_SS_KEEN=[0.25,0.7];
+  function aiSlideShot(p){
+    if(p===controlled||LAB.on||practice||p.state!=='normal'||p.tackleCd>0||ball.ownedBy||gkHold||restartOn()||ball.z>30) return false;
+    if(ball.dribbler&&ball.dribbleGrace>0) return false;                   // (in a man's stride: his)
+    const atk=atkOf(p.team), gx=atk>0?FW:0;
+    if(Math.abs(gx-ball.x)>PA_D+8*MK||Math.abs(ball.y-YC)>PA_HW+4*MK||dist(p,ball)>8*MK) return false;   // (near their box, and near him)
+    if(simNow<(p.ssLook||0)) return false; p.ssLook=simNow+AI_SS_LOOK;
+    if(inOffsidePos(p)||Math.random()>statLerp(statOf(p,'offIQ',P.offIQ.val),AI_SS_KEEN[0],AI_SS_KEEN[1])) return false;
+    const S=slideShotFor(p); if(!S||obXg0(S.x,S.y,gx)<AI_SS_XG) return false;
+    for(const q of players) if(q!==p&&q.team===p.team&&q.state==='normal'&&meetTimeOf(q,controlROf(q)+ball.r+4,sprintSpeedOf(q)*0.9,0.15)<=S.t+0.1) return false;   // (one of ours gets there on his feet)
+    startSlideShot(p,S.x,S.y); return true;
   }
   function slideShotStrike(p){
-    const atk=atkOf(p.team), aim=p===controlled?Math.max(-1,Math.min(1,curIy)):0;
+    const atk=atkOf(p.team), aim=p===controlled?Math.max(-1,Math.min(1,curIy)):clamp((YC-p.y)/(GOAL_W*0.9),-1,1);   // (v321: the computer's, as it aims any shot)
     shootAt(p,atk,aim,0.4,0,P.firstTouchAcc.val*SLIDE_SHOT_ACC*volleyMul(p),undefined,undefined,true);
     lastGrade='SLIDING FINISH!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.2;
   }
@@ -16689,6 +16707,7 @@
         p.vx=p.vy=0;p.state='normal';p.z=0;p.vz=0;
       }
       else{
+        aiSlideShot(p);                                               // (v321: the computer's sliding finish -- stepOutfield carries the slide)
         let ai=aiBrain(p,dt);
         // REACTION TO ITS OWN TOUCH: for a moment after a first touch it hasn't seen where the touch sent the
         // ball, so it eases off what it was doing as the ball arrived -- rather than charge on, away from it.

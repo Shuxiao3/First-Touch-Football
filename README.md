@@ -653,6 +653,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER SLIDES IN TOO (v321).** The sliding finish isn't only yours now. A man the computer runs (theirs, or
+  one of yours you're not on) near their box, with a loose ball he can't get to on his feet before one of the other side
+  or their keeper (a ball through with the keeper coming, one running across the box, a rebound), slides in and strikes
+  it, as SHOOT does for you. Only where his slide meets it is a real chance (worth 0.08 of a goal or more: about the
+  six-yard box's width, out to the penalty spot), and only if none of his own will get there first on his feet. He looks
+  ten times a second and goes for it on a look a quarter of the time at Off IQ 1, seven times in ten at 10. In
+  computer-against-computer matches (16 of them) each side went in for one about once every two matches, at chances
+  worth 0.08 to 0.6. The SLIDING IN call is in the slider's colour, red for theirs. Your man still slides in only when
+  you press SHOOT.
 - **THE COMPUTER ATTACKS (v320).** The computer gets forward and gets its shots off. In computer-against-computer matches
   (10 minutes, champion against a neutral side, 16 games each), a neutral side's shots went from about 4 a match to 7, a
   control side's from 3.5 to 7 and a counter-attacking side's from 6.5 to 8, and what those shots were worth by two-thirds
@@ -4515,6 +4524,16 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v321: the computer's sliding finish.** aiSlideShot(p), from the AI frame loop ahead of aiBrain, for every man but
+  controlled (not in the lab or practice): state normal, tackleCd 0, the ball nobody's (not owned, not in a dribbler's
+  grace, no gkHold, no restart, z <= 30), within PA_D + 8 m of their goal line, PA_HW + 4 m of the middle and 8 m of him;
+  a look every AI_SS_LOOK (0.1 s); onside; keen on a look at statLerp(offIQ, AI_SS_KEEN 0.25 to 0.7); slideShotFor(p)
+  (SHOOT's own test: not when he's there first on his feet) with obXg0 at the hit >= AI_SS_XG (0.08); no man of his
+  side's meetTimeOf <= S.t + 0.1; then startSlideShot. slideShotStrike aims the computer's at clamp((YC - p.y)/(GOAL_W *
+  0.9)) (yours by curIy, as before). startSlideShot's SLIDING IN grade in the slider's colour. Measured (diag, 16 games):
+  R 8 started and 8 struck, G's computer-run men 8 and 6. Tests: classic-looseshot (the computer's striker at full
+  stretch slides in and strikes it, the look's roll pinned; a roll of 0.5 his at Off IQ 10, not at 1; not with it at
+  his feet, not 32 m out; your man never without K).
 - **v320: the computer attacks.** breakSt[t] gains on (a break) and who (the man who won it). own(), on a change of
   hands: brkOn = the counter style, or uW < FW*BRK_U (0.65) and oa <= BRK_OA (5) (their outfielders goal-side of the
   ball); transitionT 4.0 for the counter style, BRK_T (3.0) for a break, else 2.0. onBreak(t) = transitionT[t]>0 &&
