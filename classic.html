@@ -20709,7 +20709,8 @@
   // without a game clear all his wear (p.kd counts the days since his last one, gone once it gets there). So with a game a
   // week he's 97% to 99% for every one; with two a week he's under 85% within a fortnight and slides on, if a little slower
   // than the rest; a cup week now and then takes him to the 80s for its Saturday and he's back by the next.
-  const COND_DAY=[0.16,0.18,0.2,0.22,0.25], COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
+  // (v319: COND_FAST, 5% faster than v291's 16% to 25% a day -- they came back a little too slowly)
+  const COND_FAST=1.05, COND_DAY=[0.16,0.18,0.2,0.22,0.25].map(r=>r*COND_FAST), COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
   const KEEP_EASY=0.25, KEEP_TIGHT=0.8, KEEP_REST=5, isKeep=p=>!!p&&p.role==='GK';
   const condOf=p=>p&&p.cond!=null?p.cond:1;
   const condOvr=(p,v)=>(v!=null?v:p.ovr)-(1-condOf(p))*COND_PEN;   // what he's worth on the day

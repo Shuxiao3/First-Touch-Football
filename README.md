@@ -653,6 +653,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **BACK ON THEIR FEET A LITTLE SOONER (v319).** Between matches a man gets back 5% more each day than he did: with no
+  physio 16.8% of what he's short of fresh a day (it was 16%), with the best 26.25% (it was 25%). The physio's page says
+  19% at level 1, 23% at level 3, 26% at level 4. Wear still slows it the same way.
 - **A BARGAIN DRAWS A CROWD (v319).** List a man under his value and the clubs notice. At his value or over, a bid comes
   about half the weeks, from one club, at 82% to 108% of your asking price, as before. The further under his value, the
   more often a bid comes (nine weeks in ten at half his value), the more clubs bid at once (up to three), and the more of
@@ -4490,6 +4493,8 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v319: recovery 5% faster.** COND_DAY = v291's [0.16, 0.18, 0.2, 0.22, 0.25] x COND_FAST (1.05). Tests:
+  manager-career (a day back: 16.8% with no physio, 26.25% with the best; fully worn 2.69% of the 40% short).
 - **v319: a bargain draws a crowd.** mgBargain(d,p,ask): b = clamp((1 - ask/mgValue)/BARGAIN_AT, 0, 1), BARGAIN_AT 0.5;
   0 for no ask or one at value or over (wantsOut asks mgValue, so 0). mgAiBids: the first bid's chance (0.5 +
   BARGAIN_P*b)*k, BARGAIN_P 0.4; the bid itself a closure, bid(), its fee ask*(0.82 + 0.16b + rnd*(0.26 + 0.01b))*prem

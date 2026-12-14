@@ -719,12 +719,12 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { v
 let sn = await season();
 info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late, gk: [sn.gkAvg, sn.gkLow] }));
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
-ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.16) && nearC(r.day4, w4 * 0.25) && r.entry === 0.6,   // (v230-v290: a set 4.5% and 7.5% a day)
-  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16% of what he\'s short with no physio (' + Math.round(r.day0 * 1000) / 10 + '%), 25% with the best (' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
+ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4, w4 * 0.2625) && r.entry === 0.6,   // (v319: 5% faster than v291's 16% and 25%; v230-v290: a set 4.5% and 7.5% a day)
+  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no physio (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
 ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.07 && sn.late <= 0.8 && sn.low >= 0.5 && sn.wins === '111',   // (v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
-ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.0256 && r.off === 0.5 && r.sat === 0.25 && r.played,
-  'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.56% of the 40% he\'s short, not 6.4%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
+ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.0269 && r.off === 0.5 && r.sat === 0.25 && r.played,
+  'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.69% of the 40% he\'s short, not 6.72%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
 ok(r.kEasy === 0.25 && r.kTight === 0.8 && r.kWear && r.kWear4 && r.kWear5 === 0 && !r.kd && sn.gkLow >= 0.95,
   'v313, keepers: a game after five days or more without one costs a keeper a quarter of what it would an outfield man (' + r.kEasy + '), one four days after his last 0.8 of it (' + r.kTight + '); five days without a game clear his wear; so with a game a week he starts every one '
   + Math.round(sn.gkLow * 100) + '% fit or more (' + Math.round(sn.gkAvg * 100) + '% on average)');
