@@ -2011,29 +2011,29 @@
      PLAYER SWAP the man coming off and the man going on, side by side */
   #mtacOv .bpHead .mtViews{ margin-left:auto; }
   #mtacOv .mtViews .bpTab{ min-height:30px; padding:0 12px; font-size:11px; }
-  #mtacOv .tacB1 .tbMain, #bpBody .tacMt .tbMain{ gap:6px; }
-  #mtacOv .tacB1 .tbLeft, #bpBody .tacMt .tbLeft{ flex:1.85 1 0; flex-direction:column; gap:4px; padding:4px 4px 6px 10px; }
-  #mtacOv .tacB1 .tbRight, #bpBody .tacMt .tbRight{ flex:1 1 0; position:relative; display:flex; flex-direction:column; overflow:visible; padding:4px 10px 8px 4px; box-shadow:none; }
-  #mtacOv .mtPanel, #bpBody .tacMt .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:var(--r); background:var(--well); }
-  #mtacOv .mtPanel .tbSeg, #bpBody .tacMt .mtPanel .tbSeg{ display:flex; gap:4px; } #mtacOv .mtPanel .tbSeg .phTab, #bpBody .tacMt .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; }
-  #mtacOv .mtPanel .tbDropW, #bpBody .tacMt .mtPanel .tbDropW{ position:static; display:block; }
-  #mtacOv .mtPanel .tbDrop, #bpBody .tacMt .mtPanel .tbDrop{ width:100%; min-height:38px; }
-  #mtacOv .mtPanel .tbIns, #bpBody .tacMt .mtPanel .tbIns{ margin:0; width:100%; min-height:32px; }
-  #mtacOv .mtPanel .tbMenu, #bpBody .tacMt .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 10px); }   /* (a menu opens over the pitch, beside the panel) */
-  #mtacOv .mtGap, #bpBody .tacMt .mtGap{ flex:1 1 auto; }
-  #mtacOv .mtGo, #bpBody .tacMt .mtGo{ width:100%; min-height:36px; flex:none; }
-  #mtacOv .mtInsTop, #bpBody .tacMt .mtInsTop{ display:flex; gap:4px; } #mtacOv .mtInsTop .tbSeg, #bpBody .tacMt .mtInsTop .tbSeg{ flex:1 1 auto; } #mtacOv .mtInsTop .tbIns, #bpBody .tacMt .mtInsTop .tbIns{ width:auto; flex:none; padding:0 10px !important; }
-  #mtacOv .mtInsV, #bpBody .tacMt .mtInsV{ padding:6px; } #mtacOv .mtInsV .tbCard, #bpBody .tacMt .tacCard > .tbCard{ flex:1 1 auto; min-height:0; }
+  #mtacOv .tacB1 .tbMain, :is(#bpBody,#mtacBody) .tacMt .tbMain{ gap:6px; }
+  #mtacOv .tacB1 .tbLeft, :is(#bpBody,#mtacBody) .tacMt .tbLeft{ flex:1.85 1 0; flex-direction:column; gap:4px; padding:4px 4px 6px 10px; }
+  #mtacOv .tacB1 .tbRight, :is(#bpBody,#mtacBody) .tacMt .tbRight{ flex:1 1 0; position:relative; display:flex; flex-direction:column; overflow:visible; padding:4px 10px 8px 4px; box-shadow:none; }
+  #mtacOv .mtPanel, :is(#bpBody,#mtacBody) .tacMt .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:var(--r); background:var(--well); }
+  #mtacOv .mtPanel .tbSeg, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg{ display:flex; gap:4px; } #mtacOv .mtPanel .tbSeg .phTab, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; }
+  #mtacOv .mtPanel .tbDropW, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDropW{ position:static; display:block; }
+  #mtacOv .mtPanel .tbDrop, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDrop{ width:100%; min-height:38px; }
+  #mtacOv .mtPanel .tbIns, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbIns{ margin:0; width:100%; min-height:32px; }
+  #mtacOv .mtPanel .tbMenu, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 10px); }   /* (a menu opens over the pitch, beside the panel) */
+  #mtacOv .mtGap, :is(#bpBody,#mtacBody) .tacMt .mtGap{ flex:1 1 auto; }
+  #mtacOv .mtGo, :is(#bpBody,#mtacBody) .tacMt .mtGo{ width:100%; min-height:36px; flex:none; }
+  #mtacOv .mtInsTop, :is(#bpBody,#mtacBody) .tacMt .mtInsTop{ display:flex; gap:4px; } #mtacOv .mtInsTop .tbSeg, :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbSeg{ flex:1 1 auto; } #mtacOv .mtInsTop .tbIns, :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbIns{ width:auto; flex:none; padding:0 10px !important; }
+  #mtacOv .mtInsV, :is(#bpBody,#mtacBody) .tacMt .mtInsV{ padding:6px; } #mtacOv .mtInsV .tbCard, :is(#bpBody,#mtacBody) .tacMt .tacCard > .tbCard{ flex:1 1 auto; min-height:0; }
   #mtacOv .tacB1 .tbBench{ width:auto; flex:none; flex-direction:row; flex-wrap:nowrap; gap:6px; padding:0 0 6px; }
   #mtacOv .tacB1 .tbBench .ptk{ flex:1 1 0; min-width:0; max-width:none; }
   #mtacOv .mtBenchHd{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); padding:2px 0 0 2px; }
-  #mtacOv .tacB1 .tpitch .ptk, #bpBody .tacMt .tpitch .ptk{ transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1)));
+  #mtacOv .tacB1 .tpitch .ptk, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk{ transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1)));
     background:linear-gradient(180deg, var(--row), var(--win)); box-shadow:var(--pxOut), inset 0 0 0 2px var(--frame), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
   /* (v245) each card's shadow thrown on the grass behind it, up the field and off to the right, as from a light at your back:
      a shadow of its own (.ptkSh), the size of its card and where it stands, drawn before every card -- so each card stands in
      front of its own shadow and of its neighbours', and no shadow lies on a card */
-  #mtacOv .tacB1 .tpitch .ptkSh, #bpBody .tacMt .tpitch .ptkSh{ position:absolute; --tw:var(--twMax); --hw:calc(var(--tw) / 2 + 2px); --colW:calc(var(--tw) + 3px); --hh:20px; width:var(--tw); height:36px; transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1))); pointer-events:none; }
-  #mtacOv .tacB1 .tpitch .ptkSh::before, #bpBody .tacMt .tpitch .ptkSh::before{ content:''; position:absolute; inset:0 1px 0 1px; border-radius:3px; background:rgb(0 0 0 / .42); filter:blur(1.5px);
+  #mtacOv .tacB1 .tpitch .ptkSh, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh{ position:absolute; --tw:var(--twMax); --hw:calc(var(--tw) / 2 + 2px); --colW:calc(var(--tw) + 3px); --hh:20px; width:var(--tw); height:36px; transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1))); pointer-events:none; }
+  #mtacOv .tacB1 .tpitch .ptkSh::before, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh::before{ content:''; position:absolute; inset:0 1px 0 1px; border-radius:3px; background:rgb(0 0 0 / .42); filter:blur(1.5px);
     transform-origin:50% 100%; transform:translateY(4px) skewX(-42deg) scaleY(.92); }
   #mtacOv .tacB1 .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
   #mtacOv .tacB1 .ptk.offSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
@@ -2058,23 +2058,23 @@
   /* (v265) TRAINING'S TACTICS AS THE MATCH HAS THEM (tacMt): the match's box, pitch, cards, shadows and well (the rules above
      it shares); here, the man picked ringed on his card, the men he could swap with while he's held, the spot under him lit;
      his card in the well under ◀ TACTICS; a rating opened, each part's name over its bar */
-  #bpBody .tacMt{ height:100%; min-height:0; }
-  #bpBody .tacMt > .tbMain{ flex:1 1 auto; height:100%; min-height:0; padding:0; overflow:visible; }
-  #bpBody .tacMt .tpitch .ptk.statview{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .4), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #bpBody .tacMt .tpitch .ptk.canswap{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #bpBody .tacMt .tpitch .ptk.dropOver{ background:var(--acc); }
-  #bpBody .tacMt .tacBack{ flex:none; height:30px; min-height:30px; margin:0; justify-content:flex-start; gap:6px; padding:0 10px; }
-  #bpBody .tacMt .tacBack .hic{ width:12px; height:12px; }
-  #bpBody .tacMt .tacCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding:0; box-shadow:none; background:none; }
-  #bpBody .tacMt .tacManV{ padding:6px; }
-  #bpBody .tacMt .mtPanel .tacWarn{ margin:0; }
-  #bpBody .tacMt #cTacRight .sixOpen .statRow{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 4px; }
-  #bpBody .tacMt #cTacRight .sixOpen .statRow .sl{ grid-column:1 / -1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:11px; }
-  #bpBody .tacMt #cTacRight .sixOpen .statRow .statBar{ width:auto; min-width:0; }
+  :is(#bpBody,#mtacBody) .tacMt{ height:100%; min-height:0; }
+  :is(#bpBody,#mtacBody) .tacMt > .tbMain{ flex:1 1 auto; height:100%; min-height:0; padding:0; overflow:visible; }
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk.statview{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .4), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk.canswap{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk.dropOver{ background:var(--acc); }
+  :is(#bpBody,#mtacBody) .tacMt .tacBack{ flex:none; height:30px; min-height:30px; margin:0; justify-content:flex-start; gap:6px; padding:0 10px; }
+  :is(#bpBody,#mtacBody) .tacMt .tacBack .hic{ width:12px; height:12px; }
+  :is(#bpBody,#mtacBody) .tacMt .tacCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding:0; box-shadow:none; background:none; }
+  :is(#bpBody,#mtacBody) .tacMt .tacManV{ padding:6px; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tacWarn{ margin:0; }
+  :is(#bpBody,#mtacBody) .tacMt #cTacRight .sixOpen .statRow{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 4px; }
+  :is(#bpBody,#mtacBody) .tacMt #cTacRight .sixOpen .statRow .sl{ grid-column:1 / -1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:11px; }
+  :is(#bpBody,#mtacBody) .tacMt #cTacRight .sixOpen .statRow .statBar{ width:auto; min-width:0; }
   /* (a narrow phone: the pitch gives the well a little, so his card's name is whole beside his rating; a phone's height: ◀ TACTICS and
      the well's edges a little slimmer, so DEF opens on the card without going over it) */
-  @media (max-width:700px){ #bpBody .tacMt .tbLeft{ flex-grow:1.5; } }
-  @media (max-height:400px){ #bpBody .tacMt .tacManV{ padding:4px; gap:4px; } #bpBody .tacMt .tacBack{ height:26px; min-height:26px; } }
+  @media (max-width:700px){ :is(#bpBody,#mtacBody) .tacMt .tbLeft{ flex-grow:1.5; } }
+  @media (max-height:400px){ :is(#bpBody,#mtacBody) .tacMt .tacManV{ padding:4px; gap:4px; } :is(#bpBody,#mtacBody) .tacMt .tacBack{ height:26px; min-height:26px; } }
   .mtacBody .ptk{ position:absolute; }
   .mtacBody .tbBench .ptk{ position:relative; }
   .tacB1 .ptk.dim{ opacity:.45; }
@@ -2649,9 +2649,9 @@
   #bpBody .gpMove.on .gpMvRow.to b{ color:var(--good); }
   #bpBody .gpFoot{ flex:none; display:flex; justify-content:flex-end; }
   #bpBody .gpFoot .tbBestS{ flex:none; width:auto; min-height:28px; height:28px; margin:0; padding:0 12px !important; font-size:11px; display:flex; align-items:center; gap:6px; } #bpBody .gpFoot .tbBestS .hic{ width:12px; height:12px; }
-  #bpBody .tacMt .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #bpBody .tacMt .ptk.offSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #bpBody .tacMt .ptk.qpCan{ box-shadow:var(--pxOut), inset 0 0 0 2px rgb(var(--accRGB) / .7), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .tacMt .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .tacMt .ptk.offSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .tacMt .ptk.qpCan{ box-shadow:var(--pxOut), inset 0 0 0 2px rgb(var(--accRGB) / .7), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
   #bpBody .gpSel{ gap:4px; padding:6px; }
   #bpBody .gpHd{ flex:none; height:22px; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 2px 0 4px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
   #bpBody .gpHd b{ color:var(--ink); font-weight:700; } #bpBody .gpHd.qs{ margin-top:2px; }
@@ -2675,160 +2675,160 @@
   #bpBody .gpQs .qpWhen{ flex:none; font-style:normal; font-size:10px; color:var(--warn); white-space:nowrap; }
   #bpBody .gpSelT{ position:relative; }
   /* (v285) GAMEPLAN IN THREE COLUMNS: the pitch (5 of the page's 12), the middle (3), the right (4) */
-  #bpBody .tacMt.gp3 .tbLeft{ flex:5 1 0; min-width:0; padding:4px 2px 6px 8px; }
-  #bpBody .tacMt.gp3 .tbMid{ flex:3 1 0; min-width:0; position:relative; display:flex; flex-direction:column; padding:4px 0 8px; }
-  #bpBody .tacMt.gp3 .tbRight{ flex:4 1 0; min-width:0; padding:4px 8px 8px 0; }
-  #bpBody .tacMt.gp3 .tbMid .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:var(--r); background:var(--well); }
-  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbSeg{ display:flex; gap:4px; } #bpBody .tacMt.gp3 .tbMid .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; min-width:0; padding:0 4px; font-size:10px; }
-  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbDropW{ position:static; display:block; } #bpBody .tacMt.gp3 .tbMid .mtPanel .tbDrop{ width:100%; min-height:36px; }
-  #bpBody .tacMt.gp3 .tbMid .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 6px); }
-  #bpBody .tacMt.gp3 .gpR{ padding:6px; gap:4px; }
-  #bpBody .tacMt.gp3 .gpIns{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-  #bpBody .tacMt.gp3 .gpIns > .tbCard{ flex:none; }
-  #bpBody .tacMt.gp3 .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
-  #bpBody .tacMt.gp3 .gpNone{ padding:10px 4px; text-align:center; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
-  #bpBody .tacMt.gp3 .gpR .gpFoot{ margin-top:2px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbLeft{ flex:5 1 0; min-width:0; padding:4px 2px 6px 8px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid{ flex:3 1 0; min-width:0; position:relative; display:flex; flex-direction:column; padding:4px 0 8px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbRight{ flex:4 1 0; min-width:0; padding:4px 8px 8px 0; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:var(--r); background:var(--well); }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel .tbSeg{ display:flex; gap:4px; } :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; min-width:0; padding:0 4px; font-size:10px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel .tbDropW{ position:static; display:block; } :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel .tbDrop{ width:100%; min-height:36px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .tbMid .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 6px); }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpR{ padding:6px; gap:4px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpIns{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpIns > .tbCard{ flex:none; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpRightV{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpNone{ padding:10px 4px; text-align:center; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .tacMt.gp3 .gpR .gpFoot{ margin-top:2px; }
   /* (v311) GAMEPLAN AS A TEAM SHEET: three columns in the box -- THE NINE as rows (the rows share the column's height, none
      taller than 30), THE BENCH or NOT TAKEN over the QUICK SUBS tiles, and on the right the shape small and upright with
      the numbers and SHAPE / WIDTH / STYLE as ‹ value ›, or the man picked's card; INSTRUCTIONS, rows ‹ value › in the first
      two, the lines' pitch, the note and ALL BACK TO USUAL in the third */
-  #bpBody .shT > .tbMain{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr); gap:6px; padding:5px 6px 6px; box-sizing:border-box; }
-  #bpBody .shT .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; padding:5px 6px 6px; border-radius:var(--r); background:var(--well); }
-  #bpBody .shT .gpHd{ height:18px; }
-  #bpBody .shT .shSeg2{ flex:none; height:26px; } #bpBody .shT .shSeg2 .tplSegB{ height:26px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
-  #bpBody .shT .shSeg2 .tplSegB b{ margin-left:5px; color:var(--ink); } #bpBody .shT .shSeg2 .tplSegB:disabled{ opacity:.45; cursor:default; }
-  #bpBody .shT .shQsList{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
-  #bpBody .shT .shQs{ height:42px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:0 5px; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
-  #bpBody .shT .shQs.empty{ cursor:pointer; background:none; box-shadow:inset 0 0 0 2px var(--win); align-items:center; }
-  #bpBody .shT .shQs.empty.on{ box-shadow:inset 0 0 0 2px var(--acc); background:var(--rowOn); }
-  #bpBody .shT .shQn{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #bpBody .shT .shQn i{ font-style:normal; margin-right:3px; font-size:9px; } #bpBody .shT .shQn .qOff{ color:var(--bad); } #bpBody .shT .shQn .qOn{ color:var(--good); }
-  #bpBody .shT .shQs .qpWhen{ display:block; font-size:9px; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .shT .shQe{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--dim2); } #bpBody .shT .shQs.on .shQe{ color:var(--acc); }
+  :is(#bpBody,#mtacBody) .shT > .tbMain{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr); gap:6px; padding:5px 6px 6px; box-sizing:border-box; }
+  :is(#bpBody,#mtacBody) .shT .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; padding:5px 6px 6px; border-radius:var(--r); background:var(--well); }
+  :is(#bpBody,#mtacBody) .shT .gpHd{ height:18px; }
+  :is(#bpBody,#mtacBody) .shT .shSeg2{ flex:none; height:26px; } :is(#bpBody,#mtacBody) .shT .shSeg2 .tplSegB{ height:26px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  :is(#bpBody,#mtacBody) .shT .shSeg2 .tplSegB b{ margin-left:5px; color:var(--ink); } :is(#bpBody,#mtacBody) .shT .shSeg2 .tplSegB:disabled{ opacity:.45; cursor:default; }
+  :is(#bpBody,#mtacBody) .shT .shQsList{ flex:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  :is(#bpBody,#mtacBody) .shT .shQs{ height:42px; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:0 5px; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  :is(#bpBody,#mtacBody) .shT .shQs.empty{ cursor:pointer; background:none; box-shadow:inset 0 0 0 2px var(--win); align-items:center; }
+  :is(#bpBody,#mtacBody) .shT .shQs.empty.on{ box-shadow:inset 0 0 0 2px var(--acc); background:var(--rowOn); }
+  :is(#bpBody,#mtacBody) .shT .shQn{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :is(#bpBody,#mtacBody) .shT .shQn i{ font-style:normal; margin-right:3px; font-size:9px; } :is(#bpBody,#mtacBody) .shT .shQn .qOff{ color:var(--bad); } :is(#bpBody,#mtacBody) .shT .shQn .qOn{ color:var(--good); }
+  :is(#bpBody,#mtacBody) .shT .shQs .qpWhen{ display:block; font-size:9px; overflow:hidden; text-overflow:ellipsis; }
+  :is(#bpBody,#mtacBody) .shT .shQe{ font-size:10px; font-weight:700; letter-spacing:.06em; color:var(--dim2); } :is(#bpBody,#mtacBody) .shT .shQs.on .shQe{ color:var(--acc); }
   /* (v311) A MAN'S CARD over the team sheet: his kit | fitness, the six, the buttons | where he plays */
-  #bpBody .shPop{ z-index:9; }
-  #bpBody .shCard{ width:min(640px, 97%); max-height:calc(100% - 8px); display:flex; gap:0; padding:0; overflow:hidden; background:var(--win); }
-  #bpBody .shKit{ width:128px; flex:none; display:flex; flex-direction:column; background:#1b2547; }
-  #bpBody .shKitUp{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:7px 8px 0; background:var(--kit); box-shadow:inset 0 -3px 0 rgb(0 0 0 / .22); }
-  #bpBody .shKitDn{ flex:none; display:flex; flex-direction:column; gap:4px; padding:5px 8px 8px; }
-  #bpBody .shKitTop{ display:flex; justify-content:space-between; align-items:flex-start; }
-  #bpBody .shKitR{ display:flex; flex-direction:column; align-items:center; padding:3px 6px 2px; border-radius:var(--rS); background:rgb(11 15 30 / .62); line-height:1; }
-  #bpBody .shKitR b{ font:700 24px/1 'Roboto Condensed','FTC Dot',sans-serif; color:#ffb366; }
-  #bpBody .shKitR i{ font:700 9px/1.25 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; color:var(--ink); white-space:nowrap; }
-  #bpBody .shKitNo{ font:700 18px/1 'Roboto Condensed','FTC Dot',sans-serif; color:rgb(255 255 255 / .6); text-shadow:0 1px 0 rgb(0 0 0 / .35); }
-  #bpBody .shKit.lt .shKitNo{ color:rgb(11 15 30 / .55); text-shadow:none; }
-  #bpBody .shKitBody{ flex:1 1 auto; min-height:46px; display:flex; align-items:flex-end; justify-content:center; padding-top:4px; }
-  #bpBody .shKitBody .cardBody{ width:auto; height:100%; max-height:84px; padding:0; margin:0; background:none; box-shadow:none; border:0; border-radius:0; }
-  #bpBody .shKitNm{ display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center; min-width:0; }
-  #bpBody .shKitNm b{ max-width:100%; font:700 14px/1.15 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .shKitNm > span{ font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
-  #bpBody .shKitNm .stars{ font-size:11px; }
-  #bpBody .shKit .pkRow{ justify-content:center; margin:0; }
-  #bpBody .shCardM{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; padding:7px 10px 8px; }
-  #bpBody .shFitB{ flex:none; padding:5px 8px 7px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); --fc:var(--good); }
-  #bpBody .shFitB.mid{ --fc:var(--warn); } #bpBody .shFitB.low, #bpBody .shFitB.inj{ --fc:var(--bad); }
-  #bpBody .shFitT{ display:flex; align-items:baseline; gap:6px; }
-  #bpBody .shFitL{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.12em; color:var(--ink2); }
-  #bpBody .shFitW{ flex:1 1 auto; min-width:0; font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .shFitN{ flex:none; font:700 22px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); }
-  #bpBody .shFitBar{ position:relative; height:12px; margin-top:3px; border-radius:3px; background:var(--ol); box-shadow:inset 0 0 0 1px var(--row); }
-  #bpBody .shFitBar i{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--fc); box-shadow:inset 0 4px 0 rgb(255 255 255 / .28); }
-  #bpBody .shCardR{ width:106px; flex:none; display:flex; flex-direction:column; gap:4px; padding:7px 8px 8px 0; }
-  #bpBody .shCardRH{ flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; font:700 9px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
-  #bpBody .shX{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
-  #bpBody .shWhere{ position:relative; flex:1 1 auto; min-height:150px; border-radius:var(--rS); overflow:hidden; background:repeating-linear-gradient(180deg,#3e9a3c 0 12.5%,#47a845 12.5% 25%); box-shadow:0 0 0 2px var(--ol); }
-  #bpBody .shWhere::before{ content:''; position:absolute; inset:4px; border:2px solid rgb(255 255 255 / .7); }
-  #bpBody .shWh{ position:absolute; left:4px; right:4px; top:calc(50% - 1px); height:2px; background:rgb(255 255 255 / .7); }
-  #bpBody .shSpot{ position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; }
-  #bpBody .shSpot b{ min-width:24px; height:18px; padding:0 3px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:4px; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; box-shadow:0 0 0 1px var(--ol); }
-  #bpBody .shSpot i{ font:700 7px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; color:#fff; text-shadow:0 0 2px #000, 0 0 2px #000; }
-  #bpBody .shSpot.now b{ box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--ol); }
-  #bpBody .shSpot.f0 b{ background:#7fe08c; color:#0b2a12; } #bpBody .shSpot.f1 b{ background:#d9e86a; color:#2a2a00; } #bpBody .shSpot.f2 b{ background:#ffd84a; color:#2a1a00; } #bpBody .shSpot.f3 b{ background:#ff6d5e; color:#2a0800; }
-  #bpBody .shT .shLbl{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shPop{ z-index:9; }
+  :is(#bpBody,#mtacBody) .shCard{ width:min(640px, 97%); max-height:calc(100% - 8px); display:flex; gap:0; padding:0; overflow:hidden; background:var(--win); }
+  :is(#bpBody,#mtacBody) .shKit{ width:128px; flex:none; display:flex; flex-direction:column; background:#1b2547; }
+  :is(#bpBody,#mtacBody) .shKitUp{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:7px 8px 0; background:var(--kit); box-shadow:inset 0 -3px 0 rgb(0 0 0 / .22); }
+  :is(#bpBody,#mtacBody) .shKitDn{ flex:none; display:flex; flex-direction:column; gap:4px; padding:5px 8px 8px; }
+  :is(#bpBody,#mtacBody) .shKitTop{ display:flex; justify-content:space-between; align-items:flex-start; }
+  :is(#bpBody,#mtacBody) .shKitR{ display:flex; flex-direction:column; align-items:center; padding:3px 6px 2px; border-radius:var(--rS); background:rgb(11 15 30 / .62); line-height:1; }
+  :is(#bpBody,#mtacBody) .shKitR b{ font:700 24px/1 'Roboto Condensed','FTC Dot',sans-serif; color:#ffb366; }
+  :is(#bpBody,#mtacBody) .shKitR i{ font:700 9px/1.25 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; color:var(--ink); white-space:nowrap; }
+  :is(#bpBody,#mtacBody) .shKitNo{ font:700 18px/1 'Roboto Condensed','FTC Dot',sans-serif; color:rgb(255 255 255 / .6); text-shadow:0 1px 0 rgb(0 0 0 / .35); }
+  :is(#bpBody,#mtacBody) .shKit.lt .shKitNo{ color:rgb(11 15 30 / .55); text-shadow:none; }
+  :is(#bpBody,#mtacBody) .shKitBody{ flex:1 1 auto; min-height:46px; display:flex; align-items:flex-end; justify-content:center; padding-top:4px; }
+  :is(#bpBody,#mtacBody) .shKitBody .cardBody{ width:auto; height:100%; max-height:84px; padding:0; margin:0; background:none; box-shadow:none; border:0; border-radius:0; }
+  :is(#bpBody,#mtacBody) .shKitNm{ display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center; min-width:0; }
+  :is(#bpBody,#mtacBody) .shKitNm b{ max-width:100%; font:700 14px/1.15 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :is(#bpBody,#mtacBody) .shKitNm > span{ font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); }
+  :is(#bpBody,#mtacBody) .shKitNm .stars{ font-size:11px; }
+  :is(#bpBody,#mtacBody) .shKit .pkRow{ justify-content:center; margin:0; }
+  :is(#bpBody,#mtacBody) .shCardM{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; padding:7px 10px 8px; }
+  :is(#bpBody,#mtacBody) .shFitB{ flex:none; padding:5px 8px 7px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); --fc:var(--good); }
+  :is(#bpBody,#mtacBody) .shFitB.mid{ --fc:var(--warn); } :is(#bpBody,#mtacBody) .shFitB.low, :is(#bpBody,#mtacBody) .shFitB.inj{ --fc:var(--bad); }
+  :is(#bpBody,#mtacBody) .shFitT{ display:flex; align-items:baseline; gap:6px; }
+  :is(#bpBody,#mtacBody) .shFitL{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.12em; color:var(--ink2); }
+  :is(#bpBody,#mtacBody) .shFitW{ flex:1 1 auto; min-width:0; font:11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :is(#bpBody,#mtacBody) .shFitN{ flex:none; font:700 22px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--fc); }
+  :is(#bpBody,#mtacBody) .shFitBar{ position:relative; height:12px; margin-top:3px; border-radius:3px; background:var(--ol); box-shadow:inset 0 0 0 1px var(--row); }
+  :is(#bpBody,#mtacBody) .shFitBar i{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--fc); box-shadow:inset 0 4px 0 rgb(255 255 255 / .28); }
+  :is(#bpBody,#mtacBody) .shCardR{ width:106px; flex:none; display:flex; flex-direction:column; gap:4px; padding:7px 8px 8px 0; }
+  :is(#bpBody,#mtacBody) .shCardRH{ flex:none; display:flex; justify-content:space-between; align-items:center; gap:4px; font:700 9px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shX{ flex:none; width:26px; height:26px; padding:0; border:0; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  :is(#bpBody,#mtacBody) .shWhere{ position:relative; flex:1 1 auto; min-height:150px; border-radius:var(--rS); overflow:hidden; background:repeating-linear-gradient(180deg,#3e9a3c 0 12.5%,#47a845 12.5% 25%); box-shadow:0 0 0 2px var(--ol); }
+  :is(#bpBody,#mtacBody) .shWhere::before{ content:''; position:absolute; inset:4px; border:2px solid rgb(255 255 255 / .7); }
+  :is(#bpBody,#mtacBody) .shWh{ position:absolute; left:4px; right:4px; top:calc(50% - 1px); height:2px; background:rgb(255 255 255 / .7); }
+  :is(#bpBody,#mtacBody) .shSpot{ position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; }
+  :is(#bpBody,#mtacBody) .shSpot b{ min-width:24px; height:18px; padding:0 3px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border-radius:4px; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; box-shadow:0 0 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .shSpot i{ font:700 7px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; color:#fff; text-shadow:0 0 2px #000, 0 0 2px #000; }
+  :is(#bpBody,#mtacBody) .shSpot.now b{ box-shadow:0 0 0 2px #fff, 0 0 0 3px var(--ol); }
+  :is(#bpBody,#mtacBody) .shSpot.f0 b{ background:#7fe08c; color:#0b2a12; } :is(#bpBody,#mtacBody) .shSpot.f1 b{ background:#d9e86a; color:#2a2a00; } :is(#bpBody,#mtacBody) .shSpot.f2 b{ background:#ffd84a; color:#2a1a00; } :is(#bpBody,#mtacBody) .shSpot.f3 b{ background:#ff6d5e; color:#2a0800; }
+  :is(#bpBody,#mtacBody) .shT .shLbl{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
   /* (v312) THE GAMEPLAN AS A PITCH: the field across the box seen from the touchline, the nine standing on it as tiles,
      the strip over the far stand; under it the dock -- BENCH / NOT TAKEN, its men, the six chips */
-  #bpBody .shT.shP > .tbMain{ display:block; position:relative; padding:0; overflow:visible; }
-  #bpBody .shP .shPf{ position:absolute; left:0; right:0; top:0; bottom:80px; overflow:hidden; border-radius:var(--rWin) var(--rWin) 0 0; }
-  #bpBody .shP .shField{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
-  #bpBody .shP .shField .ap{ fill:#2f7f30; stroke:var(--ol); stroke-width:2; } #bpBody .shP .shField .gr{ fill:#3e9a3c; } #bpBody .shP .shField .lt{ fill:#47a845; }
-  #bpBody .shP .shField .nt{ fill:rgb(255 255 255 / .22); stroke:rgb(255 255 255 / .82); stroke-width:2; }
-  #bpBody .shP .shField .ln{ fill:none; stroke:rgb(255 255 255 / .82); stroke-width:2; stroke-linejoin:round; }
-  #bpBody .shP .shStrip{ position:absolute; left:8px; right:8px; top:6px; height:28px; z-index:4; display:flex; align-items:center; gap:8px; pointer-events:none; }
-  #bpBody .shP .shStrip > *{ pointer-events:auto; }
-  #bpBody .shP .shTip{ min-width:0; height:22px; display:flex; align-items:center; padding:0 8px; border-radius:var(--rS); background:rgb(11 15 30 / .5); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .shP .shTip.go{ background:var(--acc); color:var(--accInk); box-shadow:0 0 0 2px var(--ol); }
-  #bpBody .shP .shUnder{ flex:none; margin-left:auto; height:26px; display:flex; align-items:center; gap:6px; padding:0 10px; border-radius:13px; background:var(--well); box-shadow:0 0 0 2px var(--ol);
+  :is(#bpBody,#mtacBody) .shT.shP > .tbMain{ display:block; position:relative; padding:0; overflow:visible; }
+  :is(#bpBody,#mtacBody) .shP .shPf{ position:absolute; left:0; right:0; top:0; bottom:80px; overflow:hidden; border-radius:var(--rWin) var(--rWin) 0 0; }
+  :is(#bpBody,#mtacBody) .shP .shField{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  :is(#bpBody,#mtacBody) .shP .shField .ap{ fill:#2f7f30; stroke:var(--ol); stroke-width:2; } :is(#bpBody,#mtacBody) .shP .shField .gr{ fill:#3e9a3c; } :is(#bpBody,#mtacBody) .shP .shField .lt{ fill:#47a845; }
+  :is(#bpBody,#mtacBody) .shP .shField .nt{ fill:rgb(255 255 255 / .22); stroke:rgb(255 255 255 / .82); stroke-width:2; }
+  :is(#bpBody,#mtacBody) .shP .shField .ln{ fill:none; stroke:rgb(255 255 255 / .82); stroke-width:2; stroke-linejoin:round; }
+  :is(#bpBody,#mtacBody) .shP .shStrip{ position:absolute; left:8px; right:8px; top:6px; height:28px; z-index:4; display:flex; align-items:center; gap:8px; pointer-events:none; }
+  :is(#bpBody,#mtacBody) .shP .shStrip > *{ pointer-events:auto; }
+  :is(#bpBody,#mtacBody) .shP .shTip{ min-width:0; height:22px; display:flex; align-items:center; padding:0 8px; border-radius:var(--rS); background:rgb(11 15 30 / .5); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :is(#bpBody,#mtacBody) .shP .shTip.go{ background:var(--acc); color:var(--accInk); box-shadow:0 0 0 2px var(--ol); }
+  :is(#bpBody,#mtacBody) .shP .shUnder{ flex:none; margin-left:auto; height:26px; display:flex; align-items:center; gap:6px; padding:0 10px; border-radius:13px; background:var(--well); box-shadow:0 0 0 2px var(--ol);
     font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--warn); white-space:nowrap; }
-  #bpBody .shP .shUnder i{ width:8px; height:8px; border-radius:2px; background:currentColor; } #bpBody .shP .shUnder.ok{ color:var(--good); }
-  #bpBody .shP .shStrip .tbBestS{ flex:none; height:28px; min-height:28px; margin:0; padding:0 12px !important; display:flex; align-items:center; gap:6px; font-size:13px; }
-  #bpBody .shP .shStrip .tbBestS .hic{ width:12px; height:12px; }
+  :is(#bpBody,#mtacBody) .shP .shUnder i{ width:8px; height:8px; border-radius:2px; background:currentColor; } :is(#bpBody,#mtacBody) .shP .shUnder.ok{ color:var(--good); }
+  :is(#bpBody,#mtacBody) .shP .shStrip .tbBestS{ flex:none; height:28px; min-height:28px; margin:0; padding:0 12px !important; display:flex; align-items:center; gap:6px; font-size:13px; }
+  :is(#bpBody,#mtacBody) .shP .shStrip .tbBestS .hic{ width:12px; height:12px; }
   /* (v313) INSTRUCTIONS AS A SHEET OVER THE PITCH (the design canvas's I2 and I3): the team sheet's pitch, the nine on it
      as numbered dots in our kit; the sheet over the half they don't use (WITHOUT THE BALL on the right, WITH THE BALL on
      the left), a row a setting and each choice a button; the row last touched drawn on the pitch, its note under it */
-  #bpBody .shI .shPf{ touch-action:none; }
-  #bpBody .shI .shDraw{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; pointer-events:none; z-index:1; }
-  #bpBody .shI .shDraw line{ fill:none; stroke-width:2.5; stroke-linecap:round; }
-  #bpBody .shI .shDraw .bl{ stroke:#6aa8f8; stroke-dasharray:7 5; } #bpBody .shI .shDraw .yl{ stroke:#ffd84a; stroke-dasharray:7 5; }
-  #bpBody .shI .shDraw .ar{ stroke:#ffd84a; } #bpBody .shI .shDraw .ar.ds{ stroke-dasharray:5 4; } #bpBody .shI .shDraw .th{ stroke:rgb(255 255 255 / .85); stroke-dasharray:5 4; }
-  #bpBody .shI .shDot{ position:absolute; z-index:2; width:22px; height:22px; box-sizing:border-box; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
+  :is(#bpBody,#mtacBody) .shI .shPf{ touch-action:none; }
+  :is(#bpBody,#mtacBody) .shI .shDraw{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; pointer-events:none; z-index:1; }
+  :is(#bpBody,#mtacBody) .shI .shDraw line{ fill:none; stroke-width:2.5; stroke-linecap:round; }
+  :is(#bpBody,#mtacBody) .shI .shDraw .bl{ stroke:#6aa8f8; stroke-dasharray:7 5; } :is(#bpBody,#mtacBody) .shI .shDraw .yl{ stroke:#ffd84a; stroke-dasharray:7 5; }
+  :is(#bpBody,#mtacBody) .shI .shDraw .ar{ stroke:#ffd84a; } :is(#bpBody,#mtacBody) .shI .shDraw .ar.ds{ stroke-dasharray:5 4; } :is(#bpBody,#mtacBody) .shI .shDraw .th{ stroke:rgb(255 255 255 / .85); stroke-dasharray:5 4; }
+  :is(#bpBody,#mtacBody) .shI .shDot{ position:absolute; z-index:2; width:22px; height:22px; box-sizing:border-box; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center;
     border-radius:50%; background:var(--kit,#2f6bd6); border:2px solid #f4f4f4; box-shadow:0 0 0 1.5px var(--ol); color:var(--kin,#fff); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; pointer-events:none; }
-  #bpBody .shI .shDot.gk{ background:var(--gk,#2c2e34); color:var(--gkin,#fff); }
-  #bpBody .shI .shDot.hot{ box-shadow:0 0 0 1.5px var(--ol), 0 0 0 4px #ffd84a; }
-  #bpBody .shI .shGh{ position:absolute; z-index:1; width:20px; height:20px; box-sizing:border-box; transform:translate(-50%,-50%); border:2px dashed rgb(255 255 255 / .9); border-radius:50%; pointer-events:none; }
-  #bpBody .shI .shThem{ position:absolute; z-index:2; width:14px; height:14px; box-sizing:border-box; transform:translate(-50%,-50%); border-radius:50%; background:#f4f4f4; border:2px solid var(--ol); pointer-events:none; }
-  #bpBody .shI .shThem.ball{ width:9px; height:9px; border-width:1.5px; }
-  #bpBody .shI .shTg{ position:absolute; z-index:3; transform:translate(var(--tx,-50%),var(--ty,0)); padding:2px 5px; border-radius:3px; background:#141a2c; box-shadow:0 0 0 1.5px #ffd84a; color:#ffd84a;
+  :is(#bpBody,#mtacBody) .shI .shDot.gk{ background:var(--gk,#2c2e34); color:var(--gkin,#fff); }
+  :is(#bpBody,#mtacBody) .shI .shDot.hot{ box-shadow:0 0 0 1.5px var(--ol), 0 0 0 4px #ffd84a; }
+  :is(#bpBody,#mtacBody) .shI .shGh{ position:absolute; z-index:1; width:20px; height:20px; box-sizing:border-box; transform:translate(-50%,-50%); border:2px dashed rgb(255 255 255 / .9); border-radius:50%; pointer-events:none; }
+  :is(#bpBody,#mtacBody) .shI .shThem{ position:absolute; z-index:2; width:14px; height:14px; box-sizing:border-box; transform:translate(-50%,-50%); border-radius:50%; background:#f4f4f4; border:2px solid var(--ol); pointer-events:none; }
+  :is(#bpBody,#mtacBody) .shI .shThem.ball{ width:9px; height:9px; border-width:1.5px; }
+  :is(#bpBody,#mtacBody) .shI .shTg{ position:absolute; z-index:3; transform:translate(var(--tx,-50%),var(--ty,0)); padding:2px 5px; border-radius:3px; background:#141a2c; box-shadow:0 0 0 1.5px #ffd84a; color:#ffd84a;
     font:700 9px/1.15 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
-  #bpBody .shI .shTg[data-shtag]{ pointer-events:auto; cursor:ew-resize; touch-action:none; }   /* (a line's tag: a handle for it, wherever it's been nudged to) */
-  #bpBody .shI .shTg.w{ box-shadow:0 0 0 1px rgb(255 255 255 / .6); color:#fff; }
-  #bpBody .shI .shTg.b{ background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff; } #bpBody .shI .shTg.b.y{ background:#ffd84a; color:#2a1200; }
-  #bpBody .shI .shTg.up{ --ty:calc(-100% - 14px); } #bpBody .shI .shTg.l, #bpBody .shI .shTg.r{ --ty:-50%; } #bpBody .shI .shTg.near{ --ty:calc(-100% - 3px); } #bpBody .shI .shTg.far{ --ty:calc(-100% - 2px); }
+  :is(#bpBody,#mtacBody) .shI .shTg[data-shtag]{ pointer-events:auto; cursor:ew-resize; touch-action:none; }   /* (a line's tag: a handle for it, wherever it's been nudged to) */
+  :is(#bpBody,#mtacBody) .shI .shTg.w{ box-shadow:0 0 0 1px rgb(255 255 255 / .6); color:#fff; }
+  :is(#bpBody,#mtacBody) .shI .shTg.b{ background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff; } :is(#bpBody,#mtacBody) .shI .shTg.b.y{ background:#ffd84a; color:#2a1200; }
+  :is(#bpBody,#mtacBody) .shI .shTg.up{ --ty:calc(-100% - 14px); } :is(#bpBody,#mtacBody) .shI .shTg.l, :is(#bpBody,#mtacBody) .shI .shTg.r{ --ty:-50%; } :is(#bpBody,#mtacBody) .shI .shTg.near{ --ty:calc(-100% - 3px); } :is(#bpBody,#mtacBody) .shI .shTg.far{ --ty:calc(-100% - 2px); }
   /* (v315) THE LINES' RAIL under the pitch on the free side (where the note was): the whole pitch flat and small, our goal
      on the left; each line on it, blue (yellow the one last touched), its tag under it -- DEF's ending at its line, ENGAGE's
      starting at its own, so the two never meet; the stretch the sheet hides above shaded. A finger anywhere on it takes
      the nearer line there (its tag: from where it is) */
-  #bpBody .shI .shRail{ position:relative; flex:none; height:36px; box-sizing:border-box; border-radius:var(--r); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); touch-action:none; cursor:ew-resize; }   /* (v315: in the card, under its rows) */
-  #bpBody .shI .shPlan{ position:absolute; bottom:6px; height:70px; z-index:7; }   /* (v315: the plan's chips where the card leaves the bottom free) */
-  #bpBody .shI.def .shPlan{ left:6px; right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shPlan{ right:6px; left:calc(max(42%, 300px) + 12px); }
-  #bpBody .shI .shPlan .shChips{ height:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #bpBody .shI .shPlan .shChW:nth-child(3){ grid-column:1 / -1; }   /* (v316: STYLE across both, QUICK SUBS gone to the Team sheet) */
-  #bpBody .shI .shRlP{ position:absolute; left:14px; right:14px; top:4px; height:28px; border-radius:2px; background:repeating-linear-gradient(90deg,#3e9a3c 0 10%,#47a845 10% 20%);
+  :is(#bpBody,#mtacBody) .shI .shRail{ position:relative; flex:none; height:36px; box-sizing:border-box; border-radius:var(--r); background:var(--well); box-shadow:inset 0 0 0 1px var(--row); touch-action:none; cursor:ew-resize; }   /* (v315: in the card, under its rows) */
+  :is(#bpBody,#mtacBody) .shI .shPlan{ position:absolute; bottom:6px; height:70px; z-index:7; }   /* (v315: the plan's chips where the card leaves the bottom free) */
+  :is(#bpBody,#mtacBody) .shI.def .shPlan{ left:6px; right:calc(max(42%, 300px) + 12px); } :is(#bpBody,#mtacBody) .shI.atk .shPlan{ right:6px; left:calc(max(42%, 300px) + 12px); }
+  :is(#bpBody,#mtacBody) .shI .shPlan .shChips{ height:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :is(#bpBody,#mtacBody) .shI .shPlan .shChW:nth-child(3){ grid-column:1 / -1; }   /* (v316: STYLE across both, QUICK SUBS gone to the Team sheet) */
+  :is(#bpBody,#mtacBody) .shI .shRlP{ position:absolute; left:14px; right:14px; top:4px; height:28px; border-radius:2px; background:repeating-linear-gradient(90deg,#3e9a3c 0 10%,#47a845 10% 20%);
     box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 0 1.5px var(--ol); }
-  #bpBody .shI .shRlH{ position:absolute; left:50%; top:0; bottom:0; width:1.5px; margin-left:-.75px; background:rgb(255 255 255 / .8); }
-  #bpBody .shI .shRlB{ position:absolute; top:24%; bottom:24%; width:15.7%; box-sizing:border-box; border:1.5px solid rgb(255 255 255 / .8); }
-  #bpBody .shI .shRlB.l{ left:0; border-left:0; } #bpBody .shI .shRlB.r{ right:0; border-right:0; }
-  #bpBody .shI .shRlOff{ position:absolute; top:0; bottom:0; left:0; right:100%; background:rgb(11 15 30 / .5); }
-  #bpBody .shI .shRlLn{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:#6aa8f8; box-shadow:0 0 0 1px var(--ol); }
-  #bpBody .shI .shRlLn.y{ background:#ffd84a; }
-  #bpBody .shI .shRlTg{ position:absolute; top:50%; transform:translate(var(--tx,-50%),-50%);   /* (v315: a handle on its line, in the strip) */ padding:3px 7px; border-radius:3px; background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff;
+  :is(#bpBody,#mtacBody) .shI .shRlH{ position:absolute; left:50%; top:0; bottom:0; width:1.5px; margin-left:-.75px; background:rgb(255 255 255 / .8); }
+  :is(#bpBody,#mtacBody) .shI .shRlB{ position:absolute; top:24%; bottom:24%; width:15.7%; box-sizing:border-box; border:1.5px solid rgb(255 255 255 / .8); }
+  :is(#bpBody,#mtacBody) .shI .shRlB.l{ left:0; border-left:0; } :is(#bpBody,#mtacBody) .shI .shRlB.r{ right:0; border-right:0; }
+  :is(#bpBody,#mtacBody) .shI .shRlOff{ position:absolute; top:0; bottom:0; left:0; right:100%; background:rgb(11 15 30 / .5); }
+  :is(#bpBody,#mtacBody) .shI .shRlLn{ position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:#6aa8f8; box-shadow:0 0 0 1px var(--ol); }
+  :is(#bpBody,#mtacBody) .shI .shRlLn.y{ background:#ffd84a; }
+  :is(#bpBody,#mtacBody) .shI .shRlTg{ position:absolute; top:50%; transform:translate(var(--tx,-50%),-50%);   /* (v315: a handle on its line, in the strip) */ padding:3px 7px; border-radius:3px; background:#3769d6; box-shadow:0 0 0 1.5px var(--ol); color:#fff;
     font:700 10px/1.15 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; }
-  #bpBody .shI .shRlTg.l{ --tx:calc(-100% + 8px); } #bpBody .shI .shRlTg.r{ --tx:-8px; } #bpBody .shI .shRlTg.y{ background:#ffd84a; color:#2a1200; }
-  #bpBody .shI .shSheet{ position:absolute; top:4px; bottom:4px; z-index:6; width:max(42%, 300px); box-sizing:border-box; display:flex; flex-direction:column; gap:5px; padding:5px 8px 7px;
+  :is(#bpBody,#mtacBody) .shI .shRlTg.l{ --tx:calc(-100% + 8px); } :is(#bpBody,#mtacBody) .shI .shRlTg.r{ --tx:-8px; } :is(#bpBody,#mtacBody) .shI .shRlTg.y{ background:#ffd84a; color:#2a1200; }
+  :is(#bpBody,#mtacBody) .shI .shSheet{ position:absolute; top:4px; bottom:4px; z-index:6; width:max(42%, 300px); box-sizing:border-box; display:flex; flex-direction:column; gap:5px; padding:5px 8px 7px;
     background:var(--well); box-shadow:0 0 0 2px var(--ol); }
-  #bpBody .shI.def .shSheet{ right:4px; border-radius:var(--r); } #bpBody .shI.atk .shSheet{ left:4px; border-radius:var(--r); }
-  #bpBody .shI .shShHd{ flex:none; height:28px; display:flex; align-items:center; gap:6px; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); }
-  #bpBody .shI .shShHd > span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #bpBody .shI .shShSeg{ flex:none; height:26px; display:flex; gap:2px; padding:2px; box-sizing:border-box; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 1px var(--row); }
-  #bpBody .shI .shShSeg .tplSegB{ flex:none; height:22px; padding:0 7px; font-size:10px; box-shadow:none; background:none; overflow:visible; } #bpBody .shI .shShSeg .tplSegB.lit{ background:var(--fillAcc); color:var(--accInk); }
-  #bpBody .shI .shShX{ width:28px; height:28px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); }
-  #bpBody .shI .shShRows{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
-  #bpBody .shI .shShRows::-webkit-scrollbar{ display:none; }
-  #bpBody .shI .shTi{ flex:none; display:flex; flex-direction:column; gap:2px; cursor:pointer; }
-  #bpBody .shI .shTiL{ height:12px; display:flex; align-items:center; gap:5px; padding:0 2px; overflow:hidden; white-space:nowrap; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
-  #bpBody .shI .shTi.on .shTiL{ color:var(--acc); }
-  #bpBody .shI .shTiL em{ margin-left:4px; font-style:normal; font-weight:600; letter-spacing:.04em; color:var(--dim2); }
-  #bpBody .shI .shDotC{ flex:none; width:6px; height:6px; border-radius:1px; background:var(--acc); }
-  #bpBody .shI .shOpts{ height:24px; display:flex; gap:4px; }
-  #bpBody .shI .shOpt{ flex:1 1 auto; min-width:0; height:24px; margin:0; padding:0 4px; border:0; border-radius:var(--rS); background:var(--row); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink);
+  :is(#bpBody,#mtacBody) .shI.def .shSheet{ right:4px; border-radius:var(--r); } :is(#bpBody,#mtacBody) .shI.atk .shSheet{ left:4px; border-radius:var(--r); }
+  :is(#bpBody,#mtacBody) .shI .shShHd{ flex:none; height:28px; display:flex; align-items:center; gap:6px; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); }
+  :is(#bpBody,#mtacBody) .shI .shShHd > span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :is(#bpBody,#mtacBody) .shI .shShSeg{ flex:none; height:26px; display:flex; gap:2px; padding:2px; box-sizing:border-box; border-radius:var(--rS); background:var(--win); box-shadow:inset 0 0 0 1px var(--row); }
+  :is(#bpBody,#mtacBody) .shI .shShSeg .tplSegB{ flex:none; height:22px; padding:0 7px; font-size:10px; box-shadow:none; background:none; overflow:visible; } :is(#bpBody,#mtacBody) .shI .shShSeg .tplSegB.lit{ background:var(--fillAcc); color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shI .shShX{ width:28px; height:28px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); }
+  :is(#bpBody,#mtacBody) .shI .shShRows{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+  :is(#bpBody,#mtacBody) .shI .shShRows::-webkit-scrollbar{ display:none; }
+  :is(#bpBody,#mtacBody) .shI .shTi{ flex:none; display:flex; flex-direction:column; gap:2px; cursor:pointer; }
+  :is(#bpBody,#mtacBody) .shI .shTiL{ height:12px; display:flex; align-items:center; gap:5px; padding:0 2px; overflow:hidden; white-space:nowrap; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shI .shTi.on .shTiL{ color:var(--acc); }
+  :is(#bpBody,#mtacBody) .shI .shTiL em{ margin-left:4px; font-style:normal; font-weight:600; letter-spacing:.04em; color:var(--dim2); }
+  :is(#bpBody,#mtacBody) .shI .shDotC{ flex:none; width:6px; height:6px; border-radius:1px; background:var(--acc); }
+  :is(#bpBody,#mtacBody) .shI .shOpts{ height:24px; display:flex; gap:4px; }
+  :is(#bpBody,#mtacBody) .shI .shOpt{ flex:1 1 auto; min-width:0; height:24px; margin:0; padding:0 4px; border:0; border-radius:var(--rS); background:var(--row); box-shadow:inset 0 0 0 1px var(--rimLo); color:var(--ink);
     font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
-  #bpBody .shI .shOpts.n4 .shOpt{ padding:0 3px; font-size:9.5px; letter-spacing:0; }
-  #bpBody .shI .shOpt:hover{ background:var(--rowOn); }
-  #bpBody .shI .shOpt.on{ background:var(--fillAcc); box-shadow:inset 0 0 0 1px var(--accSh); color:var(--accInk); }
-  #bpBody .shI .shTi.off{ cursor:default; } #bpBody .shI .shTi.off .shOpts{ opacity:.4; } #bpBody .shI .shOpt:disabled{ cursor:default; }
-  #bpBody .shI .shOpt.st{ flex:0 0 40px; font-size:15px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); } #bpBody .shI .shOpt.st:disabled{ opacity:.45; }
-  #bpBody .shI .shOptV{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; border-radius:var(--rS); background:var(--win); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  :is(#bpBody,#mtacBody) .shI .shOpts.n4 .shOpt{ padding:0 3px; font-size:9.5px; letter-spacing:0; }
+  :is(#bpBody,#mtacBody) .shI .shOpt:hover{ background:var(--rowOn); }
+  :is(#bpBody,#mtacBody) .shI .shOpt.on{ background:var(--fillAcc); box-shadow:inset 0 0 0 1px var(--accSh); color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shI .shTi.off{ cursor:default; } :is(#bpBody,#mtacBody) .shI .shTi.off .shOpts{ opacity:.4; } :is(#bpBody,#mtacBody) .shI .shOpt:disabled{ cursor:default; }
+  :is(#bpBody,#mtacBody) .shI .shOpt.st{ flex:0 0 40px; font-size:15px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); } :is(#bpBody,#mtacBody) .shI .shOpt.st:disabled{ opacity:.45; }
+  :is(#bpBody,#mtacBody) .shI .shOptV{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; border-radius:var(--rS); background:var(--win); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
   /* (v315) a short screen: the card's rows a little tighter, so the five and the lines' field fit with nothing to scroll */
-  @media (max-height:370px){ #bpBody .shI .shShRows{ gap:2px; } #bpBody .shI .shTi{ gap:1px; } #bpBody .shI .shTiL{ height:11px; } #bpBody .shI .shOpts, #bpBody .shI .shOpt{ height:20px; } }
+  @media (max-height:370px){ :is(#bpBody,#mtacBody) .shI .shShRows{ gap:2px; } :is(#bpBody,#mtacBody) .shI .shTi{ gap:1px; } :is(#bpBody,#mtacBody) .shI .shTiL{ height:11px; } :is(#bpBody,#mtacBody) .shI .shOpts, :is(#bpBody,#mtacBody) .shI .shOpt{ height:20px; } }
   /* a man's tile, on the pitch (pc: standing on his spot, his shadow at his feet) and in the dock (bn) -- the same inside;
      not under #bpBody, so the copy that follows a finger keeps its looks */
   .selRow.shTile{ box-sizing:border-box; min-height:0; margin:0; border-radius:var(--r); background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo); color:var(--ink);
@@ -2883,13 +2883,13 @@
   .selRow.shTile.pc.shPrev .shFW{ outline:2px dashed var(--acc); outline-offset:4px; }
   .selRow.shTile.lifted{ opacity:.35; } .selRow.shTile.pxGhost{ z-index:400; opacity:.95; } .selRow.shTile.pxGhost::before{ display:none; }
   .selRow.shTile.pc.pxGhost{ background:none; box-shadow:none !important; filter:drop-shadow(2px 3px 0 rgb(0 0 0 / .35)); } .selRow.shTile.pc.pxGhost .shFW{ box-shadow:0 0 0 2px var(--ol), 0 0 0 5px var(--acc); }   /* (v313: a disc carried is a disc, its ring lit, not a box) */
-  #bpBody .shP .shTile .shTO{ color:var(--ink); } #bpBody .shP .shTile.bn .shTO{ color:var(--acc); } #bpBody .shP .shTile .injX{ color:var(--bad); }   /* (over the panel's orange b) */
-  #bpBody .shP .shOnTag{ color:var(--accInk); } #bpBody .shP .tbMenu .tbOpt b{ color:inherit; } #bpBody .shCard{ min-height:min(264px, calc(100% - 8px)); } #bpBody .shP .shChT b{ color:inherit; } #bpBody .shFitB .shFitN{ color:var(--fc); }
+  :is(#bpBody,#mtacBody) .shP .shTile .shTO{ color:var(--ink); } :is(#bpBody,#mtacBody) .shP .shTile.bn .shTO{ color:var(--acc); } :is(#bpBody,#mtacBody) .shP .shTile .injX{ color:var(--bad); }   /* (over the panel's orange b) */
+  :is(#bpBody,#mtacBody) .shP .shOnTag{ color:var(--accInk); } :is(#bpBody,#mtacBody) .shP .tbMenu .tbOpt b{ color:inherit; } :is(#bpBody,#mtacBody) .shCard{ min-height:min(264px, calc(100% - 8px)); } :is(#bpBody,#mtacBody) .shP .shChT b{ color:inherit; } :is(#bpBody,#mtacBody) .shFitB .shFitN{ color:var(--fc); }
   .selRow.shTile.shPrev{ opacity:.92; background:var(--rowOn); box-shadow:0 0 0 2px var(--ol); outline:2px dashed var(--acc); outline-offset:2px; }   /* (a man carried and held over another: him, where the carried man was) */
   .selRow.shTile.bn.shPrev{ outline-offset:-4px; }
   /* (v317) A MAN NOT TAKEN: no face (it's in the markup, for a carried man's preview, but hidden), 54x33, two to a column --
      at 844 wide a squad of 22 (five on the bench, eight not taken) all in the strip */
-  #bpBody .shP .shDkNt{ flex:none; height:100%; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-columns:54px; gap:4px; }
+  :is(#bpBody,#mtacBody) .shP .shDkNt{ flex:none; height:100%; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-columns:54px; gap:4px; }
   .selRow.shTile.bn.shNt{ width:auto; height:auto; justify-content:center; gap:0; padding:1px 2px 5px; }
   .shTile.shNt .shFW{ display:none; } .shTile.bn.shNt .shTM{ gap:1px; } .shTile.bn.shNt .shTO{ font-size:12px; }
   .shTile.shNt .shCond{ bottom:2px; height:2px; } .selRow.shTile.bn.shNt.shPrev{ outline-offset:-3px; }
@@ -2897,72 +2897,72 @@
   .shTile .shOnTag{ position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); z-index:3; padding:2px 6px; border-radius:var(--rS); background:var(--acc); box-shadow:0 0 0 2px var(--ol);
     color:var(--accInk); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
   .shTile.bn .shOnTag{ left:3px; right:3px; bottom:auto; top:3px; transform:none; padding:1px 2px; font-size:8px; letter-spacing:.02em; white-space:normal; text-align:center; }
-  #bpBody .shP .shPf.sm .shTile.pc{ width:78px; height:48px; }   /* (shPitchFit: too tight for the full discs) */
-  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:30px; height:30px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:24px; height:24px; }
-  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:calc(50% + 6px); top:-6px; min-width:20px; height:15px; font-size:11px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:10px; } :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:8px; }
-  :is(#bpBody .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:1px 4px 2px; }
-  #bpBody .shP .shPf.xs .shTile.pc{ width:66px; height:40px; gap:1px; }   /* (v313: a line of four on a phone) */
-  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:26px; height:26px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:21px; height:21px; }
-  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:calc(50% + 4px); top:-6px; min-width:17px; height:13px; padding:0 3px; font-size:10px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:9px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; }
-  :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:1px 3px; gap:3px; } :is(#bpBody .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:calc(50% - 22px); }
+  :is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc{ width:78px; height:48px; }   /* (shPitchFit: too tight for the full discs) */
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:30px; height:30px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:24px; height:24px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:calc(50% + 6px); top:-6px; min-width:20px; height:15px; font-size:11px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:10px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:8px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:1px 4px 2px; }
+  :is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc{ width:66px; height:40px; gap:1px; }   /* (v313: a line of four on a phone) */
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:26px; height:26px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:21px; height:21px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:calc(50% + 4px); top:-6px; min-width:17px; height:13px; padding:0 3px; font-size:10px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:9px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:1px 3px; gap:3px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:calc(50% - 22px); }
   /* the dock */
-  #bpBody .shP .shDock{ position:absolute; left:6px; right:6px; bottom:6px; height:70px; display:flex; gap:6px; }
-  #bpBody .shP .shSeg2{ flex:0 0 52px; width:52px; height:auto; grid-auto-flow:row; grid-auto-rows:minmax(0,1fr); gap:4px; }
-  #bpBody .shP .shSeg2 .tplSegB{ height:auto; min-height:0; padding:0 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:var(--r);
+  :is(#bpBody,#mtacBody) .shP .shDock{ position:absolute; left:6px; right:6px; bottom:6px; height:70px; display:flex; gap:6px; }
+  :is(#bpBody,#mtacBody) .shP .shSeg2{ flex:0 0 52px; width:52px; height:auto; grid-auto-flow:row; grid-auto-rows:minmax(0,1fr); gap:4px; }
+  :is(#bpBody,#mtacBody) .shP .shSeg2 .tplSegB{ height:auto; min-height:0; padding:0 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:var(--r);
     background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row); color:var(--dim); font:700 9px/10px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; white-space:normal; text-align:center; }
-  #bpBody .shP .shSeg2 .tplSegB.lit{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); }
-  #bpBody .shP .shSeg2 .tplSegB b{ margin:0; font-size:11px; color:inherit; }
-  #bpBody .shP .shDockW{ position:relative; flex:1 1 auto; min-width:0; }   /* (v313: SQUAD -- the bench and the men not taken, the dock's whole width) */
-  #bpBody .shP .shDkLbl{ flex:none; width:18px; display:flex; align-items:center; justify-content:center; gap:4px; writing-mode:vertical-rl; transform:rotate(180deg); border-radius:var(--rS);
+  :is(#bpBody,#mtacBody) .shP .shSeg2 .tplSegB.lit{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shP .shSeg2 .tplSegB b{ margin:0; font-size:11px; color:inherit; }
+  :is(#bpBody,#mtacBody) .shP .shDockW{ position:relative; flex:1 1 auto; min-width:0; }   /* (v313: SQUAD -- the bench and the men not taken, the dock's whole width) */
+  :is(#bpBody,#mtacBody) .shP .shDkLbl{ flex:none; width:18px; display:flex; align-items:center; justify-content:center; gap:4px; writing-mode:vertical-rl; transform:rotate(180deg); border-radius:var(--rS);
     background:var(--well); box-shadow:inset 0 0 0 1px var(--row); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); white-space:nowrap; }
-  #bpBody .shP .shDkLbl b{ font-size:11px; color:var(--ink); }
-  #bpBody .shP .shDkLbl.nt{ margin-left:4px; }   /* (v317: 4, 8 before) */
-  #bpBody .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
-  #bpBody .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
-  #bpBody .shP .shDkQs{ flex:0 0 64px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it; v317 64 wide, 118 before) */
+  :is(#bpBody,#mtacBody) .shP .shDkLbl b{ font-size:11px; color:var(--ink); }
+  :is(#bpBody,#mtacBody) .shP .shDkLbl.nt{ margin-left:4px; }   /* (v317: 4, 8 before) */
+  :is(#bpBody,#mtacBody) .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
+  :is(#bpBody,#mtacBody) .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
+  :is(#bpBody,#mtacBody) .shP .shDkQs{ flex:0 0 64px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it; v317 64 wide, 118 before) */
   /* (v317) stacked, centred: ▲ on top, QUICK over SUBS, then how many (or ✕ STOP) -- the strip 54 px wider */
-  #bpBody .shP .shDkQs .shCh{ flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:0 4px; text-align:center; }
-  #bpBody .shP .shDkQs .shChT{ flex:none; align-items:center; gap:4px; }
-  #bpBody .shP .shDkQs .shChT i{ width:min-content; font-size:9px; line-height:1.15; letter-spacing:.08em; white-space:normal; }
-  #bpBody .shP .shDkQs .shChT b{ font-size:13px; } #bpBody .shP .shDkQs .shChI{ order:-1; font-size:9px; line-height:1; }
-  #bpBody .shP .shDkNote.cut{ display:none; }   /* (v317: no room for it whole -- shDockNote) */
-  @media (max-width:700px){ #bpBody .shP .shDkNote{ display:none; } }   /* (v316: a narrow phone -- the hint would be cut at the strip's edge; the men and QUICK SUBS first) */
-  #bpBody .shP .shDockL{ height:100%; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  #bpBody .shP .shDockL::-webkit-scrollbar{ display:none; }
-  #bpBody .shP .shDockW.more::after{ content:'›'; position:absolute; right:0; top:0; bottom:0; width:20px; display:flex; align-items:center; justify-content:flex-end; padding-right:2px; pointer-events:none;
+  :is(#bpBody,#mtacBody) .shP .shDkQs .shCh{ flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:0 4px; text-align:center; }
+  :is(#bpBody,#mtacBody) .shP .shDkQs .shChT{ flex:none; align-items:center; gap:4px; }
+  :is(#bpBody,#mtacBody) .shP .shDkQs .shChT i{ width:min-content; font-size:9px; line-height:1.15; letter-spacing:.08em; white-space:normal; }
+  :is(#bpBody,#mtacBody) .shP .shDkQs .shChT b{ font-size:13px; } :is(#bpBody,#mtacBody) .shP .shDkQs .shChI{ order:-1; font-size:9px; line-height:1; }
+  :is(#bpBody,#mtacBody) .shP .shDkNote.cut{ display:none; }   /* (v317: no room for it whole -- shDockNote) */
+  @media (max-width:700px){ :is(#bpBody,#mtacBody) .shP .shDkNote{ display:none; } }   /* (v316: a narrow phone -- the hint would be cut at the strip's edge; the men and QUICK SUBS first) */
+  :is(#bpBody,#mtacBody) .shP .shDockL{ height:100%; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  :is(#bpBody,#mtacBody) .shP .shDockL::-webkit-scrollbar{ display:none; }
+  :is(#bpBody,#mtacBody) .shP .shDockW.more::after{ content:'›'; position:absolute; right:0; top:0; bottom:0; width:20px; display:flex; align-items:center; justify-content:flex-end; padding-right:2px; pointer-events:none;
     background:linear-gradient(90deg, transparent, #141a2c 75%); color:var(--ink); font:700 16px/1 'Roboto Condensed','FTC Dot',sans-serif; }
-  #bpBody .shP .shDockL .gpNone{ width:200px; display:flex; align-items:center; padding:0 8px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
-  #bpBody .shP .shChips{ flex:1 1 0; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; }
-  #bpBody .shP .shChW{ position:relative; display:block; min-width:0; }
-  #bpBody .shP .shCh{ width:100%; height:100%; min-width:0; min-height:0; box-sizing:border-box; margin:0; display:flex; align-items:center; gap:4px; padding:0 8px; border:0; border-radius:var(--r);
+  :is(#bpBody,#mtacBody) .shP .shDockL .gpNone{ width:200px; display:flex; align-items:center; padding:0 8px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shP .shChips{ flex:1 1 0; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:6px; }
+  :is(#bpBody,#mtacBody) .shP .shChW{ position:relative; display:block; min-width:0; }
+  :is(#bpBody,#mtacBody) .shP .shCh{ width:100%; height:100%; min-width:0; min-height:0; box-sizing:border-box; margin:0; display:flex; align-items:center; gap:4px; padding:0 8px; border:0; border-radius:var(--r);
     background:var(--row); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo); color:var(--ink); text-align:left; cursor:pointer; }
-  #bpBody .shP .shCh:hover{ background:var(--rowOn); }
-  #bpBody .shP .shCh.on{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); }
-  #bpBody .shP .shChT{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
-  #bpBody .shP .shChT i{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.1em; color:var(--dim); } #bpBody .shP .shCh.on .shChT i{ color:var(--accInk); }
-  #bpBody .shP .shChT b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bpBody .shP .shChI{ flex:none; font-size:11px; color:var(--dim); } #bpBody .shP .shCh.on .shChI{ color:var(--accInk); }
-  #bpBody .shP .shChW .tbMenu{ top:auto; bottom:calc(100% + 8px); left:0; right:auto; } #bpBody .shP .shChW .tbMenu.r{ left:auto; right:0; }
-  @media (max-width:700px){ #bpBody .shP .shCh{ padding:0 6px; gap:3px; } #bpBody .shP .shChT b{ font-size:12px; }   /* (a small phone: four men across, the chips' words whole) */
-    #bpBody .shP .shChT i{ font-size:8px; letter-spacing:.05em; white-space:nowrap; } #bpBody .shP .shChI{ font-size:9px; } }
+  :is(#bpBody,#mtacBody) .shP .shCh:hover{ background:var(--rowOn); }
+  :is(#bpBody,#mtacBody) .shP .shCh.on{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shP .shChT{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  :is(#bpBody,#mtacBody) .shP .shChT i{ font:600 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.1em; color:var(--dim); } :is(#bpBody,#mtacBody) .shP .shCh.on .shChT i{ color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shP .shChT b{ font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  :is(#bpBody,#mtacBody) .shP .shChI{ flex:none; font-size:11px; color:var(--dim); } :is(#bpBody,#mtacBody) .shP .shCh.on .shChI{ color:var(--accInk); }
+  :is(#bpBody,#mtacBody) .shP .shChW .tbMenu{ top:auto; bottom:calc(100% + 8px); left:0; right:auto; } :is(#bpBody,#mtacBody) .shP .shChW .tbMenu.r{ left:auto; right:0; }
+  @media (max-width:700px){ :is(#bpBody,#mtacBody) .shP .shCh{ padding:0 6px; gap:3px; } :is(#bpBody,#mtacBody) .shP .shChT b{ font-size:12px; }   /* (a small phone: four men across, the chips' words whole) */
+    :is(#bpBody,#mtacBody) .shP .shChT i{ font-size:8px; letter-spacing:.05em; white-space:nowrap; } :is(#bpBody,#mtacBody) .shP .shChI{ font-size:9px; } }
   /* the three quick subs, popped up from their chip */
-  #bpBody .shP .shQsPop{ width:min(380px, 92%); }
-  #bpBody .shP .shQsNote{ font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  #bpBody .shP .shQsPop .shQsList{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  #bpBody .shP .shQsPop .shQs{ height:48px; }
+  :is(#bpBody,#mtacBody) .shP .shQsPop{ width:min(380px, 92%); }
+  :is(#bpBody,#mtacBody) .shP .shQsNote{ font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shP .shQsPop .shQsList{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  :is(#bpBody,#mtacBody) .shP .shQsPop .shQs{ height:48px; }
   /* (v312) his card: every number showing, the six two by two, each with what it's made of (one-stat groups a bar) */
-  #bpBody .shSixA{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 14px; align-content:start; padding:1px 2px 0; }
-  #bpBody .shSG{ min-width:0; display:flex; flex-direction:column; gap:1px; }
-  #bpBody .shSGH{ display:flex; justify-content:space-between; align-items:baseline; gap:4px; margin-bottom:1px; }
-  #bpBody .shSGH span{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
-  #bpBody .shSGH b{ font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; }
-  #bpBody .shSGP{ height:11px; display:grid; grid-template-columns:minmax(0,74px) minmax(0,1fr) 22px; align-items:center; gap:5px; font:10px/11px 'Roboto Condensed','FTC Dot',sans-serif; }
-  #bpBody .shSGP > span:first-child{ color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .shSGP b{ text-align:right; font-weight:700; }
-  #bpBody .shSGB{ display:block; height:4px; background:var(--ol); } #bpBody .shSGB i{ display:block; height:100%; } #bpBody .shSG.one .shSGB{ height:5px; margin-top:2px; }
-  @media (max-width:700px){ #bpBody .shT > .tbMain{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.1fr); gap:5px; padding:4px; } #bpBody .shT .shPct{ display:none; } }
-  #bpBody .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
-  #bpBody .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
-  #bpBody .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
+  :is(#bpBody,#mtacBody) .shSixA{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 14px; align-content:start; padding:1px 2px 0; }
+  :is(#bpBody,#mtacBody) .shSG{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+  :is(#bpBody,#mtacBody) .shSGH{ display:flex; justify-content:space-between; align-items:baseline; gap:4px; margin-bottom:1px; }
+  :is(#bpBody,#mtacBody) .shSGH span{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shSGH b{ font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; }
+  :is(#bpBody,#mtacBody) .shSGP{ height:11px; display:grid; grid-template-columns:minmax(0,74px) minmax(0,1fr) 22px; align-items:center; gap:5px; font:10px/11px 'Roboto Condensed','FTC Dot',sans-serif; }
+  :is(#bpBody,#mtacBody) .shSGP > span:first-child{ color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } :is(#bpBody,#mtacBody) .shSGP b{ text-align:right; font-weight:700; }
+  :is(#bpBody,#mtacBody) .shSGB{ display:block; height:4px; background:var(--ol); } :is(#bpBody,#mtacBody) .shSGB i{ display:block; height:100%; } :is(#bpBody,#mtacBody) .shSG.one .shSGB{ height:5px; margin-top:2px; }
+  @media (max-width:700px){ :is(#bpBody,#mtacBody) .shT > .tbMain{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.1fr); gap:5px; padding:4px; } :is(#bpBody,#mtacBody) .shT .shPct{ display:none; } }
+  :is(#bpBody,#mtacBody) .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
+  :is(#bpBody,#mtacBody) .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
+  :is(#bpBody,#mtacBody) .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
   #bpBody .gpPopHd{ flex:none; justify-content:space-between; } #bpBody .gpPopHd b{ color:var(--ink); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .gpPopRow{ height:32px; display:flex; align-items:center; gap:8px; padding:0 6px; border-radius:var(--rS); background:var(--win); }
   #bpBody .gpPopL{ flex:1 1 auto; min-width:0; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -23720,7 +23720,7 @@
   // under the strip; still touching, the small tiles. The dock's strip marked when it has more to its right
   // (v313: the discs a size smaller -- sm, then xs -- when they don't fit, or would be pushed more than a third of their
   // height off their spots to: the shape and its width still read on a phone)
-  function shPitchFit(){ shDockNote(); shDockMore(); const box=document.querySelector('#bpBody .shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');
+  function shPitchFit(root){ root=root||document.getElementById('bpBody'); shDockNote(root); shDockMore(root.querySelector('.shT .shDockL')); const box=root.querySelector('.shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');   // (v318: root, the match's too)
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
     const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
     const P=ts.map(e=>({e, ln:+(e.dataset.ln??-1), ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
@@ -23755,7 +23755,7 @@
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
   function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
   // (v317) the hint after the men only when it fits whole in the strip as it opens (a small squad), never cut at its edge
-  function shDockNote(){ const L=document.querySelector('#bpBody .shT .shDockL'), n=L&&L.querySelector('.shDkNote'); if(!n) return; n.classList.remove('cut');
+  function shDockNote(root){ const L=(root||document.getElementById('bpBody')).querySelector('.shT .shDockL'), n=L&&L.querySelector('.shDkNote'); if(!n) return; n.classList.remove('cut');
     if(n.getClientRects().length&&n.getBoundingClientRect().right-L.getBoundingClientRect().left+L.scrollLeft>L.clientWidth+0.5) n.classList.add('cut'); }
   addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });
   addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('shDockL')) shDockMore(t); },true);
@@ -24139,27 +24139,33 @@
   // where he plays, his rating at every spot. No form or mood: what matters picking a side is his legs and what he can do
   const SH_WHERE=[['ST','ATT',50,11],['W','ATT',19,20],['AM','MID',50,30],['WM','MID',19,42],['CM','MID',50,46],['DM','MID',50,59],['FB','DEF',19,71],['CB','DEF',50,74]];
   function shCardHtml(d,ri){ const p=d.roster[ri]; if(!p) return '';
-    const ph=tacPhase==='def'?'def':'atk', sp=sheetSpots(d,ph).get(ri), gk=sp?sp.role==='GK':p.role==='GK', kit=careerKit(d), top=gk?keeperKit(kit)[0]:(kit?kit[0]:'#2f6bd6');
-    const r=sp?ovrAt(p,sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', sty=styleOf(p), st=mgStats(p), c=condOf(p), worn=wearOf(p)>=WEAR_SHOW;
-    const fk=p.inj?'inj':shFitC(c), fw=p.inj?'✚ Injured · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+' to go'
+    const ph=tacPhase==='def'?'def':'atk', sp=sheetSpots(d,ph).get(ri), sty=styleOf(p), c=condOf(p), worn=wearOf(p)>=WEAR_SHOW;
+    const fw=p.inj?'✚ Injured · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+' to go'
       :(c>=FIT_OK?'Fresh: ready to start':c>=0.65?'Under 85%: he may tire early':'Under 65%: he’ll tire fast')+(worn?' · worn down':'');
+    return shCardOf({p, sp, at:(role,pos)=>ovrAt(p,role,pos), kit:careerKit(d), look:{lookKey:p.id}, st:mgStats(p), c, fk:p.inj?'inj':shFitC(c), fw, fl:'FITNESS',
+      sub:(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age, stars:p.role!=='GK'?starsHtml(careerStars(p),true):'', perks:perkChips(careerPerks(p)), x:'data-mg="shcardx"', stay:'data-mg="qpstay"'}); }
+  // (v318) A MAN'S CARD, the career's or the match's: m.p the man, m.sp his spot (or none), m.at(role,pos) his rating there,
+  // m.kit and m.look his kit and his looks, m.st his stats, m.c his fitness (m.fl its name: in a match his STAMINA), m.fk and
+  // m.fw its colour and its words, m.sub the line under his name, m.stars and m.perks; m.x what shuts it, m.stay what doesn't
+  function shCardOf(m){ const p=m.p, sp=m.sp, gk=sp?sp.role==='GK':p.role==='GK', kit=m.kit, top=gk?keeperKit(kit)[0]:(kit?kit[0]:'#2f6bd6');
+    const r=sp?m.at(sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', st=m.st, c=m.c;
     const G=p.role==='GK'?SIX_GK:SIX, w=v=>((clamp(v,1,10)-1)/9*100).toFixed(0)+'%';
     const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, col=sixCol(v), one=ks.length<2;   // (v312: every number showing, nothing to open)
       return '<div class="shSG'+(one?' one':'')+'" data-grp="'+key+'"><span class="shSGH"><span>'+name.toUpperCase()+'</span><b style="color:'+col+'">'+v.toFixed(1)+'</b></span>'
         +(one?'<span class="shSGB"><i style="width:'+w(v)+';background:'+col+'"></i></span>'
           :ks.map(x=>{ const y=+st[x]||0, cy=sixCol(y); return '<span class="shSGP"><span>'+(STAT_LABEL[x]||x)+'</span><span class="shSGB"><i style="width:'+w(y)+';background:'+cy+'"></i></span><b style="color:'+cy+'">'+y.toFixed(1)+'</b></span>'; }).join(''))+'</div>'; }).join('');
     const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?String(sp.pos).split('/')[0]:null;   // (a back three's outside spot fits CB/FB: he's ringed at CB)
-    const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=ovrAt(p,role,pos);
+    const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=m.at(role,pos);
       return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
-    return '<div class="gpPop shPop" data-mg="shcardx"><div class="shCard tplBox" data-mg="qpstay" role="dialog" aria-label="'+mgEsc(p.name)+'">'
+    return '<div class="gpPop shPop" '+m.x+'><div class="shCard tplBox" '+m.stay+' role="dialog" aria-label="'+mgEsc(p.name)+'">'
       +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
-      +'<div class="shKitBody">'+bodyImg({lookKey:p.id},gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
-      +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age+'</span>'+(p.role!=='GK'?starsHtml(careerStars(p),true):'')+'</div>'+perkChips(careerPerks(p))+'</div></div>'
-      +'<div class="shCardM"><div class="shFitB '+fk+'"><div class="shFitT"><span class="shFitL">FITNESS</span><span class="shFitW">'+fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
+      +'<div class="shKitBody">'+bodyImg(m.look,gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
+      +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+m.sub+'</span>'+m.stars+'</div>'+m.perks+'</div></div>'
+      +'<div class="shCardM"><div class="shFitB '+m.fk+'"><div class="shFitT"><span class="shFitL">'+m.fl+'</span><span class="shFitW">'+m.fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
       +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i></div></div>'   // (v315: no marks at 85 and 65 -- the colour and the words say it)
       +'<div class="shSixA">'+six+'</div>'
       +'</div>'   // (v311: no buttons under it -- drag a row onto another to swap; an empty QUICK SUBS tile plans one)
-      +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" data-mg="shcardx" aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
+      +'<div class="shCardR"><div class="shCardRH"><span>WHERE HE PLAYS</span><button class="shX" '+m.x+' aria-label="close his card">✕</button></div><div class="shWhere"><i class="shWh"></i>'+where+'</div></div>'
       +'</div></div>'; }
   // (v313) INSTRUCTIONS AS A SHEET OVER THE PITCH (the design canvas's I2 and I3): the team sheet's pitch, the nine on it
   // as numbered dots in our kit, standing where the lines put them; over the half they don't use, the sheet -- WITHOUT THE
@@ -24173,10 +24179,11 @@
   // where each of the eleven stands (u along the pitch from our goal, v across it from the far touchline): without the
   // ball each line where tiBlockAt has it, a man a little up or back from his line's middle as his spot is; with it the
   // back line just short of its top (dp) and the rest spread from there to the edge of their box
-  function shInsMen(d,o,ph){ const S=sheetSpots(d,ph), R=d.roster, L=PITCH_LEN, B=tiBlockAt(o), ub=(o.dp-3)/L, men=[], grp={};
-    for(const [ri,sp] of S) if(R[ri]) (grp[sp.role]=grp[sp.role]||[]).push(sp.y);
+  // (v318: S the nine's spots, who(key) the man or null -- the career's or the match's)
+  function shInsMen(S,who,o,ph){ const L=PITCH_LEN, B=tiBlockAt(o), ub=(o.dp-3)/L, men=[], grp={};
+    for(const [ri,sp] of S) if(who(ri)) (grp[sp.role]=grp[sp.role]||[]).push(sp.y);
     const mean=r=>{ const a=grp[r]||[0]; return a.reduce((t,y)=>t+y,0)/a.length; };
-    for(const [ri,sp] of S){ const p=R[ri]; if(!p) continue; let u;
+    for(const [ri,sp] of S){ const p=who(ri); if(!p) continue; let u;
       if(sp.role==='GK') u=ph==='def'?.05:.1;
       else if(ph==='def') u=(sp.role==='DEF'?B.D:sp.role==='MID'?B.M:B.F)/L+(mean(sp.role)-sp.y)/100*.5;
       else u=ub+((1-sp.y/100)-.3)/.52*(.9-ub);
@@ -24215,7 +24222,7 @@
       else { const s=v==='build'?38:58, b=Math.max(m(s),fb.u); g.them.push([b+.04,.2,1]); ar([fb.u,fb.v],[b+.2,.04]); g.ghosts.push([b+.2,.04]); tag(b+.2,.04,'OVERLAPS FROM '+s+' m','y','r'); } } }
     return g; }
   // the pitch's inside: the field, the drawing (shInsDraw), ghosts, their men, our dots, the lines' tags and the others
-  function shInsPf(d,o,ph,nk){ const men=shInsMen(d,o,ph), g=shInsPlan(men,o,ph,nk), P=shAt, pc=n=>n.toFixed(2)+'%';
+  function shInsPf(men,o,ph,nk){ const g=shInsPlan(men,o,ph,nk), P=shAt, pc=n=>n.toFixed(2)+'%';
     const at=(u,v)=>{ const [x,y]=P(u,v); return 'left:'+pc(x)+';top:'+pc(y); }, lo=ph==='def'?3:47, hi=ph==='def'?53:97;
     const lines=(ph==='def'?['dl','loe']:['dp']).map(k=>({u:o[k]/PITCH_LEN, c:g.hl===k?'yl':'bl', k})).concat(g.yl.map(u=>({u, c:'yl'})));
     SH_INS={lines:lines.map(l=>({a:P(l.u,0), b:P(l.u,1), c:l.c})), arrows:g.arrows.map(a=>({a:P(a.a[0],a.a[1]), b:P(a.b[0],a.b[1]), c:(a.th?'th':'ar')+(a.ds?' ds':'')}))};
@@ -24229,7 +24236,7 @@
     for(const t of g.tags){ const [x,y]=P(t.u,t.v), cx=clamp(x,lo,hi); h+='<b class="shTg '+t.c+' '+t.at+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,t)+'">'+t.t+'</b>'; }
     return h; }
   // the lines and arrows, in pixels (an arrow from the dot's edge to short of where it ends, a head on it)
-  function shInsDraw(){ const box=document.querySelector('#bpBody .shI .shPf'), sv=box&&box.querySelector('.shDraw'); if(!sv||!SH_INS) return;
+  function shInsDraw(root){ const box=(root||document.getElementById('bpBody')).querySelector('.shI .shPf'), sv=box&&box.querySelector('.shDraw'); if(!sv||!SH_INS) return;   // (v318: root, the match's too)
     const W=box.clientWidth, H=box.clientHeight; if(!W||!H) return; const f=n=>n.toFixed(1);
     const hd=(id,c)=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>';
     let h='<defs>'+hd('shAhY','#ffd84a')+hd('shAhW','#fff')+'</defs>';
@@ -24253,19 +24260,23 @@
     for(const el of tg){ const t=el.getBoundingClientRect(); if(t.left<RR.left+5) mv(el,RR.left+5-t.left); else if(t.right>RR.right-5) mv(el,RR.right-5-t.right); }
     if(tg.length===2){ const ta=tg[0].getBoundingClientRect(), tb=tg[1].getBoundingClientRect(); if(ta.right>tb.left-4){ const o2=ta.right-tb.left+4;
       if(tb.right+o2<=RR.right-5) mv(tg[1],o2); else mv(tg[0],-o2); } } }
-  function mgInsTab(d){ ensureForms(d); const o=d.ti||(d.ti=tiDefault(d.style)), U=tiDefault(d.style), form=formForCareer(d,'atk'), has=tiHas(form), ph=tacPhase==='def'?'def':'atk';
+  // (v318) THE INSTRUCTIONS' PAGE, the career's or the match's: c.o the settings, c.U the style's usual, c.form the shape
+  // with the ball, c.ph the side showing, c.S the nine's spots and c.who(key) the man, c.kit the kit, c.plan the chips under
+  // the pitch, c.a what its buttons carry (the career's cti, ctphase, its Team sheet tab; the match's mti, mtph, its view),
+  // c.ro their side's in a match: to look at, not to touch
+  function shInsHtml(c){ const o=c.o, U=c.U, form=c.form, has=tiHas(form), ph=c.ph, A=c.a;
     const live=k=>!TI_OPTS[k].need||has.has(TI_OPTS[k].need), cur=k=>o[k]||TI_OPTS[k].dflt, usual=k=>U[k]||TI_OPTS[k].dflt;
     const ks=TI_KEYS.filter(k=>TI_OPTS[k].ph===ph), lk=ph==='def'?['dl','loe']:['dp'], nk=ks.includes(tiNoteK)&&live(tiNoteK)||lk.includes(tiNoteK)?tiNoteK:null;
     const dot=ch=>ch?'<i class="shDotC" title="changed from the usual"></i>':'';
     const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k);
       return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL"><span>'+I.lbl+'</span>'+dot(ok&&v!==usual(k))
         +(ok?'':'<em>'+(I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+' IN A '+mgEsc(form)+'</em>')+'</span><span class="shOpts'+(I.opts.length>3?' n4':'')+'">'
-        +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-cti="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"':' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
+        +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-'+A.ti+'="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"':' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
     let rows=ks.map(row).join('');
     if(ph==='atk'){ const dp=Math.round(o.dp);   // (v311's line, a metre a tap here)
       rows+='<div class="shTi'+(nk==='dp'?' on':'')+'" data-tirow="dp"><span class="shTiL"><span>BACK LINE UP TO</span>'+dot(dp!==Math.round(U.dp))+'<em>OR DRAG ITS LINE ON THE PITCH</em></span><span class="shOpts">'
-        +'<button class="shOpt st" data-cti="dp" data-v="'+(dp-1)+'"'+(dp<=TI_DP[0]?' disabled':'')+' aria-label="back line up to: a metre less">−</button><b class="shOptV">'+dp+' m</b>'
-        +'<button class="shOpt st" data-cti="dp" data-v="'+(dp+1)+'"'+(dp>=TI_DP[1]?' disabled':'')+' aria-label="back line up to: a metre more">+</button></span></div>'; }
+        +'<button class="shOpt st" data-'+A.ti+'="dp" data-v="'+(dp-1)+'"'+(dp<=TI_DP[0]?' disabled':'')+' aria-label="back line up to: a metre less">−</button><b class="shOptV">'+dp+' m</b>'
+        +'<button class="shOpt st" data-'+A.ti+'="dp" data-v="'+(dp+1)+'"'+(dp>=TI_DP[1]?' disabled':'')+' aria-label="back line up to: a metre more">+</button></span></div>'; }
     // (v315) THE LINES' RAIL, in the card under its rows (the note, N CHANGED and BACK TO USUAL gone): the whole pitch,
     // flat and small, our goal on the left, and each line on it with its tag. A line taken along it goes anywhere it may --
     // under the card too, where the pitch can't show it (that stretch shaded: shInsDraw)
@@ -24273,13 +24284,16 @@
     const rail='<div class="shRail" data-shrail="'+ph+'"><div class="shRlP"><i class="shRlH"></i><i class="shRlB l"></i><i class="shRlB r"></i><i class="shRlOff"></i>'
       +lk.map(k=>'<i class="shRlLn'+(nk===k?' y':'')+'" style="left:'+rp(o[k])+'"></i>').join('')
       +lk.map(k=>'<b class="shRlTg '+(k==='dl'?'l':k==='loe'?'r':'c')+(nk===k?' y':'')+'" data-shrail-k="'+k+'" style="left:'+rp(o[k])+'">'+tiTagTxt(k,o[k])+' ⇆</b>').join('')+'</div></div>';
-    const kit=careerKit(d), sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
-    const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-ctphase="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-ctphase="def">WITHOUT</button></div>';
-    return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+'"><div class="tbMain tplBox">'
-      +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(d,o,ph,nk)+'</div>'
-      +shPlanHtml(d,ph)   // (v315: the plan under the pitch, where the card leaves it free)
-      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" data-tab="Team sheet" aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div>'+rail+'</div>'
+    const kit=c.kit, sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
+    const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-'+A.ph+'="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-'+A.ph+'="def">WITHOUT</button></div>';
+    return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+(c.ro?' ro':'')+'"><div class="tbMain tplBox">'
+      +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(shInsMen(c.S,c.who,o,ph),o,ph,nk)+'</div>'
+      +c.plan   // (v315: the plan under the pitch, where the card leaves it free)
+      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" '+A.x+' aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div>'+rail+'</div>'
       +'</div></div>'; }   // (v316: the quick subs' pop-ups the Team sheet's alone)
+  function mgInsTab(d){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk';
+    return shInsHtml({o:d.ti||(d.ti=tiDefault(d.style)), U:tiDefault(d.style), form:formForCareer(d,'atk'), ph, S:sheetSpots(d,ph), who:ri=>d.roster[ri], kit:careerKit(d),
+      plan:shPlanHtml(d,ph), a:{ti:'cti', ph:'ctphase', x:'data-tab="Team sheet"'}}); }
   // (a line being dragged: the pitch, the rail and the rows drawn again where they are)
   function shInsLive(d){ const box=document.querySelector('#bpBody .shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=mgInsTab(d);
     const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), rl=box.querySelector('.shRail'), rl2=t.querySelector('.shRail'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
