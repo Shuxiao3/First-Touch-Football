@@ -658,10 +658,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   or their keeper (a ball through with the keeper coming, one running across the box, a rebound), slides in and strikes
   it, as SHOOT does for you. Only where his slide meets it is a real chance (worth 0.08 of a goal or more: about the
   six-yard box's width, out to the penalty spot), and only if none of his own will get there first on his feet. He looks
-  ten times a second and goes for it on a look a quarter of the time at Off IQ 1, seven times in ten at 10. In
-  computer-against-computer matches (16 of them) each side went in for one about once every two matches, at chances
-  worth 0.08 to 0.6. The SLIDING IN call is in the slider's colour, red for theirs. Your man still slides in only when
-  you press SHOOT.
+  ten times a second and goes for it on a look a quarter of the time at Off IQ 1, seven times in ten at 10. He doesn't
+  always time it right: he goes in up to a quarter of a second early or late at Off IQ 1, a tenth at 10. A little off,
+  he still gets a foot to it but scuffs it, its accuracy down by as much as half; well off, it's past him or he's gone
+  in front of it, and he's left on the ground. Late is the worse: a ball across him at full stretch is gone a twentieth
+  of a second late, where he can be a sixth early and still meet it. One coming straight at him is easier to time. In
+  computer-against-computer matches (10 minutes, 16 of them) the stronger side slid in 21 times: 16 got a foot to it,
+  10 of those a touch off and scuffed, and 5 missed it. The SLIDING IN call is in the slider's colour, red for theirs.
+  Your man still slides in only when you press SHOOT.
 - **THE COMPUTER ATTACKS (v320).** The computer gets forward and gets its shots off. In computer-against-computer matches
   (10 minutes, champion against a neutral side, 16 games each), a neutral side's shots went from about 4 a match to 7, a
   control side's from 3.5 to 7 and a counter-attacking side's from 6.5 to 8, and what those shots were worth by two-thirds
@@ -4529,11 +4533,16 @@ test, and like the Trap Lab the values are the game's settings.
   grace, no gkHold, no restart, z <= 30), within PA_D + 8 m of their goal line, PA_HW + 4 m of the middle and 8 m of him;
   a look every AI_SS_LOOK (0.1 s); onside; keen on a look at statLerp(offIQ, AI_SS_KEEN 0.25 to 0.7); slideShotFor(p)
   (SHOOT's own test: not when he's there first on his feet) with obXg0 at the hit >= AI_SS_XG (0.08); no man of his
-  side's meetTimeOf <= S.t + 0.1; then startSlideShot. slideShotStrike aims the computer's at clamp((YC - p.y)/(GOAL_W *
-  0.9)) (yours by curIy, as before). startSlideShot's SLIDING IN grade in the slider's colour. Measured (diag, 16 games):
-  R 8 started and 8 struck, G's computer-run men 8 and 6. Tests: classic-looseshot (the computer's striker at full
-  stretch slides in and strikes it, the look's roll pinned; a roll of 0.5 his at Off IQ 10, not at 1; not with it at
-  his feet, not 32 m out; your man never without K).
+  side's meetTimeOf <= S.t + 0.1. His timing: e uniform in +-statLerp(offIQ, AI_SS_ERR 0.24 to 0.1) s, and he slides
+  at ballAt(max(0, S.t + e)) (e > 0 early); p.ssScuff = 1 - AI_SS_SCUFF (0.5) x min(1, |e|/0.24), slideShotStrike's
+  accuracy x p.ssScuff for any man but controlled. Its own branch of the frame loop, else if(aiSlideShot(p))
+  stepOutfield(p,0,0,dt), ahead of aiBrain's. slideShotStrike aims the computer's at clamp((YC - p.y)/(GOAL_W * 0.9))
+  (yours by curIy, as before). startSlideShot's SLIDING IN grade in the slider's colour. Measured (diag, 16 games, the
+  stronger side R): 21 started, 16 struck (10 with |e| >= 0.03), 5 whiffed; with e pinned at 0, struck about 7 in 10 as
+  well (the ball touched first, or the keeper there): timing tells across him, little on a ball at him. Tests:
+  classic-looseshot (the computer's striker at full stretch slides in and strikes it, the look's roll and his timing
+  pinned; a roll of 0.5 his at Off IQ 10, not at 1; 0.1 s early, met and scuffed; 0.12 s late or 0.25 s early, no shot;
+  not with it at his feet, not 32 m out; your man never without K).
 - **v320: the computer attacks.** breakSt[t] gains on (a break) and who (the man who won it). own(), on a change of
   hands: brkOn = the counter style, or uW < FW*BRK_U (0.65) and oa <= BRK_OA (5) (their outfielders goal-side of the
   ball); transitionT 4.0 for the counter style, BRK_T (3.0) for a break, else 2.0. onBreak(t) = transitionT[t]>0 &&
