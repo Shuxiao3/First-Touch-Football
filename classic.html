@@ -12793,7 +12793,8 @@
   // AFTER A BALL BACK (v322): recycle it, then go. For OB_RECYCLE[0] s after one, the urge is at least OB_RECYCLE[1] (the
   // ground every option gains counts for more: the next man looks to play it forward, a little riskier), and another
   // ball back costs OB_RECYCLE[2] more, boxed in or not -- no passing it about at the back for ever.
-  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backAfter:0.85, backOut:0.8, cutK:1.2}, OB_BOXED=[4,6], OB_RECYCLE=[5,0.8,0.85];
+  // (v326: off, as the lab's C was left switched off: OB_RECYCLE_ON false plays as v321. The rest of v322's on the ball stays.)
+  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backAfter:0.85, backOut:0.8, cutK:1.2}, OB_BOXED=[4,6], OB_RECYCLE=[5,0.8,0.85], OB_RECYCLE_ON=false;
   const obPoss={G:{t:-9,u:0,last:-9,fwdT:-9,backT:-9},R:{t:-9,u:0,last:-9,fwdT:-9,backT:-9}};
   function obUrge(p,C){
     const S=obPoss[p.team], O=obPoss[C.opp];
@@ -12801,7 +12802,7 @@
     S.last=simNow;
     if(C.u>S.u+8*OBM){ S.t=simNow; S.u=C.u; }
     const u=clamp(OB_AGGR.urge0+(simNow-S.t-C.M.patience*0.4)/C.M.patience,OB_AGGR.urge0,1);
-    return simNow-S.backT<OB_RECYCLE[0]?Math.max(u,OB_RECYCLE[1]):u;    // (v322: just recycled it -- now go)
+    return OB_RECYCLE_ON&&simNow-S.backT<OB_RECYCLE[0]?Math.max(u,OB_RECYCLE[1]):u;    // (v322: just recycled it -- now go; v326 off)
   }
   function obGain(C,x){ return OB_AGGR.gain*C.urge*C.M.gain*((C.atk>0?x:FW-x)-C.u)/FW; }
   // (v324) KEEPING THE GROUND: from the build-up the aim is their third, and the further up the ball is, the less of the
@@ -12819,8 +12820,8 @@
   // man on it -- a forward above all -- holds it while they come, for up to TERR_HOLD[0] s: holding costs TERR_HOLD[1]
   // less of its time and is worth TERR_HOLD[2] more, by the share of them still behind (a forward all of it, anyone else
   // half). Not with two on him. Then he lays it off to a man who's arrived, and the side is up the pitch with it.
-  // TERR_ON: off in the game, on in the lab (its G), until it's marked KEEP there. (Metres here are the pitch's own, MK.)
-  const TERR_ON=false, TERR=[30,10,0.05,0.8,0.35], TERR_IN=0.12, TERR_LAG=20, TERR_HOLD=[2.5,0.6,0.25];
+  // TERR_ON: on in the game from v326 (the lab's G, picked to go in); v324 and v325 off. (Metres here are the pitch's own, MK.)
+  const TERR_ON=true, TERR=[30,10,0.05,0.8,0.35], TERR_IN=0.12, TERR_LAG=20, TERR_HOLD=[2.5,0.6,0.25];
   function obTerrOn(team){ return TERR_ON; }
   function obTerrAt(u){ const H=FW/2, F3=FW*2/3; if(u<=H) return -1e9;   // (the line for a spell that's got as far as u; his own half: none)
     return u>=F3 ? F3-TERR[1]*MK : u-(TERR[0]-(TERR[0]-TERR[1])*(u-H)/(F3-H))*MK; }
@@ -12902,7 +12903,7 @@
     else if(sty==='direct'){ if(fwdD>350&&(q.role==='ATT'||L.running)) v*=1.35; else if(fwdD<0) v*=0.85;
       if(fwdD>0) v*=1+0.35*clamp((d-350)/450,0,1); else if(d<260) v*=0.85; }                        // (the longer the ball forward, the better; no little square balls)
     if(q.num==null) v*=0.6;                                             // our keeper: he'll often have to kick it long
-    if(fwdD<-3*OBM&&simNow-obPoss[p.team].backT<OB_RECYCLE[0]&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)) v*=OB_RECYCLE[2];   // (v322: back again, so soon)
+    if(OB_RECYCLE_ON&&fwdD<-3*OBM&&simNow-obPoss[p.team].backT<OB_RECYCLE[0]&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)) v*=OB_RECYCLE[2];   // (v322: back again, so soon)
     if(fwdD<-3*OBM&&!C.boxed&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)){ const high=C.u>FW*0.5;   // A BALL BACK (v111: see OB_AGGR; v322: not boxed in)
       v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter;
       if(!terr&&C.u>FW*2/3&&(C.atk>0?tx:FW-tx)<FW*2/3) v*=OB_AGGR.backOut; }   // (v320: out of their third; v324: keeping the ground has its own line)
@@ -15874,8 +15875,10 @@
   // theirs. He takes the best only if it's worth AI_FT_GAIN of where he is now -- the same moment on -- or a man's about
   // to be on him (AI_FT_SOON) and it's near as good. How often he sees it is his Off IQ (AI_FT_SEE), less with a poor
   // touch. Not in their box (a ball there he hits, or sets) and not in his stride that way already (the stride touch).
-  const AI_FT_HEAD=[0,0.5,-0.5,1.05,-1.05,1.6,-1.6,2.3,-2.3], AI_FT_MARGIN=0.3, AI_FT_GAIN=1.12, AI_FT_SOON=0.7, AI_FT_SEE=[0.35,0.95];
+  // (v326: off, as the lab's E was left switched off: AI_FT_ON false, every computer first touch as v321's)
+  const AI_FT_HEAD=[0,0.5,-0.5,1.05,-1.05,1.6,-1.6,2.3,-2.3], AI_FT_MARGIN=0.3, AI_FT_GAIN=1.12, AI_FT_SOON=0.7, AI_FT_SEE=[0.35,0.95], AI_FT_ON=false;
   function aiTouchAim(p,intercept){
+    if(!AI_FT_ON) return null;
     if(intercept||p===controlled||keepers.includes(p)||ball.z>WAIST||ball.lastTouch!==p.team||p.state!=='normal'||LAB.on) return null;
     const atk=atkOf(p.team), gx=atk>0?FW:0;
     if(Math.abs(gx-p.x)<PA_D&&Math.abs(p.y-YC)<PA_HW) return null;

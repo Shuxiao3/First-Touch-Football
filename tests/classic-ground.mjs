@@ -63,7 +63,7 @@ const r2 = x => x == null ? x : +x.toFixed(3), ratio = (a, b) => a && b ? +(a.v 
 // --- THE LINE ---
 const fl = await page.evaluate(() => { const T = window.__T, L = T.FW / T.MK, F = u => T.obTerrAt(u * T.MK) / T.MK; return { pitch: L, off: T.terrOn(), own: F(L / 2 - 2), half: F(L / 2 + 0.5), mid: F(L * 7 / 12), third: F(L * 2 / 3), deep: F(L * 0.85) }; });
 info('the line, by where the ball is (m from their own goal): ' + JSON.stringify(Object.fromEntries(Object.entries(fl).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(1) : v]))));
-ok(fl.off === false, 'off in the game until it\'s marked KEEP in the lab (TERR_ON false)');
+ok(fl.off === true, 'on in the game (v326: the lab\'s G picked to go in; TERR_ON false in v324 and v325)');
 const L = fl.pitch;
 ok(fl.own < -1e6, 'in his own half, no line: a ball back is as it was');
 ok(Math.abs((L / 2 + 0.5 - fl.half) - 30) < 1, 'just over halfway, a ball back may drop 30 m (' + (L / 2 + 0.5 - fl.half).toFixed(1) + ')');

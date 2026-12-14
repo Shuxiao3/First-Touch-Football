@@ -653,6 +653,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER KEEPS THE GROUND (v326).** The changes picked in the lab are in the game: A, B, D and F (from v322)
+  and G. With the ball in your half the computer won't give the ground back. A ball back may drop 30 m behind the
+  furthest up it's got, down to 10 m as that nears your third; once it's been in your third, no further back than 10 m
+  behind that line, for every pass after too. Below it a pass back, or running it back, costs it most of what the ball
+  is worth, unless two of your men are on him (one isn't enough). Its forward up front holds the ball up while its
+  midfield is still coming, and a ball into your third counts for a little more. Two of v322's changes, left switched
+  off in the lab, are back to v321: after a ball back the next man no longer looks to play it forward straight away
+  (C), and the computer's first touch no longer pushes the ball into space (E).
 - **THE TACTICS PITCH KEEPS ITS MEN APART (v325).** On the Gameplan's TACTICS pitch, without the ball, your men stand
   where they defend even with the lines pushed up. Before, nobody went further than just over halfway, so with the back
   line near halfway and ENGAGE further up the striker sat on a midfielder and the holding man on a centre-back. And no
@@ -4642,6 +4650,11 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v326: the lab's pick (A, B, D, F, G).** TERR_ON true (v324's G). OB_RECYCLE_ON false: obUrge's floor after a ball
+  back and obPassOpt's OB_RECYCLE[2] on another both skip, as v321 (the lab's C). AI_FT_ON false: aiTouchAim returns
+  null first, as v321 (the lab's E). A, B, D and F (OB_SETTLE's ball forward first time, a ball back boxed in at its
+  ground's cost, obTwoK, obKnockRunOpt) stay as v322. Tests: classic-ground (on in the game), classic-aimoves (its
+  scenes with AI_FT_ON switched on; off in the game).
 - **v325: the Tactics pitch's dots apart.** shInsMen: no cap without the ball (um, .5 + 5.8 over the far touchline's
   width: a leftover from v313 to v321, when the sheet covered the far half); .97 both ways. shInsApart(men) after it:
   sorted up the pitch, each man against every man before him, in the pitch box's pixels (648 by 234 through shAt, a dot

@@ -1,7 +1,8 @@
 // FOOTBALL CLASSIC, THE COMPUTER'S FIRST TOUCH INTO SPACE AND ITS KNOCK AND RUN (v322).
 // A computer man getting a ball on the grass with room about him and a man coming: he pushes his first touch away into
 // the room (a directional first touch, as a flick on SKILL does yours) and goes on after it -- not when he doesn't see it
-// (his Off IQ's roll), not in their box, and never your man.
+// (his Off IQ's roll), not in their box, and never your man. (v326: off in the game, AI_FT_ON false, as the lab's E was
+// left switched off; switched on here to check it still works, should it come back.)
 // A computer man running at one of yours who's coming to meet him, with grass behind him: he knocks it past him and
 // races him to it, and gets there first. With a second man covering behind, he doesn't.
 import { reporter, STAR } from './_harness.mjs';
@@ -13,8 +14,9 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, OBM:25, atkOf, simNow:()=>simNow, controlled:()=>controlled, setCtl:q=>setControlled(q), obCtx, obKnockRunOpt, '
+patch('  const LAB_TITLE=', '  window.__T={ftGame:()=>AI_FT_GAME, players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, OBM:25, atkOf, simNow:()=>simNow, controlled:()=>controlled, setCtl:q=>setControlled(q), obCtx, obKnockRunOpt, '
   + 'freeze:()=>{ restartT=0; restartInfo=null; offsideT=0; offsidePass=null; scoredT=0; gkHold=null; kickT=0; kickBy=null; kickTo=null; skill=null; matchClock=0; advOn=false; endCurve(); recvAuto=null; oneTouch=null; ftAim=null; shotQ=null; }};\n  const LAB_TITLE=');
+patch(', AI_FT_ON=false;', ', AI_FT_GAME=false; let AI_FT_ON=true;');   // (v326: the game's off; on here for the scenes)
 patch('      { const fa=aiTouchAim(p,intercept); if(fa){', '      { const fa=aiTouchAim(p,intercept); if(fa&&window.__ft) window.__ft(p,fa); if(fa){');
 patch('    return Math.random()<see?best:null;', '    return (window.__ftsee!==undefined?window.__ftsee:Math.random())<see?best:null;');   // (the look's roll, pinned by a scene)
 patch("      ob.done=true;\n      if(aiSkillMove(p,o.who,o.side,C,true,'knock',", "      ob.done=true; if(window.__kr) window.__kr(p,o);\n      if(aiSkillMove(p,o.who,o.side,C,true,'knock',");
@@ -115,5 +117,6 @@ const went = live.filter(r => r.kr);
 ok(went.length >= 3, 'let it play: he knocks it past him (' + went.length + ' of 4)');
 ok(went.length && went.filter(r => r.owner === 'R*' && !r.G).length >= went.length - 1, '...and gets to it first, ours never touching it (' + went.map(r => r.owner + (r.G ? ' after ours' : '')).join(', ') + ')');
 
+ok(await page.evaluate(() => window.__T.ftGame()) === false, 'the first touch into space is off in the game (v326: AI_FT_ON false, the lab\'s E left switched off; the knock and run stays)');
 await browser.close();
 process.exit(rep.finish() ? 1 : 0);
