@@ -283,6 +283,16 @@ await K(`(()=>{ setCareerForm(CAREER.data,'atk','3-2-3'); paintBuilding(); retur
 await page.click('#bpBody .shI [data-cti="wmove"][data-v="run"]'); await page.waitForTimeout(120);
 { const r = await page.evaluate(() => ({ hot: document.querySelectorAll('#bpBody .shI .shDot.hot').length, ar: document.querySelectorAll('#bpBody .shI .shDraw line.ar').length, them: document.querySelectorAll('#bpBody .shI .shThem').length }));
   ok(r.hot === 2 && r.ar === 2 && r.them === 4, 'WINGER RUNS: RUN IN BEHIND drawn -- the two wingers lit, running in behind their back four (' + JSON.stringify(r) + ')'); }
+// (v325) no dot on another: 3-1-3-1 COMPACT GEGENPRESS, the back line near halfway (it was piled past halfway: the striker on a midfielder)
+{ const keep = await K(`(()=>{ const d=CAREER.data; return JSON.stringify({f:d.formation, fd:d.formDef, w:d.width, s:d.style, ti:d.ti, ph:tacPhase}); })()`);
+  const apart = () => page.evaluate(() => { const D = [...document.querySelectorAll('#bpBody .shI .shPf .shDot')].map(e => { const b = e.getBoundingClientRect(); return { n: e.textContent, x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; }), o = [];
+    for(let i = 0; i < D.length; i++) for(let j = i + 1; j < D.length; j++) if(Math.hypot(D[i].x - D[j].x, D[i].y - D[j].y) < D[i].w) o.push(D[i].n + '/' + D[j].n); return { n: D.length, o }; });
+  const seen = [];
+  for(const [f, dl, loe] of [['3-1-3-1', 48, 66], ['4-3-1', 55, 70], ['3-4-1', 10, 25]]) for(const ph of ['def', 'atk']){
+    await K(`(()=>{ const d=CAREER.data; d.formation='${f}'; d.formDef='${f}'; d.lineup=null; ensureLineup(d); d.width.def=0.85; d.width.atk=0.85; d.style=setStyle('G','gegen'); d.ti=tiDefault(d.style); d.ti.dl=${dl}; d.ti.loe=${loe}; tacPhase='${ph}'; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+    const a = await apart(); seen.push(f + ' ' + ph + ': ' + a.n + (a.o.length ? ' ' + a.o.join() : '')); }
+  ok(seen.every(s => /: 9$/.test(s)), 'TACTICS\' pitch (v325): no dot on another, with the ball or without, the back line deep, near halfway or high (' + seen.join('; ') + ')');
+  await K(`(()=>{ const d=CAREER.data, o=${keep}; d.formation=o.f; d.formDef=o.fd; d.lineup=null; ensureLineup(d); d.width=o.w; d.style=o.s; d.ti=o.ti; tacPhase=o.ph; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100); }
 
 // --- THE FITNESS WARNING'S BUTTON --------------------------------------------------------------------------------------------------
 const fw = await K(`/TO TEAM SHEET/.test(String(fitWarnShow))`);

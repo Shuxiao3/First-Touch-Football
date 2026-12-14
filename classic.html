@@ -24778,8 +24778,21 @@
       if(sp.role==='GK') u=ph==='def'?.05:.1;
       else if(ph==='def') u=(sp.role==='DEF'?B.D:sp.role==='MID'?B.M:B.F)/L+(mean(sp.role)-sp.y)/100*.5;
       else u=ub+((1-sp.y/100)-.3)/.52*(.9-ub);
-      const v=clamp(sp.x/100,.05,.95), um=ph==='def'?.5+5.8/(SH_FW0+(SH_FW1-SH_FW0)*v):.97;   // (without the ball, no further up than the sheet's edge: a forward ahead of the line stays in sight)
-      men.push({ri, num:p.num||'', role:sp.role, pos:sp.pos, u:clamp(u,.02,um), v}); }
+      const v=clamp(sp.x/100,.05,.95);   // (v325: the whole pitch shows since v322, so no cap at the sheet's old edge: it piled the men past halfway)
+      men.push({ri, num:p.num||'', role:sp.role, pos:sp.pos, u:clamp(u,.02,.97), v}); }
+    return shInsApart(men); }
+  // (v325) no dot on another: going up the pitch, a man too close to one behind him in his lane steps up till they're
+  // clear (in the pitch box's pixels, 648 by 234, a dot 22 across); at the far end he steps back instead
+  function shInsApart(men){ const BW=6.48, BH=2.34, G=25, px=(u,v)=>shAt(u,v), ppu=v=>BW*(SH_FW0+(SH_FW1-SH_FW0)*v);
+    const a=men.slice().sort((p,q)=>p.u-q.u||p.v-q.v);
+    for(let i=1;i<a.length;i++){ const m=a[i];
+      for(let t=0;t<a.length;t++){ let moved=false;
+        for(let j=0;j<i;j++){ const n=a[j], [x0,y0]=px(n.u,n.v), [x1,y1]=px(m.u,m.v), dy=Math.abs(y1-y0)*BH; if(dy>=G) continue;
+          const need=Math.sqrt(G*G-dy*dy), dx=(x1-x0)*BW; if(Math.abs(dx)>=need) continue;
+          const up=n.u+(need+.5)/ppu(m.v);
+          if(up<=.97) m.u=up; else { m.u=.97; n.u=Math.max(.02,.97-(need+.5)/ppu(n.v)); }
+          moved=true; }
+        if(!moved) break; } }
     return men; }
   // what the row last touched (k) looks like on the pitch: the men it moves lit (hot), their moves as arrows (a dashed
   // one a jog, or theirs), where they end up as ghosts, the other side's men (them) and the odd tag; a line it's about lit

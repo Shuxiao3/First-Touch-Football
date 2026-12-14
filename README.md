@@ -653,6 +653,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE TACTICS PITCH KEEPS ITS MEN APART (v325).** On the Gameplan's TACTICS pitch, without the ball, your men stand
+  where they defend even with the lines pushed up. Before, nobody went further than just over halfway, so with the back
+  line near halfway and ENGAGE further up the striker sat on a midfielder and the holding man on a centre-back. And no
+  dot lands on another now, with the ball or without: a man too close to the one behind him in his lane steps up the
+  pitch till they're clear (at the far end, the other steps back).
 - **THE CLUBHOUSE'S TABS: FANS, GLOBAL PRESENCE AND LOYALTY (v323).** The Clubhouse has five tabs now: CLUBHOUSE (the
   building and its levels, as before), CLUB OVERVIEW (the club now, its history and its records, which the hub's CLUB
   OVERVIEW box opened as THE CLUB), FANS, GLOBAL PRESENCE and LOYALTY. The bank has moved from the header into the row
@@ -4637,6 +4642,12 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v325: the Tactics pitch's dots apart.** shInsMen: no cap without the ball (um, .5 + 5.8 over the far touchline's
+  width: a leftover from v313 to v321, when the sheet covered the far half); .97 both ways. shInsApart(men) after it:
+  sorted up the pitch, each man against every man before him, in the pitch box's pixels (648 by 234 through shAt, a dot
+  22 across, 25 apart). Within 25 px across, he steps up to sqrt(25² - dy²) along; past .97 he stays at .97 and the
+  other steps back. The arrows and tags read the moved u. Tests: manager-sheet (3-1-3-1, 4-3-1 and 3-4-1 GEGENPRESS,
+  the back line at 48, 55 and 10 m, with the ball and without: nine dots, none on another).
 - **v324: keeping the ground (the lab's G; off in the game).** TERR_ON false, read through obTerrOn(team) (the lab
   patches it to its switch). obTerrAt(u): the lowest a ball back may go for a spell with the ball that's got as far as
   u: none in his own half, u less TERR[0] m at halfway shrinking to TERR[1] m at the line of their third, and from
