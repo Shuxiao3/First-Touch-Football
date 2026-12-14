@@ -22,7 +22,8 @@ patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keep
   + 'freeze:()=>{ restartT=0; restartInfo=null; offsideT=0; offsidePass=null; scoredT=0; gkHold=null; kickT=0; kickBy=null; kickTo=null; skill=null; matchClock=0; advOn=false; endCurve(); recvAuto=null; oneTouch=null; ftAim=null; shotQ=null; }};\n  const LAB_TITLE=');
 patch("    mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots');\n", "    mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots'); window.__acc=accMul; if(window.__shot) window.__shot(p, p.state==='slide'?'sliding finish':ball.ownedBy===p?'after his touch':'first time');\n");
 patch("    lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;\n  }", "    lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;\n    if(window.__shot) window.__shot(p,'header');\n  }");
-patch("    startSlideShot(p,S.x,S.y); return true;\n", "    if(window.__aiss) window.__aiss(p); startSlideShot(p,S.x,S.y); return true;\n");
+patch("    startSlideShot(p,A.x,A.y); return true;\n", "    if(window.__aiss) window.__aiss(p); startSlideShot(p,A.x,A.y); return true;\n");
+patch("e=u*Math.abs(u)*statLerp(", "e=window.__sserr!==undefined?window.__sserr:u*Math.abs(u)*statLerp(");   // (his timing, pinned by a scene)
 patch("if(inOffsidePos(p)||Math.random()>statLerp(", "if(inOffsidePos(p)||(window.__keen===undefined?Math.random():window.__keen)>statLerp(");   // (the look's roll, pinned by a scene)
 patch("    p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;", "    if(window.__slide) window.__slide(p); p.state='slide';p.stateT=0.45*slideLenOf(p)*staFac;");
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-loose-')), 'classic.html');
@@ -187,7 +188,9 @@ ok(vol.ground.m === 1 && Math.abs(vol.knee.m - 0.857) < 0.01 && Math.abs(vol.wai
 // across him 3.3 m in front, one of yours coming in: he slides in and strikes it. With it at his feet he takes it on;
 // 32 m out he doesn't slide; and your man, at full stretch with no K, doesn't either. Each look's roll is pinned (keen:
 // 0 is always game): a look goes for it 0.25 of the time at Off IQ 1, 0.7 at 10, so a roll of 0.5 is his at 10, not 1.
-const CPU = `window.__cpu = (kind, i, keen, iq) => { window.__keen = keen; const T = window.__T, b = T.ball(); T.freeze();
+// His timing's pinned too (err, s early; 0 is spot on): a tenth of a second early he meets it but scuffs it, its
+// accuracy down about a fifth; 0.12 s late it's past him, and a quarter of a second early he's gone in front of it.
+const CPU = `window.__cpu = (kind, i, keen, iq, err) => { window.__keen = keen; window.__sserr = err || 0; const T = window.__T, b = T.ball(); T.freeze();
   const atk = T.atkOf('R'), gx = atk > 0 ? T.FW : 0;
   const rs = T.players().filter(p => p.team === 'R' && p.role === 'ATT')[0] || T.players().filter(p => p.team === 'R')[0];
   for(const p of T.players()){ p.vx = p.vy = 0; p.state = 'normal'; p.stateT = 0; p.noTouchT = 0; p.skill = null; p.tackleCd = 0; p.ssLook = 0;
@@ -200,16 +203,17 @@ const CPU = `window.__cpu = (kind, i, keen, iq) => { window.__keen = keen; const
   b.ownedBy = null; b.dribbler = null; b.dribbleGrace = 0; b.lastTouch = 'G'; b.shotT = 0; b.crossT = 0; b.intendedRcv = null; b.z = 0; b.vz = 0;
   if(kind === 'feet'){ b.x = rs.x + atk * 1.2 * T.MK; b.y = rs.y; b.vx = b.vy = 0; }
   else { b.x = rs.x + atk * 3.3 * T.MK; b.y = rs.y - 5 * T.MK; b.vx = 0; b.vy = 720; d.x = rs.x + atk * 4 * T.MK; d.y = rs.y + 15 * T.MK; }
-  window.__ev = { shot: null, slide: null, aiss: 0 }; window.__kind = 'cpu';
+  window.__ev = { shot: null, slide: null, aiss: 0 }; window.__kind = 'cpu'; window.__acc = null;
   window.__shot = (p, g) => { if(p === window.__st && !window.__ev.shot) window.__ev.shot = g; };
   window.__slide = p => { if(p === window.__st && !window.__ev.slide) window.__ev.slide = 'tackle'; };
   window.__aiss = p => { if(p === window.__st) window.__ev.aiss++; }; };
 window.__watch = sec => new Promise(res => { const T = window.__T, t0 = T.simNow();
-  (function tick(){ const e = window.__ev; if(e.shot === 'sliding finish' || T.simNow() - t0 > sec){ T.freeze(); return res({ shot: e.shot, slide: e.slide, aiss: e.aiss }); } requestAnimationFrame(tick); })(); });`;
+  (function tick(){ const e = window.__ev; if(e.shot === 'sliding finish' || T.simNow() - t0 > sec){ T.freeze(); return res({ shot: e.shot, slide: e.slide, aiss: e.aiss, acc: window.__acc && +window.__acc.toFixed(3) }); } requestAnimationFrame(tick); })(); });`;
 await pg.evaluate(CPU);
-const cpu = { stretch: [], feet: [], far: [], iq10: [], iq1: [], mine: [] };
-for(const [name, kind, keen, iq] of [['stretch', 'stretch', 0, 10], ['feet', 'feet', 0, 10], ['far', 'far', 0, 10], ['iq10', 'stretch', 0.5, 10], ['iq1', 'stretch', 0.5, 1]]) for(let i = 0; i < 4; i++){
-  await pg.evaluate(([k, i, keen, iq]) => window.__cpu(k, i, keen, iq), [kind, i, keen, iq]);
+const cpu = { stretch: [], feet: [], far: [], iq10: [], iq1: [], scuff: [], late: [], early: [], mine: [] };
+for(const [name, kind, keen, iq, err, n] of [['stretch', 'stretch', 0, 10, 0, 4], ['feet', 'feet', 0, 10, 0, 4], ['far', 'far', 0, 10, 0, 4], ['iq10', 'stretch', 0.5, 10, 0, 4], ['iq1', 'stretch', 0.5, 1, 0, 4],
+  ['scuff', 'stretch', 0, 10, 0.1, 2], ['late', 'stretch', 0, 10, -0.12, 2], ['early', 'stretch', 0, 10, 0.25, 2]]) for(let i = 0; i < n; i++){
+  await pg.evaluate(([k, i, keen, iq, err]) => window.__cpu(k, i, keen, iq, err), [kind, i, keen, iq, err]);
   cpu[name].push(await pg.evaluate(() => window.__watch(1.5)));
 }
 for(let i = 0; i < 2; i++){                      // (your striker at full stretch, K never pressed)
@@ -217,10 +221,13 @@ for(let i = 0; i < 2; i++){                      // (your striker at full stretc
   cpu.mine.push(await pg.evaluate(() => window.__watch(1.5)));
 }
 info('the computer at a loose ball near your goal: ' + JSON.stringify(cpu));
-await pg.evaluate(() => { delete window.__keen; });
+await pg.evaluate(() => { delete window.__keen; delete window.__sserr; });
 const slides = k => cpu[k].filter(r => r.aiss && r.shot === 'sliding finish').length;
 ok(slides('stretch') === 4 && cpu.stretch.every(r => !r.slide), 'one of the computer\'s, a fast ball across him 3.3 m out near your goal: he slides in and strikes it, a sliding finish (' + slides('stretch') + ' of 4), never a slide tackle');
 ok(slides('iq10') === 4 && cpu.iq1.every(r => !r.aiss), 'a look\'s roll of 0.5: his at Off IQ 10 (' + slides('iq10') + ' of 4), not at 1 (' + cpu.iq1.filter(r => r.aiss).length + ' of 4)');
+const scuffK = cpu.scuff.map(r => r.acc / cpu.stretch[0].acc);
+ok(cpu.scuff.every(r => r.shot === 'sliding finish') && scuffK.every(k => k > 0.7 && k < 0.9), 'his timing a tenth of a second early: he meets it, scuffed (its accuracy ' + scuffK.map(k => k.toFixed(2)).join(', ') + ' of spot on)');
+ok([...cpu.late, ...cpu.early].every(r => r.aiss && r.shot !== 'sliding finish' && !r.slide), 'well off -- 0.12 s late, or a quarter of a second early -- he slides in and it\'s past him, or he\'s gone in front of it: no shot');
 ok(cpu.feet.every(r => !r.aiss && r.shot !== 'sliding finish'), 'with it at his feet, he doesn\'t slide in for it (' + cpu.feet.map(r => r.shot || 'no shot').join(', ') + ')');
 ok(cpu.far.every(r => !r.aiss && r.shot !== 'sliding finish'), '32 m out, he doesn\'t slide in for it');
 ok(cpu.mine.every(r => !r.aiss && r.shot !== 'sliding finish'), 'your man at full stretch doesn\'t slide in for it unless you press K');
