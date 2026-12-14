@@ -12747,6 +12747,7 @@
     const C={atk, gx:goalX, opp, opps, kp, M, presser, prD, presser2, pr2, boxed:prD<OB_BOXED[0]*OBM||pr2<OB_BOXED[1]*OBM, vHere:obVal(p.team,p.x,p.y)*obRoom(obNearAt(opps,p.x,p.y,0.5,atk)), lossHere:obVal(opp,p.x,p.y)*M.risk,
              range:passRangeOf(p)*M.range, lobD:statLerp(statOf(p,'longPass',P.longPass.val),35,55)*OBM*M.range, own3:atk*(p.x-(atk>0?0:FW))<FW/3, u:atk>0?p.x:FW-p.x};
     C.urge=obUrge(p,C);
+    if(obTerrOn(p.team)) C.hi=obTerrHi(p,C);                          // (v324: see KEEPING THE GROUND)
     // his finishing against the table's average man (and from range, his long shots); his crossing, and who of ours
     // would be first to a cross
     C.fin=statLerp(statOf(p,'shotAcc',P.shotAcc.val),0.82,1.18)*M.shoot;   // (v209: composure no longer makes him keener -- it's how well he does it, not what he does; v163-v208 Final third composure weighed in, 0.94 to 1.06)
@@ -12803,6 +12804,37 @@
     return simNow-S.backT<OB_RECYCLE[0]?Math.max(u,OB_RECYCLE[1]):u;    // (v322: just recycled it -- now go)
   }
   function obGain(C,x){ return OB_AGGR.gain*C.urge*C.M.gain*((C.atk>0?x:FW-x)-C.u)/FW; }
+  // (v324) KEEPING THE GROUND: from the build-up the aim is their third, and the further up the ball is, the less of the
+  // way back he'll give. In their half a ball back may drop TERR[0] m behind the furthest up the side's got it in this
+  // spell with it (obTerrHi), shrinking to TERR[1] m as that nears the line of their third; once it's been in their
+  // third, to no more than TERR[1] m behind that line (back within it, or just behind it, to a man who's come up) -- for
+  // every ball after it too, not just the first: three short balls back are as far back as one long one. Only while
+  // the ball's still above that line: dropped below it (in trouble), the side builds again from there. Below the line a
+  // ball back costs TERR[2] of what the ball's worth where he
+  // is for each metre further down, at most TERR[3] of it: all the way back to the centre-backs, and the build-up with
+  // it, only when he must; and so does running it back there. Two men on him (OB_BOXED[1] m: getting out of trouble),
+  // only TERR[4] of that -- one isn't enough, the computer's always deciding with one closing. (It takes over
+  // OB_AGGR's backOut.) A ball -- or a run -- from outside their third into it is worth TERR_IN more.
+  // HOLDING IT UP: in their half with men of ours (the back line aside) still TERR_LAG m or more behind the ball, the
+  // man on it -- a forward above all -- holds it while they come, for up to TERR_HOLD[0] s: holding costs TERR_HOLD[1]
+  // less of its time and is worth TERR_HOLD[2] more, by the share of them still behind (a forward all of it, anyone else
+  // half). Not with two on him. Then he lays it off to a man who's arrived, and the side is up the pitch with it.
+  // TERR_ON: off in the game, on in the lab (its G), until it's marked KEEP there. (Metres here are the pitch's own, MK.)
+  const TERR_ON=false, TERR=[30,10,0.05,0.8,0.35], TERR_IN=0.12, TERR_LAG=20, TERR_HOLD=[2.5,0.6,0.25];
+  function obTerrOn(team){ return TERR_ON; }
+  function obTerrAt(u){ const H=FW/2, F3=FW*2/3; if(u<=H) return -1e9;   // (the line for a spell that's got as far as u; his own half: none)
+    return u>=F3 ? F3-TERR[1]*MK : u-(TERR[0]-(TERR[0]-TERR[1])*(u-H)/(F3-H))*MK; }
+  const terrHi={G:{u:0,last:-9},R:{u:0,last:-9}};
+  function obTerrHi(p,C){ const S=terrHi[p.team];   // the furthest up the ball's been in this spell with it (a new spell: theirs since, or 3 s off it)
+    if(obPoss[C.opp].last>S.last||simNow-S.last>3||C.u<obTerrAt(S.u)) S.u=C.u;   // (dropped below the line: from here)
+    S.last=simNow; if(C.u>S.u) S.u=C.u; return S.u; }
+  function obTerrFloor(C){ return obTerrAt(C.hi!=null?C.hi:C.u); }
+  function obTerrCut(C,uT){ const fl=obTerrFloor(C); if(uT>=fl||C.u<fl) return 0;   // (a share of what the ball's worth where he is)
+    return Math.min(TERR[3],TERR[2]*(fl-uT)/MK)*(C.pr2<OB_BOXED[1]*OBM?TERR[4]:1); }   // (two on him: getting out of trouble)
+  function obHoldUp(p,C,held){   // (where he is, not the spell's furthest)
+    if(C.u<=FW/2||held>=TERR_HOLD[0]||C.pr2<OB_TWO[0]*OBM) return 0;
+    let n=0, b=0; for(const q of teamOf(p.team)) if(q!==p&&q.role!=='DEF'&&q.state==='normal'){ n++; if((C.atk>0?q.x:FW-q.x)<C.u-TERR_LAG*MK) b++; }
+    return n?(b/n)*(p.role==='ATT'?1:0.5):0; }
   // a pass to q (a team-mate, or our keeper)
   function obPassOpt(p,q,C){
     const L=passLead(p,q), tx=L.x, ty=L.y, dx=tx-ball.x, dy=ty-ball.y, d=Math.hypot(dx,dy);
@@ -12861,7 +12893,7 @@
     if(C.atk*(tx-p.x)>3*OBM) v*=C.M.fwd;
     // the side's way of playing: short balls for a passing side, the ball out to the wide men for a wing side, up to the
     // forwards for a direct one
-    const sty=TAC[p.team]?TAC[p.team].off:'neutral', fwdD=C.atk*(tx-p.x);
+    const sty=TAC[p.team]?TAC[p.team].off:'neutral', fwdD=C.atk*(tx-p.x), terr=obTerrOn(p.team);
     if(onBreak(p.team)){                                                // on the break (v320: any side's, its own way waiting): in behind when the run's on, else short and on (v204: one counter; DIRECT's 1.35 in behind, FLUID's 1.15 short)
       if(fwdD>350&&(q.role==='ATT'||L.running)) v*=1.25; else if(fwdD>0&&d<360) v*=1.1; }
     else if(sty==='control') v*= d<320?1.15 : d>520?0.76 : 1;
@@ -12873,8 +12905,9 @@
     if(fwdD<-3*OBM&&simNow-obPoss[p.team].backT<OB_RECYCLE[0]&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)) v*=OB_RECYCLE[2];   // (v322: back again, so soon)
     if(fwdD<-3*OBM&&!C.boxed&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)){ const high=C.u>FW*0.5;   // A BALL BACK (v111: see OB_AGGR; v322: not boxed in)
       v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter;
-      if(C.u>FW*2/3&&(C.atk>0?tx:FW-tx)<FW*2/3) v*=OB_AGGR.backOut; }   // (v320: out of their third)
+      if(!terr&&C.u>FW*2/3&&(C.atk>0?tx:FW-tx)<FW*2/3) v*=OB_AGGR.backOut; }   // (v320: out of their third; v324: keeping the ground has its own line)
     else if(fwdD<=40&&Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10&&Math.abs(C.gx-p.x)<BX+110&&Math.abs(p.y-YC)>GOAL_W*0.5+20) v*=OB_AGGR.cutK;   // (v320: the cutback)
+    if(terr){ const uT=C.atk>0?tx:FW-tx; if(fwdD<-3*OBM) v-=C.vHere*obTerrCut(C,uT); else if(C.u<FW*2/3&&uT>=FW*2/3) v*=1+TERR_IN; }   // (v324: KEEPING THE GROUND)
     v+=obGain(C,tx);
     const loss=obVal(C.opp,cx,cy)*C.M.risk;
     return {kind:'pass', key:'p'+(q.num!=null?q.num:'k'), q, tx, ty, d, P:P_, v, loss, ev:P_*v-(1-P_)*loss, rel:true, thru:L.running?tA:0, lob, arc, hook:H?{th:H.th, side:H.side}:null};
@@ -12897,6 +12930,7 @@
     // (v292) IN BEHIND -- none of theirs but the keeper in front of him, out to IB_AHEAD -- he can go flat out whatever his
     // legs (see obMove), so he weighs his runs at it: before, a man chasing him looked to catch any run below his sprint,
     // and he stopped to shield it and let him
+    const terr=obTerrOn(p.team);                                        // (v324: a run into their third, or back below the line -- see KEEPING THE GROUND)
     const ibOK=p.role!=='DEF'&&p.stamina>IB_STA&&!C.opps.some(o=>{ const a=C.atk*(o.x-p.x); return o!==C.kp&&a>0&&a<IB_AHEAD&&Math.abs(o.y-p.y)<a+MK; });
     const won=wonIt(p,C)&&p.stamina>0.15;                               // (v320: THE MAN WHO WINS IT -- away flat out, any way)
     const pen=1-dribSpeedPenOf(p), vC=Math.max(80,(runSpeedOf(p)+sprintSpeedOf(p))*0.5*pen), vR=obSprints(p)||ibOK||won?Math.max(vC,sprintSpeedOf(p)*pen):vC;
@@ -12948,6 +12982,7 @@
       if(ovl && uy*ovl>0.25) v*=0.8;                                     // (into the overlap's lane)
       if(p.role==='DEF'&&C.atk*(ex-FW/2)>FW*0.05&&!onBreak(p.team)) v*=0.85;   // a centre-back's job is behind it
       const isRun=run>v; if(isRun) v=run;
+      if(terr){ const uE=C.atk>0?ex:FW-ex; if(C.u<FW*2/3&&uE>=FW*2/3) v*=1+TERR_IN; else if(uE<C.u) v-=C.vHere*obTerrCut(C,uE); }
       v+=obGain(C,ex);
       const loss=obVal(C.opp,ex,ey)*C.M.risk;
       out.push({kind:'carry', key:'c'+i, ux, uy, s, ex, ey, P:pk, v, loss, ev:pk*v-(1-pk)*loss, free, run:isRun?runS:0});
@@ -13127,9 +13162,10 @@
   }
   function obHoldOpt(p,C,ob){
     const d=C.presser, pk=((!d||C.prD>110)?0.99:clamp(0.62+0.5*(duelOdds(strengthOf(p),strengthOf(d))-0.5)+statLerp(statOf(p,'dribbling',P.dribbling.val),-0.05,0.08),0.35,0.95))*(wonIt(p,C)?WON_HOLD:1)*obTwoK(p,C,OB_TWO_HOLD);   // (v322: two of them on him -- obTwoK; Strength: the cushion; v320: not set for it, just after he's won it)
-    const held=simNow-ob.since, cost=0.0005+C.vHere*(0.05+0.2*clamp(held/2.5,0,1))+0.004*Math.max(0,held-3);   // the longer he holds it, the more of the chance goes -- and in the end he has to do something
-    const v=C.vHere*C.M.hold;
-    return {kind:'hold', key:'h', P:pk, v, loss:C.lossHere, ev:pk*v-(1-pk)*C.lossHere-cost};
+    const held=simNow-ob.since, up=obTerrOn(p.team)?obHoldUp(p,C,held):0;   // (v324: holding it up while they come -- see TERR_HOLD)
+    const cost=0.0005+C.vHere*(0.05+0.2*clamp(held/2.5,0,1)*(1-TERR_HOLD[1]*up))+0.004*Math.max(0,held-3);   // the longer he holds it, the more of the chance goes -- and in the end he has to do something
+    const v=C.vHere*C.M.hold*(1+TERR_HOLD[2]*up);
+    return {kind:'hold', key:'h', P:pk, v, loss:C.lossHere, ev:pk*v-(1-pk)*C.lossHere-cost, up};
   }
   function obClearOpt(p,C){
     if(!C.own3||C.prD>100) return null;

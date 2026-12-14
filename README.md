@@ -4637,6 +4637,21 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v324: keeping the ground (the lab's G; off in the game).** TERR_ON false, read through obTerrOn(team) (the lab
+  patches it to its switch). obTerrAt(u): the lowest a ball back may go for a spell with the ball that's got as far as
+  u: none in his own half, u less TERR[0] m at halfway shrinking to TERR[1] m at the line of their third, and from
+  their third on that line less TERR[1] m. Metres are the pitch's (MK), not OBM. obTerrHi(p,C), set as C.hi in obCtx
+  when it's on: the furthest up this spell (terrHi; a new spell when theirs have had it since, or 3 s off it), reset to
+  where he is once the ball's dropped below its line, so three short balls back are as far back as one long one and a
+  side pushed back builds again from there. obPassOpt: a ball back (fwdD under -3 m) below obTerrFloor(C) loses
+  C.vHere x obTerrCut (TERR[2] a metre below the line, at most TERR[3]; with two on him, C.pr2 under OB_BOXED[1] m,
+  TERR[4] of that: one man within 4 m, C.boxed, is nearly every pass the computer plays), and OB_AGGR.backOut is
+  skipped (the line does its job); a ball from outside their third into it is worth TERR_IN more. obCarryOpts: the
+  same for a run into their third, and the same cut for a run back below the line. obHoldUp(p,C,held), from where he is: in their half, under TERR_HOLD[0] s
+  and without a second man within OB_TWO[0], the share of the side's men (the back line aside) TERR_LAG m or more
+  behind the ball, all of it for a forward, half for anyone else; obHoldOpt takes TERR_HOLD[1] x that off the time
+  part of its cost, is worth TERR_HOLD[2] x it more, and returns it as o.up (the lab counts a hold-up when one is
+  picked). classic-ground.mjs reads it off scenes with the switch both ways.
 - **v323: the overlap kept.** ovKeep(q), in teamPlan after ovOut: a man already going (S.last) keeps his run while c
   (heldBy()||gkHold) is another MID or ATT, whatever the slot (DM, AM, WM, CM, STK, W), the ball at or past resetLine
   and not out wide on the far side (|B.y-YC| over FH*0.17 opposite wideSide(q)). The run's test is ovKeep(q) or the old
