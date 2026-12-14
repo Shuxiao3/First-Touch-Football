@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **QUICK SUBS AT THE END OF THE TEAM SHEET'S STRIP (v316).**
+  - QUICK SUBS sits at the right end of the Team sheet's strip, past the bench and the men not taken, reading how many
+    are planned (0 OF 3). A tap pops up the three; + ADD lets you pick the pair right there on the same pitch, and while
+    you pick the chip lights up as ✕ STOP. No more hopping between TACTICS and the Team sheet.
+  - TACTICS' plan under the pitch is SHAPE and WIDTH side by side with STYLE across both.
+  - On phones 700 px wide or less the strip's hint is left out, so the men have the room.
 - **THE TEAM SHEET FOR YOUR MEN, TACTICS FOR THE PLAN; FORMATIONS THAT FIT (v315).**
   - **Two tabs: TEAM SHEET and TACTICS.** The Team sheet is your men alone: the nine on the pitch, and under it the bench
     and the men not taken in one strip (no SQUAD / PLAN switch). The Instructions tab is now TACTICS, and under its pitch,
@@ -4452,6 +4458,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v316: QUICK SUBS on the Team sheet.** mgSheetTab's .shDock is .shDockW (flex 1, .shDockL inside) then .shDkQs (flex
+  0 0 118px): one .shCh, data-mg shqs reading N OF SUB_MAX with ▲, or in qpMode lit (.on), data-mg qpmode, ✕ STOP (the
+  in-strip .shDkStop gone). The strip's note shows only out of qpMode, hidden under max-width 700px. shPlanHtml(d,ph)
+  takes no qm and returns SHAPE, WIDTH, STYLE (STYLE's .shChW grid-column 1 / -1). mgInsTab draws no shQsPopHtml; the
+  pop-ups are the Team sheet's alone. MGUI.qpFrom gone: qpat stays on the tab, gpSelTap's pairing sets MGUI.shQs on
+  'plan', qpmode just clears it. Tests: classic-qsubs (the chip in the dock, the flow on the Team sheet), manager-sheet
+  (three chips; the dock's one chip; ✕ STOP lit on it), manager-pages (QUICK SUBS@end), classic-ui (the chip right of
+  the strip, on screen, 80x44 or more).
 - **v315: TACTICS, the plan's chips, the card's rail, the pitch fit.** MG_BLDGS.plan.tabs ['Team sheet','Tactics'];
   paintBuilding renders mgInsTab for 'Tactics'. mgSheetTab's dock is .shDock > .shDockW > .shDockL alone (no .shSeg2;
   MGUI.shDock unused). shPlanHtml(d,ph,qm): .shPlan (absolute, bottom 6, 70 high, z 7, opposite .shSheet) > .shChips,
