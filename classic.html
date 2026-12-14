@@ -2789,6 +2789,7 @@
   #bpBody .shI .shPlan{ position:absolute; bottom:6px; height:70px; z-index:7; }   /* (v315: the plan's chips where the card leaves the bottom free) */
   #bpBody .shI.def .shPlan{ left:6px; right:calc(max(42%, 300px) + 12px); } #bpBody .shI.atk .shPlan{ right:6px; left:calc(max(42%, 300px) + 12px); }
   #bpBody .shI .shPlan .shChips{ height:100%; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #bpBody .shI .shPlan .shChW:nth-child(3){ grid-column:1 / -1; }   /* (v316: STYLE across both, QUICK SUBS gone to the Team sheet) */
   #bpBody .shI .shRlP{ position:absolute; left:14px; right:14px; top:4px; height:28px; border-radius:2px; background:repeating-linear-gradient(90deg,#3e9a3c 0 10%,#47a845 10% 20%);
     box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 0 1.5px var(--ol); }
   #bpBody .shI .shRlH{ position:absolute; left:50%; top:0; bottom:0; width:1.5px; margin-left:-.75px; background:rgb(255 255 255 / .8); }
@@ -2909,7 +2910,9 @@
   #bpBody .shP .shDkLbl.nt{ margin-left:8px; }
   #bpBody .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
   #bpBody .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
-  #bpBody .shP .shDkStop{ flex:none; align-self:center; height:34px; min-height:34px; margin:0 6px 0 10px; padding:0 12px !important; font-size:12px; }
+  #bpBody .shP .shDkQs{ flex:0 0 118px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it) */
+  #bpBody .shP .shDkQs .shCh{ padding:0 10px; }
+  @media (max-width:700px){ #bpBody .shP .shDkNote{ display:none; } }   /* (v316: a narrow phone -- the hint would be cut at the strip's edge; the men and QUICK SUBS first) */
   #bpBody .shP .shDockL{ height:100%; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
   #bpBody .shP .shDockL::-webkit-scrollbar{ display:none; }
   #bpBody .shP .shDockW.more::after{ content:'›'; position:absolute; right:0; top:0; bottom:0; width:20px; display:flex; align-items:center; justify-content:flex-end; padding-right:2px; pointer-events:none;
@@ -24073,15 +24076,17 @@
     const nB=Math.max(0,nb-n8), nO=Math.max(0,L.length-nb), lbl=(t,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+t+'</span><b>'+n+'</b></span>';
     let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
     lst+=lbl('NOT TAKEN',nO,'nt'); for(let k=nb;k<L.length;k++) lst+=tile(k,null); if(!nO) lst+='<span class="shDkNone">EVERYONE’S IN</span>';
-    lst+=qm?'<button class="mgBtn shDkStop" data-mg="qpmode" aria-label="stop planning a quick sub">✕ STOP</button>'
-      :'<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
-    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div></div>';
+    if(!qm) lst+='<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
+    // (v316) QUICK SUBS at the strip's end, where the two men are picked (v315 under the TACTICS pitch): the three in a
+    // pop-up; ✕ STOP, lit, while one is being planned
+    const qs='<div class="shDkQs"><button class="shCh'+(qm?' on':'')+'" '+(qm?'data-mg="qpmode" aria-label="stop planning a quick sub"':'data-mg="shqs"')+'><span class="shChT"><i>QUICK SUBS</i><b>'+(qm?'✕ STOP':plans.length+' OF '+SUB_MAX)+'</b></span>'+(qm?'':'<span class="shChI">▲</span>')+'</button></div>';
+    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>'+qs+'</div>';
     // a pop-up over it all: a quick sub's (when it's suggested), the three quick subs, or a man's card
     if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
     let pop=shQsPopHtml(d,qm);
     if(!pop&&MGUI.shCard!=null&&!qm) pop=shCardHtml(d,MGUI.shCard);
     return '<div class="tacB1 tacMt tplPage shT shP"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+dock+'</div>'+pop+'</div>'; }
-  // (v315) THE QUICK SUBS' POP-UPS, over either tab: one being set (qpPopHtml: when the match suggests it), or the three
+  // (v315) THE QUICK SUBS' POP-UPS (v316: the Team sheet's): one being set (qpPopHtml: when the match suggests it), or the three
   function shQsPopHtml(d,qm){ const plans=qpPlans(d), R=d.roster, byId=id=>R.find(p=>p.id===id);
     const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
     if(MGUI.qpEdit!=null&&plans[MGUI.qpEdit]) return qpPopHtml(d,MGUI.qpEdit,plans[MGUI.qpEdit],tagN);
@@ -24095,14 +24100,13 @@
       +'<div class="shQsList">'+qs+'</div><div class="gpPopFoot"><button class="tplBtn pri" data-mg="shqsx">DONE</button></div></div></div>';
     return pop; }
   // (v315) THE PLAN, under the pitch on TACTICS where the side's free (v313-v314 the Team sheet dock's PLAN): SHAPE, WIDTH
-  // and STYLE, each a menu, and QUICK SUBS -- the shape and width the ones of the side the card shows (WITH BALL or WITHOUT).
-  // (v313's SHOWING and INSTRUCTIONS chips gone: the card has both)
-  function shPlanHtml(d,ph,qm){ const plans=qpPlans(d), form=ph==='def'?d.formDef:d.formation;
+  // and STYLE, each a menu -- the shape and width the ones of the side the card shows (WITH BALL or WITHOUT). (v313's
+  // SHOWING and INSTRUCTIONS chips gone: the card has both; v316 QUICK SUBS gone to the Team sheet's strip)
+  function shPlanHtml(d,ph){ const form=ph==='def'?d.formDef:d.formation;
     const wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1];
     const chip=(lbl,val,attr,ic,on)=>'<button class="shCh'+(on?' on':'')+'" '+attr+'><span class="shChT"><i>'+lbl+'</i><b>'+val+'</b></span>'+(ic?'<span class="shChI">'+ic+'</span>':'')+'</button>';
     const drop=(k,lbl,val)=>'<span class="tbDropW shChW">'+chip(lbl,val,'data-tdrop="'+k+'"','▲',tacDrop===k)+(tacDrop===k?tbMenuHtml(d,ph):'')+'</span>';
-    return '<div class="shPlan"><div class="shChips">'+drop('form','SHAPE',form)+drop('width','WIDTH',wl)+drop('style','STYLE',sl)
-      +(qm?chip('QUICK SUBS','✕ STOP','data-mg="qpmode" aria-label="stop planning a quick sub"','',true):chip('QUICK SUBS',plans.length+' OF '+SUB_MAX,'data-mg="shqs"','▲'))+'</div></div>'; }
+    return '<div class="shPlan"><div class="shChips">'+drop('form','SHAPE',form)+drop('width','WIDTH',wl)+drop('style','STYLE',sl)+'</div></div>'; }
   // SHAPE, WIDTH or STYLE a step on (dir 1) or back (-1), round from the last to the first
   function sheetStep(d,k,dir){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk', wrap=(n,i)=>((i%n)+n)%n;
     if(k==='form'){ const all=Object.keys(FORMS).filter(f=>!(ph==='def'?ATK_ONLY:DEF_ONLY).includes(f)), i=all.indexOf(ph==='def'?d.formDef:d.formation); setCareerForm(d,ph,all[wrap(all.length,i+dir)]); return; }
@@ -24250,12 +24254,11 @@
       +lk.map(k=>'<b class="shRlTg '+(k==='dl'?'l':k==='loe'?'r':'c')+(nk===k?' y':'')+'" data-shrail-k="'+k+'" style="left:'+rp(o[k])+'">'+tiTagTxt(k,o[k])+' ⇆</b>').join('')+'</div></div>';
     const kit=careerKit(d), sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
     const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-ctphase="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-ctphase="def">WITHOUT</button></div>';
-    const qm=!!MGUI.qpMode;   // (v315: the plan under the pitch, where the card leaves it free -- shPlanHtml)
     return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+'"><div class="tbMain tplBox">'
       +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(d,o,ph,nk)+'</div>'
-      +shPlanHtml(d,ph,qm)
+      +shPlanHtml(d,ph)   // (v315: the plan under the pitch, where the card leaves it free)
       +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" data-tab="Team sheet" aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div>'+rail+'</div>'
-      +'</div>'+shQsPopHtml(d,qm)+'</div>'; }
+      +'</div></div>'; }   // (v316: the quick subs' pop-ups the Team sheet's alone)
   // (a line being dragged: the pitch, the rail and the rows drawn again where they are)
   function shInsLive(d){ const box=document.querySelector('#bpBody .shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=mgInsTab(d);
     const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), rl=box.querySelector('.shRail'), rl2=t.querySelector('.shRail'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
@@ -24277,7 +24280,7 @@
     if(MGUI.qpMode){ const side=k>0&&k<n8?'xi':k>=n8&&k<nb&&p.role!=='GK'?'bench':null;
       if(!side){ showNote(k===0?'Not your keeper: a man of the eight on the pitch.':k>=nb?surname(p.name)+' isn’t on the bench.':'Not a keeper: one of the bench.','var(--warn)'); return; }
       const sel=MGUI.qpSel; if(!sel||sel.side===side){ MGUI.qpSel=sel&&sel.id===p.id?null:{side,id:p.id}; rerenderOffice(); return; }
-      const off=side==='xi'?p.id:sel.id, on=side==='bench'?p.id:sel.id; qpPairAt(d,off,on,qpTarget(d)); MGUI.qpMode=false; MGUI.qpSel=null; MGUI.qpAt=null; if(curBldg==='plan'){ if(MGUI.qpFrom) curTab.plan=MGUI.qpFrom; MGUI.shQs=true; } MGUI.qpFrom=null; mgSave(d); rerenderOffice(); return; }   // (v312: the three show again, the new one in them)
+      const off=side==='xi'?p.id:sel.id, on=side==='bench'?p.id:sel.id; qpPairAt(d,off,on,qpTarget(d)); MGUI.qpMode=false; MGUI.qpSel=null; MGUI.qpAt=null; if(curBldg==='plan') MGUI.shQs=true; mgSave(d); rerenderOffice(); return; }   // (v312: the three show again, the new one in them)
     selTap(d,k); }
   // the pair into row k of the plan (each man out of any other row he was in)
   function qpPairAt(d,off,on,k){ const plans=qpPlans(d), keep=plans[k]&&plans[k].off===off&&plans[k].on===on?plans[k]:null, rest=plans.filter((x,i)=>i!==k&&x.off!==off&&x.on!==on);
@@ -26232,9 +26235,8 @@
         const err=qpPair(d,side==='xi'?id:sel.id,side==='bench'?id:sel.id); MGUI.qpSel=null; if(err) say(err); break; }
       case 'qpdel': { const plans=qpPlans(d); plans.splice(+ds.k,1); d.qsubs=plans; MGUI.qpSel=null; MGUI.qpEdit=null; break; }
       // (v274) GAMEPLAN's quick subs: + to plan one (✕ to stop), a row's pop-up and what's in it
-      case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; MGUI.shQs=null; if(!MGUI.qpMode&&MGUI.qpFrom){ curTab.plan=MGUI.qpFrom; MGUI.qpFrom=null; } break;
-      case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; MGUI.shQs=null;
-        if(MGUI.qpMode&&curBldg==='plan'&&curTab.plan==='Tactics'){ MGUI.qpFrom='Tactics'; curTab.plan='Team sheet'; } break; }   // (v315: from TACTICS, to the Team sheet for the two men, then back)   // (v311: an empty tile, that one planned; v312: the pop-up gives way to the pitch)
+      case 'qpmode': MGUI.qpMode=!MGUI.qpMode; MGUI.qpSel=null; MGUI.qpAt=null; MGUI.selPick=null; MGUI.shQs=null; break;
+      case 'qpat': { const k=Math.min(+ds.k,qpPlans(d).length); if(MGUI.qpMode&&qpTarget(d)===k){ MGUI.qpMode=false; MGUI.qpAt=null; } else { MGUI.qpMode=true; MGUI.qpAt=k; } MGUI.qpSel=null; MGUI.selPick=null; MGUI.shQs=null; break; }   // (v315: from TACTICS it hopped to the Team sheet and back; v316 QUICK SUBS is on it)   // (v311: an empty tile, that one planned; v312: the pop-up gives way to the pitch)
       case 'shdock': MGUI.shDock=ds.v==='plan'?'plan':'squad'; tacDrop=null; break;   // (v313: SQUAD or PLAN -- v311 to v312 the dock had BENCH or NOT TAKEN, a row held over the other half opening it)
       case 'qpclose': MGUI.qpEdit=null; break;
       case 'qpstay': return;   // (a tap in the pop-up off its buttons: it stays)
@@ -26320,7 +26322,7 @@
   document.getElementById('careerHub').addEventListener('click',e=>{
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){
-      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpFrom:null,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null,shQs:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
+      if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null,shQs:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
     if(e.target.closest('#bpMsg')){ document.getElementById('bpMsg').classList.remove('on'); return; }
     const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; paintBuilding(); return; }
     const cd=e.target.closest('[data-cside]'); if(cd){ cardSide=cd.dataset.cside; paintBuilding(); return; }

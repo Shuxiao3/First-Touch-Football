@@ -69,15 +69,15 @@ await back();
 p = await rail('plan');
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { parts:['.shP .shPf .shField','.shP .shStrip [data-mg="best8"]','.shP .shDock .shDockL'].map(q=>!!B.querySelector(q)).join(),
   seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), men:B.querySelectorAll('.shPf .shTile.pc').length }; })()`);
-r.chips = await K(`document.querySelectorAll('#bpBody .shCh').length`);
-ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Tactics' && p.on === 'Team sheet' && r.parts === 'true,true,true' && r.seg === '' && r.men === 9 && r.chips === 0,
-  'GAMEPLAN (v311; the pitch v312): Team sheet and TACTICS (v315; Instructions before), the Team sheet first, the men alone -- the nine on the pitch, BEST 9 over it, the bench and the men not taken under it (v315: no SQUAD / PLAN switch, no chips) -- ' + p.tabs + ' ' + JSON.stringify(r));
+r.chips = await K(`[...document.querySelectorAll('#bpBody .shCh')].map(c=>c.querySelector('.shChT i').textContent+(c.closest('.shDkQs')?'@end':'')).join()`);
+ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Tactics' && p.on === 'Team sheet' && r.parts === 'true,true,true' && r.seg === '' && r.men === 9 && r.chips === 'QUICK SUBS@end',
+  'GAMEPLAN (v311; the pitch v312): Team sheet and TACTICS (v315; Instructions before), the Team sheet first, the men alone -- the nine on the pitch, BEST 9 over it, the bench and the men not taken under it (v315: no SQUAD / PLAN switch), QUICK SUBS at the strip\'s end its one chip (v316) -- ' + p.tabs + ' ' + JSON.stringify(r));
 await page.click('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(150);
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { head:(B.querySelector('.shI .shShHd > span')||{}).textContent, seg:[...B.querySelectorAll('.shI .shShSeg .tplSegB')].map(n=>n.textContent).join('|'), rows:B.querySelectorAll('.shI .shTi').length,
   pitch:!!B.querySelector('.shI .shPf .shField'), dots:B.querySelectorAll('.shI .shPf .shDot').length, tiles:B.querySelectorAll('.shI .shTile').length, old:B.querySelectorAll('.tiPitch').length,
   chips:[...B.querySelectorAll('.shI .shPlan .shCh .shChT i')].map(n=>n.textContent).join(), rail:!!B.querySelector('.shI .shSheet .shRail') }; })()`);
-ok(r.head === 'INSTRUCTIONS' && r.seg === 'WITH BALL|WITHOUT' && r.rows >= 5 && r.pitch && r.dots === 9 && !r.tiles && !r.old && r.chips === 'SHAPE,WIDTH,STYLE,QUICK SUBS' && r.rail,
-  'GAMEPLAN\'s TACTICS (v313 Instructions): the pitch with the nine as dots, the INSTRUCTIONS card over half of it, WITH BALL or WITHOUT, the lines\' rail in it; under the pitch SHAPE, WIDTH, STYLE and QUICK SUBS (v315) -- ' + JSON.stringify(r));
+ok(r.head === 'INSTRUCTIONS' && r.seg === 'WITH BALL|WITHOUT' && r.rows >= 5 && r.pitch && r.dots === 9 && !r.tiles && !r.old && r.chips === 'SHAPE,WIDTH,STYLE' && r.rail,
+  'GAMEPLAN\'s TACTICS (v313 Instructions): the pitch with the nine as dots, the INSTRUCTIONS card over half of it, WITH BALL or WITHOUT, the lines\' rail in it; under the pitch SHAPE, WIDTH and STYLE (v315; QUICK SUBS there till v316) -- ' + JSON.stringify(r));
 await back();
 p = await rail('train');
 r = await K(`(()=>({ head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);

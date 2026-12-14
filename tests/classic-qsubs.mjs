@@ -154,11 +154,11 @@ await pc.waitForSelector('#mgrMaker.on', { timeout: 4000 }); await pc.fill('#mgN
 await pc.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await pc.waitForSelector('#careerHub.show', { timeout: 8000 }); await pc.waitForTimeout(300);
 if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="answer"]'); await pc.waitForTimeout(40); await pc.click('#storyModal [data-st="phone"]'); await pc.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 // (v274) GAMEPLAN's Selection, v311 its Team sheet, v312 its pitch: the nine on it, THE BENCH in the dock under it, QUICK SUBS a
-// chip there popping up the three (v315: the chip under the pitch on TACTICS; + ADD takes you to the Team sheet for the two
-// men, and back). + ADD and a man of each (the pitch and the bench, either first) into the next free one, the three popping up again; a quick sub tapped, its
+// chip there popping up the three (v316: at the end of the Team sheet's strip; v315 under the pitch on TACTICS, + ADD taking
+// you over to the Team sheet for the two men and back). + ADD and a man of each (the pitch and the bench, either first) into the next free one, the three popping up again; a quick sub tapped, its
 // pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF (v315: AUTO, a switch beside EITHER / BOTH on top),
 // REMOVE, DONE (no CHANGE); a row moved, the order changed
-await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Tactics")'); await pc.waitForTimeout(120);   // (v315: TACTICS, the plan's chips under its pitch; v311-v314 the Team sheet; Selection before)
+await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v316: the Team sheet, QUICK SUBS at its strip's end; v315 TACTICS; v311-v314 the Team sheet; Selection before)
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
   rows: [...document.querySelectorAll('#bpBody .shQsPop .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
   head: (document.querySelector('#bpBody .shQsPop .gpPopHd b') || {}).textContent || '', chip: (document.querySelector('#bpBody .shCh[data-mg="shqs"] b') || {}).textContent || '',
@@ -188,10 +188,11 @@ await tapXi(1); const Tl = await tab(); await tapB(0); const T1 = await tab();
 await plus(); await tapB(1); const Tb = await tab(); await tapXi(4); const T2 = await tab();
 await plus(); await tapXi(6); await tapB(3); const T4 = await tab();
 info('Team sheet, quick subs: ' + JSON.stringify({ T0: { head: T0.head, xi: T0.xi, bench: T0.bench, rows: T0.rows }, Tm: { can: Tm.can, at: Tm.at }, T1: T1.rows, T2: T2.rows, T4: T4.rows }));
-ok(noSubs && C0.on === 'Tactics' && C0.chip === '0 OF 3' && !C0.head && T0.head === '0 OF 3' && T0.rows.join() === '-,-,-' && !T0.mode,
-  'no Subs tab: QUICK SUBS a chip under the pitch on GAMEPLAN\'s TACTICS (v315; the Team sheet\'s dock v312-v314, a list under the bench v311), 0 OF 3; tapped, the three pop up to fill');
-ok(Tm.on === 'Team sheet' && Tm.xi === 9 && Tm.bench === 5 && Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && T1.on === 'Tactics' && !T1.mode && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === '1 OF 3' && T1.rows[0] !== '-',
-  '+ ADD: over to the Team sheet (v315), the nine on the pitch and THE BENCH\'s five in the dock, the eight and the bench\'s four lit to pick (its keeper not), the first to plan; a man on the pitch then one on the bench: paired into it, back on TACTICS with the three up again (' + T1.rows[0] + ')');
+const inDock = !!(await pc.$('#bpBody .shDock .shDkQs .shCh[data-mg="shqs"]'));
+ok(noSubs && C0.on === 'Team sheet' && inDock && C0.chip === '0 OF 3' && !C0.head && T0.head === '0 OF 3' && T0.rows.join() === '-,-,-' && !T0.mode,
+  'no Subs tab: QUICK SUBS a chip at the end of the Team sheet\'s strip (v316; under TACTICS\' pitch v315, the dock\'s PLAN v312-v314, a list under the bench v311), 0 OF 3; tapped, the three pop up to fill');
+ok(Tm.on === 'Team sheet' && Tm.xi === 9 && Tm.bench === 5 && Tm.mode && !Tm.head && Tm.can === '8/4' && gkNo && Tm.at === 0 && Tl.off === 1 && T1.on === 'Team sheet' && !T1.mode && T1.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }]) && T1.head === '1 OF 3' && T1.rows[0] !== '-',
+  '+ ADD: the nine on the pitch and THE BENCH\'s five in the dock, the eight and the bench\'s four lit to pick (its keeper not), the first to plan, the chip ✕ STOP; a man on the pitch then one on the bench: paired into it, the three up again, still on the Team sheet (v316; v315 over from TACTICS and back) (' + T1.rows[0] + ')');
 ok(Tb.lit === 1 && T2.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }]) && T4.head === '3 OF 3' && !T4.rows.includes('-') && T4.chip === '3 OF 3'
    && T4.plan === JSON.stringify([{ off: ids.x[1], on: ids.b[0] }, { off: ids.x[4], on: ids.b[1] }, { off: ids.x[6], on: ids.b[3] }]),
   '...the bench first, then the pitch: just the same, into the next free one; a third, and no + ADD left (' + T4.chip + ')');
@@ -219,9 +220,8 @@ const T6 = await tab();
 ok(T6.plan === JSON.stringify([qp2, { off: ids.x[1], on: ids.b[0] }]) && !T6.pop, 'QS2 carried onto QS1: they change order, the pop-up not opened by it');
 // (v313) the three put away, the Team sheet's dock: the two men on the bench in a quick sub marked so
 { const dn = await pc.$('#bpBody .shQsPop .gpPopFoot [data-mg="shqsx"]'); if(dn){ await dn.click(); await pc.waitForTimeout(80); }
-  await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(100); const Tq = await tab();
-  ok(Tq.paired === 2 && !(await pc.$('#bpBody .shCh')), 'v313: the Team sheet\'s dock marks the two men on the bench in a quick sub (' + Tq.paired + '); v315 no chips on it, the men alone');
-  await pc.click('#bldgPanel .bpTab:text-is("Tactics")'); await pc.waitForTimeout(100); }
+  const Tq = await tab(), chs = await pc.$$eval('#bpBody .shCh', cs => cs.map(c => c.dataset.mg || c.dataset.tdrop).join());
+  ok(Tq.paired === 2 && chs === 'shqs', 'v313: the Team sheet\'s dock marks the two men on the bench in a quick sub (' + Tq.paired + '); v316 QUICK SUBS the one chip on it (' + chs + ')'); }
 // for the match: QS1 with no when (first on the list from the kick-off), QS2 past 60 minutes only
 await pop(0); await mg('qpst'); await mg('qpmn'); await mg('qpclose'); await pop(1); await mg('qpmn'); await mg('qpclose');
 const plan = await pc.evaluate(() => JSON.stringify(__MG.d.qsubs));

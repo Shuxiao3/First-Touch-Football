@@ -4,7 +4,7 @@
 // face in a ring that shows his fitness, his rating on the shoulder, his position and name on a plate under it). Over the
 // far stand: what a tap or a carry does, how many are under 85%, BEST 9. Under it the dock: the bench and the men not taken
 // side by side in one strip that scrolls sideways (v313-v314: that was SQUAD, beside PLAN's six chips; v315 the Team sheet
-// is the men alone, the plan on TACTICS: SHAPE, WIDTH, STYLE -- menus, opening up -- and QUICK SUBS, the three popped up). A man
+// is the men alone, the plan on TACTICS: SHAPE, WIDTH, STYLE -- menus, opening up; v316 QUICK SUBS, the three popped up, at the strip's end). A man
 // tapped: his card pops up, every stat showing. A man carried: the rest show the swap, and held over one his own place
 // shows who'd take it; put down, the two change places (a man not taken onto a bench man too). WITHOUT, two of the nine
 // swapped change only where they defend. TACTICS (v313 INSTRUCTIONS): the pitch again, the nine as numbered dots; the sheet over
@@ -52,6 +52,7 @@ const tileOf = k => '#bpBody .shTile[data-k="' + k + '"]';
 const tabTo = async t => { if(!(await page.$(`#bpTabs .bpTab.on[data-tab="${t}"]`))){ await page.click(`#bpTabs .bpTab[data-tab="${t}"]`); await page.waitForTimeout(150); } };
 const tabOn = () => page.$eval('#bpTabs .bpTab.on', e => e.textContent);
 const chip = async sel => { await tabTo('Tactics'); await page.click(sel); };   // (v315: the plan's chips under TACTICS' pitch; v313-v314 the Team sheet dock's PLAN)
+const qsChip = () => page.evaluate(() => { const c = document.querySelector('#bpBody .shDock .shDkQs .shCh'); return c ? c.querySelector('.shChT i').textContent + ' ' + c.querySelector('.shChT b').textContent : null; });   // (v316) QUICK SUBS at the Team sheet strip's end
 const nine = () => page.$$eval('#bpBody .shPf .shTile.pc', ts => ts.map(t => { const r = t.getBoundingClientRect(), q = s => (t.querySelector(s) || {}).textContent;
   return { k: +t.dataset.k, ri: +t.dataset.ri, o: q('.shTO'), pos: q('.shTP'), nm: q('.shTN'), face: !!t.querySelector('img.shFace'), bar: (t.querySelector('.shCond i') || { style: {} }).style.width,
     x: r.left + r.width / 2, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
@@ -74,14 +75,14 @@ const strip = await page.evaluate(() => { const q = s => document.querySelector(
 ok(strip.tip === 'TAP FOR HIS CARD · DRAG TO SWAP' && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: TAP FOR HIS CARD · DRAG TO SWAP, "2 UNDER 85%" (those two ringed), BEST 9 (' + JSON.stringify(strip) + ')');
 const chips = async () => { await tabTo('Tactics'); return page.$$eval('#bpBody .shPlan .shChips .shCh', cs => cs.map(c => c.querySelector('.shChT i').textContent + ' ' + c.querySelector('.shChT b').textContent)); };
 let ch = await chips();
-ok(ch.join('|') === 'SHAPE 3-3-2|WIDTH BALANCED|STYLE BALANCED|QUICK SUBS 0 OF 3', 'the plan\'s four chips, under TACTICS\' pitch (v315; the Team sheet dock\'s six v313-v314, SHOWING and INSTRUCTIONS gone) (' + ch.join(', ') + ')');
+ok(ch.join('|') === 'SHAPE 3-3-2|WIDTH BALANCED|STYLE BALANCED', 'the plan\'s three chips, under TACTICS\' pitch (v316: QUICK SUBS gone to the Team sheet; v315 four; the Team sheet dock\'s six v313-v314) (' + ch.join(', ') + ')');
 await tabTo('Team sheet');
 const dock = await K(`(()=>{ const d=CAREER.data, l=d.lineup, L=selList(l), n8=1+l.atk.length, nb=Math.min(L.length,n8+BENCH_N);
-  return { seg:document.querySelectorAll('#bpBody .shSeg2, #bpBody .shCh').length, want:0,
+  return { seg:document.querySelectorAll('#bpBody .shSeg2, #bpBody .shCh').length, want:1, qs:(c=>c?c.dataset.mg+' '+c.textContent:'')(document.querySelector('#bpBody .shDock > .shDkQs:last-child .shCh')),
     lbl:[...document.querySelectorAll('#bpBody .shDockL .shDkLbl')].map(e=>e.textContent).join('|'), wl:'BENCH'+(nb-n8)+'|NOT TAKEN'+(L.length-nb),
     ks:[...document.querySelectorAll('#bpBody .shDockL .shTile.bn')].map(e=>+e.dataset.k).join(), wk:Array.from({length:L.length-n8},(_,i)=>n8+i).join(),
     order:[...document.querySelectorAll('#bpBody .shDockL > *')].map(e=>e.classList.contains('shDkLbl')?e.textContent.replace(/[0-9]/g,''):e.dataset.k).join() }; })()`);
-ok(dock.seg === dock.want && dock.lbl === dock.wl && dock.ks === dock.wk && /^BENCH,(\d+,)+NOT TAKEN,\d+/.test(dock.order), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch, no chips -- the men alone (' + JSON.stringify(dock) + ')');
+ok(dock.seg === dock.want && dock.qs === 'shqs QUICK SUBS0 OF 3▲' && dock.lbl === dock.wl && dock.ks === dock.wk && /^BENCH,(\d+,)+NOT TAKEN,\d+/.test(dock.order), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch; v316 the one chip QUICK SUBS 0 OF 3 at the strip\'s end (' + JSON.stringify(dock) + ')');
 
 // --- A MAN TAPPED: HIS CARD POPS UP, EVERY STAT SHOWING (v312, the canvas's F2) -----------------------------------------------------
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), def:l.def.map(id), bench:l.bench.map(id) }; })()`);
@@ -193,25 +194,24 @@ ok(after.bench.slice(0, BN).includes(nt.id) && !after.bench.slice(0, BN).include
   ok(!op.seg && op.men > 0 && !op.chips, 'a man of the nine carried: the dock\'s men there to drop him on (v315: always -- v313-v314 PLAN turned to SQUAD) (' + JSON.stringify(op) + ')'); }
 
 // --- QUICK SUBS: THE CHIP, THE THREE, AN EMPTY ONE ----------------------------------------------------------------------------------
-await chip('#bpBody .shCh[data-mg="shqs"]'); await page.waitForTimeout(120);
+await tabTo('Team sheet'); await page.click('#bpBody .shDkQs .shCh[data-mg="shqs"]'); await page.waitForTimeout(120);   // (v316 on the Team sheet; v315 under TACTICS' pitch)
 const qp0 = await page.evaluate(() => ({ pop: !!document.querySelector('#bpBody .shQsPop'), empty: document.querySelectorAll('#bpBody .shQsPop .shQs.empty').length, head: document.querySelector('#bpBody .shQsPop .gpPopHd b').textContent }));
 ok(qp0.pop && qp0.empty === 3 && qp0.head === '0 OF 3', 'QUICK SUBS tapped: the three pop up, each + ADD (' + JSON.stringify(qp0) + ')');
 await page.click('#bpBody .shQs.empty >> nth=1'); await page.waitForTimeout(120);
 const qp = await K(`({m:MGUI.qpMode, at:MGUI.qpAt, pop:!!document.querySelector('#bpBody .shQsPop'), tip:document.querySelector('#bpBody .shTip').textContent,
-  gk:document.querySelector('#bpBody .shTile[data-k="0"]').classList.contains('qpNo'), can:document.querySelectorAll('#bpBody .shTile.qpCan').length, stop:(document.querySelector('#bpBody .shDock [data-mg="qpmode"]')||{}).textContent, squad:document.querySelector('#bpTabs .bpTab.on').textContent==='Team sheet',
+  gk:document.querySelector('#bpBody .shTile[data-k="0"]').classList.contains('qpNo'), can:document.querySelectorAll('#bpBody .shTile.qpCan').length, stop:(document.querySelector('#bpBody .shDock .shDkQs .shCh.on[data-mg="qpmode"] b')||{}).textContent, squad:document.querySelector('#bpTabs .bpTab.on').textContent==='Team sheet',
   want:(()=>{ const d=CAREER.data, l=d.lineup, L=selList(l), n8=1+l.atk.length, nb=Math.min(L.length,n8+BENCH_N); return n8-1+L.slice(n8,nb).filter(ri=>d.roster[ri].role!=='GK').length; })()})`);
 ok(qp.m && qp.at === 0 && !qp.pop && qp.tip === 'ONE OF THE NINE, ONE OFF THE BENCH' && qp.gk && qp.can === qp.want && qp.stop === '✕ STOP' && qp.squad,
-  '+ ADD: planning the first, over on the Team sheet (v315: from TACTICS), the pop-up out of the way, the keepers not to be picked (the rest ringed), ✕ STOP at the dock\'s end (' + JSON.stringify(qp) + ')');
+  '+ ADD: planning the first on the Team sheet (v316: no hop; v315 from TACTICS), the pop-up out of the way, the keepers not to be picked (the rest ringed), the chip at the strip\'s end lit, ✕ STOP (' + JSON.stringify(qp) + ')');
 const kOn = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); for(let k=9;k<14;k++) if(d.roster[L[k]]&&d.roster[L[k]].role!=='GK') return k; return 9; })()`);
 await page.click(tileOf(8)); await page.waitForTimeout(100);
 ok(await page.$eval('#bpBody .shTip', e => e.textContent) === 'NOW THE OTHER MAN', 'one of the nine tapped: NOW THE OTHER MAN');
 await page.click(tileOf(kOn)); await page.waitForTimeout(150);
 const qs = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup); return { q:(d.qsubs||[]).map(x=>x.off+'>'+x.on), want:d.roster[L[8]].id+'>'+d.roster[L[${kOn}]].id, pop:!!document.querySelector('#bpBody .shQsPop'),
   tiles:[...document.querySelectorAll('#bpBody .shQsPop .shQs[data-qk]')].map(e=>e.textContent), tab:document.querySelector('#bpTabs .bpTab.on').textContent }; })()`);
-ok(qs.q.length === 1 && qs.q[0] === qs.want && qs.pop && qs.tiles.length === 1 && /▼.*▲/.test(qs.tiles[0]) && qs.tab === 'Tactics', 'then a man off the bench: the quick sub planned, back on TACTICS (v315) with the three up, its tile ▼ off ▲ on (' + JSON.stringify(qs) + ')');
+ok(qs.q.length === 1 && qs.q[0] === qs.want && qs.pop && qs.tiles.length === 1 && /▼.*▲/.test(qs.tiles[0]) && qs.tab === 'Team sheet', 'then a man off the bench: the quick sub planned, still on the Team sheet (v316; v315 back to TACTICS) with the three up, its tile ▼ off ▲ on (' + JSON.stringify(qs) + ')');
 await page.click('#bpBody .shQsPop [data-mg="shqsx"].tplBtn'); await page.waitForTimeout(100);
-ok(!(await page.$('#bpBody .shQsPop')) && (await chips())[3] === 'QUICK SUBS 1 OF 3', 'DONE: the pop-up shuts, the chip 1 OF 3');
-await tabTo('Team sheet');
+ok(!(await page.$('#bpBody .shQsPop')) && (await qsChip()) === 'QUICK SUBS 1 OF 3', 'DONE: the pop-up shuts, the chip 1 OF 3');
 ok((await page.$$eval('#bpBody .shTile .shTQ', e => e.map(x => x.textContent).join())) === 'QS1,QS1', 'the Team sheet: the man coming off and the man to come on, each tagged QS1');
 
 // --- TACTICS (v313 INSTRUCTIONS: the canvas's I2 and I3) ------------------------------------------------------------------------
