@@ -6669,7 +6669,7 @@
     const own=SKILL_SPRINT[m.kind]||SKILL_TAP[m.kind];               // (v276: at his own pace, a sprint's too -- the rest at his running pace at most)
     const sk={kind:m.kind,t:0,x0:p.x,y0:p.y,f,sp0:Math.min(sp,own?sprintSpeedOf(p):runSpeedOf(p)), pop:P.skCutPop.val*r, rbDist:P.skRainbowDist.val*r, r,
       q:clamp((k-0.62)/0.38,0,1.3)};                                  // (q: how quick his Dribbling has it, 0 at 1, 1 at 10 -- a V drag's, a drag turn's and an elastico's way out)
-    if(m.kind==='knock'){ sk.d=aheadOf(m.d||f,f,0); sk.T=P.skCutT.val/k; }
+    if(m.kind==='knock'){ sk.d=aheadOf(m.d||f,f,0); sk.T=P.skCutT.val/k; sk.v=m.v; sk.grace=m.grace; }   // (v322: v, grace -- the computer's knock and run, see obKnockRunOpt)
     else if(m.kind==='dragback'){ sk.d=behindOf(m.d||{x:-f.x,y:-f.y},f,0.3); sk.T=0.32/k; }
     else if(m.kind==='croq'||m.kind==='scroq'){ const d=m.d||right, along=d.x*f.x+d.y*f.y; let sx=d.x-f.x*along, sy=d.y-f.y*along, sl=Math.hypot(sx,sy);   // the sideways part of the L
       if(sl<0.2){ sx=right.x; sy=right.y; sl=1; } sk.side={x:sx/sl,y:sy/sl}; sk.D=P.skCroqDist.val*r; sk.T=P.skCroqT.val/k; }
@@ -6723,7 +6723,7 @@
       p.vx=f.x*sk.sp0; p.vy=f.y*sk.sp0; x+=p.vx*dt; y+=p.vy*dt; p.facing={x:f.x,y:f.y};
       bx=x+f.x*cd; by=y+f.y*cd;
       if(u>=1){ const d=sk.d, run=Math.max(0,sk.sp0*(d.x*f.x+d.y*f.y));
-        out={g:d,keep:Math.max(sk.sp0,runSpeedOf(p)*0.9),loose:{d,v:run+sk.pop,vz:0,grace:1.3,nt:0.4,auto:true,go:0.35}}; }   // (out of his reach a moment: a knock, not a touch)
+        out={g:d,keep:Math.max(sk.sp0,runSpeedOf(p)*0.9),loose:{d,v:sk.v!=null?sk.v:run+sk.pop,vz:0,grace:sk.grace||1.3,nt:0.4,auto:true,go:0.35}}; }   // (out of his reach a moment: a knock, not a touch)
     } else if(sk.kind==='dragback'){
       // he stops dead, rolls it back under his sole the way you flicked and turns to go with it
       p.vx=f.x*sk.sp0*(1-e); p.vy=f.y*sk.sp0*(1-e); x+=p.vx*dt; y+=p.vy*dt;
@@ -6897,8 +6897,8 @@
   // (ftRoundStep). Its push has as much again as it takes to get round him, or out to his side, so it ends up about as far
   // from him whichever way it's sent (FT_SIDE: where, out to that side, it used to start).
   const FT_SIDE=24, FT_ROUND_MIN=26, FT_ROUND_T=0.6;
-  function directionalTouch(p,s){
-    const a=ftAim.d; ftAim=null; if(!(s>=0)) s=1;
+  function directionalTouch(p,s,aim){   // (v322: aim -- the computer's own, see aiTouchAim; yours is ftAim's)
+    const a=aim||ftAim.d; if(!aim) ftAim=null; if(!(s>=0)) s=1;
     const up=ball.z>WAIST, z0=ball.z, bx=ball.x, by=ball.y, inSp=Math.hypot(ball.vx,ball.vy), floor=up?airKeepOf(p)*inSp:0, ivx=ball.vx, ivy=ball.vy;
     if(up) s=Math.min(s,AIR_CAP);                         // (above the waist: never perfect, see airKeepOf)
     own(p,dist(p,ball),true);                                // (v216: taken where it is)
@@ -6926,11 +6926,12 @@
     ball.dribEsc={p, t:simNow, dx:Math.cos(ang), dy:Math.sin(ang), ft:true};   // (v214: pushed into space -- he can't have it back till he's caught it up, as a touch of his that gets away: escaping -- and then only at his feet: FT_TAKE. It was his again as soon as it was in his reach, a fifth of a second on)
     if(up){ ball.x=bx; ball.y=by; ball.z=z0; ball.vz=20+40*(1-s); }   // off his chest or thigh, from where he met it
     if(hasPk(p,'maestro')){ if(PK('maestro').ground){ ball.z=1; ball.vz=0; } p.maestroT=simNow+PK('maestro').secs; }   // (v234: Maestro -- on the ground, and away)
-    if(LAB.on){ const off=Math.acos(clamp(Math.cos(ang)*a.x+Math.sin(ang)*a.y,-1,1))*180/Math.PI;   // (v212: the Trap Lab -- where you flicked it against where it went)
+    if(LAB.on&&!aim){ const off=Math.acos(clamp(Math.cos(ang)*a.x+Math.sin(ang)*a.y,-1,1))*180/Math.PI;   // (v212: the Trap Lab -- where you flicked it against where it went)
       labOnTouch(p,s,null,{sp:inSp,keep:out/Math.max(1,inSp),u:0,dx:inSp>1?ivx/inSp:0,dy:inSp>1?ivy/inSp:0,z:z0,aim:{aim:{x:a.x,y:a.y},aimErr:off}},true); }
     ball.ftRound=null;
     if(round){ const tx=-oy/od*side, ty=ox/od*side; ball.vx=tx*out; ball.vy=ty*out; ball.ftRound={p,t:simNow,dx,dy,side,r:rOrb}; }   // (v216: off his foot across him, to curl round -- see ftRoundStep)
     // (v216: and he isn't turned that way at once -- he turns to go after it at his own pace, as he'd turn with it)
+    if(aim){ p.touchLagT=0; return; }                         // (v322: the computer's -- it knows where it sent it, and nothing on your screen)
     lastGrade='TOUCH '+labArrow(a.x,a.y)+(s>0.55?'':' · '+trapGrade(s)); gradeColor=s>0.55?'#78c8ff':s>0.3?'#ffb43c':'#ff5a4d'; gradeFade=0.8;
   }
   // the drawing: on SKILL (touch) or with the mouse held down (a computer)
@@ -12581,8 +12582,8 @@
   // what the man on the ball can see: who's on him, what the ball's worth where he is
   function obCtx(p,atk,goalX){
     const opp=p.team==='G'?'R':'G', opps=players.filter(o=>o.team!==p.team), kp=keeperOf(opp), M=obMods(p);
-    let presser=null, prD=1e9; for(const o of opps){ const d=dist(o,p); if(d<prD){ prD=d; presser=o; } }
-    const C={atk, gx:goalX, opp, opps, kp, M, presser, prD, vHere:obVal(p.team,p.x,p.y)*obRoom(obNearAt(opps,p.x,p.y,0.5,atk)), lossHere:obVal(opp,p.x,p.y)*M.risk,
+    let presser=null, prD=1e9, presser2=null, pr2=1e9; for(const o of opps){ const d=dist(o,p); if(d<prD){ pr2=prD; presser2=presser; prD=d; presser=o; } else if(d<pr2){ pr2=d; presser2=o; } }   // (v322: and the next nearest)
+    const C={atk, gx:goalX, opp, opps, kp, M, presser, prD, presser2, pr2, boxed:prD<OB_BOXED[0]*OBM||pr2<OB_BOXED[1]*OBM, vHere:obVal(p.team,p.x,p.y)*obRoom(obNearAt(opps,p.x,p.y,0.5,atk)), lossHere:obVal(opp,p.x,p.y)*M.risk,
              range:passRangeOf(p)*M.range, lobD:statLerp(statOf(p,'longPass',P.longPass.val),35,55)*OBM*M.range, own3:atk*(p.x-(atk>0?0:FW))<FW/3, u:atk>0?p.x:FW-p.x};
     C.urge=obUrge(p,C);
     // his finishing against the table's average man (and from range, his long shots); his crossing, and who of ours
@@ -12620,18 +12621,25 @@
   // THE COMPUTER'S APPETITE FOR GOING FORWARD (v111). It used to give the ball back nearly half the time (seven in ten in
   // the other half, six in ten with a man on him, six in ten straight after a ball forward): a ball back was all but safe
   // and the ground it gave up cost next to nothing. Now ground counts for more (gain, and the urge never below urge0), and
-  // a ball back costs more than the ground it gives up -- back: in our half; backHigh: in theirs; backPressed: in theirs
-  // with a man on him; backAfter: within 3 s of our last ball forward. A cutback into their box isn't a ball back.
+  // a ball back costs more than the ground it gives up -- back: in our half; backHigh: in theirs; backAfter: within 3 s
+  // of our last ball forward. A cutback into their box isn't a ball back.
+  // BOXED IN (v322) -- a man within OB_BOXED[0] m of him, or two within OB_BOXED[1] -- a ball back costs nothing more than
+  // the ground it gives up: that's when to recycle it. (backPressed -- in their half with a man on him, 0.85 more again
+  // -- is gone with it: with the cost on him there, he ran on into the two of them, or held it till they had it.)
   // IN THEIR THIRD (v320): a ball back out of it costs backOut more (more than half the computer's passes there went back,
   // and the attack with them), and a cutback -- from deep out wide, back into the middle of their box -- is worth cutK more.
-  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backPressed:0.85, backAfter:0.85, backOut:0.8, cutK:1.2};
-  const obPoss={G:{t:-9,u:0,last:-9,fwdT:-9},R:{t:-9,u:0,last:-9,fwdT:-9}};
+  // AFTER A BALL BACK (v322): recycle it, then go. For OB_RECYCLE[0] s after one, the urge is at least OB_RECYCLE[1] (the
+  // ground every option gains counts for more: the next man looks to play it forward, a little riskier), and another
+  // ball back costs OB_RECYCLE[2] more, boxed in or not -- no passing it about at the back for ever.
+  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backAfter:0.85, backOut:0.8, cutK:1.2}, OB_BOXED=[4,6], OB_RECYCLE=[5,0.8,0.85];
+  const obPoss={G:{t:-9,u:0,last:-9,fwdT:-9,backT:-9},R:{t:-9,u:0,last:-9,fwdT:-9,backT:-9}};
   function obUrge(p,C){
     const S=obPoss[p.team], O=obPoss[C.opp];
     if(O.last>S.last||simNow-S.last>3){ S.t=simNow; S.u=C.u; }
     S.last=simNow;
     if(C.u>S.u+8*OBM){ S.t=simNow; S.u=C.u; }
-    return clamp(OB_AGGR.urge0+(simNow-S.t-C.M.patience*0.4)/C.M.patience,OB_AGGR.urge0,1);
+    const u=clamp(OB_AGGR.urge0+(simNow-S.t-C.M.patience*0.4)/C.M.patience,OB_AGGR.urge0,1);
+    return simNow-S.backT<OB_RECYCLE[0]?Math.max(u,OB_RECYCLE[1]):u;    // (v322: just recycled it -- now go)
   }
   function obGain(C,x){ return OB_AGGR.gain*C.urge*C.M.gain*((C.atk>0?x:FW-x)-C.u)/FW; }
   // a pass to q (a team-mate, or our keeper)
@@ -12701,8 +12709,9 @@
     else if(sty==='direct'){ if(fwdD>350&&(q.role==='ATT'||L.running)) v*=1.35; else if(fwdD<0) v*=0.85;
       if(fwdD>0) v*=1+0.35*clamp((d-350)/450,0,1); else if(d<260) v*=0.85; }                        // (the longer the ball forward, the better; no little square balls)
     if(q.num==null) v*=0.6;                                             // our keeper: he'll often have to kick it long
-    if(fwdD<-3*OBM&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)){ const high=C.u>FW*0.5;   // A BALL BACK (v111: see OB_AGGR)
-      v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(high&&C.prD<4*OBM) v*=OB_AGGR.backPressed; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter;
+    if(fwdD<-3*OBM&&simNow-obPoss[p.team].backT<OB_RECYCLE[0]&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)) v*=OB_RECYCLE[2];   // (v322: back again, so soon)
+    if(fwdD<-3*OBM&&!C.boxed&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)){ const high=C.u>FW*0.5;   // A BALL BACK (v111: see OB_AGGR; v322: not boxed in)
+      v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter;
       if(C.u>FW*2/3&&(C.atk>0?tx:FW-tx)<FW*2/3) v*=OB_AGGR.backOut; }   // (v320: out of their third)
     else if(fwdD<=40&&Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10&&Math.abs(C.gx-p.x)<BX+110&&Math.abs(p.y-YC)>GOAL_W*0.5+20) v*=OB_AGGR.cutK;   // (v320: the cutback)
     v+=obGain(C,tx);
@@ -12767,7 +12776,8 @@
       const ex=p.x+ux*s, ey=p.y+uy*s, tE=0.1+s/vF, nd=obNearAt(C.opps,ex,ey,tE,C.atk), free=s>=H;
       // he keeps it, mostly: running on until a man could get to him doesn't lose it, it means deciding again with him
       // closing (what that costs is in the room he'll have there); only a poor dribbler risks much
-      const pk=clamp((free?0.98:0.93+0.05*s/H)+drib,0.8,0.995);
+      let pk=clamp((free?0.98:0.93+0.05*s/H)+drib,0.8,0.995);
+      if(C.pr2<OB_TWO[0]*OBM){ const at=o=>o&&(ux*(o.x-p.x)+uy*(o.y-p.y))>-0.2*Math.hypot(o.x-p.x,o.y-p.y); if(at(C.presser)||at(C.presser2)) pk*=obTwoK(p,C,OB_TWO_CARRY); }   // (v322: at either of two on him)
       let v=obVal(p.team,ex,ey)*obRoom(nd);
       v=C.vHere+(v-C.vHere)*C.M.carry;                                   // (his taste for running with it)
       if(TAC[p.team].off==='wing' && isWideMan(p) && Math.abs(p.y-YC)>FH*0.26 && C.atk*ux>0.7) v*=1.2;   // wing play: down the line
@@ -12808,7 +12818,7 @@
   // it; at a sprint, a five-star man's the sprint roulette); a drag turn out wide or near the byline; an elastico; a
   // rainbow flick, with nobody behind him to pick it up. (v276: the sheet's moves -- no Cruyff turn or heel flick now.
   // The sombrero isn't for a man in front of him: see aiSombrero.) `only`: that move and no other.
-  function aiSkillMove(p,d,side,C,clear,only){
+  function aiSkillMove(p,d,side,C,clear,only,force){   // (v322: force -- a knock's way, pace and grace: the knock and run)
     if(ball.ownedBy!==p){ if(ball.dribbler===p&&ball.z<12&&dist(p,ball)<controlROf(p)+ball.r+10) own(p,p.r+ball.r+5); else return null; }   // (his own touch a step away: on it)
     if(Math.abs(p.y-d.y)>12) side=Math.sign(p.y-d.y);                 // away from the side he's on now -- unless that's off the pitch
     if(p.y+side*90<45||p.y+side*90>FH-45) side=-side;
@@ -12823,7 +12833,7 @@
     if(only) kind=only;
     // its way: on past him to `side`, which is his right (+1) or his left (-1) going the way he's going
     const f=skillHeading(p), right={x:-f.y,y:f.x}, s=Math.sign(right.y*side)||1, n=(x,y)=>{ const l=Math.hypot(x,y)||1; return {x:x/l,y:y/l}; }, m={kind};
-    if(kind==='knock') m.d=n(C.atk*0.6,side*0.8);                    // (knocked on past him, away from him)
+    if(kind==='knock'){ m.d=force?force.d:n(C.atk*0.6,side*0.8); if(force){ m.v=force.v; m.grace=force.grace; } }   // (knocked on past him, away from him)
     else if(kind==='dragback') m.d=n(-C.atk*0.6,side*0.8);           // (back and away)
     else if(kind==='croq'||kind==='scroq') m.d={x:0,y:side};
     else if(kind==='spin'||kind==='sspin') m.sense=-s;                // (round and out to that side: clockwise comes out to his left)
@@ -12848,6 +12858,54 @@
     for(const o of C.opps) if(o!==d&&dist(o,d)<160) return false;
     const keen=clamp((skillEdge(p,d)+1)/3,0,1);
     return Math.random()<0.17*keen&&!!aiSkillMove(p,d,1,C,true,'sombrero');
+  }
+  // (v322) HOW SOON o CAN BE WITHIN r OF (x,y), from the way he's going now -- as stepOutfield moves him, not as the crow
+  // flies (obOppT): a beat to react (rt), then stopping if he's going the other way (at his Agility's share of his
+  // acceleration: turnBack), drifting on as he does, then up to his sprint at his acceleration
+  function obChaseT(o,x,y,r,rt=0.16){
+    if(keepers.includes(o)) return obOppT(o,x,y,r);
+    const dx=x-o.x, dy=y-o.y, D0=Math.hypot(dx,dy)||1, ux=dx/D0, uy=dy/D0, along=(o.vx||0)*ux+(o.vy||0)*uy, against=Math.max(0,-along);
+    const ACC=900+1700*accelStatOf(o), back=Math.max(0.05,P.turnBack.val*statLerp(statOf(o,'agility',P.agility.val),0.6,1.4));
+    const tStop=against/(ACC*back), v0=Math.max(0,along), vs=Math.max(v0,sprintSpeedOf(o)*legsOf(o));
+    const D=Math.max(0,D0-r+against*(rt+tStop/2)-v0*rt), dAcc=(vs*vs-v0*v0)/(2*ACC);
+    return rt+tStop+(D>dAcc?(vs-v0)/ACC+(D-dAcc)/vs:(Math.sqrt(v0*v0+2*ACC*D)-v0)/ACC);
+  }
+  // (v322) KNOCK IT PAST HIM AND GO. Running at the man in front of him with grass behind him, he knocks it past him into
+  // it -- AI_KR_LEN m beyond him, AI_KR_SIDE m off to one side -- and races him to it flat out (the KNOCK-ON, weighted for
+  // the space). It's on if he'd get to where it stops first (obChaseT, his and theirs) -- AI_KR_MIN s first at least: a
+  // man coming at him has to stop and turn before he can chase, and the quicker of the two gains as they go -- and none of
+  // theirs could cut across and meet it on its way (AI_KR_PATH: points along it, and when it gets to each as the grass
+  // slows it). It must go by outside that man's reach, too -- a knock that's got away from the man on it is the easier
+  // to nick (see attemptCaptures' DRIBBLE EXPOSURE). His odds are how far ahead he'd be (AI_KR_ODDS: at the margin, and
+  // per second ahead); his Dribbling, how true the knock goes. What it's worth is the spot, or the shot or the cross from
+  // it, as a take-on's.
+  const AI_KR_LEN=[7,10,13,16], AI_KR_SIDE=[4,7,10,13], AI_KR_ODDS=[0.45,1.2], AI_KR_MIN=0.2, AI_KR_PATH=[0.3,0.5,0.7,0.85], AI_KR_IN=4, AI_KR_SHORT=0.9;   // (AI_KR_IN m inside the lines; weighted to stop AI_KR_SHORT of the way: a heavy one still in)
+  function obKnockRunOpt(p,C){
+    const d=C.presser; if(!d||keepers.includes(d)||p.skill||p.skillCd>0||p.stamina<0.25||C.prD<2.5*OBM||C.prD>11*OBM||C.atk*(d.x-p.x)<0.5*OBM) return null;
+    const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999))), vp=Math.hypot(p.vx||0,p.vy||0);
+    let best=null;
+    for(const side of [-1,1]) for(const Y of AI_KR_SIDE) for(const L of AI_KR_LEN){
+      const tx=clamp(d.x+C.atk*L*OBM,AI_KR_IN*OBM,FW-AI_KR_IN*OBM), ty=d.y+side*Y*OBM;
+      if(ty<AI_KR_IN*OBM||ty>FH-AI_KR_IN*OBM||C.atk*(tx-p.x)<6*OBM) continue;
+      const bx=tx-ball.x, by=ty-ball.y, bl=Math.hypot(bx,by)||1, ux=bx/bl, uy=by/bl, along=(d.x-ball.x)*ux+(d.y-ball.y)*uy;
+      if(along>0){ const gap=along*(1-vp/(bl*k)), ex=clamp((gap-26)/70,0,1);   // (how far it'll have got from him as it goes by the man)
+        const need=winReachR(d)*((0.45+0.55*interceptReachOf(d))*cpu(d).reach+1.1*ex)+ball.r+4;
+        if(Math.abs((d.x-ball.x)*uy-(d.y-ball.y)*ux)<need) continue; }
+      const sl=bl*AI_KR_SHORT, sx=ball.x+ux*sl, sy=ball.y+uy*sl;          // (where it stops)
+      let cut=false; for(const f of AI_KR_PATH){ const px=ball.x+ux*sl*f, py=ball.y+uy*sl*f, tb=P.skCutT.val-Math.log(1-f)/k;
+        for(const o of C.opps) if(obChaseT(o,px,py,winReachR(o)*1.5)<tb){ cut=true; break; } if(cut) break; }
+      if(cut) continue;
+      const tA=obChaseT(p,sx,sy,25,P.skCutT.val);
+      let tO=9; for(const o of C.opps){ const q=obChaseT(o,sx,sy,25); if(q<tO) tO=q; }
+      const m=tO-tA; if(m<AI_KR_MIN) continue;
+      const pk=clamp(AI_KR_ODDS[0]+AI_KR_ODDS[1]*m,0.1,0.9)*statLerp(statOf(p,'dribbling',P.dribbling.val),0.85,1);
+      let v=obVal(p.team,tx,ty)*obRoom(obNearAt(C.opps,tx,ty,tA,C.atk));
+      const X=obCrossAt(C,tx,ty), sv=obXg0(tx,ty,C.gx)*(0.3+0.7*obLaneAt(C,p.team,tx,ty))*obFinish(C,tx,ty)*0.85;
+      v=Math.max(v,sv,X?X.P*X.v:0); v=C.vHere+(v-C.vHere)*C.M.takeOn; v+=obGain(C,tx);
+      const ev=pk*v-(1-pk)*C.lossHere;
+      if(!best||ev>best.ev) best={kind:'knockrun', key:'r', who:d, side, tx, ty, ux, uy, L:sl, tA, m, P:pk, v, loss:C.lossHere, ev, rel:true};
+    }
+    return best;
   }
   // taking on the man in front of him, a few strides off: harder with another of theirs close behind him to cover
   function obTakeOnOpt(p,C){
@@ -12896,8 +12954,17 @@
     if(C.prD<50) pc*=0.85;
     return {kind:'cross', key:'x', cs:C.cs, P:pc, v:X.v, loss:0.003, ev:pc*X.v-(1-pc)*0.003, rel:true};
   }
+  // (v322) TWO OF THEM ON HIM: a second man within OB_TWO[0] m (all of it at OB_TWO[1] m or nearer) -- he can't shield it
+  // from both, or run at either and keep it, as he could from one. Holding it keeps OB_TWO_HOLD less of his odds, running
+  // at either of them OB_TWO_CARRY less: the most at Dribbling and Ball control 1, half that at 10.
+  const OB_TWO=[5,3], OB_TWO_HOLD=0.4, OB_TWO_CARRY=0.12;
+  function obTwoK(p,C,most){
+    if(C.pr2>=OB_TWO[0]*OBM) return 1;
+    const ctl=(statOf(p,'dribbling',P.dribbling.val)+statOf(p,'ballControl',P.ballControl.val))/2;
+    return 1-most*statLerp(ctl,1,0.5)*clamp((OB_TWO[0]*OBM-C.pr2)/((OB_TWO[0]-OB_TWO[1])*OBM),0,1);
+  }
   function obHoldOpt(p,C,ob){
-    const d=C.presser, pk=((!d||C.prD>110)?0.99:clamp(0.62+0.5*(duelOdds(strengthOf(p),strengthOf(d))-0.5)+statLerp(statOf(p,'dribbling',P.dribbling.val),-0.05,0.08),0.35,0.95))*(wonIt(p,C)?WON_HOLD:1);   // (Strength: the cushion; v320: not set for it, just after he's won it)
+    const d=C.presser, pk=((!d||C.prD>110)?0.99:clamp(0.62+0.5*(duelOdds(strengthOf(p),strengthOf(d))-0.5)+statLerp(statOf(p,'dribbling',P.dribbling.val),-0.05,0.08),0.35,0.95))*(wonIt(p,C)?WON_HOLD:1)*obTwoK(p,C,OB_TWO_HOLD);   // (v322: two of them on him -- obTwoK; Strength: the cushion; v320: not set for it, just after he's won it)
     const held=simNow-ob.since, cost=0.0005+C.vHere*(0.05+0.2*clamp(held/2.5,0,1))+0.004*Math.max(0,held-3);   // the longer he holds it, the more of the chance goes -- and in the end he has to do something
     const v=C.vHere*C.M.hold;
     return {kind:'hold', key:'h', P:pk, v, loss:C.lossHere, ev:pk*v-(1-pk)*C.lossHere-cost};
@@ -12914,7 +12981,7 @@
     const brk=onBreak(p.team)&&C.prD>70;   // (on the break, not back to him)
     if(k&&!gkHold&&!brk&&C.atk*(p.x-(C.atk>0?0:FW))<FW*0.5){ const o=obPassOpt(p,k,C); if(o) out.push(o); }   // back to the keeper, from our half
     obCarryOpts(p,C,out);
-    for(const o of [obTakeOnOpt(p,C),obShotOpt(p,C),obCrossOpt(p,C),obHoldOpt(p,C,ob),obClearOpt(p,C)]) if(o) out.push(o);
+    for(const o of [obTakeOnOpt(p,C),obKnockRunOpt(p,C),obShotOpt(p,C),obCrossOpt(p,C),obHoldOpt(p,C,ob),obClearOpt(p,C)]) if(o) out.push(o);
     return out;
   }
   function obGauss(){ return (Math.random()+Math.random()+Math.random()-1.5)*2; }
@@ -12929,6 +12996,11 @@
   const FT_XG=0.3, FT_XG_BOX=[0.15,0.06];
   function ftFinishOf(p){ return clamp((statOf(p,'offIQ',P.offIQ.val)-5.5)/3.5,0,1); }
   function ftBoxOf(p,C,P_){ return Math.abs(C.gx-p.x)<PA_D&&Math.abs(p.y-YC)<PA_HW&&P_>=statLerp(statOf(p,'offIQ',P.offIQ.val),FT_XG_BOX[0],FT_XG_BOX[1]); }
+  // A BALL FORWARD WHILE HE SETTLES IT (v322): one OB_SETTLE[0] m or more up the pitch weighs only OB_SETTLE[1] of the
+  // first-time penalty, and may be OB_SETTLE[2] times the one-touch length. A man still getting it under control took a
+  // touch and ran with it in nine cases in ten where a ball up the pitch was on and worth more -- by the time he looked
+  // up, it had gone, and he ran on into them. (Division 2: four in ten open balls forward of 10 m+ left, not six.)
+  const OB_SETTLE=[8,0.3,1.4];
   function obChoose(p,ob,opts,looking,C){
     const iq=statOf(p,'offIQ',P.offIQ.val), th=cpu(p).think, sdA=statLerp(iq,0.0015,0.0002)*th, sdR=statLerp(iq,0.12,0.02)*th;   // (DIFFICULTY: the computer's choices noisier the easier)
     let keep=-1e9; for(const o of opts) if(!o.rel&&o.ev>keep) keep=o.ev;
@@ -12937,11 +13009,12 @@
     const otMax=oneTouchMax();
     if(looking){ const sh=opts.find(o=>o.kind==='shot'&&o.rel&&ftBoxOf(p,C,o.P)); if(sh){ sh.score=sh.ev; return sh; } }   // (v169: in their box, a chance worth it: first time, whatever else he might weigh)
     for(const o of opts){
-      if(looking && o.kind==='pass' && (o.d>otMax||o.thru)) continue;    // first time, only a short ball (see firstTouchPass) -- and never through (v180)
+      const fwd=o.kind==='pass'&&C.atk*(o.tx-p.x)>OB_SETTLE[0]*OBM;      // (v322: a ball forward -- see OB_SETTLE)
+      if(looking && o.kind==='pass' && (o.d>otMax*(fwd?OB_SETTLE[2]:1)||o.thru)) continue;    // first time, only a short ball (see firstTouchPass) -- and never through (v180)
       let s=o.ev+obGauss()*(sdA+sdR*Math.abs(o.ev));
       if(ob.plan&&o.key===ob.plan.key) s+=(C.prD<150?0.5:1)*(0.0015+0.1*Math.abs(o.ev));   // (less so with a man coming)
       if(looking&&o.rel){ const ft=o.kind==='shot'&&o.P>=FT_XG?ftFinishOf(p):0;
-        s-=firstTime*(1-ft); if(ft>0) s+=ft*Math.max(0,keep+0.02-s); }   // (a good chance: a high Off IQ hits it first time, over a touch)
+        s-=firstTime*(1-ft)*(fwd?OB_SETTLE[1]:1); if(ft>0) s+=ft*Math.max(0,keep+0.02-s); }   // (a good chance: a high Off IQ hits it first time, over a touch)
       o.score=s;
       if(s>bs){ bs=s; best=o; }
     }
@@ -12987,6 +13060,7 @@
     if(o.kind==='pass'){
       const deepWide=Math.abs(C.gx-p.x)<BX+110&&Math.abs(p.y-YC)>GOAL_W*0.5+20;
       if(C.atk*(o.tx-p.x)>3*OBM) obPoss[p.team].fwdT=simNow;            // (a ball forward: see OB_AGGR's backAfter)
+      else if(C.atk*(o.tx-p.x)<-3*OBM) obPoss[p.team].backT=simNow;     // (a ball back: see OB_RECYCLE)
       if(o.thru) obThruBall(p,o.q,o.tx,o.ty,o.thru,o.arc,o.hook); else passTo(p,o.q);
       ob.done=true;
       if(deepWide&&Math.abs(C.gx-o.tx)<BX+80&&Math.abs(o.ty-YC)<BY+10&&C.atk*(o.tx-p.x)<=40){ lastGrade='CUTBACK'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.0; }
@@ -13001,6 +13075,13 @@
       aiCross(p,o.cs); ob.done=true;
       lastGrade='CROSS'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.0;
       return steer(p,p.x,p.y,0.2);
+    }
+    if(o.kind==='knockrun'){                                            // (v322: knocked past him -- its line and weight as true as his Dribbling -- and after it)
+      const dr=statOf(p,'dribbling',P.dribbling.val), k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999)));
+      const a=Math.atan2(o.uy,o.ux)+obGauss()*statLerp(dr,6,1.5)*Math.PI/180, wt=Math.max(0.7,1+obGauss()*statLerp(dr,0.15,0.04));
+      ob.done=true;
+      if(aiSkillMove(p,o.who,o.side,C,true,'knock',{d:{x:Math.cos(a),y:Math.sin(a)},v:o.L*k*wt,grace:o.tA+0.6})) return {ix:0,iy:0};
+      return steer(p,o.tx,o.ty);
     }
     obClearBall(p,o.tx,o.ty); ob.done=true;                           // (clear)
     return steer(p,C.gx,YC);
@@ -15567,6 +15648,36 @@
     const r=rect(); d.aim=screenDirToPitch(dx*W/r.width, dy*H/r.height, controlled.y);
     if(aimLate) aimLateNow();
   }
+  // (v322) THE COMPUTER'S DIRECTIONAL FIRST TOUCH. A ball played to him on the grass with room about him to take it into
+  // -- up the pitch with nobody near enough to get there first, or away from a man arriving -- he pushes his first touch
+  // into it and goes after it, as a flick on SKILL does yours (directionalTouch: as true as his Ball control has it, as
+  // clean as the touch). Each way round him (AI_FT_HEAD, from straight up the pitch) is weighed as his choices on the ball
+  // weigh a spot (obVal, obRoom): where the touch would leave it, which he must be AI_FT_MARGIN s sooner to than any of
+  // theirs. He takes the best only if it's worth AI_FT_GAIN of where he is now -- the same moment on -- or a man's about
+  // to be on him (AI_FT_SOON) and it's near as good. How often he sees it is his Off IQ (AI_FT_SEE), less with a poor
+  // touch. Not in their box (a ball there he hits, or sets) and not in his stride that way already (the stride touch).
+  const AI_FT_HEAD=[0,0.5,-0.5,1.05,-1.05,1.6,-1.6,2.3,-2.3], AI_FT_MARGIN=0.3, AI_FT_GAIN=1.12, AI_FT_SOON=0.7, AI_FT_SEE=[0.35,0.95];
+  function aiTouchAim(p,intercept){
+    if(intercept||p===controlled||keepers.includes(p)||ball.z>WAIST||ball.lastTouch!==p.team||p.state!=='normal'||LAB.on) return null;
+    const atk=atkOf(p.team), gx=atk>0?FW:0;
+    if(Math.abs(gx-p.x)<PA_D&&Math.abs(p.y-YC)<PA_HW) return null;
+    const opps=players.filter(o=>o.team!==p.team), k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999)));
+    const t0=0.1+(P.ftPush.val+FT_SIDE)/sprintSpeedOf(p);             // (about when he'd be on a touch pushed on)
+    let tP=9; for(const o of opps){ const q=obChaseT(o,p.x,p.y,25); if(q<tP) tP=q; }
+    const here=obVal(p.team,p.x,p.y)*obRoom(obNearAt(opps,p.x,p.y,t0,atk));
+    let best=null, bv=-1e9;
+    for(const h of AI_FT_HEAD){ const a=(atk>0?0:Math.PI)+h, ux=Math.cos(a), uy=Math.sin(a);
+      const L=P.ftPush.val+Math.max(0,p.vx*ux+p.vy*uy)/k+FT_SIDE, tx=p.x+ux*L, ty=p.y+uy*L;
+      if(tx<40||tx>FW-40||ty<45||ty>FH-45) continue;
+      const tm=obChaseT(p,tx,ty,25,0.1); let tO=9; for(const o of opps){ const q=obChaseT(o,tx,ty,25); if(q<tO) tO=q; }   // (as they'd get there from the way they're going: see obChaseT)
+      if(tO-tm<AI_FT_MARGIN) continue;
+      const v=obVal(p.team,tx,ty)*obRoom(obNearAt(opps,tx,ty,tm,atk));
+      if(v>bv){ bv=v; best={x:ux,y:uy}; } }
+    if(!best||!(bv>here*AI_FT_GAIN||(tP<AI_FT_SOON&&bv>here*0.9))) return null;
+    if(inStride(p)){ const sp=Math.hypot(p.vx,p.vy)||1; if((p.vx*best.x+p.vy*best.y)/sp>0.8) return null; }
+    const see=statLerp(statOf(p,'offIQ',P.offIQ.val),AI_FT_SEE[0],AI_FT_SEE[1])*statLerp(statOf(p,'ballControl',P.ballControl.val),0.7,1);
+    return Math.random()<see?best:null;
+  }
   function attemptCaptures(){
     if(ball.ownedBy||gkHold||ball.z>=12||scoredT>0||offsideT>0||restartT>0){
       for(const p of players)p.reachT=-1;             // nothing is arriving while the ball isn't up for grabs
@@ -15632,6 +15743,7 @@
         return;
       }
       if(checkOffsideTouch(p))return;
+      { const fa=aiTouchAim(p,intercept); if(fa){ const tq=touchQuality(p,intercept); endCurve(); directionalTouch(p,tq,fa); return; } }   // (v322: into space, if he sees it)
       receiveTouch(p,touchQuality(p,intercept),intercept);   // his own touch, as anyone's (v212: the Trap Lab's computer receiver too)
       return;
     }

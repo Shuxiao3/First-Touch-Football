@@ -653,6 +653,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER IS SHARPER ON THE BALL (v322).** The lower divisions' computer was too easy to rob: it ran into your
+  man or into two of yours, and missed open passes up the pitch. Now:
+  - **It sees the pass up the pitch.** While a man is still getting a ball under control he used to look past most
+    passes forward. A ball 8 m or more up the pitch is now in his sights out to 1.4 times as far, and playing it early
+    costs him a third of what a square or back one does.
+  - **Boxed in, it goes back.** With one of yours within 4 m of him, or two within 6 m, a ball back costs him no more
+    than the ground it gives up, so he recycles it rather than running on into you. Two men on him also make holding it
+    or carrying it at them less likely to come off, the more so the poorer his dribbling and control.
+  - **Then it goes forward.** For 5 seconds after a ball back the side looks to play it forward, a little more ready to
+    risk it, and another ball back costs more, boxed in or not. Recycle it once, then be direct.
+  - **The first touch into space.** A ball to him along the grass with room about him: he pushes his first touch into
+    it, up the pitch if it's open or away from a man coming, and goes after it, as a flick on SKILL does for you. Only
+    when he'd surely get there first. He sees it about a third of the time at Off IQ 1, nearly always at 10, less with a
+    poor touch. Not in your box (a ball there he hits or sets), and never your own man.
+  - **Knock it past and race.** Running at one of yours who's coming to meet him, with open grass behind, he knocks it
+    past him and sprints after it (KNOCK-ON, in his side's colour). Only when none of yours could cut across the ball's
+    path and he'd win the race by a fifth of a second or more, counting how fast each is going and how long a man coming
+    the other way takes to stop and turn. Not with a second man covering.
+  - MEASURED_PLAYER
 - **THE COMPUTER SLIDES IN TOO (v321).** The sliding finish isn't only yours now. A man the computer runs (theirs, or
   one of yours you're not on) near their box, with a loose ball he can't get to on his feet before one of the other side
   or their keeper (a ball through with the keeper coming, one running across the box, a rebound), slides in and strikes
@@ -4528,6 +4547,27 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v322: the computer on the ball.** (C) OB_SETTLE [8, 0.3, 1.4]: in obChoose, a pass 8 m or more forward is skipped
+  while looking only past oneTouchMax x 1.4, and its first-time penalty is x 0.3. (D) obCtx: presser2/pr2 (the second
+  nearest of theirs) and C.boxed (prD < OB_BOXED[0] 4 m or pr2 < OB_BOXED[1] 6 m); the ball-back costs (back, backHigh,
+  backAfter, backOut) skip C.boxed; backPressed is gone. OB_RECYCLE [5, 0.8, 0.85]: obPoss[team].backT set in obExec on
+  a pass 3 m or more back; for 5 s obUrge returns at least 0.8, and a ball back is x 0.85 more, boxed or not. (E)
+  obTwoK(p, C, most) = 1 - most x statLerp((dribbling + ballControl)/2, 1, 0.5) x clamp((OB_TWO[0] 5 m - pr2)/2 m): hold
+  pk x obTwoK(OB_TWO_HOLD 0.4), carry pk x obTwoK(OB_TWO_CARRY 0.12) when heading at either man. obChaseT(o, x, y, r, rt):
+  a chase time from his current velocity (react rt, stop at ACC x turnBack x agility, then accelerate to sprintSpeedOf x
+  legsOf); obOppT for keepers. aiTouchAim(p, intercept): in attemptCaptures' computer path before receiveTouch, not
+  intercepts, controlled, keepers, a ball above WAIST, another side's last touch, their box or LAB; AI_FT_HEAD (nine
+  headings from straight up the pitch), each at ftPush + FT_SIDE (+ his own run's carry), inside the pitch, his
+  obChaseT (rt 0.1) at least AI_FT_MARGIN 0.3 s under all of theirs; value obVal x obRoom(obNearAt); taken over here x
+  AI_FT_GAIN 1.12, or here x 0.9 with one of theirs AI_FT_SOON 0.7 s off; not when in stride that way already; seen at
+  statLerp(offIQ, AI_FT_SEE 0.35 to 0.95) x statLerp(ballControl, 0.7, 1). directionalTouch(p, s, aim) then (no
+  ftAim, no LAB, no grade). obKnockRunOpt(p, C) in obOptions: the presser 2.5 to 11 m ahead; spots AI_KR_LEN x
+  AI_KR_SIDE m beyond him, AI_KR_IN 4 m inside the lines, 6 m on at least; his reach on the ball's way past (with the
+  dribble exposure); no opponent's obChaseT to AI_KR_PATH points (reach x 1.5) under the ball's time there; the race to
+  AI_KR_SHORT 0.9 of the weighted stop, margin >= AI_KR_MIN 0.2 s; P = clamp(0.45 + 1.2 x margin, 0.1, 0.9) x
+  statLerp(dribbling, 0.85, 1); rel. obExec: aiSkillMove(..., 'knock', force {d, v, grace}) with a dribbling-graded
+  spray (6 to 1.5 degrees) and weight (0.15 to 0.04); mkSkill's knock takes m.v and m.grace. MEASURED_TECH Tests:
+  classic-aimoves (new).
 - **v321: the computer's sliding finish.** aiSlideShot(p), from the AI frame loop ahead of aiBrain, for every man but
   controlled (not in the lab or practice): state normal, tackleCd 0, the ball nobody's (not owned, not in a dribbler's
   grace, no gkHold, no restart, z <= 30), within PA_D + 8 m of their goal line, PA_HW + 4 m of the middle and 8 m of him;
