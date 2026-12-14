@@ -658,6 +658,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     two to a column: name on top, rating and position under it, fitness along the foot. At 844 wide a full squad of 22
     (five on the bench, eight not taken) fits the strip without scrolling.
   - A squad is now twenty-two at most, every club's (twenty-one before).
+  - QUICK SUBS takes less width: 64 px (118 before), stacked, ▲ over QUICK SUBS over the count (✕ STOP while
+    picking), so the strip is 54 px wider.
   - The strip's hint (Drag a man from one list to the other...) shows only when it fits whole, so with a small squad;
     the › at the strip's edge only while men are off it.
 - **QUICK SUBS AT THE END OF THE TEAM SHEET'S STRIP (v316).**
@@ -4470,9 +4472,10 @@ test, and like the Trap Lab the values are the game's settings.
   .selRow.shTile.bn.shNt: width and height auto (the grid's cell, 54x33), padding 1px 2px 5px; its .shFW stays in the
   markup (shPreview copies innerHTML both ways) but is hidden; .shCond 2px at 2px. shPreview's tag on a .shNt is NAME
   OUT (LEFT OUT on a bench tile). shDockNote (from shPitchFit) adds .cut (display none) to .shDkNote unless it fits whole
-  at scrollLeft 0. MG_MAX 22 (21 v124-v316). Tests: manager-sheet (the .shDkNt box: no face showing, half height, two
+  at scrollLeft 0. .shDkQs 64px (118 v316): its .shCh a centred column, .shChI order -1, the .shChT i width
+  min-content (QUICK over SUBS). MG_MAX 22 (21 v124-v316). Tests: manager-sheet (the .shDkNt box: no face showing, half height, two
   rows, ceil(n/2) columns), classic-ui (22 men: bench tiles one size, men not taken another, half as tall; at 844 all in
-  the strip, no ›), manager-career (22 PLAYERS OF 22; rest 14-21; listKs reads into .shDkNt).
+  the strip, no ›; QUICK SUBS 56 to 72 wide), manager-career (22 PLAYERS OF 22; rest 14-21; listKs reads into .shDkNt).
 - **v316: QUICK SUBS on the Team sheet.** mgSheetTab's .shDock is .shDockW (flex 1, .shDockL inside) then .shDkQs (flex
   0 0 118px): one .shCh, data-mg shqs reading N OF SUB_MAX with ▲, or in qpMode lit (.on), data-mg qpmode, ✕ STOP (the
   in-strip .shDkStop gone). The strip's note shows only out of qpMode, hidden under max-width 700px. shPlanHtml(d,ph)
