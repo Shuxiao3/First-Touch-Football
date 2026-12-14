@@ -16706,8 +16706,8 @@
         p.x=FW-24;p.y=clamp(60+idx*((FH-120)/Math.max(1,reds.length-1)),20,FH-20);
         p.vx=p.vy=0;p.state='normal';p.z=0;p.vz=0;
       }
+      else if(aiSlideShot(p)) stepOutfield(p,0,0,dt);                // (v321: the computer's sliding finish -- stepOutfield carries the slide)
       else{
-        aiSlideShot(p);                                               // (v321: the computer's sliding finish -- stepOutfield carries the slide)
         let ai=aiBrain(p,dt);
         // REACTION TO ITS OWN TOUCH: for a moment after a first touch it hasn't seen where the touch sent the
         // ball, so it eases off what it was doing as the ball arrived -- rather than charge on, away from it.
