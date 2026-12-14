@@ -4475,7 +4475,7 @@ test, and like the Trap Lab the values are the game's settings.
   at scrollLeft 0. .shDkQs 64px (118 v316): its .shCh a centred column, .shChI order -1, the .shChT i width
   min-content (QUICK over SUBS). MG_MAX 22 (21 v124-v316). Tests: manager-sheet (the .shDkNt box: no face showing, half height, two
   rows, ceil(n/2) columns), classic-ui (22 men: bench tiles one size, men not taken another, half as tall; at 844 all in
-  the strip, no ›; QUICK SUBS 56 to 72 wide), manager-career (22 PLAYERS OF 22; rest 14-21; listKs reads into .shDkNt).
+  the strip, no ›; 23 men all in view or the › showing; QUICK SUBS 56 to 72 wide), manager-career (22 PLAYERS OF 22; rest 14-21; listKs reads into .shDkNt).
 - **v316: QUICK SUBS on the Team sheet.** mgSheetTab's .shDock is .shDockW (flex 1, .shDockL inside) then .shDkQs (flex
   0 0 118px): one .shCh, data-mg shqs reading N OF SUB_MAX with ▲, or in qpMode lit (.on), data-mg qpmode, ✕ STOP (the
   in-strip .shDkStop gone). The strip's note shows only out of qpMode, hidden under max-width 700px. shPlanHtml(d,ph)
