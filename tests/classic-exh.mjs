@@ -5,8 +5,8 @@
 // is a change of team, not a sub; your shape and style there are kept with your club, and the match kicks off with
 // everyone in his spot in the shape you picked. A style back at the club's own isn't kept as a change. (v243) The setup is
 // a face-off: each club's best man drawn in its kit, his name, position and rating under the club's, its rating in a box,
-// a switch on each side between the Premier League's clubs and the Champions Cup's; before kick-off the bench is on
-// PLAYER SWAP, where the man coming off and the man going on are tapped and MAKE THE SWAP changes the team.
+// a switch on each side between the Premier League's clubs and the Champions Cup's. (v318) Before kick-off it's the
+// Gameplan's TEAM SHEET, the bench in its dock: a man carried off the bench onto one in the team changes the team.
 // On a copy of the game that lets the test reach the match.
 import { open, STAR } from './_harness.mjs';
 import { devices } from 'playwright';
@@ -66,12 +66,13 @@ await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector
 const t0 = await K('simNow'); await page.waitForTimeout(800);
 const pre = await page.evaluate(() => { const ov = document.getElementById('mtacOv'), k = document.getElementById('mtKick').getBoundingClientRect();
   return { on: ov.classList.contains('on') && ov.classList.contains('pre'), back: ov.querySelector('.bpTopBack').textContent, head: document.getElementById('mtSubs').textContent, kick: k.width > 0 && k.right <= innerWidth,
-    still: window.__K.ev('simNow'), screen: window.__K.ev('SCREEN'), dim: document.querySelectorAll('#mtacBody .tbBench .ptk.dim').length, bench: document.querySelectorAll('#mtacBody .tbBench .ptk').length }; });
-ok(pre.on && pre.back === '◀ CLUBS' && pre.head === 'BEFORE KICK-OFF' && pre.kick && pre.still === t0 && pre.screen === 'match', 'TACTICS: the tactics screen before kick-off -- ◀ CLUBS, BEFORE KICK-OFF, KICK OFF ▶ -- and the match waiting for it');
-await page.click('#mtacOv [data-mt="view"][data-v="swap"]'); await page.waitForTimeout(120);
-const pb = await page.evaluate(() => ({ dim: document.querySelectorAll('#mtacBody .tbBench .ptk.dim').length, bench: document.querySelectorAll('#mtacBody .tbBench .ptk').length, kick: !!document.getElementById('mtKick'), title: document.getElementById('mtTitle').textContent }));
-ok(pre.bench === 0 && pb.title === 'PLAYER SWAP' && pb.bench === 5 && pb.dim === 0 && pb.kick, 'the bench on PLAYER SWAP (v243: none on TACTICS), all five to be had, KICK OFF there too');
+    still: window.__K.ev('simNow'), screen: window.__K.ev('SCREEN'), dim: document.querySelectorAll('#mtacBody .shTile[data-mk="bench"].qpNo').length, bench: document.querySelectorAll('#mtacBody .shTile[data-mk="bench"]').length,
+    title: document.getElementById('mtTitle').textContent, tab: (document.querySelector('#mtViews .bpTab.on') || {}).textContent }; });
+ok(pre.on && pre.back === 'CLUBS' && pre.head === 'BEFORE KICK-OFF' && pre.kick && pre.still === t0 && pre.screen === 'match', 'TACTICS: the Gameplan before kick-off -- CLUBS, BEFORE KICK-OFF, KICK OFF ▶ -- and the match waiting for it');
+ok(pre.title === 'GAMEPLAN' && pre.tab === 'TEAM SHEET' && pre.bench === 5 && pre.dim === 0, 'on its TEAM SHEET (v318: the Gameplan\'s), the bench in the dock, all five to be had');
 await page.click('#mtacOv [data-mt="view"][data-v="tac"]'); await page.waitForTimeout(120);
+const pkT = await page.evaluate(() => !!document.querySelector('#mtacBody .shPlan #mtKick'));
+ok(pkT, '...and KICK OFF on its TACTICS too, by the shape, width and style');
 // style and shape
 await page.click('#mtacBody [data-mtdrop="style"]'); await page.waitForTimeout(80); await page.click('#mtacBody [data-mtstyle="wing"]'); await page.waitForTimeout(80);
 await page.click('#mtacBody [data-mtdrop="form"]'); await page.waitForTimeout(80); await page.click('#mtacBody [data-mtform="3-3-2"]'); await page.waitForTimeout(120);
@@ -82,15 +83,14 @@ const centre = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect()
 async function drag(a, b){ const p = await centre(a), q = await centre(b); await page.mouse.move(p.x, p.y); await page.mouse.down();
   for(let i = 1; i <= 8; i++){ await page.mouse.move(p.x + (q.x - p.x) * i / 8, p.y + (q.y - p.y) * i / 8); await page.waitForTimeout(15); }
   await page.mouse.up(); await page.waitForTimeout(120); }
-// (v243: on PLAYER SWAP -- the man coming off tapped, then the man going on, then MAKE THE SWAP)
-await page.click('#mtacOv [data-mt="view"][data-v="swap"]'); await page.waitForTimeout(120);
-const inn = await page.$$eval('#mtacBody .tbBench .ptk[data-mtk="bench"]', ns => +ns[2].dataset.si);
-const out = await page.$$eval('#mtacBody .tpitch .ptk[data-mtk="field"]', ns => +ns[3].dataset.si);
-await page.click(`#mtacBody .tpitch .ptk[data-si="${out}"]`); await page.waitForTimeout(60); await page.click(`#mtacBody .tbBench .ptk[data-si="${inn}"]`); await page.waitForTimeout(60);
-const can = await page.evaluate(() => !!document.querySelector('#mtacBody .mtDoSwap:not(:disabled)'));
-await page.click('#mtacBody .mtDoSwap'); await page.waitForTimeout(120);
+// (v318: on the TEAM SHEET -- a man off the bench carried onto one on the pitch; v243 to v317 PLAYER SWAP's taps and MAKE THE SWAP)
+await page.click('#mtacOv [data-mt="view"][data-v="sheet"]'); await page.waitForTimeout(150);
+const inn = await page.$$eval('#mtacBody .shTile[data-mk="bench"]', ns => +ns[2].dataset.si);
+const out = await page.$$eval('#mtacBody .shTile.pc[data-mk="field"]', ns => +ns[3].dataset.si);
+const can = await page.evaluate(() => !document.querySelector('#mtacBody .shTile[data-mk="bench"].qpNo'));
+await drag(`#mtacBody .shTile[data-si="${inn}"]`, `#mtacBody .shTile[data-si="${out}"]`); await page.waitForTimeout(120);
 const sw = await K(`({ inTeam:LINEUP.G.atk.includes(${inn}), outBench:mtBench('G').includes(${out}), used:SUBS.G.used, onPitch:players.some(p=>p.team==='G'&&p.squadIdx===${inn}), msg:document.getElementById('mtMsg').textContent })`);
-ok(can && sw.inTeam && sw.onPitch && sw.outBench && sw.used === 0 && /no sub used/.test(sw.msg), `a man off the bench for one in the team (MAKE THE SWAP): in the team, the other on the bench, no sub used ("${sw.msg}")`);
+ok(can && sw.inTeam && sw.onPitch && sw.outBench && sw.used === 0 && /no sub used/.test(sw.msg), `a man off the bench for one in the team (carried onto him): in the team, the other on the bench, no sub used ("${sw.msg}")`);
 // KICK OFF ▶: the match goes, everyone in his spot in the shape picked (kicked off, and read in the same moment: its
 // button is tapped on the phone below)
 const k0 = await K(`(()=>{ mtKickOff(); const G=players.filter(p=>p.team==='G'), a=atkOf('G'), lim=FW/2-a*MK;   // (a spot past halfway: held a metre short of it, his own half -- see THE KICK-OFF)
@@ -112,7 +112,7 @@ await page.click('#mtacOv .bpTopBack'); await page.waitForTimeout(200);
 const back = await page.evaluate(() => ({ panel: document.getElementById('exhPanel').classList.contains('show'), screen: window.__K.ev('SCREEN'), ov: document.getElementById('mtacOv').classList.contains('on'), menu: window.__K.ev('menuOpen') }));
 ok(back.panel && back.screen === 'menu' && !back.ov && !back.menu, '◀ CLUBS: back to the setup screen, no match');
 // back to the club's own style: not kept as a change
-await page.click('#exhTac'); await page.waitForTimeout(300);
+await page.click('#exhTac'); await page.waitForTimeout(300); await page.click('#mtacOv [data-mt="view"][data-v="tac"]'); await page.waitForTimeout(120);
 await page.click('#mtacBody [data-mtdrop="style"]'); await page.waitForTimeout(80); await page.click('#mtacBody [data-mtstyle="gegen"]'); await page.waitForTimeout(80);
 const own = await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('ft_clubsq') || '{}'); return { has: 'style' in (o.LIV || {}), style: window.__K.ev('TAC.G.style') }; });
 ok(own.style === 'gegen' && !own.has, 'set back to the club\'s own way, nothing\'s kept as a change: it\'s the club\'s again');
@@ -181,7 +181,7 @@ await ph.tap('#exhTac'); await ph.waitForTimeout(400);
 const pk = await ph.evaluate(() => { const r = document.getElementById('mtKick').getBoundingClientRect(); return { on: r.width > 0 && r.right <= innerWidth && r.top >= 0, h: r.height }; });
 await ph.tap('#mtKick'); await ph.waitForTimeout(300);
 const ph1 = await ph.evaluate(() => ({ menu: window.__K.ev('menuOpen'), screen: window.__K.ev('SCREEN') }));
-ok(pk.on && pk.h >= 30 && !ph1.menu && ph1.screen === 'match', 'on a phone, TACTICS before kick-off, its KICK OFF ▶ on the screen, and a tap on it kicks off');
+ok(pk.on && pk.h >= 28 && !ph1.menu && ph1.screen === 'match', 'on a phone, TACTICS before kick-off, its KICK OFF ▶ on the screen (v318: 28 high, as the Gameplan strip\'s BEST 9), and a tap on it kicks off');
 await b2.close();
 
 process.exit(rep.finish() ? 1 : 0);

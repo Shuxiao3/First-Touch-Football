@@ -71,6 +71,7 @@ ok(!kept.che && !kept.juv && kept.ars, 'a side kept for Chelsea or Juventus (3-2
 
 // --- PICKED IN A MATCH: from the menu, kept with the club ------------------------------------------------------------------
 await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector('#exhPanel.show'); await page.click('#exhTac'); await page.waitForTimeout(400);
+await page.click('#mtacOv [data-mt="view"][data-v="tac"]'); await page.waitForTimeout(150);   // (v318: before kick-off its TEAM SHEET first; the shape on TACTICS)
 await page.click('#mtacBody [data-mtdrop="form"]'); await page.waitForTimeout(100);
 const menu = await page.$$eval('#mtacBody [data-mtform]', ns => ns.map(n => ({ f: n.dataset.mtform, t: n.textContent.trim(), top: Math.round(n.getBoundingClientRect().top) })));
 const rows = [...new Set(menu.map(m => m.top))].length;

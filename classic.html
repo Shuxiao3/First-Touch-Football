@@ -18869,7 +18869,7 @@
       const r=sp?mtRating(e,sp.role,sp.pos):e.ovr, fc=sp?fitCls(fitPos(e),sp.role,sp.pos):'', w=Math.round(clamp(v,0,1)*100);
       let at=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
       return '<div class="selRow shTile '+(sp?'pc':'bn')+(gone?' shNt mtOff':'')+(hurt?' inj':'')+(on&&v<=0.6?' tired':'')+(on&&v<=0.3?' spent':'')+(wait(si)?' paired':'')
-        +(k==='bench'&&mine&&!mtBenchOK(t)&&!wait(si)?' qpNo':'')+'"'+(gone?'':' data-mk="'+k+'"')+' data-si="'+si+'" data-o="'+ovrShownOf(e)+'" data-np="'+natPos(e)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at+'>'
+        +(k==='bench'&&mine&&!mtBenchOK(t)&&!wait(si)?' qpNo':'')+'"'+(gone?'':' data-mk="'+k+'"')+' data-si="'+si+'" data-o="'+ovrShownOf(e)+'" data-np="'+natPos(e)+'"'+(sp?' data-ln="'+sp.line+'" data-pos="'+sp.pos+'"':'')+at+'>'
         +(gone?'':'<span class="shFW" style="--f:'+w+'%;--fc:var(--'+C[mtFitC(v)]+')">'+(faceImg(mtWho(t,si),gk?gkit:kit,'shFace')||'<i class="shFace"></i>')+'</span>')
         +'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(e,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(e)+'</i></span>'
         +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span></span>'

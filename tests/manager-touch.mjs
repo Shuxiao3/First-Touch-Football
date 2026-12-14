@@ -99,7 +99,7 @@ const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('
   const z=getComputedStyle(document.getElementById('bpBody')).zoom, big=document.documentElement.dataset.text||''; hideBldg(); return { opt, z, big, pref:PREFS.text }; })()`);
 ok(!ts.opt && +ts.z === 1 && !ts.big && ts.pref === 'n', 'v242: no TEXT SIZE in Settings any more; a building\'s screens at their own size (zoom ' + ts.z + ')');
 
-// --- a match, and a sub, by taps -----------------------------------------------------------------------------------------------
+// --- a match, and a sub, by a finger --------------------------------------------------------------------------------------------
 for(let i = 0; i < 8; i++){ if(await page.$('#chBottom [data-mg="play"]')) break; if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(250); await K(`(()=>{ MGUI.noPile=true; pileHide(); return 1; })()`); }
 await page.tap('#chBottom [data-mg="play"]'); await page.waitForTimeout(400);
 if(await page.$('#ctlModal.on')){ await page.tap('#ctlModal [data-ctl="go"], #ctlModal button >> nth=-1').catch(() => {}); await page.waitForTimeout(300); }
@@ -107,20 +107,19 @@ await page.waitForTimeout(1500);
 const inMatch = await K('SCREEN');
 await page.tap('#qsBtn'); await page.waitForTimeout(200);
 const viaAll = !!(await page.$('#qsDrop [data-qs="all"]'));
-if(viaAll) await page.tap('#qsDrop [data-qs="all"]');   // (ALL SUBS: the match's tactics -- v243: on PLAYER SWAP)
+if(viaAll) await page.tap('#qsDrop [data-qs="all"]');   // (ALL SUBS: the match's Gameplan -- v318: on its TEAM SHEET; v243-v317 PLAYER SWAP)
 else { await page.tap('#qsBtn'); await page.waitForTimeout(150); await K(`(()=>{ openPause(); return 1; })()`); await page.waitForTimeout(150); await page.tap('#pauseMenu [data-pause="tactics"]'); }   // (v242: nobody tired, the drop-down's FORCE SUB -- the board from the menu's TACTICS)
 await page.waitForSelector('#mtacOv.on', { timeout: 4000 }); await page.waitForTimeout(200);
-const view0 = await page.textContent('#mtTitle');
-if(view0 !== 'PLAYER SWAP'){ await page.tap('#mtViews [data-v="swap"]'); await page.waitForTimeout(150); }   // (from the menu's TACTICS: TACTICS first)
-const offSi = await page.$eval('#mtacOv .tacB1:not(.ro) .ptk[data-mtk="field"] >> nth=2', e => +e.dataset.si).catch(async () => +(await page.locator('#mtacOv .tacB1:not(.ro) .ptk[data-mtk="field"]').nth(2).getAttribute('data-si')));
-await page.locator('#mtacOv .tacB1:not(.ro) .ptk[data-mtk="field"]').nth(2).tap(); await page.waitForTimeout(150);
-await page.locator('#mtacOv .tbBench .ptk').first().tap(); await page.waitForTimeout(150);
-const two = await page.evaluate(() => document.querySelectorAll('#mtacOv .ptk.offSel').length + document.querySelectorAll('#mtacOv .ptk.onSel').length), btnTxt = await page.textContent('#mtacOv [data-mt="doswap"]');
-await page.tap('#mtacOv [data-mt="doswap"]'); await page.waitForTimeout(250);
-const used = await K('SUBS.G.used'), offNow = await K(`SUBS.G.off.includes(${offSi})`), waits = await K(`SUBS.G.q.some(x=>x.out===${offSi})`), ringed = await page.$$eval('#mtacOv .ptk.qWait', ns => ns.length);
-info('the match: ' + JSON.stringify({ inMatch, viaAll, view0, two, btnTxt, used, offNow, waits, ringed }));
-ok(inMatch === 'match' && (!viaAll || view0 === 'PLAYER SWAP') && two === 2 && /MAKE THE SWAP/.test(btnTxt) && ((used === 1 && offNow) || (used === 0 && waits && ringed === 2)),
-  'PLAY, then ALL SUBS (v243: straight to PLAYER SWAP): the man coming off tapped, the man going on tapped, both ringed, MAKE THE SWAP -- he\'s on, one sub used, no drag (v179: the ball in play, the two ringed till the next break)');
+const view0 = await page.textContent('#mtViews .bpTab.on');
+if(view0 !== 'TEAM SHEET'){ await page.tap('#mtViews [data-v="sheet"]'); await page.waitForTimeout(150); }   // (from the menu's TACTICS: TACTICS first)
+const offSi = +(await page.locator('#mtacOv .shT:not(.ro) .shPf .shTile[data-mk="field"]').nth(2).getAttribute('data-si'));
+// (v318) a finger carries the man off the bench onto him (v243-v317: the two tapped, then MAKE THE SWAP)
+{ const a = await mid('#mtacOv .shTile[data-mk="bench"]'), t = await mid(`#mtacOv .shTile[data-si="${offSi}"]`); await finger('touchStart', a.x, a.y); await page.waitForTimeout(30);
+  await glide(a, t, 8); await page.waitForTimeout(60); await finger('touchEnd'); await page.waitForTimeout(250); }
+const used = await K('SUBS.G.used'), offNow = await K(`SUBS.G.off.includes(${offSi})`), waits = await K(`SUBS.G.q.some(x=>x.out===${offSi})`), ringed = await page.$$eval('#mtacOv .shTile.paired', ns => ns.length);
+info('the match: ' + JSON.stringify({ inMatch, viaAll, view0, used, offNow, waits, ringed }));
+ok(inMatch === 'match' && (!viaAll || view0 === 'TEAM SHEET') && ((used === 1 && offNow) || (used === 0 && waits && ringed === 2)),
+  'PLAY, then ALL SUBS (v318: straight to the Gameplan\'s TEAM SHEET): a finger carries a man off the bench onto one on the pitch -- he\'s on, one sub used (v179: the ball in play, the two marked ⇅ till the next break)');
 
 process.exitCode = rep.finish();
 await browser.close();
