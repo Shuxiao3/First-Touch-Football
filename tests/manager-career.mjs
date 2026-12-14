@@ -707,7 +707,9 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { v
   delete p.wear; d.lv.physio = 0; M.mgRest(d, 1); out.day0 = +(M.condOf(p) - out.after).toFixed(3);
   d.lv.physio = 4; M.mgRest(d, 1); out.day4 = +(M.condOf(p) - out.after - out.day0).toFixed(3); d.lv.physio = 0;
   p.cond = 0.6; out.entry = M.careerLineupYours(d).squad.find(e => e.lookKey === p.id).cond;
-  p.wear = 1; M.mgRest(d, 1); out.worn = +(M.condOf(p) - 0.6).toFixed(4);   // (v305: fully worn, a day gives back 60% less)
+  p.wear = 1; M.mgRest(d, 1); out.worn = +(M.condOf(p) - 0.6).toFixed(4);   // (v305: fully worn, a day gives back 60% less; v320: never under 3 points)
+  p.cond = 0.9; M.mgRest(d, 1); out.wornNear = +(M.condOf(p) - 0.9).toFixed(4);   // (v320: the floor -- 0.4% of the 10% he's short would be 0.4 points)
+  p.cond = 0.6; M.mgRest(d, 14); out.fortnight = M.condOf(p); p.cond = 0.63; p.wear = 1;   // (v320: a fortnight's rest, fully worn: fresh)
   M.mgWearOff(d); out.off = M.wearOf(p); const q = d.roster.find(x => x !== p); q.wear = 0.5; const inj = d.roster.map(x => [x.inj, x.injB]), w = d.mgw; M.mgTireGame(d, d.clubId, [p], false);
   out.sat = M.wearOf(q); out.played = M.wearOf(p) > 0.5; d.mgw = w; d.roster.forEach((x, i) => { delete x.wear; delete x.cond; if(inj[i][0]) x.inj = inj[i][0]; else delete x.inj; if(inj[i][1] != null) x.injB = inj[i][1]; else delete x.injB; });
   out.in = ['coco', 'fashion', 'cl'].map(k => d.cup[k].in.includes(d.clubId) ? 1 : 0).join('');
@@ -723,8 +725,8 @@ ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4
   'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no physio (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
 ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.07 && sn.late <= 0.8 && sn.low >= 0.5 && sn.wins === '111',   // (v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
-ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.0269 && r.off === 0.5 && r.sat === 0.25 && r.played,
-  'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less (2.69% of the 40% he\'s short, not 6.72%); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
+ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.03 && r.wornNear === 0.03 && r.fortnight === 1 && r.off === 0.5 && r.sat === 0.25 && r.played,
+  'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less -- but (v320) never under 3 points (' + r.worn + ' at 60%, not 2.69 of the 40% he\'s short; ' + r.wornNear + ' at 90%), so a fortnight\'s rest has him fresh (' + r.fortnight + '); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
 ok(r.kEasy === 0.25 && r.kTight === 0.8 && r.kWear && r.kWear4 && r.kWear5 === 0 && !r.kd && sn.gkLow >= 0.95,
   'v313, keepers: a game after five days or more without one costs a keeper a quarter of what it would an outfield man (' + r.kEasy + '), one four days after his last 0.8 of it (' + r.kTight + '); five days without a game clear his wear; so with a game a week he starts every one '
   + Math.round(sn.gkLow * 100) + '% fit or more (' + Math.round(sn.gkAvg * 100) + '% on average)');

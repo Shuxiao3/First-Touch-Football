@@ -20749,7 +20749,10 @@
   // week he's 97% to 99% for every one; with two a week he's under 85% within a fortnight and slides on, if a little slower
   // than the rest; a cup week now and then takes him to the 80s for its Saturday and he's back by the next.
   // (v319: COND_FAST, 5% faster than v291's 16% to 25% a day -- they came back a little too slowly)
-  const COND_FAST=1.05, COND_DAY=[0.16,0.18,0.2,0.22,0.25].map(r=>r*COND_FAST), COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
+  // A DAY'S FLOOR (v320): a day gives back at least COND_FLOOR (3 points), however little he's short and however worn,
+  // so two weeks' rest always gets him fresh. (Before, a share of what he was short never quite closed it: a worn regular
+  // rested a fortnight was 93% to 97%.) A man who plays every week comes out 1 to 3 points fitter for it.
+  const COND_FAST=1.05, COND_DAY=[0.16,0.18,0.2,0.22,0.25].map(r=>r*COND_FAST), COND_FLOOR=0.03, COND_MIN=0.35, COND_PEN=15, WEAR_GAME=0.25, WEAR_SLOW=0.6, WEAR_OFF=0.5;
   const KEEP_EASY=0.25, KEEP_TIGHT=0.8, KEEP_REST=5, isKeep=p=>!!p&&p.role==='GK';
   const condOf=p=>p&&p.cond!=null?p.cond:1;
   const condOvr=(p,v)=>(v!=null?v:p.ovr)-(1-condOf(p))*COND_PEN;   // what he's worth on the day
@@ -20761,7 +20764,8 @@
   const wearTxt=p=>{ const w=wearOf(p); return w<WEAR_SHOW?'':' Worn down by game after game ('+Math.round(w*100)+'% wear): each day gives back '+Math.round(WEAR_SLOW*w*100)+'% less than it would. '+(isKeep(p)?'Five days without a game clear it.':'A game out clears half of it.'); };
   function mgWearOff(d){ for(const p of d.roster) wearOff(p); for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; for(const p of c.players) wearOff(p); } }
   function mgRest(d,days){ if(!(days>0)) return; const back=(p,r)=>{ if(p.cond==null) return; const k=Math.min(0.9,r*(careerPerks(p).indexOf('reliable')>=0?1+PK('reliable').rec/100:1))*(1-WEAR_SLOW*wearOf(p));   // (v234: Reliable; v305: less, the more he's worn)
-      p.cond=1-(1-p.cond)*Math.pow(1-k,days); if(p.cond>=0.995) delete p.cond; };   // (v291: a share of what he's short, a day)
+      for(let i=0;i<days&&p.cond<1;i++) p.cond=Math.min(1,p.cond+Math.max((1-p.cond)*k,COND_FLOOR)*Math.min(1,days-i));
+      if(p.cond>=0.995) delete p.cond; };   // (v291: a share of what he's short, a day; v320: never under COND_FLOOR)
     const kd=p=>{ if(p.kd!=null&&(p.kd+=days)>=KEEP_REST){ delete p.kd; delete p.wear; } };   // (v313: a keeper rested -- a week's gap, or a game out -- his wear gone)
     const yr=COND_DAY[lvOf(d,'physio')]||COND_DAY[0]; for(const p of d.roster){ back(p,yr); kd(p); }
     for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players){ back(p,r); kd(p); } } }
@@ -25157,7 +25161,7 @@
   const BS={
     physio:{name:'PHYSIO', verb:'BUILD IT UP', what:BLD_WHAT.physio,
       tiles:k=>[['TIRING',PHYSIO_WEAR[k]?'−'+PHYSIO_WEAR[k]+'%':'±0','In a game they tire '+(PHYSIO_WEAR[k]?PHYSIO_WEAR[k]+'% more slowly.':'as ever.')],['HALF-TIME',PHYSIO_HT[k]+'%','At half-time '+PHYSIO_HT[k]+'% of the legs they have lost come back.'],
-        ['A DAY',Math.round(COND_DAY[k]*100)+'%','Between games they get back '+Math.round(COND_DAY[k]*100)+'% of what they’re short of fresh each day.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
+        ['A DAY',Math.round(COND_DAY[k]*100)+'%','Between games they get back '+Math.round(COND_DAY[k]*100)+'% of what they’re short of fresh each day, and never less than '+Math.round(COND_FLOOR*100)+' points.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
         ['BACK SOONER',Math.round(PHYSIO_HEAL*k*100)+'%','Back from an injury '+Math.round(PHYSIO_HEAL*k*100)+'% sooner.'],['BACK FIT',Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'%','Back from one '+Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'% fit.']],
       lvl:k=>PHYSIO_WEAR[k]+'% slower to tire, '+physFewer(k)+'% fewer injuries, back '+Math.round(PHYSIO_HEAL*k*100)+'% sooner'},
     scouting:{name:'SCOUTS’ HOUSE', verb:'GROW IT', what:BLD_WHAT.scouting,

@@ -669,6 +669,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     or goes away with it flat out, rather than settling on it and shielding it.
   - **In their third.** A ball back out of their third is less tempting and a cutback more so. When an attack stalls, a
     man who can strike it from range has a go from the edge of the box.
+- **FRESH AFTER A FORTNIGHT (v320).** A day's rest between matches gives back at least 3 points of fitness, however
+  little a man is short and however worn he is. Two weeks' rest now always gets him to 100%: a worn regular used to stop at
+  93% to 97%. A man who plays every week comes out 1 to 3 points fitter for it. The physio's A DAY tile says so when tapped.
 - **OVERPRICED (v320).** Ask more than a man's worth and the clubs bid what he's worth to them: 90% to 115% of his value,
   never more than you ask. At twice his value the bids come in around his value, not around twice it. At his value or
   under, bids work as before.
@@ -4526,6 +4529,9 @@ test, and like the Trap Lab the values are the game's settings.
   obMove sprints. OB_AGGR.backOut 0.8 (a ball back from past 2/3 of the pitch to short of it) and cutK 1.2 (from deep
   and wide into the box, no more than 40 px forward). obShotOpt: lsKeen = clamp((urge - LS_URGE 0.7)/0.3) x
   clamp((longShots - 5.5)/4.5); its floor OB_SHOT_MIN - (0.04 - LS_MIN 0.02) x ls; ev xg x (1 + LS_K 0.5 x ls).
+- **v320: a day's floor.** COND_FLOOR 0.03: mgRest steps day by day, cond += max((1 - cond) x k, COND_FLOOR) (a part
+  day pro rata), capped at 1, deleted at 0.995 as before; k as before (COND_DAY, Reliable, wear). Tests: manager-career
+  (fully worn, a day back 3 points at 60% and at 90%; a fortnight from 60%, fully worn: 1).
 - **v320: overpriced.** mgAiBids: OVER_BID [0.9, 0.25]; with ask > val, f = min(ask, val x (0.9 + rnd x 0.25)), then
   x prem as ever. Tests: manager-signing (at 130%, the mean fee 0.92 to 1.1 of his value and none over the ask).
 - **v319: recovery 5% faster.** COND_DAY = v291's [0.16, 0.18, 0.2, 0.22, 0.25] x COND_FAST (1.05). Tests:
