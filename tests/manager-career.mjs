@@ -388,7 +388,7 @@ const pitchRow = await page.evaluate(() => { const r = [...document.querySelecto
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 ok(/^LEVEL 4 \| The training pitch is at level 4 with clubhouse 4: training ×0\.86\.$/.test(pitchRow), 'the clubhouse says where the training pitch is with it, and what it trains (v285: the Pitch tab gone): ' + pitchRow);
 
-// --- WHO YOU TAKE: Gameplan's Team sheet (v311; Selection before) -- the squad (twenty-one at most): the keeper and the
+// --- WHO YOU TAKE: Gameplan's Team sheet (v311; Selection before) -- the squad (twenty-two at most, v317; twenty-one before): the keeper and the
 // eight a row each, and beside them THE BENCH (five) or NOT TAKEN, one list or the other. A bar dragged onto another and
 // the two change places, spots and all (v262: on the bench or in the rest it went in where it was put and the others
 // moved along); a man of the bench and one not taken, carried over the other half of the switch (that list opens) and put down.
@@ -417,14 +417,14 @@ const selDrag = async (a, b) => { await showFor(a); await showFor(b);
 const selFlip = selDrag;
 // (the men of one part of SQUAD's strip: after its BENCH label, or after NOT TAKEN)
 const listKs = async v => { await showFor(9); return page.$eval('#bpBody .shDockL', (L, v) => { let cur = null; const out = [];
-  for(const e of L.children){ if(e.classList.contains('shDkLbl')) cur = e.classList.contains('nt') ? 'rest' : 'bench'; else if(e.dataset.k != null && cur === v) out.push(e.dataset.k); } return out.join(' '); }, v); };
+  for(const e of [...L.children].flatMap(e => e.classList.contains('shDkNt') ? [...e.children] : [e])){ if(e.classList.contains('shDkLbl')) cur = e.classList.contains('nt') ? 'rest' : 'bench'; else if(e.dataset.k != null && cur === v) out.push(e.dataset.k); } return out.join(' '); }, v); };   // (v317: the men not taken in a box of their own, two high)
 const nineKs = await page.$$eval('#bpBody .shPf .shTile.pc[data-k]', ns => ns.map(r => r.dataset.k));
 const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shPf .shTile[data-k="0"] .shTP', e => e.textContent).catch(() => '') };
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places
 const m2 = await selDrag(12, 9), S2 = await selLu();                                 // the bench's fourth to its first: the others along one
 const m3 = await selFlip(14, 10), S3 = await selLu();                                // the rest's first carried along the strip onto the bench's second: they change places
 const m4 = await selDrag(4, 11), S4 = await selLu();                                 // one on the pitch onto the bench: they change places
-const m5 = await selFlip(9, 20), S5 = await selLu();                                 // the bench's first carried along the strip onto the last of the rest: they change places (v262)
+const m5 = await selFlip(9, 21), S5 = await selLu();                                 // the bench's first carried along the strip onto the last of the rest: they change places (v262)
 const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await listKs('rest')).split(' ').length;
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
 const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, match: __MG.careerLineupYours(d).squad.length }; });
@@ -436,10 +436,10 @@ info('selection: ' + JSON.stringify({ r, lay, m: [m1, m2, m3, m4, m5], tac, show
 // (v265: the bench and the men not taken each best first, whatever's dropped where -- a man goes to his place by his rating)
 const part = (L, i) => i < 5 ? L.bench.slice(0, 5) : L.bench.slice(5), same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
 const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(x)] === y && B.def[A.def.indexOf(x)] === y && part(B, A.bench.indexOf(y)).includes(x);
-ok(r.n === 21 && r.max === 21 && /21 PLAYERS OF 21/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 21, fewest 14" a tap on it)
-  'a squad is twenty-one at most (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
-ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20' && lay.top === 'GK',
-  'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it SQUAD (v313): BENCH, the five, then NOT TAKEN, the seven, in one strip');
+ok(r.n === 22 && r.max === 22 && /22 PLAYERS OF 22/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 22, fewest 13" a tap on it; v317 twenty-two, twenty-one before)
+  'a squad is twenty-two at most (v317) (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
+ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20 21' && lay.top === 'GK',
+  'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it SQUAD (v313): BENCH, the five, then NOT TAKEN, the eight, in one strip');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
   'one not taken dragged onto a man on the pitch: they change places, his spot with the ball and without it his');
 ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.bench.slice(5).join() === S1.bench.slice(5).join(),
@@ -447,7 +447,7 @@ ok(m2 === '9 swap' && same(S2.bench.slice(0, 5), S1.bench.slice(0, 5)) && S2.ben
 ok(m3 === '10 swap' && S3.bench.slice(0, 5).includes(S2.bench[5]) && S3.bench.slice(5).includes(S2.bench[1]) && S3.bench.length === S2.bench.length,
   'the first not taken carried along SQUAD\'s strip (v313; v311-v312 held over BENCH till it opened) onto the bench\'s second: they change places, he on the bench and the other not taken');
 ok(m4 === '11 swap' && sw(S3, S4, S3.atk[3], S3.bench[2]), 'one on the pitch dragged onto the bench: they change places');
-ok(m5 === '20 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown === 21 && sorted,
+ok(m5 === '21 swap' && S5.bench.slice(5).includes(S4.bench[0]) && S5.bench.slice(0, 5).includes(S4.bench[S4.bench.length - 1]) && shown === 22 && sorted,
   'the bench\'s first carried along the strip onto the last man not taken (it rolling on to him): they change places -- and the bench and the men not taken each best first (v265)');
 ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s pitch shows the nine; a match takes the fourteen');
 

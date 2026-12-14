@@ -2885,6 +2885,13 @@
   #bpBody .shP .shOnTag{ color:var(--accInk); } #bpBody .shP .tbMenu .tbOpt b{ color:inherit; } #bpBody .shCard{ min-height:min(264px, calc(100% - 8px)); } #bpBody .shP .shChT b{ color:inherit; } #bpBody .shFitB .shFitN{ color:var(--fc); }
   .selRow.shTile.shPrev{ opacity:.92; background:var(--rowOn); box-shadow:0 0 0 2px var(--ol); outline:2px dashed var(--acc); outline-offset:2px; }   /* (a man carried and held over another: him, where the carried man was) */
   .selRow.shTile.bn.shPrev{ outline-offset:-4px; }
+  /* (v317) A MAN NOT TAKEN: no face (it's in the markup, for a carried man's preview, but hidden), 54x33, two to a column --
+     at 844 wide a squad of 22 (five on the bench, eight not taken) all in the strip */
+  #bpBody .shP .shDkNt{ flex:none; height:100%; display:grid; grid-auto-flow:column; grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-columns:54px; gap:4px; }
+  .selRow.shTile.bn.shNt{ width:auto; height:auto; justify-content:center; gap:0; padding:1px 2px 5px; }
+  .shTile.shNt .shFW{ display:none; } .shTile.bn.shNt .shTM{ gap:1px; } .shTile.bn.shNt .shTO{ font-size:12px; }
+  .shTile.shNt .shCond{ bottom:2px; height:2px; } .selRow.shTile.bn.shNt.shPrev{ outline-offset:-3px; }
+  .shTile.bn.shNt .shOnTag{ top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .shTile .shOnTag{ position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); z-index:3; padding:2px 6px; border-radius:var(--rS); background:var(--acc); box-shadow:0 0 0 2px var(--ol);
     color:var(--accInk); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
   .shTile.bn .shOnTag{ left:3px; right:3px; bottom:auto; top:3px; transform:none; padding:1px 2px; font-size:8px; letter-spacing:.02em; white-space:normal; text-align:center; }
@@ -2907,7 +2914,7 @@
   #bpBody .shP .shDkLbl{ flex:none; width:18px; display:flex; align-items:center; justify-content:center; gap:4px; writing-mode:vertical-rl; transform:rotate(180deg); border-radius:var(--rS);
     background:var(--well); box-shadow:inset 0 0 0 1px var(--row); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); white-space:nowrap; }
   #bpBody .shP .shDkLbl b{ font-size:11px; color:var(--ink); }
-  #bpBody .shP .shDkLbl.nt{ margin-left:8px; }
+  #bpBody .shP .shDkLbl.nt{ margin-left:4px; }   /* (v317: 4, 8 before) */
   #bpBody .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
   #bpBody .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
   #bpBody .shP .shDkQs{ flex:0 0 118px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it) */
@@ -19629,7 +19636,7 @@
           :            [['direct',.3],['neutral',.22],['counter',.26],['wing',.14],['gegen',.08]];
     let a=0; for(const t of T){ a+=t[1]; if(r<=a) return t[0]; } return 'neutral';
   }
-  const MG_CLUBS=14, MG_SQUAD=15, MG_MAX=21, MG_MIN=13, MG_MD=26, MG_HALF=13;   // a squad: fifteen to start, twenty-one at most (v124: a man more each, for nine a side)
+  const MG_CLUBS=14, MG_SQUAD=15, MG_MAX=22, MG_MIN=13, MG_MD=26, MG_HALF=13;   // a squad: fifteen to start, twenty-two at most (v317; twenty-one v124-v316: a man more each, for nine a side)
   // THE WEEK. A season runs a week at a time: three weeks of pre-season (no games), then a league game every Saturday --
   // in some weeks a cup game on the Wednesday before it, never in the league's first three weeks -- with a week's winter
   // break after week 13, the playoffs after week 26 for those in them, and the review. Each week starts on a Monday:
@@ -23737,7 +23744,9 @@
       return worst<0.5&&(mode||P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.4)); };   // (pushed from where it stood, in the box; v315: .4 of his height, .35 before -- a line spaced for the badges moves a little further)
     if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()&&!run('line')) run('x'); } }   // (v313: smaller, then smaller again; v315: then a line too tall staggered, and only then anything still touching pushed sideways)
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
-  function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
+  // (v317) the › at the strip's edge only while men are off it (not for the hint after them)
+  function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(!L||!L.parentElement) return; const n=L.querySelector('.shDkNote');
+    L.parentElement.classList.toggle('more',n&&n.getClientRects().length?n.getBoundingClientRect().left-4>L.getBoundingClientRect().right+0.5:L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
   addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });
   addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('shDockL')) shDockMore(t); },true);
   function gpFitName(){ const nm=document.querySelector('#bpBody :is(.gp3,.shT) #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
@@ -24054,13 +24063,14 @@
     // the same inside: his face, his rating and position (coloured by how he fits there), his name, his fitness under
     // them. A man carried, the rest show the swap: one of the nine carried, each other man at his spot; one off the pitch,
     // him at each of the nine's (data-o and data-np: his own rating and position, for the preview in the dock)
-    const tile=(k,sp)=>{ const ri=L[k], p=R[ri]; if(!p) return ''; const nine=k<n8, bench=!nine&&k<nb, pl=bench?plans.findIndex(q=>q.on===p.id):nine?plans.findIndex(q=>q.off===p.id):-1;
+    // (v317) a man not taken (nt): no face showing, half the height, two to a column -- the most men in the least strip
+    const tile=(k,sp,nt)=>{ const ri=L[k], p=R[ri]; if(!p) return ''; const nine=k<n8, bench=!nine&&k<nb, pl=bench?plans.findIndex(q=>q.on===p.id):nine?plans.findIndex(q=>q.off===p.id):-1;
       let r, fc='', at=false, who=p;
       if(pp&&ri!==pri&&(psp||nine)){ at=true; if(psp){ r=ovrAt(p,psp.role,psp.pos); fc=fitCls(fitPos(p),psp.role,psp.pos); } else { r=ovrAt(pp,sp.role,sp.pos); fc=fitCls(fitPos(pp),sp.role,sp.pos); who=pp; } }
       else if(sp){ r=ovrAt(p,sp.role,sp.pos); fc=fitCls(fitPos(p),sp.role,sp.pos); } else r=p.ovr;
       const on=qm&&!!(sel&&sel.id===p.id), can=qm&&(nine?k>0:bench&&p.role!=='GK'), gk=sp?sp.role==='GK':p.role==='GK';
       let at2=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at2=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
-      return '<div class="selRow shTile '+(sp?'pc':'bn')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at2+'>'
+      return '<div class="selRow shTile '+(sp?'pc':'bn')+(nt?' shNt':'')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at2+'>'
         +shFaceW(d,p,gk)+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
         +'<span class="shTN">'+(p.inj?'<b class="injX">✚</b>':'')+surname(p.name)+'</span></span>'+shBar(p)+(pl>=0?'<em class="shTQ">QS'+(pl+1)+'</em>':'')+'</div>'; };
     // the nine on the pitch, the keeper first; over the far stand what to do, how many are under 85% and BEST 9
@@ -24075,7 +24085,8 @@
     // is the men's places alone, the plan under the pitch on TACTICS -- shPlanHtml)
     const nB=Math.max(0,nb-n8), nO=Math.max(0,L.length-nb), lbl=(t,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+t+'</span><b>'+n+'</b></span>';
     let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
-    lst+=lbl('NOT TAKEN',nO,'nt'); for(let k=nb;k<L.length;k++) lst+=tile(k,null); if(!nO) lst+='<span class="shDkNone">EVERYONE’S IN</span>';
+    // (v317) the men not taken two high, down then across, without their faces (v313-v316 a tile each like the bench's)
+    lst+=lbl('NOT TAKEN',nO,'nt'); if(nO){ lst+='<div class="shDkNt">'; for(let k=nb;k<L.length;k++) lst+=tile(k,null,true); lst+='</div>'; } else lst+='<span class="shDkNone">EVERYONE’S IN</span>';
     if(!qm) lst+='<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
     // (v316) QUICK SUBS at the strip's end, where the two men are picked (v315 under the TACTICS pitch): the three in a
     // pop-up; ✕ STOP, lit, while one is being planned
@@ -26043,7 +26054,7 @@
       if(p.role==='GK'&&!p.style) p.style=inferStyle('GK','GK',mgStats(p)); }                                                         // (...and a keeper has an archetype: the one his keeping fits best)
     for(const c of Object.values(W.clubs||{})) if((c.style==='fluid'||c.style==='dcounter')&&!c.form&&c.id!==d.clubId) c.form=({fluid:['4-2-2','3-3-2','3-2-2-1'], dcounter:['4-3-1','4-2-2','4-1-2-1']})[c.style][cwHash(7,c.name||'')%3];   // (v204: a club that played either counter keeps the shape it had, as a COUNTER-ATTACK)
     for(const c of [d, ...Object.values(W.clubs||{})]) if('posture' in c||!STYLE_TAC[c.style]){ c.style=styleKey(c.style,c.posture); delete c.posture; }   // (a style and a posture: one style now)
-    if(W.clubs&&W.free) for(const c of Object.values(W.clubs)) if(c.id!==d.clubId&&(c.players||[]).length>MG_MAX) mgTrimAi(d,c);   // (squads were up to 22; your own men stay)
+    if(W.clubs&&W.free) for(const c of Object.values(W.clubs)) if(c.id!==d.clubId&&(c.players||[]).length>MG_MAX) mgTrimAi(d,c);   // (squads were up to 22 before v124, and are again from v317; your own men stay)
     if(W.clubs&&W.free) mgSweepFree(d);                                                           // (a young man with a future left without a club, from before: signed)
     stadOf(d);                                                                                                   // (a ground: its level from the seats it had)
     if(!d.lv){ const B=d.built, all=!B||['scouting','academy','news','home'].every(k=>B[k]);   // (a career from before the clubhouse: as built up as it was;
@@ -26487,7 +26498,7 @@
       if(!el.classList.contains('pc')){ const o=el.querySelector('.shTO'), p=el.querySelector('.shTP'); if(o) o.textContent=a.el.dataset.o; if(p){ p.textContent=a.el.dataset.np; p.style.color=''; } }
       const d=CAREER&&CAREER.data, lu=d&&ensureLineup(d), n8=lu?1+lu.atk.length:9, nb=lu?Math.min(selList(lu).length,n8+BENCH_N):n8+BENCH_N;
       const nm=a.el.querySelector('.shTN'), t=document.createElement('b'); t.className='shOnTag';
-      t.textContent=(nm?nm.textContent.replace('✚','').trim().toUpperCase():'HIM')+(st.k<n8?' ON HERE':st.k<nb?' TO THE BENCH':' LEFT OUT'); el.appendChild(t); }
+      t.textContent=(nm?nm.textContent.replace('✚','').trim().toUpperCase():'HIM')+(st.k<n8?' ON HERE':st.k<nb?' TO THE BENCH':el.classList.contains('shNt')?' OUT':' LEFT OUT'); el.appendChild(t); }   // (v317: OUT on a man not taken's small tile)
     // (v274) the bench's list scrolls: a bar carried to its top or its bottom edge rolls it on, faster the further in
     function roll(){ if(!st||!st.live) return; st.raf=0; const L=document.querySelector(LIST); if(!L) return;
       const r=L.getBoundingClientRect(), x=st.px, y=st.py, E=26;

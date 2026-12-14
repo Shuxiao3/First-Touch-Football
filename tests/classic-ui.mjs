@@ -748,12 +748,16 @@ for(const [w, h] of [[844, 340], [640, 360]]){
   const grow = n => page.evaluate(n => { const d = window.__MG.d; let id = 990000 + d.roster.length; while(d.roster.length < n){ const p = JSON.parse(JSON.stringify(d.roster[d.roster.length % 15])); p.id = ++id; p.num = d.roster.length + 1; d.roster.push(p); d.lineup.bench.push(d.roster.length - 1); } window.__MG.mgSave(d); }, n);
   const redraw = async () => { await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(120); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(250); };
   // ...the Team sheet (v312 a pitch; v311 three columns, Selection's v285-v310): the nine on it; under it BENCH, a tile a
-  // man, or NOT TAKEN, the rest -- the strip scrolling sideways, every tile the same size -- and QUICK SUBS a chip beside
+  // man, or NOT TAKEN, the rest (v317 two high, without faces) -- the strip scrolling sideways, every tile of each the same size -- and QUICK SUBS a chip beside
   // it at the strip's end (v316); the pitch keeping its height, BEST 9 over it, all on the screen
   const look = () => page.evaluate(() => { const L = document.querySelector('#bpBody .shDockL'), bars = [...L.querySelectorAll('.shTile')], b = L.getBoundingClientRect(), nt = L.querySelector('.shDkLbl.nt');
     const after = e => !!(nt.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);   // (v313: the bench, then NOT TAKEN's label, then the rest -- one strip)
     return { ks: bars.filter(r => !after(r)).map(r => +r.dataset.k), rk: bars.filter(after).map(r => +r.dataset.k), lbl: [...L.querySelectorAll('.shDkLbl')].map(e => e.textContent).join('|'), hs: bars.map(r => Math.round(r.getBoundingClientRect().height)), ws: bars.map(r => Math.round(r.getBoundingClientRect().width)), box: b.top >= -0.5 && b.bottom <= innerHeight + 0.5 && b.left >= -0.5 && b.right <= innerWidth + 0.5,
-      scrolls: L.scrollWidth > L.clientWidth + 4 && getComputedStyle(L).overflowX === 'auto', allIn: bars.every(r => { const a = r.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }) }; });
+      scrolls: L.scrollWidth > L.clientWidth + 4 && getComputedStyle(L).overflowX === 'auto', allIn: bars.every(r => { const a = r.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }),
+      // (v317) the men not taken without faces, two high: their own sizes, a bench man's height halved
+      bh: bars.filter(r => !r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().height)), bw: bars.filter(r => !r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().width)),
+      nh: bars.filter(r => r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().height)), nw: bars.filter(r => r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().width)),
+      ntAll: bars.filter(after).every(r => r.classList.contains('shNt') && getComputedStyle(r.querySelector('.shFW')).display === 'none'), more: L.parentElement.classList.contains('more') }; });
   const sel = async () => { const B = await look();   // (v315: the dock the squad alone)
     const o = await page.evaluate(() => { const bt = document.querySelector('#bpBody .shStrip [data-mg="best8"]'), r = bt && bt.getBoundingClientRect();
       return { xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, pitch: Math.round(document.querySelector('#bpBody .shPf').getBoundingClientRect().height),
@@ -761,15 +765,18 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     // (QUICK SUBS: v316 a chip at the strip's end, right of it and on the screen; v315 under TACTICS' pitch; v313-v314 on the dock's PLAN)
     const qs = await page.evaluate(() => { const c = document.querySelector('#bpBody .shDock .shDkQs .shCh[data-mg="shqs"]'), L = document.querySelector('#bpBody .shDockL'); if(!c) return false;
       const a = c.getBoundingClientRect(), b = L.getBoundingClientRect(); return a.left >= b.right - 0.5 && a.right <= innerWidth + 0.5 && a.top >= -0.5 && a.bottom <= innerHeight + 0.5 && a.width >= 80 && a.height >= 44; });
-    return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + B.rk.length, lbl: B.lbl, order: B.ks.concat(B.rk).every((k, i) => k === i + 9), h: [Math.min(...B.hs), Math.max(...B.hs)], w: [Math.min(...B.ws), Math.max(...B.ws)], inside: B.box && o.best,
+    const same = a => a.length && Math.min(...a) === Math.max(...a);
+    return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + B.rk.length, lbl: B.lbl, order: B.ks.concat(B.rk).every((k, i) => k === i + 9), h: [Math.min(...B.bh), Math.max(...B.bh)], w: [Math.min(...B.bw), Math.max(...B.bw)],
+      nt: same(B.nh) && same(B.nw) && B.ntAll && B.nh[0] * 2 <= B.bh[0] + 2 ? B.nw[0] + 'x' + B.nh[0] : 'no: ' + JSON.stringify([B.nw, B.nh, B.ntAll]), more: B.more, inside: B.box && o.best,
       scrolls: B.scrolls, allIn: B.allIn, qs, pg: o.pg, pitch: o.pitch }; };
-  await grow(21); await redraw(); const s20 = await sel();   // a full squad: the nine, the bench's five, seven not taken
-  info('the Team sheet, 21 men: ' + JSON.stringify(s20));
-  ok(s20.pitch === pitch0 && s20.cols === 'xi 9, bench 5, rest 7' && s20.lbl === 'BENCH5|NOT TAKEN7' && s20.order && s20.h[0] === s20.h[1] && s20.w[0] === s20.w[1] && s20.h[0] >= 44 && s20.inside && (s20.scrolls || s20.allIn) && s20.qs && !s20.pg,
-    w + 'x' + h + ': a full squad of 21: the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); under it the dock\'s SQUAD, BENCH then NOT TAKEN in one strip (v313; one or the other v311-v312), '
-    + s20.cols + ', in order, every tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, the strip scrolling sideways (no pages, v274) or all of it in view, BEST 9 on the screen, QUICK SUBS a chip at the strip\'s end (v316)');
+  await grow(22); await redraw(); const s20 = await sel();   // a full squad (v317: 22; 21 before): the nine, the bench's five, eight not taken
+  info('the Team sheet, 22 men: ' + JSON.stringify(s20));
+  ok(s20.pitch === pitch0 && s20.cols === 'xi 9, bench 5, rest 8' && s20.lbl === 'BENCH5|NOT TAKEN8' && s20.order && s20.h[0] === s20.h[1] && s20.w[0] === s20.w[1] && s20.h[0] >= 44 && !/^no/.test(s20.nt) && s20.inside && (s20.scrolls || s20.allIn) && s20.qs
+    && (w < 844 || s20.allIn && !s20.more) && !s20.pg,
+    w + 'x' + h + ': a full squad of 22 (v317): the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); under it the dock\'s SQUAD, BENCH then NOT TAKEN in one strip (v313; one or the other v311-v312), '
+    + s20.cols + ', in order, every bench tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, every man not taken ' + s20.nt + ' px, two high without his face (v317), the strip scrolling sideways (no pages, v274) or all of it in view (at 844 wide all 22, no › at its edge), BEST 9 on the screen, QUICK SUBS a chip at the strip\'s end (v316)');
   await grow(23); await redraw(); const s22 = await sel();   // (a squad from before the limit)
-  ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && s22.inside && s22.scrolls && !s22.pg,
+  ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && !/^no/.test(s22.nt) && s22.inside && s22.scrolls && !s22.pg,
     w + 'x' + h + ': a squad of 23 from before: still the nine and the pitch its height; NOT TAKEN nine long, its tiles ' + s22.w[0] + 'x' + s22.h[0] + ' px, the strip scrolling sideways');
   await ctx.close(); }
 

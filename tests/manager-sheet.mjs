@@ -81,8 +81,13 @@ const dock = await K(`(()=>{ const d=CAREER.data, l=d.lineup, L=selList(l), n8=1
   return { seg:document.querySelectorAll('#bpBody .shSeg2, #bpBody .shCh').length, want:1, qs:(c=>c?c.dataset.mg+' '+c.textContent:'')(document.querySelector('#bpBody .shDock > .shDkQs:last-child .shCh')),
     lbl:[...document.querySelectorAll('#bpBody .shDockL .shDkLbl')].map(e=>e.textContent).join('|'), wl:'BENCH'+(nb-n8)+'|NOT TAKEN'+(L.length-nb),
     ks:[...document.querySelectorAll('#bpBody .shDockL .shTile.bn')].map(e=>+e.dataset.k).join(), wk:Array.from({length:L.length-n8},(_,i)=>n8+i).join(),
-    order:[...document.querySelectorAll('#bpBody .shDockL > *')].map(e=>e.classList.contains('shDkLbl')?e.textContent.replace(/[0-9]/g,''):e.dataset.k).join() }; })()`);
-ok(dock.seg === dock.want && dock.qs === 'shqs QUICK SUBS0 OF 3▲' && dock.lbl === dock.wl && dock.ks === dock.wk && /^BENCH,(\d+,)+NOT TAKEN,\d+/.test(dock.order), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch; v316 the one chip QUICK SUBS 0 OF 3 at the strip\'s end (' + JSON.stringify(dock) + ')');
+    order:[...document.querySelectorAll('#bpBody .shDockL > *')].flatMap(e=>e.classList.contains('shDkNt')?[...e.children]:[e]).map(e=>e.classList.contains('shDkLbl')?e.textContent.replace(/[0-9]/g,''):e.dataset.k).join(),
+    // (v317) the men not taken: in a box of their own, two high, no face showing, half a bench man's height
+    nt:(()=>{ const T=[...document.querySelectorAll('#bpBody .shDkNt > .shTile.bn.shNt')], B=document.querySelector('#bpBody .shDockL .shTile.bn:not(.shNt)'), bh=B.getBoundingClientRect().height, r=T.map(e=>e.getBoundingClientRect());
+      return { n:T.length, want:L.length-nb, faces:T.filter(e=>getComputedStyle(e.querySelector('.shFW')).display!=='none').length, half:r.every(x=>x.height<=bh/2+1), rows:new Set(r.map(x=>Math.round(x.top))).size,
+        cols:new Set(r.map(x=>Math.round(x.left))).size }; })() }; })()`);
+ok(dock.seg === dock.want && dock.qs === 'shqs QUICK SUBS0 OF 3▲' && dock.lbl === dock.wl && dock.ks === dock.wk && /^BENCH,(\d+,)+NOT TAKEN,\d+/.test(dock.order)
+  && dock.nt.n === dock.nt.want && !dock.nt.faces && dock.nt.half && dock.nt.rows === Math.min(2, dock.nt.n) && dock.nt.cols === Math.ceil(dock.nt.n / 2), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch; v316 the one chip QUICK SUBS 0 OF 3 at the strip\'s end; v317 the men not taken without faces, half the height, two high (' + JSON.stringify(dock) + ')');
 
 // --- A MAN TAPPED: HIS CARD POPS UP, EVERY STAT SHOWING (v312, the canvas's F2) -----------------------------------------------------
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), def:l.def.map(id), bench:l.bench.map(id) }; })()`);
