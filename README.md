@@ -653,6 +653,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER ATTACKS (v320).** The computer gets forward and gets its shots off. In computer-against-computer matches
+  (10 minutes, champion against a neutral side, 16 games each), a neutral side's shots went from about 4 a match to 7, a
+  control side's from 3.5 to 7 and a counter-attacking side's from 6.5 to 8, and what those shots were worth by two-thirds
+  and more. The other side's chances stayed where they were. Four changes, made by your side's computer-run men as well as
+  theirs unless it says otherwise:
+  - **Every side breaks.** Win it short of two-thirds of the way up the pitch with five or fewer of theirs goal-side of
+    the ball, and any side goes for it the way a counter-attacking side does: forward, quick, runners in behind and the
+    back line sprinting up, for 3 s and for as long as the ball keeps going forward (up to 7 s). A counter-attacking side
+    still breaks every time it wins it, and for longer.
+  - **A man kept up (the computer only).** Defending, its highest forward stays 10 m in front of the ball and onside,
+    and its next one 36 m out while the ball's in its third. Most of its breaks used to start with nobody, or one man,
+    ahead of the ball.
+  - **The man who wins it moves it on.** For a second after he's won it, with one of theirs close, he plays it first time
+    or goes away with it flat out, rather than settling on it and shielding it.
+  - **In their third.** A ball back out of their third is less tempting and a cutback more so. When an attack stalls, a
+    man who can strike it from range has a go from the edge of the box.
+- **OVERPRICED (v320).** Ask more than a man's worth and the clubs bid what he's worth to them: 90% to 115% of his value,
+  never more than you ask. At twice his value the bids come in around his value, not around twice it. At his value or
+  under, bids work as before.
 - **BACK ON THEIR FEET A LITTLE SOONER (v319).** Between matches a man gets back 5% more each day than he did: with no
   physio 16.8% of what he's short of fresh a day (it was 16%), with the best 26.25% (it was 25%). The physio's page says
   19% at level 1, 23% at level 3, 26% at level 4. Wear still slows it the same way.
@@ -4493,6 +4512,22 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v320: the computer attacks.** breakSt[t] gains on (a break) and who (the man who won it). own(), on a change of
+  hands: brkOn = the counter style, or uW < FW*BRK_U (0.65) and oa <= BRK_OA (5) (their outfielders goal-side of the
+  ball); transitionT 4.0 for the counter style, BRK_T (3.0) for a break, else 2.0. onBreak(t) = transitionT[t]>0 &&
+  breakSt[t].on stands for every off==='counter' && transitionT>0: obMods (tr; its numbers now max/min to the counter
+  break's 1.6 fwd, 0.45 tempo, 1.3 carry, 0.7 risk, 1.25 range, patience 2, gain 3, the same for the counter style's 1s;
+  gegen's won-it-high boost only off a break), obPassOpt (the break's tilt ahead of the style's own; the second counter
+  branch, never reached, gone), obSprints, a centre-back's 0.85, obOptions' keeper pass, stylePlan, aiBrain's burst in
+  behind. updatePossConf extends any break while the ball goes forward (10 s counter, BRK_RUN 7 s else). blockSpot, isCpu
+  only: the top ATT's u >= min(uB + OUTLET_AHEAD (10 m), the offside line's u - 1 m) as well as FW*0.45; the next, top2,
+  >= FW*OUTLET2 (0.4) while uB < FW*0.34. wonIt(p,C): breakSt.who===p within WON_T (1 s), prD < WON_PR (130): obStart's
+  look x WON_LOOK (0.35) and pressed; obHoldOpt's pk x WON_HOLD (0.85); obCarryOpts weighs every heading at his sprint;
+  obMove sprints. OB_AGGR.backOut 0.8 (a ball back from past 2/3 of the pitch to short of it) and cutK 1.2 (from deep
+  and wide into the box, no more than 40 px forward). obShotOpt: lsKeen = clamp((urge - LS_URGE 0.7)/0.3) x
+  clamp((longShots - 5.5)/4.5); its floor OB_SHOT_MIN - (0.04 - LS_MIN 0.02) x ls; ev xg x (1 + LS_K 0.5 x ls).
+- **v320: overpriced.** mgAiBids: OVER_BID [0.9, 0.25]; with ask > val, f = min(ask, val x (0.9 + rnd x 0.25)), then
+  x prem as ever. Tests: manager-signing (at 130%, the mean fee 0.92 to 1.1 of his value and none over the ask).
 - **v319: recovery 5% faster.** COND_DAY = v291's [0.16, 0.18, 0.2, 0.22, 0.25] x COND_FAST (1.05). Tests:
   manager-career (a day back: 16.8% with no physio, 26.25% with the best; fully worn 2.69% of the 40% short).
 - **v319: a bargain draws a crowd.** mgBargain(d,p,ask): b = clamp((1 - ask/mgValue)/BARGAIN_AT, 0, 1), BARGAIN_AT 0.5;

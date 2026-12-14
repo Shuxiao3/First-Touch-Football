@@ -14759,7 +14759,7 @@
     const t=q.slotDef; if(!t||t.role!=='DEF'||(t.lineNo??-1)!==(s.lineNo??-1)) return null;
     const B=defBlock(team); return B.U(c.x)>B.uD+STEP_OUT_U&&B.U(q.x)>B.uD+MK?q:null; }
   // my spot in the block; .track: the runner I've picked up in my zone, if any
-  const OUTLET2=0.4;   // (v320: the computer's second forward's height while the ball's in its third, of the pitch from its goal -- A MAN KEPT UP)
+  const OUTLET2=0.4, OUTLET_AHEAD=10*MK;   // (v320: the computer's second forward's height while the ball's in its third, of the pitch from its goal; how far in front of the ball its first stays -- A MAN KEPT UP)
   function blockSpot(p){
     const B=defBlock(p.team), s=p.slotDef||p, role=s.role, n=Math.max(1,s.lineSize||1), mates=teamOf(p.team), dtac=TAC[p.team].def;
     if(role==='MID' && !isWideMan(p)){ const cv=ovCoverFor(p); if(cv) return cv; }   // (v301: covering a man of the back line caught up the pitch)
@@ -14773,12 +14773,14 @@
       const tr=trackOf(p);                                              // (CONSERVE: 'up')
       // THE OUTLET: one forward stays up -- the highest, while the ball's deep in our third; always, for a side that
       // counter-attacks (on halfway, ready to go); and any man told to stay up. A MAN KEPT UP (v320): the computer's
-      // highest forward always stays up, whatever its style, and its next one too (OUTLET2) while the ball's in our
-      // third -- someone to win it back for (most of its breaks had nobody, or one man, ahead of the ball)
+      // highest forward always stays up, whatever its style -- OUTLET_AHEAD in front of the ball, onside -- and its next
+      // one too (OUTLET2) while the ball's in our third: someone to win it back for (most of its breaks had nobody, or
+      // one man, ahead of the ball)
       let top=null, top2=null; for(const q of mates) if(q.slotDef&&q.slotDef.role==='ATT'&&trackOf(q)!=='back'){
         if(!top||B.U(q.x)>B.U(top.x)){ top2=top; top=q; } else if(!top2||B.U(q.x)>B.U(top2.x)) top2=q; }
       const ctr=TAC[p.team].off==='counter', cpu=isCpu(p);
       if(tr==='up' || (p===top && (B.uB<FW*0.34 || ctr || cpu))) u=Math.max(u, ctr&&p===top ? FW*0.5-20 : FW*0.45);
+      if(cpu && p===top) u=Math.max(u, Math.min(B.uB+OUTLET_AHEAD, B.U(offsideLineX(p.team))-MK));
       else if(cpu && p===top2 && B.uB<FW*0.34) u=Math.max(u, FW*OUTLET2);
     }
     let f=0;
