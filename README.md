@@ -673,8 +673,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     HIS STAMINA UNDER and THE MATCH PAST, each with a switch in place of ON / OFF.
   - **A man's card** has no 65 and 85 marks on its fitness bar.
   - **Formations fit.** A man's rating badge counts as part of him now: a line too tall for the pitch is staggered, and a
-    man still touching another moves sideways, so no badge sits on the plate of the man above. Every shape, with the ball
-    and without, at seven phone sizes.
+    man still touching another moves sideways, so no badge sits on the plate of the man above. A line whose spots run past
+    the top or foot of the pitch is moved back inside whole, keeping its spacing, so WIDE still spreads a shape on a short
+    screen (it used to squash against the stand and look just like COMPACT). Every shape, with the ball and without, at
+    seven phone sizes.
 - **CUT A MAN FROM CONTRACTS; QUICK SUBS ON SWITCHES (v314).**
   - **CUT on the Squad's Contracts tab.** Pick a man and his panel has SELL, CUT (red) and NEW DEAL at its foot. CUT
     asks first ("Cut him? Paying off his contract costs ..."), then he's gone, half what's left on his deal paid off, as
@@ -4463,7 +4465,8 @@ test, and like the Trap Lab the values are the game's settings.
   gone. qpPopHtml: a .gpTogs row (.gpBoth, its .two switch disabled unless both whens; .gpAuto), then switch rows for st
   and mn (.gpTog gone). shCardHtml's .shFitBar has no <u> marks. shPitchFit: gy=h+up+2 (the badge counted), a line too
   tall staggered (line mode), then x mode pushes sideways; the size steps down while worst>=.5 or a man moved more than
-  h*.4 (.35 before); tiles carry data-ln. @media (max-height:370px): .shShRows gap 2, .shTi gap 1, .shTiL 11 high,
+  h*.4 (.35 before); tiles carry data-ln; before the clamp, a line (data-ln) past lo or hi is shifted whole by as much
+  as the other end has room for. @media (max-height:370px): .shShRows gap 2, .shTi gap 1, .shTiL 11 high,
   .shOpts / .shOpt 20 high (rows 186 of 186 at 844x340, 175 of 175 at 852x329). Tests: manager-sheet (the tabs, the four chips, + ADD over and back, the rail
   in the card, the slide), classic-qsubs, classic-tactics, classic-ui (every shape both ways; apartTiles' fill: COMPACT already reaching strip to foot on a short pitch), classic-teamins (ENGAGE
   WITH by the style), classic-clubs (Paris), classic-copies, manager-pages, -career, -select, -touch.

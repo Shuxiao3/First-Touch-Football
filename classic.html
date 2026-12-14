@@ -23710,7 +23710,13 @@
     const run=mode=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, o=ts[0].querySelector('.shTO'), up=o?Math.max(0,ts[0].getBoundingClientRect().top-o.getBoundingClientRect().top):0;
       const gx=w+4, gy=h+up+2, lo=y0+h+up, hi=H-4; let worst=0;   // (v315: his badge stands up off the disc -- it counts, so it never sits on the plate of the man above)
       const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,lo,hi); };   // (y: his feet -- the tile stands on them)
-      if(mode!=='x') for(const q of P){ q.x=q.ax; q.y=q.ay; keep(q); q.cx=q.x; q.cy=q.y; }
+      if(mode!=='x'){ for(const q of P){ q.x=q.ax; q.y=q.ay; }
+        // (v315) A LINE PAST THE TOP OR THE FOOT OF THE BOX moved back inside it whole, so it keeps its spacing -- not each man
+        // stopped at the edge, squashing it (on a short pitch WIDE looked just like COMPACT)
+        const L={}; for(const q of P) if(q.ln>=0) (L[q.ln]=L[q.ln]||[]).push(q);
+        for(const k in L){ const A=L[k], t=Math.min(...A.map(q=>q.y)), b=Math.max(...A.map(q=>q.y)), d=t<lo?Math.min(lo-t,Math.max(0,hi-b)):b>hi?-Math.min(b-hi,Math.max(0,t-lo)):0;
+          if(d) for(const q of A) q.y+=d; }
+        for(const q of P){ keep(q); q.cx=q.x; q.cy=q.y; } }
       if(mode==='line'){ const L={}; for(const q of P) if(q.ln>=0) (L[q.ln]=L[q.ln]||[]).push(q);
         for(const k in L){ const A=L[k].sort((a,b)=>a.ay-b.ay), n=A.length; if(n<3||(n-1)*gy<=hi-lo) continue;   // (a line that fits, top to bottom, is left to the push)
           // (v315) A LINE TOO TALL FOR THE PITCH, STAGGERED: the outside men a step up the pitch, the next in a step back,
