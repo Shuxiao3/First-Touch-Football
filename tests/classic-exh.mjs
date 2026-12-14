@@ -71,8 +71,8 @@ const pre = await page.evaluate(() => { const ov = document.getElementById('mtac
 ok(pre.on && pre.back === 'CLUBS' && pre.head === 'BEFORE KICK-OFF' && pre.kick && pre.still === t0 && pre.screen === 'match', 'TACTICS: the Gameplan before kick-off -- CLUBS, BEFORE KICK-OFF, KICK OFF ▶ -- and the match waiting for it');
 ok(pre.title === 'GAMEPLAN' && pre.tab === 'TEAM SHEET' && pre.bench === 5 && pre.dim === 0, 'on its TEAM SHEET (v318: the Gameplan\'s), the bench in the dock, all five to be had');
 await page.click('#mtacOv [data-mt="view"][data-v="tac"]'); await page.waitForTimeout(120);
-const pkT = await page.evaluate(() => !!document.querySelector('#mtacBody .shPlan #mtKick'));
-ok(pkT, '...and KICK OFF on its TACTICS too, by the shape, width and style');
+const pkT = await page.evaluate(() => !!document.querySelector('#mtacBody .shSide .shSdFt #mtKick'));
+ok(pkT, '...and KICK OFF on its TACTICS too, at the foot of the panel down the right (v322; v318-v321 by the shape, width and style)');
 // style and shape
 await page.click('#mtacBody [data-mtdrop="style"]'); await page.waitForTimeout(80); await page.click('#mtacBody [data-mtstyle="wing"]'); await page.waitForTimeout(80);
 await page.click('#mtacBody [data-mtdrop="form"]'); await page.waitForTimeout(80); await page.click('#mtacBody [data-mtform="3-3-2"]'); await page.waitForTimeout(120);

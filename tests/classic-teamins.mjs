@@ -104,8 +104,10 @@ const tk = await runs({ dtk: 'tackle', mtk: 'tackle' }, 2), fr = await runs({ dt
 info('tackles a match: TACKLE ' + mean(tk, r => r.M.tk.G) + ', STAY IN FRONT ' + mean(fr, r => r.M.tk.G));
 // (v179: at least 1.6 times as often -- it was twice: over three matches each, 37.7 a match against 12.7 on v179 and 36
 // against 15.3 on v177, about two and a half times, but two matches each swing a long way: 2.0, 1.97 and 1.85 times
-// as often turned up in v178 and v179's runs, and 3.8 in v177's)
-ok(mean(tk, r => r.M.tk.G) > 1.6 * mean(fr, r => r.M.tk.G), 'TACKLE goes in far more often than STAY IN FRONT, 1.6 times at the least (' + mean(tk, r => r.M.tk.G) + ' a match against ' + mean(fr, r => r.M.tk.G) + ')');
+// as often turned up in v178 and v179's runs, and 3.8 in v177's. v322: 1.2 at the least -- the computer, boxed in by a man
+// within 4 m, now plays it back rather than run on into him, so a side that goes in hard finds less to go in on: 26.5
+// a match against 21, where v321 had 52.5 against 21)
+ok(mean(tk, r => r.M.tk.G) > 1.2 * mean(fr, r => r.M.tk.G), 'TACKLE goes in more often than STAY IN FRONT, 1.2 times at the least (v322; 1.6 before) (' + mean(tk, r => r.M.tk.G) + ' a match against ' + mean(fr, r => r.M.tk.G) + ')');
 // THE BUILD-UP, the computer's keeper -- his style's (v116): given the ball three times each way, the men where the
 // kick-off put them. DIRECT, he kicks it (gkLaunch: up to a man who can win it, or with nobody, after a moment, up the
 // emptier side); CONTROL POSSESSION, he throws or rolls it to a man near him (gkShort). (Your keeper's, as you press
@@ -131,10 +133,10 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   await pg.evaluate(() => document.getElementById('menuBtn').click()); await pg.waitForTimeout(200);
   await pg.tap('#pauseGrid [data-pause="tactics"]'); await pg.waitForTimeout(250);
   await pg.tap('#mtacOv [data-mtph="def"]'); await pg.waitForTimeout(250);   // (v318: the match's Gameplan opens on TACTICS from the pause; its instructions in the card beside the pitch)
-  const f = await pg.evaluate(() => { const B = document.querySelector('#mtacBody .shI.def'), P = B && B.querySelector('.shSheet'), all = P ? [...P.querySelectorAll('.shTi, .shRail')] : [];
-    const r0 = P ? P.getBoundingClientRect() : { top: 0, bottom: 0 }; return { rows: P ? P.querySelectorAll('.shShRows .shTi').length : 0, pitch: !!(P && P.querySelector('.shRail')) && !!B.querySelector('.shPf[data-shlines="def"]'), fits: !!P && P.scrollHeight <= P.clientHeight + 1,
+  const f = await pg.evaluate(() => { const B = document.querySelector('#mtacBody .shI.def'), P = B && B.querySelector('.shSheet'), all = P ? [...P.querySelectorAll('.shTi, .shSdFt .mtGo')] : [];
+    const r0 = P ? P.getBoundingClientRect() : { top: 0, bottom: 0 }; return { rows: P ? P.querySelectorAll('.shShRows .shTi').length : 0, pitch: !!(P && !P.querySelector('.shRail') && P.querySelector('.shSdFt .mtGo')) && !!B.querySelector('.shPf[data-shlines="def"] .shTg[data-shtag="loe"]'), fits: !!P && P.scrollHeight <= P.clientHeight + 1,
       inside: all.length > 0 && all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= Math.min(r0.bottom, innerHeight) + 1 && r.right <= innerWidth + 1; }) }; });
-  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the Gameplan's pitch, its lines' rail and its ${f.rows} rows (v315: no ENGAGE WITH; v318 as the career's), all of it on the screen`);
+  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the Gameplan's pitch with its lines, and down the right its ${f.rows} rows and BACK TO THE GAME (v322: no rail, the lines dragged on the pitch; v315: no ENGAGE WITH; v318 as the career's), all of it on the screen`);
   await ctx.close();
 }
 

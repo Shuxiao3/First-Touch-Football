@@ -190,11 +190,12 @@ ok(aft.cover.away && aft.cover.has && aft.cover.d < 1 && !aft.coverAfter && aft.
 // --- THE PANEL: the wide men's rows by the shape ---------------------------------------------------------------------------
 const rows = await page.evaluate(() => { const T = window.__T, r = f => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'atk', 'mti', false, null, '', T.tiHas(f)); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); };
   return { w: r('3-2-3'), wm: r('3-3-2'), none: r('4-2-2'), def: (() => { const d = document.createElement('div'); d.innerHTML = T.tiPanelHtml(T.tiDefault('neutral'), 'def', 'mti', false, null, '', T.tiHas('3-2-3')); return [...d.querySelectorAll('.tiLbl')].map(n => n.textContent).join(','); })() }; });
-ok(rows.w === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP' && rows.wm === 'WIDE MIDS,DEF OVERLAP' && rows.none === 'DEF OVERLAP',
+ok(rows.w === 'WINGER RUNS,WINGER WIDTH,DEF OVERLAP,TRANSITION' && rows.wm === 'WIDE MIDS,DEF OVERLAP,TRANSITION' && rows.none === 'DEF OVERLAP,TRANSITION',   // (v322: TRANSITION, every shape)
   `WITH THE BALL, the rows by the shape: wingers (3-2-3) ${rows.w}; wide midfielders (3-3-2) ${rows.wm}; neither (4-2-2) ${rows.none}`);
-ok(rows.def === 'DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT', 'WITHOUT (v315: no ENGAGE WITH, it comes with the style): ' + rows.def);
-const sty = await page.evaluate(() => { const T = window.__T; return { wing: T.tiDefault('wing').dover, counter: T.tiDefault('counter').dover, neutral: T.tiDefault('neutral').dover, fs: T.tiDefault('gegen').fsprint }; });
+ok(rows.def === 'DEFENDERS,DEF TACKLES,MID TACKLES,FORWARDS,FWD SPRINT,TRANSITION', 'WITHOUT (v315: no ENGAGE WITH, it comes with the style; v322 TRANSITION last): ' + rows.def);
+const sty = await page.evaluate(() => { const T = window.__T; return { wing: T.tiDefault('wing').dover, counter: T.tiDefault('counter').dover, neutral: T.tiDefault('neutral').dover, fs: T.tiDefault('gegen').fsprint, tr: [T.tiDefault('gegen').trD, T.tiDefault('control').trD, T.tiDefault('counter').trA, T.tiClean({ trD: 'back', trA: 'allout' }, 'neutral').trD, T.tiClean({ trA: 'allout' }, 'neutral').trA, T.tiClean({ trD: 'nope' }, 'gegen').trD].join() }; });
 ok(sty.wing === 'build' && sty.counter === 'never' && sty.neutral === 'final' && sty.fs === 'sprint', 'a style picked sets its overlap: WING PLAY ' + sty.wing + ', COUNTER-ATTACK ' + sty.counter + ', the rest ' + sty.neutral + '; the forwards SPRINT by default');
+ok(sty.tr === 'press,bal,bal,back,allout,press', 'v322 TRANSITION: GEGENPRESS comes with QUICK PRESS, the rest BALANCED, with the ball and without; one set is kept, one it can\'t be is the style\'s (' + sty.tr + ')');
 
 // --- BACK LINE TO (v299; v311 a line dragged, dp in metres): with the ball deep in their third, as far up as the men who stay at the back go
 const push = await page.evaluate(() => { const T = window.__T, out = {};
@@ -210,8 +211,8 @@ const dpPn = await page.evaluate(() => { const T = window.__T, d = document.crea
   const old = ['deep', 'half', 'bal', 'high', 'nope'].map(v => T.tiClean({ dpush: v }, 'neutral').dp);
   return { pitch: !!d.querySelector('.tiPitch.atk[data-tiph="atk"]'), lines: [...d.querySelectorAll('.tiL')].map(n => n.dataset.til).join(','), tag: (d.querySelector('.tiTag.dp') || {}).textContent,
     old: old.join(','), lo: T.tiClean({ dp: 10 }).dp, hi: T.tiClean({ dp: 99 }).dp, keep: T.tiClean({ dp: 66, dpush: 'deep' }).dp }; });
-ok(dpPn.pitch && dpPn.lines === 'dp' && dpPn.tag === 'BACK LINE UP TO 60 m' && dpPn.old === '40,50,60,70,60' && dpPn.lo === 40 && dpPn.hi === 75 && dpPn.keep === 66,
-  `v311: WITH THE BALL has a pitch with the one line (${dpPn.lines}: "${dpPn.tag}"); an old save's BACK LINE TO becomes the line at ${dpPn.old} m; kept between 40 and 75 (${dpPn.lo}, ${dpPn.hi}); a line already set wins over the old step (${dpPn.keep})`);
+ok(dpPn.pitch && dpPn.lines === 'dp' && dpPn.tag === 'DEF HEIGHT' && dpPn.old === '40,50,60,70,60' && dpPn.lo === 40 && dpPn.hi === 75 && dpPn.keep === 66,
+  `v311: WITH THE BALL has a pitch with the one line (${dpPn.lines}: "${dpPn.tag}", v322: its name, the metres only while it's held); an old save's BACK LINE TO becomes the line at ${dpPn.old} m; kept between 40 and 75 (${dpPn.lo}, ${dpPn.hi}); a line already set wins over the old step (${dpPn.keep})`);
 
 // --- FWD SPRINT: City on the ball in their half, Liverpool's forwards pressing up -- sprints counted, JOG and SPRINT ----------
 const sprints = async v => page.evaluate(async v => { const T = window.__T; T.setTeamForm('G', 'atk', '3-2-3'); window.__plain(); T.reset(); window.__clearIns(); window.__aiAll = true;

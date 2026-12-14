@@ -1,7 +1,8 @@
 // FOOTBALL CLASSIC, THE COMPUTER GOES FORWARD (v111). It used to give the ball back nearly half the time -- seven in ten in
 // the other half, six in ten with a man on him there, six in ten straight after a ball forward -- because a ball back was
 // all but safe and the ground it gave up cost next to nothing. Now a ball back costs more than the ground it gives up
-// (OB_AGGR): 0.85 of its worth in our half, 0.72 in theirs, a further 0.85 with a man within 4 m of him there, and a further
+// (OB_AGGR): 0.85 of its worth in our half, 0.72 in theirs (v322: nothing with a man within 4 m of him or two within 6 m:
+// boxed in, he recycles it; v111-v321 a further 0.85 with a man within 4 m of him there), and a further
 // 0.85 within 3 s of our last ball forward; a cutback into their box isn't a ball back; and the urge to get forward never
 // drops below 0.4. Then two computer v computer matches (every man on the computer, both sides playing the plain style, a
 // virtual clock): its balls back under 42% of its passes (46-51% before), under 60% in the other half (68-70% before).
@@ -55,8 +56,8 @@ const mech = await page.evaluate(() => { const T = window.__T; window.__noDraw =
   return out; });
 info('a ball back, against what it was worth: ' + JSON.stringify(mech));
 const near = (a, b) => a != null && Math.abs(a - b) < 0.005;
-ok(near(mech.high, 0.72) && near(mech.own, 0.85) && near(mech.pressed, 0.72 * 0.85) && near(mech.after, 0.72 * 0.85) && mech.cut === 1,
-  'a ball back costs more than the ground it gives up: ' + mech.own + ' of its worth in our half, ' + mech.high + ' in theirs, ' + mech.pressed + ' there with a man on him, ' + mech.after + ' straight after a ball forward; a cutback into their box nothing (' + mech.cut + ')');
+ok(near(mech.high, 0.72) && near(mech.own, 0.85) && near(mech.pressed, 1) && near(mech.after, 0.72 * 0.85) && mech.cut === 1,
+  'a ball back costs more than the ground it gives up: ' + mech.own + ' of its worth in our half, ' + mech.high + ' in theirs, ' + mech.pressed + ' there with a man on him (v322: boxed in, a ball back costs only the ground; 0.612 before), ' + mech.after + ' straight after a ball forward; a cutback into their box nothing (' + mech.cut + ')');
 ok(mech.urge === 0.4, 'the urge to get forward never below ' + mech.urge + ' (it was 0.25), ground counting for ' + mech.A.gain + ' (it was 0.025)');
 
 // --- AND WHAT IT DOES: two computer v computer matches, both sides the plain style ---------------------------------------------

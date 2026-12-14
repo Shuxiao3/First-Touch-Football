@@ -653,6 +653,39 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **TRANSITION, WITH THE BALL AND WITHOUT (v322).** A row in each of Tactics' panels for the five seconds after the
+  ball changes hands. After that your men go back to how they play the rest of the time. A throw-in, a corner, a goal
+  kick or a kick-off ends the five seconds.
+  - **With the ball,** the five seconds after you win it back. PATIENT: nobody sprints, and they jog into the attacking
+    shape (no break either: the man on it settles). BALANCED: as before, the men with a long way to go get there at a
+    sprint. QUICK: the midfielders and forwards sprint into the open space they see, and the defenders push up without
+    sprinting. ALL OUT: everyone sprints upfield, the defenders as far as the DEF HEIGHT line.
+  - **Without the ball,** the five seconds after you lose it. BACK: everyone gets back into shape at once, at a sprint,
+    and the man nearest the ball stays in front of it to slow them down; nobody presses. BALANCED: as before. QUICK
+    PRESS: the two or three men nearest the ball go straight at it, and the rest step up to cut off the short passes.
+  - **GEGENPRESS comes with QUICK PRESS** (its counter-press came with the style before), and you can change it. Every
+    other style starts on BALANCED, both rows. Sprinting costs fitness as it always has; ALL OUT costs nothing extra.
+  - **On a small screen the rows scroll** (WITHOUT THE BALL has six now), fading at the foot while there's more below.
+    A tap on one keeps your place.
+  - MEASURED_TR
+- **THE GAMEPLAN: THE PITCH ON THE LEFT, THE PANEL DOWN THE RIGHT (v322).** GAMEPLAN, in the career and in a match, is
+  laid out as the design canvas's J has it.
+  - **The whole pitch on the left,** always. Under it, WITH BALL / WITHOUT and the plan's three chips (SHAPE, WIDTH,
+    STYLE).
+  - **Your men are cards again,** as v312 had them, a little smaller: his face, his rating and position, his name, and
+    his fitness along the foot. They get smaller still when a shape doesn't fit.
+  - **TEAM SHEET's panel:** SQUAD with BEST 9 at its head, then the bench and the men not taken in one list that
+    scrolls down, then QUICK SUBS at its foot. In a match its head says SUBS and how many you have left, with a pip for
+    each; BACK TO THE GAME (KICK OFF before one) sits at its foot. The grey line about dragging a man is gone.
+  - **TACTICS' panel:** INSTRUCTIONS, and which half it's for, over its rows. A row of four choices is two rows of two;
+    a row your shape has no use for is one thin bar. Tap a choice and what it does shows under the rows.
+  - **The lines are dragged on the pitch only.** The rail and the steppers beside the pitch are gone. Each line has a
+    short name: BACK LINE and ENGAGE without the ball, DEF HEIGHT with it, each with ⇆. The metres show while you hold
+    one.
+  - **Deeper lines.** Without the ball the back line goes down to 10 m from your goal (15 m before), and ENGAGE can be
+    anywhere at least 15 m in front of it (it stopped at 30 m before).
+  - **In a match** the buttons that open it say GAMEPLAN, and the quick sub's box opens over the action buttons, not
+    under them.
 - **THE COMPUTER IS SHARPER ON THE BALL (v322).** The lower divisions' computer was too easy to rob: it ran into your
   man or into two of yours, and missed open passes up the pitch. Now:
   - **It sees the pass up the pitch.** While a man is still getting a ball under control he used to look past most
@@ -671,7 +704,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     past him and sprints after it (KNOCK-ON, in his side's colour). Only when none of yours could cut across the ball's
     path and he'd win the race by a fifth of a second or more, counting how fast each is going and how long a man coming
     the other way takes to stop and turn. Not with a second man covering.
-  - MEASURED_PLAYER
+  - **Measured,** a Division 2 side against a stand-in for you, six matches each way: you won the ball off it 3.1 times
+    a match (6.4 on v321). It left 46% of its open passes up the pitch unplayed (62%), and holding it with two of yours
+    on it, it lost it 11% of the time (20%). Computer against computer at that level, over three matches each, it kept
+    the ball 67% of the time (62%), shot 2.7 times a match (1.7) and was tackled 1.7 times (3.3). It pushed its first
+    touch into space about 32 times a match; its side had the ball next 81% of the time, yours 3%.
 - **THE COMPUTER SLIDES IN TOO (v321).** The sliding finish isn't only yours now. A man the computer runs (theirs, or
   one of yours you're not on) near their box, with a loose ball he can't get to on his feet before one of the other side
   or their keeper (a ball through with the keeper coming, one running across the box, a rebound), slides in and strikes
@@ -4566,8 +4603,47 @@ test, and like the Trap Lab the values are the game's settings.
   dribble exposure); no opponent's obChaseT to AI_KR_PATH points (reach x 1.5) under the ball's time there; the race to
   AI_KR_SHORT 0.9 of the weighted stop, margin >= AI_KR_MIN 0.2 s; P = clamp(0.45 + 1.2 x margin, 0.1, 0.9) x
   statLerp(dribbling, 0.85, 1); rel. obExec: aiSkillMove(..., 'knock', force {d, v, grace}) with a dribbling-graded
-  spray (6 to 1.5 degrees) and weight (0.15 to 0.04); mkSkill's knock takes m.v and m.grace. MEASURED_TECH Tests:
+  spray (6 to 1.5 degrees) and weight (0.15 to 0.04); mkSkill's knock takes m.v and m.grace. Measured with a diagnostic harness (not in the suite; OVR 56 against a
+  stand-in for you, 3 matches x 2 seeds each way): wins off R 6.4 to 3.1 a match; open forward balls left 62% to 46%;
+  held with two within 6 m, tackled within 1.5 s 20% to 11%. Computer v computer, 3 matches each: at 56, possession 62%
+  to 67%, shots 1.7 to 2.7, xG 0.42 to 0.71, tackled 3.3 to 1.7; at 81, tackled 11.3 to 7.0 but shots 4.7 to 1.3 (xG
+  1.15 to 0.56), too few matches to read. 'ft' 31.7 a match (R), its side next 81%; 'kr' 1.2, 86%. A side on TACKLE
+  goes in about half as often (classic-teamins: 26.5 a match against v321's 52.5; STAY IN FRONT 21 both). Tests:
   classic-aimoves (new).
+- **v322: TRANSITION.** Two keys in TI_OPTS: trA (ph 'atk': patient, bal, quick, allout) and trD (ph 'def': back, bal,
+  press), each last in its panel; TI_STYLE.gegen gets trD 'press'. TR_WIN is 5 s. own()'s lostBy block sets TRW[winner]
+  and TRL[loser] to simNow+TR_WIN and clears the other two; trClear() runs in doRestart and after the kick-off's own().
+  trWon(t) and trLost(t) give the row while its window is open, else 'bal'.
+  - Without: counterPressOf reads trD (press TR_WIN, back 0, bal CONTROL POSSESSION's 2 s, else 0), and the swarm is
+    trD 'press' (it was style 'gegen'). BACK: pressing() returns false, the man engaging plays as STAY IN FRONT does,
+    nobody marks high (marksHigh), and every man more than 3 m upfield of his spot gets p.recover (a sprint).
+  - With: in teamPlan, PATIENT clears every job's sprint, sets transitionT to 0 and the break off (in own()), and the AI
+    sprint call drops any off-the-ball sprint but a loose ball. QUICK: MID and ATT jobs (not REST) take spaceNear from 6 m
+    up their spot (onside), never back off it, and sprint with a.tr (p.planTr: sprints down to 20% stamina); DEF jobs
+    don't sprint. ALL OUT: as QUICK, and DEF jobs go up to dp at a sprint. QUICK and ALL OUT hold transitionT at 5 s.
+  - .shShRows scrolls (it already could) and gets .more, a fade, from shRowsMore; SH_ROWS_SC keeps where each panel was
+    scrolled across a redraw, with the row touched in sight.
+  - The drag's roll() rolls the side panel's list up and down when it scrolls that way (it only went sideways).
+  - Tests: classic-transition (new), classic-tactics, classic-wideins, manager-sheet, classic-ui, manager-career.
+- **v322: the Gameplan as the design canvas's J.** One grid for both tabs, career (#bpBody) and match (#mtacBody):
+  :is(#bpBody,#mtacBody) .shT.shP > .tbMain, columns minmax(0,1fr) and clamp(244px, 33%, 300px), rows minmax(0,1fr) and
+  62px. .shPf (col 1, row 1) is the whole pitch; .shBar (col 1, row 2) holds shPhSeg(ph, 'ctphase' | 'mtph'), the
+  WITH BALL / WITHOUT toggle (.shPh .shPhB), and the plan's chips (shPlanHtml / mtPlanHtml, no .mtGoW). .shSide (col
+  2, both rows): on TEAM SHEET .shSide.shDock, .shSdHd (SQUAD and BEST 9 .tbBestS; in a match SUBS and .shSdN "N
+  LEFT" with SUB_MAX pips, i.u for each used or planned), .shDockW > .shDockL (a list wrapping down, overflow-y auto,
+  shDockMore's .more fade now for either way), then .shDkQs (QUICK SUBS) or .shSdFt with mtGoBtn(); no shDkNote. On
+  TACTICS .shSide.shSheet: .shShHd (INSTRUCTIONS, em.shShPh WITH / WITHOUT THE BALL), .shShRows, .shNote (the last
+  touched row's tip, its option's name in bold; TI_OPTS[k].tip), and c.foot (the match's .shSdFt). .shOpts.n4 is 2 x 2;
+  .shTi.off is a 24 px bar, its options hidden. shSheetAt returns null (the sheet no longer slides); the dp stepper and
+  the lines' rail are gone (the rail's pointerdown handler finds nothing to start on). TI_TAG {dl: 'BACK LINE', loe:
+  'ENGAGE', dp: 'DEF HEIGHT'}; tiTagTxt(k, m) adds the metres only while SH_DRAG_K === k (set on the pitch drag's
+  pointerdown, cleared at its end). shInsPf: lo 3, hi 97, tx -50% unless the tag is pinned left or right; shInsDraw
+  keeps the tags in the box and the dl and loe tags apart. Cards: .selRow.shTile.pc 88 x 38 (face 28, rating 16 px,
+  position 9 px, name 12 px, .shCond along the foot, tired and spent as inset rings), 78 x 34 in .shPf.sm and 68 x 30
+  in .shPf.xs (an eighth smaller than first built: at 667 px wide five columns of the old 76 px card didn't fit); bench tiles a third of the panel wide, 60 tall. Under 760 px wide the bar's toggle is 92 px and its chip
+  values 13 px. TI_DL [10, 50], TI_LOE [25, 80], TI_GAP 15 (v112-v321 15, 30, 14). #qsWrap.open z-index 8. The match's
+  Gameplan buttons say GAMEPLAN. Tests: classic-ui, classic-tactics, classic-teamins, classic-qsubs, classic-exh,
+  classic-wideins, manager-sheet and manager-pages to the new layout.
 - **v321: the computer's sliding finish.** aiSlideShot(p), from the AI frame loop ahead of aiBrain, for every man but
   controlled (not in the lab or practice): state normal, tackleCd 0, the ball nobody's (not owned, not in a dribbler's
   grace, no gkHold, no restart, z <= 30), within PA_D + 8 m of their goal line, PA_HW + 4 m of the middle and 8 m of him;

@@ -220,8 +220,8 @@ const T6 = await tab();
 ok(T6.plan === JSON.stringify([qp2, { off: ids.x[1], on: ids.b[0] }]) && !T6.pop, 'QS2 carried onto QS1: they change order, the pop-up not opened by it');
 // (v313) the three put away, the Team sheet's dock: the two men on the bench in a quick sub marked so
 { const dn = await pc.$('#bpBody .shQsPop .gpPopFoot [data-mg="shqsx"]'); if(dn){ await dn.click(); await pc.waitForTimeout(80); }
-  const Tq = await tab(), chs = await pc.$$eval('#bpBody .shCh', cs => cs.map(c => c.dataset.mg || c.dataset.tdrop).join());
-  ok(Tq.paired === 2 && chs === 'shqs', 'v313: the Team sheet\'s dock marks the two men on the bench in a quick sub (' + Tq.paired + '); v316 QUICK SUBS the one chip on it (' + chs + ')'); }
+  const Tq = await tab(), chs = await pc.$$eval('#bpBody .shSide .shCh', cs => cs.map(c => c.dataset.mg || c.dataset.tdrop).join()), bar = await pc.$$eval('#bpBody .shBar .shCh', cs => cs.map(c => c.dataset.mg || c.dataset.tdrop).join());
+  ok(Tq.paired === 2 && chs === 'shqs' && bar === 'form,width,style', 'v313: the Team sheet\'s squad marks the two men on the bench in a quick sub (' + Tq.paired + '); v316 QUICK SUBS the one chip with them (' + chs + '; v322 down the right, at the panel\'s foot), v322 the plan\'s chips under the pitch (' + bar + ')'); }
 // for the match: QS1 with no when (first on the list from the kick-off), QS2 past 60 minutes only
 await pop(0); await mg('qpst'); await mg('qpmn'); await mg('qpclose'); await pop(1); await mg('qpmn'); await mg('qpclose');
 const plan = await pc.evaluate(() => JSON.stringify(__MG.d.qsubs));

@@ -403,8 +403,10 @@ const selAt = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: the nine o
 const showFor = async k => {};   // (v315: the dock the squad alone -- the bench and the men not taken in one strip; v313-v314 SQUAD, switched to)
 // where a man's tile is, and whether it's off either end of the dock's strip (it scrolls sideways)
 const tileAt = k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.shDockL'), lr = L && L.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2 }; });
-const rollTo = async b => { for(let n = 0; n < 80; n++){ const B = await tileAt(b); if(!B.lf && !B.rt) break; await page.mouse.move(B.lf ? B.ll + 4 : B.lr - 4, B.ly); await page.waitForTimeout(50); } };   // (held at an end of the strip, it rolls on)
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, up: !!lr && r.top < lr.top - 1, dn: !!lr && r.bottom > lr.bottom + 1,
+    ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2, lt: lr && lr.top, lb: lr && lr.bottom, lx: lr && lr.left + lr.width / 2 }; });
+const rollTo = async b => { for(let n = 0; n < 120; n++){ const B = await tileAt(b); if(!B.lf && !B.rt && !B.up && !B.dn) break;
+  if(B.up || B.dn) await page.mouse.move(B.lx, B.up ? B.lt + 4 : B.lb - 4); else await page.mouse.move(B.lf ? B.ll + 4 : B.lr - 4, B.ly); await page.waitForTimeout(50); } };   // (held at an end of the strip, it rolls on; v322: the panel's list, up and down)
 const selDrag = async (a, b) => { await showFor(a); await showFor(b);
   await page.$eval(selAt(a), e => e.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
   const A = await tileAt(a); await page.mouse.move(A.x, A.y); await page.mouse.down(); await page.mouse.move(A.x + 4, A.y + 4); await page.mouse.move(A.x + 10, A.y + 10);

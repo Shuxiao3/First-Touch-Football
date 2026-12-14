@@ -2811,6 +2811,7 @@
   :is(#bpBody,#mtacBody) .shI .shShX{ width:28px; height:28px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); }
   :is(#bpBody,#mtacBody) .shI .shShRows{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
   :is(#bpBody,#mtacBody) .shI .shShRows::-webkit-scrollbar{ display:none; }
+  :is(#bpBody,#mtacBody) .shI .shShRows.more{ -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent); mask-image:linear-gradient(#000 calc(100% - 26px),transparent); }   /* (v322: a sixth row, TRANSITION -- on a small screen they scroll, and fade where there's more) */
   :is(#bpBody,#mtacBody) .shI .shTi{ flex:none; display:flex; flex-direction:column; gap:2px; cursor:pointer; }
   :is(#bpBody,#mtacBody) .shI .shTiL{ height:12px; display:flex; align-items:center; gap:5px; padding:0 2px; overflow:hidden; white-space:nowrap; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
   :is(#bpBody,#mtacBody) .shI .shTi.on .shTiL{ color:var(--acc); }
@@ -2976,6 +2977,8 @@
   :is(#bpBody,#mtacBody) .shP .shBar .shChW:nth-child(3){ grid-column:auto; }
   :is(#bpBody,#mtacBody) .shP .shBar .shCh{ flex-direction:row; padding:0 10px; }
   :is(#bpBody,#mtacBody) .shP .shBar .shChT{ gap:6px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT i{ font-size:10px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:15px; }
+  @media (max-width:760px){ :is(#bpBody,#mtacBody) .shP .shPh{ flex-basis:92px; } :is(#bpBody,#mtacBody) .shP .shPhB{ font-size:11px; padding:0 4px; } :is(#bpBody,#mtacBody) .shP .shBar .shCh{ padding:0 7px; gap:3px; }   /* (a small phone: BALANCED whole) */
+    :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:13px; } :is(#bpBody,#mtacBody) .shP .shBar .shChI{ font-size:9px; } }
   :is(#bpBody,#mtacBody) .shP .shSide{ grid-column:2; grid-row:1 / 3; position:relative; inset:auto; z-index:auto; width:auto; height:auto; min-width:0; min-height:0; box-sizing:border-box;
     display:flex; flex-direction:column; gap:6px; padding:6px 8px 8px; border-radius:var(--r); background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row); }
   :is(#bpBody,#mtacBody) .shP .shSdHd{ flex:none; height:28px; display:flex; align-items:center; justify-content:space-between; gap:6px; font:700 15px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--ink); }
@@ -2990,10 +2993,10 @@
     font-size:10px; letter-spacing:.1em; }
   :is(#bpBody,#mtacBody) .shP .shSide .shDkLbl.nt{ margin:4px 0 0; }
   :is(#bpBody,#mtacBody) .shP .shSide .shDkNone{ flex:0 0 100%; align-self:auto; padding:2px 0 4px; }
-  :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn{ width:calc((100% - 12px) / 3); height:58px; gap:1px; padding:3px 3px 8px; }
-  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shFace{ width:24px; height:24px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn{ width:calc((100% - 12px) / 3); height:60px; gap:1px; padding:3px 3px 8px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shFace{ width:22px; height:22px; } :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn:not(.shNt) .shTM{ gap:1px; }
   :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shTN{ font-size:12px; } :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shTO{ font-size:12px; }
-  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shCond{ left:6px; right:6px; bottom:4px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shCond{ left:6px; right:6px; bottom:3px; }
   :is(#bpBody,#mtacBody) .shP .shSide .shDkNt{ flex:0 0 100%; height:auto; grid-auto-flow:row; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:none; grid-auto-columns:auto; grid-auto-rows:36px; gap:5px; }
   :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn.shNt{ width:auto; height:auto; }
   :is(#bpBody,#mtacBody) .shP .shSide .shDkQs{ flex:0 0 40px; height:40px; }
@@ -3017,13 +3020,13 @@
   @media (max-height:370px){ :is(#bpBody,#mtacBody) .shI .shNote{ display:none; } }
   /* (v322, the canvas's J1: C3's cards back, v313-v321 a disc) ON THE PITCH A CARD: his face on the left, his rating and position over
      his name, his fitness a bar along its foot, its rim in the fitness colour once he's under 85% -- standing on his spot */
-  .selRow.shTile.pc{ width:100px; height:44px; flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; padding:0 5px 3px 4px;
+  .selRow.shTile.pc{ width:88px; height:38px; flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; padding:0 4px 3px 4px;
     border-radius:var(--r); background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo), 0 4px 0 rgb(11 15 30 / .3); }
-  .shTile.pc .shFW{ width:32px; height:32px; border-radius:3px; background:var(--well); box-shadow:none; }
-  .shTile.pc .shFace{ width:32px; height:32px; border-radius:3px; }
-  .shTile.pc .shTM{ flex:1 1 auto; min-width:0; flex-direction:column; align-items:stretch; gap:3px; padding:0; border-radius:0; background:none; box-shadow:none; }
-  .shTile.pc .shTO{ position:static; min-width:0; height:auto; padding:0; display:inline; border-radius:0; background:none; box-shadow:none; font-size:18px; }
-  .shTile.pc .shTP{ font-size:10px; font-weight:600; } .shTile.pc .shTN{ font-size:13px; }
+  .shTile.pc .shFW{ width:28px; height:28px; border-radius:3px; background:var(--well); box-shadow:none; }
+  .shTile.pc .shFace{ width:28px; height:28px; border-radius:3px; }
+  .shTile.pc .shTM{ flex:1 1 auto; min-width:0; flex-direction:column; align-items:stretch; gap:2px; padding:0; border-radius:0; background:none; box-shadow:none; }
+  .shTile.pc .shTO{ position:static; min-width:0; height:auto; padding:0; display:inline; border-radius:0; background:none; box-shadow:none; font-size:16px; }
+  .shTile.pc .shTP{ font-size:9px; font-weight:600; } .shTile.pc .shTN{ font-size:12px; }
   .shTile.pc .shCond{ display:block; left:3px; right:3px; bottom:2px; }
   .shTile.pc .shTQ{ top:-7px; left:auto; right:-5px; }
   .selRow.shTile.pc.tired{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--warn), 0 4px 0 rgb(11 15 30 / .3); } .selRow.shTile.pc.spent{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--bad), 0 4px 0 rgb(11 15 30 / .3); }
@@ -3035,16 +3038,16 @@
   .selRow.shTile.pc.qpCan{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px rgb(var(--accRGB) / .75); } .selRow.shTile.pc.qpOn{ background:var(--rowOn); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc); }
   .selRow.shTile.pc.shPrev{ background:var(--rowOn); outline:2px dashed var(--acc); outline-offset:3px; }
   .selRow.shTile.pc.pxGhost{ background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc) !important; filter:drop-shadow(2px 3px 0 rgb(0 0 0 / .35)); }
-  /* (smaller when they don't fit -- shPitchFit: 88 x 40, then 76 x 36) */
-  :is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc{ width:88px; height:40px; gap:5px; } :is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc{ width:76px; height:36px; gap:4px; padding:0 4px 3px 3px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:28px; height:28px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:28px; height:28px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:auto; top:auto; min-width:0; height:auto; font-size:16px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:12px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:9px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:0; gap:2px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:24px; height:24px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:24px; height:24px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:auto; top:auto; min-width:0; height:auto; padding:0; font-size:14px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:11px; }
-  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:8px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:0; gap:2px; }
+  /* (smaller when they don't fit -- shPitchFit: 78 x 34, then 68 x 30; v322 an eighth smaller all round at the user's ask, 100 x 44, 88 x 40 and 76 x 36 at first) */
+  :is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc{ width:78px; height:34px; gap:4px; padding:0 4px 3px 3px; } :is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc{ width:68px; height:30px; gap:3px; padding:0 3px 3px 3px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:24px; height:24px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:24px; height:24px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:auto; top:auto; min-width:0; height:auto; font-size:14px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:11px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:8px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:0; gap:1px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:20px; height:20px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:20px; height:20px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:auto; top:auto; min-width:0; height:auto; padding:0; font-size:12px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:10px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:0; gap:1px; }
   :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:auto; right:-5px; }
-  .shTile.pc.pxGhost.gsm{ width:88px; height:40px; } .shTile.pc.pxGhost.gxs{ width:76px; height:36px; }
+  .shTile.pc.pxGhost.gsm{ width:78px; height:34px; } .shTile.pc.pxGhost.gxs{ width:68px; height:30px; }
   :is(#bpBody,#mtacBody) .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
   :is(#bpBody,#mtacBody) .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
   :is(#bpBody,#mtacBody) .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
@@ -4122,7 +4125,14 @@
   function setStyle(t,s,posture){ const k=styleKey(s,posture), S=STYLE_TAC[k]; Object.assign(TAC[t],{style:k, off:S.off, def:S.def, brk:S.brk||null});
     TI[t]=tiDefault(k); TAC[t].def=tiPosture(t); return k; }
   const postureOf=s=>STYLE_TAC[styleKey(s)].def;                  // (the block a style defends in)
-  const counterPressOf=t=>{ const k=TAC[t]&&TAC[t].style; return k==='gegen'?5.0 : k==='control'?2.0 : 0; };   // (s: how long it goes straight back at the ball once it's lost it)
+  // (s: how long it goes straight back at the ball once it's lost it -- v322: TRANSITION's QUICK PRESS five seconds, BACK none, BALANCED
+  // a CONTROL POSSESSION side's two. v321 and before it came with the style: GEGENPRESS five, which QUICK PRESS is)
+  const counterPressOf=t=>{ const v=ti(t,'trD'), k=TAC[t]&&TAC[t].style; return v==='press'?TR_WIN : v==='back'?0 : k==='control'?2.0 : 0; };
+  // (v322) TRANSITION: for TR_WIN s after a side wins it back (TRW[t], when that's up) its WITH THE BALL row has its say, and after it
+  // loses it (TRL[t]) its WITHOUT THE BALL row -- the ball changing hands again, a restart or a kick-off ends it. Then back to BALANCED
+  const TR_WIN=5, TRW={G:-9,R:-9}, TRL={G:-9,R:-9};
+  const trWon=t=>simNow<TRW[t]?ti(t,'trA'):'bal', trLost=t=>simNow<TRL[t]?ti(t,'trD'):'bal';
+  function trClear(){ TRW.G=TRW.R=TRL.G=TRL.R=-9; }
   const transitionT={G:0,R:0};   // counts down after a team wins the ball
   let possTeam=null;              // the side that last had it at a man's feet (own): see own, A CHANGE OF HANDS
   const breakSt={G:{t0:-9,u:0,on:false},R:{t0:-9,u:0,on:false}};   // a side's break: when it won it, how far up it's got the ball since, and whether it's one (on)
@@ -5038,6 +5048,9 @@
            tip:{line:'Hold the line of engagement, in the way of the passes into midfield.', press:'Go at the ball beyond the line of engagement, and mark the men it could go to.'}},
     fsprint:{ph:'def', lbl:'FWD SPRINT', dflt:'sprint', opts:[['sprint','SPRINT'],['jog','JOG']],
            tip:{sprint:'The forwards sprint when it matters: to close a man down, or to get back when they’re caught upfield.', jog:'The forwards never sprint while the other side has the ball: they jog to where they’re told and keep their legs for when it’s won.'}},
+    // (v322) TRANSITION, without the ball: the five seconds after it's lost (TR_WIN, see trLost). GEGENPRESS comes with QUICK PRESS
+    trD:{ph:'def', lbl:'TRANSITION', dflt:'bal', opts:[['back','BACK'],['bal','BALANCED'],['press','QUICK PRESS']],
+           tip:{back:'For five seconds after losing it, everyone gets back into shape at once. The man nearest the ball stays in front of it to slow the counter while the rest sprint back.', bal:'After losing it, the men near the ball close it down as they would at any time, and the rest get back into shape.', press:'For five seconds after losing it, the two or three men nearest the ball go straight at it and the rest step up to cut off the short passes. Then back to BALANCED.'}},
     // WITH THE BALL (v284): the wide men and the back line's outside men (need: a row shown only for a shape with that spot
     // in it, WITH THE BALL -- see tiPanelHtml)
     wmove:{ph:'atk', need:'W', lbl:'WINGER RUNS', dflt:'bal', opts:[['bal','BALANCED'],['run','RUN IN BEHIND'],['feet','BALL AT FEET']],
@@ -5048,6 +5061,9 @@
            tip:{invert:'The wide midfielders come in and play as attacking midfielders do, between their lines, just wider.', bal:'The wide midfielders hold the width, and help in the build-up.', wide:'The wide midfielders stay out on the touchline.', run:'The wide midfielders help build it from the channel, then go up with the forwards and run in behind.'}},
     dover:{ph:'atk', lbl:'DEF OVERLAP', dflt:'final', opts:[['build','IN BUILD-UP'],['final','FINAL THIRD'],['never','NEVER']],
            tip:{build:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 38 m on, a little short of halfway.', final:'The outside man of the back line on the ball’s side goes past it down his touchline, with the ball out near it from 58 m on, well into their half.', never:'The back line never goes past the ball: its outside men stay with it.'}},
+    // (v322) TRANSITION, with the ball: the five seconds after it's won back (TR_WIN, see trWon)
+    trA:{ph:'atk', lbl:'TRANSITION', dflt:'bal', opts:[['patient','PATIENT'],['bal','BALANCED'],['quick','QUICK'],['allout','ALL OUT']],
+           tip:{patient:'For five seconds after winning it back, nobody sprints: they jog into the attacking shape.', bal:'After winning it back, the men with a long way to go upfield get there at a sprint, and the rest jog.', quick:'For five seconds after winning it back, the midfielders and forwards sprint into the open space they see. The defenders push up but don’t sprint.', allout:'For five seconds after winning it back, everyone sprints upfield, the defenders as far as the DEF HEIGHT line.'}},
     // (v299 to v310: BACK LINE TO was a row here, four steps of 40, 50, 60 and 70 m. v311: a line on a pitch, dragged
     // as the defensive line is: dp, in metres, TI_DP -- see tiPitchHtml)
   };
@@ -5066,7 +5082,7 @@
   // on its line of engagement, its back line never past the ball; WING PLAY's outside men overlapping from the build-up
   // (v284: STYLE_PLAN's fbOver, as was)
   const TI_STYLE={neutral:{}, control:{}, wing:{dover:'build'}, direct:{},
-    gegen:{dl:46, loe:68, dtk:'tackle', mtk:'tackle', aline:'press'},
+    gegen:{dl:46, loe:68, dtk:'tackle', mtk:'tackle', aline:'press', trD:'press'},
     counter:{dl:24, loe:42, eng:'mid', dover:'never'}};   // (v204: COUNTER-ATTACK between where FLUID COUNTER, 32 and 54, and DIRECT COUNTER, 20 and 34, sat)
   // HOW A SIDE PLAYS OUT FROM THE BACK comes with its style: CONTROL POSSESSION short (the keeper to the nearest man who's
   // free, the back line split wide for it), DIRECT long (the keeper launches it up to the forwards, the back line looks for
@@ -11469,7 +11485,7 @@
     offsidePass=null; headerT=0; defHeaderT=0; possTeam=team;
     skill=null; holdMode=null; actQ=null; oneTouch=null; ftAim=null; recvAuto=null; swipeShot=null; passPend=null; crossPend=null; shotQ=null;
     for(const q of players){ q.skill=null; if(q.state==='slide') { q.state='getup'; q.stateT=0.3; } }
-    const Rs={type,team,x,y,set:false,walkT:0,heldT:0,wait:0};
+    const Rs={type,team,x,y,set:false,walkT:0,heldT:0,wait:0}; trClear();   // (v322: a restart ends TRANSITION)
     if(type==='goalkick'){ const kp=keeperOf(team);                      // (v140: he walks to it in his six-yard box -- he was put there)
       Rs.taker=kp; kp.mode='toGK'; kp.holdT=0; kp.goalKick=false; kp.diveT=0; kp.spreadT=0;
       ball.x=kp.homeX-kp.side*26; ball.y=YC; restartInfo=Rs; restartT=1; restartPlan(Rs); return; }
@@ -12970,6 +12986,7 @@
   // it, as a take-on's.
   const AI_KR_LEN=[7,10,13,16], AI_KR_SIDE=[4,7,10,13], AI_KR_ODDS=[0.45,1.2], AI_KR_MIN=0.2, AI_KR_PATH=[0.3,0.5,0.7,0.85], AI_KR_IN=4, AI_KR_SHORT=0.9;   // (AI_KR_IN m inside the lines; weighted to stop AI_KR_SHORT of the way: a heavy one still in)
   function obKnockRunOpt(p,C){
+    const pa=posOf(p,'atk'); if(pa==='CB'||(p.role==='DEF'&&pa!=='FB')) return null;   // (a centre-back never tries one: as aiSkillKeen)
     const d=C.presser; if(!d||keepers.includes(d)||p.skill||p.skillCd>0||p.stamina<0.25||C.prD<2.5*OBM||C.prD>11*OBM||C.atk*(d.x-p.x)<0.5*OBM) return null;
     const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999))), vp=Math.hypot(p.vx||0,p.vy||0);
     let best=null;
@@ -13590,7 +13607,19 @@
         const sp=spaceNear(q,c,a.x,a.y,atk,dt||1/60); a.x=sp.x; a.y=sp.y; }
     }
     // on winning it back, the men going up the pitch get up there at a sprint
-    if(transitionT[team]>0) for(const [q,a] of S.jobs) if(a.job!=='REST' && a.job!=='PIVOT' && atk*(a.x-q.x)>(SP.brk?150:350)) a.sprint=true;
+    // (v322) TRANSITION, with the ball, the five seconds after it's won (trWon): PATIENT, nobody sprints -- into the shape at a
+    // jog; QUICK, the midfield and the forwards sprint into the open space they see (spaceNear, from their spots), the back line
+    // goes up as it would, at a jog; ALL OUT, everyone sprints upfield, the back line as far as DEF HEIGHT (dp). BALANCED as before
+    const trA=trWon(team);
+    if(trA==='patient') for(const a of S.jobs.values()) a.sprint=false;
+    else if(trA==='quick'||trA==='allout'){ const uDp=tiM(team,'dp');
+      for(const [q,a] of S.jobs){ a.tr=false; if(q.role==='GK') continue;
+        if(roleIn(q,'atk')==='DEF'){ if(trA==='quick'){ a.sprint=false; continue; }
+          a.x=clamp(U(Math.max(U(a.x),uDp)),40,FW-40); if(U(a.x)-U(q.x)>40) a.sprint=a.tr=true; continue; }
+        if(a.job==='REST') continue;
+        const sp=spaceNear(q,c,U(Math.min(U(a.x)+6*MK,uOn)),a.y,atk,dt||1/60); if(U(sp.x)>=U(a.x)-2*MK){ a.x=sp.x; a.y=sp.y; }   // (up into space: never back off his spot for it)
+        if(U(a.x)-U(q.x)>40||Math.hypot(a.x-q.x,a.y-q.y)>90) a.sprint=a.tr=true; } }
+    else if(transitionT[team]>0) for(const [q,a] of S.jobs) if(a.job!=='REST' && a.job!=='PIVOT' && atk*(a.x-q.x)>(SP.brk?150:350)) a.sprint=true;
     // (v132) GETTING UP OFF THE BACK LINE: building up and on through midfield, our man with it at his feet (or the keeper
     // in his hands: not a pass on its way, the man it's for the one that matters then), a midfielder a long way short of
     // his spot -- MID_UP or more -- gets there at a sprint, and jogs the rest. He jogged all of it, and the play left him
@@ -13885,7 +13914,7 @@
   // a man following the plan: his job, his spot -- eased toward it (~0.25 s), so a spot that flickers for a moment doesn't
   // turn him round -- or, on a run, straight there (the man on the ball looks for the runner: see ON THE BALL)
   function followPlan(p,a,dt){
-    p.dbgTag=a.job; p.planned=true; p.planSprint=!!a.sprint; p.planUp=!!a.up;
+    p.dbgTag=a.job; p.planned=true; p.planSprint=!!a.sprint; p.planUp=!!a.up; p.planTr=!!a.tr;
     p.runTarget = a.job==='RUN' ? {x:a.x,y:a.y,lx:a.lx,ly:a.ly} : null;
     if(a.job==='RUN' || !(p.ptT>simNow-0.25)){ p.ptx=a.x; p.pty=a.y; }
     else { const k=1-Math.exp(-(dt||1/60)/0.25); p.ptx+=(a.x-p.ptx)*k; p.pty+=(a.y-p.pty)*k; }
@@ -13894,7 +13923,7 @@
   }
 
   function aiBrain(p,dt){
-    p.planned=false; p.planSprint=false; p.planUp=false;
+    p.planned=false; p.planSprint=false; p.planUp=false; p.planTr=false;
     p.runT-=dt;
     if(p.runCd>0)p.runCd-=dt;                                                    // (a man who's just made a run waits before the next)
     p.intercepting=false;
@@ -14507,7 +14536,7 @@
         if(waitLine) mode='shadow';
         // STAY IN FRONT: in only when the ball's there to win -- not at a man running at him (he backs off) nor tight on a
         // still one; TACKLE: tight on a man who isn't going anywhere
-        if(tk==='front'){ if(mode==='commit'&&!(showing&&d<90)) mode='shadow'; else if(mode==='step') mode='shadow'; }
+        if(tk==='front'||trLost(p.team)==='back'){ if(mode==='commit'&&!(showing&&d<90)) mode='shadow'; else if(mode==='step') mode='shadow'; }   // (v322: TRANSITION BACK, in front of it to slow them)
         else if(tk==='tackle' && mode==='shadow' && cSpeed<150) mode='step';
         // SHIELDING CARRIER: if he's holding the ball off with his body (it's hidden from me and
         // he's not sprinting away), I get RIGHT UP TO HIS BODY and block him off — press tightness
@@ -14617,7 +14646,7 @@
           const squeeze=clamp(200-dist(p,c)*0.4,50,170), rc=readRun(p,c,c); p.dbgTag='SCREEN';
           tx=rc.x+gx2*squeeze*0.5;
           ty=rc.y+gy2*squeeze*0.25 + (p.homeY-YC)*0.3;
-        } else if(marksHigh(p) && !spot.track && (atk>0?ball.x:FW-ball.x)>FW*0.6 && (mk=pressMark(p))){
+        } else if(marksHigh(p) && !spot.track && (atk>0?ball.x:FW-ball.x)>FW*0.6 && trLost(p.team)!=='back' && (mk=pressMark(p))){
           tx=mk.x; ty=mk.y; p.dbgTag='MARK';                // told to PRESS UP, the ball in their third: on my man, ball side
         } else {
           tx=spot.x; ty=spot.y; p.dbgTag=spot.track?'TRACK':'BLOCK'; if(!spot.track) p.blockAt=simNow;   // hold my place in the block
@@ -14629,6 +14658,7 @@
         p.recover = p.role!=='ATT' ? ((atk*(p.x-ball.x) > -40 && atk*(p.x-tx) > 260)   // (once goal-side of the ball, jog the rest --
                     || atk*(p.x-tx) > 15*MK)                 // unless his place is a long way back yet: a deep block forms quickly;
                   : alineOf(p)!=='conserve' && atk*(p.x-tx) > 18*MK;   // a forward too, a long way off his line -- unless he's told to CONSERVE)
+        if(trLost(p.team)==='back' && atk*(p.x-tx) > 3*MK) p.recover=true;   // (v322: TRANSITION BACK -- everyone back into shape at once, at a sprint)
       }
     } else {
       // NOBODY'S BALL -- or mine to go and get: my own touch running on, or a pass to me I'm not meeting above.
@@ -14831,6 +14861,7 @@
     const S2=pressSt[team]; if(S2.t===simNow) return S2.on; S2.t=simNow; S2.on=false;
     const c=heldBy(); if(!c || c.team===team || gkHold){ S2.lastU=null; return false; }
     const atk=atkOf(team), U=x=>atk>0?x:FW-x, uBall=U(ball.x), prevU=S2.lastU; S2.lastU=uBall;
+    if(trLost(team)==='back') return false;                               // (v322: TRANSITION BACK -- into shape first, nobody goes)
     if(simNow<S2.until) return S2.on=true;
     if(simNow<S2.cd) return false;
     // THE BLOCK SPRINGS as the ball comes over its line of engagement (team instructions: a stride in front of where its
@@ -15877,13 +15908,19 @@
       const brkOn=ctr||(uW<FW*BRK_U&&oa<=BRK_OA);                     // (EVERY SIDE BREAKS, v320)
       transitionT[p.team]=ctr?4.0:brkOn?BRK_T:2.0;   // counter-style teams get a LONGER window
       breakSt[p.team]={t0:simNow, u:uW, on:brkOn, who:p};               // (who: THE MAN WHO WINS IT -- see wonIt)
+      // (v322) TRANSITION: five seconds of each side's row. PATIENT: no break, and it settles on it (obMods); QUICK and ALL OUT
+      // straight at them the five seconds through
+      TRW[p.team]=TRL[lostBy]=simNow+TR_WIN; TRW[lostBy]=TRL[p.team]=-9;
+      const trA=ti(p.team,'trA');
+      if(trA==='patient'){ transitionT[p.team]=0; breakSt[p.team].on=false; }
+      else if(trA==='quick'||trA==='allout') transitionT[p.team]=Math.max(transitionT[p.team],TR_WIN);
       // did the LOSING team lose it in the opponent's half? (ball goal-side of halfway for them)
       const lostAdv = lostBy==='G' ? (ball.x-FW/2) : (FW/2-ball.x);  // >0 = in opp half
       lostInOppHalf[lostBy] = lostAdv>0;
       // THE COUNTER-PRESS: a side that's just lost it goes straight back at it, together -- GEGENPRESS for five seconds, the
       // men near the ball swarming it (see cpSwarm), CONTROL POSSESSION for two
       const cp=counterPressOf(lostBy); if(cp>0){ pressSt[lostBy].until=simNow+cp; pressSt[lostBy].cd=simNow+cp+1.5; pressSt[lostBy].t=-1;
-        if(TAC[lostBy].style==='gegen') pressSt[lostBy].swarm=simNow+cp; }
+        if(ti(lostBy,'trD')==='press') pressSt[lostBy].swarm=simNow+cp; }   // (v322: QUICK PRESS swarms it; v321 a GEGENPRESS side)
     }
     ball.lastTouch=p.team;
     if(!wasOwner){ if(ball.lastTouchP!==p){ ball.prevTouchP=ball.lastTouchP; } ball.lastTouchP=p; }
@@ -16992,9 +17029,11 @@
         else if(opportunistic && sta>0.55 && fresh) doSprint=true;  // only with plenty in the tank, and the legs for it
         if(!critical && sta<0.40) doSprint=false;          // conserve when not critical
 
-        if(p.planned) doSprint = (critical && sta>critMin) || (p.planSprint && sta>0.25 && (fresh || (p.planUp && sta>0.45)));   // on the plan: only its runs (see teamPlan) -- and a midfielder a long way short of his spot building up, his legs going or not, while he has some left (v132)
+        if(p.planned) doSprint = (critical && sta>critMin) || (p.planSprint && sta>0.25 && (fresh || (p.planUp && sta>0.45))) || (p.planTr && sta>0.2);   // (v322: TRANSITION's QUICK and ALL OUT runs, his legs going or not)   // on the plan: only its runs (see teamPlan) -- and a midfielder a long way short of his spot building up, his legs going or not, while he has some left (v132)
         // (v284) FWD SPRINT: told to JOG, a forward -- his line without the ball -- never sprints while the other side has it
         if(doSprint && roleIn(p,'def')==='ATT' && oppHasBallTeam(p.team) && ti(p.team,'fsprint')==='jog') doSprint=false;
+        // (v322) TRANSITION PATIENT: the five seconds after it's won, nobody off the ball sprints -- a loose ball his to get aside
+        if(doSprint && !carrying && !closeChase && trWon(p.team)==='patient' && heldBy() && heldBy().team===p.team) doSprint=false;
         p.sprint = reacting ? false : (doSprint && (ai.ix||ai.iy));
         if(!reacting) p.preTouchAi=ai;
         stepOutfield(p,ai.ix,ai.iy,dt);
@@ -17640,7 +17679,7 @@
         // then knocked it back past himself
         const to=kickTo||{x:bx,y:YC}, dx=to.x-FW/2, dy=to.y-YC, dl=Math.hypot(dx,dy)||1, cd=taker.r+ball.r+5;
         taker.x=FW/2-dx/dl*cd; taker.y=YC-dy/dl*cd; taker.vx=taker.vy=0; taker.facing={x:dx/dl,y:dy/dl};
-        own(taker,cd,true); ball.lastTouch=kickTeam;   // (the ball stays on the spot)
+        own(taker,cd,true); ball.lastTouch=kickTeam; trClear();   // (the ball stays on the spot; v322: no TRANSITION off a kick-off)
         kickBy=taker; kickT=KICK_HOLD; }
       possConfTeam=kickTeam; possFlipT=0;
     }
@@ -24017,7 +24056,7 @@
   // under the strip; still touching, the small tiles. The dock's strip marked when it has more to its right
   // (v313: the discs a size smaller -- sm, then xs -- when they don't fit, or would be pushed more than a third of their
   // height off their spots to: the shape and its width still read on a phone)
-  function shPitchFit(root){ root=root||document.getElementById('bpBody'); shDockNote(root); shDockMore(root.querySelector('.shT .shDockL')); const box=root.querySelector('.shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');   // (v318: root, the match's too)
+  function shPitchFit(root){ root=root||document.getElementById('bpBody'); shDockNote(root); shDockMore(root.querySelector('.shT .shDockL')); shRowsMore(root.querySelector('.shT .shShRows')); const box=root.querySelector('.shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');   // (v318: root, the match's too)
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
     const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
     const P=ts.map(e=>({e, ln:+(e.dataset.ln??-1), ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
@@ -24050,12 +24089,18 @@
       return worst<0.5&&(mode||P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.4)); };   // (pushed from where it stood, in the box; v315: .4 of his height, .35 before -- a line spaced for the badges moves a little further)
     if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()&&!run('line')) run('x'); } }   // (v313: smaller, then smaller again; v315: then a line too tall staggered, and only then anything still touching pushed sideways)
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
+  // (v322) THE ROWS, SCROLLED: drawn again (a tap on one), where they were -- the row touched in sight -- and faded where there's more below
+  const SH_ROWS_SC={}, shRowsK=R=>(R.closest('#mtacBody')?'m':'c')+(R.closest('.shI.def')?'d':'a');
+  function shRowsMore(R){ if(!R) return;
+    if(!R.dataset.sc){ R.dataset.sc=1; R.scrollTop=SH_ROWS_SC[shRowsK(R)]||0; const on=R.querySelector('.shTi.on');
+      if(on){ const rr=R.getBoundingClientRect(), o=on.getBoundingClientRect(); if(o.bottom>rr.bottom) R.scrollTop+=o.bottom-rr.bottom+2; else if(o.top<rr.top) R.scrollTop-=rr.top-o.top+2; } }
+    R.classList.toggle('more',R.scrollHeight>R.clientHeight+R.scrollTop+2); }
   function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2||L.scrollHeight>L.clientHeight+L.scrollTop+2); }   // (v322: down the panel, more below)
   // (v317) the hint after the men only when it fits whole in the strip as it opens (a small squad), never cut at its edge
   function shDockNote(root){ const L=(root||document.getElementById('bpBody')).querySelector('.shT .shDockL'), n=L&&L.querySelector('.shDkNote'); if(!n) return; n.classList.remove('cut');
     if(n.getClientRects().length&&n.getBoundingClientRect().right-L.getBoundingClientRect().left+L.scrollLeft>L.clientWidth+0.5) n.classList.add('cut'); }
   addEventListener('resize',()=>{ if(curBldg==='plan'){ shPitchFit(); shInsDraw(); } });
-  addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('shDockL')) shDockMore(t); },true);
+  addEventListener('scroll',e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains('shDockL')) shDockMore(t); else if(t&&t.classList&&t.classList.contains('shShRows')){ SH_ROWS_SC[shRowsK(t)]=t.scrollTop; shRowsMore(t); } },true);
   function gpFitName(){ const nm=document.querySelector('#bpBody :is(.gp3,.shT) #cTacRight .mgCardName'); if(!nm||!nm.clientWidth) return;
     let fs=parseFloat(getComputedStyle(nm).fontSize); const min=Math.max(12,fs-3);
     while(nm.scrollWidth>nm.clientWidth&&fs>min){ fs-=1; nm.style.fontSize=fs+'px'; }
@@ -24538,7 +24583,7 @@
     for(const t of g.tags){ const [x,y]=P(t.u,t.v), cx=clamp(x,lo,hi); h+='<b class="shTg '+t.c+' '+t.at+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,t)+'">'+t.t+'</b>'; }
     return h; }
   // the lines and arrows, in pixels (an arrow from the dot's edge to short of where it ends, a head on it)
-  function shInsDraw(root){ const box=(root||document.getElementById('bpBody')).querySelector('.shI .shPf'), sv=box&&box.querySelector('.shDraw'); if(!sv||!SH_INS) return;   // (v318: root, the match's too)
+  function shInsDraw(root){ shRowsMore((root||document.getElementById('bpBody')).querySelector('.shI .shShRows')); const box=(root||document.getElementById('bpBody')).querySelector('.shI .shPf'), sv=box&&box.querySelector('.shDraw'); if(!sv||!SH_INS) return;   // (v318: root, the match's too)
     const W=box.clientWidth, H=box.clientHeight; if(!W||!H) return; const f=n=>n.toFixed(1);
     const hd=(id,c)=>'<marker id="'+id+'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>';
     let h='<defs>'+hd('shAhY','#ffd84a')+hd('shAhW','#fff')+'</defs>';
@@ -26816,7 +26861,7 @@
     // (v274) the bench's list scrolls: a bar carried to its top or its bottom edge rolls it on, faster the further in
     function roll(){ if(!st||!st.live) return; st.raf=0; const L=document.querySelector(LIST); if(!L) return;
       const r=L.getBoundingClientRect(), x=st.px, y=st.py, E=26;
-      if(L.classList.contains('shDockL')){ if(y<r.top-30||y>r.bottom+30||x<r.left-60||x>r.right+60) return;   // (v312: the dock rolls sideways)
+      if(L.classList.contains('shDockL')&&L.scrollHeight<=L.clientHeight+2){ if(y<r.top-30||y>r.bottom+30||x<r.left-60||x>r.right+60) return;   // (v312: the dock rolls sideways; v322: down the panel it rolls up and down, as the bench's list)
         const v=x<r.left+E?-Math.min(9,Math.ceil((r.left+E-x)/5)):x>r.right-E?Math.min(9,Math.ceil((x-r.right+E)/5)):0; if(!v) return;
         const was=L.scrollLeft; L.scrollLeft+=v; if(L.scrollLeft!==was) reaim(); st.raf=requestAnimationFrame(roll); return; }
       if(x<r.left-30||x>r.right+30||y<r.top-60||y>r.bottom+60) return;
