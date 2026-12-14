@@ -2006,55 +2006,52 @@
   .mtacCard h3{ font-family:'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); font-size:17px; letter-spacing:1px; text-shadow:2px 2px 0 var(--ol); }
   .mtacBody{ flex:1 1 auto; min-height:0; background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); }
   .mtSubs{ font:11px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--acc); letter-spacing:1px; }
-  /* (v243) THE MATCH'S TACTICS, TWO PAGES: the pitch on the left, every man a card standing up on it (its edge under it, its
-     shadow thrown on the grass, smaller the further up the field it stands); on the right TACTICS has the side's tactics,
-     PLAYER SWAP the man coming off and the man going on, side by side */
+  /* (v243) THE MATCH'S TACTICS, TWO PAGES (v243 to v317: an upright pitch of cards, a panel by it -- TACTICS or PLAYER
+     SWAP). (v318) THE MATCH'S GAMEPLAN, the career's page (#bldgPanel on the templates' grid): the head 36 high -- BACK two
+     columns wide with its mark, GAMEPLAN at 18, the subs left, then TEAM SHEET and TACTICS and the two sides -- and under it,
+     8 lower, the Gameplan's own page, the career's rules (:is(#bpBody,#mtacBody)) drawing it, on the stadium's dark */
+  #mtacOv{ background:var(--bg); padding:0; }
+  #mtacOv .mtacCard{ position:absolute; left:var(--tplL); right:var(--tplR); top:var(--tplT); bottom:var(--tplB); width:auto; height:auto; max-width:none; margin:0; gap:8px; }
+  #mtacOv .bpHead{ height:36px; min-height:36px; gap:8px; }
+  #mtacOv .bpTopBack{ width:calc(var(--tplC) * 2 + 8px); height:36px; min-height:36px; margin:0; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px;
+    border:0; border-radius:var(--r); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; }
+  #mtacOv .bpTopBack .hic{ width:16px; height:16px; }
+  #mtacOv #mtTitle{ margin:0 0 0 2px; font:700 18px/36px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); text-shadow:none; text-transform:uppercase; white-space:nowrap; }
+  #mtacOv .mtSubs{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #mtacOv .bpTabs{ gap:4px; }
+  #mtacOv .bpTab{ min-width:60px; height:36px; min-height:36px; padding:0 10px; text-transform:uppercase; border:0; border-radius:var(--r); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
+  #mtacOv .bpTab.on{ background:var(--fillAcc); color:var(--accInk); box-shadow:var(--pxBtnOn); }
+  #mtacOv #mtTeams{ margin-left:4px; }
+  #mtacOv .mtacBody{ position:relative; background:none; box-shadow:none; border-radius:0; }
+  /* the strip's BACK TO THE GAME (BEST 9's place); under the TACTICS pitch, SHAPE and WIDTH, then STYLE and BACK TO THE
+     GAME, two by two; theirs greyed: look, don't touch */
+  #mtacOv #mtacBody .shP .shStrip .mtGo{ width:auto; }
+  #mtacOv #mtacBody .shI .shPlan .shChW:nth-child(3){ grid-column:auto; }
+  #mtacOv #mtacBody .shPlan .mtGoW{ display:flex; } #mtacOv #mtacBody .shI .shPlan .mtGo{ width:100%; height:auto; min-height:0; margin:0; padding:0 6px !important; font-size:clamp(11px, 1.6vw, 13px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #mtacBody .shT.ro .shTile{ cursor:default; } #mtacBody .shI.ro .shShRows .shOpt:not(.on){ opacity:.6; } #mtacBody .shI.ro .shCh{ cursor:default; }
+  #mtacBody .shDkNt .shTile.mtOff{ opacity:.6; }
   #mtacOv .bpHead .mtViews{ margin-left:auto; }
-  #mtacOv .mtViews .bpTab{ min-height:30px; padding:0 12px; font-size:11px; }
-  #mtacOv .tacB1 .tbMain, :is(#bpBody,#mtacBody) .tacMt .tbMain{ gap:6px; }
-  #mtacOv .tacB1 .tbLeft, :is(#bpBody,#mtacBody) .tacMt .tbLeft{ flex:1.85 1 0; flex-direction:column; gap:4px; padding:4px 4px 6px 10px; }
-  #mtacOv .tacB1 .tbRight, :is(#bpBody,#mtacBody) .tacMt .tbRight{ flex:1 1 0; position:relative; display:flex; flex-direction:column; overflow:visible; padding:4px 10px 8px 4px; box-shadow:none; }
-  #mtacOv .mtPanel, :is(#bpBody,#mtacBody) .tacMt .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:var(--r); background:var(--well); }
-  #mtacOv .mtPanel .tbSeg, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg{ display:flex; gap:4px; } #mtacOv .mtPanel .tbSeg .phTab, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; }
-  #mtacOv .mtPanel .tbDropW, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDropW{ position:static; display:block; }
-  #mtacOv .mtPanel .tbDrop, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDrop{ width:100%; min-height:38px; }
-  #mtacOv .mtPanel .tbIns, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbIns{ margin:0; width:100%; min-height:32px; }
-  #mtacOv .mtPanel .tbMenu, :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 10px); }   /* (a menu opens over the pitch, beside the panel) */
-  #mtacOv .mtGap, :is(#bpBody,#mtacBody) .tacMt .mtGap{ flex:1 1 auto; }
-  #mtacOv .mtGo, :is(#bpBody,#mtacBody) .tacMt .mtGo{ width:100%; min-height:36px; flex:none; }
-  #mtacOv .mtInsTop, :is(#bpBody,#mtacBody) .tacMt .mtInsTop{ display:flex; gap:4px; } #mtacOv .mtInsTop .tbSeg, :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbSeg{ flex:1 1 auto; } #mtacOv .mtInsTop .tbIns, :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbIns{ width:auto; flex:none; padding:0 10px !important; }
-  #mtacOv .mtInsV, :is(#bpBody,#mtacBody) .tacMt .mtInsV{ padding:6px; } #mtacOv .mtInsV .tbCard, :is(#bpBody,#mtacBody) .tacMt .tacCard > .tbCard{ flex:1 1 auto; min-height:0; }
-  #mtacOv .tacB1 .tbBench{ width:auto; flex:none; flex-direction:row; flex-wrap:nowrap; gap:6px; padding:0 0 6px; }
-  #mtacOv .tacB1 .tbBench .ptk{ flex:1 1 0; min-width:0; max-width:none; }
-  #mtacOv .mtBenchHd{ flex:none; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--dim); padding:2px 0 0 2px; }
-  #mtacOv .tacB1 .tpitch .ptk, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk{ transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1)));
+  :is(#bpBody,#mtacBody) .tacMt .tbMain{ gap:6px; }
+  :is(#bpBody,#mtacBody) .tacMt .tbLeft{ flex:1.85 1 0; flex-direction:column; gap:4px; padding:4px 4px 6px 10px; }
+  :is(#bpBody,#mtacBody) .tacMt .tbRight{ flex:1 1 0; position:relative; display:flex; flex-direction:column; overflow:visible; padding:4px 10px 8px 4px; box-shadow:none; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:var(--r); background:var(--well); }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg{ display:flex; gap:4px; } :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbSeg .phTab{ flex:1 1 0; min-height:30px; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDropW{ position:static; display:block; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbDrop{ width:100%; min-height:38px; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbIns{ margin:0; width:100%; min-height:32px; }
+  :is(#bpBody,#mtacBody) .tacMt .mtPanel .tbMenu{ top:8px; left:auto; right:calc(100% + 10px); }   /* (a menu opens over the pitch, beside the panel) */
+  :is(#bpBody,#mtacBody) .tacMt .mtGap{ flex:1 1 auto; }
+  :is(#bpBody,#mtacBody) .tacMt .mtGo{ width:100%; min-height:36px; flex:none; }
+  :is(#bpBody,#mtacBody) .tacMt .mtInsTop{ display:flex; gap:4px; } :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbSeg{ flex:1 1 auto; } :is(#bpBody,#mtacBody) .tacMt .mtInsTop .tbIns{ width:auto; flex:none; padding:0 10px !important; }
+  :is(#bpBody,#mtacBody) .tacMt .mtInsV{ padding:6px; } :is(#bpBody,#mtacBody) .tacMt .tacCard > .tbCard{ flex:1 1 auto; min-height:0; }
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptk{ transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1)));
     background:linear-gradient(180deg, var(--row), var(--win)); box-shadow:var(--pxOut), inset 0 0 0 2px var(--frame), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
   /* (v245) each card's shadow thrown on the grass behind it, up the field and off to the right, as from a light at your back:
      a shadow of its own (.ptkSh), the size of its card and where it stands, drawn before every card -- so each card stands in
      front of its own shadow and of its neighbours', and no shadow lies on a card */
-  #mtacOv .tacB1 .tpitch .ptkSh, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh{ position:absolute; --tw:var(--twMax); --hw:calc(var(--tw) / 2 + 2px); --colW:calc(var(--tw) + 3px); --hh:20px; width:var(--tw); height:36px; transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1))); pointer-events:none; }
-  #mtacOv .tacB1 .tpitch .ptkSh::before, :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh::before{ content:''; position:absolute; inset:0 1px 0 1px; border-radius:3px; background:rgb(0 0 0 / .42); filter:blur(1.5px);
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh{ position:absolute; --tw:var(--twMax); --hw:calc(var(--tw) / 2 + 2px); --colW:calc(var(--tw) + 3px); --hh:20px; width:var(--tw); height:36px; transform:translate(-50%,-50%) scale(calc(.84 + .16 * var(--d,1))); pointer-events:none; }
+  :is(#bpBody,#mtacBody) .tacMt .tpitch .ptkSh::before{ content:''; position:absolute; inset:0 1px 0 1px; border-radius:3px; background:rgb(0 0 0 / .42); filter:blur(1.5px);
     transform-origin:50% 100%; transform:translateY(4px) skewX(-42deg) scaleY(.92); }
-  #mtacOv .tacB1 .ptk.sel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--warn), 0 0 0 4px rgb(var(--warnRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #mtacOv .tacB1 .ptk.offSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc), 0 0 0 4px rgb(var(--accRGB) / .5), 0 4px 0 #1b2440, 0 5px 0 1px var(--ol); }
-  #mtacOv .tacB1 .ptk.onSel{ box-shadow:var(--pxOut), inset 0 0 0 2px var(--good), 0 0 0 4px rgb(var(--goodRGB) / .45); }
-  #mtacOv .ptk .ptkSt{ position:absolute; left:5px; right:5px; bottom:3px; height:3px; border-radius:2px; background:var(--ol); pointer-events:none; }
-  #mtacOv .ptk .ptkSt i{ display:block; height:100%; border-radius:2px; }
-  #mtacOv .mtSwapV .ptk:has(.ptkSt) .ptkTxt{ padding-bottom:5px; }
-  #mtacOv .mtSides{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  #mtacOv .mtSideL{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; margin-bottom:5px; }
-  #mtacOv .mtSide.off .mtSideL{ color:var(--acc); } #mtacOv .mtSide.on .mtSideL{ color:var(--good); }
-  #mtacOv .mtSideMan{ display:flex; align-items:center; gap:6px; min-width:0; }
-  #mtacOv .mtSideMan .ptkFace{ width:36px; height:36px; border-radius:3px; background:var(--bg); }
-  #mtacOv .mtSideMan b{ display:block; font:700 13px/1.1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #mtacOv .mtSideMan span{ font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); } #mtacOv .mtSideMan em{ font-style:normal; color:var(--ink); font-weight:700; }
-  #mtacOv .mtSide .mtLegs{ margin-top:5px; }
-  #mtacOv .mtSideNone{ font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); padding:6px 0; }
-  #mtacOv .mtCmp{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:3px; }
-  #mtacOv .mtCmpRow{ flex:1 1 0; max-height:24px; min-height:18px; display:grid; grid-template-columns:1fr 44px 1fr; align-items:center; border-radius:3px; background:var(--win); }
-  #mtacOv .mtCmpRow b{ text-align:center; font:700 14px/1 'Roboto Condensed','FTC Dot',sans-serif; } #mtacOv .mtCmpRow i{ text-align:center; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.1em; color:var(--dim); }
-  #mtacOv .mtCmp0{ align-items:center; justify-content:center; text-align:center; font:11px/1.4 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); }
-  #mtacOv .mtBtns{ display:flex; gap:6px; } #mtacOv .mtBtns .mgBtn{ flex:1 1 0; min-height:34px; padding:0 6px; font-size:11px; }
   /* (v265) TRAINING'S TACTICS AS THE MATCH HAS THEM (tacMt): the match's box, pitch, cards, shadows and well (the rules above
      it shares); here, the man picked ringed on his card, the men he could swap with while he's held, the spot under him lit;
      his card in the well under ◀ TACTICS; a rating opened, each part's name over its bar */
@@ -18832,90 +18829,91 @@
   // The other side: look, don't touch. =====
   const SUB_MAX=3;
   let SUBS={G:{used:0,on:[],off:[],q:[]},R:{used:0,on:[],off:[],q:[]}};   // (q, v179: subs waiting for a break in play -- see subsAtBreak)
-  const MT={team:'G', phase:'atk', drop:null, sel:null, pre:false, fromHT:false, view:'tac', off:null, on:null};   // (v148: fromHT -- opened from half-time, and back to it; v243: view, the page -- 'tac' or 'swap' -- and on PLAYER SWAP the man coming off and the man going on)
+  const MT={team:'G', phase:'atk', drop:null, pre:false, fromHT:false, view:'sheet', card:null};   // (v148: fromHT -- opened from half-time, and back to it; v243: view, the page; v318: 'sheet' or 'tac', the Gameplan's two tabs, and card, the man whose card is up)
   function mtBench(t){ const li=LINEUP[t]; if(!li||!SQUAD[t]) return []; const on=new Set([li.gk,...li.atk]); return SQUAD[t].map((e,i)=>i).filter(i=>!on.has(i)&&!SUBS[t].off.includes(i)); }
   const mtCanSub=t=>t==='G'&&subsLeft()>0;
   function mtRating(e,role,pos){ return !e?0:rateAt(e.role,e.ovr,e.stats,fitPos(e),role,pos); }
-  // a spot on the match's tactics pitch (v226: upright, as the Office's): u across, from his left touchline; t down it, from
-  // their goal line -- the lines as far apart as the Office draws them (30% to 82% of the way up from his own goal)
-  function mtPos(t,s){ const g=t==='G', u=g?s.homeX/FW:1-s.homeX/FW;
-    return {u:g?s.homeY/FH:1-s.homeY/FH, t:1-(30+(u-0.16)/0.40*52)/100, k:(g?1:-1)*(s.lineIdx-(s.lineSize-1)/2), n:s.lineSize, c:(FORMS[s.form]||[]).length===4?s.lineNo+1:(PTK_COL[s.role]||0)}; }
   const mtKeeperKit=t=>keeperKit(teamKit(t),TEAM[t]&&TEAM[t].gk);   // his keeper's top in this match
   // the man as the match has him (his look), or as his squad entry has him if he isn't on
   const mtWho=(t,si)=>{ const e=SQUAD[t]&&SQUAD[t][si]; return (LINEUP[t]&&si===LINEUP[t].gk&&keepers.find(q=>q.team===t))||players.find(q=>q.team===t&&q.squadIdx===si)
     ||(e?{team:t, pname:e.name, num:e.num, lookKey:e.lookKey}:{team:t}); };
-  function mtTok(t,si,st,kind,role,pos){ const e=SQUAD[t][si]; if(!e) return ''; const r=mtRating(e,role,pos);   // (pos: the spot's fit -- spotFit; st: where he stands, tvPlace)
-    const sw=MT.view==='swap', v=sw?mtLegsOf(t,si,kind!=='bench'):null;   // (v243: on PLAYER SWAP his legs along his foot, the man coming off and the man going on ringed)
-    return '<button class="ptk'+fitCls(fitPos(e),role,pos)+(sw?(MT.off===si?' offSel':MT.on===si?' onSel':''):(MT.arm===si?' sel':''))+(t==='G'&&SUBS.G.q.some(x=>x.out===si||x.inn===si)?' qWait':'')+(kind==='bench'&&!mtBenchOK(t)&&!SUBS.G.q.some(x=>x.inn===si)?' dim':'')+'"'+(kind==='bench'?'':st||'')
-      +' data-mtk="'+kind+'" data-si="'+si+'"'+(role?' data-role="'+role+'"':'')+(pos?' data-pos="'+pos+'"':'')+'>'+ptkBody(kind==='bench'?'':faceImg(mtWho(t,si),kind==='gk'?mtKeeperKit(t):teamKit(t)),r==null||r===''?r:ovrShownOf(e,r),natPos(e),surname(e.name),e.num)
-      +(sw?'<span class="ptkSt"><i style="width:'+Math.round(v*100)+'%;background:'+legCol(v)+'"></i></span>':'')+'</button>'; }
-  function mtCard(t,si,phase){ if(t==='G'&&cardSide==='instr') return tiSideHtml(TI.G,phase,'mti',false,tiHas(formFor('G','atk')));   // (theirs are theirs: their men show their ratings)
-    const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return '<div class="mgPick0">Tap a player for his card.</div>';
-    const li=LINEUP[t], form=formFor(t,phase), slots=slotsFor(t,form,phase), k=li[phase].indexOf(si), sl=k>=0?slots[k]:null, role=si===li.gk?'GK':sl?sl.role:null;
-    const pos=si===li.gk?'GK':sl?spotFit(sl):null, at=mtRating(e,role,pos), fc=fitCls(fitPos(e),role,pos), sty=styleOf(e), p=si===li.gk?keepers.find(q=>q.team===t):players.find(q=>q.team===t&&q.squadIdx===si);
-    const lg=p&&role&&role!=='GK'?clamp(p.stamina,0,1):null, legs=lg==null?'':'<div class="mtLegs" data-xpl="stam"><span>STAMINA</span><span class="statBar"><i style="width:'+Math.round(lg*100)+'%;background:'+(lg>0.6?'':lg>0.3?'var(--warn)':'var(--bad)')+'"></i></span></div>';
-    let h='<div class="tbCard"><div class="mgCardHead'+(legs?' hasLegs':'')+'">'+bodyImg(mtWho(t,si),si===li.gk?mtKeeperKit(t):teamKit(t))+'<div><div class="mgCardName">#'+e.num+' '+mgEsc(e.name)+'</div><div class="mgCardSub">'+natPos(e)+(sty?' · '+sty.name:'')+(e.role!=='GK'?' · '+starsHtml(entryStars(e)):'')+'</div>'
-      +posRowHtml(e)+legs+perkChips(perksOfEntry(e))+'</div>'
-      +'<div class="cardEnd"><div class="mgCardOvr"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(e,at)+'</div>'+ratingWhy(e.ovr,at,fc,null,null,e)
-      +(t==='G'&&!SUBS.G.off.includes(si)?'<button class="mgMini tSwap" data-mtarm="'+si+'">'+(MT.arm===si?'NOW THE OTHER MAN':'SWAP')+'</button>':'')+'</div></div>';   // (v152: the number named; v158: A TAP TO SWAP)
-    return h+sixHtml(e.stats,e.role)+'</div>'; }
-  function mtMenuHtml(t,phase){ let h='<div class="tbMenu'+(MT.drop==='style'?' r':'')+'">';
+  // SHAPE, WIDTH and STYLE's menus, opening up off their chips (v318: STYLE's from its left, as the others)
+  function mtMenuHtml(t,phase){ let h='<div class="tbMenu">';
     if(MT.drop==='form'){ const form=formFor(t,phase); h+='<div class="tbMenuGrid">'+Object.keys(FORMS).map(fm=>{ const off=(phase==='def'?ATK_ONLY:DEF_ONLY).includes(fm);
         return '<button class="formBtn'+(fm===form?' on':'')+'" data-mtform="'+fm+'"'+(off?' disabled':'')+'>'+fm+'</button>'; }).join('')+'</div>'; }
     else if(MT.drop==='width'){ const w=widthSnap(widthOf(t,phase)); h+=WIDTHS.map(x=>'<button class="tbOpt'+(w===x[2]?' on':'')+'" data-mtwidth="'+x[2]+'"><b>'+x[1]+'</b></button>').join(''); }
     else if(MT.drop==='style'){ h+='<div class="tbMenuGrid2">'+STYLE_LIST.map(s=>
         '<button class="tbOpt'+(s[0]===TAC[t].style?' on':'')+'" data-mtstyle="'+s[0]+'"><b>'+s[1]+'</b></button>').join('')+'</div>'; }
     return h+'</div>'; }
-  // (v243) the six as numbers, for a man's two sides to be set face to face (PLAYER SWAP)
-  const sixVals=(st,G)=>G.map(([k,,ks])=>[k, ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length]);
-  const legCol=v=>v>0.6?'var(--good)':v>0.3?'var(--warn)':'var(--bad)';
+  // his legs: on the pitch his stamina now, on the bench how fit he came
   function mtLegsOf(t,si,onPitch){ const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return 1; if(!onPitch) return clamp(e.cond??1,0,1);
     const p=mtWho(t,si); return p&&p.stamina!=null?clamp(p.stamina,0,1):1; }
-  const mtGoBtn=()=>MT.pre?'<button class="mgBtn go mtGo mtKick" data-mt="kick" id="mtKick">KICK OFF ▶</button>':'<button class="mgBtn go mtGo" data-mt="resume">BACK TO THE GAME ▶</button>';
-  // TACTICS' right side: with the ball or without it; the shape, the width, the style; INSTRUCTIONS (up in this side, in their place); and back to the game
-  function mtTacPanel(t,phase,drop,form,wl,sl,mine){
-    const seg='<div class="tbSeg"><button class="phTab'+(phase==='atk'?' on':'')+'" data-mtph="atk">WITH BALL</button><button class="phTab'+(phase==='def'?' on':'')+'" data-mtph="def">WITHOUT</button></div>';
-    if(mine&&cardSide==='instr') return '<div class="mtPanel mtInsV"><div class="mtInsTop">'+seg+insBtn()+'</div>'+tiSideHtml(TI.G,phase,'mti',false,tiHas(formFor('G','atk')))+'</div>';
-    return '<div class="mtPanel">'+seg+drop('form',form)+drop('width',wl)+drop('style',sl)+(mine?insBtn():'')+'<span class="mtGap"></span>'+mtGoBtn()+'</div>'; }
-  // PLAYER SWAP's right side: the man coming off (tapped on the pitch) and the man going on (off the bench), each his face, his
-  // rating and his legs, then their six face to face in the stats' colours (sixCol); MAKE THE SWAP, and back to the game
-  function mtSwapPanel(t){ const mine=t==='G', li=LINEUP[t], eo=MT.off!=null?SQUAD[t][MT.off]:null, ei=MT.on!=null?SQUAD[t][MT.on]:null;
-    const side=(e,si,lbl,cls,onPitch,hint)=>{ let h='<div class="mtSide '+cls+'"><div class="mtSideL">'+lbl+'</div>';
-      if(!e) return h+'<div class="mtSideNone">'+hint+'</div></div>';
-      const v=mtLegsOf(t,si,onPitch);
-      return h+'<div class="mtSideMan">'+faceImg(mtWho(t,si),si===li.gk?mtKeeperKit(t):teamKit(t))+'<div style="min-width:0"><b>#'+e.num+' '+mgEsc(surname(e.name))+'</b><span>'+natPos(e)+' · <em>'+ovrShownOf(e)+'</em></span></div></div>'
-        +'<div class="mtLegs"><span>STAMINA</span><span class="statBar"><i style="width:'+Math.round(v*100)+'%;background:'+legCol(v)+'"></i></span></div></div>'; };
-    let h='<div class="mtPanel mtSwapP"><div class="mtSides">'+side(eo,MT.off,'COMING OFF','off',true,mine?'Tap a man on the pitch':'·')+side(ei,MT.on,'GOING ON','on',false,mine?'Tap a man on the bench':'·')+'</div>';
-    if(eo&&ei){ const G=eo.role==='GK'?SIX_GK:SIX, a=sixVals(eo.stats,G), b=sixVals(ei.stats,G);
-      h+='<div class="mtCmp">'+a.map((x,k)=>'<div class="mtCmpRow"><b style="color:'+sixCol(x[1])+'">'+x[1].toFixed(1)+'</b><i>'+x[0]+'</i><b style="color:'+sixCol(b[k][1])+'">'+b[k][1].toFixed(1)+'</b></div>').join('')+'</div>'; }
-    else h+='<div class="mtCmp mtCmp0">'+(mine?(MT.pre?'Before kick-off a man off the bench is a change of team: no sub used.':subsLeft()>0?'The two side by side, their numbers face to face.':'No subs left this match.'):'Their side: look, don\'t touch.')+'</div>';
-    const can=mine&&eo&&ei&&(MT.pre||subsLeft()>0);
-    return h+'<div class="mtBtns"><button class="mgBtn go mtDoSwap" data-mt="doswap"'+(can?'':' disabled')+'>⇅ MAKE THE SWAP</button>'+mtGoBtn()+'</div></div>'; }
-  function renderMatchTac(){ const t=MT.team, phase=MT.phase, li=LINEUP[t]; if(!li||!SQUAD[t]) return;
-    const mine=t==='G', form=formFor(t,phase), slots=slotsFor(t,form,phase), order=li[phase]||li.atk, bench=mtBench(t), swap=MT.view==='swap';
-    if(MT.off!=null&&!(li.gk===MT.off||order.includes(MT.off))) MT.off=null;   // (gone off since, or not his side's)
-    if(MT.on!=null&&!bench.includes(MT.on)) MT.on=null;
-    const lbl=x=>(x||'').toUpperCase(), w=widthSnap(widthOf(t,phase)), wl=(WIDTHS.find(x=>x[2]===w)||WIDTHS[1])[1];
-    const sl=(STYLE_LIST.find(s=>s[0]===TAC[t].style)||STYLE_LIST[0])[1];
-    const drop=(k,label)=>'<span class="tbDropW"><button class="tbDrop'+(MT.drop===k?' on':'')+'" data-mtdrop="'+k+'"'+(mine?'':' disabled')+'><i>'+{form:'SHAPE',width:'WIDTH',style:'STYLE'}[k]+'</i>'+label+(mine?' ▾':'')+'</button>'+(MT.drop===k?mtMenuHtml(t,phase):'')+'</span>';
-    let h='<div class="tacB1'+(mine?'':' ro')+(swap?' mtSwapV':' mtTacV')+'"><div class="tbMain"><div class="tbLeft"><div class="tpitch tvP"><div class="tvF">';
-    const nOn=Math.min(order.length,slots.length), st=tvPlace([{u:0.5,t:0.945,k:0,n:1,c:0},...slots.slice(0,nOn).map(s=>mtPos(t,s))]);
-    h+=ptkShadows(st,[li.gk,...order.slice(0,nOn)]);   // (v245: the shadows first, so every card stands in front of them)
-    h+=mtTok(t,li.gk,st[0],'gk','GK','GK');
-    for(let i=0;i<nOn;i++) h+=mtTok(t,order[i],st[i+1],'field',slots[i].role,spotFit(slots[i]));
-    h+='</div></div>';
-    if(swap) h+='<div class="mtBenchHd">THE BENCH</div><div class="tbBench" data-bench="m'+t+'">'+(bench.length?bench.map(si=>mtTok(t,si,'','bench',null)).join(''):'<span class="tbBenchNone">'+(mine?'no one left on the bench':'—')+'</span>')+'</div>';
-    h+='</div><div class="tbRight">'+(swap?mtSwapPanel(t):mtTacPanel(t,phase,drop,form,wl,sl,mine))+'</div></div>';
-    document.getElementById('mtacBody').innerHTML=h+'</div>';
-    document.getElementById('mtTitle').textContent=swap?'PLAYER SWAP':'TACTICS';
-    document.getElementById('mtViews').innerHTML='<button class="bpTab'+(swap?'':' on')+'" data-mt="view" data-v="tac">TACTICS</button><button class="bpTab'+(swap?' on':'')+'" data-mt="view" data-v="swap">⇅ PLAYER SWAP</button>';
+  const mtFitC=v=>v>0.6?'good':v>0.3?'mid':'low';   // (his legs' colour: going strong, tiring, spent)
+  const mtGoBtn=c=>MT.pre?'<button class="mgBtn go mtGo mtKick'+(c||'')+'" data-mt="kick" id="mtKick">KICK OFF ▶</button>':'<button class="mgBtn go mtGo'+(c||'')+'" data-mt="resume">BACK TO THE GAME ▶</button>';
+  // (v318) THE MATCH'S GAMEPLAN: the career's two tabs (mgSheetTab, mgInsTab) on the match's men -- v226 to v317 an
+  // upright pitch of cards with a panel beside it, TACTICS or PLAYER SWAP. Where each of the nine stands in a phase, by
+  // his squad index: the spot's role and fit, its name, its line, x and y (sheetSpots' twin)
+  function mtSpots(t,ph){ const li=LINEUP[t], m=new Map(); if(!li||!SQUAD[t]) return m;
+    const slots=careerSlots(formFor(t,ph),ph,widthSnap(widthOf(t,ph))), order=li[ph]||li.atk;
+    if(li.gk!=null) m.set(li.gk,{role:'GK',pos:'GK',lbl:'GK',line:-1,x:TAC_GK[0],y:TAC_GK[1]});
+    slots.forEach((s,i)=>{ if(order[i]!=null) m.set(order[i],{role:s.role,pos:spotFit(s),lbl:shSlot(s.pos),line:s.line,x:s.x,y:s.y}); }); return m; }
+  // TEAM SHEET: the nine on the pitch seen from the touchline, ringed by their legs; over the far stand what a tap or a
+  // carry does, how many are tiring and BACK TO THE GAME (KICK OFF before it); the dock under it -- the bench, then the
+  // men already off (small and faceless: done for the day). A man's card a tap away. Carry one of yours onto another:
+  // two on the pitch swap spots, one off the bench onto one on the pitch comes on for him (mtSwap). Theirs: look, don't touch
+  function mtSheetHtml(t){ const li=LINEUP[t], mine=t==='G', S=mtSpots(t,MT.phase), bench=mtBench(t), off=SUBS[t].off.filter(si=>SQUAD[t][si]), kit=teamKit(t), gkit=mtKeeperKit(t);
+    const wait=si=>SUBS[t].q.some(x=>x.out===si||x.inn===si), C={good:'good',mid:'warn',low:'bad'};
+    // a man's tile (k: gk, field, bench or off) -- the Gameplan's: his face ringed by his legs, his rating where he
+    // stands and his position, his name, his legs as a bar (a man off: no face, no bar); ⇅ on a sub waiting for a break
+    const tile=(si,sp,k)=>{ const e=SQUAD[t][si]; if(!e) return ''; const on=k==='gk'||k==='field', gone=k==='off', v=gone?0:mtLegsOf(t,si,on), gk=sp?sp.role==='GK':e.role==='GK', hurt=HURT[t]&&HURT[t].has(si);
+      const r=sp?mtRating(e,sp.role,sp.pos):e.ovr, fc=sp?fitCls(fitPos(e),sp.role,sp.pos):'', w=Math.round(clamp(v,0,1)*100);
+      let at=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
+      return '<div class="selRow shTile '+(sp?'pc':'bn')+(gone?' shNt mtOff':'')+(hurt?' inj':'')+(on&&v<=0.6?' tired':'')+(on&&v<=0.3?' spent':'')+(wait(si)?' paired':'')
+        +(k==='bench'&&mine&&!mtBenchOK(t)&&!wait(si)?' qpNo':'')+'"'+(gone?'':' data-mk="'+k+'"')+' data-si="'+si+'" data-o="'+ovrShownOf(e)+'" data-np="'+natPos(e)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at+'>'
+        +(gone?'':'<span class="shFW" style="--f:'+w+'%;--fc:var(--'+C[mtFitC(v)]+')">'+(faceImg(mtWho(t,si),gk?gkit:kit,'shFace')||'<i class="shFace"></i>')+'</span>')
+        +'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(e,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(e)+'</i></span>'
+        +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span></span>'
+        +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
+    const nine=[...S.keys()].filter(si=>SQUAD[t][si]), men=nine.map(si=>tile(si,S.get(si),si===li.gk?'gk':'field')).join(''), tired=nine.filter(si=>mtLegsOf(t,si,true)<=0.6).length;
+    const strip='<div class="shStrip"><span class="shTip">'+(mine?'TAP FOR HIS CARD · DRAG TO SWAP':'THEIR SIDE: LOOK, DON’T TOUCH')+'</span>'
+      +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+mtGoBtn(' tbBestS')+'</div>';
+    const lbl=(tx,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+tx+'</span><b>'+n+'</b></span>';
+    let lst=lbl('BENCH',bench.length)+bench.map(si=>tile(si,null,'bench')).join(''); if(!bench.length) lst+='<span class="shDkNone">NOBODY</span>';
+    if(off.length) lst+=lbl('OFF',off.length,'nt')+'<div class="shDkNt">'+off.map(si=>tile(si,null,'off')).join('')+'</div>';
+    if(mine) lst+='<span class="shDkNote">'+(MT.pre?'<span>Before kick-off a man off the bench</span> <span>for one on the pitch is a change of team:</span> <span>no sub used.</span>'
+      :subsLeft()>0?'<span>Drag a man off the bench onto one on the pitch:</span> <span>he comes on for him.</span>':'<span>No subs left this match.</span>')+'</span>';
+    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div></div>';
+    return '<div class="tacB1 tacMt tplPage shT shP mtGp'+(mine?'':' ro')+'"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+dock+'</div>'+(MT.card!=null?mtCardHtml(t,MT.card,S):'')+'</div>'; }
+  // a man's card, the Gameplan's (shCardOf), his STAMINA where the career has his fitness
+  function mtCardHtml(t,si,S){ const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return ''; const sp=S.get(si)||null, gone=SUBS[t].off.includes(si), hurt=HURT[t]&&HURT[t].has(si), sty=styleOf(e), c=gone?0:mtLegsOf(t,si,!!sp);
+    const fw=hurt?'✚ Hurt: take him off':gone?'Off: he can’t come back on':!sp?(c>=FIT_OK?'On the bench, fresh':'On the bench, under '+Math.round(FIT_OK*100)+'%')
+      :c>0.6?'Going strong':c>0.3?'Tiring: he’s slowing':'Spent: bring him off';
+    return shCardOf({p:e, sp, at:(role,pos)=>mtRating(e,role,pos), kit:teamKit(t), gkit:mtKeeperKit(t), look:mtWho(t,si), st:e.stats, c, fk:hurt?'inj':mtFitC(c), fw, fl:'STAMINA',
+      sub:natPos(e)+(sty?' · '+nbsp(sty.name):''), stars:e.role!=='GK'?starsHtml(entryStars(e),true):'', perks:perkChips(perksOfEntry(e)), x:'data-mt="cardx"', stay:'data-mt="stay"'}); }
+  // TACTICS: the Gameplan's instructions over the pitch (shInsHtml), the side's own; under the pitch SHAPE, WIDTH and
+  // STYLE, each a menu, and BACK TO THE GAME (KICK OFF before it)
+  function mtPlanHtml(t,ph,mine){ const wl=(WIDTHS.find(x=>x[2]===widthSnap(widthOf(t,ph)))||WIDTHS[1])[1], sk=styleKey(TAC[t].style), sl=SH_STY[sk]||(STYLE_LIST.find(s=>s[0]===sk)||STYLE_LIST[0])[1];
+    const chip=(k,lb,val)=>'<span class="tbDropW shChW"><button class="shCh'+(MT.drop===k?' on':'')+'" data-mtdrop="'+k+'"'+(mine?'':' disabled')+'><span class="shChT"><i>'+lb+'</i><b>'+val+'</b></span>'
+      +(mine?'<span class="shChI">▲</span>':'')+'</button>'+(MT.drop===k?mtMenuHtml(t,ph):'')+'</span>';
+    return '<div class="shPlan mtPlan"><div class="shChips">'+chip('form','SHAPE',formFor(t,ph))+chip('width','WIDTH',wl)+chip('style','STYLE',sl)+'<span class="shChW mtGoW">'+mtGoBtn()+'</span></div></div>'; }
+  function mtTacHtml(t){ const ph=MT.phase==='def'?'def':'atk', mine=t==='G';
+    return shInsHtml({o:TI[t], U:tiDefault(TAC[t].style), form:formFor(t,'atk'), ph, S:mtSpots(t,ph), who:si=>SQUAD[t][si], kit:teamKit(t), ro:!mine,
+      plan:mtPlanHtml(t,ph,mine), a:{ti:'mti', ph:'mtph', x:'data-mt="view" data-v="sheet"'}}); }
+  function renderMatchTac(){ const t=MT.team, li=LINEUP[t]; if(!li||!SQUAD[t]) return; const mine=t==='G', sheet=MT.view!=='tac', body=document.getElementById('mtacBody');
+    if(MT.card!=null&&!SQUAD[t][MT.card]) MT.card=null;
+    body.innerHTML=sheet?mtSheetHtml(t):mtTacHtml(t);
+    const lbl=x=>(x||'').toUpperCase();
+    document.getElementById('mtTitle').textContent='GAMEPLAN';
+    document.getElementById('mtViews').innerHTML='<button class="bpTab'+(sheet?' on':'')+'" data-mt="view" data-v="sheet">TEAM SHEET</button><button class="bpTab'+(sheet?'':' on')+'" data-mt="view" data-v="tac">TACTICS</button>';
     document.getElementById('mtTeams').innerHTML='<button class="bpTab'+(mine?' on':'')+'" data-mt="team" data-t="G">'+mgEsc(lbl(TEAM.G.code))+'</button><button class="bpTab'+(mine?'':' on')+'" data-mt="team" data-t="R">'+mgEsc(lbl(TEAM.R.code))+'</button>';
-    document.getElementById('mtSubs').textContent=MT.pre?'BEFORE KICK-OFF':mtBench('G').length||SUBS.G.used?'SUBS LEFT '+subsLeft()+(SUBS.G.q.length?' · '+SUBS.G.q.length+' AT THE BREAK':''):''; }
+    document.getElementById('mtSubs').textContent=MT.pre?'BEFORE KICK-OFF':mtBench('G').length||SUBS.G.used?'SUBS LEFT '+subsLeft()+(SUBS.G.q.length?' · '+SUBS.G.q.length+' AT THE BREAK':''):'';
+    if(sheet) shPitchFit(body); else shInsDraw(body); }
   // pre: before an exhibition's kick-off (kickOffExhibition) -- ◀ CLUBS back to the setup screen, KICK OFF ▶ to play, and a
-  // man off the bench for one in the team a change of team, not a sub (mtLineup)
-  function openMatchTac(pre,view){ MT.team='G'; MT.phase='atk'; MT.drop=null; MT.sel=null; MT.arm=null; MT.off=null; MT.on=null; MT.view=view==='swap'?'swap':'tac'; MT.pre=!!pre; menuOpen=true; cardSide='rate';   // (v285: on its tactics -- GAMEPLAN's Tactics leaves the instructions up)
+  // man off the bench for one in the team a change of team, not a sub (mtLineup). view: 'sheet' (TEAM SHEET: before
+  // kick-off, ALL SUBS, half-time's SUBS) or 'tac' (TACTICS: the menu's, half-time's)
+  function openMatchTac(pre,view){ MT.team='G'; MT.phase='atk'; MT.drop=null; MT.card=null; MT.pre=!!pre; MT.view=view==='tac'||(!view&&!MT.pre)?'tac':'sheet'; menuOpen=true;
     const ov=document.getElementById('mtacOv'); ov.classList.add('on'); ov.classList.toggle('pre',MT.pre);
-    ov.querySelector('.bpTopBack').textContent=MT.pre?'◀ CLUBS':'◀ BACK'; renderMatchTac(); }
+    ov.querySelector('.bpTopBack').innerHTML='<i class="hic" data-ic="back"></i><span>'+(MT.pre?'CLUBS':'BACK')+'</span>'; tpIcons(ov); renderMatchTac(); }
   // (v243) BACK TO THE GAME: the match again -- straight to it, or to half-time's card if it opened from there
   function mtResume(){ if(MT.pre){ mtKickOff(); return; } menuOpen=false; MT.drop=null; document.getElementById('mtacOv').classList.remove('on');
     if(MT.fromHT){ MT.fromHT=false; htShow(); } }
@@ -19125,7 +19123,7 @@
     const b=e.target.closest('#qsBtn,[data-qs]'); if(!b) return; b.blur();
     if(b.id==='qsBtn') QS.open=!QS.open;                               // (only ever opened, and shut, by a press)
     else if(b.dataset.qs==='close') QS.open=false;                     // (v309: its ✕)
-    else if(b.dataset.qs==='all'){ QS.open=false; closePause(); openMatchTac(false,'swap'); }   // (v243: on PLAYER SWAP)
+    else if(b.dataset.qs==='all'){ QS.open=false; closePause(); openMatchTac(false,'sheet'); }   // (v243: on PLAYER SWAP; v318: the TEAM SHEET)
     else if(b.dataset.qs==='force'){ const s=qsForce(); if(s) qsMake(s); }   // (v242)
     else { const [out,inn]=b.dataset.qs.split(':').map(Number), w=SUBS.G.q.findIndex(x=>x.out===out&&x.inn===inn);
       if(w>=0){ SUBS.G.q.splice(w,1); QS.noAuto.add(out+'>'+inn); }   // (one waiting for the break: tap it again, and he stays on -- an AUTO one too, v285)
@@ -19134,42 +19132,52 @@
   function mtSwap(a,b){ const t=MT.team, li=LINEUP[t]; if(t!=='G'||a.si===b.si) return; const kinds=[a.kind,b.kind].sort().join('+');
     if(kinds==='field+field'){ const ph=MT.phase, i=li[ph].indexOf(a.si), j=li[ph].indexOf(b.si); if(i>=0&&j>=0) mtSwapPos(t,ph,i,j); }
     else if(kinds==='bench+field'||kinds==='bench+gk'){ const inn=a.kind==='bench'?a.si:b.si, out=a.kind==='bench'?b.si:a.si, eo=SQUAD[t][out], ei=SQUAD[t][inn];
-      if(MT.pre){ if(mtLineup(t,out,inn)){ MT.sel=inn; mtMsg((ei?ei.name:'')+' in for '+(eo?eo.name:'')+' · no sub used','var(--good)'); } return; }
+      if(MT.pre){ if(mtLineup(t,out,inn)) mtMsg((ei?ei.name:'')+' in for '+(eo?eo.name:'')+' · no sub used','var(--good)'); return; }
       SUBS[t].q=SUBS[t].q.filter(x=>x.out!==out&&x.inn!==inn);         // (v179: either of them waiting already -- this one instead)
       if(!mtCanSub(t)){ mtMsg('No subs left this match.'); return; }
       const nl=()=>subsLeft()+' sub'+(subsLeft()===1?'':'s')+' left';
-      if(MT.fromHT||htOpen||deadBall()){ if(matchSub(t,out,inn)){ MT.sel=inn; mtMsg((ei?ei.name:'')+' on for '+(eo?eo.name:'')+' · '+nl(),'var(--good)'); } }
-      else { subQ(t,{out,inn}); MT.sel=inn; mtMsg((ei?ei.name:'')+' on for '+(eo?eo.name:'')+' at the next break · '+nl(),'var(--good)'); } }   // (v179: the ball's in play -- see subsAtBreak)
-    else if(kinds==='field+gk') mtMsg('Change your keeper with a sub off the bench.'); }
+      if(MT.fromHT||htOpen||deadBall()){ if(matchSub(t,out,inn)) mtMsg((ei?ei.name:'')+' on for '+(eo?eo.name:'')+' · '+nl(),'var(--good)'); }
+      else { subQ(t,{out,inn}); mtMsg((ei?ei.name:'')+' on for '+(eo?eo.name:'')+' at the next break · '+nl(),'var(--good)'); } }   // (v179: the ball's in play -- see subsAtBreak)
+    else if(kinds==='field+gk') mtMsg('Change your keeper with a man off the bench.'); }
   document.getElementById('mtacOv').addEventListener('click',e=>{ const t=MT.team;
-    const b=e.target.closest('[data-mt]'); if(b){ if(b.disabled) return; if(b.dataset.mt==='back'){ closeMatchTac(); return; } if(b.dataset.mt==='kick'){ mtKickOff(); return; } if(b.dataset.mt==='team'){ MT.team=b.dataset.t; MT.sel=null; MT.drop=null; MT.arm=null; MT.off=null; MT.on=null; renderMatchTac(); return; }
-      if(b.dataset.mt==='view'){ MT.view=b.dataset.v==='swap'?'swap':'tac'; MT.drop=null; MT.arm=null; renderMatchTac(); return; }   // (v243: the two pages)
-      if(b.dataset.mt==='resume'){ mtResume(); return; }
-      if(b.dataset.mt==='doswap'){ if(t==='G'&&MT.off!=null&&MT.on!=null){ mtSwap({si:MT.off,kind:LINEUP.G.gk===MT.off?'gk':'field'},{si:MT.on,kind:'bench'}); MT.off=null; MT.on=null; } renderMatchTac(); return; } }
+    const b=e.target.closest('[data-mt]'); if(b){ if(b.disabled) return; const a=b.dataset.mt;
+      if(a==='stay') return;                                           // (on his card: it stays up)
+      if(a==='cardx'){ MT.card=null; renderMatchTac(); return; }       // (its ✕, or off it)
+      if(a==='back'){ closeMatchTac(); return; } if(a==='kick'){ mtKickOff(); return; } if(a==='resume'){ mtResume(); return; }
+      if(a==='team'){ MT.team=b.dataset.t; MT.drop=null; MT.card=null; renderMatchTac(); return; }
+      if(a==='view'){ MT.view=b.dataset.v==='tac'?'tac':'sheet'; MT.drop=null; MT.card=null; renderMatchTac(); return; } }   // (v318: the Gameplan's two tabs)
     const dd=e.target.closest('[data-mtdrop]'); if(dd){ if(!dd.disabled) MT.drop=MT.drop===dd.dataset.mtdrop?null:dd.dataset.mtdrop; renderMatchTac(); return; }
     if(MT.drop&&!e.target.closest('.tbMenu')){ MT.drop=null; renderMatchTac(); return; }
     const f=e.target.closest('[data-mtform]'); if(f){ MT.drop=null; if(!f.disabled){ setTeamForm(t,MT.phase,f.dataset.mtform); } renderMatchTac(); return; }
     const w=e.target.closest('[data-mtwidth]'); if(w){ MT.drop=null; setMenuWidth(t,MT.phase,+w.dataset.mtwidth); renderMatchTac(); return; }
     const s=e.target.closest('[data-mtstyle]'); if(s){ MT.drop=null; if(s.disabled){ renderMatchTac(); return; } setStyle(t,s.dataset.mtstyle);
       if(t==='G'&&CAREER&&CAREER.data){ CAREER.data.style=TAC.G.style; CAREER.data.ti=Object.assign({},TI.G); if(CAREER.key) writeSave(CAREER.key,CAREER.data); } saveSettings(); if(EXH.on&&EXH.play) saveClubSides(); renderMatchTac(); return; }
-    const ph=e.target.closest('[data-mtph]'); if(ph){ const box=document.getElementById('mtacBody'), was=tokSpots(box); MT.phase=ph.dataset.mtph; MT.drop=null; renderMatchTac(); tokSlide(box,was); return; }   // (v161: the men slide to their spots)
-    const sx=e.target.closest('[data-six]'); if(sx){ sixOpen=sixOpen===sx.dataset.six?null:sx.dataset.six; fitGoTo=sixOpen?'.sixOpen':null; renderMatchTac(); return; }
-    const cd=e.target.closest('[data-cside]'); if(cd){ cardSide=cd.dataset.cside; renderMatchTac(); return; }
+    const ph=e.target.closest('[data-mtph]'); if(ph){ const box=document.getElementById('mtacBody'), was=tokSpots(box), sw=shSheetAt(box); MT.phase=ph.dataset.mtph; MT.drop=null; renderMatchTac(); tokSlide(box,was); shSheetSlide(box,sw); return; }   // (v161: the men slide to their spots; v318: the sheet across)
     const mi=e.target.closest('[data-mti]'); if(mi){ if(mi.disabled||t!=='G') return; tiNoteK=mi.dataset.mti; setMatchTI(t,mi.dataset.mti,mi.dataset.v); renderMatchTac(); return; }
     const tr=e.target.closest('[data-tirow]'); if(tr){ tiNoteK=tr.dataset.tirow; renderMatchTac(); return; }
-    const am=e.target.closest('[data-mtarm]'); if(am){ const si=+am.dataset.mtarm; MT.arm=MT.arm===si?null:si; renderMatchTac(); return; }   // (v158: A TAP TO SWAP -- SWAP on his card, then the other man)
-    const tk=e.target.closest('[data-mtk]'); if(tk){ const si=+tk.dataset.si, kind=tk.dataset.mtk; if(t!=='G') return;   // (theirs: look, don't touch)
-      if(MT.view==='swap'){ if(kind==='bench'){ if(!tk.classList.contains('dim')||MT.on===si) MT.on=MT.on===si?null:si; } else MT.off=MT.off===si?null:si; renderMatchTac(); return; }   // (v243: PLAYER SWAP -- the man coming off, the man going on)
-      if(kind==='gk'){ MT.arm=null; mtMsg('Change your keeper on PLAYER SWAP, with a man off the bench.'); renderMatchTac(); return; }
-      if(MT.arm!=null&&MT.arm!==si){ const a=MT.arm; MT.arm=null; mtSwap({si:a,kind:'field'},{si,kind:'field'}); renderMatchTac(); return; }   // (TACTICS: tap two of them and they swap spots)
-      MT.arm=MT.arm===si?null:si; renderMatchTac(); return; } });
-  pxDrag(document.getElementById('mtacOv'), '.tacB1:not(.ro) .ptk[data-si]', {
-    can(el){ return !MT.drop&&(el.dataset.mtk!=='bench'||mtBenchOK(MT.team)); },
-    lift(el){ const e=SQUAD[MT.team][+el.dataset.si]; if(!e) return;
-      for(const t of document.querySelectorAll('#mtacBody .ptk[data-si]')){ if(t===el) continue; t.classList.add('canswap'); const role=t.dataset.role, pos=t.dataset.pos;
-        if(role){ const fc=fitCls(fitPos(e),role,pos); t.dataset.fit=mtRating(e,role,pos); t.classList.toggle('fitOop',fc===' oop'); t.classList.toggle('fitFar',fc===' far'); t.classList.toggle('fitSec',fc===' sec'); } } },
-    drop(a,b){ mtSwap({si:+a.dataset.si,kind:a.dataset.mtk},{si:+b.dataset.si,kind:b.dataset.mtk}); renderMatchTac(); },
-    cancel(){ renderMatchTac(); } });
+    const tk=e.target.closest('#mtacBody .shTile[data-si]'); if(tk){ MT.card=+tk.dataset.si; renderMatchTac(); return; } });   // (v318: a tap, his card -- theirs too)
+  // (v318) THE MATCH'S TEAM SHEET BY HAND: one of yours carried onto another -- two on the pitch swap spots, one off the
+  // bench onto one on the pitch comes on for him (mtSwap). Carried, each man he could go onto shows what the swap makes
+  // of it (one of the nine carried: the other man at his spot; one off the bench: him at the other's), the rest greyed;
+  // held over one, where he was shows the other, "<NAME> ON HERE" (or TO THE BENCH)
+  let mtDrag=null;
+  pxDrag(document.getElementById('mtacOv'), '#mtacBody .shT:not(.ro) .shTile[data-mk]', {
+    can(el){ return MT.team==='G'&&!MT.drop&&MT.card==null&&(el.dataset.mk!=='bench'||mtBenchOK('G')||SUBS.G.q.some(x=>x.inn===+el.dataset.si)); },
+    ghost(el){ const g=el.cloneNode(true), pf=el.closest('.shPf'); if(pf) for(const c of ['sm','xs']) if(pf.classList.contains(c)) g.classList.add('g'+c); return g; },
+    lift(el){ const S=mtSpots('G',MT.phase), k=el.dataset.mk, a=+el.dataset.si, ea=SQUAD.G[a], sa=S.get(a); mtDrag={el, html:el.innerHTML};
+      for(const o of document.querySelectorAll('#mtacBody .shTile[data-mk]')){ if(o===el) continue; const ko=o.dataset.mk, b=+o.dataset.si, eb=SQUAD.G[b], sb=S.get(b);
+        let who=null, sp=null; if(k==='field'&&ko!=='gk'&&(ko!=='bench'||mtBenchOK('G'))){ who=eb; sp=sa; } else if(k==='gk'&&ko==='bench'&&mtBenchOK('G')){ who=eb; sp=sa; } else if(k==='bench'&&sb){ who=ea; sp=sb; }
+        if(!who||!sp){ o.classList.add('qpNo'); continue; }
+        const O=o.querySelector('.shTO'), P=o.querySelector('.shTP'), fc=fitCls(fitPos(who),sp.role,sp.pos); o.classList.add('at');
+        if(O) O.textContent=ovrShownOf(who,mtRating(who,sp.role,sp.pos)); if(P){ P.textContent=natPos(who); P.style.color=fc?FIT_COL[fc]:''; } } },
+    over(o){ const d=mtDrag; if(!d) return; d.el.innerHTML=d.html; d.el.classList.remove('shPrev'); if(!o||o.classList.contains('qpNo')) return;
+      d.el.innerHTML=o.innerHTML; d.el.classList.add('shPrev'); d.el.querySelectorAll('.shTQ').forEach(x=>x.remove());
+      if(!d.el.classList.contains('pc')){ const O=d.el.querySelector('.shTO'), P=d.el.querySelector('.shTP'); if(O) O.textContent=o.dataset.o; if(P){ P.textContent=o.dataset.np; P.style.color=''; } }
+      const nm=o.querySelector('.shTN'), tg=document.createElement('b'); tg.className='shOnTag';
+      tg.textContent=(nm?nm.textContent.replace('✚','').trim().toUpperCase():'HIM')+(d.el.classList.contains('pc')?' ON HERE':' TO THE BENCH'); d.el.appendChild(tg); },
+    drop(a,b){ mtDrag=null; if(!b.classList.contains('qpNo')) mtSwap({si:+a.dataset.si,kind:a.dataset.mk},{si:+b.dataset.si,kind:b.dataset.mk}); renderMatchTac(); },
+    cancel(){ mtDrag=null; renderMatchTac(); } });
+  addEventListener('resize',()=>{ if(document.getElementById('mtacOv').classList.contains('on')){ const b=document.getElementById('mtacBody'); shPitchFit(b); shInsDraw(b); } });
   // ===== HOW TO PLAY (v148): the controls on a card -- before your first career match, and from CONTROLS in the pause
   // menu (a match waits while it's up; v228: the ? that was on the scoreboard went with the Studio's match screen). And the first time each thing comes up in a match you
   // play, a word on it over the pitch for a few seconds -- one at a time, each once (TIPS in the settings: off; on again,
@@ -19233,7 +19241,7 @@
   function htGo(){ htOpen=false; document.getElementById('htModal').classList.remove('on'); }
   document.getElementById('htModal').addEventListener('click',e=>{ const b=e.target.closest('[data-ht]'); if(!b) return;
     if(b.dataset.ht==='go'){ htGo(); return; }
-    document.getElementById('htModal').classList.remove('on'); MT.fromHT=true; openMatchTac(false,b.dataset.ht==='subs'?'swap':'tac'); });   // (the board: back from it to here -- closeMatchTac; v243: SUBS on PLAYER SWAP)
+    document.getElementById('htModal').classList.remove('on'); MT.fromHT=true; openMatchTac(false,b.dataset.ht==='subs'?'sheet':'tac'); });   // (the board: back from it to here -- closeMatchTac; v243: SUBS on PLAYER SWAP; v318: on the TEAM SHEET)
   // ===== IN-GAME PAUSE MENU (Tactics / Settings / Exit / Back) =====
   // (v157) THE MATCH AT A GLANCE, at the menu's top: the score, the minute and your subs left -- the HUD's, in one line
   function pauseState(){ const el=document.getElementById('pauseState'); if(!el) return; const t=id=>(document.getElementById(id)||{}).textContent||'';
@@ -24145,9 +24153,9 @@
     return shCardOf({p, sp, at:(role,pos)=>ovrAt(p,role,pos), kit:careerKit(d), look:{lookKey:p.id}, st:mgStats(p), c, fk:p.inj?'inj':shFitC(c), fw, fl:'FITNESS',
       sub:(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age, stars:p.role!=='GK'?starsHtml(careerStars(p),true):'', perks:perkChips(careerPerks(p)), x:'data-mg="shcardx"', stay:'data-mg="qpstay"'}); }
   // (v318) A MAN'S CARD, the career's or the match's: m.p the man, m.sp his spot (or none), m.at(role,pos) his rating there,
-  // m.kit and m.look his kit and his looks, m.st his stats, m.c his fitness (m.fl its name: in a match his STAMINA), m.fk and
+  // m.kit and m.look his kit and his looks (m.gkit his keeper's, if not keeperKit's), m.st his stats, m.c his fitness (m.fl its name: in a match his STAMINA), m.fk and
   // m.fw its colour and its words, m.sub the line under his name, m.stars and m.perks; m.x what shuts it, m.stay what doesn't
-  function shCardOf(m){ const p=m.p, sp=m.sp, gk=sp?sp.role==='GK':p.role==='GK', kit=m.kit, top=gk?keeperKit(kit)[0]:(kit?kit[0]:'#2f6bd6');
+  function shCardOf(m){ const p=m.p, sp=m.sp, gk=sp?sp.role==='GK':p.role==='GK', kit=m.kit, gkit=m.gkit||keeperKit(kit), top=gk?gkit[0]:(kit?kit[0]:'#2f6bd6');
     const r=sp?m.at(sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', st=m.st, c=m.c;
     const G=p.role==='GK'?SIX_GK:SIX, w=v=>((clamp(v,1,10)-1)/9*100).toFixed(0)+'%';
     const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, col=sixCol(v), one=ks.length<2;   // (v312: every number showing, nothing to open)
@@ -24159,7 +24167,7 @@
       return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
     return '<div class="gpPop shPop" '+m.x+'><div class="shCard tplBox" '+m.stay+' role="dialog" aria-label="'+mgEsc(p.name)+'">'
       +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
-      +'<div class="shKitBody">'+bodyImg(m.look,gk||p.role==='GK'?keeperKit(kit):kit)+'</div></div>'
+      +'<div class="shKitBody">'+bodyImg(m.look,gk||p.role==='GK'?gkit:kit)+'</div></div>'
       +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+m.sub+'</span>'+m.stars+'</div>'+m.perks+'</div></div>'
       +'<div class="shCardM"><div class="shFitB '+m.fk+'"><div class="shFitT"><span class="shFitL">'+m.fl+'</span><span class="shFitW">'+m.fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
       +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i></div></div>'   // (v315: no marks at 85 and 65 -- the colour and the words say it)
@@ -24295,10 +24303,11 @@
     return shInsHtml({o:d.ti||(d.ti=tiDefault(d.style)), U:tiDefault(d.style), form:formForCareer(d,'atk'), ph, S:sheetSpots(d,ph), who:ri=>d.roster[ri], kit:careerKit(d),
       plan:shPlanHtml(d,ph), a:{ti:'cti', ph:'ctphase', x:'data-tab="Team sheet"'}}); }
   // (a line being dragged: the pitch, the rail and the rows drawn again where they are)
-  function shInsLive(d){ const box=document.querySelector('#bpBody .shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=mgInsTab(d);
+  function shInsLive(d){ shInsPut(document.getElementById('bpBody'),mgInsTab(d)); }
+  function shInsPut(root,html){ const box=root&&root.querySelector('.shI'); if(!box) return; const t=document.createElement('div'); t.innerHTML=html;   // (v318: the career's or the match's)
     const pf=box.querySelector('.shPf'), pf2=t.querySelector('.shPf'), rl=box.querySelector('.shRail'), rl2=t.querySelector('.shRail'), r0=box.querySelector('.shShRows'), r2=t.querySelector('.shShRows');
     if(pf&&pf2) pf.innerHTML=pf2.innerHTML; if(rl&&rl2) rl.innerHTML=rl2.innerHTML; if(r0&&r2){ const sc=r0.scrollTop; r0.innerHTML=r2.innerHTML; r0.scrollTop=sc; }   // (the rail itself kept: a finger on it holds it)
-    shInsDraw(); }
+    shInsDraw(root); }
   // a quick sub's pop-up: when the match suggests it
   function qpPopHtml(d,k,q,tag){ const st=q.st!=null, mn=q.min!=null, two=st&&mn;
     const sw=(on,a,c,x)=>'<button class="gpSw'+c+(on?' on':'')+'" data-mg="'+a+'" role="switch" aria-checked="'+on+'"'+x+'><i></i></button>';   // (v314: a sliding switch)
@@ -26439,25 +26448,29 @@
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // (v313) THE LINES ON THE INSTRUCTIONS' PITCH: a finger near one (DEF or ENGAGE without the ball, BACK LINE UP TO with
   // it) takes it along the pitch -- in range, and the two kept TI_GAP apart (tiLines) -- its note showing, and lets go of it kept
+  // (v318: the match's Gameplan too -- your side's -- kept with the career or the club as a match keeps it: keepTI)
   (function(){ let st=null;
+    const ctx=el=>{ if(el.closest('#mtacBody')){ if(MT.team!=='G'||!TI.G) return null; return {m:true, o:()=>TI.G, live:()=>shInsPut(document.getElementById('mtacBody'),mtTacHtml('G'))}; }
+      const d=CAREER&&CAREER.data; if(!d||!d.ti) return null; return {d, o:()=>d.ti, live:()=>shInsLive(d)}; };   // (d.ti afresh each time: a paint cleans it into a new one)
     const mAt=(el,x,y)=>{ const r=el.getBoundingClientRect(), v=clamp(((y-r.top)/Math.max(1,r.height)*100-SH_FY0)/(SH_FY1-SH_FY0),0,1), w=SH_FW0+(SH_FW1-SH_FW0)*v;
       return {m:clamp(((x-r.left)/Math.max(1,r.width)*100-50)/w+.5,0,1)*PITCH_LEN, w}; };
     // (v315) on the rail under it: the whole pitch, so a line goes there wherever it may, under the sheet too -- its tag
     // taken from where it is, anywhere else the nearer line put where the finger is
     const rAt=(el,x)=>{ const P=el.querySelector('.shRlP'), r=P?P.getBoundingClientRect():el.getBoundingClientRect(); return clamp((x-r.left)/Math.max(1,r.width),0,1)*PITCH_LEN; };
-    addEventListener('pointerdown',e=>{ const rl=e.target.closest&&e.target.closest('#bpBody .shI .shRail[data-shrail]'); if(!rl||e.button>0) return;
-      const d=CAREER&&CAREER.data, o=d&&d.ti; if(!o) return; const m=rAt(rl,e.clientX), tg=e.target.closest('.shRlTg[data-shrail-k]'); let k=tg&&tg.dataset.shrailK;
+    addEventListener('pointerdown',e=>{ const rl=e.target.closest&&e.target.closest(':is(#bpBody,#mtacBody) .shI:not(.ro) .shRail[data-shrail]'); if(!rl||e.button>0) return;
+      const c=ctx(rl), o=c&&c.o(); if(!o) return; const m=rAt(rl,e.clientX), tg=e.target.closest('.shRlTg[data-shrail-k]'); let k=tg&&tg.dataset.shrailK;
       if(!k){ let far=1e9; for(const q of rl.dataset.shrail==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(m-o[q]); if(dm<far){ far=dm; k=q; } } }
-      if(!k||o[k]==null) return; st={el:rl, rail:true, id:e.pointerId, k, d, off:tg?o[k]-m:0}; try{ rl.setPointerCapture(e.pointerId); }catch(_){}
-      tiNoteK=k; if(!tg) tiSet(o,k,m); shInsLive(d); e.preventDefault(); });
-    addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .shI .shPf[data-shlines]'); if(!el||e.button>0||e.target.closest('button,.shStrip')) return;
-      const d=CAREER&&CAREER.data, o=d&&d.ti; if(!o) return; const p=mAt(el,e.clientX,e.clientY), tg=e.target.closest('.shTg[data-shtag]'); let k=tg&&tg.dataset.shtag, far=0;
+      if(!k||o[k]==null) return; st={el:rl, rail:true, id:e.pointerId, k, c, off:tg?o[k]-m:0}; try{ rl.setPointerCapture(e.pointerId); }catch(_){}
+      tiNoteK=k; if(!tg) tiSet(o,k,m); c.live(); e.preventDefault(); });
+    addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest(':is(#bpBody,#mtacBody) .shI:not(.ro) .shPf[data-shlines]'); if(!el||e.button>0||e.target.closest('button,.shStrip')) return;
+      const c=ctx(el), o=c&&c.o(); if(!o) return; const p=mAt(el,e.clientX,e.clientY), tg=e.target.closest('.shTg[data-shtag]'); let k=tg&&tg.dataset.shtag, far=0;
       if(!k){ far=1e9; for(const q of el.dataset.shlines==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(p.m-o[q]); if(dm<far){ far=dm; k=q; } } }   // (its tag taken: that line, though the tag's been nudged off it)
       if(!k||o[k]==null||far/PITCH_LEN*p.w>7) return;   // (more than about 7% of the box off a line: not on it)
-      st={el, id:e.pointerId, k, d, off:o[k]-p.m}; try{ el.setPointerCapture(e.pointerId); }catch(_){}   // (held where it was taken: no jump to the finger)
-      tiNoteK=k; shInsLive(d); e.preventDefault(); });
-    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.d.ti, was=o[st.k]; tiSet(o,st.k,(st.rail?rAt(st.el,e.clientX):mAt(st.el,e.clientX,e.clientY).m)+st.off); if(o[st.k]!==was) shInsLive(st.d); },{passive:false});   // (d.ti afresh: a paint cleans it into a new one)
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; mgSave(s.d); paintCareerRight(s.d); };
+      st={el, id:e.pointerId, k, c, off:o[k]-p.m}; try{ el.setPointerCapture(e.pointerId); }catch(_){}   // (held where it was taken: no jump to the finger)
+      tiNoteK=k; c.live(); e.preventDefault(); });
+    addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.c.o(), was=o[st.k]; tiSet(o,st.k,(st.rail?rAt(st.el,e.clientX):mAt(st.el,e.clientX,e.clientY).m)+st.off); if(o[st.k]!==was) st.c.live(); },{passive:false});
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null;
+      if(s.c.m){ TAC.G.def=tiPosture('G'); keepTI('G'); renderMatchTac(); } else { mgSave(s.c.d); paintCareerRight(s.c.d); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there
   let gpDragRi=null, gpDragFrom=null;   // (v274: the man carried on GAMEPLAN, and where he was)
