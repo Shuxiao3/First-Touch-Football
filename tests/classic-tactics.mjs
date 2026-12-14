@@ -311,10 +311,10 @@ ok(String(pm) === 'tactics,skills,controls,settings,exit,simrest,back' && !(awai
 await page.click('#pauseGrid [data-pause="tactics"]'); await page.waitForTimeout(200);
 const mt = await page.evaluate(() => ({ title: document.getElementById('mtTitle').textContent, tab: (document.querySelector('#mtViews .bpTab.on') || {}).textContent,
   dots: document.querySelectorAll('#mtacBody .shI .shPf .shDot').length, rows: document.querySelectorAll('#mtacBody .shI .shSheet .shTi').length,
-  chips: [...document.querySelectorAll('#mtacBody .shI .shPlan [data-mtdrop]')].map(b => b.dataset.mtdrop).join(','), go: !!document.querySelector('#mtacBody .shI .shPlan [data-mt="resume"]'),
+  chips: [...document.querySelectorAll('#mtacBody .shI .shPlan [data-mtdrop]')].map(b => b.dataset.mtdrop).join(','), go: !!document.querySelector('#mtacBody .shI .shSheet .shSdFt [data-mt="resume"]'),
   bench: document.querySelectorAll('#mtacBody .shTile').length }));
 ok(mt.title === 'GAMEPLAN' && mt.tab === 'TACTICS' && mt.dots === 9 && mt.rows > 3 && mt.chips === 'form,width,style' && mt.go && !mt.bench,
-  'the match\'s tactics (v318: the Gameplan\'s TACTICS): the nine as dots on the pitch (' + mt.dots + '), the instructions\' sheet over it, SHAPE, WIDTH and STYLE under it and BACK TO THE GAME, no tiles');
+  'the match\'s tactics (v318: the Gameplan\'s TACTICS): the nine as dots on the pitch (' + mt.dots + '), the instructions\' sheet beside it, BACK TO THE GAME at its foot (v322), SHAPE, WIDTH and STYLE under the pitch, no tiles');
 // (v318) its TEAM SHEET -- the nine on the pitch, the bench in the dock; a man's card a tap away; a man off the bench
 // carried onto one on the pitch comes on (v243 to v317 PLAYER SWAP: the two tapped, then MAKE THE SWAP)
 await page.click('#mtacOv [data-mt="view"][data-v="sheet"]'); await page.waitForTimeout(200);

@@ -28,7 +28,8 @@ export function reporter(){
 // settings kept since then -- so a level a test sets goes with dk). Run before every page load, as an init script. And (v148) a test plays on
 // at half-time (no break: HALF-TIME's PLAY ON), without the tips over the pitch, the controls card taken as seen --
 // unless it sets them itself (manager-flow.mjs is theirs).
-export const STAR = () => { try{ const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}') || {}; let ch = false;
+export const STAR = () => { if(window.__rpOff === undefined) window.__rpOff = true;   // (v322: no goal replays -- a test of them, classic-replay.mjs, turns them on)
+  try{ const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}') || {}; let ch = false;
   if(!o.diff || o.dk !== 1){ o.diff = o.diff || 'star'; o.dk = 1; ch = true; } if(o.ht == null){ o.ht = 'on'; ch = true; } if(o.tips == null){ o.tips = 0; ch = true; } if(o.seenCtl == null){ o.seenCtl = 1; ch = true; }
   if(o.ev == null){ o.oppShift = 0; o.ev = 1; ch = true; }   // (v242: the exhibition's opponents ELITE in the game -- the tests' matches as they were built, as they are; ev 0 for settings from before v242)
   if(ch) localStorage.setItem('ftc_prefs', JSON.stringify(o)); }catch(e){} };

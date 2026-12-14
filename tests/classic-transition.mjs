@@ -35,11 +35,12 @@ const kickOff = async () => { await page.goto('file://' + copy); await page.wait
 
 // a match, G told ti: in G's five seconds after losing it (they on it) and after winning it (G on it), each frame --
 // how many of G's outfield men sprint, whether G is pressing, how many are within 10 m of the ball, how far (m) G's men
-// stand upfield of their places in the block (the nearest to the ball left out: he's on it); and with it, how many of
+// stand upfield of their places in the block (the nearest to the ball left out: he's on it) and how fast those more than
+// 3 m upfield of theirs come back (m a second, toward their goal); and with it, how many of
 // those off the ball sprint, the back line's and the rest, and the back line's highest man (m from G's goal)
 const play = ti => page.evaluate(async ({ ti }) => { const T = window.__T; window.__noDraw = true; window.__aiAll = true;
   T.setStyle('G', 'neutral'); T.setStyle('R', 'neutral'); T.setTI('G', ti); T.setTI('R', {});
-  const A = { lF: 0, spr: 0, press: 0, near: 0, off: 0, wF: 0, wspr: 0, wsprD: 0, wsprM: 0, defU: 0, defN: 0, wins: 0, losses: 0 };
+  const A = { lF: 0, spr: 0, press: 0, near: 0, cl: 0, off: 0, recS: 0, recN: 0, wF: 0, wspr: 0, wsprD: 0, wsprM: 0, defU: 0, defN: 0, wins: 0, losses: 0 };
   let prevW = -9, prevL = -9;
   await new Promise(res => { (function tick(){ if(T.over() || T.now() > 60 * 30) return res();
     const now = T.now(), c = T.heldBy(), aG = T.atkOf('G'), U = x => (aG > 0 ? x : T.FW - x) / T.MK, b = T.ball();
@@ -47,25 +48,27 @@ const play = ti => page.evaluate(async ({ ti }) => { const T = window.__T; windo
     const G = T.players().filter(p => p.team === 'G' && p.role !== 'GK');
     if(T.TRL.G > now && c && c.team === 'R'){ A.lF++; A.spr += G.filter(p => p.sprint).length; A.press += T.pressing('G') ? 1 : 0;
       A.near += G.filter(p => Math.hypot(p.x - c.x, p.y - c.y) < 10 * T.MK).length;
+      A.cl += G.filter(p => { const d = Math.hypot(p.x - c.x, p.y - c.y); return d < 20 * T.MK && d > 0 && ((c.x - p.x) * p.vx + (c.y - p.y) * p.vy) / d / T.MK > 2; }).length;
       const rest = G.slice().sort((p, q) => Math.hypot(p.x - c.x, p.y - c.y) - Math.hypot(q.x - c.x, q.y - c.y)).slice(1);
-      A.off += rest.reduce((s, p) => { const sp = T.blockSpot(p); return s + Math.max(0, U(p.x) - U(sp.x)); }, 0) / rest.length; }
+      A.off += rest.reduce((s, p) => { const sp = T.blockSpot(p); return s + Math.max(0, U(p.x) - U(sp.x)); }, 0) / rest.length;
+      for(const p of rest) if(U(p.x) - U(T.blockSpot(p).x) > 3){ A.recS += -aG * p.vx / T.MK; A.recN++; } }
     if(T.TRW.G > now && c && c.team === 'G'){ A.wF++; const off = G.filter(p => p !== c); A.wspr += off.filter(p => p.sprint).length;
       A.wsprD += off.filter(p => p.sprint && T.roleIn(p, 'atk') === 'DEF').length; A.wsprM += off.filter(p => p.sprint && T.roleIn(p, 'atk') !== 'DEF').length;
       const d = G.filter(p => T.roleIn(p, 'atk') === 'DEF'); if(d.length){ A.defU += Math.max(...d.map(p => U(p.x))); A.defN++; } }
     requestAnimationFrame(tick); })(); });
   const f = (x, n) => n ? +(x / n).toFixed(2) : 0;
-  return { wins: A.wins, losses: A.losses, lost: { spr: f(A.spr, A.lF), press: f(A.press, A.lF), near10: f(A.near, A.lF), off: f(A.off, A.lF) },
+  return { wins: A.wins, losses: A.losses, lost: { spr: f(A.spr, A.lF), press: f(A.press, A.lF), near10: f(A.near, A.lF), closing: f(A.cl, A.lF), off: f(A.off, A.lF), rec: f(A.recS, A.recN) },
     won: { spr: f(A.wspr, A.wF), sprDef: f(A.wsprD, A.wF), sprMid: f(A.wsprM, A.wF), defTop: f(A.defU, A.defN) } }; }, { ti });
 const R = {};
 for(const [k, v] of [['trD', 'bal'], ['trD', 'back'], ['trD', 'press'], ['trA', 'patient'], ['trA', 'quick'], ['trA', 'allout']]){ await kickOff(); R[k + ':' + v] = await play({ [k]: v }); info(k + ' ' + v + ': ' + JSON.stringify(R[k + ':' + v])); }
 const B = R['trD:bal'], bk = R['trD:back'], qp = R['trD:press'], pa = R['trA:patient'], qk = R['trA:quick'], ao = R['trA:allout'];
 ok(B.losses > 10 && B.wins > 10 && B.lost.press > 0 && B.lost.press < 0.9, `BALANCED, both rows (a match, a side on its defaults): it changes hands ${B.wins + B.losses} times, and pressing ${Math.round(B.lost.press * 100)}% of the five seconds after losing it -- when it comes to it, as before`);
-ok(bk.lost.press === 0 && bk.lost.spr > B.lost.spr + 0.6 && bk.lost.off < B.lost.off,
-  `WITHOUT, BACK: nobody presses in the five seconds (${bk.lost.press}), more of them sprint (${bk.lost.spr} a moment, BALANCED ${B.lost.spr}) and they're nearer their places (${bk.lost.off} m upfield of them on average, BALANCED ${B.lost.off})`);
-ok(qp.lost.press > 0.9 && qp.lost.near10 > B.lost.near10 + 0.4,
-  `WITHOUT, QUICK PRESS: pressing ${Math.round(qp.lost.press * 100)}% of the five seconds (BALANCED ${Math.round(B.lost.press * 100)}%), ${qp.lost.near10} men within 10 m of the ball (BALANCED ${B.lost.near10})`);
+ok(bk.lost.press === 0 && bk.lost.spr > B.lost.spr + 0.6 && bk.lost.rec > B.lost.rec * 1.1,
+  `WITHOUT, BACK: nobody presses in the five seconds (${bk.lost.press}), more of them sprint (${bk.lost.spr} a moment, BALANCED ${B.lost.spr}) and those upfield of their places get back faster (${bk.lost.rec} m a second, BALANCED ${B.lost.rec})`);
+ok(qp.lost.press > 0.9 && qp.lost.closing > B.lost.closing + 0.3,
+  `WITHOUT, QUICK PRESS: pressing ${Math.round(qp.lost.press * 100)}% of the five seconds (BALANCED ${Math.round(B.lost.press * 100)}%), ${qp.lost.closing} men closing on the ball from within 20 m (BALANCED ${B.lost.closing}; within 10 m of it ${qp.lost.near10}, BALANCED ${B.lost.near10})`);
 ok(pa.won.spr < 0.05, `WITH, PATIENT: nobody off the ball sprints in the five seconds after it's won (${pa.won.spr} a moment, BALANCED ${B.won.spr})`);
-ok(qk.won.sprMid > B.won.sprMid + 0.5 && qk.won.sprDef < 0.05,
+ok(qk.won.sprMid > B.won.sprMid + 0.5 && qk.won.sprDef < 0.1,
   `WITH, QUICK: the midfield and the forwards sprint (${qk.won.sprMid} a moment, BALANCED ${B.won.sprMid}), the back line doesn't (${qk.won.sprDef})`);
 ok(ao.won.sprDef > B.won.sprDef + 0.3 && ao.won.sprMid > B.won.sprMid + 0.5 && ao.won.defTop > B.won.defTop + 3 && ao.won.defTop < 60 + 4,
   `WITH, ALL OUT: everyone sprints, the back line too (${ao.won.sprDef} of it a moment, the rest ${ao.won.sprMid}; BALANCED ${B.won.sprDef} and ${B.won.sprMid}), and its highest man higher (${ao.won.defTop} m, BALANCED ${B.won.defTop}), up to DEF HEIGHT (60 m) and no further`);

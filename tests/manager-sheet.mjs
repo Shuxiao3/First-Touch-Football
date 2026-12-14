@@ -234,7 +234,7 @@ let iv = await insSeen();
 ok(iv.ph === 'atk' && iv.side === 'right' && iv.seg === 'WITH BALL' && iv.phTag === 'WITH THE BALL' && iv.rows.join() === 'off,off,wmmove,dover,trA' && iv.dots === 9 && iv.tags.join() === 'DEF HEIGHT ⇆',
   'INSTRUCTIONS, WITH THE BALL (v322): the nine as dots on the whole pitch, the rows down the right (WITH THE BALL at their head): WINGER RUNS, WINGER WIDTH, WIDE MIDS, DEF OVERLAP and TRANSITION, the back line\'s top a line on the pitch, DEF HEIGHT (no BACK LINE UP TO row) (' + JSON.stringify(iv) + ')');
 ok(iv.off.length === 2 && iv.off.every(x => x === 'NO WINGERS IN A 3-3-2') && iv.offBtns === 6, 'no wingers in 3-3-2: the two winger rows shut, NO WINGERS IN A 3-3-2, their choices shut');
-ok(!iv.gone && iv.planUnder && !iv.note, 'no N CHANGED, BACK TO USUAL, ✕ or rail (v322), no note till a row is tapped; WITH BALL / WITHOUT and the plan\'s chips under the pitch (' + JSON.stringify(iv) + ')');
+ok(!iv.gone && iv.planUnder && !iv.note, 'no N CHANGED, BACK TO USUAL, ✕ or rail (v322), no note (v322: what a choice does, a tip while it\'s held); WITH BALL / WITHOUT and the plan\'s chips under the pitch (' + JSON.stringify(iv) + ')');
 await K(`(()=>{ const d=CAREER.data; d.style=setStyle('G','neutral'); d.ti=tiDefault(d.style); mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
 iv = await insSeen();
 ok(!iv.dotC, 'as the style has them: no dots');
@@ -253,9 +253,10 @@ await page.click('#bpBody .shI [data-cti="dline"][data-v="trap"]'); await page.w
 iv = await insSeen();
 const trap = await page.evaluate(() => ({ on: [...document.querySelectorAll('#bpBody .shI .shTi[data-tirow="dline"] .shOpt.on')].map(e => e.textContent).join(), row: document.querySelector('#bpBody .shI .shTi[data-tirow="dline"]').classList.contains('on'),
   gh: document.querySelectorAll('#bpBody .shI .shGh').length, yl: document.querySelectorAll('#bpBody .shI .shDraw line.yl').length, ar: document.querySelectorAll('#bpBody .shI .shDraw line.ar').length,
-  tags: [...document.querySelectorAll('#bpBody .shI .shTg:not([data-shtag])')].map(e => e.textContent).join(), usual: (document.querySelector('#bpBody .shI .shUsual') || {}).textContent }));
-ok(await K(`CAREER.data.ti.dline`) === 'trap' && trap.on === 'OFFSIDE TRAP' && trap.row && iv.dotC === 1 && !trap.usual && !iv.gone && /^OFFSIDE TRAP: \S/.test(iv.note),
-  'OFFSIDE TRAP tapped: lit orange, the row lit with a dot, and what it does in the note at the panel\'s foot (v322; v315-v321 no note) (' + JSON.stringify({ iv, trap }) + ')');
+  tags: [...document.querySelectorAll('#bpBody .shI .shTg:not([data-shtag])')].map(e => e.textContent).join(), usual: (document.querySelector('#bpBody .shI .shUsual') || {}).textContent,
+  tip: [...document.querySelectorAll('#bpBody .shI .shTi[data-tirow="dline"] .shOpt')].map(e => [e.dataset.tiph, (e.dataset.tip || '').length]) }));
+ok(await K(`CAREER.data.ti.dline`) === 'trap' && trap.on === 'OFFSIDE TRAP' && trap.row && iv.dotC === 1 && !trap.usual && !iv.gone && !iv.note && trap.tip.every(([h, n], i) => h === ['HOLD THE LINE', 'OFFSIDE TRAP', 'FOLLOW RUNNERS', 'PRESS UP'][i] && n > 30),
+  'OFFSIDE TRAP tapped: lit orange, the row lit with a dot; what each choice does its tip, held (v322; no note at the panel\'s foot) (' + JSON.stringify({ iv, trap }) + ')');
 ok(iv.hot === 3 && trap.gh === 3 && trap.ar === 3 && trap.yl === 1 && /OFFSIDE LINE/.test(trap.tags) && /OFFSIDE(,|$)/.test(trap.tags), 'drawn on the pitch: the back three lit, stepping up (arrows, where they end), the offside line and a runner caught OFFSIDE (' + JSON.stringify(trap) + ')');
 // the lines, dragged on the pitch (v322: the only way -- the rail's gone); a line's tag says how far up it is while it's held
 const lineAt = (k, v) => K(`(()=>{ const el=document.querySelector('#bpBody .shI .shPf'), r=el.getBoundingClientRect(), [x,y]=shAt(CAREER.data.ti.${k}/PITCH_LEN,${v}); return {x:r.left+x/100*r.width, y:r.top+y/100*r.height}; })()`);

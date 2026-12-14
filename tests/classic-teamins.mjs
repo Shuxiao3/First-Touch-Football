@@ -133,10 +133,11 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   await pg.evaluate(() => document.getElementById('menuBtn').click()); await pg.waitForTimeout(200);
   await pg.tap('#pauseGrid [data-pause="tactics"]'); await pg.waitForTimeout(250);
   await pg.tap('#mtacOv [data-mtph="def"]'); await pg.waitForTimeout(250);   // (v318: the match's Gameplan opens on TACTICS from the pause; its instructions in the card beside the pitch)
-  const f = await pg.evaluate(() => { const B = document.querySelector('#mtacBody .shI.def'), P = B && B.querySelector('.shSheet'), all = P ? [...P.querySelectorAll('.shTi, .shSdFt .mtGo')] : [];
+  const f = await pg.evaluate(() => { const B = document.querySelector('#mtacBody .shI.def'), P = B && B.querySelector('.shSheet'), all = P ? [...P.querySelectorAll('.shShRows, .shSdFt .mtGo')] : [];
     const r0 = P ? P.getBoundingClientRect() : { top: 0, bottom: 0 }; return { rows: P ? P.querySelectorAll('.shShRows .shTi').length : 0, pitch: !!(P && !P.querySelector('.shRail') && P.querySelector('.shSdFt .mtGo')) && !!B.querySelector('.shPf[data-shlines="def"] .shTg[data-shtag="loe"]'), fits: !!P && P.scrollHeight <= P.clientHeight + 1,
-      inside: all.length > 0 && all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= Math.min(r0.bottom, innerHeight) + 1 && r.right <= innerWidth + 1; }) }; });
-  ok(f.rows === 5 && f.pitch && f.fits && f.inside, `a ${w}x${h} phone, in a match: without the ball the Gameplan's pitch with its lines, and down the right its ${f.rows} rows and BACK TO THE GAME (v322: no rail, the lines dragged on the pitch; v315: no ENGAGE WITH; v318 as the career's), all of it on the screen`);
+      inside: all.length > 1 && all.every(e => { const r = e.getBoundingClientRect(); return r.top >= r0.top - 1 && r.bottom <= Math.min(r0.bottom, innerHeight) + 1 && r.right <= innerWidth + 1; }),
+      reach: (() => { const R = P && P.querySelector('.shShRows'), L = R && [...R.querySelectorAll('.shTi')].pop(); if(!L) return false; R.scrollTop = R.scrollHeight; const a = R.getBoundingClientRect(), b = L.getBoundingClientRect(); R.scrollTop = 0; return b.top >= a.top - 1 && b.bottom <= a.bottom + 1; })() }; });
+  ok(f.rows === 6 && f.pitch && f.fits && f.inside && f.reach, `a ${w}x${h} phone, in a match: without the ball the Gameplan's pitch with its lines, and down the right its ${f.rows} rows (v322: TRANSITION the sixth; the rows scroll, the last in sight at their foot) and BACK TO THE GAME (v322: no rail, the lines dragged on the pitch; v315: no ENGAGE WITH; v318 as the career's), all of it on the screen`);
   await ctx.close();
 }
 

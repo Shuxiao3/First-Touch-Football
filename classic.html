@@ -405,6 +405,18 @@
   .pauseBtn{ font-family:'Roboto Condensed','FTC Dot',sans-serif; font-size:18px; font-weight:700; letter-spacing:1px; color:var(--ink2); background:rgb(var(--accRGB) / .06); border:1px solid var(--well); border-radius:10px; padding:15px 0; cursor:pointer; }
   .pauseBtn:hover{ background:rgb(var(--accRGB) / .14); border-color:var(--acc); }
   .pauseExit{ color:#ff8a7d; border-color:rgb(var(--badRGB) / .35); }
+  /* (v322) A GOAL'S REPLAY: a row a goal -- the minute, who scored it, his side -- on the full-time card and under the pause
+     menu's REPLAYS; while one plays, the stick and the buttons are put away */
+  .rpList{ display:flex; flex-direction:column; gap:4px; margin:10px 0 0; max-height:min(150px, 34vh); overflow-y:auto; }
+  .rpRow{ flex:none; display:grid; grid-template-columns:14px 32px minmax(0,1fr) auto; align-items:center; gap:6px; height:32px; padding:0 10px; border:0; border-radius:var(--rS);
+    background:var(--row); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06); color:var(--ink); font:400 12px/1 'Roboto Condensed','FTC Dot',sans-serif; text-align:left; cursor:pointer; }
+  .rpRow:hover{ background:var(--rowOn); }
+  .rpRow i{ font-style:normal; font-size:10px; color:var(--acc); } .rpRow b{ font-weight:700; color:var(--warn); }
+  .rpRow span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:uppercase; } .rpRow em{ font-style:normal; font-size:11px; color:var(--dim); }
+  #pauseMenu .rpList{ margin:6px 0 0; max-height:none; overflow:visible; } #pauseMenu .rpList .pauseBtn{ flex:none; height:36px; min-height:36px; margin:4px 0 0; display:flex; align-items:center; justify-content:center; gap:6px; font-size:11px; }
+  #pauseMenu .rpList .rpRows{ display:flex; flex-direction:column; gap:4px; max-height:min(150px, 40vh); overflow-y:auto; }
+  .rpIc{ font-style:normal; font-size:10px; }
+  body.rpOn #pad, body.rpOn .actBtn, body.rpOn #tapRing, body.rpOn #cornerSet{ visibility:hidden; }
   .pauseExit:hover{ background:rgb(var(--badRGB) / .12); border-color:var(--bad); }
   .pauseBack{ color:var(--dim); }
   /* (v148) after a game you played, where a window is in the run: 2 OF 5 */
@@ -1618,8 +1630,6 @@
     border:1px solid var(--well); border-radius:var(--rS); cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
   .tiOpt.on{ color:var(--accInk); background:var(--acc); border-color:var(--acc); }
   .tiPanel.ro .tiOpt{ cursor:default; } .tiPanel.ro .tiOpt:not(.on){ opacity:.55; }
-  .tiNote{ font:8px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  .tiNote b{ color:var(--acc); font-weight:400; }
   .tiPitch{ position:relative; flex:none; height:40px; border-radius:var(--rS); background:repeating-linear-gradient(90deg,#6ec88b 0 8.333%,#5cbc7c 8.333% 16.667%);
     box-shadow:inset 0 0 0 2px #f4fbf2; touch-action:none; cursor:ew-resize; overflow:hidden; }
   .tiPitch.ro{ cursor:default; }
@@ -3015,9 +3025,17 @@
   /* (a row that doesn't apply to the shape: one thin bar, what it is and why not, as J2 has it) */
   :is(#bpBody,#mtacBody) .shI .shSide .shTi.off{ height:24px; justify-content:center; padding:0 8px; box-sizing:border-box; border-radius:var(--rS); background:#141c38; box-shadow:inset 0 0 0 1px var(--row); }
   :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shOpts{ display:none; } :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shTiL{ padding:0; color:#6f80ad; } :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shTiL em{ margin-left:auto; color:#6f80ad; }
-  :is(#bpBody,#mtacBody) .shI .shNote{ flex:none; padding:7px 9px; border-radius:var(--r); background:#0f1730; font:11px/14px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  :is(#bpBody,#mtacBody) .shI .shNote b{ font-weight:700; color:var(--ink); }
-  @media (max-height:370px){ :is(#bpBody,#mtacBody) .shI .shNote{ display:none; } }
+  /* (v322) A HOLD TIP: what a button does, in a small bubble over it while a finger (or the mouse) holds it, and a moment after
+     -- the words that sat under or beside it before (v313-v321 the instructions' note under their rows). Its point on the
+     button, under it when there's no room above */
+  .hTip{ position:fixed; left:0; top:0; z-index:10000; box-sizing:border-box; max-width:min(250px, calc(100vw - 16px)); padding:6px 9px 7px; border-radius:var(--rS);
+    background:#0b1226; box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo), 0 4px 0 rgb(0 0 0 / .3); color:var(--ink2);
+    font:11px/14px 'Roboto Condensed','FTC Dot',sans-serif; text-align:left; white-space:normal; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .12s, transform .12s; }
+  .hTip.on{ opacity:1; transform:none; }
+  .hTip b{ display:block; margin-bottom:1px; font-weight:700; color:var(--warn); letter-spacing:.03em; }
+  .hTip::after{ content:''; position:absolute; left:var(--ax,50%); top:100%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--rimLo); }
+  .hTip.dn::after{ top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--rimLo); }
+  [data-tip]{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   /* (v322, the canvas's J1: C3's cards back, v313-v321 a disc) ON THE PITCH A CARD: his face on the left, his rating and position over
      his name, his fitness a bar along its foot, its rim in the fitness colour once he's under 85% -- standing on his spot */
   .selRow.shTile.pc{ width:88px; height:38px; flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; padding:0 4px 3px 4px;
@@ -3597,9 +3615,11 @@
       <button class="pauseBtn" data-pause="settings"><i class="hic" data-ic="settings"></i>SETTINGS</button>
       <button class="pauseBtn pauseExit" data-pause="exit"><i class="hic" data-ic="close"></i>EXIT GAME</button>
       <button class="pauseBtn pauseSim" data-pause="simrest">SIM THE REST ⏭</button>
+      <button class="pauseBtn rpBtn" data-pause="replays" style="grid-column:1/-1;display:none"><i class="rpIc">▶</i>REPLAYS</button>
       <button class="pauseBtn pauseBack" data-pause="back" style="grid-column:1/-1"><i class="hic" data-ic="back"></i>BACK TO THE GAME</button>
       <button class="pauseBtn devOnly" data-pause="oldtac" style="grid-column:1/-1">DEV · OLD TACTICS MENU</button>
     </div>
+    <div class="rpList" id="rpPauseList" style="display:none"></div>
   </div>
 </div>
 <div id="mtacOv" class="pauseOv"><div class="mtacCard">
@@ -5177,7 +5197,7 @@
   // a forward's FORWARDS setting, as he plays it: his line's (v118 to v144 a pressing forward always pressed up: v145, gone)
   function alineOf(p){ return ti(p&&p.team,'aline'); }
   // THE TEAM INSTRUCTIONS PANEL (on the tactics screen, in place of a man's card): this phase's settings, a row each, and
-  // the note for the row last touched. o: the side's set; attr: the data- attribute its buttons carry (data-<attr>="key"
+  // the row last touched lit and drawn (v322: what a choice does, its hold tip; before, a note). o: the side's set; attr: the data- attribute its buttons carry (data-<attr>="key"
   // data-v="setting"); ro: the other side's, to look at
   let tiNoteK=null;
   // where each line of the block stands, to scale, at its highest (the ball far off): the back line on its line, the first
@@ -5213,9 +5233,8 @@
     h+=tiPitchHtml(o,ctx||attr,ro,phase);   // (v311: WITH THE BALL too -- the back line's top)
     for(const k of ks){ const I=TI_OPTS[k], v=o[k]||I.dflt;
       h+='<div class="tiRow" data-tirow="'+k+'"><span class="tiLbl">'+I.lbl+'</span><span class="tiOpts'+(I.opts.length>3?' four':'')+'">'
-        +I.opts.map(op=>'<button class="tiOpt'+(op[0]===v?' on':'')+'" data-'+attr+'="'+k+'" data-v="'+op[0]+'"'+(ro?' disabled':'')+'>'+op[1]+'</button>').join('')+'</span></div>'; }
-    const nk=ks.includes(tiNoteK)?tiNoteK:attr==='cti'?null:ks[0], nI=nk&&TI_OPTS[nk];   // (v285: GAMEPLAN's Tactics shows them from the start -- its note waits for a tap, as J1 has it)
-    return h+(nI?'<div class="tiNote"><b>'+nI.lbl+':</b> '+nI.tip[o[nk]||nI.dflt]+'</div>':'')+'</div>'; }
+        +I.opts.map(op=>'<button class="tiOpt'+(op[0]===v?' on':'')+'" data-'+attr+'="'+k+'" data-v="'+op[0]+'"'+(ro?' disabled':tipAt(I.tip&&I.tip[op[0]],op[1]))+'>'+op[1]+'</button>').join('')+'</span></div>'; }
+    return h+'</div>'; }   // (v322: what a choice does, its hold tip -- v285-v321 a note under the rows)
   // a fresh stat block for a role and style: the role's averages plus the style, with a random spread (half
   // as much on pace). R: a 0..1 random source; shift: added to everything (a club's strength).
   function genStyledStats(role,style,R,shift){
@@ -7084,7 +7103,7 @@
 
   if(isTouch)for(const k in btns)btns[k].style.display='flex';
   document.getElementById('feedBtn').onclick=feed;
-  document.getElementById('c').addEventListener('click',()=>{ if(matchOver && !careerFix)newMatch(); });
+  document.getElementById('c').addEventListener('click',()=>{ if(matchOver && !careerFix && !RP.on && !RP.ft)newMatch(); });   // (v322: the full-time card's PLAY AGAIN, with goals to watch)
   function applyFreePlayState(){
     document.getElementById('freeBtn').textContent='FREE PLAY: '+(freePlay?'ON':'OFF');
     if(freePlay){ gDir=1; advOn=false; keepers.forEach((k,i)=>{ const sd=i===0?-1:1; k.side=sd; k.homeX=sd<0?26:FW-26; }); }
@@ -13004,7 +13023,7 @@
       const tA=obChaseT(p,sx,sy,25,P.skCutT.val);
       let tO=9; for(const o of C.opps){ const q=obChaseT(o,sx,sy,25); if(q<tO) tO=q; }
       const m=tO-tA; if(m<AI_KR_MIN) continue;
-      const pk=clamp(AI_KR_ODDS[0]+AI_KR_ODDS[1]*m,0.1,0.9)*statLerp(statOf(p,'dribbling',P.dribbling.val),0.85,1);
+      const pk=clamp(AI_KR_ODDS[0]+AI_KR_ODDS[1]*m,0.1,0.9)*statLerp(statOf(p,'dribbling',P.dribbling.val),0.85,1)*statLerp(statOf(d,'defIQ',P.defIQ.val),1.3,0.7);   // (v322: a man who reads it sees it coming -- 1 for an average one)
       let v=obVal(p.team,tx,ty)*obRoom(obNearAt(C.opps,tx,ty,tA,C.atk));
       const X=obCrossAt(C,tx,ty), sv=obXg0(tx,ty,C.gx)*(0.3+0.7*obLaneAt(C,p.team,tx,ty))*obFinish(C,tx,ty)*0.85;
       v=Math.max(v,sv,X?X.P*X.v:0); v=C.vHere+(v-C.vHere)*C.M.takeOn; v+=obGain(C,tx);
@@ -16876,7 +16895,9 @@
     const dt=LAB.on?rdt*LAB.slow:rdt;                  // the Trap Lab can run the game in slow motion
     frameDt=dt;                                        // (v302: footWait meets a ball at his foot within this frame)
     if(menuOpen || pauseOpen || settingsOpen || skillsOpen || ctlOpen || htOpen || SCREEN!=='match'){ requestAnimationFrame(frame); return; }
-    if(matchOver && careerFix && !careerFix.recorded){ careerFix.recorded=true; const cf=careerFix; setTimeout(()=>finishCareerMatch(cf),1600); }
+    if(RP.on){ rpStep(rdt); requestAnimationFrame(frame); return; }   // (v322: a goal's replay -- the match waits)
+    if(matchOver && careerFix && !careerFix.recorded){ careerFix.recorded=true; const cf=careerFix; if(rpFTWants()) rpFT(()=>finishCareerMatch(cf)); else setTimeout(()=>finishCareerMatch(cf),1600); }   // (v322: the goals to watch again first)
+    else if(matchOver && !careerFix && !RP.ft && rpFTWants()) rpFT(null);
     nanChk('FRAME-START');
     // GLOBAL ENTITY SANITIZE: scrub any non-finite position/velocity/facing on every player &
     // keeper up front, so a stray NaN on one entity can't flow into a pass/header and poison the
@@ -17163,9 +17184,12 @@
 
     if(scoredT>0){scoredT-=dt;if(scoredT<=0){
       celebEnd();
+      const go=()=>{
       if(advOn) endHalf();                         // a goal in the last play: the whistle once it's celebrated
       else if(freePlay){ resetKickoff(); const p=controlled;p.x=FW*0.5;p.y=YC;own(p,p.r+ball.r+5);p.facing={x:atkOf('G'),y:0}; }
       else resetKickoff(lastConceder||'G');     // the team that conceded restarts
+      };
+      if(!rpAuto(go)) go();                        // (v322: its replay first, then on)
     }}
     // (a restart, v138: restartStep, before the men move; a hold with nothing to take -- a lab's, a test's -- runs out)
     if(restartT>0&&!restartInfo) restartT=Math.max(0,restartT-dt);
@@ -17529,6 +17553,83 @@
     ctx.font="24px 'Roboto Condensed','FTC Dot',sans-serif"; ctx.lineWidth=6; ctx.strokeStyle='rgba(12,10,20,.85)'; ctx.strokeText(sub,W/2,by+size*0.62);
     ctx.fillStyle=mine?'#ffffff':'#c9d6cc'; ctx.fillText(sub,W/2,by+size*0.62);
     ctx.restore(); }
+  // ===== (v322) GOAL REPLAYS: the last seconds of the match kept as they were drawn (rpRec, from draw: the camera, each man's
+  // place and sprite frame, the keepers', the ball), cut into a clip at each goal -- RP_PRE before it to RP_POST after --
+  // and played back: after the celebration, by itself (rpAuto), before the kick-off; from the pause menu's REPLAYS; and on
+  // the full-time card, CONTINUE (a career's) or PLAY AGAIN under the goals. The build-up at full speed, the finish at half
+  // (RP_SLOW: from a second before the goal to just after it). A touch anywhere ends it. Kept for the match alone, never saved =====
+  const RP_PRE=5, RP_POST=1.5, RP_SLOW=[1.0,0.35], RP={ring:[], clips:[], pend:null, on:null, eat:0, ft:null};
+  function rpReset(){ if(RP.ft&&!RP.ft.done){ htOpen=false; const m=document.getElementById('htModal'); if(m) m.classList.remove('on'); }
+    RP.ring.length=0; RP.clips=[]; RP.pend=null; RP.on=null; RP.ft=null; document.body.classList.remove('rpOn'); rpPauseList(false); }
+  function rpRec(){ if(practice||LAB.on||RP.on||matchOver) return;
+    if(scoredT>0&&!RP.pend){ RP.ring.length=0; return; }   // (the celebration after the cut, then the kick-off: a fresh start)
+    const man=p=>({p, x:p.x, y:p.y, z:p.z||0, a:p._rp, fy:p.facing?p.facing.y:1});
+    RP.ring.push({t:simNow, cam:camX, m:players.map(man), k:keepers.filter(k=>!k.benched).map(k=>({p:k, gk:1, x:k.x, y:k.y, z:0, k:k._rp})),
+      b:{x:ball.x, y:ball.y, z:ball.z||0, r:ball.r, roll:isFinite(ball.roll)?ball.roll:0, sp:(ball.curveSpinT>0)||(curveActive!==0), hid:!!(gkHold&&SPRITE.keeperShowsBall(gkHold)), a:newBallAlpha()}});
+    while(RP.ring.length&&RP.ring[0].t<simNow-(RP_PRE+RP_POST+1)) RP.ring.shift();
+    if(RP.pend&&simNow>=RP.pend.t+RP_POST) rpCut(); }
+  function rpGoal(team){ if(practice||LAB.on) return; if(RP.pend) rpCut(); RP.pend={t:simNow, g:goalLog[goalLog.length-1], team}; }
+  function rpCut(){ const P=RP.pend; if(!P) return; RP.pend=null; const fr=RP.ring.filter(f=>f.t>=P.t-RP_PRE&&f.t<=P.t+RP_POST);
+    if(fr.length>10) RP.clips.push({g:P.g||{}, t:P.t, team:P.team, fr}); }
+  const rpMin=g=>(g.half===2?45:0)+clamp(Math.round((g.time||0)/halfLenSec()*45),1,45);
+  const rpWho=g=>String(g.scorerName||'?').split(' ').slice(-1)[0]+(g.ownGoal?' (OG)':'');
+  function rpPlay(c,then){ if(!c||!c.fr||!c.fr.length) return false; holdTipHide();
+    RP.on={c, T:c.fr[0].t, i:0, then, cam:camX}; document.body.classList.add('rpOn'); return true; }
+  function rpAuto(go){ if(window.__rpOff||window.__aiAll||practice||LAB.on) return false; if(RP.pend) rpCut();
+    const c=RP.clips[RP.clips.length-1]; if(!c||c.auto) return false; c.auto=true; return rpPlay(c,go); }
+  function rpStep(rdt){ const R=RP.on, F=R.c.fr, g=R.c.t, end=F[F.length-1].t;
+    R.T+=rdt*(R.T>g-RP_SLOW[0]&&R.T<g+RP_SLOW[1]?0.5:1); while(R.i<F.length-1&&F[R.i+1].t<=R.T) R.i++;
+    if(R.T>=end){ rpStop(); return; }
+    rpDraw(F[R.i],(R.T-F[0].t)/Math.max(0.01,end-F[0].t),R.c); }
+  function rpStop(){ const R=RP.on; if(!R) return; RP.on=null; camX=R.cam; document.body.classList.remove('rpOn'); if(R.then) R.then(); }
+  // a frame of it: the pitch where the camera was, the men, keepers and ball as they were drawn, by depth; the goals' fronts
+  function rpDraw(f,prog,c){ const cam=camX, bx=ball.x, by=ball.y, bz=ball.z; camX=f.cam; ball.x=f.b.x; ball.y=f.b.y; ball.z=f.b.z;
+    try{ drawPitchBase();
+      const A=[]; for(const r of f.m) A.push({y:r.y, fn:()=>rpMan(r)}); for(const r of f.k) A.push({y:r.y, fn:()=>rpMan(r)});
+      A.push({y:f.b.y, fn:()=>rpBall(f.b)});
+      for(const sd of [-1,1]) A.push({y:goalSplit(sd)+0.01, fn:()=>{ if(!PITCH.front(sd)) drawGoal(sd,true); }});
+      A.sort((a,b)=>a.y-b.y); for(const a of A) a.fn();
+      rpChrome(prog,c);
+    } finally { camX=cam; ball.x=bx; ball.y=by; ball.z=bz; } }
+  function rpMan(r){ if(!SPRITE.shadow(r.x,r.y)) drawShadow(r.x,r.y,(r.p.r||10)+3,1); const base=proj(r.x,r.y,r.z);
+    if(SPRITE.enabled&&SPRITE.drawRec(r,base)) return;   // (the art off: as plain as the match draws them then)
+    const bodyH=26*base.scale, headR=5.5*base.scale, w=9*base.scale; ctx.save(); ctx.fillStyle=r.gk?TEAM[r.p.team].gk:TEAM[r.p.team].col;
+    ctx.beginPath(); ctx.roundRect(base.x-w/2,base.y-bodyH,w,bodyH,w/2); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#0c0f08'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(base.x,base.y-bodyH-headR*0.4,headR,0,Math.PI*2); ctx.fillStyle='#ffe2ae'; ctx.fill(); ctx.stroke(); ctx.restore(); }
+  function rpBall(b){ if(b.hid||!(b.a>0.01)) return; ctx.save(); ctx.globalAlpha=Math.min(1,b.a);
+    const px=BALL_ART.on(), sq=b.z>4?clamp(1-b.z/300,0.45,1):1, ph=b.roll+(b.sp?performance.now()/70:0);
+    if(px) BALL_ART.shadow(b.x,b.y,sq); else drawShadow(b.x,b.y,b.r,sq);
+    const s=proj(b.x,b.y,b.z);
+    if(px) BALL_ART.draw(s,b.sp,ph); else { ctx.beginPath(); ctx.arc(s.x,s.y,b.r*s.scale,0,Math.PI*2); ctx.fillStyle='#f4f7ee'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#10130f'; ctx.stroke(); }
+    ctx.restore(); }
+  // over it: a band along the foot -- REPLAY, its light blinking; the goal (minute, who, his side); how far through, a line
+  function rpChrome(prog,c){ const bh=Math.max(16,Math.round(H*0.06)), fs=Math.round(clamp(bh*0.5,10,15)), y=H-bh/2+1, g=c.g||{};
+    ctx.save(); ctx.fillStyle='rgba(6,9,20,.66)'; ctx.fillRect(0,H-bh,W,bh);
+    ctx.fillStyle='rgba(255,255,255,.16)'; ctx.fillRect(0,H-bh,W,2); ctx.fillStyle='#ffd84a'; ctx.fillRect(0,H-bh,Math.round(W*clamp(prog,0,1)),2);
+    ctx.font=fs+"px 'Roboto Condensed','FTC Dot',sans-serif"; ctx.textBaseline='middle';
+    ctx.fillStyle=Math.floor(performance.now()/500)%2?'rgba(255,74,61,.3)':'#ff4a3d'; ctx.fillRect(16,Math.round(y-fs*0.3),Math.round(fs*0.6),Math.round(fs*0.6));
+    ctx.textAlign='left'; ctx.fillStyle='#f4f7ff'; ctx.fillText('REPLAY',16+Math.round(fs*1.1),y);
+    ctx.textAlign='right'; ctx.fillStyle='#d2dbf2'; ctx.fillText(rpMin(g)+'’  '+rpWho(g).toUpperCase()+'  ·  '+((TEAM[c.team]||{}).code||c.team),W-16,y);
+    ctx.restore(); }
+  // the goals, a row each to watch again: data-<attr>="rp" data-rp="<its clip>"
+  function rpRows(attr){ return RP.clips.map((c,i)=>'<button class="rpRow" data-'+attr+'="rp" data-rp="'+i+'"><i>▶</i><b>'+rpMin(c.g)+'’</b><span>'+mgEsc(rpWho(c.g))+'</span><em>'+mgEsc((TEAM[c.team]||{}).code||c.team)+'</em></button>').join(''); }
+  function rpPauseList(on){ const G=document.getElementById('pauseGrid'), L=document.getElementById('rpPauseList'), B=G&&G.querySelector('[data-pause="replays"]'); if(!G||!L) return;
+    if(B) B.style.display=RP.clips.length?'':'none';
+    on=on&&RP.clips.length>0; G.style.display=on?'none':''; L.style.display=on?'':'none';
+    L.innerHTML=on?'<div class="rpRows">'+rpRows('pause')+'</div><button class="pauseBtn pauseBack" data-pause="rpback"><i class="hic" data-ic="back"></i>BACK</button>':''; if(on) tpIcons(L); }
+  // FULL TIME, with goals to see again: the score and the goals, a replay each, and on -- CONTINUE (then) or PLAY AGAIN
+  function rpFTWants(){ if(practice||LAB.on||window.__aiAll||window.__rpOff) return false; if(RP.pend) rpCut(); return RP.clips.length>0; }
+  function rpFT(then){ RP.ft={then}; htOpen=true; tipOff(); const card=document.querySelector('#htModal .htCard'); if(!card) return;
+    const nm=t=>mgEsc((document.getElementById(t==='G'?'tnG':'tnR')||{}).textContent||t), cr=t=>{ const im=document.getElementById(t==='G'?'crG':'crR'); return im&&im.src?'<img src="'+im.src+'" alt="">':''; };
+    card.innerHTML='<div class="pauseTitle">FULL TIME</div><div class="htFace htNames"><div class="htSide">'+cr('G')+'<b>'+nm('G')+'</b></div><b class="htScore">'+scoreG+' – '+scoreR+'</b><div class="htSide">'+cr('R')+'<b>'+nm('R')+'</b></div></div>'
+      +'<div class="rpList">'+rpRows('ht')+'</div><div class="htBtns"><button class="pauseBtn htGo" data-ht="ftgo">'+(then?'CONTINUE ▶':'PLAY AGAIN ▶')+'</button></div>';
+    document.getElementById('htModal').classList.add('on'); }
+  function rpFTGo(){ const T=RP.ft&&RP.ft.then; RP.ft={done:1}; htOpen=false; document.getElementById('htModal').classList.remove('on'); if(T) T(); else newMatch(); }
+  // a touch while one plays ends it (the menu's button aside: the menu opens, the replay waits); and that touch's click goes
+  // nowhere (a new touch is a new tap: the list's BACK, a row)
+  addEventListener('pointerdown',e=>{ if(!RP.on){ RP.eat=0; return; } if(e.target.closest&&e.target.closest('#menuBtn')) return; e.stopPropagation(); e.preventDefault(); rpStop(); RP.eat=performance.now(); },true);
+  addEventListener('click',e=>{ if(!(RP.on||performance.now()-RP.eat<450)||(e.target.closest&&e.target.closest('#menuBtn'))) return; e.stopPropagation(); e.preventDefault(); },true);
+  addEventListener('keydown',e=>{ if(RP.on&&!pauseOpen&&(e.code==='Escape'||e.code==='Enter'||e.code==='Space')){ e.stopPropagation(); e.preventDefault(); rpStop(); } },true);
   function goal(side){
     if(LAB.on){ labOnGoal(side); return; }           // the labs call it themselves (no score, no restart)
     if(practice){
@@ -17561,11 +17662,12 @@
       celebEnd(); celeb=scorer==='G'?celebStart(tier,_og?null:_sp,scoreG-1-scoreR):{team:'R', t:0, conf:[], flash:[]};
       scoredT=scorer==='G'?CELEB_T[tier]:CELEB_T.theirs; }
     lastGrade='GOAL!';gradeColor='#ffb43c';gradeFade=1.6;
+    rpGoal(scorer);                                    // (v322: its replay, cut RP_POST after it)
   }
   function newMatch(){
     labOff(); if(practice){ practice=null; pball.on=false; prioritizeDials(null); }   // matches never run as a drill
     meMatch=null; SUBS={G:{used:0,on:[],off:[],q:[]},R:{used:0,on:[],off:[],q:[]}}; AIS.brk=false; qsReset(); HURT.G.clear(); HURT.R.clear(); MSTAT.G={}; MSTAT.R={};
-    goalLog=[];scoreG=0;scoreR=0;matchClock=0;half=1;matchOver=false;breakT=0; celebEnd(); tikiRun={G:0,R:0};
+    goalLog=[];scoreG=0;scoreR=0;matchClock=0;half=1;matchOver=false;breakT=0; celebEnd(); tikiRun={G:0,R:0}; rpReset();
     ball.lastTouchP=null;ball.prevTouchP=null;
     advOn=false;
     freePlay=false; const fb=document.getElementById('freeBtn'); if(fb)fb.textContent='FREE PLAY: OFF';
@@ -18077,7 +18179,8 @@
     return { draw, stadium, preview, meta:M, get ready(){ return ready; }, whenReady(f){ if(ready) f(); else waiting.push(f); } };
   })();
   // ===== END CAMPUS ======================================================================================================
-  function draw(){
+  // (v322) the pitch and the goals' backs -- the frame's ground, the match's and a goal's replay's (rpDraw)
+  function drawPitchBase(){
     if(!PITCH.draw()){                                     // PITCH HOOK: the vector pitch, while the art is off
     ctx.fillStyle='#0c1410';ctx.fillRect(0,0,W,H);
     const sky=ctx.createLinearGradient(0,0,0,HORIZON+30);
@@ -18118,6 +18221,9 @@
 
     drawGoal(-1,false);drawGoal(1,false);
     }
+  }
+  function draw(){
+    drawPitchBase();
 
     // the man you control: a dotted green ring on the grass round his reach (Ball control), the only ring there is -- a
     // ball touching it is in his reach (its middle within his reach and the ball's own size: see attemptCaptures), and
@@ -18159,6 +18265,7 @@
     for(const kp of keepers) if(!kp.benched) actors.push({y:kp.y,fn:()=>drawKeeper(kp)});
     actors.sort((a,b)=>a.y-b.y);
     for(const a of actors)a.fn();
+    rpRec();                                           // (v322: kept for a goal's replay)
     if(LAB.on) labDrawOver();
     drawSwipeTrail(); drawSkillTrail();
     drawTrapAim();
@@ -18509,8 +18616,8 @@
     }
     function draw(p,base){
       if(!(cfg.enabled&&cfg.ready)) return false;
-      { const tp=throwPoseOf(p); if(tp) return drawThrow(p,base,tp); }          // (v140: a throw-in)
-      const [name,f,dx,dy]=pick(p), A=ANIM[name];
+      { const tp=throwPoseOf(p); if(tp){ p._rp=['throw',tp]; return drawThrow(p,base,tp); } }          // (v140: a throw-in)
+      const [name,f,dx,dy]=pick(p), A=ANIM[name]; p._rp=[name,f,dx,dy];   // (v322: as drawn, for a goal's replay -- see rpRec)
       const sc=base.scale*cfg.scale*lookOf(p).size, row=A.row+snap8(dx,dy);
       const sz=Math.round(CELL*sc), x=Math.round(base.x-AX*sc), y=Math.round(base.y-AY*sc);   // whole pixels: no shimmer
       ctx.save(); ctx.imageSmoothingEnabled=false;
@@ -18581,6 +18688,7 @@
       if(!(cfg.enabled&&cfg.gk.ready)) return false;
       const [row,f]=pickKeeper(kp), sc=base.scale*cfg.scale;
       const bob=holding(kp)&&Math.hypot(kp.mvx||0,kp.mvy||0)>25?Math.floor((kp.stride||0)/24)%2:0;   // (walking with it in his hands: a step)
+      kp._rp=[row,f,bob];   // (v322: as drawn, for a goal's replay)
       const sz=Math.round(CELL*sc), x=Math.round(base.x-AX*sc), y=Math.round(base.y-AY*sc)-bob*Math.max(1,Math.round(sc));
       ctx.save(); ctx.imageSmoothingEnabled=false;
       ctx.drawImage(gkSheet(kp), f*CELL, row*CELL, CELL, CELL, x, y, sz, sz);
@@ -18594,6 +18702,15 @@
       im.onerror=()=>{ cfg.gk.ready=false; };
       im.src=url;
     }
+    // (v322) A GOAL'S REPLAY: a man as he was drawn then, from his record (rpRec) -- r.p him, r.a his frame (an animation's
+    // [name, frame, dir x, dir y], or a throw-in's ['throw', pose] with r.fy his way), a keeper's (r.gk) r.k [row, frame, bob]
+    function drawRec(r,base){
+      if(r.gk){ if(!(cfg.enabled&&cfg.gk.ready)||!r.k) return false; const [row,f,bob]=r.k, sc=base.scale*cfg.scale, sz=Math.round(CELL*sc), x=Math.round(base.x-AX*sc), y=Math.round(base.y-AY*sc)-bob*Math.max(1,Math.round(sc));
+        ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(gkSheet(r.p), f*CELL, row*CELL, CELL, CELL, x, y, sz, sz); ctx.restore(); return true; }
+      if(!(cfg.enabled&&cfg.ready)||!r.a) return false;
+      if(r.a[0]==='throw') return drawThrow(Object.assign(Object.create(r.p),{facing:{x:0,y:r.fy}}),base,r.a[1]);
+      const [name,f,dx,dy]=r.a, A=ANIM[name]||ANIM.idle, sc=base.scale*cfg.scale*lookOf(r.p).size, row=A.row+snap8(dx,dy), sz=Math.round(CELL*sc), x=Math.round(base.x-AX*sc), y=Math.round(base.y-AY*sc);
+      ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(sheetFor(r.p), clamp(f,0,A.n-1)*CELL, row*CELL, CELL, CELL, x, y, sz, sz); ctx.restore(); return true; }
     // the hold frame has the ball in his gloves: the ball itself isn't drawn meanwhile
     const keeperShowsBall=kp=>cfg.enabled && cfg.gk.ready && holding(kp);
     // ---- THE SHADOW: a flat oval of whole sprite pixels under the feet, as the overworld sprites have ----
@@ -18632,7 +18749,7 @@
     const face=(who,kit)=>cut(who,kit,FACE), body=(who,kit)=>cut(who,kit,BODY);
     return { get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, get keeperReady(){return cfg.gk.ready;},
              enable(v){cfg.enabled=(v!==false);}, disable(){cfg.enabled=false;},
-             load, loadParts, draw, drawTo, shadowTo, pick, pickKeeper, preview, previewMan, face, body, cfg, loadKeeper, drawKeeper, keeperShowsBall, lookOf, shadow,
+             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, cfg, loadKeeper, drawKeeper, keeperShowsBall, lookOf, shadow,
              flush(){ cfg.looks={}; cfg.gk.looks={}; } };
   })();
   SPRITE.loadParts(PLAYER_BODY,PLAYER_HEADS); SPRITE.loadKeeper(KEEPER_SHEET); SPRITE.enable();   // art is embedded -> on by default
@@ -19545,16 +19662,17 @@
     const left=SUB_MAX-SUBS.G.used;
     h+='<div class="htBtns"><button class="pauseBtn" data-ht="subs"><i class="hic" data-ic="sub"></i>SUBS · '+left+' LEFT</button><button class="pauseBtn" data-ht="tac"><i class="hic" data-ic="tactics"></i>GAMEPLAN</button><button class="pauseBtn htGo" data-ht="go">SECOND HALF ▶</button></div>';
     card.innerHTML=h; tpIcons(card); document.getElementById('htModal').classList.add('on'); }
-  function htGo(){ htOpen=false; document.getElementById('htModal').classList.remove('on'); }
+  function htGo(){ if(RP.ft&&!RP.ft.done){ rpFTGo(); return; } htOpen=false; document.getElementById('htModal').classList.remove('on'); }
   document.getElementById('htModal').addEventListener('click',e=>{ const b=e.target.closest('[data-ht]'); if(!b) return;
-    if(b.dataset.ht==='go'){ htGo(); return; }
+    if(b.dataset.ht==='go'||b.dataset.ht==='ftgo'){ htGo(); return; }
+    if(b.dataset.ht==='rp'){ const c=RP.clips[+b.dataset.rp], T=RP.ft&&RP.ft.then; if(!c) return; htOpen=false; document.getElementById('htModal').classList.remove('on'); rpPlay(c,()=>rpFT(T)); return; }   // (v322: a goal again, then back to the card)
     document.getElementById('htModal').classList.remove('on'); MT.fromHT=true; openMatchTac(false,b.dataset.ht==='subs'?'sheet':'tac'); });   // (the board: back from it to here -- closeMatchTac; v243: SUBS on PLAYER SWAP; v318: on the TEAM SHEET)
   // ===== IN-GAME PAUSE MENU (Tactics / Settings / Exit / Back) =====
   // (v157) THE MATCH AT A GLANCE, at the menu's top: the score, the minute and your subs left -- the HUD's, in one line
   function pauseState(){ const el=document.getElementById('pauseState'); if(!el) return; const t=id=>(document.getElementById(id)||{}).textContent||'';
     const subs=typeof SUBS!=='undefined'&&SUBS.G?Math.max(0,SUB_MAX-SUBS.G.used):null;
     el.textContent=t('tnG')+' '+t('sG')+'–'+t('sR')+' '+t('tnR')+' · '+t('rClock')+(subs!=null?' · '+subs+' sub'+(subs===1?'':'s')+' left':''); }
-  function openPause(){ if(SCREEN!=='match') return; pauseOpen=true; pauseState(); document.getElementById('pauseMenu').classList.add('on'); }
+  function openPause(){ if(SCREEN!=='match') return; pauseOpen=true; pauseState(); rpPauseList(false); document.getElementById('pauseMenu').classList.add('on'); }
   function closePause(){ pauseOpen=false; document.getElementById('pauseMenu').classList.remove('on'); }
   let _dialsHome=null, _dialsAnchor=null;
   // SETTINGS: what a player sets, one row each (see PREFS); a developer can open the feel dials under it (see DEV)
@@ -19683,6 +19801,8 @@
     ov.classList.toggle('fromMatch',SCREEN==='match'); const sc=ov.querySelector('.setScroll'); if(sc) sc.scrollTop=0; ov.classList.add('on'); }
   function closeSettings(){ showDevDials(false); settingsOpen=false; document.getElementById('settingsOverlay').classList.remove('on'); if(SCREEN==='match') openPause(); }
   document.getElementById('pauseMenu').onclick=(e)=>{ const b=e.target.closest('[data-pause]'); if(!b)return; const a=b.dataset.pause;
+    if(a==='replays'||a==='rpback'){ rpPauseList(a==='replays'); return; }   // (v322: the goals, a replay each)
+    if(a==='rp'){ const c=RP.clips[+b.dataset.rp]; if(!c) return; closePause(); rpPlay(c,()=>{ openPause(); rpPauseList(true); }); return; }
     if(a==='tactics'){ closePause(); openMatchTac(); }
     else if(a==='controls'){ closePause(); ctlShow({then:openPause}); }   // (v148: back to the menu after)
     else if(a==='oldtac'){ closePause(); openMenu(); }
@@ -20028,6 +20148,26 @@
   function mgGauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.732; }
   function mgShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
   function mgEsc(x){ return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  // (v322) HOLD TIPS: a button with data-tip (data-tiph its head) says what it does in a small bubble once it's held a moment
+  // -- tipAt(text, head) writes the two -- and the hold isn't a tap: let go and nothing's chosen. A finger that moves first is
+  // a drag or a scroll, no tip. The bubble stays a moment after (longer for more words), and any touch anywhere hides it
+  function tipAt(t,h){ return t?' data-tip="'+mgEsc(t)+'"'+(h?' data-tiph="'+mgEsc(h)+'"':''):''; }
+  const HTIP={t:0, el:null, x:0, y:0, on:false, eat:0, box:null, off:0};
+  function holdTipShow(el){ let b=HTIP.box; if(!b||!b.isConnected){ b=HTIP.box=document.createElement('div'); b.className='hTip'; b.setAttribute('role','tooltip'); document.body.appendChild(b); }
+    const t=el.getAttribute('data-tip'), h=el.getAttribute('data-tiph'); b.textContent=''; if(h){ const e=document.createElement('b'); e.textContent=h; b.appendChild(e); } b.appendChild(document.createTextNode(t));
+    b.classList.remove('on','dn'); const r=el.getBoundingClientRect(), w=b.offsetWidth, hh=b.offsetHeight, W=innerWidth, H=innerHeight, cx=r.left+r.width/2;
+    const x=Math.max(8,Math.min(W-w-8,cx-w/2)); let y=r.top-hh-8, dn=false; if(y<6){ y=Math.min(H-hh-6,r.bottom+8); dn=true; }
+    b.style.left=x+'px'; b.style.top=y+'px'; b.style.setProperty('--ax',Math.max(8,Math.min(w-8,cx-x))+'px'); b.classList.toggle('dn',dn);
+    void b.offsetWidth; b.classList.add('on'); HTIP.on=true; HTIP.len=t.length+(h?h.length:0); }
+  function holdTipHide(){ clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null; clearTimeout(HTIP.off); HTIP.off=0; if(HTIP.box) HTIP.box.classList.remove('on'); HTIP.on=false; }
+  addEventListener('pointerdown',e=>{ holdTipHide(); HTIP.eat=0; const el=e.target.closest&&e.target.closest('[data-tip]'); if(!el||e.button>0||el.disabled) return;
+    HTIP.el=el; HTIP.x=e.clientX; HTIP.y=e.clientY; HTIP.t=setTimeout(()=>{ if(HTIP.el===el&&el.isConnected) holdTipShow(el); },380); },true);
+  addEventListener('pointermove',e=>{ if(HTIP.el&&!HTIP.on&&Math.hypot(e.clientX-HTIP.x,e.clientY-HTIP.y)>8){ clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null; } },true);
+  addEventListener('pointerup',()=>{ clearTimeout(HTIP.t); HTIP.t=0; HTIP.el=null; if(HTIP.on){ HTIP.eat=performance.now(); HTIP.off=setTimeout(holdTipHide,Math.min(4000,Math.max(1200,HTIP.len*28))); } },true);
+  addEventListener('pointercancel',()=>holdTipHide(),true);
+  addEventListener('scroll',()=>{ if(HTIP.on) holdTipHide(); },true);
+  addEventListener('click',e=>{ if(HTIP.eat&&performance.now()-HTIP.eat<500){ HTIP.eat=0; e.stopPropagation(); e.preventDefault(); } },true);   // (the hold's own click: eaten)
+  addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('[data-tip]')) e.preventDefault(); },true);
   function mgRound(v){ const r=v>=1e6?1e5:v>=1e5?1e3:v>=1e3?100:10; return Math.max(r,Math.round(v/r)*r); }   // (v149: a notch finer from $10,000 to $1M, now wages live there -- an $11,000 ask was rounded to the $1,000, a negotiation in 9% steps)
 
   // ---- players ----
@@ -24609,17 +24749,15 @@
     const row=k=>{ const I=TI_OPTS[k], ok=live(k), v=cur(k);
       return '<div class="shTi'+(k===nk?' on':'')+(ok?'':' off')+'"'+(ok?' data-tirow="'+k+'"':'')+'><span class="shTiL"><span>'+I.lbl+'</span>'+dot(ok&&v!==usual(k))
         +(ok?'':'<em>'+(I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+' IN A '+mgEsc(form)+'</em>')+'</span><span class="shOpts'+(I.opts.length>3?' n4':'')+'">'
-        +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-'+A.ti+'="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"':' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
+        +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-'+A.ti+'="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"'+tipAt(I.tip&&I.tip[x],n):' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
     let rows=ks.map(row).join('');
     // (v322) the lines dragged on the pitch alone -- v311-v321 BACK LINE UP TO's − and + here, and (v315) the lines' rail under
-    // the rows; under them now, what the row last touched does (its choice's tip)
-    const nI=nk&&TI_OPTS[nk], nt=nI&&nI.tip&&nI.tip[cur(nk)], nn=nt&&((nI.opts||[]).find(x=>x[0]===cur(nk))||[])[1];
-    const note=nt?'<div class="shNote"><b>'+(nn||nI.lbl)+':</b> '+nt+'</div>':'';
+    // the rows. What a choice does: its hold tip (v313-v321 a note under the rows, the last row touched)
     const kit=c.kit, sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
     return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+(c.ro?' ro':'')+'"><div class="tbMain tplBox">'
       +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(shInsMen(c.S,c.who,o,ph),o,ph,nk)+'</div>'
       +'<div class="shBar">'+shPhSeg(ph,A.ph)+c.plan+'</div>'   // (v322: under the pitch, WITH BALL / WITHOUT and the chips -- the Team sheet's strip too)
-      +'<div class="shSide shSheet"><div class="shShHd"><span>INSTRUCTIONS</span><em class="shShPh">'+(ph==='atk'?'WITH THE BALL':'WITHOUT THE BALL')+'</em></div><div class="shShRows">'+rows+'</div>'+note+(c.foot||'')+'</div>'
+      +'<div class="shSide shSheet"><div class="shShHd"><span>INSTRUCTIONS</span><em class="shShPh">'+(ph==='atk'?'WITH THE BALL':'WITHOUT THE BALL')+'</em></div><div class="shShRows">'+rows+'</div>'+(c.foot||'')+'</div>'
       +'</div></div>'; }   // (v316: the quick subs' pop-ups the Team sheet's alone)
   function mgInsTab(d){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk';
     return shInsHtml({o:d.ti||(d.ti=tiDefault(d.style)), U:tiDefault(d.style), form:formForCareer(d,'atk'), ph, S:sheetSpots(d,ph), who:ri=>d.roster[ri], kit:careerKit(d),
@@ -26700,7 +26838,7 @@
     const cst=e.target.closest('[data-cstep]'); if(cst){ const d=CAREER&&CAREER.data; tacDrop=null; if(d) sheetStep(d,cst.dataset.cstep,+cst.dataset.d); return; }   // (v311: the team sheet's SHAPE, WIDTH, STYLE ‹ ›)
     const cph=e.target.closest('[data-ctphase]'); if(cph){ const box=document.getElementById('bpBody'), was=tokSpots(box), sw=shSheetAt(box); tacPhase=cph.dataset.ctphase; tacDrop=null; rerenderOffice(); tokSlide(box,was); shSheetSlide(box,sw); return; }   // (v315: the Instructions' sheet slides across)   // (v161: the men slide to their spots)
     const ci=e.target.closest('[data-cti]'); if(ci){ const d=CAREER&&CAREER.data; tiNoteK=ci.dataset.cti; if(d&&!ci.disabled){ ensureForms(d); if(tiSet(d.ti,ci.dataset.cti,ci.dataset.v)) mgSave(d); } paintCareerRight(d); return; }   // a team instruction
-    const cr=e.target.closest('[data-tirow]'); if(cr){ const d=CAREER&&CAREER.data; tiNoteK=cr.dataset.tirow; if(d) paintCareerRight(d); return; }       // (its note)
+    const cr=e.target.closest('[data-tirow]'); if(cr){ const d=CAREER&&CAREER.data; tiNoteK=cr.dataset.tirow; if(d) paintCareerRight(d); return; }       // (the row lit, what it does drawn on the pitch)
     const cs=e.target.closest('[data-cstyle]'); if(cs){ const d=CAREER&&CAREER.data; tacDrop=null; if(d&&!cs.disabled){ d.style=setStyle('G',cs.dataset.cstyle); d.ti=tiDefault(d.style); mgSave(d); mgRerender(); } return; }   // (a style sets its instructions too)
     const tm=e.target.closest('[data-tman]'); if(tm){ tacMan=false; rerenderOffice(); return; }   // (v265: ◀ TACTICS, from his card)
     const ta=e.target.closest('[data-tarm]'); if(ta){ const ri=+ta.dataset.tarm; TARM=TARM===ri?null:ri; const d=CAREER&&CAREER.data; if(d) paintBuilding(); return; }   // (v158: A TAP TO SWAP)

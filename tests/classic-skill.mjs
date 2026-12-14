@@ -133,7 +133,7 @@ await page.evaluate(() => { window.__aiAll = true; });
 const runs = async (pos, role, me, him, n) => { const r = []; for(let i = 0; i < n; i++) r.push(await oneVone(pos, role, me, him, i)); return r; };
 const W = await runs('W', 'ATT', 9, 4, 8), Wlevel = await runs('W', 'ATT', 5, 8, 8), CB = await runs('CB', 'DEF', 9, 4, 8);
 const moves = r => r.filter(x => x.move).map(x => x.move);
-info(`a winger, 9 against a 4: ${moves(W).length} of 8 took him on with a move (${moves(W).join(' ')}); 5 against an 8: ${moves(Wlevel).length}; a centre-back, 9 against a 4: ${moves(CB).length}`);
+info(`a winger, 9 against a 4: ${moves(W).length} of 8 took him on with a move (${moves(W).join(' ')}); 5 against an 8: ${moves(Wlevel).length} (${moves(Wlevel).join(' ')}); a centre-back, 9 against a 4: ${moves(CB).length}`);
 ok(moves(W).length >= 4 && new Set(moves(W)).size >= 2, 'a winger with the moves takes his man on with them, on the touchline in their third (' + moves(W).length + ' of 8, ' + [...new Set(moves(W))].join(', ') + ')');
 ok(moves(Wlevel).length < moves(W).length, '...far less against a man better than him (' + moves(Wlevel).length + ')');
 ok(moves(CB).length === 0, 'a centre-back never does one');
