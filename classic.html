@@ -1516,10 +1516,12 @@
   #qsDrop .qsAll{ height:30px; margin-top:2px; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:var(--r);
     background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); cursor:pointer; font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; }
   #qsDrop .qsAll .hic{ width:14px; height:14px; }
-  #qsMsg{ display:none; position:absolute; top:calc(100% + 6px); left:0; padding:5px 9px; border-radius:var(--rS); white-space:nowrap; background:var(--boxBg); box-shadow:var(--pxWin);
+  /* (v318) the word on a sub to the chip's left, level with it, over the stand (v309-v317 under it, over the pitch): one
+     line the chip's height; a long one (or two of theirs) wraps in the room there is before the score (--qsMsgW, qsRender) */
+  #qsMsg{ display:none; position:absolute; top:0; right:calc(100% + 6px); left:auto; width:max-content; max-width:var(--qsMsgW,240px); box-sizing:border-box; padding:10px 9px; border-radius:var(--rS); white-space:normal; text-align:right; background:var(--boxBg); box-shadow:var(--pxWin);
     font:700 10.5px/16px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; color:var(--ink); z-index:5; }
   #qsMsg.on{ display:block; } #qsMsg .them{ color:var(--warn); }   /* (v306: their subs) */
-  #qsMsg i{ display:inline-block; margin:0 4px 1px 0; vertical-align:middle; }
+  #qsMsg i{ display:inline-block; margin:0 4px 1px 0; vertical-align:middle; } #qsMsg .qsMp{ white-space:nowrap; }
   #labResult, .labTallyRow{ background:rgba(20,26,44,.9); border:0; border-radius:var(--r); box-shadow:var(--pxOut); }
   .bldg.sel, .exhClub.open, .labChip.on, .mkPick.on, .slotRow.sel, .pphase.active{ background:var(--rowOn); border-color:var(--acc); box-shadow:var(--pxOut), inset 0 0 0 2px var(--acc); }
   .exhClub{ border:0; border-radius:var(--r); }
@@ -18998,8 +19000,9 @@
       for(const p of tired){ if(made.length>=AI_SUB_AT_ONCE||!bench.length||left<=(min<AI_KEEP_MIN?1:0)) break;
         const sl=aiSlot(t,p.squadIdx), eo=sq[p.squadIdx], inn=best(p.squadIdx,mtRating(eo,sl.role,spotFit(sl))*aiLegs(p.staminaCap??1)+1); if(inn!=null) go(p,inn); } }
     if(made.length) aiSubSay(made); }
+  const qsMp=h=>'<span class="qsMp">'+h+'</span>';   // (v318: a part of the word on a sub kept on one line -- the box beside the chip wraps between them)
   function aiSubSay(made){ const m=document.getElementById('qsMsg'); if(!m) return; const code=mgEsc((TEAM.R&&TEAM.R.code||'').toUpperCase());
-    const h=made.map(x=>'<span class="them">'+code+' '+(x.hurt?'✚ '+mgEsc(surname(x.eo.name))+' HURT · '+mgEsc(surname(x.ei.name))+' ON':mgEsc(surname(x.ei.name))+' ON · '+mgEsc(surname(x.eo.name))+' OFF')+'</span>').join('<br>');
+    const h=made.map(x=>'<span class="them">'+(x.hurt?qsMp(code+' ✚ '+mgEsc(surname(x.eo.name))+' HURT ·')+' '+qsMp(mgEsc(surname(x.ei.name))+' ON'):qsMp(code+' '+mgEsc(surname(x.ei.name))+' ON ·')+' '+qsMp(mgEsc(surname(x.eo.name))+' OFF'))+'</span>').join('<br>');
     m.innerHTML=QS.msgT>0&&m.innerHTML?m.innerHTML+'<br>'+h:h; QS.msgT=3; QS.key=''; }
   // WHAT EACH MAN DID in a career match (by side and squad index): passes tried (pa) and found (pc), shots (sh) and on
   // target (son), goals (g), own goals (og), assists (a), tackles won (tk), interceptions (int), the ball lost (lost), a
@@ -19059,7 +19062,7 @@
   function qsDo(s){ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn];
     if(SUBS.G.used>=SUB_MAX||!eo||!ei||!subStill('G',s)||!matchSub('G',s.out,s.inn)) return false;
     QS.open=false; QS.msgT=2.5; QS.key=''; rpKey='';
-    document.getElementById('qsMsg').innerHTML=HURT.G.has(s.out)?'✚ '+mgEsc(surname(eo.name))+' HURT · <i class="up"></i>'+mgEsc(surname(ei.name))+' ON':'<i class="up"></i>'+mgEsc(surname(ei.name))+' ON · <i class="dn"></i>'+mgEsc(surname(eo.name))+' OFF'; return true; }   // (v309: an arrow each way)
+    document.getElementById('qsMsg').innerHTML=HURT.G.has(s.out)?qsMp('✚ '+mgEsc(surname(eo.name))+' HURT ·')+' '+qsMp('<i class="up"></i>'+mgEsc(surname(ei.name))+' ON'):qsMp('<i class="up"></i>'+mgEsc(surname(ei.name))+' ON ·')+' '+qsMp('<i class="dn"></i>'+mgEsc(surname(eo.name))+' OFF'); return true; }   // (v309: an arrow each way)
   // a sub asked for: on now if the ball's dead, else waiting for the next break in play (v179: see subsAtBreak)
   function qsMake(s){ if(deadBall()){ qsDo(s); return; }
     subQ('G',s); QS.open=false; QS.msgT=2.5; QS.key='';
@@ -19076,7 +19079,8 @@
     document.getElementById('qsLeft').textContent=left;
     document.getElementById('qsHot').textContent=hot||(Q.length?'…':'');
     document.getElementById('qsPips').innerHTML=Array.from({length:SUB_MAX},(_,i)=>'<i class="'+(i<left?'':i<left+Q.length?'wait':'used')+'"></i>').join('');
-    document.getElementById('qsMsg').classList.toggle('on',QS.msgT>0&&!QS.open);
+    const msg=document.getElementById('qsMsg'), mOn=QS.msgT>0&&!QS.open; msg.classList.toggle('on',mOn);
+    if(mOn){ const sb=document.getElementById('rBox'), room=w.getBoundingClientRect().left-(sb?sb.getBoundingClientRect().right:0)-12; msg.style.setProperty('--qsMsgW',Math.max(80,Math.round(room))+'px'); }   // (v318: beside the chip, as wide as the room before the score)
     if(!QS.open) return;
     const row=(s,wait,force)=>{ const eo=SQUAD.G[s.out], ei=SQUAD.G[s.inn], pc=Math.round(s.cap*100), hurt=HURT.G.has(s.out), sl=qsSlot(s.out);
       const r0=s.rOut??(sl&&eo?mtRating(eo,sl.role,spotFit(sl)):null), r1=s.rIn??(sl&&ei?mtRating(ei,sl.role,spotFit(sl)):null);
