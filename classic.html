@@ -4037,7 +4037,21 @@
   const counterPressOf=t=>{ const k=TAC[t]&&TAC[t].style; return k==='gegen'?5.0 : k==='control'?2.0 : 0; };   // (s: how long it goes straight back at the ball once it's lost it)
   const transitionT={G:0,R:0};   // counts down after a team wins the ball
   let possTeam=null;              // the side that last had it at a man's feet (own): see own, A CHANGE OF HANDS
-  const breakSt={G:{t0:-9,u:0},R:{t0:-9,u:0}};   // a counter-attacking side's break: when it won it, and how far up it's got the ball since
+  const breakSt={G:{t0:-9,u:0,on:false},R:{t0:-9,u:0,on:false}};   // a side's break: when it won it, how far up it's got the ball since, and whether it's one (on)
+  // EVERY SIDE BREAKS (v320): a counter-attacking side breaks every time it wins it; any other side breaks when it wins it
+  // in open play short of BRK_U of the way up and they're caught out of shape -- BRK_OA or fewer of their outfielders
+  // goal-side of the ball. A break gets the counter style's urgency (straight at them: see obMods, obPassOpt, stylePlan)
+  // for BRK_T s, and goes on while the ball keeps going forward (see updatePossConf). (Before v320 only a counter side
+  // broke at all; the rest strolled out of a turnover with the other side's men still up the pitch.)
+  const BRK_OA=5, BRK_U=0.65, BRK_T=3.0, BRK_RUN=7;
+  const onBreak=t=>transitionT[t]>0&&breakSt[t].on;
+  // THE MAN WHO WINS IT (v320): for WON_T s after he's won it, with one of theirs within WON_PR, he moves it on -- no
+  // settling on it first (his look up cut to WON_LOOK of it, and a short ball first time), no stopping to shield it (he's
+  // not set for it: WON_HOLD of his odds holding it), and a run with it goes flat out, ball up off his touch or not.
+  // (Before, the man who'd won it settled on it first, and a third of the computer's breaks were over inside 3 s, many
+  // to a tackle there and then.) Both sides' men, as the computer plays them.
+  const WON_T=1.0, WON_PR=130, WON_LOOK=0.35, WON_HOLD=0.85;
+  const wonIt=(p,C)=>breakSt[p.team].who===p&&simNow-breakSt[p.team].t0<WON_T&&C.prD<WON_PR;
   // what each style does, with the ball and without it (shown under its buttons)
   const STYLE_BLURB={
     neutral:'Positional play: wide men on the touchlines, a forward pinning their back line, two men always open for a pass, and runs in behind when the man on the ball can find them. Without it, a compact block around halfway that springs when the ball comes into the middle third.',
@@ -11748,10 +11762,11 @@
     { const ob=ball.ownedBy; if(ob && SIT.p===ob && Math.hypot(ball.x-SIT.x,ball.y-SIT.y)<5*MK) SIT.t+=dt; else { SIT.p=ob||null; SIT.x=ball.x; SIT.y=ball.y; SIT.t=0; } }
     transitionT.G=Math.max(0,transitionT.G-dt); transitionT.R=Math.max(0,transitionT.R-dt);   // the counter window DECAYS (it never did before)
     const hb=heldBy(), ownT = hb ? hb.team : (gkHold ? gkHold.team : (restartOn() ? restartInfo.team : null));   // (a knock-on or a pass to a team-mate is still his side's ball; v138: a restart, the side taking it)
-    // A COUNTER-ATTACKING SIDE'S BREAK goes on while the ball keeps going forward (each 4 m more up the pitch than it's
-    // been since the ball was won), for up to 10 s; once it stops, it's settled play
-    if(ownT && !gkHold && transitionT[ownT]>0 && TAC[ownT] && TAC[ownT].off==='counter'){ const B=breakSt[ownT], u=atkOf(ownT)>0?ball.x:FW-ball.x;
-      if(u>B.u+100){ B.u=u; if(simNow-B.t0<10) transitionT[ownT]=Math.max(transitionT[ownT],1.5); } }
+    // A BREAK goes on while the ball keeps going forward (each 4 m more up the pitch than it's been since the ball was
+    // won), for up to 10 s for a counter-attacking side, BRK_RUN s for any other (v320: every side breaks); once it
+    // stops, it's settled play
+    if(ownT && !gkHold && onBreak(ownT)){ const B=breakSt[ownT], u=atkOf(ownT)>0?ball.x:FW-ball.x;
+      if(u>B.u+100){ B.u=u; if(simNow-B.t0<(TAC[ownT].off==='counter'?10:BRK_RUN)) transitionT[ownT]=Math.max(transitionT[ownT],1.5); } }
     if(restartT>0 || scoredT>0 || offsideT>0){ if(ownT) possConfTeam=ownT; possFlipT=0; return; }  // dead ball: unambiguous, snap
     if(ownT){
       if(ownT===possConfTeam){ possFlipT=0; }
@@ -12478,15 +12493,18 @@
   // shoot, cross; range -- how far he'll pass; tempo -- how long he looks up for; hold -- keeping it under pressure;
   // patience -- how many seconds the side will keep it without getting forward before it starts forcing it.
   function obMods(p){
-    const off=TAC[p.team]?TAC[p.team].off:'neutral', brk=TAC[p.team]&&TAC[p.team].brk, tr=off==='counter'&&transitionT[p.team]>0, st=p.style||'';
+    const off=TAC[p.team]?TAC[p.team].off:'neutral', brk=TAC[p.team]&&TAC[p.team].brk, tr=onBreak(p.team), st=p.style||'';   // (v320: any side's break)
     const M={risk:1,fwd:1,carry:1,takeOn:1,shoot:1,cross:1,range:1,tempo:1,hold:1,patience:8,longShot:1,gain:1,crossLead:0};
     if(off==='control'){ M.risk=1.25; M.carry=0.85; M.takeOn=0.8; M.tempo=0.75; M.range=0.88; M.patience=10; }
     else if(off==='gegen'){ M.risk=0.9; M.fwd=1.25; M.tempo=0.8; M.range=1.1; M.patience=4; M.carry=1.05;
-      if(transitionT[p.team]>0){ M.fwd*=1.3; M.tempo*=0.7; M.gain=2; } }   // (won it back high: straight at them)
+      if(transitionT[p.team]>0&&!tr){ M.fwd*=1.3; M.tempo*=0.7; M.gain=2; } }   // (won it back high: straight at them)
     else if(off==='direct'){ M.risk=0.75; M.fwd=1.45; M.range=1.45; M.tempo=0.7; M.patience=2; M.shoot=1.15; }
     else if(off==='wing'){ M.cross=1.35; M.carry=1.1; M.crossLead=0.2; }    // (the forwards attack the box as he shapes to cross)
     else if(off==='counter'&&!tr){ M.risk=1.1; M.patience=6; M.fwd=1.1; }        // (settled: no frills -- forward when it's on, no long spells on it)
-    if(tr){ M.fwd*=1.6; M.tempo*=0.45; M.carry*=1.3; M.risk*=0.7; M.range*=1.25; M.patience=2; M.gain=3;   // (on the break, every yard counts)
+    // (v320: any side on a break plays it as the counter style does -- at least as forward, quick and bold, whatever its
+    // own way; a counter side's own 1s make that the same 1.6 times forward and so on as before)
+    if(tr){ M.fwd=Math.max(M.fwd,1.6); M.tempo=Math.min(M.tempo,0.45); M.carry=Math.max(M.carry,1.3); M.risk=Math.min(M.risk,0.7);
+      M.range=Math.max(M.range,1.25); M.patience=2; M.gain=3;   // (on the break, every yard counts)
       if(brk==='mixed'){ M.carry*=1.07; M.fwd*=1.07; M.risk*=0.92; } }   // (v204: COUNTER-ATTACK half way between FLUID's running it and playing it short, carry 1.15 and range 0.85, and DIRECT's going long, range 1.2, forward 1.15 and risk 0.85)
     const pw=posOf(p,'atk');
     // THE BUILD-UP (the style's: buildOf): a back-line man on it in our half plays it short and safe, or looks long
@@ -12578,7 +12596,9 @@
   // and the ground it gave up cost next to nothing. Now ground counts for more (gain, and the urge never below urge0), and
   // a ball back costs more than the ground it gives up -- back: in our half; backHigh: in theirs; backPressed: in theirs
   // with a man on him; backAfter: within 3 s of our last ball forward. A cutback into their box isn't a ball back.
-  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backPressed:0.85, backAfter:0.85};
+  // IN THEIR THIRD (v320): a ball back out of it costs backOut more (more than half the computer's passes there went back,
+  // and the attack with them), and a cutback -- from deep out wide, back into the middle of their box -- is worth cutK more.
+  const OB_AGGR={gain:0.06, urge0:0.4, back:0.85, backHigh:0.72, backPressed:0.85, backAfter:0.85, backOut:0.8, cutK:1.2};
   const obPoss={G:{t:-9,u:0,last:-9,fwdT:-9},R:{t:-9,u:0,last:-9,fwdT:-9}};
   function obUrge(p,C){
     const S=obPoss[p.team], O=obPoss[C.opp];
@@ -12647,17 +12667,18 @@
     // the side's way of playing: short balls for a passing side, the ball out to the wide men for a wing side, up to the
     // forwards for a direct one
     const sty=TAC[p.team]?TAC[p.team].off:'neutral', fwdD=C.atk*(tx-p.x);
-    if(sty==='control') v*= d<320?1.15 : d>520?0.76 : 1;
-    else if(sty==='counter'&&transitionT[p.team]>0){                                                // on the break: in behind when the run's on, else short and on (v204: one counter; DIRECT's 1.35 in behind, FLUID's 1.15 short)
+    if(onBreak(p.team)){                                                // on the break (v320: any side's, its own way waiting): in behind when the run's on, else short and on (v204: one counter; DIRECT's 1.35 in behind, FLUID's 1.15 short)
       if(fwdD>350&&(q.role==='ATT'||L.running)) v*=1.25; else if(fwdD>0&&d<360) v*=1.1; }
+    else if(sty==='control') v*= d<320?1.15 : d>520?0.76 : 1;
     else if(sty==='wing'){ const wideQ=Math.abs(ty-YC)>FH*0.28, wideP=Math.abs(p.y-YC)>FH*0.28;
       if(wideQ&&!wideP) v*=1.15; }                                                      // out to the flanks
     else if(sty==='direct'){ if(fwdD>350&&(q.role==='ATT'||L.running)) v*=1.35; else if(fwdD<0) v*=0.85;
       if(fwdD>0) v*=1+0.35*clamp((d-350)/450,0,1); else if(d<260) v*=0.85; }                        // (the longer the ball forward, the better; no little square balls)
-    else if(sty==='counter'&&transitionT[p.team]>0){ if(fwdD>250) v*=L.running?1.6:1.4; else if(fwdD<0) v*=0.7; }   // (on the break: in behind, above all)
     if(q.num==null) v*=0.6;                                             // our keeper: he'll often have to kick it long
     if(fwdD<-3*OBM&&!(Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10)){ const high=C.u>FW*0.5;   // A BALL BACK (v111: see OB_AGGR)
-      v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(high&&C.prD<4*OBM) v*=OB_AGGR.backPressed; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter; }
+      v*=high?OB_AGGR.backHigh:OB_AGGR.back; if(high&&C.prD<4*OBM) v*=OB_AGGR.backPressed; if(simNow-obPoss[p.team].fwdT<3) v*=OB_AGGR.backAfter;
+      if(C.u>FW*2/3&&(C.atk>0?tx:FW-tx)<FW*2/3) v*=OB_AGGR.backOut; }   // (v320: out of their third)
+    else if(fwdD<=40&&Math.abs(C.gx-tx)<BX+80&&Math.abs(ty-YC)<BY+10&&Math.abs(C.gx-p.x)<BX+110&&Math.abs(p.y-YC)>GOAL_W*0.5+20) v*=OB_AGGR.cutK;   // (v320: the cutback)
     v+=obGain(C,tx);
     const loss=obVal(C.opp,cx,cy)*C.M.risk;
     return {kind:'pass', key:'p'+(q.num!=null?q.num:'k'), q, tx, ty, d, P:P_, v, loss, ev:P_*v-(1-P_)*loss, rel:true, thru:L.running?tA:0, lob, arc, hook:H?{th:H.th, side:H.side}:null};
@@ -12675,13 +12696,14 @@
       if(rx>0&&rx<IB_AHEAD&&ry<rx+MK) return false;
       if(rx<2*MK&&Math.hypot(q.x-p.x,q.y-p.y)<IB_CHASE) chaser=true; }
     return chaser; }
-  function obSprints(p){ return p.stamina>0.3&&(p.role!=='DEF'||(TAC[p.team].off==='counter'&&transitionT[p.team]>0)); }
+  function obSprints(p){ return p.stamina>0.3&&(p.role!=='DEF'||onBreak(p.team)); }
   function obCarryOpts(p,C,out){
     // (v292) IN BEHIND -- none of theirs but the keeper in front of him, out to IB_AHEAD -- he can go flat out whatever his
     // legs (see obMove), so he weighs his runs at it: before, a man chasing him looked to catch any run below his sprint,
     // and he stopped to shield it and let him
     const ibOK=p.role!=='DEF'&&p.stamina>IB_STA&&!C.opps.some(o=>{ const a=C.atk*(o.x-p.x); return o!==C.kp&&a>0&&a<IB_AHEAD&&Math.abs(o.y-p.y)<a+MK; });
-    const pen=1-dribSpeedPenOf(p), vC=Math.max(80,(runSpeedOf(p)+sprintSpeedOf(p))*0.5*pen), vR=obSprints(p)||ibOK?Math.max(vC,sprintSpeedOf(p)*pen):vC;
+    const won=wonIt(p,C)&&p.stamina>0.15;                               // (v320: THE MAN WHO WINS IT -- away flat out, any way)
+    const pen=1-dribSpeedPenOf(p), vC=Math.max(80,(runSpeedOf(p)+sprintSpeedOf(p))*0.5*pen), vR=obSprints(p)||ibOK||won?Math.max(vC,sprintSpeedOf(p)*pen):vC;
     const H=230, a0=C.atk>0?0:Math.PI, drib=statLerp(statOf(p,'dribbling',P.dribbling.val),-0.06,0.06);
     // their keeper doesn't come out to a man on the ball beyond a few yards off his line (see keeperUpdate): only a
     // run right in on him meets him
@@ -12697,7 +12719,7 @@
     const ws=Math.sign(p.y-YC); let ovl=0;
     for(const q of teamOf(p.team)) if(q!==p && q.runTarget && Math.sign(q.y-YC)===ws && ws*(q.y-p.y)>0 && ws*(q.runTarget.y-p.y)>-60 && dist(q,p)<500) ovl=ws;
     for(let i=0;i<OB_HEAD.length;i++){
-      const a=a0+OB_HEAD[i], ux=Math.cos(a), uy=Math.sin(a), far=C.atk*ux>0.3, vF=far?vR:vC;
+      const a=a0+OB_HEAD[i], ux=Math.cos(a), uy=Math.sin(a), far=C.atk*ux>0.3, vF=far||won?vR:vC;
       // how far he gets before anyone could be on him. THE RUN IN: toward goal, on past that to the best he could
       // do before anyone could get to him -- the shot (his own finishing, anyone in the way, rushed if a man's about
       // to arrive) or the cross -- a little less the longer it takes to get there
@@ -12727,7 +12749,7 @@
       const fw=clamp(C.atk*ux,0,1); v+=C.vHere*(0.35*fw*fw*space*C.M.carry-0.03*tE);
       if((ey<110&&uy<-0.3)||(ey>FH-110&&uy>0.3)) v*=0.92;                // toward the touchline: toward trouble
       if(ovl && uy*ovl>0.25) v*=0.8;                                     // (into the overlap's lane)
-      if(p.role==='DEF'&&C.atk*(ex-FW/2)>FW*0.05&&!(TAC[p.team].off==='counter'&&transitionT[p.team]>0)) v*=0.85;   // a centre-back's job is behind it
+      if(p.role==='DEF'&&C.atk*(ex-FW/2)>FW*0.05&&!onBreak(p.team)) v*=0.85;   // a centre-back's job is behind it
       const isRun=run>v; if(isRun) v=run;
       v+=obGain(C,ex);
       const loss=obVal(C.opp,ex,ey)*C.M.risk;
@@ -12823,6 +12845,12 @@
   // (Till v180 a shot of 1 in 100 was still on his list, out to 34 m, and with his choice misjudged -- the more so the
   // lower his Off IQ -- now and then taken.)
   const OB_SHOT_MIN=0.04;
+  // A GO FROM THE EDGE (v320): an attack that's stalled (the urge past LS_URGE: see obUrge) -- a man who can strike it from
+  // range (Long shots over 5.5) has a go from around their box: his floor down toward LS_MIN (at Long shots 10 and the
+  // urge at full), and the shot worth up to LS_K more to him than its odds -- better a strike at it than the ball going
+  // round and back. (Before, the computer's shots came almost all from runs in behind; from the edge it hardly tried.)
+  const LS_URGE=0.7, LS_MIN=0.02, LS_K=0.5;
+  const lsKeen=(p,C)=>clamp((C.urge-LS_URGE)/(1-LS_URGE),0,1)*clamp((statOf(p,'longShots',P.longShots.val)-5.5)/4.5,0,1);
   function obShotOpt(p,C){
     const d=Math.hypot(C.gx-p.x,YC-p.y); if(d>34*OBM||C.atk*(C.gx-p.x)<40) return null;
     if(shotAngleOf(p,C.gx)<0.1) return null;
@@ -12830,8 +12858,9 @@
     let xg=obXg0(p.x,p.y,C.gx)*(0.3+0.7*c.qLane)*obFinish(C,p.x,p.y);   // anyone in the way of the corner he'd go for; his finishing
     if(C.prD<45) xg*=0.8;                                               // rushed
     xg=clamp(xg,0,0.95);
-    if(xg<OB_SHOT_MIN) return null;                                     // (v180: no hopeless shot -- see OB_SHOT_MIN)
-    return {kind:'shot', key:'s', P:xg, v:1, loss:0.003, ev:xg-(1-xg)*0.003, rel:true};
+    const ls=lsKeen(p,C);                                               // (v320: A GO FROM THE EDGE)
+    if(xg<OB_SHOT_MIN-(OB_SHOT_MIN-LS_MIN)*ls) return null;             // (v180: no hopeless shot -- see OB_SHOT_MIN)
+    return {kind:'shot', key:'s', P:xg, v:1, loss:0.003, ev:xg*(1+LS_K*ls)-(1-xg)*0.003, rel:true};
   }
   function obCrossOpt(p,C){
     if(ovAwayNow(p) && C.atk*(C.gx-p.x)<OVT.cutDepth*MK) return null;   // (v301: played in on his run, within cutDepth m of their goal line: he cuts it back, not crosses)
@@ -12842,7 +12871,7 @@
     return {kind:'cross', key:'x', cs:C.cs, P:pc, v:X.v, loss:0.003, ev:pc*X.v-(1-pc)*0.003, rel:true};
   }
   function obHoldOpt(p,C,ob){
-    const d=C.presser, pk=(!d||C.prD>110)?0.99:clamp(0.62+0.5*(duelOdds(strengthOf(p),strengthOf(d))-0.5)+statLerp(statOf(p,'dribbling',P.dribbling.val),-0.05,0.08),0.35,0.95);   // (Strength: the cushion)
+    const d=C.presser, pk=((!d||C.prD>110)?0.99:clamp(0.62+0.5*(duelOdds(strengthOf(p),strengthOf(d))-0.5)+statLerp(statOf(p,'dribbling',P.dribbling.val),-0.05,0.08),0.35,0.95))*(wonIt(p,C)?WON_HOLD:1);   // (Strength: the cushion; v320: not set for it, just after he's won it)
     const held=simNow-ob.since, cost=0.0005+C.vHere*(0.05+0.2*clamp(held/2.5,0,1))+0.004*Math.max(0,held-3);   // the longer he holds it, the more of the chance goes -- and in the end he has to do something
     const v=C.vHere*C.M.hold;
     return {kind:'hold', key:'h', P:pk, v, loss:C.lossHere, ev:pk*v-(1-pk)*C.lossHere-cost};
@@ -12856,7 +12885,7 @@
     const out=[];
     for(const q of players) if(q.team===p.team&&q!==p&&q.state==='normal'&&!inOffsidePos(q)){ const o=obPassOpt(p,q,C); if(o) out.push(o); }
     const k=keeperOf(p.team);
-    const brk=TAC[p.team]&&TAC[p.team].off==='counter'&&transitionT[p.team]>0&&C.prD>70;   // (on the break, not back to him)
+    const brk=onBreak(p.team)&&C.prD>70;   // (on the break, not back to him)
     if(k&&!gkHold&&!brk&&C.atk*(p.x-(C.atk>0?0:FW))<FW*0.5){ const o=obPassOpt(p,k,C); if(o) out.push(o); }   // back to the keeper, from our half
     obCarryOpts(p,C,out);
     for(const o of [obTakeOnOpt(p,C),obShotOpt(p,C),obCrossOpt(p,C),obHoldOpt(p,C,ob),obClearOpt(p,C)]) if(o) out.push(o);
@@ -12893,9 +12922,9 @@
     return best;
   }
   function obStart(p,C){
-    const base=p.team==='G'?P.mateThink.val:P.aiThink.val, pr=C.prD<80?0.3:C.prD<150?0.6:1;
-    return {since:simNow, seen:simNow, look:simNow+base*statLerp(statOf(p,'offIQ',P.offIQ.val),1.25,0.75)*pr*C.M.tempo*cpu(p).slow,
-            next:simNow, scanT:-9, plan:null, pressed:C.prD<70, done:false};
+    const base=p.team==='G'?P.mateThink.val:P.aiThink.val, pr=C.prD<80?0.3:C.prD<150?0.6:1, won=wonIt(p,C);   // (v320: THE MAN WHO WINS IT)
+    return {since:simNow, seen:simNow, look:simNow+base*statLerp(statOf(p,'offIQ',P.offIQ.val),1.25,0.75)*pr*C.M.tempo*cpu(p).slow*(won?WON_LOOK:1),
+            next:simNow, scanT:-9, plan:null, pressed:C.prD<70||won, done:false};
   }
   // the AI's own clearance: high and long, up toward the touchline
   function obClearBall(p,tx,ty){
@@ -12961,7 +12990,7 @@
       // and one of theirs within IB_CHASE coming after him from behind or the side -- flat out, legs going or not, or he
       // lets him catch up. Not while the ball's still up off his touch.
       const ib=C.atk*o.ux>0.3&&inBehind(p,C,o.ux,o.uy);
-      const go=ib||!looking&&(o.free||o.run||chased)&&obSprints(p)&&C.atk*o.ux>0.3;
+      const go=ib||wonIt(p,C)&&p.stamina>0.15||!looking&&(o.free||o.run||chased)&&obSprints(p)&&C.atk*o.ux>0.3;   // (v320: THE MAN WHO WINS IT bursts away)
       if(go&&(ib||chased)) p.ibT=simNow;                                  // (asking to go flat out: see the sprint call's breakaway)
       p.sprint=go; p.dbgTag=ib?'OB-INBEHIND':'OB-CARRY';
       return steer(p,tx,ty,go?1:looking?0.6:o.s>=120?1:0.75);
@@ -13118,7 +13147,7 @@
   };
   // a side's settings now: a counter-attacking side that's just won it goes for it
   function stylePlan(team){ const off=TAC[team]?TAC[team].off:'neutral', S=STYLE_PLAN[off]||STYLE_PLAN.neutral;
-    return (off==='counter'&&transitionT[team]>0) ? Object.assign({},S,{runK:2.4, restMid:false, wideAdv:440, sup:2, brk:true}) : S; }   // (v204: one counter -- FLUID's 2.2 and a man near him, DIRECT's 2.6 and none)   // (FLUID keeps a man near him for the short one)
+    return onBreak(team) ? Object.assign({},S,{runK:2.4, restMid:false, wideAdv:440, sup:2, brk:true}) : S; }   // (v204: one counter -- FLUID's 2.2 and a man near him, DIRECT's 2.6 and none)   // (FLUID keeps a man near him for the short one)
   const PIVOT_GAP=[320,80];   // (v132: the pivot off the back line, px: settled, and more building from the back -- see teamPlan)
   const SUP_MID=0.8;          // (v132: what a support spot 6 to 11 m ahead of the ball costs a central midfielder in the build-up: see planSupport)
   const MID_UP=10*MK;         // (v132: how far short of his spot a midfielder sprints to it, building up: see teamPlan)
@@ -14083,9 +14112,9 @@
         if(room>240){ p.runTarget={x:clamp(p.x+atk*Math.min(room-60,380),70,FW-70), y:clamp(YC+(p.y<YC?-1:1)*FH*0.41,55,FH-55)}; p.runT=1.6; p.runCd=2.5; }
       }
 
-      // COUNTER: just won the ball -> forwards burst in behind
-      if(otac==='counter'&&p.role!=='DEF'&&p.runTarget===null&&
-         transitionT[p.team]>0 && Math.random()<0.12){
+      // A BREAK: just won the ball -> forwards burst in behind (v320: any side's break, not only a counter side's)
+      if(p.role!=='DEF'&&p.runTarget===null&&
+         onBreak(p.team) && Math.random()<0.12){
         const ol=offsideLineX(p.team);
         const lane=clamp(p.homeY+(Math.random()*2-1)*120,60,FH-60);
         p.runTarget={x:clamp((atk>0?ol+260:ol-260),80,FW-80),y:lane};
@@ -14730,6 +14759,7 @@
     const t=q.slotDef; if(!t||t.role!=='DEF'||(t.lineNo??-1)!==(s.lineNo??-1)) return null;
     const B=defBlock(team); return B.U(c.x)>B.uD+STEP_OUT_U&&B.U(q.x)>B.uD+MK?q:null; }
   // my spot in the block; .track: the runner I've picked up in my zone, if any
+  const OUTLET2=0.4;   // (v320: the computer's second forward's height while the ball's in its third, of the pitch from its goal -- A MAN KEPT UP)
   function blockSpot(p){
     const B=defBlock(p.team), s=p.slotDef||p, role=s.role, n=Math.max(1,s.lineSize||1), mates=teamOf(p.team), dtac=TAC[p.team].def;
     if(role==='MID' && !isWideMan(p)){ const cv=ovCoverFor(p); if(cv) return cv; }   // (v301: covering a man of the back line caught up the pitch)
@@ -14742,10 +14772,14 @@
     if(role==='ATT'){
       const tr=trackOf(p);                                              // (CONSERVE: 'up')
       // THE OUTLET: one forward stays up -- the highest, while the ball's deep in our third; always, for a side that
-      // counter-attacks (on halfway, ready to go); and any man told to stay up
-      let top=null; for(const q of mates) if(q.slotDef&&q.slotDef.role==='ATT'&&trackOf(q)!=='back'&&(!top||B.U(q.x)>B.U(top.x))) top=q;
-      const ctr=TAC[p.team].off==='counter';
-      if(tr==='up' || (p===top && (B.uB<FW*0.34 || ctr))) u=Math.max(u, ctr&&p===top ? FW*0.5-20 : FW*0.45);
+      // counter-attacks (on halfway, ready to go); and any man told to stay up. A MAN KEPT UP (v320): the computer's
+      // highest forward always stays up, whatever its style, and its next one too (OUTLET2) while the ball's in our
+      // third -- someone to win it back for (most of its breaks had nobody, or one man, ahead of the ball)
+      let top=null, top2=null; for(const q of mates) if(q.slotDef&&q.slotDef.role==='ATT'&&trackOf(q)!=='back'){
+        if(!top||B.U(q.x)>B.U(top.x)){ top2=top; top=q; } else if(!top2||B.U(q.x)>B.U(top2.x)) top2=q; }
+      const ctr=TAC[p.team].off==='counter', cpu=isCpu(p);
+      if(tr==='up' || (p===top && (B.uB<FW*0.34 || ctr || cpu))) u=Math.max(u, ctr&&p===top ? FW*0.5-20 : FW*0.45);
+      else if(cpu && p===top2 && B.uB<FW*0.34) u=Math.max(u, FW*OUTLET2);
     }
     let f=0;
     if(n>1){ let mo=1; for(const q of mates){ const t=q.slotDef; if(t&&t.role===role&&(t.lineNo??-1)===(s.lineNo??-1)) mo=Math.max(mo,Math.abs(t.homeY-YC)); } f=clamp((s.homeY-YC)/mo,-1,1); }   // (across his own line: v127, a role can have two)
@@ -15609,8 +15643,11 @@
       ball.vx=p.vx;ball.vy=p.vy;
     }
     if(lostBy){
-      transitionT[p.team]=(TAC[p.team].off==='counter')?4.0:2.0;   // counter-style teams get a LONGER window
-      breakSt[p.team]={t0:simNow, u:atkOf(p.team)>0?ball.x:FW-ball.x};
+      const ctr=TAC[p.team].off==='counter', uW=atkOf(p.team)>0?ball.x:FW-ball.x;
+      let oa=0; for(const q of players) if(q.team===lostBy&&!keepers.includes(q)&&atkOf(p.team)*(q.x-ball.x)>0) oa++;
+      const brkOn=ctr||(uW<FW*BRK_U&&oa<=BRK_OA);                     // (EVERY SIDE BREAKS, v320)
+      transitionT[p.team]=ctr?4.0:brkOn?BRK_T:2.0;   // counter-style teams get a LONGER window
+      breakSt[p.team]={t0:simNow, u:uW, on:brkOn, who:p};               // (who: THE MAN WHO WINS IT -- see wonIt)
       // did the LOSING team lose it in the opponent's half? (ball goal-side of halfway for them)
       const lostAdv = lostBy==='G' ? (ball.x-FW/2) : (FW/2-ball.x);  // >0 = in opp half
       lostInOppHalf[lostBy] = lostAdv>0;
