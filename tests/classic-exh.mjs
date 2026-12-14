@@ -176,7 +176,7 @@ const b2 = await chromium.launch(), ctx = await b2.newContext({ ...devices['iPho
 await ph.goto('file://' + copy); await ph.waitForTimeout(700);
 await ph.tap('#smItems [data-act="exhibition"]'); await ph.waitForSelector('#exhPanel.show');
 const eb = await ph.evaluate(() => [...document.querySelectorAll('#exhPanel .exhGo .smBtn, #exhPanel .exhBack')].map(b => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), ok: r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0 && r.height >= 30 }; }));
-ok(eb.length === 3 && eb.every(b => b.ok) && eb.some(b => /TACTICS/.test(b.t)) && eb.some(b => /KICK OFF/.test(b.t)) && eb.some(b => /BACK/.test(b.t)), 'on a phone, the setup screen\'s KICK OFF, TACTICS and BACK all on it (v243: BACK up by the title)');
+ok(eb.length === 3 && eb.every(b => b.ok) && eb.some(b => /GAMEPLAN/.test(b.t)) && eb.some(b => /KICK OFF/.test(b.t)) && eb.some(b => /BACK/.test(b.t)), 'on a phone, the setup screen\'s KICK OFF, TACTICS and BACK all on it (v243: BACK up by the title)');
 await ph.tap('#exhTac'); await ph.waitForTimeout(400);
 const pk = await ph.evaluate(() => { const r = document.getElementById('mtKick').getBoundingClientRect(); return { on: r.width > 0 && r.right <= innerWidth && r.top >= 0, h: r.height }; });
 await ph.tap('#mtKick'); await ph.waitForTimeout(300);

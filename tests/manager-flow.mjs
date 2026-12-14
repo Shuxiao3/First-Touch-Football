@@ -94,7 +94,7 @@ await K(`(()=>{ ${quiet} mStat(players.find(q=>q.team==='G'),'sh'); endHalf(); r
 const h0 = await simAt(); await page.waitForTimeout(700); const h1 = await simAt();
 r = await K(`(()=>{ const c=document.querySelector('#htModal .htCard'); return { on:document.getElementById('htModal').classList.contains('on'), half, text:c.innerText, btns:[...c.querySelectorAll('[data-ht]')].map(b=>b.textContent) }; })()`);
 info('half-time: ' + r.text.replace(/\n+/g, ' | '));
-ok(r.on && r.half === 2 && h1 === h0 && /HALF TIME/.test(r.text) && /SHOTS/.test(r.text) && /ON TARGET/.test(r.text) && /FOUND/.test(r.text) && r.btns.some(t => /SUBS/.test(t)) && r.btns.some(t => /TACTICS/.test(t)) && r.btns.some(t => /SECOND HALF/.test(t)),
+ok(r.on && r.half === 2 && h1 === h0 && /HALF TIME/.test(r.text) && /SHOTS/.test(r.text) && /ON TARGET/.test(r.text) && /FOUND/.test(r.text) && r.btns.some(t => /SUBS/.test(t)) && r.btns.some(t => /GAMEPLAN/.test(t)) && r.btns.some(t => /SECOND HALF/.test(t)),
   'the half-time whistle: a card -- the score, both sides\' numbers so far (shots, on target, passes found...), SUBS, TACTICS, SECOND HALF -- and the match waiting');
 await page.click('#htModal [data-ht="tac"] >> nth=0'); await page.waitForTimeout(200);
 const board = await on('mtacOv');
