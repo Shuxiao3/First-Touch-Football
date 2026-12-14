@@ -54,8 +54,8 @@ const R = await page.evaluate(() => { const T = window.__T, L = (o, k) => { cons
   out.posture = ['neutral', 'gegen', 'counter'].map(s => { T.setStyle('G', s); return T.TAC.G.def; });
   return out; });
 info('lines: ' + JSON.stringify(R.lines) + ' -- styles: ' + JSON.stringify(R.styles) + ' -- block (back, middle, first, m): ' + JSON.stringify(R.block));
-ok(R.lines.upInto.join() === '40,54' && R.lines.downInto.join() === '40,54' && R.lines.tooHigh.join() === '50,80' && R.lines.tooLow.join() === '15,30',
-  'the lines: the back line pushed up into the line of engagement stops 14 m short, the line of engagement pulled down into it the same; neither goes past its range (back 15-50 m, engagement 30-80 m)');
+ok(R.lines.upInto.join() === '39,54' && R.lines.downInto.join() === '40,55' && R.lines.tooHigh.join() === '50,80' && R.lines.tooLow.join() === '10,25',
+  'the lines: the back line pushed up into the line of engagement stops 15 m short, the line of engagement pulled down into it the same; neither goes past its range (back 10-50 m, engagement 25-80 m: v322, 15-50, 30-80 and 14 m before)');
 ok(R.noBuild && R.styles.neutral === '32/54/fwd/line/bal/mixed' && R.styles.gegen === '46/68/fwd/press/tackle/mixed' && R.styles.counter === '24/42/mid/line/bal/mixed' && R.styles.control.endsWith('/short') && R.styles.direct.endsWith('/long'),
   'a style picked sets its own: BALANCED a mid block, GEGENPRESS high and at them, COUNTER-ATTACK a little deep with the midfield on its line (v204: where DIRECT COUNTER sat at 20 and 34); and plays out from the back its way, no BUILD-UP to set -- CONTROL short, DIRECT long, the rest mixed: ' + JSON.stringify(R.styles));
 const near = (a, b, e) => Math.abs(a - b) <= (e || 0.6);

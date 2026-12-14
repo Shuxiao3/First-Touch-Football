@@ -2958,6 +2958,93 @@
   :is(#bpBody,#mtacBody) .shSGP > span:first-child{ color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } :is(#bpBody,#mtacBody) .shSGP b{ text-align:right; font-weight:700; }
   :is(#bpBody,#mtacBody) .shSGB{ display:block; height:4px; background:var(--ol); } :is(#bpBody,#mtacBody) .shSGB i{ display:block; height:100%; } :is(#bpBody,#mtacBody) .shSG.one .shSGB{ height:5px; margin-top:2px; }
   @media (max-width:700px){ :is(#bpBody,#mtacBody) .shT > .tbMain{ grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.1fr); gap:5px; padding:4px; } :is(#bpBody,#mtacBody) .shT .shPct{ display:none; } }
+  /* (v322, the design canvas's J) THE GAMEPLAN: the pitch on the left, always the whole of it; under it WITH BALL / WITHOUT and the
+     plan's three chips (shBar, the same on both tabs); down the right a panel the box's whole height (shSide): on TEAM SHEET
+     the squad, BEST 9 at its head and QUICK SUBS at its foot, on TACTICS the instructions. v311-v321 one box, the dock or
+     the plan under the pitch and the instructions' sheet over half of it */
+  :is(#bpBody,#mtacBody) .shT.shP > .tbMain{ display:grid; grid-template-columns:minmax(0,1fr) clamp(244px, 33%, 300px); grid-template-rows:minmax(0,1fr) 62px; gap:8px;
+    padding:0; background:none; box-shadow:none; overflow:visible; }
+  :is(#bpBody,#mtacBody) .shP .shPf{ position:relative; grid-column:1; grid-row:1; inset:auto; min-width:0; min-height:0; border-radius:var(--r); background:#0f1730; box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--row); }
+  :is(#bpBody,#mtacBody) .shP .shBar{ grid-column:1; grid-row:2; min-width:0; display:flex; gap:8px; }
+  :is(#bpBody,#mtacBody) .shP .shPh{ flex:0 0 112px; display:flex; flex-direction:column; gap:4px; }
+  :is(#bpBody,#mtacBody) .shP .shPhB{ flex:1 1 0; min-height:0; margin:0; padding:0 6px; border:0; border-radius:var(--r); background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row);
+    color:var(--dim); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; cursor:pointer; }
+  :is(#bpBody,#mtacBody) .shP .shPhB:hover{ background:var(--row); }
+  :is(#bpBody,#mtacBody) .shP .shPhB.on{ background:var(--fillAcc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); color:var(--accInk); cursor:default; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shPlan{ position:relative; inset:auto; z-index:auto; flex:1 1 0; min-width:0; height:auto; display:flex; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shChips{ height:auto; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); gap:8px; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shChW:nth-child(3){ grid-column:auto; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shCh{ flex-direction:row; padding:0 10px; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shChT{ gap:6px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT i{ font-size:10px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:15px; }
+  :is(#bpBody,#mtacBody) .shP .shSide{ grid-column:2; grid-row:1 / 3; position:relative; inset:auto; z-index:auto; width:auto; height:auto; min-width:0; min-height:0; box-sizing:border-box;
+    display:flex; flex-direction:column; gap:6px; padding:6px 8px 8px; border-radius:var(--r); background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row); }
+  :is(#bpBody,#mtacBody) .shP .shSdHd{ flex:none; height:28px; display:flex; align-items:center; justify-content:space-between; gap:6px; font:700 15px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--ink); }
+  :is(#bpBody,#mtacBody) .shP .shSdHd .tbBestS{ flex:none; width:auto; height:28px; min-height:28px; margin:0; padding:0 10px !important; display:flex; align-items:center; gap:6px; font-size:13px; }
+  :is(#bpBody,#mtacBody) .shP .shSdHd .tbBestS .hic{ width:12px; height:12px; }
+  :is(#bpBody,#mtacBody) .shP .shSdN{ flex:none; display:flex; align-items:center; gap:8px; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.08em; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shP .shSdN span{ display:flex; gap:3px; } :is(#bpBody,#mtacBody) .shP .shSdN i{ width:12px; height:5px; border-radius:1px; background:var(--acc); } :is(#bpBody,#mtacBody) .shP .shSdN i.u{ background:var(--win); box-shadow:inset 0 0 0 1px var(--rimLo); }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDockW{ flex:1 1 auto; min-height:0; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDockL{ height:100%; flex-wrap:wrap; align-content:flex-start; gap:6px; overflow-x:hidden; overflow-y:auto; padding:2px; margin:-2px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDockW.more::after{ content:''; left:0; right:0; top:auto; bottom:0; width:auto; height:18px; padding:0; background:linear-gradient(180deg, transparent, var(--well) 85%); }   /* (more below: a fade at its foot) */
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkLbl{ flex:0 0 100%; width:auto; height:12px; justify-content:flex-start; gap:5px; writing-mode:horizontal-tb; transform:none; margin:0; border-radius:0; background:none; box-shadow:none;
+    font-size:10px; letter-spacing:.1em; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkLbl.nt{ margin:4px 0 0; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkNone{ flex:0 0 100%; align-self:auto; padding:2px 0 4px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn{ width:calc((100% - 12px) / 3); height:58px; gap:1px; padding:3px 3px 8px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shFace{ width:24px; height:24px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shTN{ font-size:12px; } :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shTO{ font-size:12px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn .shCond{ left:6px; right:6px; bottom:4px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkNt{ flex:0 0 100%; height:auto; grid-auto-flow:row; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:none; grid-auto-columns:auto; grid-auto-rows:36px; gap:5px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn.shNt{ width:auto; height:auto; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkQs{ flex:0 0 40px; height:40px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkQs .shCh{ flex-direction:row; justify-content:space-between; align-items:center; gap:8px; padding:0 12px; text-align:left; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkQs .shChT{ flex:1 1 auto; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkQs .shChT i{ width:auto; font-size:12px; font-weight:700; letter-spacing:.1em; white-space:nowrap; } :is(#bpBody,#mtacBody) .shP .shSide .shDkQs .shChT b{ font-size:16px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkQs .shChI{ order:0; font-size:11px; }
+  :is(#bpBody,#mtacBody) .shP .shSdFt{ flex:none; display:flex; } :is(#bpBody,#mtacBody) .shP .shSdFt .mtGo{ flex:1 1 auto; width:100%; height:40px; min-height:40px; margin:0; }
+  /* TACTICS' panel: INSTRUCTIONS and which half it's for, the rows, what the row last touched does */
+  :is(#bpBody,#mtacBody) .shI .shSide.shSheet{ grid-column:2; grid-row:1 / 3; position:relative; inset:auto; width:auto; padding:6px 8px 8px; border-radius:var(--r); }
+  :is(#bpBody,#mtacBody) .shI .shShHd{ font-size:15px; letter-spacing:.08em; }
+  :is(#bpBody,#mtacBody) .shI .shShHd > span{ flex:0 1 auto; }
+  :is(#bpBody,#mtacBody) .shI .shShPh{ flex:none; margin-left:auto; height:20px; display:flex; align-items:center; padding:0 7px; border-radius:var(--rS); background:var(--ol); color:var(--acc); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.06em; white-space:nowrap; }
+  :is(#bpBody,#mtacBody) .shI .shSide .shOpts.n4{ height:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }   /* (four choices two by two, as J3 has them) */
+  :is(#bpBody,#mtacBody) .shI .shSide .shOpts.n4 .shOpt{ height:24px; padding:0 4px; font-size:11px; letter-spacing:.02em; }
+  /* (a row that doesn't apply to the shape: one thin bar, what it is and why not, as J2 has it) */
+  :is(#bpBody,#mtacBody) .shI .shSide .shTi.off{ height:24px; justify-content:center; padding:0 8px; box-sizing:border-box; border-radius:var(--rS); background:#141c38; box-shadow:inset 0 0 0 1px var(--row); }
+  :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shOpts{ display:none; } :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shTiL{ padding:0; color:#6f80ad; } :is(#bpBody,#mtacBody) .shI .shSide .shTi.off .shTiL em{ margin-left:auto; color:#6f80ad; }
+  :is(#bpBody,#mtacBody) .shI .shNote{ flex:none; padding:7px 9px; border-radius:var(--r); background:#0f1730; font:11px/14px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
+  :is(#bpBody,#mtacBody) .shI .shNote b{ font-weight:700; color:var(--ink); }
+  @media (max-height:370px){ :is(#bpBody,#mtacBody) .shI .shNote{ display:none; } }
+  /* (v322, the canvas's J1: C3's cards back, v313-v321 a disc) ON THE PITCH A CARD: his face on the left, his rating and position over
+     his name, his fitness a bar along its foot, its rim in the fitness colour once he's under 85% -- standing on his spot */
+  .selRow.shTile.pc{ width:100px; height:44px; flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; padding:0 5px 3px 4px;
+    border-radius:var(--r); background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo), 0 4px 0 rgb(11 15 30 / .3); }
+  .shTile.pc .shFW{ width:32px; height:32px; border-radius:3px; background:var(--well); box-shadow:none; }
+  .shTile.pc .shFace{ width:32px; height:32px; border-radius:3px; }
+  .shTile.pc .shTM{ flex:1 1 auto; min-width:0; flex-direction:column; align-items:stretch; gap:3px; padding:0; border-radius:0; background:none; box-shadow:none; }
+  .shTile.pc .shTO{ position:static; min-width:0; height:auto; padding:0; display:inline; border-radius:0; background:none; box-shadow:none; font-size:18px; }
+  .shTile.pc .shTP{ font-size:10px; font-weight:600; } .shTile.pc .shTN{ font-size:13px; }
+  .shTile.pc .shCond{ display:block; left:3px; right:3px; bottom:2px; }
+  .shTile.pc .shTQ{ top:-7px; left:auto; right:-5px; }
+  .selRow.shTile.pc.tired{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--warn), 0 4px 0 rgb(11 15 30 / .3); } .selRow.shTile.pc.spent{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--bad), 0 4px 0 rgb(11 15 30 / .3); }
+  .selRow.shTile.pc:is(.tired,.spent) .shTM{ box-shadow:none; }
+  .selRow.shTile.pc:is(.dropOver,.dropNo,.qpCan,.qpOn,.shPrev){ background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo); outline:none; }
+  .selRow.shTile.pc:is(.dropOver,.dropNo,.qpCan,.qpOn,.shPrev,.pxGhost) .shFW{ box-shadow:none; outline:none; } .selRow.shTile.pc:is(.dropOver,.dropNo,.qpOn) .shTM{ background:none; }
+  .selRow.shTile.pc.dropOver{ background:var(--acc); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--accSh); } .selRow.shTile.pc.dropNo{ background:var(--bad); box-shadow:0 0 0 2px var(--ol); }
+  .selRow.shTile.pc:is(.dropOver,.dropNo) :is(.shTO,.shTP,.shTN){ color:var(--accInk) !important; }
+  .selRow.shTile.pc.qpCan{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px rgb(var(--accRGB) / .75); } .selRow.shTile.pc.qpOn{ background:var(--rowOn); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc); }
+  .selRow.shTile.pc.shPrev{ background:var(--rowOn); outline:2px dashed var(--acc); outline-offset:3px; }
+  .selRow.shTile.pc.pxGhost{ background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc) !important; filter:drop-shadow(2px 3px 0 rgb(0 0 0 / .35)); }
+  /* (smaller when they don't fit -- shPitchFit: 88 x 40, then 76 x 36) */
+  :is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc{ width:88px; height:40px; gap:5px; } :is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc{ width:76px; height:36px; gap:4px; padding:0 4px 3px 3px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFW{ width:28px; height:28px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shFace{ width:28px; height:28px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ left:auto; top:auto; min-width:0; height:auto; font-size:16px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:12px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:9px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:0; gap:2px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFW{ width:24px; height:24px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shFace{ width:24px; height:24px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ left:auto; top:auto; min-width:0; height:auto; padding:0; font-size:14px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:11px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:8px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:0; gap:2px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:auto; right:-5px; }
+  .shTile.pc.pxGhost.gsm{ width:88px; height:40px; } .shTile.pc.pxGhost.gxs{ width:76px; height:36px; }
   :is(#bpBody,#mtacBody) .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
   :is(#bpBody,#mtacBody) .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
   :is(#bpBody,#mtacBody) .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
@@ -4933,7 +5020,7 @@
   // each line went forward and what the wide men looked for; with the ball a side plays to its style and its men to their
   // own: see TI_RUNS.) A style picked sets its own (TI_STYLE); change them as you like from there. (Before v112 each spot in a shape had its own. Before v116 how the side played out from the back was one
   // too, BUILD-UP: it comes with the style now -- buildOf.)
-  const TI_DL=[15,50], TI_LOE=[30,80], TI_GAP=14;   // where the two lines can go (m from our goal line), and the least room between them
+  const TI_DL=[10,50], TI_LOE=[25,80], TI_GAP=15;   // where the two lines can go (m from our goal line), and the least room between them (v322: the back line down to 10 m, ENGAGE 15 m ahead of it at least, so 25 m its deepest; v112-v321 15 m, 30 m and 14 m)
   const TI_DP=[40,75];   // (v311) and, WITH THE BALL, the furthest up the back line may follow the play (dp)
   const TI_OPTS={
     // (v315: ENGAGE WITH isn't yours to set any more: it comes with the style, as BUILD-UP does -- a COUNTER-ATTACK
@@ -5086,8 +5173,9 @@
   // (a touch anywhere on it takes the nearer of the two), and the block's three lines as dots where they'd stand. (v311)
   // WITH THE BALL (ph 'atk'): one line, the furthest up the back line follows the play (dp), the back line's dots on it
   // and the ground it may cover shaded
-  const TI_TAG={dl:'DEF ', loe:'ENGAGE ', dp:'BACK LINE UP TO '};
-  const tiTagTxt=(k,m)=>TI_TAG[k]+Math.round(m)+' m';
+  const TI_TAG={dl:'BACK LINE', loe:'ENGAGE', dp:'DEF HEIGHT'};   // (v322: their names alone, the arrows saying drag me -- the metres only while one is carried; v311-v321 DEF, ENGAGE and BACK LINE UP TO with them always)
+  let SH_DRAG_K=null;   // (the line a finger has: its tag shows how far up it is)
+  const tiTagTxt=(k,m)=>TI_TAG[k]+(SH_DRAG_K===k?' '+Math.round(m)+' m':'');
   function tiPitchHtml(o,ctx,ro,ph){ const pc=m=>(m/PITCH_LEN*100).toFixed(1)+'%', B=tiBlockAt(o), atk=ph==='atk';
     let h='<div class="tiPitch'+(ro?' ro':'')+(atk?' atk':'')+'" data-tipitch="'+ctx+'"'+(atk?' data-tiph="atk"':'')+'><i class="tiHalf"></i><i class="tiBox l"></i><i class="tiBox r"></i>';
     if(atk){ h+='<i class="tiZone" data-tizone style="width:'+pc(o.dp)+'"></i>'; for(const y of [22,50,78]) h+='<i class="tiDot def" data-tidot="dp" style="left:'+pc(o.dp)+';top:'+y+'%"></i>'; }
@@ -19053,14 +19141,17 @@
         +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
     const nine=[...S.keys()].filter(si=>SQUAD[t][si]), men=nine.map(si=>tile(si,S.get(si),si===li.gk?'gk':'field')).join(''), tired=nine.filter(si=>mtLegsOf(t,si,true)<=0.6).length;
     const strip='<div class="shStrip"><span class="shTip">'+(mine?'TAP FOR HIS CARD · DRAG TO SWAP':'THEIR SIDE: LOOK, DON’T TOUCH')+'</span>'
-      +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+mtGoBtn(' tbBestS')+'</div>';
+      +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+'</div>';
     const lbl=(tx,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+tx+'</span><b>'+n+'</b></span>';
     let lst=lbl('BENCH',bench.length)+bench.map(si=>tile(si,null,'bench')).join(''); if(!bench.length) lst+='<span class="shDkNone">NOBODY</span>';
     if(off.length) lst+=lbl('OFF',off.length,'nt')+'<div class="shDkNt">'+off.map(si=>tile(si,null,'off')).join('')+'</div>';
-    if(mine) lst+='<span class="shDkNote">'+(MT.pre?'<span>Before kick-off a man off the bench</span> <span>for one on the pitch is a change of team:</span> <span>no sub used.</span>'
-      :subsLeft()>0?'<span>Drag a man off the bench onto one on the pitch:</span> <span>he comes on for him.</span>':'<span>No subs left this match.</span>')+'</span>';
-    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div></div>';
-    return '<div class="tacB1 tacMt tplPage shT shP mtGp'+(mine?'':' ro')+'"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+dock+'</div>'+(MT.card!=null?mtCardHtml(t,MT.card,S):'')+'</div>'; }
+    // (v322: no hint under the lists -- the Gameplan is plain enough without it)
+    // (v322, the canvas's J4) the panel down the right: SUBS and how many are left (a pip each), the bench and the men off, BACK TO THE GAME at its foot
+    const left=Math.max(0,SUB_MAX-SUBS[t].used-SUBS[t].q.length), pips=Array.from({length:SUB_MAX},(_,i)=>'<i'+(i<left?'':' class="u"')+'></i>').join('');
+    const dock='<div class="shSide shDock"><div class="shSdHd"><span>SUBS</span><em class="shSdN">'+left+' LEFT<span>'+pips+'</span></em></div>'
+      +'<div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div><div class="shSdFt">'+mtGoBtn()+'</div></div>';
+    const ph=MT.phase==='def'?'def':'atk', bar='<div class="shBar">'+shPhSeg(ph,'mtph')+mtPlanHtml(t,ph,mine)+'</div>';   // (v322: under the pitch, as on TACTICS)
+    return '<div class="tacB1 tacMt tplPage shT shP mtGp'+(mine?'':' ro')+'"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+bar+dock+'</div>'+(MT.card!=null?mtCardHtml(t,MT.card,S):'')+'</div>'; }
   // a man's card, the Gameplan's (shCardOf), his STAMINA where the career has his fitness
   function mtCardHtml(t,si,S){ const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return ''; const sp=S.get(si)||null, gone=SUBS[t].off.includes(si), hurt=HURT[t]&&HURT[t].has(si), sty=styleOf(e), c=gone?0:mtLegsOf(t,si,!!sp);
     const fw=hurt?'✚ Hurt: take him off':gone?'Off: he can’t come back on':!sp?(c>=FIT_OK?'On the bench, fresh':'On the bench, under '+Math.round(FIT_OK*100)+'%')
@@ -19072,10 +19163,10 @@
   function mtPlanHtml(t,ph,mine){ const wl=(WIDTHS.find(x=>x[2]===widthSnap(widthOf(t,ph)))||WIDTHS[1])[1], sk=styleKey(TAC[t].style), sl=SH_STY[sk]||(STYLE_LIST.find(s=>s[0]===sk)||STYLE_LIST[0])[1];
     const chip=(k,lb,val)=>'<span class="tbDropW shChW"><button class="shCh'+(MT.drop===k?' on':'')+'" data-mtdrop="'+k+'"'+(mine?'':' disabled')+'><span class="shChT"><i>'+lb+'</i><b>'+val+'</b></span>'
       +(mine?'<span class="shChI">▲</span>':'')+'</button>'+(MT.drop===k?mtMenuHtml(t,ph):'')+'</span>';
-    return '<div class="shPlan mtPlan"><div class="shChips">'+chip('form','SHAPE',formFor(t,ph))+chip('width','WIDTH',wl)+chip('style','STYLE',sl)+'<span class="shChW mtGoW">'+mtGoBtn()+'</span></div></div>'; }
+    return '<div class="shPlan mtPlan"><div class="shChips">'+chip('form','SHAPE',formFor(t,ph))+chip('width','WIDTH',wl)+chip('style','STYLE',sl)+'</div></div>'; }   // (v322: BACK TO THE GAME at the panel's foot)
   function mtTacHtml(t){ const ph=MT.phase==='def'?'def':'atk', mine=t==='G';
     return shInsHtml({o:TI[t], U:tiDefault(TAC[t].style), form:formFor(t,'atk'), ph, S:mtSpots(t,ph), who:si=>SQUAD[t][si], kit:teamKit(t), ro:!mine,
-      plan:mtPlanHtml(t,ph,mine), a:{ti:'mti', ph:'mtph', x:'data-mt="view" data-v="sheet"'}}); }
+      plan:mtPlanHtml(t,ph,mine), foot:'<div class="shSdFt">'+mtGoBtn()+'</div>', a:{ti:'mti', ph:'mtph', x:'data-mt="view" data-v="sheet"'}}); }
   function renderMatchTac(){ const t=MT.team, li=LINEUP[t]; if(!li||!SQUAD[t]) return; const mine=t==='G', sheet=MT.view!=='tac', body=document.getElementById('mtacBody');
     if(MT.card!=null&&!SQUAD[t][MT.card]) MT.card=null;
     body.innerHTML=sheet?mtSheetHtml(t):mtTacHtml(t);
@@ -23959,7 +24050,7 @@
       return worst<0.5&&(mode||P.every(q=>Math.hypot(q.x-q.cx,q.y-q.cy)<=h*.4)); };   // (pushed from where it stood, in the box; v315: .4 of his height, .35 before -- a line spaced for the badges moves a little further)
     if(!run()){ box.classList.add('sm'); if(!run()){ box.classList.replace('sm','xs'); if(!run()&&!run('line')) run('x'); } }   // (v313: smaller, then smaller again; v315: then a line too tall staggered, and only then anything still touching pushed sideways)
     for(const q of P){ q.e.style.left=(q.x/W*100).toFixed(2)+'%'; q.e.style.top=(q.y/H*100).toFixed(2)+'%'; } }
-  function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2); }
+  function shDockMore(L){ L=L||document.querySelector('#bpBody .shT .shDockL'); if(L&&L.parentElement) L.parentElement.classList.toggle('more',L.scrollWidth>L.clientWidth+L.scrollLeft+2||L.scrollHeight>L.clientHeight+L.scrollTop+2); }   // (v322: down the panel, more below)
   // (v317) the hint after the men only when it fits whole in the strip as it opens (a small squad), never cut at its edge
   function shDockNote(root){ const L=(root||document.getElementById('bpBody')).querySelector('.shT .shDockL'), n=L&&L.querySelector('.shDkNote'); if(!n) return; n.classList.remove('cut');
     if(n.getClientRects().length&&n.getBoundingClientRect().right-L.getBoundingClientRect().left+L.scrollLeft>L.clientWidth+0.5) n.classList.add('cut'); }
@@ -24056,7 +24147,7 @@
   // (v315) THE INSTRUCTIONS' SHEET SLIDING ACROSS when the side flips (WITH BALL / WITHOUT): drawn where it was, then eased
   // over to its own side (slow at both ends) -- the dots gliding with it (tokSlide) and the lines, arrows and rail fading
   // in behind. Not with Reduce Motion on
-  const shSheetAt=root=>{ const sh=root&&root.querySelector('.shI .shSheet'); return sh?sh.getBoundingClientRect():null; };
+  const shSheetAt=()=>null;   // (v322: the panel stays down the right -- nothing slides; v315-v321 the sheet crossed to the other half)
   function shSheetSlide(root,was){ const sh=was&&root.querySelector('.shI .shSheet'); if(!sh) return;
     try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
     const dx=was.left-sh.getBoundingClientRect().left; if(Math.abs(dx)<1) return;
@@ -24295,7 +24386,7 @@
     const tip=qm?(sel?'NOW THE OTHER MAN':'ONE OF THE NINE, ONE OFF THE BENCH'):pp?(MGUI.selPick!=null?'NOW ANOTHER MAN: THEY SWAP':'PUT HIM ON A MAN: THEY SWAP'):'TAP FOR HIS CARD · DRAG TO SWAP';
     const strip='<div class="shStrip"><span class="shTip'+(pp||qm?' go':'')+'">'+tip+'</span>'
       +'<span class="shUnder'+(under?'':' ok')+'"><i></i>'+(under?under+' UNDER '+Math.round(FIT_OK*100)+'%':'ALL FRESH')+'</span>'
-      +'<button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>';
+      +'</div>';
     // THE DOCK (v313, the canvas's G3): the bench, then the men not taken, in one strip that scrolls sideways, so a man
     // goes from one to the other in a drag. (v313-v314 it had a switch, SQUAD or PLAN, the six chips: v315 the Team sheet
     // is the men's places alone, the plan under the pitch on TACTICS -- shPlanHtml)
@@ -24303,16 +24394,19 @@
     let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
     // (v317) the men not taken two high, down then across, without their faces (v313-v316 a tile each like the bench's)
     lst+=lbl('NOT TAKEN',nO,'nt'); if(nO){ lst+='<div class="shDkNt">'; for(let k=nb;k<L.length;k++) lst+=tile(k,null,true); lst+='</div>'; } else lst+='<span class="shDkNone">EVERYONE’S IN</span>';
-    if(!qm) lst+='<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
+    // (v322: no hint under the lists -- the Gameplan is plain enough without it)
     // (v316) QUICK SUBS at the strip's end, where the two men are picked (v315 under the TACTICS pitch): the three in a
     // pop-up; ✕ STOP, lit, while one is being planned (v317: 64 wide, stacked -- its CSS)
     const qs='<div class="shDkQs"><button class="shCh'+(qm?' on':'')+'" '+(qm?'data-mg="qpmode" aria-label="stop planning a quick sub"':'data-mg="shqs"')+'><span class="shChT"><i>QUICK SUBS</i><b>'+(qm?'✕ STOP':plans.length+' OF '+SUB_MAX)+'</b></span>'+(qm?'':'<span class="shChI">▲</span>')+'</button></div>';
-    const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>'+qs+'</div>';
+    // (v322) THE PANEL DOWN THE RIGHT, the box's whole height: SQUAD and BEST 9, the bench and the men not taken, QUICK SUBS at its foot;
+    // under the pitch WITH BALL / WITHOUT and the shape's chips, the same strip as TACTICS has
+    const dock='<div class="shSide shDock"><div class="shSdHd"><span>SQUAD</span><button class="mgBtn go tbBestS" data-mg="best8"><i class="hic" data-ic="formation"></i>BEST 9</button></div>'
+      +'<div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>'+qs+'</div>', bar='<div class="shBar">'+shPhSeg(ph,'ctphase')+shPlanHtml(d,ph)+'</div>';
     // a pop-up over it all: a quick sub's (when it's suggested), the three quick subs, or a man's card
     if(MGUI.shCard!=null&&!R[MGUI.shCard]) MGUI.shCard=null;
     let pop=shQsPopHtml(d,qm);
     if(!pop&&MGUI.shCard!=null&&!qm) pop=shCardHtml(d,MGUI.shCard);
-    return '<div class="tacB1 tacMt tplPage shT shP"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+dock+'</div>'+pop+'</div>'; }
+    return '<div class="tacB1 tacMt tplPage shT shP"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+bar+dock+'</div>'+pop+'</div>'; }
   // (v315) THE QUICK SUBS' POP-UPS (v316: the Team sheet's): one being set (qpPopHtml: when the match suggests it), or the three
   function shQsPopHtml(d,qm){ const plans=qpPlans(d), R=d.roster, byId=id=>R.find(p=>p.id===id);
     const tag=id=>{ const p=byId(id); return p?mgEsc(surname(p.name||'')):'?'; }, tagN=id=>{ const p=byId(id); return p?'#'+(p.num||'')+' '+mgEsc(surname(p.name||'')):''; };
@@ -24329,6 +24423,8 @@
   // (v315) THE PLAN, under the pitch on TACTICS where the side's free (v313-v314 the Team sheet dock's PLAN): SHAPE, WIDTH
   // and STYLE, each a menu -- the shape and width the ones of the side the card shows (WITH BALL or WITHOUT). (v313's
   // SHOWING and INSTRUCTIONS chips gone: the card has both; v316 QUICK SUBS gone to the Team sheet's strip)
+  // (v322) WITH BALL / WITHOUT, under the pitch on both tabs (a: the attribute its buttons carry -- the career's ctphase, the match's mtph)
+  const shPhSeg=(ph,a)=>'<div class="shPh">'+[['atk','WITH BALL'],['def','WITHOUT']].map(([k,t])=>'<button class="shPhB'+(ph===k?' on':'')+'" data-'+a+'="'+k+'" aria-pressed="'+(ph===k)+'">'+t+'</button>').join('')+'</div>';
   function shPlanHtml(d,ph){ const form=ph==='def'?d.formDef:d.formation;
     const wl=(WIDTHS.find(x=>x[2]===widthSnap(d.width[ph]))||WIDTHS[1])[1], sk=styleKey(d.style), sl=SH_STY[sk]||(STYLE_LIST.find(t=>t[0]===sk)||STYLE_LIST[0])[1];
     const chip=(lbl,val,attr,ic,on)=>'<button class="shCh'+(on?' on':'')+'" '+attr+'><span class="shChT"><i>'+lbl+'</i><b>'+val+'</b></span>'+(ic?'<span class="shChI">'+ic+'</span>':'')+'</button>';
@@ -24429,11 +24525,11 @@
     return g; }
   // the pitch's inside: the field, the drawing (shInsDraw), ghosts, their men, our dots, the lines' tags and the others
   function shInsPf(men,o,ph,nk){ const g=shInsPlan(men,o,ph,nk), P=shAt, pc=n=>n.toFixed(2)+'%';
-    const at=(u,v)=>{ const [x,y]=P(u,v); return 'left:'+pc(x)+';top:'+pc(y); }, lo=ph==='def'?3:47, hi=ph==='def'?53:97;
+    const at=(u,v)=>{ const [x,y]=P(u,v); return 'left:'+pc(x)+';top:'+pc(y); }, lo=3, hi=97;   // (v322: the whole pitch shows -- nothing over half of it)
     const lines=(ph==='def'?['dl','loe']:['dp']).map(k=>({u:o[k]/PITCH_LEN, c:g.hl===k?'yl':'bl', k})).concat(g.yl.map(u=>({u, c:'yl'})));
     SH_INS={lines:lines.map(l=>({a:P(l.u,0), b:P(l.u,1), c:l.c})), arrows:g.arrows.map(a=>({a:P(a.a[0],a.a[1]), b:P(a.b[0],a.b[1]), c:(a.th?'th':'ar')+(a.ds?' ds':'')}))};
     // (a tag near the sheet's edge runs away from it)
-    const tx=(x,t)=>t.at==='l'?'calc(-100% - 14px)':t.at==='r'?'14px':ph==='def'&&x>40?'calc(-100% + 12px)':ph==='atk'&&x<60?'-12px':'-50%';
+    const tx=(x,t)=>t.at==='l'?'calc(-100% - 14px)':t.at==='r'?'14px':'-50%';
     let h=shPitchSvg()+'<svg class="shDraw" aria-hidden="true"></svg>';
     for(const [u,v] of g.ghosts) h+='<i class="shGh" style="'+at(u,v)+'"></i>';
     for(const [u,v,b] of g.them) h+='<i class="shThem'+(b?' ball':'')+'" style="'+at(u,v)+'"></i>';
@@ -24451,21 +24547,12 @@
       x1+=dx/n*s0; y1+=dy/n*s0; x2-=dx/n*s1; y2-=dy/n*s1;
       h+='<line class="'+a.c+'" x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" marker-end="url(#'+(a.c.startsWith('th')?'shAhW':'shAhY')+')"/>'; }
     sv.setAttribute('viewBox','0 0 '+W+' '+H); sv.innerHTML=h;
-    // (laid out: the dots and tags kept off the sheet -- its share of a narrow screen is bigger -- and the lines' tags off each other)
-    const sh=box.parentElement&&box.parentElement.querySelector('.shSheet'); if(!sh) return; const def=box.dataset.shlines==='def', r=box.getBoundingClientRect(), q=sh.getBoundingClientRect(), edge=def?q.left-r.left-4:q.right-r.left+4;
-    if(def) for(const el of box.querySelectorAll('.shDot')){ const x=parseFloat(el.style.left)/100*W; if(x+12>edge) el.style.left=Math.max(12,edge-12)+'px'; }
-    const nudge=(el,dx)=>{ el.style.left=(el.style.left.endsWith('%')?parseFloat(el.style.left)/100*W:parseFloat(el.style.left))+dx+'px'; };
-    for(const el of box.querySelectorAll('.shTg')){ const t=el.getBoundingClientRect(); if(def&&t.right>q.left-4) nudge(el,q.left-4-t.right); else if(!def&&t.left<q.right+4) nudge(el,q.right+4-t.left); }
-    const a=box.querySelector('.shTg[data-shtag="dl"]'), b=box.querySelector('.shTg[data-shtag="loe"]'); if(a&&b){ const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(); if(ra.right>rb.left-4) nudge(a,rb.left-4-ra.right); }
-    // (v315) the rail: the stretch the sheet hides on the pitch above shaded on it (by the near touchline, where the lines'
-    // tags stand), and its tags kept inside it and off each other
-    const rl=box.parentElement.querySelector('.shRail'), rP=rl&&rl.querySelector('.shRlP'); if(!rP) return;
-    let u0=0, u1=1; for(let i=0;i<22;i++){ const m=(u0+u1)/2; if(shAt(m,1)[0]*W/100<edge) u0=m; else u1=m; }
-    const off=rP.querySelector('.shRlOff'), ue=clamp((u0+u1)/2,0,1); if(off){ off.style.left=def?(ue*100).toFixed(2)+'%':'0'; off.style.right=def?'0':((1-ue)*100).toFixed(2)+'%'; }
-    const RR=rl.getBoundingClientRect(), tg=[...rP.querySelectorAll('.shRlTg')], mv=(el,dx)=>{ el.style.marginLeft=((parseFloat(el.style.marginLeft)||0)+dx)+'px'; };
-    for(const el of tg){ const t=el.getBoundingClientRect(); if(t.left<RR.left+5) mv(el,RR.left+5-t.left); else if(t.right>RR.right-5) mv(el,RR.right-5-t.right); }
-    if(tg.length===2){ const ta=tg[0].getBoundingClientRect(), tb=tg[1].getBoundingClientRect(); if(ta.right>tb.left-4){ const o2=ta.right-tb.left+4;
-      if(tb.right+o2<=RR.right-5) mv(tg[1],o2); else mv(tg[0],-o2); } } }
+    // (laid out, v322: the whole pitch shows with nothing over it -- the tags kept inside the box, and the two lines' off each other.
+    // v313-v321 the sheet stood over half of it: the dots and tags kept off it, and the rail under its rows shaded where it hid)
+    const r=box.getBoundingClientRect(), nudge=(el,dx)=>{ el.style.left=(el.style.left.endsWith('%')?parseFloat(el.style.left)/100*W:parseFloat(el.style.left))+dx+'px'; };
+    for(const el of box.querySelectorAll('.shTg')){ const t=el.getBoundingClientRect(); if(t.left<r.left+4) nudge(el,r.left+4-t.left); else if(t.right>r.right-4) nudge(el,r.right-4-t.right); }
+    const a=box.querySelector('.shTg[data-shtag="dl"]'), b=box.querySelector('.shTg[data-shtag="loe"]');
+    if(a&&b){ const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect(); if(ra.right>rb.left-4){ const o2=ra.right-rb.left+4; if(rb.right+o2<=r.right-4) nudge(b,o2); else nudge(a,-o2); } } }
   // (v318) THE INSTRUCTIONS' PAGE, the career's or the match's: c.o the settings, c.U the style's usual, c.form the shape
   // with the ball, c.ph the side showing, c.S the nine's spots and c.who(key) the man, c.kit the kit, c.plan the chips under
   // the pitch, c.a what its buttons carry (the career's cti, ctphase, its Team sheet tab; the match's mti, mtph, its view),
@@ -24479,23 +24566,15 @@
         +(ok?'':'<em>'+(I.need==='W'?'NO WINGERS':'NO WIDE MIDS')+' IN A '+mgEsc(form)+'</em>')+'</span><span class="shOpts'+(I.opts.length>3?' n4':'')+'">'
         +I.opts.map(([x,n])=>'<button class="shOpt'+(ok&&x===v?' on':'')+'" data-'+A.ti+'="'+k+'" data-v="'+x+'"'+(ok?' aria-pressed="'+(x===v)+'"':' disabled')+'>'+n+'</button>').join('')+'</span></div>'; };
     let rows=ks.map(row).join('');
-    if(ph==='atk'){ const dp=Math.round(o.dp);   // (v311's line, a metre a tap here)
-      rows+='<div class="shTi'+(nk==='dp'?' on':'')+'" data-tirow="dp"><span class="shTiL"><span>BACK LINE UP TO</span>'+dot(dp!==Math.round(U.dp))+'<em>OR DRAG ITS LINE ON THE PITCH</em></span><span class="shOpts">'
-        +'<button class="shOpt st" data-'+A.ti+'="dp" data-v="'+(dp-1)+'"'+(dp<=TI_DP[0]?' disabled':'')+' aria-label="back line up to: a metre less">−</button><b class="shOptV">'+dp+' m</b>'
-        +'<button class="shOpt st" data-'+A.ti+'="dp" data-v="'+(dp+1)+'"'+(dp>=TI_DP[1]?' disabled':'')+' aria-label="back line up to: a metre more">+</button></span></div>'; }
-    // (v315) THE LINES' RAIL, in the card under its rows (the note, N CHANGED and BACK TO USUAL gone): the whole pitch,
-    // flat and small, our goal on the left, and each line on it with its tag. A line taken along it goes anywhere it may --
-    // under the card too, where the pitch can't show it (that stretch shaded: shInsDraw)
-    const rp=m=>(m/PITCH_LEN*100).toFixed(2)+'%';
-    const rail='<div class="shRail" data-shrail="'+ph+'"><div class="shRlP"><i class="shRlH"></i><i class="shRlB l"></i><i class="shRlB r"></i><i class="shRlOff"></i>'
-      +lk.map(k=>'<i class="shRlLn'+(nk===k?' y':'')+'" style="left:'+rp(o[k])+'"></i>').join('')
-      +lk.map(k=>'<b class="shRlTg '+(k==='dl'?'l':k==='loe'?'r':'c')+(nk===k?' y':'')+'" data-shrail-k="'+k+'" style="left:'+rp(o[k])+'">'+tiTagTxt(k,o[k])+' ⇆</b>').join('')+'</div></div>';
+    // (v322) the lines dragged on the pitch alone -- v311-v321 BACK LINE UP TO's − and + here, and (v315) the lines' rail under
+    // the rows; under them now, what the row last touched does (its choice's tip)
+    const nI=nk&&TI_OPTS[nk], nt=nI&&nI.tip&&nI.tip[cur(nk)], nn=nt&&((nI.opts||[]).find(x=>x[0]===cur(nk))||[])[1];
+    const note=nt?'<div class="shNote"><b>'+(nn||nI.lbl)+':</b> '+nt+'</div>':'';
     const kit=c.kit, sh=kit&&kit[0]||'#2f6bd6', gk=keeperKit(kit)[0], ink=c=>shLight(c)?'#141a2c':'#fff';
-    const seg='<div class="tplSeg shShSeg"><button class="tplSegB'+(ph==='atk'?' lit':'')+'" data-'+A.ph+'="atk">WITH BALL</button><button class="tplSegB'+(ph==='def'?' lit':'')+'" data-'+A.ph+'="def">WITHOUT</button></div>';
     return '<div class="tacB1 tacMt tplPage shT shP shI '+ph+(c.ro?' ro':'')+'"><div class="tbMain tplBox">'
       +'<div class="shPf" data-shlines="'+ph+'" style="--kit:'+sh+';--kin:'+ink(sh)+';--gk:'+gk+';--gkin:'+ink(gk)+'">'+shInsPf(shInsMen(c.S,c.who,o,ph),o,ph,nk)+'</div>'
-      +c.plan   // (v315: the plan under the pitch, where the card leaves it free)
-      +'<div class="shSheet"><div class="shShHd"><span>INSTRUCTIONS</span>'+seg+'<button class="shX shShX" '+A.x+' aria-label="back to the team sheet">✕</button></div><div class="shShRows">'+rows+'</div>'+rail+'</div>'
+      +'<div class="shBar">'+shPhSeg(ph,A.ph)+c.plan+'</div>'   // (v322: under the pitch, WITH BALL / WITHOUT and the chips -- the Team sheet's strip too)
+      +'<div class="shSide shSheet"><div class="shShHd"><span>INSTRUCTIONS</span><em class="shShPh">'+(ph==='atk'?'WITH THE BALL':'WITHOUT THE BALL')+'</em></div><div class="shShRows">'+rows+'</div>'+note+(c.foot||'')+'</div>'
       +'</div></div>'; }   // (v316: the quick subs' pop-ups the Team sheet's alone)
   function mgInsTab(d){ ensureForms(d); const ph=tacPhase==='def'?'def':'atk';
     return shInsHtml({o:d.ti||(d.ti=tiDefault(d.style)), U:tiDefault(d.style), form:formForCareer(d,'atk'), ph, S:sheetSpots(d,ph), who:ri=>d.roster[ri], kit:careerKit(d),
@@ -26665,9 +26744,9 @@
       if(!k){ far=1e9; for(const q of el.dataset.shlines==='atk'?['dp']:['dl','loe']){ const dm=Math.abs(p.m-o[q]); if(dm<far){ far=dm; k=q; } } }   // (its tag taken: that line, though the tag's been nudged off it)
       if(!k||o[k]==null||far/PITCH_LEN*p.w>7) return;   // (more than about 7% of the box off a line: not on it)
       st={el, id:e.pointerId, k, c, off:o[k]-p.m}; try{ el.setPointerCapture(e.pointerId); }catch(_){}   // (held where it was taken: no jump to the finger)
-      tiNoteK=k; c.live(); e.preventDefault(); });
+      tiNoteK=k; SH_DRAG_K=k; c.live(); e.preventDefault(); });
     addEventListener('pointermove',e=>{ if(!st||e.pointerId!==st.id) return; e.preventDefault(); const o=st.c.o(), was=o[st.k]; tiSet(o,st.k,(st.rail?rAt(st.el,e.clientX):mAt(st.el,e.clientX,e.clientY).m)+st.off); if(o[st.k]!==was) st.c.live(); },{passive:false});
-    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null;
+    const end=e=>{ if(!st||e.pointerId!==st.id) return; const s=st; st=null; SH_DRAG_K=null;
       if(s.c.m){ TAC.G.def=tiPosture('G'); keepTI('G'); renderMatchTac(); } else { mgSave(s.c.d); paintCareerRight(s.c.d); } };
     addEventListener('pointerup',end); addEventListener('pointercancel',end); })();
   // the career's tactics: while a man is up, every spot on the pitch shows what he'd be worth there
