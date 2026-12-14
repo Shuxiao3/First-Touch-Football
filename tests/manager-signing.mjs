@@ -73,5 +73,17 @@ r = await K(`(()=>{ const d=CAREER.data, p=d.roster.filter(q=>!q.hometown&&!q.lo
   p.ovr=keep.ovr; d.offers=[]; return { rate:Math.round(bids/calls*1000)/10, seen:Math.round(100*seen/W) }; })()`);
 ok(r.rate >= 10 && r.rate <= 14.5 && r.seen >= 80, 'a star at a small club (8 over the league\'s level): a bid ' + r.rate + '% of window weeks (it was 8%); over a window a bid or a club watching him ' + r.seen + '% of the time');
 
+// --- A BARGAIN (v319) ----------------------------------------------------------------------------------------------------------------
+// the same man listed at his value, at 60% of it, and at 130%: 2000 weeks each. Under his value, a bid most weeks, two or three
+// clubs at once, and each bidding more of the asking price (but still under what he's worth); over it, as at his value
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.filter(q=>!q.hometown&&!q.loan&&q.role!=='GK')[3], N=2000; delete p.wantsOut; delete p.fa; const v=mgValue(d,p);
+  const run=ask=>{ d.listed[p.id]=ask; let weeks=0, bids=0, fee=0, most=0; for(let i=0;i<N;i++){ d.offers=[]; mgAiBids(d,1); const o=d.offers.filter(o=>o.pid===p.id); if(o.length) weeks++; bids+=o.length; most=Math.max(most,o.length); for(const x of o) fee+=x.fee/ask; }
+    return { week:Math.round(weeks/N*100), per:Math.round(bids/N*100)/100, fee:bids?Math.round(fee/bids*100)/100:0, most }; };
+  const at=run(v), cheap=run(mgRound(v*0.6)), dear=run(mgRound(v*1.3)); delete d.listed[p.id]; d.offers=[]; return { v, at, cheap, dear }; })()`);
+info('listed at his value, 60% and 130%: ' + JSON.stringify(r));
+ok(r.at.week >= 42 && r.at.week <= 58 && r.at.most === 1 && r.cheap.week >= r.at.week + 22 && r.cheap.per >= r.at.per * 2.2 && r.cheap.most === 3
+  && r.cheap.fee > r.at.fee + 0.08 && r.cheap.fee * 0.6 < 0.75 && Math.abs(r.dear.week - r.at.week) <= 8,
+  'a bargain draws a crowd: listed at his value, a bid ' + r.at.week + '% of weeks (' + r.at.per + ' a week, ' + r.at.fee + ' of the asking price); at 60% of it, ' + r.cheap.week + '% (' + r.cheap.per + ' a week, up to ' + r.cheap.most + ' clubs, ' + r.cheap.fee + ' of the asking price: still under his worth); at 130%, ' + r.dear.week + '%');
+
 process.exitCode = rep.finish();
 await browser.close();

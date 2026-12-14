@@ -653,6 +653,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **A BARGAIN DRAWS A CROWD (v319).** List a man under his value and the clubs notice. At his value or over, a bid comes
+  about half the weeks, from one club, at 82% to 108% of your asking price, as before. The further under his value, the
+  more often a bid comes (nine weeks in ten at half his value), the more clubs bid at once (up to three), and the more of
+  your price each one bids (98% to 125% of it at half his value: still under what he's worth). Listed at 60% of his
+  value: a bid four weeks in five, about three times the bids. One who wants out goes at his value: no bargain.
 - **THE MATCH'S TACTICS AS THE GAMEPLAN; THE SUB'S WORD BESIDE THE CHIP; MISSES BY A WHISKER (v318).**
   - The tactics page in a match looks and works like the career's Gameplan: GAMEPLAN, with its TEAM SHEET and TACTICS
     tabs, and a tab for each side. It's the same page from the pause menu's TACTICS, at half-time, from ALL SUBS and
@@ -4485,6 +4490,12 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v319: a bargain draws a crowd.** mgBargain(d,p,ask): b = clamp((1 - ask/mgValue)/BARGAIN_AT, 0, 1), BARGAIN_AT 0.5;
+  0 for no ask or one at value or over (wantsOut asks mgValue, so 0). mgAiBids: the first bid's chance (0.5 +
+  BARGAIN_P*b)*k, BARGAIN_P 0.4; the bid itself a closure, bid(), its fee ask*(0.82 + 0.16b + rnd*(0.26 + 0.01b))*prem
+  and its club from the fitting ones not already bidding; then up to BARGAIN_MORE (2) more, each while b>0 and rnd <
+  BARGAIN_EACH*b*k (0.6), stopping at the first with no club left. b 0 draws no extra random numbers. Tests:
+  manager-signing (2000 weeks at value, 60%, 130%).
 - **v318: the match's Gameplan; the sub's word; snatched misses.** MT is {team, phase, drop, pre, fromHT, view:
   'sheet'|'tac', card} (view 'tac'|'swap', off, on, sel and arm before). The Gameplan's helpers take a root and their
   data: shInsMen(S,who,o,ph), shInsPf(men,o,ph,nk), shInsDraw(root), shPitchFit(root), shDockNote(root), shInsHtml(c)

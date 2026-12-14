@@ -22630,20 +22630,30 @@
   // he signed with you -- not a club in the land, deadline day included -- unless you list him, or he wants out, or he's
   // come on since (FA_GROWN: four points over what he was when you signed him). A new deal with you ends it: he's yours
   // then, like any other. (v177 and before: a man you'd picked up for nothing drew bids within the week.)
+  // A BARGAIN (v319): list a man under his value and the clubs notice. b, how much of a bargain he is: 0 at his value or
+  // over, 1 at half of it or less. A bid comes more often (0.5 a week at his value, 0.9 at half), more clubs bid (up to
+  // two more, each b*0.6), and they bid each other up: ask x 0.82-1.08 at his value, 0.98-1.25 at half (still under what
+  // he's worth). One who wants out goes at his value: no bargain. (v318 and before: a bid half the weeks, one club at a
+  // time, whatever his price.)
+  const BARGAIN_AT=0.5, BARGAIN_P=0.4, BARGAIN_MORE=2, BARGAIN_EACH=0.6,
+    mgBargain=(d,p,ask)=>ask?clamp((1-ask/Math.max(1,mgValue(d,p)))/BARGAIN_AT,0,1):0;
   const FA_GROWN=4, mgFaKept=(d,p)=>p.fa!=null&&p.ovr<p.fa+FA_GROWN&&!(d.listed&&d.listed[p.id])&&!p.wantsOut;
   function mgAiBids(d,k,prem){ if(!mgWindowOpen(d)||!lvOf(d,'market')) return; d.offers=d.offers||[]; d.offerSeq=d.offerSeq||0; k=k??1; prem=prem||1;   // (prem: DEADLINE DAY's)
     const clubs=mgAiClubs(d);
     for(const p of d.roster){ if(p.loan||p.hometown) continue; const ask=(d.listed&&d.listed[p.id])||(p.wantsOut?mgValue(d,p):0), lt=mgLevelTier(p.ovr);   // (one who wants out: as if he were listed; one on loan isn't yours to sell; v149: the hometown hero never is -- HOME TO STAY)
       if(mgFaKept(d,p)) continue;   // (v178: nor one you signed on a free -- see mgFaKept)
       const star=!ask&&p.ovr>=MG_LEVEL[d.tier]+3, wid=d.season*2+(d.phase==='winter'||(d.phase==='league'&&d.md>=MG_HALF)?1:0);
-      if(Math.random()>(ask?0.5:(star?0.12:0.02))*k){   // (v156: 0.12 for a man three over his league's level -- it was 0.08: a star at a small club drew nothing)
+      const b=mgBargain(d,p,ask);   // (v319: how far under his value you've listed him)
+      if(Math.random()>(ask?0.5+BARGAIN_P*b:(star?0.12:0.02))*k){   // (v156: 0.12 for a man three over his league's level -- it was 0.08: a star at a small club drew nothing)
         if(star&&p.watch!==wid&&Math.random()<0.12*k){ const W=clubs.filter(c=>c.tier>d.tier||(c.tier===d.tier&&c.budget>mgValue(d,p))); if(W.length){ p.watch=wid; mgNews(d,mgPick(W).name+' have been watching '+p.name+'.'); } }   // (v156: and watched, once a window -- interest you can see)
         continue; }
-      const fee=mgRound((ask?ask*(0.82+Math.random()*0.26):mgValue(d,p)*(1+Math.random()*0.35))*prem);
-      const fits=clubs.filter(c=>Math.abs(c.tier-lt)<=1&&c.budget>=fee&&c.players.length<MG_MAX&&!d.offers.some(o=>o.pid===p.id&&o.club===c.id));
-      if(!fits.length) continue;
-      const c=mgPick(fits); d.offers.push({id:++d.offerSeq,pid:p.id,club:c.id,fee,wk:d.wkN||0});
-      mgNews(d,c.name+' bid '+money(fee)+' for '+p.name+'.'); } }
+      const bid=()=>{ const fee=mgRound((ask?ask*(0.82+0.16*b+Math.random()*(0.26+0.01*b)):mgValue(d,p)*(1+Math.random()*0.35))*prem);
+        const fits=clubs.filter(c=>Math.abs(c.tier-lt)<=1&&c.budget>=fee&&c.players.length<MG_MAX&&!d.offers.some(o=>o.pid===p.id&&o.club===c.id));
+        if(!fits.length) return false;
+        const c=mgPick(fits); d.offers.push({id:++d.offerSeq,pid:p.id,club:c.id,fee,wk:d.wkN||0});
+        mgNews(d,c.name+' bid '+money(fee)+' for '+p.name+'.'); return true; };
+      if(!bid()) continue;
+      for(let n=0;n<BARGAIN_MORE&&b>0&&Math.random()<BARGAIN_EACH*b*k;n++) if(!bid()) break; } }   // (v319: a bargain, and other clubs want him too)
   function mgMoveAi(d,p,from,to,fee){
     if(from){ from.players.splice(from.players.indexOf(p),1); from.budget+=fee; } else d.world.free.splice(d.world.free.indexOf(p),1);
     to.budget-=fee; p.until=d.season+1+Math.floor(Math.random()*3); p.wage=mgRound(mgWage(p.ovr)); p.num=0; mgNumber(to.players,p); to.players.push(p);
