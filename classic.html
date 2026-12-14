@@ -22636,6 +22636,10 @@
   // two more, each b*0.6), and they bid each other up: ask x 0.82-1.08 at his value, 0.98-1.25 at half (still under what
   // he's worth). One who wants out goes at his value: no bargain. (v318 and before: a bid half the weeks, one club at a
   // time, whatever his price.)
+  // OVERPRICED (v320): listed over his value, they bid what he's worth to them -- OVER_BID of his value (0.9 to 1.15), and
+  // never more than you ask -- not your price: at twice his worth, bids of 0.9 to 1.15 of it, not 1.64 to 2.16. (v319:
+  // 82% to 108% of whatever you asked, so a price of twice his worth drew bids of about twice his worth.)
+  const OVER_BID=[0.9,0.25];
   const BARGAIN_AT=0.5, BARGAIN_P=0.4, BARGAIN_MORE=2, BARGAIN_EACH=0.6,
     mgBargain=(d,p,ask)=>ask?clamp((1-ask/Math.max(1,mgValue(d,p)))/BARGAIN_AT,0,1):0;
   const FA_GROWN=4, mgFaKept=(d,p)=>p.fa!=null&&p.ovr<p.fa+FA_GROWN&&!(d.listed&&d.listed[p.id])&&!p.wantsOut;
@@ -22648,7 +22652,9 @@
       if(Math.random()>(ask?0.5+BARGAIN_P*b:(star?0.12:0.02))*k){   // (v156: 0.12 for a man three over his league's level -- it was 0.08: a star at a small club drew nothing)
         if(star&&p.watch!==wid&&Math.random()<0.12*k){ const W=clubs.filter(c=>c.tier>d.tier||(c.tier===d.tier&&c.budget>mgValue(d,p))); if(W.length){ p.watch=wid; mgNews(d,mgPick(W).name+' have been watching '+p.name+'.'); } }   // (v156: and watched, once a window -- interest you can see)
         continue; }
-      const bid=()=>{ const fee=mgRound((ask?ask*(0.82+0.16*b+Math.random()*(0.26+0.01*b)):mgValue(d,p)*(1+Math.random()*0.35))*prem);
+      const val=mgValue(d,p), bid=()=>{ let f=ask?ask*(0.82+0.16*b+Math.random()*(0.26+0.01*b)):val*(1+Math.random()*0.35);
+        if(ask>val) f=Math.min(ask,val*(OVER_BID[0]+Math.random()*OVER_BID[1]));   // (v320: overpriced -- what he's worth, not what you ask)
+        const fee=mgRound(f*prem);
         const fits=clubs.filter(c=>Math.abs(c.tier-lt)<=1&&c.budget>=fee&&c.players.length<MG_MAX&&!d.offers.some(o=>o.pid===p.id&&o.club===c.id));
         if(!fits.length) return false;
         const c=mgPick(fits); d.offers.push({id:++d.offerSeq,pid:p.id,club:c.id,fee,wk:d.wkN||0});

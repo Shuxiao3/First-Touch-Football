@@ -75,15 +75,16 @@ ok(r.rate >= 10 && r.rate <= 14.5 && r.seen >= 80, 'a star at a small club (8 ov
 
 // --- A BARGAIN (v319) ----------------------------------------------------------------------------------------------------------------
 // the same man listed at his value, at 60% of it, and at 130%: 2000 weeks each. Under his value, a bid most weeks, two or three
-// clubs at once, and each bidding more of the asking price (but still under what he's worth); over it, as at his value
+// clubs at once, and each bidding more of the asking price (but still under what he's worth); over it, as often as at his value
+// but (v320) at around his worth, not the price asked
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.filter(q=>!q.hometown&&!q.loan&&q.role!=='GK')[3], N=2000; delete p.wantsOut; delete p.fa; const v=mgValue(d,p);
-  const run=ask=>{ d.listed[p.id]=ask; let weeks=0, bids=0, fee=0, most=0; for(let i=0;i<N;i++){ d.offers=[]; mgAiBids(d,1); const o=d.offers.filter(o=>o.pid===p.id); if(o.length) weeks++; bids+=o.length; most=Math.max(most,o.length); for(const x of o) fee+=x.fee/ask; }
-    return { week:Math.round(weeks/N*100), per:Math.round(bids/N*100)/100, fee:bids?Math.round(fee/bids*100)/100:0, most }; };
+  const run=ask=>{ d.listed[p.id]=ask; let weeks=0, bids=0, fee=0, most=0, top=0; for(let i=0;i<N;i++){ d.offers=[]; mgAiBids(d,1); const o=d.offers.filter(o=>o.pid===p.id); if(o.length) weeks++; bids+=o.length; most=Math.max(most,o.length); for(const x of o){ fee+=x.fee/ask; top=Math.max(top,x.fee/ask); } }
+    return { week:Math.round(weeks/N*100), per:Math.round(bids/N*100)/100, fee:bids?Math.round(fee/bids*100)/100:0, most, top:+top.toFixed(3) }; };
   const at=run(v), cheap=run(mgRound(v*0.6)), dear=run(mgRound(v*1.3)); delete d.listed[p.id]; d.offers=[]; return { v, at, cheap, dear }; })()`);
 info('listed at his value, 60% and 130%: ' + JSON.stringify(r));
 ok(r.at.week >= 42 && r.at.week <= 58 && r.at.most === 1 && r.cheap.week >= r.at.week + 22 && r.cheap.per >= r.at.per * 2.2 && r.cheap.most === 3
-  && r.cheap.fee > r.at.fee + 0.08 && r.cheap.fee * 0.6 < 0.75 && Math.abs(r.dear.week - r.at.week) <= 8,
-  'a bargain draws a crowd: listed at his value, a bid ' + r.at.week + '% of weeks (' + r.at.per + ' a week, ' + r.at.fee + ' of the asking price); at 60% of it, ' + r.cheap.week + '% (' + r.cheap.per + ' a week, up to ' + r.cheap.most + ' clubs, ' + r.cheap.fee + ' of the asking price: still under his worth); at 130%, ' + r.dear.week + '%');
+  && r.cheap.fee > r.at.fee + 0.08 && r.cheap.fee * 0.6 < 0.75 && Math.abs(r.dear.week - r.at.week) <= 8 && r.dear.fee * 1.3 >= 0.92 && r.dear.fee * 1.3 <= 1.1 && r.dear.top <= 1.001,
+  'a bargain draws a crowd: listed at his value, a bid ' + r.at.week + '% of weeks (' + r.at.per + ' a week, ' + r.at.fee + ' of the asking price); at 60% of it, ' + r.cheap.week + '% (' + r.cheap.per + ' a week, up to ' + r.cheap.most + ' clubs, ' + r.cheap.fee + ' of the asking price: still under his worth); at 130%, ' + r.dear.week + '% of weeks, as at his value, but (v320) bids around his worth, ' + r.dear.fee + ' of the asking price (' + (r.dear.fee * 1.3).toFixed(2) + ' of his value), never over it');
 
 process.exitCode = rep.finish();
 await browser.close();
