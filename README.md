@@ -4621,6 +4621,9 @@ test, and like the Trap Lab the values are the game's settings.
   browser's menu. SH_HOW is the team sheet's how-to, on the strip's ? (shTip q). POT_Q sits on a POT cell of ?;
   mkPotHint returns ''. The old data-xpl taps (xq) are unchanged. Tests: manager-sheet, manager-squad, manager-stands,
   manager-career and manager-formation read the tips where they read the lines.
+- **v322: the skill clips re-recorded.** tools/clips/record_skill_clips.cjs now runs a clip on past its 0.55 s back on
+  the ball to the first frame with the ball within 30 px of him (1.1 s at most), so the loop ends at his feet and not out
+  on a touch: classic-moves' check (34 px) failed on a fresh recording at v321 too (the croqueta, 37).
 - **v322: goal replays.** The RP module sits before goal(side). Constants RP_PRE 5, RP_POST 1.5, RP_SLOW [1.0, 0.35]
   (the half-speed stretch around the goal). RP = {ring, clips, pend, on, eat, ft}.
   - Recording: SPRITE.draw keeps what it drew on the man (p._rp, [name, f, dx, dy] or ['throw', pose]), drawKeeper on the

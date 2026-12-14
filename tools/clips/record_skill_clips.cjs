@@ -81,6 +81,7 @@ fs.writeFileSync(tmp, rec);
         if(tick++ % 2 === 0){ const m = rel(p.x, p.y), q = rel(d.x, d.y), w = rel(b.x, b.y); f.push(m[0], m[1], ...spr(p), q[0], q[1], ...spr(d), w[0], w[1], R(b.z)); }
         if(started != null && !o.shield && si >= seq.length && !T.skill() && t > started + 0.05){ if(b.ownedBy !== p) back = null; else if(back == null) back = t; }   // (on it, and staying on it)
         if(t < (o.shield ? (started != null ? started + 2.7 : 9) : back != null ? back + 0.55 : started != null ? started + 2.8 : 9)) return requestAnimationFrame(step);
+        if(back != null && !o.shield && t < back + 1.1 && Math.hypot(b.x - p.x, b.y - p.y) > 30) return requestAnimationFrame(step);   // (v322: and on to a frame with the ball at his feet, not out on a touch -- the loop's last frame)
         if(o.shield) T.hold(false); p.sprint = false; window.__stick = null; res(f); })(); }), { kind, o }) };
     const n = clips[kind].f.length / 13; console.log(kind.padEnd(9), n + ' frames (' + (n / 30).toFixed(2) + ' s)');
   }
