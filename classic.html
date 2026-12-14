@@ -2917,8 +2917,12 @@
   #bpBody .shP .shDkLbl.nt{ margin-left:4px; }   /* (v317: 4, 8 before) */
   #bpBody .shP .shDkNone{ flex:none; align-self:center; padding:0 6px; font:600 10px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--dim); white-space:nowrap; }
   #bpBody .shP .shDkNote{ flex:0 0 150px; align-self:center; padding:0 6px 0 10px; font:11px/1.3 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim2); white-space:normal; }
-  #bpBody .shP .shDkQs{ flex:0 0 118px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it) */
-  #bpBody .shP .shDkQs .shCh{ padding:0 10px; }
+  #bpBody .shP .shDkQs{ flex:0 0 64px; display:flex; }   /* (v316: QUICK SUBS at the strip's end, as tall as it; v317 64 wide, 118 before) */
+  /* (v317) stacked, centred: ▲ on top, QUICK over SUBS, then how many (or ✕ STOP) -- the strip 54 px wider */
+  #bpBody .shP .shDkQs .shCh{ flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:0 4px; text-align:center; }
+  #bpBody .shP .shDkQs .shChT{ flex:none; align-items:center; gap:4px; }
+  #bpBody .shP .shDkQs .shChT i{ width:min-content; font-size:9px; line-height:1.15; letter-spacing:.08em; white-space:normal; }
+  #bpBody .shP .shDkQs .shChT b{ font-size:13px; } #bpBody .shP .shDkQs .shChI{ order:-1; font-size:9px; line-height:1; }
   #bpBody .shP .shDkNote.cut{ display:none; }   /* (v317: no room for it whole -- shDockNote) */
   @media (max-width:700px){ #bpBody .shP .shDkNote{ display:none; } }   /* (v316: a narrow phone -- the hint would be cut at the strip's edge; the men and QUICK SUBS first) */
   #bpBody .shP .shDockL{ height:100%; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; overscroll-behavior:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
@@ -24091,7 +24095,7 @@
     lst+=lbl('NOT TAKEN',nO,'nt'); if(nO){ lst+='<div class="shDkNt">'; for(let k=nb;k<L.length;k++) lst+=tile(k,null,true); lst+='</div>'; } else lst+='<span class="shDkNone">EVERYONE’S IN</span>';
     if(!qm) lst+='<span class="shDkNote"><span>Drag a man from one list to the other,</span> <span>or onto the pitch.</span> <span>TACTICS has the shape, style and the rest.</span></span>';
     // (v316) QUICK SUBS at the strip's end, where the two men are picked (v315 under the TACTICS pitch): the three in a
-    // pop-up; ✕ STOP, lit, while one is being planned
+    // pop-up; ✕ STOP, lit, while one is being planned (v317: 64 wide, stacked -- its CSS)
     const qs='<div class="shDkQs"><button class="shCh'+(qm?' on':'')+'" '+(qm?'data-mg="qpmode" aria-label="stop planning a quick sub"':'data-mg="shqs"')+'><span class="shChT"><i>QUICK SUBS</i><b>'+(qm?'✕ STOP':plans.length+' OF '+SUB_MAX)+'</b></span>'+(qm?'':'<span class="shChI">▲</span>')+'</button></div>';
     const dock='<div class="shDock"><div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div>'+qs+'</div>';
     // a pop-up over it all: a quick sub's (when it's suggested), the three quick subs, or a man's card

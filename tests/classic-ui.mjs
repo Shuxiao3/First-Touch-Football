@@ -762,9 +762,9 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     const o = await page.evaluate(() => { const bt = document.querySelector('#bpBody .shStrip [data-mg="best8"]'), r = bt && bt.getBoundingClientRect();
       return { xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, pitch: Math.round(document.querySelector('#bpBody .shPf').getBoundingClientRect().height),
         best: !!r && r.top >= -0.5 && r.bottom <= innerHeight + 0.5 && r.right <= innerWidth + 0.5, pg: document.querySelectorAll('#bpBody .selPg, #bpBody [data-pages]').length }; });
-    // (QUICK SUBS: v316 a chip at the strip's end, right of it and on the screen; v315 under TACTICS' pitch; v313-v314 on the dock's PLAN)
+    // (QUICK SUBS: v316 a chip at the strip's end, right of it and on the screen, v317 narrow; v315 under TACTICS' pitch; v313-v314 on the dock's PLAN)
     const qs = await page.evaluate(() => { const c = document.querySelector('#bpBody .shDock .shDkQs .shCh[data-mg="shqs"]'), L = document.querySelector('#bpBody .shDockL'); if(!c) return false;
-      const a = c.getBoundingClientRect(), b = L.getBoundingClientRect(); return a.left >= b.right - 0.5 && a.right <= innerWidth + 0.5 && a.top >= -0.5 && a.bottom <= innerHeight + 0.5 && a.width >= 80 && a.height >= 44; });
+      const a = c.getBoundingClientRect(), b = L.getBoundingClientRect(); return a.left >= b.right - 0.5 && a.right <= innerWidth + 0.5 && a.top >= -0.5 && a.bottom <= innerHeight + 0.5 && a.width >= 56 && a.width <= 72 && a.height >= 44; });   // (v317: 64 wide, stacked; 118 v316)
     const same = a => a.length && Math.min(...a) === Math.max(...a);
     return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + B.rk.length, lbl: B.lbl, order: B.ks.concat(B.rk).every((k, i) => k === i + 9), h: [Math.min(...B.bh), Math.max(...B.bh)], w: [Math.min(...B.bw), Math.max(...B.bw)],
       nt: same(B.nh) && same(B.nw) && B.ntAll && B.nh[0] * 2 <= B.bh[0] + 2 ? B.nw[0] + 'x' + B.nh[0] : 'no: ' + JSON.stringify([B.nw, B.nh, B.ntAll]), more: B.more, inside: B.box && o.best,
