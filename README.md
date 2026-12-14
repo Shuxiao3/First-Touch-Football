@@ -653,6 +653,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE COMPUTER'S KNOCK-ON, AS FAR AS YOURS (v329).** One of theirs knocking the ball past one of ours and running onto
+  it now knocks it exactly as far as you do with your knock-on: his pace that way plus the knock-on push, as far as his
+  Dribbling reaches, about 4 to 8 m off his foot (7.6 m against your 7.7 m at the same pace). Before, he aimed it 7 to
+  16 m past your man and hit it as hard as that took, 20 m and more. Short as it is, he only plays it with your man close
+  and coming at him, so it's by him before he can turn and get a foot to it; a man already sliding in has read it.
 - **THE BREAK, AS COACHED (v328).** From the Coaching the Attack sheet. On a break the two men nearest the man on the
   ball (not the back line) now run with him at a sprint, level with the ball, each in his own lane about 13 m off him:
   one each side of him when there are two. They never run offside: they stop short of the last defender, or of the ball
@@ -4670,6 +4675,16 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v329: the computer's knock-on weight.** knockStop(p, ux, uy) also returns T (skCutT / skillPaceOf); its weight is
+  mkSkill's KNOCK-ON (sp0 along the line + skCutPop x skillReachOf), so obKnockRunOpt picks only the line, AI_KR_ANG
+  [10,25,40,55,70] either side, and obExec's knockrun passes no v to aiSkillMove. Gone: the 7 to 16 m len and 4 to 13 m
+  side aim, AI_KR_COMMIT and vp. The presser between AI_KR_NEAR (1.5 m) and 11 m; the stop AI_KR_PAST (1.5 m) beyond
+  where he'll be after AI_KR_REACT. krClear(p, d, K): the ball (at his feet till T, then K.L(1 - e^-k(t-T))) against the
+  man, who carries on for AI_KR_REACT (0.35 s), then closes at AI_KR_CLOSE (0.8) x sprintSpeedOf x legsOf with winReachR
+  + ball.r, up to T + 0.9 s; under 0, no knock. A man sliding: his slide (0.03^t decay, slideContact's reach) for his
+  stateT. Others: AI_KR_PATH points, obChaseT with winReachR x 1.5 against the ball's time there. Fitted on 320 forced
+  knocks: where it says go, ours first 9 in 10. Tests: classic-aimoves (3.5 m charging: on; with cover or 7 m off: off;
+  played out 4 of 4, each no longer than yours at his pace + 0.3 m, his again at least 3 of 4).
 - **v328: the break's runners.** planBreak(S, c, atk, U, uol, mates), before teamPlan, runs after the near-ball
   spaceNear step when SP.brk, not kpPhase or boxPhase, not the keeper's ball or a restart, and the man on the ball more
   than BRK_SUP.box (22 m) from their goal line; otherwise S.brkC is cleared. BRK_SUP {n 2, reach 30, gap 13, minGap 9,

@@ -13085,40 +13085,75 @@
     return rt+tStop+(D>dAcc?(vs-v0)/ACC+(D-dAcc)/vs:(Math.sqrt(v0*v0+2*ACC*D)-v0)/ACC);
   }
   // (v322) KNOCK IT PAST HIM AND GO. Running at the man in front of him with grass behind him, he knocks it past him into
-  // it -- AI_KR_LEN m beyond him, AI_KR_SIDE m off to one side -- and races him to it flat out (the KNOCK-ON, weighted for
-  // the space). It's on if he'd get to where it stops first (obChaseT, his and theirs) -- AI_KR_MIN s first at least: a
-  // man coming at him has to stop and turn before he can chase, and the quicker of the two gains as they go -- and none of
-  // theirs could cut across and meet it on its way (AI_KR_PATH: points along it, and when it gets to each as the grass
-  // slows it). It must go by outside that man's reach, too -- a knock that's got away from the man on it is the easier
-  // to nick (see attemptCaptures' DRIBBLE EXPOSURE). His odds are how far ahead he'd be (AI_KR_ODDS: at the margin, and
-  // per second ahead); his Dribbling, how true the knock goes. What it's worth is the spot, or the shot or the cross from
-  // it, as a take-on's.
-  const AI_KR_LEN=[7,10,13,16], AI_KR_SIDE=[4,7,10,13], AI_KR_ODDS=[0.45,1.2], AI_KR_MIN=0.2, AI_KR_PATH=[0.3,0.5,0.7,0.85], AI_KR_IN=4, AI_KR_SHORT=0.9;   // (AI_KR_IN m inside the lines; weighted to stop AI_KR_SHORT of the way: a heavy one still in)
+  // it and races him to it flat out (the KNOCK-ON). It's on if he'd get to where it stops first (obChaseT, his and theirs)
+  // -- AI_KR_MIN s first at least: a man coming at him has to stop and turn before he can chase, and the quicker of the
+  // two gains as they go -- and none of theirs could cut across and meet it on its way (AI_KR_PATH: points along it, and
+  // when it gets to each as the grass slows it). It must go by outside that man's reach, too -- a knock that's got away
+  // from the man on it is the easier to nick (see attemptCaptures' DRIBBLE EXPOSURE). His odds are how far ahead he'd be
+  // (AI_KR_ODDS: at the margin, and per second ahead); his Dribbling, how true the knock's line goes. What it's worth is
+  // the spot, or the shot or the cross from it, as a take-on's.
+  // (v329) AS FAR AS YOURS: the knock is the player's knock-on, weight and all (mkSkill's KNOCK-ON: his pace that way, up
+  // to his running pace, and the knock-on push, skCutPop, as far as his Dribbling reaches) -- about 4 to 8 m off his
+  // foot. So he picks only its line, AI_KR_ANG degrees either side of straight on, and it's past him only if it stops
+  // AI_KR_PAST m beyond the man at least -- beyond where the man will be as he reacts (AI_KR_REACT, below). Short as it
+  // is, it beats a man close and coming at him, who's run on past where it goes before he can turn: from AI_KR_NEAR m.
+  // Before, he aimed it 7 to 16 m beyond the man and 4 to 13 m to one side and hit it as hard as that took: 20 m and more
+  // off his foot.
+  const AI_KR_ANG=[10,25,40,55,70], AI_KR_PAST=1.5, AI_KR_NEAR=1.5, AI_KR_ODDS=[0.45,1.2], AI_KR_MIN=0.2, AI_KR_PATH=[0.3,0.5,0.7,0.85], AI_KR_IN=4;   // (it stops AI_KR_IN m inside the lines at least)
+  // (v329) BY HIM: a knock that short goes close by the man he's knocking it past, so whether he gets a foot to it as it
+  // goes is what decides it. Coming at him, it's on him before he's read it: for AI_KR_REACT s he carries on as he was
+  // and won't get a foot to it however close it goes by (a toe to it at most, as it goes); then he goes for it,
+  // AI_KR_CLOSE of his top speed (he has to check himself and turn), with his tackling reach. krClear: how far outside that it stays, px, at its closest, till
+  // it's nearly stopped -- under 0, he gets a foot to it. (Set against 320 knocks played out in the game: where it says
+  // he won't, ours gets there first 9 times in 10 -- 7 in 10 with him knocking it at full pace; where it says he will,
+  // 3 in 10.) A man already sliding in has
+  // read it: his slide sweeps where it goes from the off, as far as it carries him (stepOutfield's slide, slideContact's
+  // reach) -- and once he's down, that's him.
+  const AI_KR_REACT=0.35, AI_KR_CLOSE=0.8;
+  function krClear(p,d,K){
+    const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999))), f=skillHeading(p), sp0=Math.min(Math.hypot(p.vx||0,p.vy||0),runSpeedOf(p));
+    const at=t=>{ if(t<K.T) return [ball.x+f.x*sp0*t, ball.y+f.y*sp0*t];   // (at his feet till he hits it)
+      const s=K.L*(1-Math.exp(-k*(t-K.T))); return [K.x0+K.d.x*s, K.y0+K.d.y*s]; };
+    let worst=1e9;
+    if(d.state==='slide'){ const sr=d.r+ball.r+10*slideHitOf(d), dec=Math.log(1/0.03);
+      for(let t=0; t<=Math.max(0,d.stateT||0); t+=0.03){ const [bx,by]=at(t), g=(1-Math.pow(0.03,t))/dec;
+        worst=Math.min(worst,Math.hypot(bx-d.x-(d.vx||0)*g,by-d.y-(d.vy||0)*g)-sr); }
+      return worst; }
+    const R=winReachR(d)+ball.r, vd=sprintSpeedOf(d)*legsOf(d)*AI_KR_CLOSE;
+    const qx=d.x+(d.vx||0)*AI_KR_REACT, qy=d.y+(d.vy||0)*AI_KR_REACT;   // (where he's got to as he reads it)
+    for(let t=Math.max(AI_KR_REACT,K.T); t<K.T+0.9; t+=0.03){
+      const [bx,by]=at(t); worst=Math.min(worst,Math.hypot(bx-qx,by-qy)-R-(t-AI_KR_REACT)*vd); }
+    return worst;
+  }
+  function knockStop(p,ux,uy){   // where his knock-on that way stops, as mkSkill plays it: from the ball, carried on with him while he winds it up
+    const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999))), f=skillHeading(p), sp0=Math.min(Math.hypot(p.vx||0,p.vy||0),runSpeedOf(p));
+    const d=aheadOf({x:ux,y:uy},f,0), v=sp0*Math.max(0,d.x*f.x+d.y*f.y)+P.skCutPop.val*skillReachOf(p), T=P.skCutT.val/skillPaceOf(p), w=sp0*T;
+    const x0=ball.x+f.x*w, y0=ball.y+f.y*w;
+    return {x0, y0, d, v, T, L:v/k, x:x0+d.x*v/k, y:y0+d.y*v/k};
+  }
   function obKnockRunOpt(p,C){
     const pa=posOf(p,'atk'); if(pa==='CB'||(p.role==='DEF'&&pa!=='FB')) return null;   // (a centre-back never tries one: as aiSkillKeen)
-    const d=C.presser; if(!d||keepers.includes(d)||p.skill||p.skillCd>0||p.stamina<0.25||C.prD<2.5*OBM||C.prD>11*OBM||C.atk*(d.x-p.x)<0.5*OBM) return null;
-    const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999))), vp=Math.hypot(p.vx||0,p.vy||0);
+    const d=C.presser; if(!d||keepers.includes(d)||p.skill||p.skillCd>0||p.stamina<0.25||C.prD<AI_KR_NEAR*OBM||C.prD>11*OBM||C.atk*(d.x-p.x)<0.5*OBM) return null;
+    const k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999)));
     let best=null;
-    for(const side of [-1,1]) for(const Y of AI_KR_SIDE) for(const L of AI_KR_LEN){
-      const tx=clamp(d.x+C.atk*L*OBM,AI_KR_IN*OBM,FW-AI_KR_IN*OBM), ty=d.y+side*Y*OBM;
-      if(ty<AI_KR_IN*OBM||ty>FH-AI_KR_IN*OBM||C.atk*(tx-p.x)<6*OBM) continue;
-      const bx=tx-ball.x, by=ty-ball.y, bl=Math.hypot(bx,by)||1, ux=bx/bl, uy=by/bl, along=(d.x-ball.x)*ux+(d.y-ball.y)*uy;
-      if(along>0){ const gap=along*(1-vp/(bl*k)), ex=clamp((gap-26)/70,0,1);   // (how far it'll have got from him as it goes by the man)
-        const need=winReachR(d)*((0.45+0.55*interceptReachOf(d))*cpu(d).reach+1.1*ex)+ball.r+4;
-        if(Math.abs((d.x-ball.x)*uy-(d.y-ball.y)*ux)<need) continue; }
-      const sl=bl*AI_KR_SHORT, sx=ball.x+ux*sl, sy=ball.y+uy*sl;          // (where it stops)
-      let cut=false; for(const f of AI_KR_PATH){ const px=ball.x+ux*sl*f, py=ball.y+uy*sl*f, tb=P.skCutT.val-Math.log(1-f)/k;
-        for(const o of C.opps) if(obChaseT(o,px,py,winReachR(o)*1.5)<tb){ cut=true; break; } if(cut) break; }
+    for(const side of [-1,1]) for(const A of AI_KR_ANG){
+      const a=A*Math.PI/180, K=knockStop(p,C.atk*Math.cos(a),side*Math.sin(a)), ux=K.d.x, uy=K.d.y, sx=K.x, sy=K.y, sl=Math.hypot(sx-ball.x,sy-ball.y);
+      if(sx<AI_KR_IN*OBM||sx>FW-AI_KR_IN*OBM||sy<AI_KR_IN*OBM||sy>FH-AI_KR_IN*OBM) continue;
+      if(C.atk*(sx-d.x-(d.vx||0)*AI_KR_REACT)<AI_KR_PAST*OBM) continue;   // (not past where he'll be: a knock into him)
+      if(krClear(p,d,K)<0) continue;                                    // (v329: he'd get a foot to it as it goes by him)
+      // none of theirs could cut across and meet it on its way: points along it (AI_KR_PATH), and when it gets to each
+      let cut=false; for(const f of AI_KR_PATH){ const px=K.x0+ux*K.L*f, py=K.y0+uy*K.L*f, tb=K.T-Math.log(1-f)/k;
+        for(const o of C.opps) if(o!==d&&obChaseT(o,px,py,winReachR(o)*1.5)<tb){ cut=true; break; } if(cut) break; }
       if(cut) continue;
-      const tA=obChaseT(p,sx,sy,25,P.skCutT.val);
+      const tA=obChaseT(p,sx,sy,25,K.T);
       let tO=9; for(const o of C.opps){ const q=obChaseT(o,sx,sy,25); if(q<tO) tO=q; }
       const m=tO-tA; if(m<AI_KR_MIN) continue;
       const pk=clamp(AI_KR_ODDS[0]+AI_KR_ODDS[1]*m,0.1,0.9)*statLerp(statOf(p,'dribbling',P.dribbling.val),0.85,1)*statLerp(statOf(d,'defIQ',P.defIQ.val),1.3,0.7);   // (v322: a man who reads it sees it coming -- 1 for an average one)
-      let v=obVal(p.team,tx,ty)*obRoom(obNearAt(C.opps,tx,ty,tA,C.atk));
-      const X=obCrossAt(C,tx,ty), sv=obXg0(tx,ty,C.gx)*(0.3+0.7*obLaneAt(C,p.team,tx,ty))*obFinish(C,tx,ty)*0.85;
-      v=Math.max(v,sv,X?X.P*X.v:0); v=C.vHere+(v-C.vHere)*C.M.takeOn; v+=obGain(C,tx);
+      let v=obVal(p.team,sx,sy)*obRoom(obNearAt(C.opps,sx,sy,tA,C.atk));
+      const X=obCrossAt(C,sx,sy), sv=obXg0(sx,sy,C.gx)*(0.3+0.7*obLaneAt(C,p.team,sx,sy))*obFinish(C,sx,sy)*0.85;
+      v=Math.max(v,sv,X?X.P*X.v:0); v=C.vHere+(v-C.vHere)*C.M.takeOn; v+=obGain(C,sx);
       const ev=pk*v-(1-pk)*C.lossHere;
-      if(!best||ev>best.ev) best={kind:'knockrun', key:'r', who:d, side, tx, ty, ux, uy, L:sl, tA, m, P:pk, v, loss:C.lossHere, ev, rel:true};
+      if(!best||ev>best.ev) best={kind:'knockrun', key:'r', who:d, side, tx:sx, ty:sy, ux, uy, L:sl, tA, m, P:pk, v, loss:C.lossHere, ev, rel:true};
     }
     return best;
   }
@@ -13292,11 +13327,11 @@
       lastGrade='CROSS'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.0;
       return steer(p,p.x,p.y,0.2);
     }
-    if(o.kind==='knockrun'){                                            // (v322: knocked past him -- its line and weight as true as his Dribbling -- and after it)
-      const dr=statOf(p,'dribbling',P.dribbling.val), k=3.2*Math.log(1/(1-clamp(P.friction.val,0.001,0.999)));
-      const a=Math.atan2(o.uy,o.ux)+obGauss()*statLerp(dr,6,1.5)*Math.PI/180, wt=Math.max(0.7,1+obGauss()*statLerp(dr,0.15,0.04));
+    if(o.kind==='knockrun'){                                            // (v322: knocked past him -- its line as true as his Dribbling -- and after it)
+      const dr=statOf(p,'dribbling',P.dribbling.val);
+      const a=Math.atan2(o.uy,o.ux)+obGauss()*statLerp(dr,6,1.5)*Math.PI/180;
       ob.done=true;
-      if(aiSkillMove(p,o.who,o.side,C,true,'knock',{d:{x:Math.cos(a),y:Math.sin(a)},v:o.L*k*wt,grace:o.tA+0.6})) return {ix:0,iy:0};
+      if(aiSkillMove(p,o.who,o.side,C,true,'knock',{d:{x:Math.cos(a),y:Math.sin(a)},grace:o.tA+0.6})) return {ix:0,iy:0};   // (v329: no weight of its own -- the player's knock-on's)
       return steer(p,o.tx,o.ty);
     }
     obClearBall(p,o.tx,o.ty); ob.done=true;                           // (clear)
