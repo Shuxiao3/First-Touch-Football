@@ -66,7 +66,7 @@ ok(s0 && s1 && b1 === '9 lit' && set5(L1) === set5(L0) && rest(L1) === rest(L0),
    'the bench\'s fourth dragged onto its first: the man he lands on lit while he\'s carried -- and the bench stays best first (v265: it\'s sorted by rating), the same five');
 // (v311 to v312: the bench and the men not taken were one list or the other -- BENCH, NOT TAKEN -- a row carried over the
 // other opening it. v313: SQUAD has both side by side in one strip, so one not taken goes on the bench in a plain drag)
-const list = async () => { if(!(await page.$('#bpBody .shSeg2 [data-v="squad"].lit'))){ await page.click('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(100); } };
+const list = async () => {};   // (v315: the dock the squad alone, no SQUAD / PLAN switch)
 await list(); const b2 = await drag(14, 10); let L2 = await lu(); const s2 = await best();
 ok(s2 && b2 === '10 lit' && L2.bench.slice(0, 5).includes(L1.bench[5]) && L2.bench.slice(5).includes(L1.bench[1]) && L2.bench.length === L1.bench.length,
    'the first not taken carried along SQUAD\'s strip onto the bench\'s second (v313): lit while he\'s held, and put down they change places (he\'s on the bench, the other not taken), each where his rating puts him (' + JSON.stringify(b2) + ')');
@@ -78,7 +78,7 @@ let r = await K(`(()=>{ const d=CAREER.data, R=d.roster, l=ensureLineup(d), s=R[
   const l2=ensureLineup(d), nine=[l2.gk,...l2.atk].map(i=>R[i]), bench=l2.bench.slice(0,BENCH_N).map(i=>R[i]), rest=l2.bench.slice(BENCH_N).map(i=>R[i]);
   window.HURT=[s.id,b.id]; mgSave(d); return { nine:nine.some(p=>p.inj), bench:bench.some(p=>p.inj), rest:rest.filter(p=>p.inj).length, s:rest.includes(s), b:rest.includes(b), news:mgFitXI(d).length }; })()`);
 ok(!r.nine && !r.bench && r.rest === 2 && r.s && r.b, 'a man hurt in the nine and one on the bench: both out by themselves, among the men not taken, the best fits in their places (' + JSON.stringify(r) + ')');
-await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
+await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
 await list('rest'); const hurtK = await page.evaluate(() => [...document.querySelectorAll('#bpBody .selRow.inj')].map(e => +e.dataset.k));
    // (v274: no pages: the drag brings his bar into view)
 const before = await lu(); const red = await drag(hurtK[0], 2); const after = await lu();

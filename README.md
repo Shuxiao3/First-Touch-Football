@@ -653,6 +653,28 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE TEAM SHEET FOR YOUR MEN, TACTICS FOR THE PLAN; FORMATIONS THAT FIT (v315).**
+  - **Two tabs: TEAM SHEET and TACTICS.** The Team sheet is your men alone: the nine on the pitch, and under it the bench
+    and the men not taken in one strip (no SQUAD / PLAN switch). The Instructions tab is now TACTICS, and under its pitch,
+    on the side the card leaves free, are SHAPE, WIDTH, STYLE and QUICK SUBS. SHAPE and WIDTH are the ones for the side
+    the card shows (WITH BALL or WITHOUT), and the Team sheet shows the nine for that side too. QUICK SUBS pops up the
+    three; + ADD takes you to the Team sheet to tap the two men, then brings you back.
+  - **The card slides.** Flipping WITH BALL / WITHOUT slides the card across to the other half, eased, and the chips fade
+    in on the free side.
+  - **Fewer instructions.** ENGAGE WITH is gone, here and in a match: it comes with the style (a COUNTER-ATTACK engages
+    with the midfield, every other style with the forwards). FORWARDS is DEFEND THE LINE or PRESS UP; CONSERVE is gone, a
+    saved one goes back to the style's own, and Paris Eiffel now defend the line. No N CHANGED count, BACK TO USUAL or
+    note on the screen; a changed row still has its dot.
+  - **The lines' field.** In the card under its rows: the whole pitch small, each line on it with a handle. Drag a handle,
+    or tap the strip to bring the nearer line there. It reaches the stretch the card covers on the pitch, shaded on the
+    strip. On a short screen (370 px high or less) the card's rows sit a little tighter, so the five rows and the lines'
+    field fit with nothing to scroll.
+  - **A quick sub's pop-up:** one row of switches on top, EITHER / BOTH (greyed unless both whens are on) and AUTO; then
+    HIS STAMINA UNDER and THE MATCH PAST, each with a switch in place of ON / OFF.
+  - **A man's card** has no 65 and 85 marks on its fitness bar.
+  - **Formations fit.** A man's rating badge counts as part of him now: a line too tall for the pitch is staggered, and a
+    man still touching another moves sideways, so no badge sits on the plate of the man above. Every shape, with the ball
+    and without, at seven phone sizes.
 - **CUT A MAN FROM CONTRACTS; QUICK SUBS ON SWITCHES (v314).**
   - **CUT on the Squad's Contracts tab.** Pick a man and his panel has SELL, CUT (red) and NEW DEAL at its foot. CUT
     asks first ("Cut him? Paying off his contract costs ..."), then he's gone, half what's left on his deal paid off, as
@@ -4428,6 +4450,23 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v315: TACTICS, the plan's chips, the card's rail, the pitch fit.** MG_BLDGS.plan.tabs ['Team sheet','Tactics'];
+  paintBuilding renders mgInsTab for 'Tactics'. mgSheetTab's dock is .shDock > .shDockW > .shDockL alone (no .shSeg2;
+  MGUI.shDock unused). shPlanHtml(d,ph,qm): .shPlan (absolute, bottom 6, 70 high, z 7, opposite .shSheet) > .shChips,
+  2 x 2: SHAPE, WIDTH, STYLE drops (tbMenuHtml) and QUICK SUBS (shqs, or ✕ STOP in qpMode). shQsPopHtml(d,qm): qpPopHtml
+  for MGUI.qpEdit, else the three (MGUI.shQs), on either tab. qpat on Tactics sets MGUI.qpFrom and curTab.plan 'Team
+  sheet'; gpSelTap's pairing and qpmode's STOP go back to it; a tab tap clears it. .shRail sits in .shSheet after
+  .shShRows (36 high, inset edge), .shRlTg centred on the strip (translate(var(--tx),-50%)); shInsDraw's shade and
+  spacing and the drag IIFE's rAt unchanged. shSheetSlide fades .shPlan in. TI_OPTS.eng.ph 'style' (no row; tiClean
+  keeps the style's); aline opts line / press (tiClean drops a stored conserve to the style's); Paris Eiffel aline
+  'line'; the engine's conserve paths unreachable. mgInsTab: no .shStrip, count, .shTipBox or SH_LNOTE; case 'tiusual'
+  gone. qpPopHtml: a .gpTogs row (.gpBoth, its .two switch disabled unless both whens; .gpAuto), then switch rows for st
+  and mn (.gpTog gone). shCardHtml's .shFitBar has no <u> marks. shPitchFit: gy=h+up+2 (the badge counted), a line too
+  tall staggered (line mode), then x mode pushes sideways; the size steps down while worst>=.5 or a man moved more than
+  h*.4 (.35 before); tiles carry data-ln. @media (max-height:370px): .shShRows gap 2, .shTi gap 1, .shTiL 11 high,
+  .shOpts / .shOpt 20 high (rows 186 of 186 at 844x340, 175 of 175 at 852x329). Tests: manager-sheet (the tabs, the four chips, + ADD over and back, the rail
+  in the card, the slide), classic-qsubs, classic-tactics, classic-ui (every shape both ways; apartTiles' fill: COMPACT already reaching strip to foot on a short pitch), classic-teamins (ENGAGE
+  WITH by the style), classic-clubs (Paris), classic-copies, manager-pages, -career, -select, -touch.
 - **v314: CUT, and the quick sub pop-up's switches.** sqSum's foot is .sqFoot.cut (1fr 1fr 1.4fr, 6 apart): SELL,
   button.tplBtn.warn[data-mg=release][data-cut=1] CUT (the red of .mgBtn.warn, its ic close), NEW DEAL. mgAct 'release'
   reads ds.cut for its words ("Cut X?", yes 'Cut', "has been cut."); the checks (mgCanLose) and the cost (mgReleaseCost,

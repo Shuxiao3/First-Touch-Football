@@ -365,17 +365,16 @@ ok(r.pre === '{"club":4,"train":4,"physio":0,"market":1,"scouting":2,"academy":3
 const clubLv = await page.evaluate(() => { const d = __MG.d, c = d.lv.club; d.lv.club = 1; d.lv.train = 1; __MG.mgSave(d); return c; });   // (v285: the training pitch's level the clubhouse's -- the shed's for level 1)
 const tl1 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v311: the shape on its Team sheet, v285-v310 its Tactics)
-const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
-  if(!(await page.$('#bpBody .shSeg2 [data-v="plan"].lit'))){ await page.click('#bpBody .shSeg2 [data-v="plan"]'); await page.waitForTimeout(60); }   // (v313: the chips under PLAN)
+const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);   // (v315: the plan's chips under TACTICS' pitch; v313-v314 the Team sheet dock's PLAN)
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); o.forms = await page.$$eval('#bpBody .formBtn.locked, #bpBody .formBtn[disabled]', ns => ns.map(n => n.dataset.cform)); o.open = await page.$$eval('#bpBody .formBtn:not([disabled])', ns => ns.length);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
   await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60); o.styles = await page.$$eval('#bpBody .tbOpt.locked, #bpBody .tbOpt[disabled]', ns => ns.length);
   o.free = await page.$$eval('#bpBody .tbOpt:not(.locked)', ns => ns.map(n => n.textContent).join()); await page.click('#bpBody [data-tdrop="style"]'); await page.waitForTimeout(60);
-  await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80);   // (v311: the team's instructions their own tab, with the ball and without it side by side; v112 the team's)
+  await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);   // (v311: the team's instructions their own tab, v315 TACTICS; v112 the team's)
   o.instr = await page.$$eval('#bpBody .shI .shTi', ns => ns.map(n => (n.querySelector('.locked') ? 'locked ' : '') + n.querySelector('.shTiL').textContent).join(', '));
   return o; };
 const l1 = await locks(), nForms = await page.evaluate(() => Object.keys(__MG.FORMS).length);
-await page.evaluate(c => { const d = __MG.d; d.lv.club = c; __MG.mgSave(d); }, clubLv); await page.click('#bldgPanel .bpTab:text-is("Instructions")'); await page.waitForTimeout(80);
+await page.evaluate(c => { const d = __MG.d; d.lv.club = c; __MG.mgSave(d); }, clubLv); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
 const l4 = await locks(), tl4 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 info('training locks: ' + JSON.stringify({ l1, l4, nForms }));
@@ -401,7 +400,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
 const selLu = () => page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), id = i => d.roster[i].id; return { gk: id(l.gk), atk: l.atk.map(id), def: l.def.map(id), bench: l.bench.map(id) }; });
 const selAt = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: the nine on the pitch, the rest in the dock under it)
-const showFor = async k => { if(k < 9 || await page.$('#bpBody .shSeg2 [data-v="squad"].lit')) return; await page.click('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(60); };   // (v313: SQUAD -- the bench and the men not taken in one strip)
+const showFor = async k => {};   // (v315: the dock the squad alone -- the bench and the men not taken in one strip; v313-v314 SQUAD, switched to)
 // where a man's tile is, and whether it's off either end of the dock's strip (it scrolls sideways)
 const tileAt = k => page.$eval(selAt(k), e => { const r = e.getBoundingClientRect(), L = e.closest('.shDockL'), lr = L && L.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, lf: !!lr && r.left < lr.left - 1, rt: !!lr && r.right > lr.right + 1, ll: lr && lr.left, lr: lr && lr.right, ly: lr && lr.top + lr.height / 2 }; });

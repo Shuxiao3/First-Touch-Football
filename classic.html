@@ -2824,6 +2824,8 @@
   #bpBody .shI .shTi.off{ cursor:default; } #bpBody .shI .shTi.off .shOpts{ opacity:.4; } #bpBody .shI .shOpt:disabled{ cursor:default; }
   #bpBody .shI .shOpt.st{ flex:0 0 40px; font-size:15px; background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); } #bpBody .shI .shOpt.st:disabled{ opacity:.45; }
   #bpBody .shI .shOptV{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; border-radius:var(--rS); background:var(--win); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  /* (v315) a short screen: the card's rows a little tighter, so the five and the lines' field fit with nothing to scroll */
+  @media (max-height:370px){ #bpBody .shI .shShRows{ gap:2px; } #bpBody .shI .shTi{ gap:1px; } #bpBody .shI .shTiL{ height:11px; } #bpBody .shI .shOpts, #bpBody .shI .shOpt{ height:20px; } }
   /* a man's tile, on the pitch (pc: standing on his spot, his shadow at his feet) and in the dock (bn) -- the same inside;
      not under #bpBody, so the copy that follows a finger keeps its looks */
   .selRow.shTile{ box-sizing:border-box; min-height:0; margin:0; border-radius:var(--r); background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rimLo); color:var(--ink);

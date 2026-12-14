@@ -52,16 +52,16 @@ await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .
 // (v311: GAMEPLAN's TEAM SHEET -- the nine a row each, THE BENCH or NOT TAKEN beside them, and on the right the shape small
 // with WITH BALL / WITHOUT, BEST 9 and SHAPE, WIDTH and STYLE, each ‹ value › with its menu on the value; the team's
 // instructions a tab of their own, INSTRUCTIONS. v285-v310 TACTICS in three columns, BEST 9 on SELECTION)
-// (v313) the Team sheet's dock: SQUAD (the bench and the men not taken) or PLAN (the chips) -- the chips wanted here
-const plan = async () => { const b = await page.$('#bpBody .shSeg2 [data-mg="shdock"][data-v="plan"]:not(.lit)'); if(b){ await b.click(); await page.waitForTimeout(80); } };
-const tab = async t => { if(!(await page.$(`#bpTabs .bpTab.on[data-tab="${t}"]`))){ await page.click(`#bpTabs .bpTab[data-tab="${t}"]`); await page.waitForTimeout(100); } if(t === 'Team sheet') await plan(); };
+// (v315) the plan's chips under the pitch on TACTICS (v313-v314 the Team sheet dock's PLAN), the Team sheet the men alone
+const tab = async t => { if(!(await page.$(`#bpTabs .bpTab.on[data-tab="${t}"]`))){ await page.click(`#bpTabs .bpTab[data-tab="${t}"]`); await page.waitForTimeout(100); } };
+const plan = () => tab('Tactics');
 // the shape, the width and the style: a menu on each one's value -- open one, pick from it (it closes)
-const menu = async k => { await tab('Team sheet'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
+const menu = async k => { await tab('Tactics'); if(!(await page.$(`#bpBody [data-tdrop="${k}"].on`))){ await page.click(`#bpBody [data-tdrop="${k}"]`); await page.waitForTimeout(60); } };
 const shut = async () => { if(await page.$('#bpBody [data-tdrop].on')){ await page.click('#bpBody [data-tdrop].on'); await page.waitForTimeout(60); } };
-// (v312) WITH THE BALL or WITHOUT: the SHOWING chip says which, and a tap shows the other
+// (v312) WITH THE BALL or WITHOUT: v315 the card's WITH BALL / WITHOUT on TACTICS (v312-v314 the SHOWING chip)
 const phase = async v => { await plan(); if(await page.$(`#bpBody [data-ctphase="${v}"]`)){ await page.click(`#bpBody [data-ctphase="${v}"]`); await page.waitForTimeout(80); } };
 const pick = async (k, sel) => { await menu(k); await page.click('#bpBody ' + sel); await page.waitForTimeout(80); };
-await plan(); ok(/WITH BALL/.test(await page.textContent('#bpBody .shCh[data-ctphase="def"]')), 'SHOWING: WITH BALL, a tap for WITHOUT (v312: a chip in the dock; v313: on its PLAN)');
+await plan(); ok(/WITH BALL/.test(await page.textContent('#bpBody .shShSeg .tplSegB.lit')) && !(await page.$('#bpBody .shCh[data-ctphase]')), 'WITH BALL lit on the card, a tap for WITHOUT (v315: no SHOWING chip; v312 a chip in the dock, v313 on its PLAN)');
 await menu('form');
 ok(!(await page.isDisabled('#bpBody [data-cform="3-1-3-1"]')), 'with the ball, 3-1-3-1 can be picked');
 ok((await page.$$('#bpBody [data-cform]')).length === 16 && !(await page.$('#bpBody [data-cform="5-2-1"]')) && !(await page.$('#bpBody [data-cform="2-3-3"]')), 'sixteen shapes (v213: five of them copies), none with five or two at the back (v126: 5-2-1 and 5-1-2 gone; v127: 2-3-3 and 2-4-2)');
@@ -112,7 +112,7 @@ async function drag(a, b, peek){ const p = await centre(a), q = await centre(b);
 
 // anyone anywhere: the keeper out, a defender in goal (v311: his row dragged onto the keeper's; the tactics pitch's men before)
 const gkBefore = d.lineup.gk, field = d.lineup.atk[0];
-await phase('atk');
+await phase('atk'); await tab('Team sheet');
 ok(!(await page.$('[data-imove]')), 'no MOVE button: a man is moved by dragging him onto another (v311; v312 on the pitch)');
 await drag('#bpBody .shTile[data-k="1"]', '#bpBody .shTile[data-k="0"]');
 d = await save();
@@ -141,7 +141,7 @@ const setTi = async (k, v) => { const b = await page.$(`#bpBody .shI .shOpt[data
   return !!(await page.$(`#bpBody .shI .shOpt.on[data-cti="${k}"][data-v="${v}"]`)); };
 let lu = d.lineup;
 const sheetTi = await page.$$eval('#bpBody .shTi, #bpBody .tiPitch, #bpBody .shSheet', ns => ns.length);
-await tab('Instructions');
+await tab('Tactics');
 let pn = await panel();
 info('with the ball: ' + (pn && pn.rows.join(', ') + ' (shut: ' + pn.off.join(', ') + ') -- ' + pn.on.join(' ')));
 ok(pn && pn.head === 'INSTRUCTIONS' && pn.seg === 'WITH BALL' && pn.ph === 'atk' && pn.dots === 9 && !pn.men && !pn.best && !sheetTi
@@ -174,14 +174,14 @@ ok(String(pn.rail) === String(pn.tags) && !pn.gone, 'v315: no note under the pit
 // back on the Team sheet a man tapped: his card pops up over it (the instructions on their own tab, as they were)
 await tab('Team sheet'); await page.click('#bpBody .shTile[data-k="5"]'); await page.waitForTimeout(80);
 const cardUp = !!(await page.$('#bpBody .shPop .shCard')); await page.click('#bpBody .shCard .shX'); await page.waitForTimeout(60);
-await tab('Instructions'); pn = await panel();
+await tab('Tactics'); pn = await panel();
 ok(cardUp && pn && pn.on.includes('dline=trap') && pn.on.includes('dtk=front'), 'a man tapped on the Team sheet: his card; back on INSTRUCTIONS the same set, the team\'s -- ' + (pn && pn.on.join(' ')));
 d = await save();
 const tiKeep = d.ti;
 ok(tiKeep.eng === 'fwd' && tiKeep.dline === 'trap' && tiKeep.dtk === 'front' && tiKeep.mtk === 'tackle' && tiKeep.aline === 'press' && tiKeep.wmove === 'feet' && tiKeep.dover === 'build' && !('build' in tiKeep) && !['druns', 'mruns', 'aruns', 'wide'].some(k => k in tiKeep),
   'kept with the career (v315: ENGAGE WITH the style\'s, GEGENPRESS\'s forwards), and none of the old with-the-ball settings among it: ' + JSON.stringify(tiKeep));
 const posRi = { st: lu.atk[5], cb: lu.def[0], cm: lu.def[4] };
-await tab('Team sheet'); await phase('atk');   // (back to the shape with the ball)
+await phase('atk'); await tab('Team sheet');   // (back to the shape with the ball)
 
 // two of the nine swapped (v311: on the Team sheet -- his row carried onto the other's, and while it's carried the other
 // rows show what he'd be worth at each man's spot. The tactics pitch's drag before)

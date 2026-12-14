@@ -41,7 +41,7 @@ await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeou
 const row = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: a man's tile, on the pitch or in the dock)
 const nb = await K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return Math.min(L.length,1+lu.atk.length+BENCH_N); })()`);
 const listOf = k => k >= nb ? 'rest' : 'bench';
-const showList = async k => { if(k < 9 || await page.$('#bpBody .shSeg2 [data-v="squad"].lit')) return; await page.tap('#bpBody .shSeg2 [data-v="squad"]'); await page.waitForTimeout(100); };
+const showList = async k => {};   // (v315: the dock the squad alone; v313-v314 SQUAD, switched to)
 const cdp = await ctx.newCDPSession(page), finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 4 }] });
 const mid = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
 const glide = async (a, b, n = 6) => { for(let i = 1; i <= n; i++){ await finger('touchMove', a.x + (b.x - a.x) * i / n, a.y + (b.y - a.y) * i / n); await page.waitForTimeout(16); } };
