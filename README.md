@@ -653,7 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
-- **THE COMPUTER'S KNOCK-ON GOES ROUND YOUR MAN (v330).** One of theirs knocks it past your man only on the side your man
+- **THE COMPUTER KNOCKS IT ROUND YOUR MAN (v331).** With your man straight in his path, close and coming at him, one of
+  theirs now knocks it round him at a sharp angle and runs on to it, as you would, whenever he'd get there first, and he
+  chances it with a smaller lead than before. Still no further than your knock-on (5 to 8 m), and not with your man
+  close enough to poke it off his foot. Running straight at one defender in 12 breaks he knocked it 5 times: 3 went
+  clean and each ended in a goal; your man got a toe to the other 2 and won one. In v330 he never knocked it there.
+- **THE COMPUTER'S KNOCK-ON KEEPS CLEAR OF YOUR MAN (v330).** One of theirs knocks it past your man only on the side your man
   isn't on, and only with him far enough off that he can't poke it off his foot as it's struck. Before, he'd knock it
   straight past a man in his path, and in breaks played out in the game your man got a toe to it and had it 3 times in 5.
   Straight at a man he carries it or shields it instead.
@@ -4679,6 +4684,13 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v331: round him.** AI_KR_ANG to 85. krClear's late loop (AI_KR_CLOSE) gives way to krRace(p, d, K): along the roll,
+  the first t the man is on it (obChaseT(d, b(t), winReachR + ball.r, AI_KR_REACT)) against the first t ours is (the
+  ball slowed to runSpeedOf, obChaseT(p, b(t), 25, K.T)); ours first by AI_KR_RACE (0.1 s); a man sliding, 9. AI_KR_PAST
+  (1.5 m beyond him) gives way to AI_KR_ROUND: the stop at most 2.5 m short of where he'll be after AI_KR_REACT.
+  AI_KR_MIN 0.2 to 0.1. Probe (BRK, ai, R, 12 a scene): straight 5 knocks, 3 clean (all goals), 2 touched (1 lost); goals
+  6 against v330's 1. Tests: classic-aimoves (7 m off in his path, charging: round him at 85 degrees, his again; 3.5 m
+  off in his path, or standing 10 m off: off; with cover: square at most).
 - **v330: the knock-on's early reach.** krClear also runs t from 0 to AI_KR_REACT: the ball (at his feet till T, then
   rolling) against where the man is carrying on to (d + v t), with his full reach, winReachR + ball.r; under 0, no knock.
   So it goes past him on his open side or not at all. In 36 breaks (probe, BRK, ai, R) v329 knocked 5 times and ours had
