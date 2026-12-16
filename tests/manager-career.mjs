@@ -80,9 +80,27 @@ await page.click('#mgGo');
 await page.click('#mgrMaker [data-mm="pri"][data-c="#1d4fa3"]'); await page.click('#mgrMaker [data-mm="sec"][data-c="#f2d23c"]');
 await page.click('#mgGo');
 ok(/^Next/i.test(await page.textContent('#mgGo')) && (await page.getAttribute('#mgGo', 'data-mm')) === 'next' && await page.isDisabled('#mgrMaker [data-mm="tab"][data-t="form"]'), 'v282: on CREST the button is NEXT, FORMATION still locked');
-const crestTo = async (k, want) => { for(let i = 0; i < 12; i++){ const v = await page.$$eval('#mgrMaker .mkCrVal', ns => ns.map(n => n.textContent));
-  if(v[{ s: 0, p: 1, e: 2 }[k]] === want) return true; await page.click(`#mgrMaker [data-mm="cr"][data-k="${k}"][data-d="1"]`); } return false; };
-ok(await crestTo('s', 'ROUND') && await crestTo('p', 'HOOPS') && await crestTo('e', 'CROWN'), 'the crest: round, hooped, a crown (v332: no star)');
+// (v333) the crest as the master sheet makes one, a tab for each part: SHAPE (a shield or a roundel, its trim), MIDDLE (a
+// pattern or an emblem, the emblems by theme), COLOURS
+const cycTo = async (a, k, want) => { for(let i = 0; i < 16; i++){ if((await page.textContent('#mgrMaker .mkL .mkCrVal')) === want) return true;
+  await page.click(`#mgrMaker [data-mm="${a}"]${k ? `[data-k="${k}"]` : ''}[data-d="1"]`); } return false; };
+{ const tabs = await page.$$eval('#mgrMaker .mkSub', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')).join(' '));
+  ok(tabs === 'SHAPE* MIDDLE COLOURS', 'v333: the crest step\'s three tabs, SHAPE first: ' + tabs); }
+await page.click('#mgrMaker [data-mm="ct"][data-v="roundel"]');
+ok(await cycTo('cr', 'ring', 'ROPE'), 'v333: a roundel, its ring ROPE');
+await page.click('#mgrMaker [data-mm="ct"][data-v="shield"]');
+ok(await cycTo('cr', 's', 'FRENCH'), 'v333: back to a shield, FRENCH (thirteen shields)');
+await page.click('#mgrMaker [data-mm="ctrim"][data-v="gold"]'); await page.click('#mgrMaker [data-mm="ctog"][data-k="inner"]');
+await page.click('#mgrMaker [data-mm="ctab"][data-t="mid"]'); await page.click('#mgrMaker [data-mm="cmid"][data-v="pattern"]');
+ok(await page.$$eval('#mgrMaker .mkPats .formBtn', ns => ns.length) === 16, 'v333: sixteen patterns to pick from');
+await page.click('#mgrMaker [data-mm="cpat"][data-n="HOOPS"]');
+await page.click('#mgrMaker [data-mm="cmid"][data-v="emblem"]');
+ok(await cycTo('cth', '', 'LAND ANIMALS'), 'v333: the emblems by theme, LAND ANIMALS');
+{ const n = await page.$$eval('#mgrMaker .mkEmb', ns => ns.map(b => b.dataset.n).join(','));
+  ok(n === 'BEE,LION,WOLF,BEAR,BULL,RAM,STAG,TIGER,BADGER,ELEPHANT,GOAT,HOUND', 'v333: its twelve emblems, each a button with the emblem on it: ' + n); }
+await page.click('#mgrMaker [data-mm="cemb"][data-n="LION"]');
+ok((await page.textContent('#mkCrCap')) === 'FRENCH · LION', 'v333: under the crest, what it is: ' + await page.textContent('#mkCrCap'));
+await page.click('#mgrMaker [data-mm="ctab"][data-t="cols"]');
 await page.click('#mgrMaker [data-mm="part"][data-i="2"]'); await page.click('#mgrMaker [data-mm="crc"][data-c="#ffb43c"]');
 await page.click('#mgGo');   // (v282: on to FORMATION, the last step -- 3-3-2 unless you pick another; manager-formation.mjs picks others)
 { const r = await page.evaluate(() => ({ tab: (document.querySelector('#mgrMaker .mkTab.on')||{}).dataset.t, on: [...document.querySelectorAll('#mgrMaker .mkForms .formBtn.on')].map(b => b.dataset.f), n: document.querySelectorAll('#mgrMaker .mkForms .formBtn').length,
@@ -96,15 +114,19 @@ ok(d.kind === 'manager' && d.manager.name === 'Sam Okafor' && d.clubName === 'Fe
 ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
 { const me = d.world.clubs[d.clubId], cr = me.crest || {};
   ok(me.code === 'FMR' && d.clubCode === 'FMR' && Object.values(d.world.clubs).filter(c => c.code === 'FMR').length === 1, 'your club is FMR, and no other club is');
-  ok(cr.s === 1 && cr.p === 3 && cr.e === 2 && String(cr.c) === '#1d4fa3,#f2d23c,#ffb43c' && cr.l === 'F' && cr.ev === 2, 'your crest as you made it: ' + JSON.stringify(cr));
-  // (v332) a crest saved before the four emblems went counted in the old list of ten: the old TREE (6) loads as a BALL,
-  // the old CROWN (3) and BOLT (8) as themselves in the list of six; one made since is left alone
-  const mv = await page.evaluate(() => { const M = __MG, out = {};
-    for(const [k, e, ev] of [['tree', 6], ['crown', 3], ['bolt', 8], ['star', 2], ['new', 2, 2]]){
-      const c = JSON.parse(JSON.stringify(M.d)); c.world.clubs[c.clubId].crest = Object.assign({}, c.world.clubs[c.clubId].crest, { e }, ev ? { ev } : {});
-      if(!ev) delete c.world.clubs[c.clubId].crest.ev; M.mgMigrate(c); const r = c.world.clubs[c.clubId].crest; out[k] = r.e + '/' + r.ev; }
+  ok(cr.t === 'shield' && cr.s === 'FRENCH' && cr.ring === 'ROPE' && JSON.stringify(cr.mid) === '{"k":"emblem","n":"LION"}' && cr.trim === 'gold' && cr.inner === true && cr.thick === false
+    && String(cr.c) === '#1d4fa3,#f2d23c,#ffb43c' && cr.v === 3, 'v333: your crest as you made it: ' + JSON.stringify(cr));
+  // (v333) a crest saved before then (a shape, a pattern AND an emblem, by number) becomes one of the sheet's: the emblem
+  // kept if it had one, its colour the secondary; else the pattern; a LETTER dropped; BLOCK a TOMBSTONE. (v332's move of
+  // an emblem counted in the old list of ten still comes first: the old TREE, 6, a BALL.) One made since is left alone.
+  const mv = await page.evaluate(() => { const M = __MG, out = {}, C = ['#111111', '#222222', '#333333'];
+    for(const [k, o] of [['crown', { s: 1, p: 3, e: 2, ev: 2 }], ['tree', { s: 0, p: 0, e: 6 }], ['letter', { s: 2, p: 3, e: 5, ev: 2 }], ['block', { s: 3, p: 0, e: 0, ev: 2 }], ['new', null]]){
+      const c = JSON.parse(JSON.stringify(M.d)); if(o) c.world.clubs[c.clubId].crest = Object.assign({ c: C, l: 'F' }, o);
+      M.mgMigrate(c); const r = c.world.clubs[c.clubId].crest; out[k] = [r.t, r.s, r.mid.k, r.mid.n || '', r.c.join(' ').replace(/#/g, ''), r.v].join('/'); }
     return out; });
-  ok(JSON.stringify(mv) === '{"tree":"1/2","crown":"2/2","bolt":"4/2","star":"1/2","new":"2/2"}', 'v332: an old save\'s crest moved to the six emblems once (tree and star a ball, crown and bolt kept): ' + JSON.stringify(mv));
+  ok(JSON.stringify(mv) === '{"crown":"shield/ROUND/emblem/CROWN/111111 333333 222222/3","tree":"shield/SHIELD/emblem/BALL/111111 333333 222222/3",'
+    + '"letter":"shield/CLASSIC/pattern/HOOPS/111111 222222 333333/3","block":"shield/TOMBSTONE/none//111111 222222 333333/3","new":"shield/FRENCH/emblem/LION/1d4fa3 f2d23c ffb43c/3"}',
+    'v333: an old save\'s crest made one of the master sheet\'s, once: ' + JSON.stringify(mv));
   ok(/^data:image\/png/.test(await page.getAttribute('#chCrest', 'src')), 'and over the club\'s name in town'); }
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
 ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');

@@ -653,6 +653,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE NEW CRESTS (v333).** Every crest in the game is now drawn as the crest master sheet draws it: a shield or a
+  roundel (a white disc in a ring), a pattern or an emblem in the middle, a trim, and three colours. There are 13 shields,
+  3 rings, 16 patterns and 68 emblems in 11 themes, each drawn small (44 by 50) and big (90 by 102); the small one shows
+  where a crest is small on the screen (the scoreboard, the club's name in town) and the big one where it's large (the
+  next game, the full-time card, the match report, the career maker).
+  - The CREST step of a new career has three tabs. SHAPE: shield or roundel, which shield or ring, the trim (ink, gold,
+    silver or your tertiary colour), an inner ring, a thick trim. MIDDLE: none, a pattern (sixteen, four across) or an
+    emblem (the themes one at a time, each emblem a button with its picture). COLOURS: primary (the shield, or the ring),
+    secondary (the pattern or the emblem), tertiary (the ring's band, and the trim if you pick it).
+  - Under the crest it says what it is, such as FRENCH · LION.
+  - A career saved before keeps its crest as near as it can: its shape and colours, and its emblem if it had one (the
+    emblem's colour becomes the secondary), else its pattern. A letter is dropped, and the BLOCK shape becomes a TOMBSTONE.
+  - Every other club's crest is drawn again from its name and colours, so it looks new but is the same every time.
+  - The clubhouse's sign carries your crest brought down to its size.
 - **FOUR CREST EMBLEMS TAKEN OUT (v332).** The star, the tower, the tree and the bird are gone from the crest maker, as
   they are from the crest sheet: the emblems are now none, a ball, a crown, an anchor, a bolt and a letter. A career
   saved with one of the four keeps its crest with a ball in its place; every other emblem stays as it was. The other
@@ -4688,6 +4702,29 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v333: the master sheet's crests.** The old 16 x 18 crest (crestIn, crestPat, crestPixels, CREST_ICONS, CREST_FONT)
+  is gone. CREST_ART holds every part as the sheet's db has it (exported from the sheet with its live parts docs), small
+  and big, run-length coded a row at a time ("=" repeats the row above): 13 shields, 3 rings, 16 patterns (BORDER worked
+  out by borderRows), 68 emblems in CREST_EGRP's 11 themes. CREST_PX ports the sheet's coreIdx, fitMid, resample and
+  crestPx line for line (a check of 241 crests, small and big, against the sheet: every pixel the same). A crest is
+  {t, s, ring, mid:{k,n}, trim, thick, inner, c:[primary, secondary, tertiary], v:3}.
+  - crestNorm makes any crest one of these, in place: one without a type (v332's {s,p,e,c,l,ev}) goes through
+    crestTo332 first, then keeps its emblem (c becomes [c0, c2, c1]) or else its pattern; LETTER is dropped, BLOCK is
+    TOMBSTONE. mgMigrate runs it on every saved club's crest, crestFor on any club's, mgMakeClub on a copy of the one it's
+    given. Colours are made #rrggbb.
+  - crestURL(cr, big) caches a PNG of either size; crestShow/crestTag/crestSet pick small under 32 px wide and big from
+    32 up (the sheet's rule), pixelated where the screen has as many device pixels as the drawing, smooth where it has
+    fewer. Scoreboard 16, hub 24, maker scoreboard 15: small. Next game 36, half and full time 40, match report board 48,
+    maker 56 and its 90 x 102 canvas: big. crestDown(cr, w, h) brings the small one to the clubhouse's 8 x 9 or 16 x 18
+    (the colour most of each patch is, the ink edge left out, then a 1-cell ink edge).
+  - crestFor draws a computer club's from rng32(hashStr('crest3|' + name)): a roundel 28%, shield weights
+    [16,8,14,8,9,9,5,6,6,5,5,5,4], ring [5,3,3], a pattern 36%, an emblem 59% (BALL 5, TROPHY 2, the rest 1), none 5%,
+    trim [50,20,16,14], inner 30%, thick 20%; the tertiary whichever of gold, white, black and the secondary stands out
+    most from the other two.
+  - The maker (MM.ctab: shape, mid, cols; MM.theme; MM.lastPat and MM.lastEmb kept when you switch the middle) starts
+    from a random crest of the sheet's; crestEmbURL draws each emblem button in the middle's colour with a 1 px ink edge.
+  Tests: manager-career (the three tabs; a roundel with a ROPE ring, then a FRENCH shield, gold trim, inner ring; sixteen
+  patterns; LAND ANIMALS' twelve emblems; LION; the caption FRENCH · LION; the saved crest; five old crests made new).
 - **v332: six emblems.** CREST_EMBLEMS is NONE, BALL, CROWN, ANCHOR, BOLT, LETTER (STAR, TOWER, TREE, BIRD and their
   CREST_ICONS out). A crest made since carries ev:2; mgMigrate runs crestTo332 on every saved club's crest without it,
   moving e by CREST_OLD_E ([0,1,1,2,1,3,1,1,4,5]: the four to BALL). crestFor's emblem weights [5,18,14,12,10,18].
