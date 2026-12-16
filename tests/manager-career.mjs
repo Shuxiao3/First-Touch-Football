@@ -82,7 +82,7 @@ await page.click('#mgGo');
 ok(/^Next/i.test(await page.textContent('#mgGo')) && (await page.getAttribute('#mgGo', 'data-mm')) === 'next' && await page.isDisabled('#mgrMaker [data-mm="tab"][data-t="form"]'), 'v282: on CREST the button is NEXT, FORMATION still locked');
 const crestTo = async (k, want) => { for(let i = 0; i < 12; i++){ const v = await page.$$eval('#mgrMaker .mkCrVal', ns => ns.map(n => n.textContent));
   if(v[{ s: 0, p: 1, e: 2 }[k]] === want) return true; await page.click(`#mgrMaker [data-mm="cr"][data-k="${k}"][data-d="1"]`); } return false; };
-ok(await crestTo('s', 'ROUND') && await crestTo('p', 'HOOPS') && await crestTo('e', 'STAR'), 'the crest: round, hooped, a star');
+ok(await crestTo('s', 'ROUND') && await crestTo('p', 'HOOPS') && await crestTo('e', 'CROWN'), 'the crest: round, hooped, a crown (v332: no star)');
 await page.click('#mgrMaker [data-mm="part"][data-i="2"]'); await page.click('#mgrMaker [data-mm="crc"][data-c="#ffb43c"]');
 await page.click('#mgGo');   // (v282: on to FORMATION, the last step -- 3-3-2 unless you pick another; manager-formation.mjs picks others)
 { const r = await page.evaluate(() => ({ tab: (document.querySelector('#mgrMaker .mkTab.on')||{}).dataset.t, on: [...document.querySelectorAll('#mgrMaker .mkForms .formBtn.on')].map(b => b.dataset.f), n: document.querySelectorAll('#mgrMaker .mkForms .formBtn').length,
@@ -96,7 +96,15 @@ ok(d.kind === 'manager' && d.manager.name === 'Sam Okafor' && d.clubName === 'Fe
 ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
 { const me = d.world.clubs[d.clubId], cr = me.crest || {};
   ok(me.code === 'FMR' && d.clubCode === 'FMR' && Object.values(d.world.clubs).filter(c => c.code === 'FMR').length === 1, 'your club is FMR, and no other club is');
-  ok(cr.s === 1 && cr.p === 3 && cr.e === 2 && String(cr.c) === '#1d4fa3,#f2d23c,#ffb43c' && cr.l === 'F', 'your crest as you made it: ' + JSON.stringify(cr));
+  ok(cr.s === 1 && cr.p === 3 && cr.e === 2 && String(cr.c) === '#1d4fa3,#f2d23c,#ffb43c' && cr.l === 'F' && cr.ev === 2, 'your crest as you made it: ' + JSON.stringify(cr));
+  // (v332) a crest saved before the four emblems went counted in the old list of ten: the old TREE (6) loads as a BALL,
+  // the old CROWN (3) and BOLT (8) as themselves in the list of six; one made since is left alone
+  const mv = await page.evaluate(() => { const M = __MG, out = {};
+    for(const [k, e, ev] of [['tree', 6], ['crown', 3], ['bolt', 8], ['star', 2], ['new', 2, 2]]){
+      const c = JSON.parse(JSON.stringify(M.d)); c.world.clubs[c.clubId].crest = Object.assign({}, c.world.clubs[c.clubId].crest, { e }, ev ? { ev } : {});
+      if(!ev) delete c.world.clubs[c.clubId].crest.ev; M.mgMigrate(c); const r = c.world.clubs[c.clubId].crest; out[k] = r.e + '/' + r.ev; }
+    return out; });
+  ok(JSON.stringify(mv) === '{"tree":"1/2","crown":"2/2","bolt":"4/2","star":"1/2","new":"2/2"}', 'v332: an old save\'s crest moved to the six emblems once (tree and star a ball, crown and bolt kept): ' + JSON.stringify(mv));
   ok(/^data:image\/png/.test(await page.getAttribute('#chCrest', 'src')), 'and over the club\'s name in town'); }
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
 ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');

@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **FOUR CREST EMBLEMS TAKEN OUT (v332).** The star, the tower, the tree and the bird are gone from the crest maker, as
+  they are from the crest sheet: the emblems are now none, a ball, a crown, an anchor, a bolt and a letter. A career
+  saved with one of the four keeps its crest with a ball in its place; every other emblem stays as it was. The other
+  clubs' crests are drawn from the six, so a club that had one of the four shows another now.
 - **THE COMPUTER KNOCKS IT ROUND YOUR MAN (v331).** With your man straight in his path, close and coming at him, one of
   theirs now knocks it round him at a sharp angle and runs on to it, as you would, whenever he'd get there first, and he
   chances it with a smaller lead than before. Still no further than your knock-on (5 to 8 m), and not with your man
@@ -4684,6 +4688,11 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v332: six emblems.** CREST_EMBLEMS is NONE, BALL, CROWN, ANCHOR, BOLT, LETTER (STAR, TOWER, TREE, BIRD and their
+  CREST_ICONS out). A crest made since carries ev:2; mgMigrate runs crestTo332 on every saved club's crest without it,
+  moving e by CREST_OLD_E ([0,1,1,2,1,3,1,1,4,5]: the four to BALL). crestFor's emblem weights [5,18,14,12,10,18].
+  Tests: manager-career (the maker's crest a crown, e 2; a crest saved with the old TREE, e 6, loads as BALL, e 1, and
+  CROWN, e 3, as CROWN, e 2).
 - **v331: round him.** AI_KR_ANG to 85. krClear's late loop (AI_KR_CLOSE) gives way to krRace(p, d, K): along the roll,
   the first t the man is on it (obChaseT(d, b(t), winReachR + ball.r, AI_KR_REACT)) against the first t ours is (the
   ball slowed to runSpeedOf, obChaseT(p, b(t), 25, K.T)); ours first by AI_KR_RACE (0.1 s); a man sliding, 9. AI_KR_PAST
