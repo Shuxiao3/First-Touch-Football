@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SPEED FOLLOWS THE STICK, AND A WIDER WALK ZONE (v338).** On a phone, how far you push the move stick now sets how
+  fast your man goes, instead of two set speeds. Everything inside the dashed ring is the walk zone, now wider than in
+  v337: just past the middle he walks slowly, a quarter of his running speed, and the further you push, the brisker he
+  walks, the knob pale all the way to the ring. Out past the ring he picks up into a run, at his full run where the knob
+  stops, and past the outer ring he sprints as before. With your thumb resting in the middle, a ball he goes and
+  collects by himself is still run at.
 - **A BIGGER WALK ZONE, WITH ITS RING (v337).** The walk on the move stick is easier to hold: a dashed ring now sits
   inside the stick, and while your thumb stays inside it your man walks. Past it he runs, and past the outer ring he
   sprints as before (the dashed ring hides while he sprints). The walk zone is a third wider than in v336, which was
@@ -4720,6 +4726,17 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v338: speed follows the stick, and a wider walk zone.** padK replaces padWalk. padDrag sets it from the push l:
+  1 in the dead zone (PAD_DEAD 10 px, the 10 in humanIntent, kept as written since five tests hook that line), while
+  sprinting and with the stick up; from PAD_SLOW (0.25) just past the dead zone rising evenly to PAD_WALK_TOP (0.70) at
+  the dashed ring, PAD_WALK_TO 40 px (the walk zone: 30 px of push, v337's 22); then from 0.70 up to 1 at PAD_RUN_AT
+  50 px (moveStick's max, where the knob stops), and 1 beyond. humanIntent copies it to controlled.padK (1 with no
+  stick down). In the movement update, for your man not sprinting, MAX *= padK (after the bursts, before the dribble
+  penalty; v336-v337 capped it at runSpeedOf x fatigue x 0.45). #pad gets class walk inside the ring (past the dead
+  zone, not sprinting); .walkRing is 80 px across (PAD_WALK_TO as its radius). pick() draws the walk under 0.70-0.76 of
+  his speed, so the walk zone is drawn walking throughout. Tests: classic-stickwalk (0.31 of his run at 14 px, 0.47 at
+  25, 0.65 at 37, all drawn walking with the knob pale; 0.88 at 46 and 1.00 at 55 drawn running; a sprint past the
+  outer ring with the dashed one hidden; slow again at 14; padK 1 in the dead zone and with the thumb lifted).
 - **v337: a wider walk zone, with its ring.** PAD_WALK_IN 24 -> 32 px and PAD_WALK_OUT 30 -> 38 (v336's 24 px was
   about 4 mm, inside a real thumb's wobble, so a push read as a run). #pad gets a .walkRing: 64 px across (PAD_WALK_IN
   as its radius), dashed in the accent at .35, centred on the pad, hidden under #pad.sprint. Tests: classic-stickwalk

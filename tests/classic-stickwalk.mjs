@@ -1,8 +1,8 @@
-// FOOTBALL CLASSIC, WALKING ON THE STICK (v336): on a phone, a short push on the move stick walks your man (inside the
-// dashed ring, 32 px from where your thumb landed; the knob goes pale), a fuller push runs him (past 38 px back out), and
-// past the ring he sprints as before. Walking he moves at under half his running speed and is drawn walking; running,
-// at his running speed and drawn running. In an exhibition on a phone held sideways, on a copy of the game that lets
-// the test reach inside.
+// FOOTBALL CLASSIC, HIS SPEED FOLLOWS THE STICK (v338; v336-v337 a walk or a run): on a phone, how far you push the move
+// stick sets how fast your man goes. Inside the dashed ring (40 px from where your thumb landed) is the walk zone: a slow
+// walk just past the dead zone (a quarter of his running speed), rising evenly to a brisk one (0.70) at the ring, drawn
+// walking with the knob pale; out from the ring he picks up to his full run at 50 px, drawn running, and past the outer
+// ring sprints as before. In an exhibition on a phone held sideways, on a copy of the game that lets the test reach inside.
 import { chromium } from 'playwright';
 import { reporter, STAR } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -38,7 +38,7 @@ const watch = ms => ph.evaluate(ms => new Promise(res => { const K = window.__K,
     sp.push(r[0]); poses[r[1]] = (poses[r[1]] || 0) + 1; if(!r[2]) poses.switched = 1;
     if(performance.now() - t0 >= ms) return res({ sp: sp.slice(sp.length >> 1).reduce((a, b) => a + b, 0) / (sp.length - (sp.length >> 1)), poses });
     requestAnimationFrame(tick); })(); }), ms);
-const pad = () => ph.evaluate(() => { const p = document.getElementById('pad'); const w = p.querySelector('.walkRing'); return { shown: p.style.display === 'block', walk: p.classList.contains('walk'), sprint: p.classList.contains('sprint'), ring: !!w && getComputedStyle(w).display !== 'none' && Math.round(w.getBoundingClientRect().width) === 64 }; });
+const pad = () => ph.evaluate(() => { const p = document.getElementById('pad'); const w = p.querySelector('.walkRing'); return { shown: p.style.display === 'block', walk: p.classList.contains('walk'), sprint: p.classList.contains('sprint'), ring: !!w && getComputedStyle(w).display !== 'none' && Math.round(w.getBoundingClientRect().width) === 80 }; });
 
 const cdp = await ctx.newCDPSession(ph);
 const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 5 }] });
@@ -48,39 +48,67 @@ const slideTo = async x => { const n = Math.max(1, Math.round(Math.abs(x - tx) /
 
 await freeUp();
 await touch('touchStart', X, Y);
-await slideTo(X + 26);                         // a short push: walk
+await slideTo(X + 14);                         // just past the dead zone: a slow walk
 let s = await pad();
-ok(s.shown && s.walk && !s.sprint && s.ring, 'a short push: the stick shows with its dashed walk ring, the knob pale for a walk');
+ok(s.shown && s.walk && !s.sprint && s.ring, 'a small push: the stick shows with its dashed ring, the knob pale for a walk');
 await ph.waitForTimeout(500);
-const walk = await watch(700);
-info('walking: ' + walk.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(walk.poses));
-ok(walk.sp > 0.3 && walk.sp < 0.5, 'he walks: under half his running speed (' + walk.sp.toFixed(2) + ')');
-ok((walk.poses.walk || 0) > (walk.poses.run || 0) * 4 && !walk.poses.switched, '...and he is drawn walking');
+const slow = await watch(600);
+info('pushed 14 px: ' + slow.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(slow.poses));
+ok(slow.sp > 0.2 && slow.sp < 0.45, 'just past the dead zone he goes slowly: a quarter to a third of his running speed (' + slow.sp.toFixed(2) + ')');
+ok((slow.poses.walk || 0) > (slow.poses.run || 0) * 4 && !slow.poses.switched, '...and he is drawn walking');
 
-await slideTo(X + 35);                         // between the two edges: still a walk (no flicker)
-ok((await pad()).walk, 'eased out a little, between the edges, it stays a walk');
-await slideTo(X + 48);                         // a fuller push: run
+await freeUp();
+await slideTo(X + 25);                         // halfway to the ring: a steadier walk
+ok((await pad()).walk, 'halfway to the ring, still a walk');
+await ph.waitForTimeout(600);
+const mid = await watch(600);
+info('pushed 25 px: ' + mid.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(mid.poses));
+ok(mid.sp > slow.sp + 0.1 && mid.sp < 0.6, 'pushed further he goes faster, still a walk (' + mid.sp.toFixed(2) + ')');
+ok((mid.poses.walk || 0) > (mid.poses.run || 0) * 4, '...and is still drawn walking');
+
+await freeUp();
+await slideTo(X + 37);                         // just inside the ring: a brisk walk, the walk zone's far end
 s = await pad();
-ok(!s.walk && !s.sprint, 'a fuller push: no longer a walk, and not yet a sprint');
+ok(s.walk && !s.sprint, 'just inside the dashed ring: still the walk zone, the knob pale');
+await ph.waitForTimeout(600);
+const brisk = await watch(600);
+info('pushed 37 px: ' + brisk.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(brisk.poses));
+ok(brisk.sp > mid.sp + 0.1 && brisk.sp < 0.72, 'nearer the ring, a brisker walk (' + brisk.sp.toFixed(2) + ')');
+ok((brisk.poses.walk || 0) > (brisk.poses.run || 0) * 4, '...still drawn walking: the walk zone runs all the way out to the ring');
+
+await freeUp();
+await slideTo(X + 46);                         // out past the ring: picking up to a run
+s = await pad();
+ok(!s.walk && !s.sprint && s.ring, 'out past the dashed ring: no longer pale, and not yet a sprint');
+await ph.waitForTimeout(600);
+const jog = await watch(600);
+info('pushed 46 px: ' + jog.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(jog.poses));
+ok(jog.sp > 0.8 && jog.sp < 0.96, 'past the ring he picks up, nearly his run (' + jog.sp.toFixed(2) + ')');
+ok((jog.poses.run || 0) > (jog.poses.walk || 0) * 4, '...and he is drawn running');
+
+await freeUp();
+await slideTo(X + 55);                         // at the knob's stop, short of the outer ring: his full run
+ok(!(await pad()).sprint, 'at the knob\'s stop, short of the outer ring: still not a sprint');
 await ph.waitForTimeout(600);
 const run = await watch(700);
-info('running: ' + run.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(run.poses));
-ok(run.sp > 0.85, 'he runs: at his running speed (' + run.sp.toFixed(2) + ')');
+info('pushed 55 px: ' + run.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(run.poses));
+ok(run.sp > 0.95, 'there he runs at his full running speed (' + run.sp.toFixed(2) + ')');
 ok((run.poses.run || 0) > (run.poses.walk || 0) * 4, '...and he is drawn running');
 
-await slideTo(X + 35);                         // back between the edges: still a run
-ok(!(await pad()).walk, 'eased back between the edges, it stays a run');
-await slideTo(X + 70);                         // past the ring: sprint, as before
-ok((await pad()).sprint && !(await pad()).walk, 'past the ring, a sprint as before');
-await slideTo(X + 22);                         // all the way back in: a walk again
+await slideTo(X + 70);                         // past the outer ring: sprint, as before
+s = await pad();
+ok(s.sprint && !s.walk && !s.ring, 'past the outer ring, a sprint as before (the dashed ring hidden)');
+await slideTo(X + 14);                         // all the way back in: slow again
 ok((await pad()).walk, 'back in close, a walk again');
 await ph.waitForTimeout(900);
 const again = await watch(600);
-ok(again.sp < 0.55, 'and he slows to a walk (' + again.sp.toFixed(2) + ')');
+ok(again.sp < 0.45, 'and he slows right down (' + again.sp.toFixed(2) + ')');
+await slideTo(X + 4);                          // in the dead zone: no push at all
+ok(!(await pad()).walk && (await ev('controlled.padK')) === 1, 'in the dead zone the stick is at rest: nothing held back (a ball he collects himself is run at)');
 await touch('touchEnd');
 await ph.waitForTimeout(80);
 s = await pad();
-ok(!s.shown && !s.walk && !(await ev('controlled.padWalk')), 'lifting the thumb puts the stick away, and the walk with it');
+ok(!s.shown && !s.walk && (await ev('controlled.padK')) === 1, 'lifting the thumb puts the stick away, at full pace again');
 
 await browser.close();
 process.exitCode = rep.finish();
