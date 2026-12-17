@@ -2,7 +2,8 @@
 // stick sets how fast your man goes. Inside the dashed ring (40 px from where your thumb landed) is the walk zone: a slow
 // walk just past the dead zone (a quarter of his running speed), rising evenly to a brisk one (0.70) at the ring, drawn
 // walking with the knob pale; out from the ring he picks up to his full run at 50 px, drawn running, and past the outer
-// ring sprints as before. In an exhibition on a phone held sideways, on a copy of the game that lets the test reach inside.
+// ring sprints as before. (v339) Drawn walking at every pace short of the sprint; sprinting, drawn running. In an exhibition
+// on a phone held sideways, on a copy of the game that lets the test reach inside.
 import { chromium } from 'playwright';
 import { reporter, STAR } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -84,7 +85,7 @@ await ph.waitForTimeout(600);
 const jog = await watch(600);
 info('pushed 46 px: ' + jog.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(jog.poses));
 ok(jog.sp > 0.8 && jog.sp < 0.96, 'past the ring he picks up, nearly his run (' + jog.sp.toFixed(2) + ')');
-ok((jog.poses.run || 0) > (jog.poses.walk || 0) * 4, '...and he is drawn running');
+ok((jog.poses.walk || 0) > (jog.poses.run || 0) * 4, '...and is still drawn walking, short of a sprint (v339)');
 
 await freeUp();
 await slideTo(X + 55);                         // at the knob's stop, short of the outer ring: his full run
@@ -93,11 +94,15 @@ await ph.waitForTimeout(600);
 const run = await watch(700);
 info('pushed 55 px: ' + run.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(run.poses));
 ok(run.sp > 0.95, 'there he runs at his full running speed (' + run.sp.toFixed(2) + ')');
-ok((run.poses.run || 0) > (run.poses.walk || 0) * 4, '...and he is drawn running');
+ok((run.poses.walk || 0) > (run.poses.run || 0) * 4, '...still drawn walking, his steps quicker (v339: the run is a sprint\'s)');
 
 await slideTo(X + 70);                         // past the outer ring: sprint, as before
 s = await pad();
 ok(s.sprint && !s.walk && !s.ring, 'past the outer ring, a sprint as before (the dashed ring hidden)');
+await ph.waitForTimeout(400);
+const spr = await watch(500);
+info('sprinting: ' + spr.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(spr.poses));
+ok(spr.sp > 1.05 && (spr.poses.run || 0) > (spr.poses.walk || 0) * 4, 'sprinting, faster than his run and drawn running (v339: the only time he is)');
 await slideTo(X + 14);                         // all the way back in: slow again
 ok((await pad()).walk, 'back in close, a walk again');
 await ph.waitForTimeout(900);

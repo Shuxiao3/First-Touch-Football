@@ -15458,6 +15458,7 @@
   function stepOutfield(p,ix,iy,dt){
     if(p.passLockT>0)p.passLockT-=dt;
     if(p.sprintDropT>0)p.sprintDropT-=dt;
+    if(p.sprintNow>0)p.sprintNow=Math.max(0,p.sprintNow-dt);   // (v339: the sprint's look runs down, in a slide or a stumble too -- see sprintingNow)
     if(p.beatenCd>0)p.beatenCd-=dt;
     if(p.state==='slide'){
       p.stateT-=dt;
@@ -15499,6 +15500,7 @@
     // base top speed: separate dials for non-sprint (jog/run) and sprint top speed.
     // both scale with current stamina AND the eroded ceiling.
     const sprintingNow = wantSprint && !empty;
+    if(sprintingNow) p.sprintNow=0.2;   // (v339: drawn running while he sprints, and a fifth of a second after, so a sharp turn's dropped sprint doesn't flicker -- see pick())
     let MAX = (sprintingNow ? sprintSpeedOf(p) : runSpeedOf(p)) * fatigue;
     if(p.engageCap<1){ MAX *= p.engageCap; p.engageCap=1; }    // an AI defender coming in under control (aiBrain sets it each frame)
     if(p.intercepting) MAX *= 1+(statLerp(defIQof(p),1.0,1.15)-1)*(hasPk(p,'interceptor')?1+PK('interceptor').burst/100:1);   // (v235: Interceptor, a bigger burst)   // Def IQ interception burst (+15% at Def IQ 10)
@@ -17814,9 +17816,9 @@
         p.x+=ux*Math.min(d,v*dt); p.y+=uy*Math.min(d,v*dt); p.vx=0; p.vy=0; p.z=0; p.celebSlide={x:ux||atkOf('G'), y:uy}; continue; }
       p.celebSlide=null;
       if(d>2.5){ const top=M.keeper?8*MK:sprintSpeedOf(p)*(M.hero?1.1:1), v=Math.min(d/dt,top), ux=dx/d, uy=dy/d;
-        p.x+=ux*v*dt; p.y+=uy*v*dt; p.vx=ux*v; p.vy=uy*v; p.z=0; p.facing={x:ux,y:uy};
+        p.x+=ux*v*dt; p.y+=uy*v*dt; p.vx=ux*v; p.vy=uy*v; p.z=0; p.facing={x:ux,y:uy}; p.sprintNow=0.2;   // (v339: a sprint to him, drawn running)
         if(M.keeper){ p.mvx=p.vx; p.mvy=p.vy; p.stride=(p.stride||0)+v*dt; } else p.animPhase=v>12?(((p.animPhase||0)+v*dt)%280):0; }
-      else { p.vx=p.vy=0; if(M.keeper){ p.mvx=p.mvy=0; }
+      else { p.vx=p.vy=0; p.sprintNow=0; if(M.keeper){ p.mvx=p.mvy=0; }
         const hz=C.tier==='epic'?1.9:C.tier==='big'?1.6:1.4, hh=(C.tier==='epic'?13:C.tier==='big'?10:7)*(M.hero?1.15:1);
         M.hop+=dt*hz*Math.PI*2; p.z=Math.max(0,Math.sin(M.hop))*hh;
         const fx=M.hero?0:C.sx-p.x, fy=M.hero?-1:C.sy-p.y, fl=Math.hypot(fx,fy);   // (the scorer to the crowd; the rest to him)
@@ -18882,10 +18884,11 @@
       }
       if(p.z>2) return ['run',1,dx,dy];                    // airborne: the passing (flight) frame
       if(sp<14){ p._gait=0; return ['idle',0,dx,dy]; }
-      // (v334) the walk up to about three quarters of his running speed, the run past it (the run from 0.76 of it, back
-      // to the walk under 0.70, so he doesn't flicker at the line); feet sync to speed: a walking step every 10 px he
-      // covers, a running one every 14
-      const rs=runSpeedOf(p); if(p._gait!==1&&sp>rs*0.76) p._gait=1; else if(p._gait===1&&sp<rs*0.70) p._gait=0;
+      // (v339) THE WALK UNLESS HE'S SPRINTING: the run is drawn only for a sprint (p.sprintNow, set in the movement
+      // update); at any other pace, his running pace too, he's drawn walking. v334-v338: the run from 0.76 of his running
+      // speed, back to the walk under 0.70. Feet sync to the ground covered: a walking step every 10 px, a running one
+      // every 14, so at a running pace the walk steps quicker and his feet never slide.
+      p._gait = p.sprintNow>0 ? 1 : 0;
       const ph=p.animPhase||0;
       return p._gait===1?['run', Math.floor(ph/14)%4, dx, dy]:['walk', Math.floor(ph/10)%4, dx, dy];
     }

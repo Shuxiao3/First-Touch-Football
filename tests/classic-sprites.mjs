@@ -46,24 +46,26 @@ ok(r.men.every(m => m.sheet && m.own && !m.drawn), 'each man\'s sheet has his ow
 ok(r.gkSheets.length >= 2 && r.gkSheets.every(d => !d), 'the keepers\' eyes are swapped too (' + r.gkSheets.length + ' sheets)');
 ok(r.shadowOn === true && r.shadowOff === false, 'the pixel shadow is drawn with the sprites on, and the plain one with them off');
 
-// (v334) the artist's run, walk and standing: the sheet carries their rows, and a man walks when he is slow and runs when quick
+// (v334) the artist's run, walk and standing: the sheet carries their rows (v339: and a man is drawn walking unless he's sprinting)
 const g = await page.evaluate(async () => {
-  const T = window.__T, seen = {}, pace = { walk: [], run: [] };
+  const T = window.__T, seen = {}, pace = { walk: [], run: [] }, sprint = { run: 0, runNot: 0, walk: 0 };
   for(let i = 0; i < 30; i++){
     await new Promise(res => setTimeout(res, 150));
     for(const p of T.players()){ const n = p._rp && p._rp[0]; if(!n) continue; seen[n] = (seen[n] || 0) + 1;
-      if(pace[n]) pace[n].push(Math.hypot(p.vx || 0, p.vy || 0) / T.run(p)); }
+      if(pace[n]) pace[n].push(Math.hypot(p.vx || 0, p.vy || 0) / T.run(p));
+      if(n === 'run') sprint[p.sprintNow > 0 || p.z > 2 ? 'run' : 'runNot']++; if(n === 'walk' && p.sprintNow > 0) sprint.walk++; }
   }
   const mid = a => a.sort((x, y) => x - y)[a.length >> 1];
   const P = T.parts(), looks = T.players().map(p => window.SPRITE.lookOf(p));
-  return { rows: P.at.length, seen, walk: mid(pace.walk), run: mid(pace.run),
+  return { rows: P.at.length, seen, walk: mid(pace.walk), run: mid(pace.run), walkTop: Math.max(...pace.walk), sprint,
     oneHead: P.oneHead === true && P.at.every(r => r.every(c => !c)) && looks.every(L => L.style === 'one' && !L.ovs.length),
     hairs: new Set(looks.map(L => L.hair)).size };
 });
-info('poses drawn: ' + JSON.stringify(g.seen) + ', middle pace as a share of running speed: walk ' + (g.walk || 0).toFixed(2) + ', run ' + (g.run || 0).toFixed(2));
+info('poses drawn: ' + JSON.stringify(g.seen) + ', middle pace as a share of running speed: walk ' + (g.walk || 0).toFixed(2) + ' (top ' + (g.walkTop || 0).toFixed(2) + '), run ' + (g.run || 0).toFixed(2) + '; run drawn sprinting or in the air ' + g.sprint.run + ', otherwise ' + g.sprint.runNot + ' (a skill move\'s feet)');
 ok(g.rows === 56, 'the sheet has the artist\'s rows: run, standing and walk (' + g.rows + ' rows)');
-ok(g.seen.walk > 0 && g.seen.run > 0 && g.seen.idle > 0, 'men stand, walk and run in a match');
-ok(g.walk < 0.76 && g.run > 0.7, 'the walk is the slow pace and the run the quick one');
+ok(g.seen.walk > 0 && g.seen.idle > 0, 'men stand and walk in a match');
+ok(g.walkTop > 0.8, 'the walk is drawn at a running pace too, short of a sprint (v339): up to ' + (g.walkTop || 0).toFixed(2) + ' of his running speed');
+ok(g.sprint.walk === 0 && g.sprint.run >= g.sprint.runNot * 3, 'the run is drawn for a sprint (or in the air, or a skill move\'s feet), and nobody sprinting is drawn walking');
 // (v335) the artist's head on everyone: drawn into the sheet, no hairstyle put on, each man's hair colour his own
 ok(g.oneHead, 'every man has the artist\'s one head: in the sheet, with no hairstyle on any cell');
 ok(g.hairs >= 3, 'their hair colours still differ (' + g.hairs + ' colours)');

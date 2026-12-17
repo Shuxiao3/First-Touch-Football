@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE WALK UNLESS HE'S SPRINTING (v339, a trial).** Every outfield man, yours and the computer's, is now drawn
+  walking at any pace short of a sprint, his running pace too, and drawn running only while he sprints (and on his run
+  to the scorer after a goal). His steps keep pace with the ground he covers, so at a running pace he walks with
+  quicker steps and his feet never slide. To go back to the run at a running pace, ask for v338's look.
 - **SPEED FOLLOWS THE STICK, AND A WIDER WALK ZONE (v338).** On a phone, how far you push the move stick now sets how
   fast your man goes, instead of two set speeds. Everything inside the dashed ring is the walk zone, now wider than in
   v337: just past the middle he walks slowly, a quarter of his running speed, and the further you push, the brisker he
@@ -4726,6 +4730,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v339: the walk unless he's sprinting (a trial).** stepOutfield sets p.sprintNow to 0.2 while sprintingNow and runs it
+  down by dt each frame (at its top, so in a slide or a stumble too); celebStep sets it to 0.2 on the run to the scorer
+  and to 0 once there. pick() draws the run when p.sprintNow > 0 and the walk otherwise (v334-v338: the run from 0.76 of
+  runSpeedOf, back to the walk under 0.70; that line is gone, so to go back, restore it). The fifth of a second's hold
+  keeps a sharp turn's dropped sprint (sprintDropT) from flickering to the walk. Skill moves' feet and the airborne
+  frame still use the run's rows; replays use the pose as drawn (_rp), so they follow. Tests: classic-sprites (the
+  walk drawn up to his running pace, the run only for a sprint, the air or a skill move, nobody sprinting drawn
+  walking), classic-stickwalk (the walk at 46 and 55 px of push, the run sprinting at 1.35 of his running speed).
 - **v338: speed follows the stick, and a wider walk zone.** padK replaces padWalk. padDrag sets it from the push l:
   1 in the dead zone (PAD_DEAD 10 px, the 10 in humanIntent, kept as written since five tests hook that line), while
   sprinting and with the stick up; from PAD_SLOW (0.25) just past the dead zone rising evenly to PAD_WALK_TOP (0.70) at
