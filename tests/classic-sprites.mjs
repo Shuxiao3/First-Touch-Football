@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, parts:()=>PLAYER_PARTS};\n  const LAB_TITLE=');
+patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, parts:()=>PLAYER_PARTS, run:p=>runSpeedOf(p)};\n  const LAB_TITLE=');
 patch('lookOf, shadow,', 'lookOf, shadow, EYE_COLS,');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-spr-')), 'classic.html');
 writeFileSync(copy, src);
@@ -45,6 +45,22 @@ ok(new Set(r.men.map(m => m.eyes)).size >= 2, 'not all the same: ' + new Set(r.m
 ok(r.men.every(m => m.sheet && m.own && !m.drawn), 'each man\'s sheet has his own eye colour, and none has the drawn one left');
 ok(r.gkSheets.length >= 2 && r.gkSheets.every(d => !d), 'the keepers\' eyes are swapped too (' + r.gkSheets.length + ' sheets)');
 ok(r.shadowOn === true && r.shadowOff === false, 'the pixel shadow is drawn with the sprites on, and the plain one with them off');
+
+// (v334) the artist's run, walk and standing: the sheet carries their rows, and a man walks when he is slow and runs when quick
+const g = await page.evaluate(async () => {
+  const T = window.__T, seen = {}, pace = { walk: [], run: [] };
+  for(let i = 0; i < 30; i++){
+    await new Promise(res => setTimeout(res, 150));
+    for(const p of T.players()){ const n = p._rp && p._rp[0]; if(!n) continue; seen[n] = (seen[n] || 0) + 1;
+      if(pace[n]) pace[n].push(Math.hypot(p.vx || 0, p.vy || 0) / T.run(p)); }
+  }
+  const mid = a => a.sort((x, y) => x - y)[a.length >> 1];
+  return { rows: T.parts().at.length, seen, walk: mid(pace.walk), run: mid(pace.run) };
+});
+info('poses drawn: ' + JSON.stringify(g.seen) + ', middle pace as a share of running speed: walk ' + (g.walk || 0).toFixed(2) + ', run ' + (g.run || 0).toFixed(2));
+ok(g.rows === 56, 'the sheet has the artist\'s rows: run, standing and walk (' + g.rows + ' rows)');
+ok(g.seen.walk > 0 && g.seen.run > 0 && g.seen.idle > 0, 'men stand, walk and run in a match');
+ok(g.walk < 0.76 && g.run > 0.7, 'the walk is the slow pace and the run the quick one');
 
 process.exitCode = rep.finish();
 await browser.close();

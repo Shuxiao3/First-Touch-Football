@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **NEW RUN AND WALK (v334).** The men on the pitch move with the artist's new drawings: a run, a walk, and a standing
+  pose (the walk's first step). A man walks while he's slower than about three quarters of his own running speed and
+  breaks into the run above it, so you see men stroll into shape, jog back and then run. Their heads, hair, skin and kits
+  are the game's own, as before, put on the new bodies. The shirt and the shorts are split at the waist in your kit's
+  colours until the artist draws them in colours of their own. The body portraits in the menus show the new standing
+  pose. Shooting, passing, sliding, the throw-in and the keepers are still the old drawings.
 - **THE NEW CRESTS (v333).** Every crest in the game is now drawn as the crest master sheet draws it: a shield or a
   roundel (a white disc in a ring), a pattern or an emblem in the middle, a trim, and three colours. There are 13 shields,
   3 rings, 16 patterns and 68 emblems in 11 themes, each drawn small (44 by 50) and big (90 by 102); the small one shows
@@ -4702,6 +4708,24 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v334: the artist's run and walk.** tools/sprites/add_artist_moves.py takes the generated sheet (player_body.png and
+  player_parts.json, rows 0-39) and the artist's body layers in assets/sprites/artist (run_body.png and walk_body.png:
+  five views, S, SW, W, NW, N, by four frames of 32 x 32; anchors.json: each cell's chin pixel; run_drawn.png and
+  walk_drawn.png, the whole drawings, for reference) and writes player_body_artist.png (56 rows), player_parts_artist.json
+  and player_artist_preview.png; --embed-classic puts the sheet and parts in PLAYER_BODY and PLAYER_PARTS.
+  - Rows 8-15 are now the artist's run, 40-47 the standing (walk frame 0) and 48-55 the walk. The game's eight rows
+    (S, SE, E, NE, N, NW, W, SW) come from the five views, with E, SE, NE and SW mirrored (ROWS). Each cell's head sits
+    at the chin: hx = ax - 7 (mirrored in flipped rows), hy = ay - 14, written to PARTS.at.
+  - Colours: the two navies go to shirt[1] and shirt[2] above the waist and shorts[1] and shorts[2] below it (WAIST, a
+    row per move and view, read off the fold in the drawings); the two greys to boots[1] and boots[2]; the three skins to
+    skin[0], skin[2] and skin[3]; the chest badge (every channel e0 or more) to trim[3]; black stays. Any other colour
+    stops the tool.
+  - ANIM: idle row 40, run 8, walk 48 (new), shoot 16, pass 24, slide 32. Rows 0-7, the old standing, stay for
+    THROW_SRC. pick(): idle under 14 px/s; p._gait turns to the run above runSpeedOf(p) x 0.76 and back to the walk under
+    0.70; the run's frame is floor(animPhase / 14) % 4, the walk's floor(animPhase / 10) % 4. animPhase counts from
+    12 px/s (was 30) and wraps at 280 (was 56), in the main update and the celebration. cut()'s FACE is a row lower
+    (y 7). Tests: classic-sprites (56 rows; men stand, walk and run in a match; the walk's middle pace under 0.76 of
+    running speed, the run's over 0.7).
 - **v333: the master sheet's crests.** The old 16 x 18 crest (crestIn, crestPat, crestPixels, CREST_ICONS, CREST_FONT)
   is gone. CREST_ART holds every part as the sheet's db has it (exported from the sheet with its live parts docs), small
   and big, run-length coded a row at a time ("=" repeats the row above): 13 shields, 3 rings, 16 patterns (BORDER worked
