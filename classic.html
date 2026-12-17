@@ -149,6 +149,8 @@
   #pad.sprint .base{border-color:var(--warn);background:rgb(var(--warnRGB) / .09);box-shadow:0 0 14px rgb(var(--warnRGB) / .45);}
   #pad.sprint .stick{background:rgb(var(--warnRGB) / .75);}
   #pad.walk .stick{background:rgb(var(--accRGB) / .3);}   /* (v336: a short push, walking) */
+  #pad .walkRing{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:1px dashed rgb(var(--accRGB) / .35);}   /* (v337: the dashed ring, where the walk ends, PAD_WALK_IN) */
+  #pad.sprint .walkRing{display:none;}
   .actBtn{position:absolute;width:64px;height:64px;border-radius:50%;display:none;
     align-items:center;justify-content:center;text-align:center;z-index:6;
     font-size:11px;font-weight:700;letter-spacing:.4px;line-height:1.15;
@@ -3644,7 +3646,7 @@
     <div id="labDials"></div>
     <button class="labChip ltReset" data-lab="defaults"><b>FACTORY DEFAULTS</b></button>
   </div>
-  <div id="pad"><div class="base"></div><div class="stick" id="stick"></div></div>
+  <div id="pad"><div class="base"></div><div class="walkRing"></div><div class="stick" id="stick"></div></div>
   <div id="tapRing"></div>
   <div id="cornerSet" class="csUI"><div class="csTitle">YOUR CORNER</div>
     <div class="csRow"><span class="csLbl">IN THE BOX</span><button class="csBtn" data-cs="box" data-d="-1">−</button><b id="csBox">4</b><button class="csBtn" data-cs="box" data-d="1">+</button></div>
@@ -6423,9 +6425,11 @@
   // it, so the sprint zone stays under the thumb.
   const PAD_SPRINT_IN=58, PAD_SPRINT_OUT=46, PAD_FOLLOW=78;
   let padSprint=false, padSprintOn=false;
-  // (v336) WALKING ON THE STICK: a short push, under PAD_WALK_IN px from its middle, walks him (PAD_WALK_K of his running
-  // speed, so he's drawn walking); out past PAD_WALK_OUT he runs, and past the ring he sprints as before
-  const PAD_WALK_IN=24, PAD_WALK_OUT=30, PAD_WALK_K=0.45;
+  // (v336) WALKING ON THE STICK (v337: the zone 24 -> 32 px, and a dashed ring to show it): a short push, inside the
+  // dashed ring (PAD_WALK_IN px from its middle), walks him
+  // (PAD_WALK_K of his running speed, so he's drawn walking); out past PAD_WALK_OUT he runs, and past the outer ring he
+  // sprints as before
+  const PAD_WALK_IN=32, PAD_WALK_OUT=38, PAD_WALK_K=0.45;
   let padWalk=false;
   function padDrag(t){
     pdx=t.clientX-pox; pdy=t.clientY-poy;

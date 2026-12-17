@@ -1,5 +1,5 @@
-// FOOTBALL CLASSIC, WALKING ON THE STICK (v336): on a phone, a short push on the move stick walks your man (under 24 px
-// from where your thumb landed; the stick's knob goes pale), a fuller push runs him (past 30 px back out of a walk), and
+// FOOTBALL CLASSIC, WALKING ON THE STICK (v336): on a phone, a short push on the move stick walks your man (inside the
+// dashed ring, 32 px from where your thumb landed; the knob goes pale), a fuller push runs him (past 38 px back out), and
 // past the ring he sprints as before. Walking he moves at under half his running speed and is drawn walking; running,
 // at his running speed and drawn running. In an exhibition on a phone held sideways, on a copy of the game that lets
 // the test reach inside.
@@ -38,7 +38,7 @@ const watch = ms => ph.evaluate(ms => new Promise(res => { const K = window.__K,
     sp.push(r[0]); poses[r[1]] = (poses[r[1]] || 0) + 1; if(!r[2]) poses.switched = 1;
     if(performance.now() - t0 >= ms) return res({ sp: sp.slice(sp.length >> 1).reduce((a, b) => a + b, 0) / (sp.length - (sp.length >> 1)), poses });
     requestAnimationFrame(tick); })(); }), ms);
-const pad = () => ph.evaluate(() => { const p = document.getElementById('pad'); return { shown: p.style.display === 'block', walk: p.classList.contains('walk'), sprint: p.classList.contains('sprint') }; });
+const pad = () => ph.evaluate(() => { const p = document.getElementById('pad'); const w = p.querySelector('.walkRing'); return { shown: p.style.display === 'block', walk: p.classList.contains('walk'), sprint: p.classList.contains('sprint'), ring: !!w && getComputedStyle(w).display !== 'none' && Math.round(w.getBoundingClientRect().width) === 64 }; });
 
 const cdp = await ctx.newCDPSession(ph);
 const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 5 }] });
@@ -48,18 +48,18 @@ const slideTo = async x => { const n = Math.max(1, Math.round(Math.abs(x - tx) /
 
 await freeUp();
 await touch('touchStart', X, Y);
-await slideTo(X + 18);                         // a short push: walk
+await slideTo(X + 26);                         // a short push: walk
 let s = await pad();
-ok(s.shown && s.walk && !s.sprint, 'a short push: the stick shows, its knob pale for a walk');
+ok(s.shown && s.walk && !s.sprint && s.ring, 'a short push: the stick shows with its dashed walk ring, the knob pale for a walk');
 await ph.waitForTimeout(500);
 const walk = await watch(700);
 info('walking: ' + walk.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.stringify(walk.poses));
 ok(walk.sp > 0.3 && walk.sp < 0.5, 'he walks: under half his running speed (' + walk.sp.toFixed(2) + ')');
 ok((walk.poses.walk || 0) > (walk.poses.run || 0) * 4 && !walk.poses.switched, '...and he is drawn walking');
 
-await slideTo(X + 27);                         // between the two edges: still a walk (no flicker)
+await slideTo(X + 35);                         // between the two edges: still a walk (no flicker)
 ok((await pad()).walk, 'eased out a little, between the edges, it stays a walk');
-await slideTo(X + 42);                         // a fuller push: run
+await slideTo(X + 48);                         // a fuller push: run
 s = await pad();
 ok(!s.walk && !s.sprint, 'a fuller push: no longer a walk, and not yet a sprint');
 await ph.waitForTimeout(600);
@@ -68,11 +68,11 @@ info('running: ' + run.sp.toFixed(2) + ' of his running speed, drawn ' + JSON.st
 ok(run.sp > 0.85, 'he runs: at his running speed (' + run.sp.toFixed(2) + ')');
 ok((run.poses.run || 0) > (run.poses.walk || 0) * 4, '...and he is drawn running');
 
-await slideTo(X + 27);                         // back between the edges: still a run
+await slideTo(X + 35);                         // back between the edges: still a run
 ok(!(await pad()).walk, 'eased back between the edges, it stays a run');
 await slideTo(X + 70);                         // past the ring: sprint, as before
 ok((await pad()).sprint && !(await pad()).walk, 'past the ring, a sprint as before');
-await slideTo(X + 16);                         // all the way back in: a walk again
+await slideTo(X + 22);                         // all the way back in: a walk again
 ok((await pad()).walk, 'back in close, a walk again');
 await ph.waitForTimeout(900);
 const again = await watch(600);

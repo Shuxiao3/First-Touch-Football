@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **A BIGGER WALK ZONE, WITH ITS RING (v337).** The walk on the move stick is easier to hold: a dashed ring now sits
+  inside the stick, and while your thumb stays inside it your man walks. Past it he runs, and past the outer ring he
+  sprints as before (the dashed ring hides while he sprints). The walk zone is a third wider than in v336, which was
+  too small to hold with a real thumb.
 - **WALK WITH THE STICK (v336).** On a phone, a short push on the move stick now walks your man: he moves at a bit under
   half his running speed and is drawn walking, and the stick's knob goes pale. Push it further and he runs, and past
   the ring he sprints as before. It changes over a little further out than it changes back, so it doesn't flicker
@@ -4716,6 +4720,11 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v337: a wider walk zone, with its ring.** PAD_WALK_IN 24 -> 32 px and PAD_WALK_OUT 30 -> 38 (v336's 24 px was
+  about 4 mm, inside a real thumb's wobble, so a push read as a run). #pad gets a .walkRing: 64 px across (PAD_WALK_IN
+  as its radius), dashed in the accent at .35, centred on the pad, hidden under #pad.sprint. Tests: classic-stickwalk
+  at the new distances (walk at 26 px, held between the edges at 35, run at 48, sprint at 70, a walk again at 22) and
+  the ring shown, 64 px wide.
 - **v336: the stick walk.** padDrag sets padWalk under PAD_WALK_IN (24 px from where the thumb landed) and clears it
   past PAD_WALK_OUT (30), never while padSprint; a new touch starts with it on, lifting the thumb clears it, and #pad
   gets class walk (a paler knob). humanIntent copies it to controlled.padWalk each frame (with the stick down only).
