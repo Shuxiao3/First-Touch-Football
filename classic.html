@@ -3120,6 +3120,85 @@
   :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:0; gap:1px; }
   :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTQ{ left:auto; right:-5px; }
   .shTile.pc.pxGhost.gsm{ width:78px; height:34px; } .shTile.pc.pxGhost.gxs{ width:68px; height:30px; }
+  /* (v341, the design canvas's N5) THE MEN STANDING. On the pitch all of him, head to toe at twice the art's size, his feet on
+     his spot and the match's pixel oval under his boots; under his feet a mini plate -- his rating, his position (coloured by how
+     he fits there) and his name, his fitness a line along its foot, the plate ringed in the fitness colour once he's under 85%.
+     The tile is him and his plate: --dn how far it reaches below his feet, --hw his head's width (for the strip's badges, see
+     shPitchFit). v322-v340 a card with his face; v313-v321 a disc */
+  .selRow.shTile.pc{ --dn:23px; --hw:30px; width:88px; height:76px; transform:translate(-50%, calc(-100% + var(--dn))); display:block; padding:0; border-radius:0; background:none; box-shadow:none; }
+  .shTile .shMan{ position:relative; display:block; flex:none; width:36px; height:56px; }
+  .shTile .shMan .shBody{ position:absolute; left:0; top:0; width:36px; height:56px; image-rendering:pixelated; }
+  .shTile .shMan .shOval{ position:absolute; left:4px; top:48px; width:28px; height:10px; fill:rgb(0 0 0 / .32); }
+  .shTile.pc .shMan{ position:absolute; left:calc(50% - 18px); top:0; }
+  .shTile.pc .shTM{ position:absolute; left:50%; top:59px; transform:translateX(-50%); max-width:100%; box-sizing:border-box; display:flex; flex-direction:row; align-items:baseline; gap:3px;
+    padding:1px 4px 3px; border-radius:3px; background:rgb(11 15 30 / .84); box-shadow:none; line-height:12px; white-space:nowrap; }
+  .shTile.pc .shTR{ flex:none; display:flex; align-items:baseline; gap:3px; }
+  .shTile.pc .shTO{ font-size:12px; line-height:12px; } .shTile.pc .shTP{ font-size:8px; font-weight:700; letter-spacing:.04em; }
+  .shTile.pc .shTN{ flex:0 1 auto; min-width:0; font-size:11px; line-height:12px; color:#d2dbf2; }
+  .shTile.pc .shCond{ display:block; left:2px; right:2px; bottom:0; height:2px; background:var(--row); }
+  .shTile.pc .shTQ{ top:6px; left:calc(50% + 13px); right:auto; }
+  .shTile .shCond i{ background:#52c264; }   /* (full fitness a darker green than the game's good, #7fe08c) */
+  :is(#bpBody,#mtacBody) .shFitB{ --fc:#52c264; }
+  /* (his state on the plate and the oval under him, not a box round him: the bench on its turf the same) */
+  .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.tired,.spent,.dropOver,.dropNo,.qpCan,.qpOn,.shPrev){ background:none; box-shadow:none; outline:none; }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)).tired .shTM{ box-shadow:0 0 0 1.5px var(--warn); } .selRow.shTile:is(.pc,.bn:not(.shNt)).spent .shTM{ box-shadow:0 0 0 1.5px var(--bad); }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)).dropOver .shTM{ background:var(--acc); box-shadow:0 0 0 1.5px var(--ol); } .selRow.shTile:is(.pc,.bn:not(.shNt)).dropNo .shTM{ background:var(--bad); box-shadow:0 0 0 1.5px var(--ol); }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.dropOver,.dropNo) :is(.shTO,.shTP,.shTN){ color:var(--accInk) !important; }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.dropOver,.qpOn,.pxGhost) .shOval{ fill:var(--acc); } .selRow.shTile:is(.pc,.bn:not(.shNt)).dropNo .shOval{ fill:var(--bad); }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)).qpCan .shTM{ box-shadow:0 0 0 2px rgb(var(--accRGB) / .75); } .selRow.shTile:is(.pc,.bn:not(.shNt)).qpOn .shTM{ background:var(--rowOn); box-shadow:0 0 0 2px var(--acc); }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)).shPrev{ opacity:.92; } .selRow.shTile:is(.pc,.bn:not(.shNt)).shPrev .shTM{ outline:2px dashed var(--acc); outline-offset:2px; }
+  .selRow.shTile:is(.pc,.bn:not(.shNt)).pxGhost{ background:none; box-shadow:none !important; filter:drop-shadow(2px 3px 0 rgb(0 0 0 / .35)); } .selRow.shTile:is(.pc,.bn:not(.shNt)).pxGhost .shTM{ box-shadow:0 0 0 2px var(--acc); }
+  .selRow.shTile.pc.shPrev .shOnTag{ bottom:auto; top:-8px; }
+  /* (too tight for the whole plate -- shPitchFit: 76 then 64 wide, the words a size down; he stays as he is) */
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm){ --dn:22px; width:76px; height:75px; padding:0; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs){ --dn:21px; width:64px; height:74px; padding:0; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTM{ padding:1px 3px 3px; gap:2px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTM{ padding:1px 3px 3px; gap:2px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTO{ font-size:11px; line-height:11px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTN{ font-size:10px; line-height:11px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.sm .shTile.pc, .shTile.pc.pxGhost.gsm) .shTP{ font-size:7px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTO{ font-size:10px; line-height:10px; } :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTN{ font-size:9px; line-height:10px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf.xs .shTile.pc, .shTile.pc.pxGhost.gxs) .shTP{ font-size:7px; }
+  :is(:is(#bpBody,#mtacBody) .shP .shPf:is(.sm,.xs) .shTile.pc, .shTile.pc.pxGhost:is(.gsm,.gxs)) .shTQ{ left:calc(50% + 13px); right:auto; }
+  /* THE BENCH standing on a strip of turf, a tag under each: his rating and position over his name, his fitness under them */
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn{ flex:0 0 100%; height:98px; box-sizing:border-box; display:flex; justify-content:space-around; align-items:flex-start; gap:2px; padding:5px 3px 0;
+    border-radius:6px; background:repeating-linear-gradient(90deg, #3e9a3c 0 31px, #47a845 31px 62px); box-shadow:inset 0 0 0 2px var(--ol); }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .selRow.shTile.bn{ flex:0 1 46px; width:auto; min-width:0; height:92px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; padding:0;
+    border-radius:4px; background:none; box-shadow:none; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTM{ position:relative; flex:none; width:auto; max-width:100%; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:0;
+    padding:1px 4px 2px; border-radius:3px; background:rgb(11 15 30 / .82); line-height:11px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTR{ order:1; gap:2px; } :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTN{ order:2; max-width:100%; font-size:10px; line-height:11px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTO{ font-size:11px; line-height:11px; } :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTP{ font-size:8px; font-weight:700; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shCond{ order:3; position:relative; left:auto; right:auto; bottom:auto; width:30px; height:2px; margin-top:1px; background:var(--row); }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shTQ{ top:0; right:0; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkBn .shTile.bn .shOnTag{ left:50%; right:auto; top:auto; bottom:2px; transform:translateX(-50%); white-space:nowrap; }
+  /* THE MEN NOT TAKEN two by two, one line each: his name, then his rating and position */
+  :is(#bpBody,#mtacBody) .shP .shSide .shDkNt{ grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:30px; gap:6px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .selRow.shTile.bn.shNt{ display:flex; flex-direction:row; align-items:center; padding:0 8px 0 9px; }
+  .shTile.shNt .shMan{ display:none; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shTM{ flex:1 1 auto; width:auto; flex-direction:row; align-items:baseline; justify-content:space-between; gap:6px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shTN{ order:1; flex:0 1 auto; font-size:12px; } :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shTR{ order:2; flex:none; gap:3px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shTO{ font-size:12px; } :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shTP{ font-size:9px; }
+  :is(#bpBody,#mtacBody) .shP .shSide .shTile.bn.shNt .shCond{ left:6px; right:6px; bottom:2px; height:2px; }
+  /* THE STRIP UNDER THE PITCH slimmer (N5): WITH BALL and WITHOUT side by side, each chip two short lines -- the pitch the taller;
+     over the far stand, the ? and how many are under 85% as two small badges in its corners */
+  :is(#bpBody,#mtacBody) .shT.shP > .tbMain{ grid-template-rows:minmax(0,1fr) 40px; }
+  :is(#bpBody,#mtacBody) .shP .shPh{ flex:0 0 132px; flex-direction:row; gap:4px; }
+  :is(#bpBody,#mtacBody) .shP .shPhB{ padding:0 4px; font-size:11px; letter-spacing:.04em; }
+  :is(#bpBody,#mtacBody) .shP .shBar .shCh{ padding:0 10px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT{ gap:3px; } :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:14px; }
+  @media (max-width:760px){ :is(#bpBody,#mtacBody) .shP .shPh{ flex-basis:116px; } :is(#bpBody,#mtacBody) .shP .shPhB{ font-size:10px; padding:0 2px; letter-spacing:.02em; } :is(#bpBody,#mtacBody) .shP .shBar .shCh{ padding:0 7px; }
+    :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:13px; } }
+  @media (max-width:700px){ :is(#bpBody,#mtacBody) .shP .shPh{ flex-basis:106px; } :is(#bpBody,#mtacBody) .shP .shPhB{ font-size:9px; } :is(#bpBody,#mtacBody) .shP .shBar .shCh{ padding:0 5px; gap:2px; }
+    :is(#bpBody,#mtacBody) .shP .shBar .shChT b{ font-size:12px; } :is(#bpBody,#mtacBody) .shP .shBar .shChI{ font-size:8px; } }   /* (a small phone: BALANCED whole) */
+  :is(#bpBody,#mtacBody) .shP .shStrip{ left:6px; right:6px; top:5px; height:22px; }
+  :is(#bpBody,#mtacBody) .shP .shTip{ height:20px; } :is(#bpBody,#mtacBody) .shP .shTip.q{ width:20px; } :is(#bpBody,#mtacBody) .shP .shUnder{ height:20px; gap:5px; padding:0 8px; border-radius:10px; font-size:10px; }
+  :is(#bpBody,#mtacBody) .shP .shUnder i{ width:7px; height:7px; }
+  /* (v341, the canvas's O) A LINE'S TAG on TACTICS: a button to drag, standing inside the near touchline, two arrows -- each its
+     outer barb only, so they don't run into each other (v311-v340 a small chip and ⇆) */
+  :is(#bpBody,#mtacBody) .shI .shTg[data-shtag]{ height:22px; box-sizing:border-box; display:flex; align-items:center; gap:5px; padding:0 8px; border-radius:5px;
+    background:linear-gradient(180deg, #4d8cf0 0 60%, #3769d6 60% 100%); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px #e6eeff; color:#fff; font-size:11px; line-height:1; letter-spacing:.05em; }
+  :is(#bpBody,#mtacBody) .shI .shTg[data-shtag].y{ background:linear-gradient(180deg, #ffe27a 0 60%, #ffd84a 60% 100%); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px #fff6c8; color:#2a1200; }
+  :is(#bpBody,#mtacBody) .shI .shTg .shTgI{ flex:none; width:12px; height:10px; fill:none; stroke:currentColor; stroke-width:1.5; }
+  :is(#bpBody,#mtacBody) .shI .shTg.near{ --ty:calc(-100% - 5px); }
+  :is(#bpBody,#mtacBody) .shI .shTg.far{ --ty:3px; }   /* (v341: the far touchline 4% down the taller pitch, no room over it: its tags, OFFSIDE LINE and AT THEIR BACK LINE, just under it) */
   :is(#bpBody,#mtacBody) .gpPop{ position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; background:rgb(9 13 26 / .62); border-radius:var(--rWin); }
   :is(#bpBody,#mtacBody) .gpPopC{ width:min(340px, 92%); display:flex; flex-direction:column; gap:6px; padding:8px; }
   :is(#bpBody,#mtacBody) .gpPopC.tplBox{ background:rgb(20 26 44); }   /* (v312: solid, so the pitch's men don't show through a pop-up) */
@@ -19599,15 +19678,15 @@
       let at=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
       return '<div class="selRow shTile '+(sp?'pc':'bn')+(gone?' shNt mtOff':'')+(hurt?' inj':'')+(on&&v<=0.6?' tired':'')+(on&&v<=0.3?' spent':'')+(wait(si)?' paired':'')
         +(k==='bench'&&mine&&!mtBenchOK(t)&&!wait(si)?' qpNo':'')+'"'+(gone?'':' data-mk="'+k+'"')+' data-si="'+si+'" data-o="'+ovrShownOf(e)+'" data-np="'+natPos(e)+'"'+(sp?' data-ln="'+sp.line+'" data-pos="'+sp.pos+'"':'')+at+'>'
-        +(gone?'':'<span class="shFW" style="--f:'+w+'%;--fc:var(--'+C[mtFitC(v)]+')">'+(faceImg(mtWho(t,si),gk?gkit:kit,'shFace')||'<i class="shFace"></i>')+'</span>')
+        +(gone?'':shManW(mtWho(t,si),gk?gkit:kit))   // (v341: the man standing, as the career's; v318-v340 his face ringed by his legs)
         +'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(e,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(e)+'</i></span>'
-        +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span></span>'
-        +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
+        +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span>'
+        +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+'</span>'+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
     const nine=[...S.keys()].filter(si=>SQUAD[t][si]), men=nine.map(si=>tile(si,S.get(si),si===li.gk?'gk':'field')).join(''), tired=nine.filter(si=>mtLegsOf(t,si,true)<=0.6).length;
     const strip='<div class="shStrip">'+(mine?'<span class="shTip q tipQ"'+tipAt(SH_HOW,'THE TEAM SHEET')+'>?</span>':'<span class="shTip">THEIR SIDE: LOOK, DON’T TOUCH</span>')   // (v322: how it works, a ? to hold or tap)
       +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+'</div>';
     const lbl=(tx,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+tx+'</span><b>'+n+'</b></span>';
-    let lst=lbl('BENCH',bench.length)+bench.map(si=>tile(si,null,'bench')).join(''); if(!bench.length) lst+='<span class="shDkNone">NOBODY</span>';
+    let lst=lbl('BENCH',bench.length)+(bench.length?'<div class="shDkBn">'+bench.map(si=>tile(si,null,'bench')).join('')+'</div>':'<span class="shDkNone">NOBODY</span>');   // (v341: on turf)
     if(off.length) lst+=lbl('OFF',off.length,'nt')+'<div class="shDkNt">'+off.map(si=>tile(si,null,'off')).join('')+'</div>';
     // (v322: no hint under the lists -- the Gameplan is plain enough without it)
     // (v322, the canvas's J4) the panel down the right: SUBS and how many are left (a pip each), the bench and the men off, BACK TO THE GAME at its foot
@@ -24553,13 +24632,17 @@
   // height off their spots to: the shape and its width still read on a phone)
   function shPitchFit(root){ root=root||document.getElementById('bpBody'); shDockNote(root); shDockMore(root.querySelector('.shT .shDockL')); shRowsMore(root.querySelector('.shT .shShRows')); const box=root.querySelector('.shT .shPf'); if(!box||!box.clientWidth) return; box.classList.remove('sm','xs');   // (v318: root, the match's too)
     const ts=[...box.querySelectorAll('.shTile.pc')], W=box.clientWidth, H=box.clientHeight; if(ts.length<1) return;
-    const st=box.querySelector('.shStrip'), y0=st?st.offsetTop+st.offsetHeight+2:0;
+    // (v341) THE STRIP'S TWO BADGES in the top corners, over the far stand: a man under one stands lower; the rest go up to the box's top
+    const st=box.querySelector('.shStrip'), y0=2, ob=[];
+    if(st) for(const b of [st.querySelector('.shTip'), st.querySelector('.shUnder')]) if(b&&b.offsetWidth){ const l=st.offsetLeft+b.offsetLeft, q=b.classList.contains('go')?28:b.offsetWidth;   // (a tip while one's picked: its ? 's room only, so nobody jumps)
+      ob.push({x0:b.classList.contains('shUnder')?l:st.offsetLeft, x1:b.classList.contains('shUnder')?l+b.offsetWidth:st.offsetLeft+q, y1:st.offsetTop+b.offsetTop+b.offsetHeight+2}); }
     const P=ts.map(e=>({e, ln:+(e.dataset.ln??-1), ax:parseFloat(e.dataset.x0||(e.dataset.x0=parseFloat(e.style.left)))/100*W, ay:parseFloat(e.dataset.y0||(e.dataset.y0=parseFloat(e.style.top)))/100*H}));
     // mode: none (from their spots), 'line' (from their spots, a line too tall for the box staggered first), 'x' (on from
     // where the last left them, pushed sideways only)
     const run=mode=>{ const w=ts[0].offsetWidth, h=ts[0].offsetHeight, o=ts[0].querySelector('.shTO'), up=o?Math.max(0,ts[0].getBoundingClientRect().top-o.getBoundingClientRect().top):0;
-      const gx=w+4, gy=h+up+2, lo=y0+h+up, hi=H-4; let worst=0;   // (v315: his badge stands up off the disc -- it counts, so it never sits on the plate of the man above)
-      const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); q.y=clamp(q.y,lo,hi); };   // (y: his feet -- the tile stands on them)
+      const dn=parseFloat(getComputedStyle(ts[0]).getPropertyValue('--dn'))||0, hw=parseFloat(getComputedStyle(ts[0]).getPropertyValue('--hw'))||w;   // (v341: his plate under his feet, dn below them; his head hw wide)
+      const gx=w+4, gy=h+up+2, lo=y0+h+up-dn, hi=H-4-dn; let worst=0;   // (v315: his badge stands up off the disc -- it counts, so it never sits on the plate of the man above)
+      const keep=q=>{ q.x=clamp(q.x,w/2+3,W-w/2-3); let l=lo; for(const b of ob) if(q.x+hw/2>b.x0&&q.x-hw/2<b.x1) l=Math.max(l,b.y1+h+up-dn); q.y=clamp(q.y,l,hi); };   // (y: his feet -- the tile stands on them)
       if(mode!=='x'){ for(const q of P){ q.x=q.ax; q.y=q.ay; }
         // (v315) A LINE PAST THE TOP OR THE FOOT OF THE BOX moved back inside it whole, so it keeps its spacing -- not each man
         // stopped at the edge, squashing it (on a short pitch WIDE looked just like COMPACT)
@@ -24869,6 +24952,10 @@
   function shFace(d,p,gk){ return faceImg({lookKey:p.id},gk?keeperKit(careerKit(d)):careerKit(d),'shFace')||'<i class="shFace"></i>'; }
   // (v313) his face in a ring of his fitness (on the pitch the ring shows; in the dock it's the bar under him)
   function shFaceW(d,p,gk){ const c=condOf(p); return '<span class="shFW" style="--f:'+Math.round(clamp(c,0,1)*100)+'%;--fc:var(--'+({good:'good',mid:'warn',low:'bad'})[shFitC(c)]+')">'+shFace(d,p,gk)+'</span>'; }
+  // (v341, the design canvas's N5) A MAN STANDING: all of him, head to toe, at twice the art's size, the match's pixel oval
+  // under his boots -- on the Team sheet's pitch and the bench's turf (hidden on the men not taken, there for a swap's preview)
+  const SH_OVAL='<svg class="shOval" viewBox="0 0 14 5" aria-hidden="true" shape-rendering="crispEdges"><path d="M3 0h8v1H3zM1 1h12v1H1zM0 2h14v1H0zM1 3h12v1H1zM3 4h8v1H3z"/></svg>';
+  function shManW(who,kit){ const u=SPRITE.body(who,kit); return '<span class="shMan">'+SH_OVAL+(u?'<img class="shBody" src="'+u+'" alt="" draggable="false">':'<i class="shBody"></i>')+'</span>'; }
   const shLight=c=>{ const m=/^#?([0-9a-f]{6})$/i.exec(c||''); if(!m) return false; const n=parseInt(m[1],16); return 0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255)>165; };   // (a light shirt: its number dark)
   const shBar=p=>{ const c=condOf(p); return '<span class="shCond '+shFitC(c)+'"><i style="width:'+Math.round(c*100)+'%"></i></span>'; };
   // where each of the nine plays in a phase, by his roster index: the spot's role and fit, its name, its line, x and y
@@ -24885,7 +24972,7 @@
   // are under 85% and BEST 9. Under the pitch, the dock: BENCH or NOT TAKEN, its men (a strip that scrolls sideways), and
   // six chips -- SHAPE, WIDTH and STYLE (each a menu, opening up), SHOWING (with the ball or without), INSTRUCTIONS (the
   // other tab) and QUICK SUBS (a pop-up with the three)
-  const SH_FY0=21, SH_FY1=97, SH_FW0=76, SH_FW1=97;   // (the field in the pitch's box, in %: the far and near touchlines, and how long each is)
+  const SH_FY0=4, SH_FY1=96, SH_FW0=76, SH_FW1=97;   // (the field in the pitch's box, in %: the far and near touchlines, and how long each is; v341: 4 to 96, the men standing -- 21 to 97 before, the far stand clear for the strip)
   const shAt=(u,v)=>[50+(u-.5)*(SH_FW0+(SH_FW1-SH_FW0)*v), SH_FY0+(SH_FY1-SH_FY0)*v];   // (u along it from our goal, v across it from the far side)
   let SH_SVG='';
   function shPitchSvg(){ if(SH_SVG) return SH_SVG;
@@ -24918,8 +25005,8 @@
       const on=qm&&!!(sel&&sel.id===p.id), can=qm&&(nine?k>0:bench&&p.role!=='GK'), gk=sp?sp.role==='GK':p.role==='GK';
       let at2=''; if(sp){ const [x,y]=shAt(1-sp.y/100,sp.x/100); at2=' style="left:'+x.toFixed(2)+'%;top:'+y.toFixed(2)+'%"'; }
       return '<div class="selRow shTile '+(sp?'pc':'bn')+(nt?' shNt':'')+(p.inj?' inj':'')+(condOf(p)<FIT_OK?' tired':'')+(condOf(p)<0.65?' spent':'')+(on?' qpOn':'')+(pl>=0?' paired':'')+(can?' qpCan':'')+(qm&&!can?' qpNo':'')+(at?' at':'')+'" data-k="'+k+'" data-ri="'+ri+'" data-o="'+ovrShownOf(p)+'" data-np="'+natPos(p)+'"'+(sp?' data-ln="'+sp.line+'"':'')+at2+'>'
-        +shFaceW(d,p,gk)+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
-        +'<span class="shTN">'+(p.inj?'<b class="injX">✚</b>':'')+surname(p.name)+'</span></span>'+shBar(p)+(pl>=0?'<em class="shTQ">QS'+(pl+1)+'</em>':'')+'</div>'; };
+        +shManW({lookKey:p.id},gk?keeperKit(careerKit(d)):careerKit(d))+'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(who,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(who)+'</i></span>'
+        +'<span class="shTN">'+(p.inj?'<b class="injX">✚</b>':'')+surname(p.name)+'</span>'+shBar(p)+'</span>'+(pl>=0?'<em class="shTQ">QS'+(pl+1)+'</em>':'')+'</div>'; };   // (v341: the man standing, his fitness under his name on the plate; v313-v340 his face)
     // the nine on the pitch, the keeper first; over the far stand what to do, how many are under 85% and BEST 9
     const nine=[...S.keys()].filter(ri=>R[ri]), under=nine.filter(ri=>condOf(R[ri])<FIT_OK).length;
     const men=nine.map(ri=>{ const k=L.indexOf(ri); return k>=0&&k<n8?tile(k,S.get(ri)):''; }).join('');
@@ -24931,7 +25018,7 @@
     // goes from one to the other in a drag. (v313-v314 it had a switch, SQUAD or PLAN, the six chips: v315 the Team sheet
     // is the men's places alone, the plan under the pitch on TACTICS -- shPlanHtml)
     const nB=Math.max(0,nb-n8), nO=Math.max(0,L.length-nb), lbl=(t,n,c)=>'<span class="shDkLbl'+(c?' '+c:'')+'"><span>'+t+'</span><b>'+n+'</b></span>';
-    let lst=lbl('BENCH',nB); for(let k=n8;k<nb;k++) lst+=tile(k,null); if(!nB) lst+='<span class="shDkNone">NOBODY</span>';
+    let lst=lbl('BENCH',nB); if(nB){ lst+='<div class="shDkBn">'; for(let k=n8;k<nb;k++) lst+=tile(k,null); lst+='</div>'; } else lst+='<span class="shDkNone">NOBODY</span>';   // (v341: standing on a strip of turf)
     // (v317) the men not taken two high, down then across, without their faces (v313-v316 a tile each like the bench's)
     lst+=lbl('NOT TAKEN',nO,'nt'); if(nO){ lst+='<div class="shDkNt">'; for(let k=nb;k<L.length;k++) lst+=tile(k,null,true); lst+='</div>'; } else lst+='<span class="shDkNone">EVERYONE’S IN</span>';
     // (v322: no hint under the lists -- the Gameplan is plain enough without it)
@@ -25076,6 +25163,7 @@
       else { const s=v==='build'?38:58, b=Math.max(m(s),fb.u); g.them.push([b+.04,.2,1]); ar([fb.u,fb.v],[b+.2,.04]); g.ghosts.push([b+.2,.04]); tag(b+.2,.04,'OVERLAPS FROM '+s+' m','y','r'); } } }
     return g; }
   // the pitch's inside: the field, the drawing (shInsDraw), ghosts, their men, our dots, the lines' tags and the others
+  const SH_DRAG='<svg class="shTgI" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 3h9M7 0l3 3M11 7H2M5 10 2 7"/></svg>';   // (a line's tag: drag it either way)
   function shInsPf(men,o,ph,nk){ const g=shInsPlan(men,o,ph,nk), P=shAt, pc=n=>n.toFixed(2)+'%';
     const at=(u,v)=>{ const [x,y]=P(u,v); return 'left:'+pc(x)+';top:'+pc(y); }, lo=3, hi=97;   // (v322: the whole pitch shows -- nothing over half of it)
     const lines=(ph==='def'?['dl','loe']:['dp']).map(k=>({u:o[k]/PITCH_LEN, c:g.hl===k?'yl':'bl', k})).concat(g.yl.map(u=>({u, c:'yl'})));
@@ -25086,7 +25174,7 @@
     for(const [u,v] of g.ghosts) h+='<i class="shGh" style="'+at(u,v)+'"></i>';
     for(const [u,v,b] of g.them) h+='<i class="shThem'+(b?' ball':'')+'" style="'+at(u,v)+'"></i>';
     for(const q of men) h+='<i class="shDot'+(q.role==='GK'?' gk':'')+(g.hot.has(q.ri)?' hot':'')+'" data-ri="'+q.ri+'" style="'+at(q.u,q.v)+'">'+q.num+'</i>';
-    for(const l of lines) if(l.k){ const [x,y]=P(l.u,1), cx=clamp(x,lo,hi); h+='<b class="shTg b near'+(g.hl===l.k?' y':'')+'" data-shtag="'+l.k+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,{})+'">'+tiTagTxt(l.k,o[l.k])+' ⇆</b>'; }
+    for(const l of lines) if(l.k){ const [x,y]=P(l.u,1), cx=clamp(x,lo,hi); h+='<b class="shTg b near'+(g.hl===l.k?' y':'')+'" data-shtag="'+l.k+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,{})+'">'+tiTagTxt(l.k,o[l.k])+SH_DRAG+'</b>'; }   // (v341: two arrows, each its outer barb only; ' ⇆' before)
     for(const t of g.tags){ const [x,y]=P(t.u,t.v), cx=clamp(x,lo,hi); h+='<b class="shTg '+t.c+' '+t.at+'" style="left:'+pc(cx)+';top:'+pc(y)+';--tx:'+tx(cx,t)+'">'+t.t+'</b>'; }
     return h; }
   // the lines and arrows, in pixels (an arrow from the dot's edge to short of where it ends, a head on it)

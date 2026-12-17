@@ -55,11 +55,13 @@ async function onScreen(page, sels){ return page.evaluate(sels => { const W = in
 // NO MAN COVERS ANOTHER on a tactics pitch, and none hangs off it -- and how far its midfield spreads, top to bottom
 // (v312) the nine's tiles on the Gameplan's pitch (v318: the match's too; the old upright pitch's check gone with it), none on another, off the pitch or up in the strip over it, and
 // how far the eight spread across it (seen from the touchline: up and down the screen)
-const apartTiles = (page, root = '#bpBody') => page.evaluate(root => { const P = document.querySelector(root + ' .shPf'), pr = P.getBoundingClientRect(), sb = document.querySelector(root + ' .shStrip').getBoundingClientRect().bottom;   // (v318: root, the career's or the match's)
+const apartTiles = (page, root = '#bpBody') => page.evaluate(root => { const P = document.querySelector(root + ' .shPf'), pr = P.getBoundingClientRect(), sb = pr.top;   // (v318: root, the career's or the match's; v341: the pitch's top -- the strip's badges stand in its corners, the men kept off them)
+  const bd = [...document.querySelectorAll(root + ' .shStrip > *')].map(e => e.getBoundingClientRect()).filter(q => q.width);
   const E = [...P.querySelectorAll('.shTile.pc')], T = E.map(e => e.getBoundingClientRect());
   // (v315: what you see of each man -- his ring, the badge standing up off it and his plate -- not just his tile: a badge on the plate of the man above counts)
-  const V = E.map(e => { const rs = [...e.querySelectorAll('.shFW,.shTO,.shTM')].map(c => c.getBoundingClientRect()).filter(q => q.width); return { left: Math.min(...rs.map(q => q.left)), right: Math.max(...rs.map(q => q.right)), top: Math.min(...rs.map(q => q.top)), bottom: Math.max(...rs.map(q => q.bottom)) }; });
-  let over = 0, out = 0; for(let i = 0; i < T.length; i++){ const a = T[i], va = V[i]; out = Math.max(out, pr.left - a.left, a.right - pr.right, sb - Math.min(a.top, va.top), a.bottom - pr.bottom);
+  const V = E.map(e => { const rs = [...e.querySelectorAll('.shMan,.shTM')].map(c => c.getBoundingClientRect()).filter(q => q.width); return { left: Math.min(...rs.map(q => q.left)), right: Math.max(...rs.map(q => q.right)), top: Math.min(...rs.map(q => q.top)), bottom: Math.max(...rs.map(q => q.bottom)) }; });
+  let over = 0, out = 0; for(let i = 0; i < T.length; i++){ const a = T[i], va = V[i]; out = Math.max(out, pr.left - va.left, va.right - pr.right, sb - va.top, va.bottom - pr.bottom);
+    const m = E[i].querySelector('.shMan').getBoundingClientRect(); for(const q of bd) if(Math.min(m.right - 4, q.right) - Math.max(m.left + 4, q.left) > 0.5 && Math.min(m.bottom, q.bottom) - Math.max(m.top + 4, q.top) > 0.5) over++;   // (v341: a man under a corner badge)
     for(let j = i + 1; j < T.length; j++){ const b = T[j], vb = V[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++;
       else if(Math.min(va.right, vb.right) - Math.max(va.left, vb.left) > 0.5 && Math.min(va.bottom, vb.bottom) - Math.max(va.top, vb.top) > 0.5) over++; } }
   const F = E.filter(e => e.dataset.k !== '0').map(e => e.getBoundingClientRect()), VF = V.filter((v, i) => E[i].dataset.k !== '0');
@@ -319,7 +321,7 @@ for(const [w, h] of SIZES){
       const mid = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')], gk = T.find(e => e.dataset.k === '0'), F = T.filter(e => e !== gk);
       const bar = R('#bpBody .shBar');   // (v322: the squad down the right, the box's whole height; under the pitch WITH BALL / WITHOUT and the chips)
       return { below: k.left >= f.right - 1 && k.top <= f.top + 1 && k.bottom >= bar.bottom - 1 && bar.top >= f.bottom - 1 && bar.right <= k.left + 1 && !document.querySelector('#bpBody .shDock [data-tdrop], #bpBody .shSeg2'), side: !!gk && F.length === 8 && F.every(e => mid(e) > mid(gk)),
-        faces: T.filter(e => e.querySelector('img.shFace')).length, figs: document.querySelectorAll('#bpBody .ptkFig, #bpBody .tpV').length, font: getComputedStyle(document.getElementById('bpTitle')).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
+        faces: T.filter(e => e.querySelector('.shMan img.shBody')).length, figs: document.querySelectorAll('#bpBody .ptkFig, #bpBody .tpV').length, font: getComputedStyle(document.getElementById('bpTitle')).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
     ok(!hub.ft && hub.crest && hub.week && hub.strip && hub.font === 'Roboto Condensed' && hub.bg === hub.want && hub.roboto,
       'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest, the club and the week in the top bar, the week\'s button beside it; its words in Roboto Condensed (v224)');
@@ -757,7 +759,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
       // (v317) the men not taken without faces, two high: their own sizes, a bench man's height halved
       bh: bars.filter(r => !r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().height)), bw: bars.filter(r => !r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().width)),
       nh: bars.filter(r => r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().height)), nw: bars.filter(r => r.classList.contains('shNt')).map(r => Math.round(r.getBoundingClientRect().width)),
-      ntAll: bars.filter(after).every(r => r.classList.contains('shNt') && getComputedStyle(r.querySelector('.shFW')).display === 'none'), more: L.parentElement.classList.contains('more') }; });
+      ntAll: bars.filter(after).every(r => r.classList.contains('shNt') && getComputedStyle(r.querySelector('.shMan')).display === 'none'), more: L.parentElement.classList.contains('more') }; });
   const sel = async () => { const B = await look();   // (v315: the dock the squad alone)
     const o = await page.evaluate(() => { const bt = document.querySelector('#bpBody .shSdHd [data-mg="best8"]'), r = bt && bt.getBoundingClientRect();
       return { xi: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, pitch: Math.round(document.querySelector('#bpBody .shPf').getBoundingClientRect().height),
@@ -767,14 +769,14 @@ for(const [w, h] of [[844, 340], [640, 360]]){
       const a = c.getBoundingClientRect(), b = L.getBoundingClientRect(); return a.top >= b.bottom - 0.5 && a.right <= innerWidth + 0.5 && a.top >= -0.5 && a.bottom <= innerHeight + 0.5 && a.width >= b.width - 8 && a.height >= 36; });   // (v322: across the panel's foot, under the list; v317-v321 64 wide at the strip's end, stacked; 118 v316)
     const same = a => a.length && Math.min(...a) === Math.max(...a);
     return { cols: 'xi ' + o.xi + ', bench ' + B.ks.length + ', rest ' + B.rk.length, lbl: B.lbl, order: B.ks.concat(B.rk).every((k, i) => k === i + 9), h: [Math.min(...B.bh), Math.max(...B.bh)], w: [Math.min(...B.bw), Math.max(...B.bw)],
-      nt: same(B.nh) && same(B.nw) && B.ntAll && B.nh[0] < B.bh[0] && B.nw[0] < B.bw[0] ? B.nw[0] + 'x' + B.nh[0] : 'no: ' + JSON.stringify([B.nw, B.nh, B.ntAll]), more: B.more, inside: B.box && o.best,
+      nt: same(B.nh) && same(B.nw) && B.ntAll && B.nh[0] < B.bh[0] ? B.nw[0] + 'x' + B.nh[0]   /* (v341: shorter than a bench man, two to a row, so wider) */ : 'no: ' + JSON.stringify([B.nw, B.nh, B.ntAll]), more: B.more, inside: B.box && o.best,
       scrolls: B.scrolls, allIn: B.allIn, qs, pg: o.pg, pitch: o.pitch }; };
   await grow(22); await redraw(); const s20 = await sel();   // a full squad (v317: 22; 21 before): the nine, the bench's five, eight not taken
   info('the Team sheet, 22 men: ' + JSON.stringify(s20));
   ok(s20.pitch === pitch0 && s20.cols === 'xi 9, bench 5, rest 8' && s20.lbl === 'BENCH5|NOT TAKEN8' && s20.order && s20.h[0] === s20.h[1] && s20.w[0] === s20.w[1] && s20.h[0] >= 44 && !/^no/.test(s20.nt) && s20.inside && (s20.scrolls || s20.allIn) && s20.qs
     && (s20.allIn ? !s20.more : s20.more) && !s20.pg,
     w + 'x' + h + ': a full squad of 22 (v317): the team sheet (v312) has the nine on its pitch, the pitch keeping its height (' + s20.pitch + ' px); down the right (v322; under it v313-v321) the SQUAD, BENCH then NOT TAKEN in one list (v313; one or the other v311-v312), '
-    + s20.cols + ', in order, every bench tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, every man not taken ' + s20.nt + ' px, smaller and without his face (v317), the list scrolling up and down (no pages, v274) with a fade at its foot while there\'s more, or all of it in view, BEST 9 on the screen, QUICK SUBS across the panel\'s foot (v322; v316 at the strip\'s end)');
+    + s20.cols + ', in order, every bench tile ' + s20.w[0] + 'x' + s20.h[0] + ' px, every man not taken ' + s20.nt + ' px, shorter, two to a row and without his figure (v317; v341 two to a row), the list scrolling up and down (no pages, v274) with a fade at its foot while there\'s more, or all of it in view, BEST 9 on the screen, QUICK SUBS across the panel\'s foot (v322; v316 at the strip\'s end)');
   await grow(23); await redraw(); const s22 = await sel();   // (a squad from before the limit)
   ok(s22.pitch === pitch0 && s22.cols === 'xi 9, bench 5, rest 9' && s22.order && s22.h[0] === s22.h[1] && s22.w[0] === s22.w[1] && !/^no/.test(s22.nt) && s22.inside && (s22.allIn ? !s22.more : s22.more) && !s22.pg,
     w + 'x' + h + ': a squad of 23 from before: still the nine and the pitch its height; NOT TAKEN nine long (' + s22.nt + '), the bench ' + s22.w[0] + 'x' + s22.h[0] + ' px, the list all in view, or a fade at its foot for the rest');

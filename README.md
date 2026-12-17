@@ -653,6 +653,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE MEN STAND ON THE TEAM SHEET (v341).** On the Gameplan's TEAM SHEET (the career's and the match's) each of
+  the nine now stands on the pitch as his whole self, in your kit (the keeper in his), on a small pixel shadow. Under his
+  boots a little plate gives his rating, his position (coloured by how well he fits the spot), his name and a thin
+  fitness line along its foot; a man under 85% gets a ring round his plate. The pitch is taller: WITH BALL and WITHOUT
+  sit side by side with SHAPE, WIDTH and STYLE in one slim row under it, and the ? and UNDER 85% (or ALL GOING STRONG)
+  are small badges in the pitch's top corners, the men kept clear of them. The bench stands on its own strip of turf,
+  each man over a tag with his rating, position and name; the men NOT TAKEN are one-line chips, two to a row. Full
+  fitness is a darker green everywhere on the sheet. On TACTICS the men stay as dots, and the line buttons (DEF HEIGHT,
+  BACK LINE, ENGAGE) are bigger, sit inside the near touchline instead of on it, and carry a new two-arrow drag mark.
 - **STATS IN TENTHS (v340).** Every stat now goes from 1 to 10 in tenths of a point (6.3, 6.4) instead of half
   points (6.0, 6.5). In a career, men grow and fade a tenth at a time, about as fast overall as before, so a rating
   moves more smoothly and the news line every third week names a mover most times. New men, staff, the exhibition
@@ -4739,6 +4748,18 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v341: the men stand on the team sheet.** shManW(who,kit) (before shLight) draws SPRITE.body at 2x (36x56, feet at
+  y 53) over SH_OVAL, a 14x5 pixel-oval SVG; mgSheetTab and mtSheetHtml use it in place of shFaceW and the face span, the
+  .shBar/.shCond line moves inside .shTM, and the bench is wrapped in .shDkBn (turf). The pitch tile is 88x76
+  (sm 76x75, xs 64x74), anchored at the feet: transform translate(-50%, calc(-100% + var(--dn))), --dn the plate's
+  drop below the feet and --hw the man's half-width for the badges. shPitchFit reads both: y0 2, the low bound
+  y0+h+up-dn, the high H-4-dn, and keep() pushes a man down below any .shStrip .shTip or .shUnder he would stand under
+  (obstacles {x0,x1,y1}). SH_FY0/FY1 4/96 (from 21/97) and the same in mAt, the tactics line drag. .tbMain rows
+  minmax(0,1fr) 40px (from 62px); .shPh 132px wide in a row, 106 under 700px. Tactics tags (.shI .shTg[data-shtag]) 22px,
+  .near lifts them inside the touchline, SH_DRAG (an SVG of two one-barbed arrows) replaces the text ⇆; .shTg.far
+  (OFFSIDE LINE, AT THEIR BACK LINE) sits 3px under the far touchline, there being no room over it now. Fitness green
+  #52c264 (.shCond i, .shFitB). Tests: manager-sheet, classic-ui, classic-tactics, manager-career read .shMan, .shBody
+  and .shDkBn; classic-ui's apartTiles bounds the men by the pitch's top and counts a man under a corner badge as a clash.
 - **v340: stats in tenths.** statR (round to 0.1) and STAT_STEP = 0.1 sit before newStatsFor; every place that made or
   stepped a stat by halves now uses them: newStatsFor, paceLiftR, exhibition generation, gkHandlingFor, normalizeSquads,
   the squad editor (step 0.1), cwStatsForOVR (60 nudges of a tenth), mgDeriveStats (300), mgSetOvr (2000), devCeil,

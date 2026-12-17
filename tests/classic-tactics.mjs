@@ -319,9 +319,9 @@ ok(mt.title === 'GAMEPLAN' && mt.tab === 'TACTICS' && mt.dots === 9 && mt.rows >
 // carried onto one on the pitch comes on (v243 to v317 PLAYER SWAP: the two tapped, then MAKE THE SWAP)
 await page.click('#mtacOv [data-mt="view"][data-v="sheet"]'); await page.waitForTimeout(200);
 const pre = await page.evaluate(() => ({ bench: document.querySelectorAll('#mtacBody .shTile[data-mk="bench"]').length, head: document.getElementById('mtSubs').textContent, tab: (document.querySelector('#mtViews .bpTab.on') || {}).textContent,
-  men: document.querySelectorAll('#mtacBody .shPf .shTile.pc').length, faces: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shFace').length, ring: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shFW').length }));
+  men: document.querySelectorAll('#mtacBody .shPf .shTile.pc').length, faces: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shMan img.shBody').length, ring: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shTM .shCond').length }));
 ok(pre.tab === 'TEAM SHEET' && pre.bench === 5 && pre.men === 9 && pre.faces === 9 && pre.ring === 9 && /SUBS LEFT 3/.test(pre.head),
-  'its TEAM SHEET: the nine on the pitch, each his face ringed by his legs, the bench of five in the dock, three subs a match: ' + pre.head);
+  'its TEAM SHEET: the nine on the pitch, each standing over his plate with his legs on it (v341), the bench of five in the dock, three subs a match: ' + pre.head);
 await page.click('#mtacBody .shPf .shTile.pc[data-mk="field"] >> nth=1'); await page.waitForTimeout(150);
 const mcd = await page.evaluate(() => ({ card: !!document.querySelector('#mtacBody .shPop .shCard'), fl: (document.querySelector('#mtacBody .shCard .shFitL') || {}).textContent, at: (document.querySelector('#mtacBody .shCard .shKitR i') || {}).textContent }));
 await page.click('#mtacBody .shCard .shX'); await page.waitForTimeout(120);

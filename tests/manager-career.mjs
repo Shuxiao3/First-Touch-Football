@@ -449,7 +449,7 @@ const selDrag = async (a, b) => { await showFor(a); await showFor(b);
 const selFlip = selDrag;
 // (the men of one part of SQUAD's strip: after its BENCH label, or after NOT TAKEN)
 const listKs = async v => { await showFor(9); return page.$eval('#bpBody .shDockL', (L, v) => { let cur = null; const out = [];
-  for(const e of [...L.children].flatMap(e => e.classList.contains('shDkNt') ? [...e.children] : [e])){ if(e.classList.contains('shDkLbl')) cur = e.classList.contains('nt') ? 'rest' : 'bench'; else if(e.dataset.k != null && cur === v) out.push(e.dataset.k); } return out.join(' '); }, v); };   // (v317: the men not taken in a box of their own, two high)
+  for(const e of [...L.children].flatMap(e => e.classList.contains('shDkNt') || e.classList.contains('shDkBn') ? [...e.children] : [e])){ if(e.classList.contains('shDkLbl')) cur = e.classList.contains('nt') ? 'rest' : 'bench'; else if(e.dataset.k != null && cur === v) out.push(e.dataset.k); } return out.join(' '); }, v); };   // (v317: the men not taken in a box of their own, two high)
 const nineKs = await page.$$eval('#bpBody .shPf .shTile.pc[data-k]', ns => ns.map(r => r.dataset.k));
 const lay = { cols: ['xi ' + nineKs.length, 'bench ' + await listKs('bench'), 'rest ' + await listKs('rest')], top: await page.$eval('#bpBody .shPf .shTile[data-k="0"] .shTP', e => e.textContent).catch(() => '') };
 const S0 = await selLu(), m1 = await selDrag(16, 2), S1 = await selLu();             // one not taken onto the pitch: they change places

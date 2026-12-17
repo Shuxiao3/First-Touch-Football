@@ -54,22 +54,25 @@ const tabOn = () => page.$eval('#bpTabs .bpTab.on', e => e.textContent);
 const chip = async sel => { await tabTo('Tactics'); await page.click(sel); };   // (v315: the plan's chips under TACTICS' pitch; v313-v314 the Team sheet dock's PLAN)
 const qsChip = () => page.evaluate(() => { const c = document.querySelector('#bpBody .shDock .shDkQs .shCh'); return c ? c.querySelector('.shChT i').textContent + ' ' + c.querySelector('.shChT b').textContent : null; });   // (v316) QUICK SUBS at the Team sheet strip's end
 const nine = () => page.$$eval('#bpBody .shPf .shTile.pc', ts => ts.map(t => { const r = t.getBoundingClientRect(), q = s => (t.querySelector(s) || {}).textContent;
-  return { k: +t.dataset.k, ri: +t.dataset.ri, o: q('.shTO'), pos: q('.shTP'), nm: q('.shTN'), face: !!t.querySelector('img.shFace'), bar: (t.querySelector('.shCond i') || { style: {} }).style.width,
+  return { k: +t.dataset.k, ri: +t.dataset.ri, o: q('.shTO'), pos: q('.shTP'), nm: q('.shTN'), face: !!t.querySelector('.shMan img.shBody'), bar: (t.querySelector('.shCond i') || { style: {} }).style.width,
     x: r.left + r.width / 2, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
 let N = await nine();
 const want = await K(`(()=>{ const d=CAREER.data, S=sheetSpots(d,'atk'), L=selList(d.lineup); return [...S].map(([ri,sp])=>{ const p=d.roster[ri]; return {k:L.indexOf(ri), role:sp.role, bar:Math.round(condOf(p)*100)+'%',
   o:String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))), pos:natPos(p), nm:surname(p.name)}; }); })()`);
 const tw = k => N.find(t => t.k === k);
 ok(N.length === 9 && want.every(w => { const t = tw(w.k); return t && t.o === w.o && t.pos === w.pos && t.nm === w.nm && t.bar === w.bar && t.face; }),
-  'THE NINE on the pitch, a tile each: his face, his rating at his spot, his position, his name, his fitness under them (' + N.map(t => t.o + ' ' + t.pos + ' ' + t.nm).join(', ') + ')');
+  'THE NINE on the pitch, a tile each (v341: all of him standing, v313-v340 his face): his rating at his spot, his position, his name, his fitness under them (' + N.map(t => t.o + ' ' + t.pos + ' ' + t.nm).join(', ') + ')');
 { const xs = role => want.filter(w => w.role === role).map(w => tw(w.k).x), avg = a => a.reduce((s, v) => s + v, 0) / a.length;
   const gk = xs('GK'), df = xs('DEF'), md = xs('MID'), at = xs('ATT');
   ok(gk.length === 1 && gk[0] < Math.min(...df) && avg(df) < avg(md) && avg(md) < avg(at), 'seen from the touchline, our goal on the left: the keeper nearest it, then the back, the middle and the front (' + [gk[0], avg(df), avg(md), avg(at)].map(Math.round).join(' < ') + ')'); }
-const lay = await page.evaluate(() => { const f = document.querySelector('#bpBody .shPf').getBoundingClientRect(), s = document.querySelector('#bpBody .shStrip').getBoundingClientRect(), T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')].map(e => e.getBoundingClientRect());
-  let over = 0, out = 0; for(let i = 0; i < T.length; i++){ const a = T[i]; out = Math.max(out, f.left - a.left, a.right - f.right, s.bottom - a.top, a.bottom - f.bottom);
-    for(let j = i + 1; j < T.length; j++){ const b = T[j]; if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) over++; } }
-  return { over, out: Math.round(out) }; });
-ok(!lay.over && lay.out <= 0, 'no tile on another, none off the pitch or up in the strip (' + JSON.stringify(lay) + ')');
+// (v341) the strip's two badges sit in the pitch's top corners: no man's head under one (v311-v340 the strip a band over the far stand, the men below it)
+const lay = await page.evaluate(() => { const f = document.querySelector('#bpBody .shPf').getBoundingClientRect(), B = [...document.querySelectorAll('#bpBody .shStrip > *')].map(e => e.getBoundingClientRect()), T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')].map(e => e.getBoundingClientRect()),
+    M = [...document.querySelectorAll('#bpBody .shPf .shTile.pc .shMan')].map(e => e.getBoundingClientRect()), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  let over = 0, out = 0, badge = 0; for(let i = 0; i < T.length; i++){ const a = T[i]; out = Math.max(out, f.left - a.left, a.right - f.right, f.top - a.top, a.bottom - f.bottom);
+    for(let j = i + 1; j < T.length; j++) if(hit(a, T[j])) over++; }
+  for(const m of M) for(const b of B) if(hit({ left: m.left + 4, right: m.right - 4, top: m.top, bottom: m.bottom }, b)) badge++;
+  return { over, out: Math.round(out), badge, n: M.length }; });
+ok(!lay.over && lay.out <= 0 && !lay.badge && lay.n === 9, 'no man on another, none off the pitch, none under the strip\'s badges (' + JSON.stringify(lay) + ')');
 const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, how: /^Tap a man for his card\. Drag him onto another man/.test(q('.shTip').dataset.tip || ''), under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
   tired: document.querySelectorAll('#bpBody .shPf .shTile.pc.tired').length }; });
 ok(strip.tip === '?' && strip.how && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: a ? that says how the sheet works when held or tapped (v322; it said TAP FOR HIS CARD · DRAG TO SWAP), "2 UNDER 85%" (those two ringed); BEST 9 up in the SQUAD panel\'s head (v322) (' + JSON.stringify(strip) + ')');
@@ -81,13 +84,13 @@ const dock = await K(`(()=>{ const d=CAREER.data, l=d.lineup, L=selList(l), n8=1
   return { seg:document.querySelectorAll('#bpBody .shSeg2, #bpBody .shSide .shCh').length, want:1, qs:(c=>c?c.dataset.mg+' '+c.textContent:'')(document.querySelector('#bpBody .shDock > .shDkQs:last-child .shCh')),
     lbl:[...document.querySelectorAll('#bpBody .shDockL .shDkLbl')].map(e=>e.textContent).join('|'), wl:'BENCH'+(nb-n8)+'|NOT TAKEN'+(L.length-nb),
     ks:[...document.querySelectorAll('#bpBody .shDockL .shTile.bn')].map(e=>+e.dataset.k).join(), wk:Array.from({length:L.length-n8},(_,i)=>n8+i).join(),
-    order:[...document.querySelectorAll('#bpBody .shDockL > *')].flatMap(e=>e.classList.contains('shDkNt')?[...e.children]:[e]).map(e=>e.classList.contains('shDkLbl')?e.textContent.replace(/[0-9]/g,''):e.dataset.k).join(),
+    order:[...document.querySelectorAll('#bpBody .shDockL > *')].flatMap(e=>e.classList.contains('shDkNt')||e.classList.contains('shDkBn')?[...e.children]:[e]).map(e=>e.classList.contains('shDkLbl')?e.textContent.replace(/[0-9]/g,''):e.dataset.k).join(),
     // (v317) the men not taken: in a box of their own, two high, no face showing, half a bench man's height
     nt:(()=>{ const T=[...document.querySelectorAll('#bpBody .shDkNt > .shTile.bn.shNt')], B=document.querySelector('#bpBody .shDockL .shTile.bn:not(.shNt)'), bh=B.getBoundingClientRect().height, r=T.map(e=>e.getBoundingClientRect());
-      return { n:T.length, want:L.length-nb, faces:T.filter(e=>getComputedStyle(e.querySelector('.shFW')).display!=='none').length, half:r.every(x=>x.height<=bh-12), rows:new Set(r.map(x=>Math.round(x.top))).size,
+      return { n:T.length, want:L.length-nb, faces:T.filter(e=>getComputedStyle(e.querySelector('.shMan')).display!=='none').length, half:r.every(x=>x.height<=bh-12), rows:new Set(r.map(x=>Math.round(x.top))).size,
         cols:new Set(r.map(x=>Math.round(x.left))).size }; })() }; })()`);
 ok(dock.seg === dock.want && dock.qs === 'shqs QUICK SUBS0 OF 3▲' && dock.lbl === dock.wl && dock.ks === dock.wk && /^BENCH,(\d+,)+NOT TAKEN,\d+/.test(dock.order)
-  && dock.nt.n === dock.nt.want && !dock.nt.faces && dock.nt.half && dock.nt.rows === Math.min(2, dock.nt.n) && dock.nt.cols === Math.ceil(dock.nt.n / 2), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch; v316 the one chip QUICK SUBS 0 OF 3 at the strip\'s end; v317 the men not taken without faces, two high; v322 smaller than a bench man, the panel down the right (' + JSON.stringify(dock) + ')');
+  && dock.nt.n === dock.nt.want && !dock.nt.faces && dock.nt.half && dock.nt.rows === Math.ceil(dock.nt.n / 2) && dock.nt.cols === Math.min(2, dock.nt.n), 'the dock: the bench and the men not taken side by side in one strip, each labelled with its count (v313); v315 no SQUAD / PLAN switch; v316 the one chip QUICK SUBS 0 OF 3 at the strip\'s end; v317 the men not taken without faces, two high; v322 smaller than a bench man, the panel down the right; v341 the bench on turf, the men not taken two by two (' + JSON.stringify(dock) + ')');
 
 // --- A MAN TAPPED: HIS CARD POPS UP, EVERY STAT SHOWING (v312, the canvas's F2) -----------------------------------------------------
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), def:l.def.map(id), bench:l.bench.map(id) }; })()`);
@@ -225,7 +228,7 @@ ok(await tabOn() === 'Tactics' && !(await page.$('#bpBody .shCh[data-tab]')), 't
 const insSeen = () => page.evaluate(() => { const q = s => document.querySelector('#bpBody .shI ' + s), f = q('.shPf').getBoundingClientRect(), sh = q('.shSheet').getBoundingClientRect(), bar = q('.shBar').getBoundingClientRect();
   return { ph: q('.shPf').dataset.shlines, side: sh.left >= f.right - 1 && sh.top <= f.top + 1 && sh.bottom >= bar.bottom - 1 ? 'right' : 'over', rows: [...document.querySelectorAll('#bpBody .shI .shTi')].map(r => r.dataset.tirow || 'off'),
     off: [...document.querySelectorAll('#bpBody .shI .shTi.off em')].map(e => e.textContent), offBtns: document.querySelectorAll('#bpBody .shI .shTi.off .shOpt:disabled').length,
-    dots: document.querySelectorAll('#bpBody .shI .shDot').length, hot: document.querySelectorAll('#bpBody .shI .shDot.hot').length, tags: [...document.querySelectorAll('#bpBody .shI .shTg[data-shtag]')].map(e => e.textContent),
+    dots: document.querySelectorAll('#bpBody .shI .shDot').length, hot: document.querySelectorAll('#bpBody .shI .shDot.hot').length, tags: [...document.querySelectorAll('#bpBody .shI .shTg[data-shtag]')].map(e => e.textContent + (e.querySelector('svg.shTgI') ? ' ⇆' : '')),   /* (v341: the two arrows drawn, ' ⇆' typed before) */
     dotC: document.querySelectorAll('#bpBody .shI .shDotC').length, seg: (document.querySelector('#bpBody .shI .shBar .shPh .shPhB.on') || {}).textContent, phTag: (q('.shShPh') || {}).textContent,
     // (v315) no count, no BACK TO USUAL; (v322) no ✕, no rail, no strip over the pitch; what the row tapped does in a note at the panel's foot
     gone: document.querySelectorAll('#bpBody .shI .shStrip, #bpBody .shI .shChg, #bpBody .shI .shReset, #bpBody .shI .shTipBox, #bpBody .shI .shUsual, #bpBody .shI .shRail, #bpBody .shI .shShX, #bpBody .shI .shOptV').length,
@@ -253,11 +256,12 @@ await page.click('#bpBody .shI [data-cti="dline"][data-v="trap"]'); await page.w
 iv = await insSeen();
 const trap = await page.evaluate(() => ({ on: [...document.querySelectorAll('#bpBody .shI .shTi[data-tirow="dline"] .shOpt.on')].map(e => e.textContent).join(), row: document.querySelector('#bpBody .shI .shTi[data-tirow="dline"]').classList.contains('on'),
   gh: document.querySelectorAll('#bpBody .shI .shGh').length, yl: document.querySelectorAll('#bpBody .shI .shDraw line.yl').length, ar: document.querySelectorAll('#bpBody .shI .shDraw line.ar').length,
-  tags: [...document.querySelectorAll('#bpBody .shI .shTg:not([data-shtag])')].map(e => e.textContent).join(), usual: (document.querySelector('#bpBody .shI .shUsual') || {}).textContent,
+  tags: [...document.querySelectorAll('#bpBody .shI .shTg:not([data-shtag])')].map(e => e.textContent).join(),
+  out: (() => { const f = document.querySelector('#bpBody .shI .shPf').getBoundingClientRect(); return [...document.querySelectorAll('#bpBody .shI .shTg')].filter(e => { const r = e.getBoundingClientRect(); return r.top < f.top - .5 || r.bottom > f.bottom + .5 || r.left < f.left - .5 || r.right > f.right + .5; }).map(e => e.textContent); })(), usual: (document.querySelector('#bpBody .shI .shUsual') || {}).textContent,
   tip: [...document.querySelectorAll('#bpBody .shI .shTi[data-tirow="dline"] .shOpt')].map(e => [e.dataset.tiph, (e.dataset.tip || '').length]) }));
 ok(await K(`CAREER.data.ti.dline`) === 'trap' && trap.on === 'OFFSIDE TRAP' && trap.row && iv.dotC === 1 && !trap.usual && !iv.gone && !iv.note && trap.tip.every(([h, n], i) => h === ['HOLD THE LINE', 'OFFSIDE TRAP', 'FOLLOW RUNNERS', 'PRESS UP'][i] && n > 30),
   'OFFSIDE TRAP tapped: lit orange, the row lit with a dot; what each choice does its tip, held (v322; no note at the panel\'s foot) (' + JSON.stringify({ iv, trap }) + ')');
-ok(iv.hot === 3 && trap.gh === 3 && trap.ar === 3 && trap.yl === 1 && /OFFSIDE LINE/.test(trap.tags) && /OFFSIDE(,|$)/.test(trap.tags), 'drawn on the pitch: the back three lit, stepping up (arrows, where they end), the offside line and a runner caught OFFSIDE (' + JSON.stringify(trap) + ')');
+ok(iv.hot === 3 && trap.gh === 3 && trap.ar === 3 && trap.yl === 1 && /OFFSIDE LINE/.test(trap.tags) && /OFFSIDE(,|$)/.test(trap.tags) && !trap.out.length, 'drawn on the pitch: the back three lit, stepping up (arrows, where they end), the offside line and a runner caught OFFSIDE, every tag inside the pitch (v341: OFFSIDE LINE under the far touchline, the pitch taller) (' + JSON.stringify(trap) + ')');
 // the lines, dragged on the pitch (v322: the only way -- the rail's gone); a line's tag says how far up it is while it's held
 const lineAt = (k, v) => K(`(()=>{ const el=document.querySelector('#bpBody .shI .shPf'), r=el.getBoundingClientRect(), [x,y]=shAt(CAREER.data.ti.${k}/PITCH_LEN,${v}); return {x:r.left+x/100*r.width, y:r.top+y/100*r.height}; })()`);
 const pxPerM = await K(`document.querySelector('#bpBody .shI .shPf').getBoundingClientRect().width*(SH_FW0+(SH_FW1-SH_FW0)*.5)/100/PITCH_LEN`);
