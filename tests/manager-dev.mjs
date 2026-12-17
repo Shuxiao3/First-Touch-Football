@@ -1,4 +1,4 @@
-// FOOTBALL CLASSIC, PLAYER DEVELOPMENT: a man's 26 attributes are his own (stored, a letter a half point) and his
+// FOOTBALL CLASSIC, PLAYER DEVELOPMENT: a man's 28 attributes are his own (stored, a letter a tenth since v340) and his
 // rating is what they rate; every third week each moves along a hidden meter -- filled by the room under its ceiling
 // (his potential, hidden: reached, never passed), his age, his training, his minutes (diminishing returns), his
 // professionalism, how quickly he learns, how much it matters to him, and his momentum; drained by age (his legs from 29,
@@ -32,7 +32,7 @@ await K(`(()=>{ window.D=mgNewCareer({slot:'1',manager:'T',clubName:'Dev Town',c
 
 // --- stored attributes -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const all=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players),...D.world.free];
-  const okAt=all.every(p=>/^[a-s]{28}$/.test(p.at)&&/^[a-s]{28}$/.test(p.cl)&&/^[a-s]{28}$/.test(p.bs)&&/^[a-s]{9}$/.test(p.hv));   // (v163: 28, Long passing and Final third composure last)
+  const okAt=all.every(p=>/^![#-~]{28}$/.test(p.at)&&/^![#-~]{28}$/.test(p.cl)&&/^![#-~]{28}$/.test(p.bs)&&/^[a-s]{9}$/.test(p.hv));   // (v340: a letter a tenth, a ! first; the hidden values a letter a half point still)   // (v163: 28, Long passing and Final third composure last)
   const rates=all.every(p=>p.ovr===clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,97)), pot=all.every(p=>p.pot>=p.ovr&&p.pot===Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),30,99)));   // (v202: by his playstyle)
   const under=all.every(p=>{ const a=devUnpack(p.at), c=devUnpack(p.cl); return DEV_KEYS.every(k=>c[k]>=a[k]); });
   const hv=all.flatMap(p=>Object.values(hvOf(p))), hvMean=hv.reduce((a,b)=>a+b,0)/hv.length;
@@ -85,13 +85,13 @@ ok(r.mig.flag && r.mig.rated && r.mig.mean >= 2 && r.mig.mean <= 4 && r.mig.most
   'a career rated on v121\'s weights, read: every man rated again on these (' + Math.round(r.mig.same * 100) + '% the same, ' + (r.mig.mean >= 0 ? '+' : '') + r.mig.mean + ' on average, none by more than ' + r.mig.most + '), each league\'s average where it was, two up as every rating is now and a little more on the curve, the lower leagues most (' + r.mig.tiers.join(', ') + ')');
 
 // --- a career from before Handling (v77): 25 letters a man -- his Handling from the rest of his keeping, his rating as it was
-r = await K(`(()=>{ const ps=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players)].filter(p=>p.role==='GK').slice(0,6), cut=s=>s.slice(0,25);
+r = await K(`(()=>{ const ps=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players)].filter(p=>p.role==='GK').slice(0,6), cut=s=>{ const o=devUnpack(s); return DEV_KEYS.slice(0,25).map(k=>devEnc(o[k])).join(''); };   // (v340: as such a save has it, a letter a half point)
   const w0=Object.fromEntries(Object.entries(OVR_W_V121.GK).filter(([k])=>k!=='gkHandling')), old=st=>{ let s=0,n=0; for(const k in w0){ s+=st[k]*w0[k]; n+=w0[k]; } return Math.round(s/n*10); };   // (his rating as it was then: no Handling in it, v121's weights)
   const v121=st=>{ const w=OVR_W_V121.GK; let s=0,n=0; for(const k in w){ s+=st[k]*w[k]; n+=w[k]; } return Math.round(s/n*10); };
-  const was=ps.map(p=>({ ovr:p.ovr, at:p.at, pg:p.pg })); for(const p of ps){ p.ovr=old(devUnpack(p.at)); p.at=cut(p.at); p.cl=cut(p.cl); p.bs=cut(p.bs); if(p.pg) p.pg=p.pg.slice(0,50); }
+  const was=ps.map(p=>({ ovr:p.ovr, at:p.at, pg:p.pg })); for(const p of ps){ p.at=cut(p.at); p.cl=cut(p.cl); p.bs=cut(p.bs); p.ovr=old(devUnpack(p.at)); if(p.pg) p.pg=p.pg.slice(0,50); }
   const read=ps.map(p=>{ const a=devUnpack(p.at); return a.gkHandling===gkHandlingFor(a)&&Math.abs(v121(a)-p.ovr)<=1; });
   delete D.w122; delete D.st163; mgMigrate(D);   // (a save that old was rated on v121's weights: read, it's rated again on v122's -- and from before v163 too)
-  const len=ps.every(p=>p.at.length===28&&p.cl.length===28&&p.bs.length===28&&(!p.pg||p.pg.length===56)), same=ps.every((p,i)=>p.at.slice(0,25)===was[i].at.slice(0,25));
+  const len=ps.every(p=>devIsT(p.at)&&p.at.length===29&&p.cl.length===29&&p.bs.length===29&&(!p.pg||p.pg.length===56)), same=ps.every((p,i)=>{ const a=devUnpack(p.at), w=devUnpack(was[i].at); return DEV_KEYS.slice(0,25).every(k=>Math.abs(a[k]-w[k])<=0.25); });   // (v340: packed in tenths now, a ! first; the rest as they were to the half point)
   const rate=ps.every(p=>Math.abs(cwOverall(p.role,devUnpack(p.at))-p.ovr)<=1), meters=ps.every(p=>devUnpackPg(p.pg).every(v=>isFinite(v)));
   return { n:ps.length, read:read.every(Boolean), len, same, rate, meters, h:ps.map(p=>devUnpack(p.at).gkHandling) }; })()`);
 info('from before Handling: ' + JSON.stringify(r));
@@ -106,12 +106,12 @@ r = await K(`(()=>{ const d=D, seen=[]; d.lv.market=0;
   const same=diff===0&&n>700;
   return { seen, same }; })()`);
 ok(r.seen.filter(x => /dev/.test(x)).every(x => +x.split(':')[0] % 3 === 0) && r.seen.some(x => /dev/.test(x)), 'development every third week, and only then: ' + r.seen.join(' '));
-ok(r.same, 'the same week from the same save, twice: the same development to the half point (a reload changes nothing)');
+ok(r.same, 'the same week from the same save, twice: the same development to the tenth (a reload changes nothing)');
 
 // --- twins: the same 18-year-old, two careers ----------------------------------------------------------------------
 r = await K(`(()=>{ const a=XMK(18,58,72), b=XCLONE(a), c=XCLONE(a), s0=a.ovr; hvOf(a);   // (v202: made at 58 on his line's weights, rated by his playstyle -- 58 or a point either side: from where he starts)
   XTICKS(a,10,{T:0.95,gw:4,share:1}); XTICKS(b,10,{T:0.55,gw:4,share:0}); XTICKS(c,10,{T:0.75,gw:4,share:0.5});
-  const prog=p=>{ const st=devUnpack(p.at), pg=devUnpackPg(p.pg); return +DEV_KEYS.reduce((s,k,i)=>s+st[k]*2+pg[i],0).toFixed(2); };   // (in half points, the meters too)
+  const prog=p=>{ const st=devUnpack(p.at), pg=devUnpackPg(p.pg); return +DEV_KEYS.reduce((s,k,i)=>s+st[k]*2+pg[i]/5,0).toFixed(2); };   // (in half points, the meters too -- v340: a meter's whole a tenth, a fifth of one)
   return { start:s0, starter:a.ovr, bench:b.ovr, half:c.ovr, pot:a.pot, prog:[prog(a),prog(c),prog(b)] }; })()`);
 ok(r.prog[0] > r.prog[1] && r.prog[1] > r.prog[2] && r.starter - r.bench >= 2 && r.bench >= r.start - 2,   // (v144: on the bench with poor training a point down at most -- bad weeks take a little of his legs, and his pace counts the most now; it was never down. v202: two at most -- a complete midfielder's stamina counts 5 by his playstyle, 4 by his line)
   'twins at 18 (' + r.start + ', a ceiling of ' + r.pot + '), a season on: a regular with good training ' + r.starter + ', half the games ' + r.half + ', on the bench with poor training ' + r.bench + ' (all he\'s grown, in half points: ' + r.prog.join(', ') + ')');
@@ -153,12 +153,12 @@ ok(r.m.join() === '0,0.75,1', 'minutes: half the games is three quarters of the 
 ok(r.xi && r.subs === 2 && r.subMw.every(x => x === 0.35) && r.subApps && r.gw >= 1, 'a computer club\'s simulated game: its eight a game each, two off the bench a third of one (and an appearance)');
 
 // --- the season's end grows nobody; the review says how far each of yours came; the news says who moved --------------------
-await K(`(()=>{ const d=D; d.lv.market=0; let n=0; while(d.phase!=='review'&&n++<500){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); } return 1; })()`);
-r = await K(`(()=>{ const d=D, R=d.review, news=d.news.filter(x=>/^Three weeks on:/.test(x.t)).length;
+await K(`(()=>{ const d=D; d.lv.market=0; window.XW0=d.weeks; for(const x of d.news) x.old=1; /* (v340: the lines from before this season not counted) */ let n=0; while(d.phase!=='review'&&n++<500){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); } return 1; })()`);
+r = await K(`(()=>{ const d=D, R=d.review, news=d.news.filter(x=>!x.old&&/^Three weeks on:/.test(x.t)).length;
   const grew=R.grew.length, okG=R.grew.every(g=>{ const p=d.roster.find(x=>x.name===g.name); return !p||p.ovr===g.to; });
-  return { grew, okG, news, weeks:d.weeks }; })()`);
+  return { grew, okG, news, weeks:d.weeks, devWeeks:Math.floor(d.weeks/3)-Math.floor(window.XW0/3) }; })()`);   // (v340: how many weeks of development the season had)
 ok(r.okG && r.grew > 0, 'the review: ' + r.grew + ' of yours changed over the season (where each began it, where he is)');
-ok(r.news >= 1 && r.news <= 11, 'a line in the news every third week your men move: ' + r.news + ' this season');
+ok(r.news >= 1 && r.news <= r.devWeeks, 'a line in the news every third week your men move: ' + r.news + ' this season, of ' + r.devWeeks + ' weeks of development (v340: in tenths someone moves most of them)');
 
 // --- a few seasons: the world neither balloons nor wastes away -----------------------------------------------------------
 r = await K(`(()=>{ const d=D, tier=()=>[1,2,3,4].map(t=>{ const L=mgAiClubs(d).filter(c=>c.tier===t).flatMap(c=>mgEight(c.players)); return +(L.reduce((a,p)=>a+p.ovr,0)/L.length).toFixed(1); });
@@ -173,6 +173,23 @@ ok(r.kb < 640, 'the save after five seasons: ' + r.kb + ' KB (v323: under 640, t
 r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(D)); const p=mgAiClubs(d)[0].players[0]; delete p.at; delete p.cl; delete p.bs; delete p.hv; delete p.pg; p.ovr=61; const want=JSON.stringify(mgDeriveStats(p));
   mgMigrate(d); return { has:!!p.at, same:JSON.stringify(devUnpack(p.at))===want, ovr:p.ovr }; })()`);
 ok(r.has && r.same && r.ovr === 61, 'a career saved before development: each man\'s attributes made as they always were (his rating unchanged)');
+
+// --- (v340) a career saved before tenths: a letter a half point, each meter a half point's worth -------------------------------
+// every attribute where it was; each meter's way to the next half point kept, as tenths (whole ones onto the attribute,
+// within his ceiling and the floor: 1, or pace's), his rating with them; loaded again, nothing more moves
+r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(D)), all=x=>[...x.roster,...mgAiClubs(x).flatMap(c=>c.players),...x.world.free,...(x.youth||[])], half=s=>{ const o=devUnpack(s); return DEV_KEYS.map(k=>devEnc(o[k])).join(''); };
+  let seed=7; const rnd=()=>(seed=seed*16807%2147483647)/2147483647, was={};
+  for(const p of all(d)){ p.at=half(p.at); p.cl=half(p.cl||p.at); p.bs=half(p.bs||p.at); p.pg=devPackPg(DEV_KEYS.map(()=>rnd()*1.8-0.9)); delete p.pgT; was[p.id]={ at:devUnpack(p.at), cl:devUnpack(p.cl), pg:devUnpackPg(p.pg) }; }
+  mgMigrate(d); let n=0, bad=[], moved=0, kept=0, ceil=0, floor=0;
+  for(const p of all(d)){ const w=was[p.id]; if(!w) continue; n++; const st=devUnpack(p.at), pg=devUnpackPg(p.pg);
+    DEV_KEYS.forEach((k,i)=>{ const now=st[k]+pg[i]*STAT_STEP, then=w.at[k]+w.pg[i]*0.5; if(st[k]!==w.at[k]) moved++;
+      if(Math.abs(now-then)<0.011) kept++; else if(now<then) ceil++; else floor++; if(Math.abs(now-then)>=0.011&&!(w.pg[i]>0&&st[k]>=w.cl[k]&&now<then)&&!(w.pg[i]<0&&now>then&&st[k]<=(STYLE_PACE_KEYS.includes(k)&&p.role!=='GK'?Math.min(PACE_MIN,w.at[k]):1))) bad.push(p.name+' '+k+' '+w.at[k]+'+'+w.pg[i].toFixed(2)+' -> '+st[k]+'+'+pg[i].toFixed(2)); }); }
+  const fmt=all(d).every(p=>devIsT(p.at)&&devIsT(p.cl)&&devIsT(p.bs)&&p.pgT), rated=all(d).every(p=>p.ovr===clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,p.star?99:97)), under=all(d).every(p=>{ const w=was[p.id], a=devUnpack(p.at); return !w||DEV_KEYS.every(k=>a[k]<=w.at[k]||a[k]<=w.cl[k]); });   /* (nothing raised past his ceiling) */
+  const once=JSON.stringify(d); mgMigrate(d);
+  return { n, bad:bad.slice(0,4), nBad:bad.length, moved, kept, ceil, floor, of:n*DEV_KEYS.length, fmt, rated, under, again:JSON.stringify(d)===once }; })()`);
+info('a save from before tenths: ' + JSON.stringify(r));
+ok(r.n > 500 && !r.nBad && r.moved > r.n && r.fmt && r.rated && r.under && r.again,
+  'v340: a career saved in half points: every attribute where it was, each meter\'s way to the next half point kept as tenths (' + r.moved + ' attributes a tenth or more on at once, ' + r.kept + ' of ' + r.of + ' to the hundredth, ' + r.ceil + ' stopped at a ceiling, ' + r.floor + ' at the floor -- 1, or pace\'s 2.5; none raised past his ceiling), saved in tenths, rated as they are, and loaded again nothing moves');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

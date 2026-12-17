@@ -70,14 +70,15 @@ await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
 await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Stat Town'); await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 r = await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); const all=[...d.roster,...Object.values(d.world.clubs).flatMap(c=>c.players)];
-  return { st163:!!d.st163, n:all.length, len:[...new Set(all.map(p=>(mgStats(p),p.at.length)))].join(','), rated:all.every(p=>p.ovr===clamp(cwOverall(p.role,mgStats(p),p.style),32,p.star?99:97)) }; })()`);   // (v230: a star to 99)   // (v202: by his playstyle)
+  return { st163:!!d.st163, n:all.length, len:[...new Set(all.map(p=>(mgStats(p),p.at.length-(devIsT(p.at)?1:0))))].join(','), rated:all.every(p=>p.ovr===clamp(cwOverall(p.role,mgStats(p),p.style),32,p.star?99:97)) }; })()`);   // (v230: a star to 99)   // (v202: by his playstyle)
 ok(r.st163 && r.len === '28' && r.rated, 'a new career: every man\'s 28 attributes, the new two among them (' + r.n + ' men), each rated by them');
 
 // --- A CAREER FROM BEFORE ---------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, keep=d.roster.map(p=>[p.at,p.cl,p.bs,p.ovr,p.pot]); for(const p of d.roster){ p.at=p.at.slice(0,26); p.cl=p.cl.slice(0,26); p.bs=p.bs.slice(0,26); } delete d.st163; mgMigrate(d);
+r = await K(`(()=>{ const d=CAREER.data, keep=d.roster.map(p=>[p.at,p.cl,p.bs,p.ovr,p.pot]); const cut=s=>{ const o=devUnpack(s); return DEV_KEYS.slice(0,26).map(k=>devEnc(o[k])).join(''); };   // (v340: as such a save has it, a letter a half point)
+  for(const p of d.roster){ p.at=cut(p.at); p.cl=cut(p.cl); p.bs=cut(p.bs); } delete d.st163; mgMigrate(d);
   const bad=[]; for(const p of d.roster){ const st=mgStats(p), A=ARCH[p.role], s=STYLES[p.style]&&STYLES[p.style].d||{};
-    const lp=clamp(Math.round((st.passAcc+(A.longPass+(s.longPass||0))-(A.passAcc+(s.passAcc||0)))*2)/2,1,10), cf=clamp(Math.round((st.composure+(A.compFinal+(s.compFinal||0))-(A.composure+(s.composure||0)))*2)/2,1,10);
-    if(p.at.length!==28||st.longPass!==lp||st.compFinal!==cf||p.ovr!==clamp(cwOverall(p.role,st),32,99)||devUnpack(p.cl).longPass<st.longPass) bad.push(p.name); }
+    const lp=clamp(Math.round((st.passAcc+(A.longPass+(s.longPass||0))-(A.passAcc+(s.passAcc||0)))*10)/10,1,10), cf=clamp(Math.round((st.composure+(A.compFinal+(s.compFinal||0))-(A.composure+(s.composure||0)))*10)/10,1,10);   // (v340: to the tenth)
+    if(!devIsT(p.at)||p.at.length!==29||st.longPass!==lp||st.compFinal!==cf||p.ovr!==clamp(cwOverall(p.role,st),32,99)||devUnpack(p.cl).longPass<st.longPass) bad.push(p.name); }
   const eg=d.roster.find(p=>p.style==='deepcreator'||p.style==='playmaker'||p.style==='ballplayer')||d.roster[1], es=mgStats(eg);
   const out={ st163:!!d.st163, bad, n:d.roster.length, eg:[eg.style,es.passAcc,es.longPass,es.composure,es.compFinal] };
   d.roster.forEach((p,i)=>{ [p.at,p.cl,p.bs,p.ovr,p.pot]=keep[i]; }); return out; })()`);

@@ -1,5 +1,6 @@
 // FOOTBALL CLASSIC, PACE'S FLOOR (v267). A man's speed and acceleration under 5 come up, keeping six tenths of the way
-// under it (a 1 is a 2.5, a 2 a 3, a 3 a 4, a 4 a 4.5), and from 5 up they're as they were, the top where it was. A man's
+// under it (a 1 is a 2.6, a 2 a 3.2, a 3 a 3.8, a 4 a 4.4 -- v340, in tenths; to the half point to v339: 2.5, 3, 4, 4.5),
+// and from 5 up they're as they were, the top where it was. A man's
 // made off the floor and nudged a little lower elsewhere to the rating he's made at; an exhibition side's men too; age
 // takes a man's legs no lower than 2.5. A career saved before has every outfielder's pace lifted once (what he has, his
 // best and his ceiling) and is rated again; the stars and the keepers as they were, and a second load changes nothing.
@@ -25,7 +26,7 @@ await page.emulateMedia({ reducedMotion: 'reduce' });
 // --- the floor itself ----------------------------------------------------------------------------------------------------------
 r = await K(`[1,1.5,2,2.5,3,3.5,4,4.5,5,6,8,10].map(v=>v+'>'+paceLiftR(v)).join(' ')`);
 info('the floor: ' + r);
-ok(r === '1>2.5 1.5>3 2>3 2.5>3.5 3>4 3.5>4 4>4.5 4.5>4.5 5>5 6>6 8>8 10>10', 'under 5, six tenths of the way under it kept (1 to 2.5, 2 to 3, 3 to 4, 4 to 4.5); 5 and up as they were, 10 still 10');
+ok(r === '1>2.6 1.5>2.9 2>3.2 2.5>3.5 3>3.8 3.5>4.1 4>4.4 4.5>4.7 5>5 6>6 8>8 10>10', 'under 5, six tenths of the way under it kept (1 to 2.6, 2 to 3.2, 3 to 3.8, 4 to 4.4: v340, to the tenth); 5 and up as they were, 10 still 10');
 
 // --- a new career: nobody under it, the top where it was, every man his rating ---------------------------------------------------
 await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
@@ -70,8 +71,8 @@ r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)), W=d.world; 
   mgMigrate(d); const a=devUnpack(p.at), cl=devUnpack(p.cl), once={ sp:a.speed, ac:a.acceleration, cl:Math.min(cl.speed,cl.acceleration), ovr:p.ovr, o0, gk:devUnpack(gk.at).speed===g0, star:devUnpack(star.at).speed===s1, flag:d.pace267 };
   mgMigrate(d); const b=devUnpack(p.at); once.again=b.speed===a.speed&&b.acceleration===a.acceleration; return once; })()`);
 info('a save from before: ' + JSON.stringify(r));
-ok(r.sp === 2.5 && r.ac === 2.5 && r.cl >= 2.5 && r.ovr > r.o0 && r.gk && r.star && r.flag && r.again,
-  'a career from before: a defender at 1 and 1 up to 2.5 and 2.5, his ceiling with them, rated again (' + r.o0 + ' to ' + r.ovr + '); a keeper and a star as they were; loaded again, no further');
+ok(r.sp === 2.6 && r.ac === 2.6 && r.cl >= 2.6 && r.ovr > r.o0 && r.gk && r.star && r.flag && r.again,
+  'a career from before: a defender at 1 and 1 up to 2.6 and 2.6 (v340: 2.5 to the half point), his ceiling with them, rated again (' + r.o0 + ' to ' + r.ovr + '); a keeper and a star as they were; loaded again, no further');
 
 process.exitCode = rep.finish();
 await browser.close();

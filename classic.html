@@ -4822,7 +4822,7 @@
   // a keeper's then GK_KEYS' (keeper speed, reflexes, reach, diving, distribution, handling). A style's offsets (d) are
   // these less his line's averages (ARCH), so his line's average plus his style is the sheet; a man's made from them
   // (cwStatsForOVR; an exhibition side's, genStyledStats) -- his level moving him from his style's own,
-  // a bell curve's spread (MAKE_SD_OF), and the odd half point nudged to the rating he's made to. His line's averages, and
+  // a bell curve's spread (MAKE_SD_OF), and the odd tenth nudged to the rating he's made to. His line's averages, and
   // so every rating, are as they were. (Till v182 a style was a handful of offsets on its line's averages: the ones
   // above and STYLE_NEW_D.) (v229: every number two lower than v228's, and every rating two higher -- STAT_DROP)
   const STYLE_SHEET={
@@ -4926,10 +4926,14 @@
   // a man's new two from his old ones (newStatsFill): his Short passing and Composure, moved by how his role's and
   // archetype's Long passing and Final third composure differ from them -- and (made, not carried over) a little of his own
   // either way, from a hash of the rest, so his long game isn't simply his short one
+  // (v340) STATS IN TENTHS: every stat, 1 to 10, to a tenth of a point (91 steps; to v339 half points, 19). statR
+  // rounds a stat to its tenth; STAT_STEP is the step training, ageing and the nudges to a rating take
+  function statR(v){ return Math.round(v*10)/10; }
+  const STAT_STEP=0.1;
   function newStatsFor(st,role,style,own){ const A=ARCH[role]||ARCH.MID, d=(STYLES[style]&&STYLES[style].d)||{}, o={};
     const h=k=>own?bellDev(hashStr(STAT_KEYS_V162.map(x=>st[x]).join(',')+'|'+k)/4294967296,0.46):0;   // (v182: a bell curve -- it was even, 0.8 either way)
-    o.longPass=clamp(Math.round(((+st.passAcc||5.5)+(A.longPass+(d.longPass||0))-(A.passAcc+(d.passAcc||0))+h('lp'))*2)/2,1,10);
-    o.compFinal=clamp(Math.round(((+st.composure||5.5)+(A.compFinal+(d.compFinal||0))-(A.composure+(d.composure||0))+h('cf'))*2)/2,1,10);
+    o.longPass=clamp(statR((+st.passAcc||5.5)+(A.longPass+(d.longPass||0))-(A.passAcc+(d.passAcc||0))+h('lp')),1,10);
+    o.compFinal=clamp(statR((+st.composure||5.5)+(A.compFinal+(d.compFinal||0))-(A.composure+(d.composure||0))+h('cf')),1,10);
     return o; }
   function newStatsFill(e){ const st=e&&e.stats; if(!st||(st.longPass!=null&&st.compFinal!=null)) return e; const o=newStatsFor(st,e.role,e.style,false);
     if(st.longPass==null) st.longPass=o.longPass; if(st.compFinal==null) st.compFinal=o.compFinal; return e; }
@@ -4949,7 +4953,7 @@
   // takes his legs no lower than PACE_MIN (one already under it, no lower than he is). Stars as the sheet has them.
   const PACE_MID=5, PACE_KEEP=0.6, PACE_MIN=2.5;
   const paceLift=v=>v>=PACE_MID?v:PACE_MID-(PACE_MID-v)*PACE_KEEP;
-  const paceLiftR=v=>Math.min(10,Math.max(1,Math.round(paceLift(v)*2)/2));
+  const paceLiftR=v=>Math.min(10,Math.max(1,statR(paceLift(v))));
   function paceLiftSt(st){ if(st) for(const k of STYLE_PACE_KEYS) if(typeof st[k]==='number') st[k]=paceLiftR(st[k]); return st; }
   function styleOf(e){ const S=(e&&STYLES[e.style])||null; return S&&e.uniq?uniqStyle(e.style):S; }
   // (v198) A STAR'S PLAYSTYLE: UNIQUE -- the style he plays like still his habits and what a side asks of him (THE STARS)
@@ -5294,11 +5298,11 @@
     const st={}, d=(STYLES[style]&&STYLES[style].d)||{};
     for(const k of STAT_KEYS_V162){ if(k==='gkHandling') continue; const sp=(style&&STYLE_PACE_KEYS.includes(k))?0.75:1.5;
       const m=ARCH[role][k]-(STYLES[style]?0:STAT_DROP)+(d[k]||0)+((role==='GK'||!GK_KEYS.includes(k))?(shift||0):0);   // (v229: with no style, his line's averages a point down)
-      st[k]=Math.max(1,Math.min(10,Math.round((m+bellDev(R(),sp*EXH_SD/1.5))*2)/2)); }   // (v182: a bell curve, as wide as the even spread was)
+      st[k]=Math.max(1,Math.min(10,statR(m+bellDev(R(),sp*EXH_SD/1.5)))); }   // (v182: a bell curve, as wide as the even spread was)
     // (Handling came later than the rest: its spread from a hash of his other stats, not from R -- so every club's men
     // keep the stats they had)
     const hj=hashStr(STAT_KEYS_V162.map(k=>st[k]).join(','))/4294967296;
-    st.gkHandling=Math.max(1,Math.min(10,Math.round((ARCH[role].gkHandling+(role==='GK'?(shift||0)-STAT_DROP:0)+bellDev(hj,EXH_SD))*2)/2));   // (v229: a keeper's a point down, as his other stats are)
+    st.gkHandling=Math.max(1,Math.min(10,statR(ARCH[role].gkHandling+(role==='GK'?(shift||0)-STAT_DROP:0)+bellDev(hj,EXH_SD))));   // (v229: a keeper's a point down, as his other stats are)
     Object.assign(st,newStatsFor(st,role,style,true));   // (v163: Long passing and Final third composure, after: nobody's old stats move)
     if(role!=='GK') paceLiftSt(st);   // (v267: an outfielder's pace off its floor, after the rest)
     return st;
@@ -5355,7 +5359,7 @@
   // HANDLING FOR A MAN MADE BEFORE IT (a side kept, a career's man): the rest of his keeping as it weighs in his rating, so
   // the rating doesn't move
   function gkHandlingFor(st){ const w=OVR_W_V121.GK; let s=0,t=0; for(const k in w) if(k!=='gkHandling'){ s+=(+st[k]||5.5)*w[k]; t+=w[k]; }   // (v121's weights: a save from before Handling reads as it always did)
-    return clamp(Math.round(s/t*2)/2,1,10); }
+    return clamp(statR(s/t),1,10); }
   function gkHandlingFill(st){ if(st&&st.gkHandling==null) st.gkHandling=gkHandlingFor(st); return st; }
   function overallOf(entry){ return cwOverall(entry.role,entry.stats,entry.style); }   // (v202: by his playstyle)
   const SQUAD_ROLES=['GK','DEF','DEF','DEF','MID','MID','MID','ATT','ATT'];
@@ -5941,7 +5945,7 @@
     for(const t of ['G','R']){ if(!SQUAD[t])continue;
       topUpSquad(SQUAD[t]);
       SQUAD[t].forEach((e,i)=>{ if(e.num==null)e.num=i+1; if(e.stats.defIQ==null&&ARCH[e.role])e.stats.defIQ=ARCH[e.role].defIQ; gkHandlingFill(e.stats); newStatsFill(e);
-        if(e.style) e.style=typeKept(e.style,e.role,e.stats); if(!e.style && !e.me && e.role!=='GK' && ARCH[e.role]) e.style=inferStyle(e.role,e.subRole,e.stats); for(const k in e.stats) e.stats[k]=Math.max(1,Math.min(10,Math.round(e.stats[k]*2)/2)); e.ovr=overallOf(e); });
+        if(e.style) e.style=typeKept(e.style,e.role,e.stats); if(!e.style && !e.me && e.role!=='GK' && ARCH[e.role]) e.style=inferStyle(e.role,e.subRole,e.stats); for(const k in e.stats) e.stats[k]=Math.max(1,Math.min(10,statR(e.stats[k]))); e.ovr=overallOf(e); });
       const li=LINEUP[t];
       if(li){ if(li.out&&!li.atk){ li.atk=li.out.slice(); li.def=li.out.slice(); delete li.out; }
               if(!li.atk)li.atk=defaultLineup().atk; if(!li.def)li.def=li.atk.slice(); if(li.gk==null)li.gk=0;
@@ -19385,7 +19389,7 @@
     const v=SQUAD[team][idx].stats[key]; const pct=((v-1)/9*100).toFixed(0);
     if(editing){
       return '<div class="statRow"><span class="sl">'+STAT_LABEL[key]+'</span>'
-        +'<input type="range" min="1" max="10" step="0.5" value="'+v+'" data-team="'+team+'" data-idx="'+idx+'" data-key="'+key+'">'
+        +'<input type="range" min="1" max="10" step="0.1" value="'+v+'" data-team="'+team+'" data-idx="'+idx+'" data-key="'+key+'">'
         +'<span class="sv" id="sv_'+team+'_'+idx+'_'+key+'">'+v.toFixed(1)+'</span></div>';
     }
     return '<div class="statRow"><span class="sl">'+STAT_LABEL[key]+'</span><span class="statBar"><i style="width:'+pct+'%"></i></span><span class="sv">'+v.toFixed(1)+'</span></div>';
@@ -19405,7 +19409,7 @@
     menuBodyEl.innerHTML=h;
     menuBodyEl.querySelectorAll('.sqTab').forEach(b=>b.onclick=()=>{ menuState.sqSel=+b.dataset.i; renderSquad(); });
     if(ed) menuBodyEl.querySelectorAll('input[type=range]').forEach(inp=>{ inp.oninput=()=>{
-      const tm=inp.dataset.team, ix=+inp.dataset.idx, key=inp.dataset.key, val=Math.round(+inp.value*2)/2;
+      const tm=inp.dataset.team, ix=+inp.dataset.idx, key=inp.dataset.key, val=statR(+inp.value);
       SQUAD[tm][ix].stats[key]=val; SQUAD[tm][ix].ovr=overallOf(SQUAD[tm][ix]);
       const sv=document.getElementById('sv_'+tm+'_'+ix+'_'+key); if(sv)sv.textContent=val.toFixed(1);
       const ov=document.getElementById('ovr_'+tm+'_'+ix); if(ov)ov.textContent=ovrShownOf(SQUAD[tm][ix]);
@@ -20357,17 +20361,17 @@
   // A MAN MADE TO A RATING (T), of a style: his style's usual make (his line's averages and its offsets -- the master sheet's
   // numbers, v182) moved from what that make rates (STYLE_REF; with no style, his line's usual man's: OVR_REF) to T -- all of
   // what his line's game is made of the whole way, the rest about half as far -- each stat scattered on a bell curve
-  // (MAKE_SD_OF), and the rest of his game, never his pace, nudged by the half point to the rating. So the shape his style is
+  // (MAKE_SD_OF), and the rest of his game, never his pace, nudged by the tenth to the rating. So the shape his style is
   // given holds at any rating: a style whose numbers rate over his line's usual man has them all a touch lower at the same
   // rating, one whose rate under a touch higher. (Till v182 a man was made from his line's usual level, his style's offsets
   // put on after and the rest of his game moved by however far they took him off the rating: a style rated well over his
   // line's had his main stats squeezed -- cwStyleStats, gone.)
   function cwStatsForOVR(role,T,rng,style){ const S=style&&STYLES[style], d=(S&&S.d)||{}, base=k=>ARCH[role][k]-(S?0:STAT_DROP)+(d[k]||0), w=OVR_W[role],   // (v229: with no style, his line's averages a point down)
       B=S&&STYLE_REF[style]!=null?STYLE_REF[style]:OVR_REF[role][0], delta=ovrDeltaFor(role,T,S?style:null,base,T/10-B), s={}, main=ovrMainBut(role), lv=k=>(w[k]||0)>=2?delta:delta*0.55;   // (B: the make's rating, in stat points; v144: his pace not moved to make it. v230: the level on the curve -- ovrDeltaFor)
-    for(const k of STAT_KEYS_V162){ let v=base(k)+lv(k)+bellDev(rng(),makeSdOf(style,role,k)); if(role!=='GK'&&STYLE_PACE_KEYS.includes(k)) v=paceLift(Math.max(1,v)); s[k]=clamp(Math.round(v*2)/2,1,10); }   // (v193: as wide as his style is good at it -- MAKE_SD_OF; v267: an outfielder's pace off its floor)
+    for(const k of STAT_KEYS_V162){ let v=base(k)+lv(k)+bellDev(rng(),makeSdOf(style,role,k)); if(role!=='GK'&&STYLE_PACE_KEYS.includes(k)) v=paceLift(Math.max(1,v)); s[k]=clamp(statR(v),1,10); }   // (v193: as wide as his style is good at it -- MAKE_SD_OF; v267: an outfielder's pace off its floor)
     for(const k of NEW_STAT_KEYS){ const par=k==='longPass'?'passAcc':'composure', sd=makeSdOf(style,role,k), sp=makeSdOf(style,role,par), own=Math.sqrt(Math.max(0,sd*sd-0.36*sp*sp));   // (its own, so with 0.6 of its parent's on top it's sd in all)
-      let v=base(k)+lv(k)+0.6*(s[par]-base(par)-lv(par))+bellDev(rng(),own); s[k]=clamp(Math.round(v*2)/2,1,10); }   // (v163: after the rest, a little of his short game in his long one)
-    for(let it=0; it<12; it++){ const cur=cwOverall(role,s,S?style:undefined); if(Math.abs(cur-T)<=1) break; const step=cur<T?0.5:-0.5; for(const k of main){ s[k]=clamp(s[k]+step,1,10); } }   // (v230: to the rating his playstyle gives him -- his line's before)
+      let v=base(k)+lv(k)+0.6*(s[par]-base(par)-lv(par))+bellDev(rng(),own); s[k]=clamp(statR(v),1,10); }   // (v163: after the rest, a little of his short game in his long one)
+    for(let it=0; it<60; it++){ const cur=cwOverall(role,s,S?style:undefined); if(Math.abs(cur-T)<=1) break; const step=cur<T?STAT_STEP:-STAT_STEP; for(const k of main){ s[k]=clamp(statR(s[k]+step),1,10); } }   // (v340: a tenth at a time, as far as twelve half points went)   // (v230: to the rating his playstyle gives him -- his line's before)
     return s; }
   // (v230) THE LEVEL A MAN'S MADE AT: where his style's usual make (his line's, with no style) rates T on the curve -- the
   // whole of it moved as cwStatsForOVR moves it. On the straight line it was T/10 less the make's own level (d0); on the
@@ -20480,11 +20484,11 @@
   // ---- players ----
   // his stats as he's first made: the role's averages moved to his rating, his style on top, then nudged until they rate
   // exactly what he is (from then on they're his own: see PLAYER DEVELOPMENT) -- v202: what he is by his playstyle's
-  // weights, a half point here and there on what his line's made him
+  // weights, a tenth here and there on what his line's made him (v340; a half point to v339)
   function mgDeriveStats(p){
     const s=cwStatsForOVR(p.role,p.ovr,cwMul((p.seed>>>0)||1),p.style);   // (his style's make: a keeper's too, v118)
     const w=OVR_W[p.role]||OVR_W.MID, ks=ovrMainBut(p.role).sort((a,b)=>w[a]-w[b]);   // the lightest of the stats that make his game first: small steps (v144: never his pace)
-    for(let it=0; it<60; it++){ const cur=cwOverall(p.role,s,p.style); if(cur===p.ovr) break; const k=ks[it%ks.length]; s[k]=clamp(s[k]+(cur<p.ovr?0.5:-0.5),1,10); }   // (v202: to the rating his playstyle's weights give)
+    for(let it=0; it<300; it++){ const cur=cwOverall(p.role,s,p.style); if(cur===p.ovr) break; const k=ks[it%ks.length]; s[k]=clamp(statR(s[k]+(cur<p.ovr?STAT_STEP:-STAT_STEP)),1,10); }   // (v202: to the rating his playstyle's weights give)
     return s; }
   // his stats: his own attributes (p.at), read once per string
   const MG_STATS=new Map();
@@ -20495,9 +20499,9 @@
     if(MG_STATS.size>5000) MG_STATS.clear();
     s=devUnpack(p.at); MG_STATS.set(p.at,s); return s; }
   // ===== PLAYER DEVELOPMENT ======================================================================================
-  // A man's 26 attributes are his own (p.at, 1 to 10 in half points), not made up from his rating each time: his
+  // A man's 26 attributes are his own (p.at, 1 to 10 in tenths since v340, half points before), not made up from his rating each time: his
   // rating is worked out from them (cwOverall). Every third week (mgDevelop) each attribute moves along a hidden meter
-  // (p.pg: past +1 it goes up half a point, past -1 down half a point). What fills it: the room under its ceiling (p.cl,
+  // (p.pg: past +1 it goes up a tenth, past -1 down a tenth -- v340; half a point before). What fills it: the room under its ceiling (p.cl,
   // his potential -- hidden, shaped round his own strengths: he can reach it, never pass it), his age (each kind of
   // attribute its own curve), how good his training is, how much he plays (with diminishing returns), his
   // professionalism, his form, how quickly he learns, how much the attribute matters where he plays and how he plays,
@@ -20513,15 +20517,36 @@
     gkReflex:'gk',gkReach:'gk',gkDiveRange:'gk',gkDistribution:'gk',gkHandling:'gk'};   // (the rest: 'tec', his touch)
   const devGroup=k=>DEV_GROUP[k]||'tec';
   const DEV_EVERY=3, DEV_RATE=0.045, DEV_BACK=2.5, DEV_MEN_EXTRA={offIQ:1,defIQ:1,composure:1,compFinal:1,interceptions:0.5};
-  // the strings: a half point a letter ('a' is 1, 's' is 10); the meters two base-36 digits each
+  // the strings: a half point a letter ('a' is 1, 's' is 10: his hidden values still, and his attributes to v339); the
+  // meters two base-36 digits each.
+  // (v340) HIS ATTRIBUTES IN TENTHS: DEV_T and then a tenth a character, '#' (1.0) on through the printable ones to '~'
+  // (10.0), the backslash left out (JSON would double it) -- 91 steps, a string one longer than it was. One without
+  // DEV_T up front is from before and reads in half points as it always did; packed again, it's in tenths
   const devEnc=v=>String.fromCharCode(97+Math.round((clamp(v,1,10)-1)*2)), devDec=c=>1+(c.charCodeAt(0)-97)/2;
-  function devPack(st){ let s=''; for(const k of DEV_KEYS) s+=devEnc(st[k]??5.5); return s; }
-  function devUnpack(s){ const o={}; DEV_KEYS.forEach((k,i)=>{ o[k]=devDec(s[i]||'j'); }); if(s.length<26) o.gkHandling=gkHandlingFor(o); if(s.length<27) o.longPass=o.passAcc; if(s.length<28) o.compFinal=o.composure; return o; }
+  const DEV_T='!', devEncT=v=>{ const c=35+Math.round((clamp(v,1,10)-1)*10); return String.fromCharCode(c>=92?c+1:c); },
+    devDecT=ch=>{ let c=ch.charCodeAt(0); if(c>92) c--; return statR(1+(c-35)/10); };
+  const devIsT=s=>!!s&&s[0]===DEV_T;
+  function devPack(st){ let s=DEV_T; for(const k of DEV_KEYS) s+=devEncT(st[k]??5.5); return s; }
+  function devUnpack(s){ const o={}, T=devIsT(s), b=T?1:0, n=s.length-b, dec=T?devDecT:devDec;
+    DEV_KEYS.forEach((k,i)=>{ const ch=s[i+b]; o[k]=ch?dec(ch):5.5; }); if(n<26) o.gkHandling=gkHandlingFor(o); if(n<27) o.longPass=o.passAcc; if(n<28) o.compFinal=o.composure; return o; }
+  // (v340) his meters, each a tenth's worth now (to v339 a half point's: DEV_PER of them): a man from before has his
+  // meters moved over once (p.pgT marks it done -- apart from his strings, which a migration may pack afresh first) --
+  // each meter five times what it was, any whole tenths in it taken into the attribute, so nothing he'd come on is lost
+  // (mgMigrate, after the rest; devTick, should one come through without it)
+  const DEV_PER=0.5/STAT_STEP;
+  function devTenths(p){ if(!p||!p.at||p.pgT) return; p.pgT=1;
+    const st=devUnpack(p.at), cl=devUnpack(p.cl||p.at), bs=devUnpack(p.bs||p.at), pg=devUnpackPg(p.pg).map(v=>v*DEV_PER);
+    DEV_KEYS.forEach((k,i)=>{ const lo=STYLE_PACE_KEYS.includes(k)&&p.role!=='GK'?Math.min(PACE_MIN,st[k]):1;
+      while(pg[i]>=1&&st[k]<cl[k]){ st[k]=statR(st[k]+STAT_STEP); pg[i]-=1; } while(pg[i]<=-1&&st[k]>lo){ st[k]=statR(st[k]-STAT_STEP); pg[i]+=1; }
+      pg[i]=clamp(pg[i],-0.99,0.99); if(st[k]>bs[k]) bs[k]=st[k]; });
+    const moved=DEV_KEYS.some(k=>st[k]!==devUnpack(p.at)[k]);
+    p.at=devPack(st); p.cl=devPack(cl); p.bs=devPack(bs); if(p.pg) p.pg=devPackPg(pg);
+    if(moved){ p.ovr=clamp(cwOverall(p.role,st,p.style),32,p.star?99:97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99)); } }   // (and his rating with them, as the stats it rates)
   function devPackPg(a){ return a.map(v=>Math.round((clamp(v,-1,1)+1)*600).toString(36).padStart(2,'0')).join(''); }
   function devUnpackPg(s){ return DEV_KEYS.map((k,i)=>{ const v=s?parseInt(s.substr(i*2,2),36):NaN; return isFinite(v)?v/600-1:0; }); }
-  // (v152) his rating to the hundredth: his attributes with the way each has come on towards its next half point (the
+  // (v152) his rating to the hundredth: his attributes with the way each has come on towards its next tenth (the
   // meters) -- what his rating is on its way to. See WHICH WAY HE'S GOING
-  function devX(role,st,pg,style){ const o={}; DEV_KEYS.forEach((k,i)=>{ o[k]=st[k]+0.5*(pg[i]||0); }); return cwOverallX(role,o,style); }   // (v202: by his playstyle)
+  function devX(role,st,pg,style){ const o={}; DEV_KEYS.forEach((k,i)=>{ o[k]=st[k]+STAT_STEP*(pg[i]||0); }); return cwOverallX(role,o,style); }   // (v340: a meter's a tenth's worth)   // (v202: by his playstyle)
   // HIS HIDDEN VALUES, 1 to 10 in half points, drawn from his seed when he's first seen: how quickly he learns (lr), his
   // professionalism (pro), adaptability (ad), resilience (rs), durability (du), and his character -- charisma (ch),
   // temperament (te: high is calm), ambition (am), loyalty (lo). Never shown as numbers.
@@ -20542,18 +20567,18 @@
   function devCeil(p,st){ const rel=devRel(p), T=Math.max(p.pot||p.ovr,p.ovr);
     const at=lift=>{ const c={}; for(const k of DEV_KEYS) c[k]=Math.min(10,st[k]+lift*rel[k]+(DEV_MEN_EXTRA[k]||0)); return c; };
     let lo=0, hi=6; for(let i=0;i<18;i++){ const m=(lo+hi)/2; if(cwOverall(p.role,at(m),p.style)<T) lo=m; else hi=m; }   // (v202: as his playstyle rates them)
-    const c=at(hi); for(const k of DEV_KEYS) c[k]=Math.max(st[k],Math.round(c[k]*2)/2); return c; }
+    const c=at(hi); for(const k of DEV_KEYS) c[k]=Math.max(st[k],statR(c[k])); return c; }
   // a man as first seen: his attributes from his rating (as they always were), his ceilings, his hidden values
   function devInit(p){ if(!p||p.at) return; const st=mgDeriveStats(p);
-    p.at=devPack(st); p.cl=devPack(devCeil(p,st)); p.bs=p.at; p.pg=''; p.mo=0; hvOf(p);
+    p.at=devPack(st); p.cl=devPack(devCeil(p,st)); p.bs=p.at; p.pg=''; p.pgT=1; p.mo=0; hvOf(p);
     if(ovrStyleKey(p.role,p.style)) p.ovr=clamp(cwOverall(p.role,st,p.style),32,97);   // (v202: made by his line's weights and nudged to his rating by his playstyle's -- this is it, should the nudging have fallen short)
     p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
   // his rating set by hand (the board's signings, a test): every attribute that counts moved till it rates that
   function mgSetOvr(p,v){ devInit(p); const st=devUnpack(p.at), w=OVR_W[p.role]||OVR_W.MID, ks=ovrMain(p.role).sort((a,b)=>w[b]-w[a]); v=clamp(Math.round(v),32,97);
-    for(let it=0; it<400; it++){ const cur=cwOverall(p.role,st,p.style); if(cur===v) break; const up=cur<v, k=ks[it%ks.length]; st[k]=clamp(st[k]+(up?0.5:-0.5),1,10); }
+    for(let it=0; it<2000; it++){ const cur=cwOverall(p.role,st,p.style); if(cur===v) break; const up=cur<v, k=ks[it%ks.length]; st[k]=clamp(statR(st[k]+(up?STAT_STEP:-STAT_STEP)),1,10); }
     const cl=devUnpack(p.cl), bs=devUnpack(p.bs||p.at); for(const k of DEV_KEYS){ cl[k]=Math.max(cl[k],st[k]); bs[k]=Math.max(bs[k],st[k]); }
     p.at=devPack(st); p.cl=devPack(cl); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99)); }
-  // the age curves: how much of his growth an attribute still has in it, and what age takes off it each tick (in half points)
+  // the age curves: how much of his growth an attribute still has in it, and what age takes off it each tick (in half points' worth of the meter: devTick puts them in tenths)
   function devAgeGrow(g,a){ if(g==='phy') return a<=21?1:a<=23?0.75:a<=26?0.35:a<=28?0.1:0;
     if(g==='tec') return a<=21?1:a<=24?0.8:a<=27?0.4:a<=30?0.15:a<=32?0.05:0;
     if(g==='men') return a<=21?0.6:a<=26?0.7:a<=30?0.5:a<=33?0.35:0.2;
@@ -20567,7 +20592,7 @@
   const devMinutes=share=>1-Math.pow(1-clamp(share,0,1),2);
   // ONE TICK for one man. x: {T: his training (0 to 1), gw: his side's games these weeks, M: minutes' worth when he has
   // no side's games to count (pre-season, the academy, no club)} -> his rating's change
-  function devTick(d,p,x){ devInit(p);
+  function devTick(d,p,x){ devInit(p); devTenths(p);
     // (v155) A MAN SETTLING IN: his first twelve weeks at a club (bought, loaned, signed free, or back from a loan) he
     // comes on as well as he settles -- SETTLES (adaptability, h.ad) 1 to 10: 0.92 to 1.1 of it, 5.5 as he was. It was
     // the one of his nine hidden values nothing read
@@ -20583,7 +20608,7 @@
     const Tk=k=>clamp((x.Tk?(x.Tk[k]??0.65):x.T)*tc,0,1.5);   // (his training, attribute by attribute: yours by the pitch and its coach -- see THE STAFF)
     const fm=p.fm??FORM_BASE, P=pro/10, F=clamp((fm-5)/3,0,1);   // (his form: see MATCH RATINGS)
     const amb=M>=0.75&&d&&hasTrait(p,d,'ambit')?1.1:1, Wk=k=>0.375*Tk(k)+0.3125*M+0.1875*P+0.125*F;
-    const fo=p.fo&&DEV_FOCUS[p.fo]?p.fo:null, lrF=0.55+0.09*h.lr, ageE=devLate(p)?p.age-3:p.age, pg0=pg.reduce((a,v)=>a+v,0)+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0);
+    const fo=p.fo&&DEV_FOCUS[p.fo]?p.fo:null, lrF=0.55+0.09*h.lr, ageE=devLate(p)?p.age-3:p.age, pg0=pg.reduce((a,v)=>a+v,0)/DEV_PER+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0);   // (in half points, as it always was)
     for(let i=0;i<DEV_KEYS.length;i++){ const k=DEV_KEYS[i], g=devGroup(k), room=(cl[k]-st[k])*2, W=Wk(k);
       let gain=0;
       if(room>0){ const back=st[k]<bs[k], ag=back?Math.max(devAgeGrow(g,g==='men'?p.age:ageE),0.6):devAgeGrow(g,g==='men'?p.age:ageE);
@@ -20595,14 +20620,14 @@
       if(!p.inj&&W<0.48&&(g==='phy'||g==='tec')) drain+=(0.48-W)*1.2;    // (bad weeks' training: his sharpness and his legs go)
       if(fm<5.8&&(g==='tec'||g==='men')) drain+=(5.8-fm)*0.06;              // (poor form: his touch, his reading of the game, his composure)
       if((p.mor??MOR0)<4&&(g==='tec'||g==='men')) drain+=(4-p.mor)*0.04;    // (low morale, the same)
-      pg[i]+=gain-drain;
-      while(pg[i]>=1&&st[k]<cl[k]){ st[k]+=0.5; pg[i]-=1; }
+      pg[i]+=(gain-drain)*DEV_PER;   // (v340: worked out in half points as ever, the meter in tenths -- the same pace of growth, a tenth at a time)
+      while(pg[i]>=1&&st[k]<cl[k]){ st[k]=statR(st[k]+STAT_STEP); pg[i]-=1; }
       if(st[k]>=cl[k]&&pg[i]>0) pg[i]=0;   // (at his ceiling: no further)
       const lo=STYLE_PACE_KEYS.includes(k)&&p.role!=='GK'?Math.min(PACE_MIN,st[k]):1;   // (v267: his legs no lower than pace's floor)
-      while(pg[i]<=-1&&st[k]>lo){ st[k]-=0.5; pg[i]+=1; }
+      while(pg[i]<=-1&&st[k]>lo){ st[k]=statR(st[k]-STAT_STEP); pg[i]+=1; }
       pg[i]=clamp(pg[i],-0.99,0.99);
       if(st[k]>bs[k]||(g==='phy'&&p.age>=29)) bs[k]=st[k]; }   // (his legs past 29: what's gone is gone)
-    p.ld=Math.round((pg.reduce((a,v)=>a+v,0)+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0)-pg0)*100)/100;   // (how he came on, these weeks: for the coaches' word)
+    p.ld=Math.round((pg.reduce((a,v)=>a+v,0)/DEV_PER+DEV_KEYS.reduce((a,k)=>a+st[k]*2,0)-pg0)*100)/100;   // (how he came on, these weeks: for the coaches' word)
     p.at=devPack(st); p.bs=devPack(bs); p.pg=devPackPg(pg); p.mw=0; p.wg=0; p.wb=0;
     if(p.fm!=null) p.fm=Math.round((FORM_BASE+(p.fm-FORM_BASE)*0.85)*100)/100;   // (form fades back without games to keep it)
     const was=p.ovr; p.ovr=clamp(cwOverall(p.role,st,p.style),32,97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99));
@@ -20884,7 +20909,7 @@
     for(const k of DEV_KEYS){ const a=areaOf(k); o[k]=Math.min(1.3,base+(c?0.04*c.r*((c.up||[]).includes(a)?1.5:(c.dn||[]).includes(a)?0:1):0)); } return o; }
   function devTrainYours(d){ const L=Math.max(1,lvOf(d,'train')), base=0.58+0.07*L, o={};
     for(const k of DEV_KEYS){ const c=coachOf(d,areaOf(k)); o[k]=Math.min(1.3,base+(c?coachHelp(c,k):0)); } return o; }
-  function staffMake(d,k){ const r=clamp(Math.round((1.6+d.tier*1.4+mgGauss()*1.6)*2)/2,1,10);
+  function staffMake(d,k){ const r=clamp(statR(1.6+d.tier*1.4+mgGauss()*1.6),1,10);   // (v340: to a tenth)
     return coachSpec({id:(d.staffSeq=(d.staffSeq||0)+1),name:mgPick(MG_FIRST)+' '+mgPick(MG_LAST),k,r,wage:mgRound(staffWage(r)*(0.9+Math.random()*0.2))}); }
   // THE MEN TO HIRE: two for each post, new every six weeks (STAFF_WKS; it was four till v265) -- or now, for an agency's
   // fee (staffFee: two weeks of what a coach your league would take is paid, to the thousand), and the six weeks start again
@@ -22247,8 +22272,8 @@
   function mgSignKid(d,sub,style){ const S=d.story, A=S&&S.kidAsk; if(!A||S.kid!==1) return 'He has gone.';
     const role=SUB_ROLE[sub]||'MID', p=mgNewPlayer(d,role,A.ovr,16,{sub,pot:A.pot,until:d.season+2});
     p.name=A.name; if(STYLES[style]&&STYLES[style].sub===sub&&p.style!==style){ p.style=style; delete p.at; p.pot=A.pot; devInit(p); }   // (made again in his style: a keeper's too, v118)
-    if(p.pot<A.pot){ const cl=devUnpack(p.cl), w=OVR_W[p.role]||OVR_W.MID, ks=ovrMain(p.role).sort((x,y)=>w[y]-w[x]);   // (his ceilings, rounded to half points, can come
-      for(let i=0;i<300&&cwOverall(p.role,cl,p.style)<A.pot;i++){ const k=ks[i%ks.length]; if(cl[k]<10) cl[k]+=0.5; }         //  out a point or two short of what he was told: lifted to it)
+    if(p.pot<A.pot){ const cl=devUnpack(p.cl), w=OVR_W[p.role]||OVR_W.MID, ks=ovrMain(p.role).sort((x,y)=>w[y]-w[x]);   // (his ceilings, rounded to tenths, can come
+      for(let i=0;i<1500&&cwOverall(p.role,cl,p.style)<A.pot;i++){ const k=ks[i%ks.length]; if(cl[k]<10) cl[k]=statR(cl[k]+STAT_STEP); }         //  out a point or two short of what he was told: lifted to it)
       p.cl=devPack(cl); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99)); }
     p.wage=mgRound(mgWage(p.ovr)*0.5); p.fame=Math.round(8*(POP_STAGE[d.tier]||0.25)*10)/10; mgRosterAdd(d,p); S.kid=2; S.kidId=p.id;   // (the town's heard about him)
     mgNews(d,A.name+' (16) signs for '+d.clubName+': '+((STYLES[p.style]||{}).name||(role==='GK'?'a keeper':sub))+', rated '+ovrShownOf(p)+', a ceiling of '+rangeShown(kidPot(A))+'.');
@@ -24504,7 +24529,7 @@
       +(sty?('<div class="tacStatPers">'+sty.blurb+'</div>'):'')
       +'</div><div class="tacStatOvr">'+(e.ovr!=null?ovrShownOf(e):'')+'</div></div>';
     for(const k of keys){ const v=st[k]; if(!isFinite(v))continue; const pct=((clamp(v,1,10)-1)/9*100).toFixed(0);
-      h+='<div class="statRow"><span class="sl">'+(STAT_LABEL[k]||k)+'</span><span class="statBar"><i style="width:'+pct+'%"></i></span><span class="sv">'+(Math.round(v*2)/2).toFixed(1)+'</span></div>'; }
+      h+='<div class="statRow"><span class="sl">'+(STAT_LABEL[k]||k)+'</span><span class="statBar"><i style="width:'+pct+'%"></i></span><span class="sv">'+statR(v).toFixed(1)+'</span></div>'; }
     return h+'</div>';
   }
   // the card's other side: his spot's instructions for this phase (he's moved by dragging him)
@@ -26924,7 +26949,8 @@
       const K=d.story&&d.story.kidAsk; if(K){ if(K.ovr!=null) K.ovr+=2; if(K.pot!=null) K.pot+=2; }
       d.st229=true; }
     for(const p of [...(d.roster||[]),...((d.world||{}).free||[]),...(d.youth||[]),...Object.values((d.world||{}).clubs||{}).flatMap(c=>c.players||[])]) if(p&&!p.at) devInit(p);   // (a career from before development: everyone's attributes made at the ratings they had -- since v182 from the master sheet's numbers, so not quite as they were)
-      else if(p&&p.at.length<DEV_KEYS.length){ for(const f of ['at','cl','bs']) if(p[f]) p[f]=devPack(devUnpack(p[f])); if(p.pg) p.pg=devPackPg(devUnpackPg(p.pg)); }   // (and from before Handling: his from the rest of his keeping)
+      else if(p&&!devIsT(p.at)&&p.at.length<DEV_KEYS.length){ for(const f of ['at','cl','bs']) if(p[f]) p[f]=devPack(devUnpack(p[f])); if(p.pg) p.pg=devPackPg(devUnpackPg(p.pg)); }   // (and from before Handling: his from the rest of his keeping)
+    for(const p of [...(d.roster||[]),...((d.world||{}).free||[]),...(d.youth||[]),...Object.values((d.world||{}).clubs||{}).flatMap(c=>c.players||[])]) devTenths(p);   // (v340: every man's meters in tenths, once -- see devTenths)
     d.bidMemo=d.bidMemo||{}; d.scoutLvl=d.scoutLvl||1; d.academy=d.academy||1; d.seven=true;
     if(!d.tk108){ if([3,5,8,14].includes(d.ticketPrice)) d.ticketPrice=null; d.tk108=true; } d.seats=d.seats||{};
     if(!d.pop161&&d.world){ const st=POP_STAGE[d.tier||1]||0.25;   // (v161, once: popularity across the whole game -- honours as big as their stage, your men's afresh)

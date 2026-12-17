@@ -67,7 +67,7 @@ info('the sheet\'s order at a rating of 67: ' + JSON.stringify(ord));
 ok(ord.pairs >= 40 && ord.wrong.length === 0, 'at the same rating the types keep the master sheet\'s order: every one of ' + ord.pairs + ' stats where two of a line\'s types are three points or more apart on the sheet');
 ok(st.paceywinger.speed >= st.winger.speed + 0.5 && st.paceywinger.crossing < st.winger.crossing,
   'the pacey winger: the quickest of the wingers (' + st.paceywinger.speed + ', the winger ' + st.winger.speed + '), paid for in the rest -- crossing ' + st.paceywinger.crossing + ' to the winger\'s ' + st.winger.crossing);
-ok(st.mezzala.dribbling >= st.boxtobox.dribbling + 0.5 && st.mezzala.dribbling >= st.ballwinner.dribbling + 0.5,   // (v192: a point over them on the sheet, half a point here -- two before)
+ok(st.mezzala.dribbling >= st.boxtobox.dribbling + 0.2 && st.mezzala.dribbling >= st.ballwinner.dribbling + 0.2,   // (v192: a point over them on the sheet, half a point here -- two before. v340: in tenths the middle man shows it as it is, 0.2 to 0.4 over them -- the half points rounded it up to half)
   'the mezzala dribbles (' + st.mezzala.dribbling + ', the box-to-box ' + st.boxtobox.dribbling + ', the ball-winner ' + st.ballwinner.dribbling + ')');
 ok(Object.values(st).every(v => Math.abs(v.ovr - 67) <= 1), 'and every one of them is the rating he was made for: a type is the kind of man, not how good (' + Object.values(st).map(v => v.ovr).join(' ') + ')');
 

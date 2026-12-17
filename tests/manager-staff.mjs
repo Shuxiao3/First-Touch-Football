@@ -36,7 +36,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 // --- the five coaches' fields, and the men to hire ---------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.lv.academy=0; d.cand=null; const L1=staffCands(d);
   d.lv.academy=1; d.cand=null; const L2=staffCands(d), w0=d.weeks; d.weeks=w0+5; const same=staffCands(d)===L2; d.weeks=w0+6; const fresh=staffCands(d)!==L2; d.weeks=w0;
-  const all=L1.concat(L2), halves=all.every(c=>c.r>=1&&c.r<=10&&c.r*2===Math.round(c.r*2)), pay=all.every(c=>Math.abs(c.wage-staffWage(c.r))<=Math.max(10,staffWage(c.r)*0.2));
+  const all=L1.concat(L2), halves=all.every(c=>c.r>=1&&c.r<=10&&Math.abs(c.r*10-Math.round(c.r*10))<1e-9),   /* (v340: in tenths) */ pay=all.every(c=>Math.abs(c.wage-staffWage(c.r))<=Math.max(10,staffWage(c.r)*0.2));
   const fields=STAFF_ORDER.map(k=>k+':'+COACH_AREA[k].length).join(' '), every=DEV_KEYS.every(k=>STAFF_ORDER.filter(a=>COACH_AREA[a].includes(k)).length===1);
   const Y=youthCands(d);
   return { fields, every, heading:areaOf('heading'), offIQ:areaOf('offIQ'), defIQ:areaOf('defIQ'), n1:L1.length, per:STAFF_ORDER.map(k=>L1.filter(c=>c.k===k).length).join(','), youth1:L1.filter(c=>c.k==='youth').length,
@@ -61,7 +61,7 @@ ok(/once every three weeks: again in 3 weeks/.test(an.e4) && /again in 1 week\.$
 ok(r.fields === 'fit:5 tec:7 fin:6 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
   'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure in traffic), finishing 6 (heading, Off IQ and Final third composure with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
 ok(r.n1 === 10 && r.per === '2,2,2,2,2' && r.youth1 === 0 && r.n2 === 10 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'two men to hire for each post, no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
-ok(r.halves && r.pay && r.w[0] < r.w[1] && r.w[1] < r.w[2], 'rated 1 to 10 in halves, the better the dearer (' + r.w.join(', ') + ' a week for a 1, a 5, a 10)');
+ok(r.halves && r.pay && r.w[0] < r.w[1] && r.w[1] < r.w[2], 'rated 1 to 10 in tenths (v340; halves before), the better the dearer (' + r.w.join(', ') + ' a week for a 1, a 5, a 10)');
 
 // --- what each is good and poor at, by his rating -----------------------------------------------------------------------------------
 r = await K(`(()=>{ const N={}, bad=[]; for(let rr=1;rr<=10;rr+=0.5) for(const k of STAFF_ORDER){ const c=coachSpec({id:1,k,r:rr,name:'x',wage:1}), all=c.up.concat(c.dn);

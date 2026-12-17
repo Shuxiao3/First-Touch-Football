@@ -70,7 +70,7 @@ ok(/TIRING −16%/.test(r.screen) && /INJURIES −\d+%/.test(r.screen) && /BACK 
 // --- late in a career: a bad one takes something off his legs, and they go sooner ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=XP(30), b=XCL(a), a0=devUnpack(a.at), K4=['speed','acceleration','agility','stamina'];
   injHurt(d,a,'tear',{tier:2},''); const a1=devUnpack(a.at), legs=k=>K4.reduce((s,x)=>s+k[x],0), lost=legs(a0)-legs(a1); delete a.inj;
-  const prog=p=>{ const st=devUnpack(p.at), pg=devUnpackPg(p.pg); return K4.reduce((s,k)=>s+st[k]*2+pg[DEV_KEYS.indexOf(k)],0); }, pa=prog(a), pb=prog(b);   // (in half points, the meters too)
+  const prog=p=>{ const st=devUnpack(p.at), pg=devUnpackPg(p.pg); return K4.reduce((s,k)=>s+st[k]*2+pg[DEV_KEYS.indexOf(k)]/5,0); }, pa=prog(a), pb=prog(b);   // (in half points, the meters too -- v340: a meter's whole a tenth, a fifth of one)
   for(let i=1;i<=10;i++){ d.weeks=99+3*i; a.mw=b.mw=4; devTick(d,a,{T:0.8,gw:4}); devTick(d,b,{T:0.8,gw:4}); }
   const young=XP(24); injHurt(d,young,'tear',{tier:2},'');
   return { lost, decl:a.decl, fallA:+(pa-prog(a)).toFixed(2), fallB:+(pb-prog(b)).toFixed(2), young:young.decl||0 }; })()`.replace('XCL(a)', 'Object.assign(JSON.parse(JSON.stringify(a)),{id:a.id+50000})'));
@@ -119,8 +119,8 @@ await K(`(()=>{ window.__hm={n:0}; const o=drawHurtMark; drawHurtMark=function(x
 await page.waitForTimeout(400); const hm0 = await K(`window.__hm.n`);
 const hurtMan = (pick, plan) => K(`(()=>{ const d=CAREER.data, rid=si=>d.roster[SQUAD.G[si].ri].id;
   const p=players.filter(q=>q.team==='G'&&!HURT.G.has(q.squadIdx)&&qsSlot(q.squadIdx))[${pick}], si=p.squadIdx, sl=qsSlot(si);
-  const val=b=>{ const e=SQUAD.G[b]; return mtRating(e,sl.role,spotFit(sl))*qsLegs(e.cond??1); }, bench=mtBench('G').filter(b=>SQUAD.G[b].role!=='GK'&&!HURT.G.has(b)).sort((a,b)=>val(a)-val(b));
-  const worst=bench[0], best=bench[bench.length-1]; d.qsubs=${plan}?[{off:rid(si), on:rid(worst)}]:[];
+  const val=b=>{ const e=SQUAD.G[b]; return mtRating(e,sl.role,spotFit(sl))*qsLegs(e.cond??1); }, pool=mtBench('G').filter(b=>SQUAD.G[b].role!=='GK'&&!HURT.G.has(b)), bench=pool.slice().sort((a,b)=>val(a)-val(b));
+  const worst=bench[0], best=pool.reduce((m,b)=>val(b)>val(m)?b:m);   /* (v340: of two as good, the first on the bench, as the game takes him) */ d.qsubs=${plan}?[{off:rid(si), on:rid(worst)}]:[];
   if(ball.ownedBy===p||ball.dribbler===p){ ball.ownedBy=null; ball.dribbler=null; ball.lastTouch=null; }
   const onNow=()=>players.some(x=>x.team==='G'&&x.squadIdx===si);
   const out=()=>{ gkHold=null; ball.ownedBy=null; ball.dribbler=null; ball.x=FW/2; ball.y=-ball.r*3; ball.lastTouch='R'; checkOutOfPlay(); subsAtBreak(); };   // (the ball out for a throw-in: a break in play)

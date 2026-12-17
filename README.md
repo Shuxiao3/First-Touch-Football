@@ -653,6 +653,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **STATS IN TENTHS (v340).** Every stat now goes from 1 to 10 in tenths of a point (6.3, 6.4) instead of half
+  points (6.0, 6.5). In a career, men grow and fade a tenth at a time, about as fast overall as before, so a rating
+  moves more smoothly and the news line every third week names a mover most times. New men, staff, the exhibition
+  sides and the squad editor's sliders are all in tenths too. The exhibition sides come out a little differently: most
+  numbers move by a tenth or two, a few men are made a bit differently, and each side's average rating stays within a
+  point of where it was. An old save loads as it was: every stat where it stood, and each man's progress towards
+  his next half point turned into tenths, so a man most of the way there steps up a few tenths straight away, and his
+  rating with them (most stay put; some go up a point or two). Hidden values (how quickly he learns and the like) stay
+  as they were.
 - **THE WALK UNLESS HE'S SPRINTING (v339, a trial).** Every outfield man, yours and the computer's, is now drawn
   walking at any pace short of a sprint, his running pace too, and drawn running only while he sprints (and on his run
   to the scorer after a goal). His steps keep pace with the ground he covers, so at a running pace he walks with
@@ -4730,6 +4739,26 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v340: stats in tenths.** statR (round to 0.1) and STAT_STEP = 0.1 sit before newStatsFor; every place that made or
+  stepped a stat by halves now uses them: newStatsFor, paceLiftR, exhibition generation, gkHandlingFor, normalizeSquads,
+  the squad editor (step 0.1), cwStatsForOVR (60 nudges of a tenth), mgDeriveStats (300), mgSetOvr (2000), devCeil,
+  staffMake and mgSignKid's ceilings (1500). The strings: devPack writes DEV_T ('!') then a char a stat, 35 + tenths
+  over 1 ('#' is 1.0, '~' is 10.0, skipping 92, the backslash); devUnpack reads both that and the old 'a'-'s' half
+  points (lengths counted after the '!'). Hidden values (p.hv) keep devEnc/devDec. The meters (p.pg) are in tenths:
+  DEV_PER = 0.5/STAT_STEP = 5 of them to an old half point, so devTick adds (gain - drain) * DEV_PER and steps a tenth
+  a whole; pg0 and p.ld divide by DEV_PER, so the coaches' 1.2 and -0.6 hold. devTenths(p), once a man (p.pgT; devInit
+  sets it for new men), multiplies old meters by 5 and turns whole tenths into stat steps within his ceiling and the
+  pace floor, best raised with them, and rates him again (ovr, pot) when a stat moved; devTick and mgMigrate (every
+  man in the world) call it. mgMigrate's old-length
+  repack skips '!' strings. Left in half points on purpose: hidden values, the stars' fixed stats, the injury's 0.5 off
+  his legs, and dials such as the exhibition's opponent shift. Tests: manager-career and manager-dev (the '!' format;
+  meters over 5 in the progress sums; a season's news at most once a development week; a pre-Handling save cut to old
+  letters; a whole world saved in half points with random meters, read: each attribute plus its meter where it was,
+  bar ceilings and pace's floor, rated afresh, and a second read changes nothing), manager-injury (meters over 5; the bench's best of two as good the first, as the game takes him),
+  manager-pace (the floor in tenths: 1 to 2.6, 2 to 3.2, 3 to 3.8, 4 to 4.4), manager-staff (rated in tenths),
+  manager-morale (+1 to the hundredth), classic-stats (a v163 save in old letters, its new two to the tenth),
+  classic-saves (Handling in tenths), classic-roster (the mezzala 0.2 over the box-to-box and ball-winner, the same
+  averages as before without the half-point rounding).
 - **v339: the walk unless he's sprinting (a trial).** stepOutfield sets p.sprintNow to 0.2 while sprintingNow and runs it
   down by dt each frame (at its top, so in a slide or a stumble too); celebStep sets it to 0.2 on the run to the scorer
   and to 0 once there. pick() draws the run when p.sprintNow > 0 and the walk otherwise (v334-v338: the run from 0.76 of
