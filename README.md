@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **ONE HEAD FOR EVERYONE (v335).** Every outfield man now has the artist's own head, in every move: walking, running,
+  standing, shooting, passing, sliding and taking a throw-in, and in the menus' portraits. The hairstyles (crop, afro,
+  bald, long, mohawk, bun) and the beards and headbands are gone. Each man keeps his own hair colour, skin and eye
+  colour, so the faces still differ. The keepers keep the head they had.
 - **NEW RUN AND WALK (v334).** The men on the pitch move with the artist's new drawings: a run, a walk, and a standing
   pose (the walk's first step). A man walks while he's slower than about three quarters of his own running speed and
   breaks into the run above it, so you see men stroll into shape, jog back and then run. Their heads, hair, skin and kits
@@ -4708,6 +4712,16 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v335: one head.** add_artist_moves.py now draws the artist's head (assets/sprites/artist/walk_head.png, frame 0
+  of each of the five ways; run_head.png is the same drawing, kept for reference) into every cell of PLAYER_BODY, all
+  56 rows, its chin on the cell's chin: in the artist's rows the chin pixel, in the generated ones where the 'at' box
+  put the hairstyle (chin_of: 7 right of the box and 14 down, 8 right when the head faces right). The head's hair is
+  the drawn hair ramp; its skin the skin ramp; its lid (#c1c5e2) the lid; the hair's middle brown beside the lid or the
+  eye's white is the iris; the white is #fcfcfc, in no ramp. PLAYER_PARTS has every 'at' null (composeLook puts on no
+  hairstyle) and oneHead true; makeLook still picks a style and extras (so every other pick stays as it was) but
+  returns style 'one' and no extras under oneHead, so a team's sheet is one per tone, hair, boots and eyes. PLAYER_HEADS
+  is still loaded, unused. cut()'s comment: the head is rows 7-22. Tests: classic-sprites (oneHead, every 'at' null,
+  every look 'one', three hair colours or more).
 - **v334: the artist's run and walk.** tools/sprites/add_artist_moves.py takes the generated sheet (player_body.png and
   player_parts.json, rows 0-39) and the artist's body layers in assets/sprites/artist (run_body.png and walk_body.png:
   five views, S, SW, W, NW, N, by four frames of 32 x 32; anchors.json: each cell's chin pixel; run_drawn.png and

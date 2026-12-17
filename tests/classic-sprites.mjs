@@ -55,12 +55,18 @@ const g = await page.evaluate(async () => {
       if(pace[n]) pace[n].push(Math.hypot(p.vx || 0, p.vy || 0) / T.run(p)); }
   }
   const mid = a => a.sort((x, y) => x - y)[a.length >> 1];
-  return { rows: T.parts().at.length, seen, walk: mid(pace.walk), run: mid(pace.run) };
+  const P = T.parts(), looks = T.players().map(p => window.SPRITE.lookOf(p));
+  return { rows: P.at.length, seen, walk: mid(pace.walk), run: mid(pace.run),
+    oneHead: P.oneHead === true && P.at.every(r => r.every(c => !c)) && looks.every(L => L.style === 'one' && !L.ovs.length),
+    hairs: new Set(looks.map(L => L.hair)).size };
 });
 info('poses drawn: ' + JSON.stringify(g.seen) + ', middle pace as a share of running speed: walk ' + (g.walk || 0).toFixed(2) + ', run ' + (g.run || 0).toFixed(2));
 ok(g.rows === 56, 'the sheet has the artist\'s rows: run, standing and walk (' + g.rows + ' rows)');
 ok(g.seen.walk > 0 && g.seen.run > 0 && g.seen.idle > 0, 'men stand, walk and run in a match');
 ok(g.walk < 0.76 && g.run > 0.7, 'the walk is the slow pace and the run the quick one');
+// (v335) the artist's head on everyone: drawn into the sheet, no hairstyle put on, each man's hair colour his own
+ok(g.oneHead, 'every man has the artist\'s one head: in the sheet, with no hairstyle on any cell');
+ok(g.hairs >= 3, 'their hair colours still differ (' + g.hairs + ' colours)');
 
 process.exitCode = rep.finish();
 await browser.close();
