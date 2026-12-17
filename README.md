@@ -653,6 +653,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **WALK WITH THE STICK (v336).** On a phone, a short push on the move stick now walks your man: he moves at a bit under
+  half his running speed and is drawn walking, and the stick's knob goes pale. Push it further and he runs, and past
+  the ring he sprints as before. It changes over a little further out than it changes back, so it doesn't flicker
+  between the two when your thumb sits on the line.
 - **ONE HEAD FOR EVERYONE (v335).** Every outfield man now has the artist's own head, in every move: walking, running,
   standing, shooting, passing, sliding and taking a throw-in, and in the menus' portraits. The hairstyles (crop, afro,
   bald, long, mohawk, bun) and the beards and headbands are gone. Each man keeps his own hair colour, skin and eye
@@ -4712,6 +4716,14 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v336: the stick walk.** padDrag sets padWalk under PAD_WALK_IN (24 px from where the thumb landed) and clears it
+  past PAD_WALK_OUT (30), never while padSprint; a new touch starts with it on, lifting the thumb clears it, and #pad
+  gets class walk (a paler knob). humanIntent copies it to controlled.padWalk each frame (with the stick down only).
+  In the movement update, for your man with padWalk and not sprinting, MAX is capped at runSpeedOf(p) x fatigue x
+  PAD_WALK_K (0.45), before the ball's dribble penalty, so pick() draws the walk. Keys are unchanged (full pace).
+  Tests: classic-stickwalk (on a phone: a short push walks, 0.45 of his speed and drawn walking; between 24 and 30 px
+  it keeps what it was; a fuller push runs, drawn running; the ring still sprints; lifting the thumb clears it; the
+  test's copy keeps one man under the thumb, setControlled held).
 - **v335: one head.** add_artist_moves.py now draws the artist's head (assets/sprites/artist/walk_head.png, frame 0
   of each of the five ways; run_head.png is the same drawing, kept for reference) into every cell of PLAYER_BODY, all
   56 rows, its chin on the cell's chin: in the artist's rows the chin pixel, in the generated ones where the 'at' box

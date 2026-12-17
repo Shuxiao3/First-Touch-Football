@@ -148,6 +148,7 @@
   #pad .stick{position:absolute;width:44%;height:44%;left:28%;top:28%;border-radius:50%;background:rgb(var(--accRGB) / .5);}
   #pad.sprint .base{border-color:var(--warn);background:rgb(var(--warnRGB) / .09);box-shadow:0 0 14px rgb(var(--warnRGB) / .45);}
   #pad.sprint .stick{background:rgb(var(--warnRGB) / .75);}
+  #pad.walk .stick{background:rgb(var(--accRGB) / .3);}   /* (v336: a short push, walking) */
   .actBtn{position:absolute;width:64px;height:64px;border-radius:50%;display:none;
     align-items:center;justify-content:center;text-align:center;z-index:6;
     font-size:11px;font-weight:700;letter-spacing:.4px;line-height:1.15;
@@ -6422,13 +6423,18 @@
   // it, so the sprint zone stays under the thumb.
   const PAD_SPRINT_IN=58, PAD_SPRINT_OUT=46, PAD_FOLLOW=78;
   let padSprint=false, padSprintOn=false;
+  // (v336) WALKING ON THE STICK: a short push, under PAD_WALK_IN px from its middle, walks him (PAD_WALK_K of his running
+  // speed, so he's drawn walking); out past PAD_WALK_OUT he runs, and past the ring he sprints as before
+  const PAD_WALK_IN=24, PAD_WALK_OUT=30, PAD_WALK_K=0.45;
+  let padWalk=false;
   function padDrag(t){
     pdx=t.clientX-pox; pdy=t.clientY-poy;
     let l=Math.hypot(pdx,pdy);
     if(l>PAD_FOLLOW){ const k=(l-PAD_FOLLOW)/l; pox+=pdx*k; poy+=pdy*k; pdx=t.clientX-pox; pdy=t.clientY-poy; l=PAD_FOLLOW;
       const r=rect(); placePad(pox-r.left,poy-r.top); }
     padSprint = padSprint ? l>PAD_SPRINT_OUT : l>PAD_SPRINT_IN;
-    pad.classList.toggle('sprint',padSprint);
+    padWalk = !padSprint && (padWalk ? l<PAD_WALK_OUT : l<PAD_WALK_IN);
+    pad.classList.toggle('sprint',padSprint); pad.classList.toggle('walk',padWalk);
     moveStick();
   }
   const wrapEl=document.getElementById('stageWrap');
@@ -6488,7 +6494,7 @@
         }
         continue;
       }
-      if(padId===null){padId=t.identifier;pox=t.clientX;poy=t.clientY;pdx=pdy=0;
+      if(padId===null){padId=t.identifier;pox=t.clientX;poy=t.clientY;pdx=pdy=0;padWalk=true;
         // double-tap the pad area to sprint
         const now=performance.now();
         if(now-lastPadTapT<300 && controlled)controlled.sprint=true;
@@ -6513,7 +6519,7 @@
       if(ts&&ts.q&&e.type!=='touchcancel'&&touchLive()&&performance.now()-ts.t<280&&Math.hypot(t.clientX-ts.x,t.clientY-ts.y)<14&&touchPass(ts.q)){
         if(t.identifier===trapTouchId){ trapTouchId=null; trapHeld=false; swipe=null; }   // it was a pass, not a swipe
       } }
-    if(t.identifier===padId){padId=null;pdx=pdy=0;pad.style.display='none';padSprint=padSprintOn=false;pad.classList.remove('sprint');if(controlled)controlled.sprint=false;}
+    if(t.identifier===padId){padId=null;pdx=pdy=0;pad.style.display='none';padSprint=padSprintOn=padWalk=false;pad.classList.remove('sprint','walk');if(controlled)controlled.sprint=false;}
     if(t.identifier===trapTouchId){trapTouchId=null;trapHeld=false;
       if(swipe){ const s=swipe; swipe=null; if(e.type!=='touchcancel'&&touchLive()){ swipePoint(s,t,evT(e)); swipeRelease(s); } else if(swipeTrail) swipeTrail.endT=performance.now(); }}
     if(t.identifier===clearTouchId){clearTouchId=null; if(e.type!=='touchcancel'&&touchLive()) clearRelease(); else { clearHeld=false; clearFeet=false; clearCharge=0; }}
@@ -8967,6 +8973,7 @@
     if(keys['KeyD']||keys['ArrowRight'])ix+=1;
     if(padId!==null){const l=Math.hypot(pdx,pdy);if(l>10){ix=pdx/l;iy=pdy/l;}}
     const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l;}
+    if(controlled) controlled.padWalk=padId!==null&&padWalk;   // (v336: a short push on the stick: he walks -- see PAD_WALK_IN)
     curIx=ix;curIy=iy;
     // not steering, with your own touch a step away (a trap, a knock-on): your player goes and collects it.
     // (Movement only: an aim taken from the stick still reads it as centred.)
@@ -15489,6 +15496,7 @@
     if(p.intercepting) MAX *= 1+(statLerp(defIQof(p),1.0,1.15)-1)*(hasPk(p,'interceptor')?1+PK('interceptor').burst/100:1);   // (v235: Interceptor, a bigger burst)   // Def IQ interception burst (+15% at Def IQ 10)
     else if(p.goingForBall) MAX *= statLerp(statOf(p,'offIQ',P.offIQ.val),1.0,1.10);  // Off IQ receiving burst: arrive on a ball meant for you a beat sooner (+10% at Off IQ 10)
     if(p.foxT>simNow&&!ball.ownedBy) MAX *= 1+PK('fox').burst/100;   // (v234: Fox in the box, onto the rebound)
+    if(p===controlled&&p.padWalk&&!sprintingNow) MAX=Math.min(MAX, runSpeedOf(p)*fatigue*PAD_WALK_K);   // (v336: yours, the stick pushed a little: a walk)
     let accelMul=1;
 
     if(deadBall()&&!matchOver){
