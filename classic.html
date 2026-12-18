@@ -3128,11 +3128,11 @@
   .shTile.pc .shTN{ flex:0 1 auto; min-width:0; font-size:11px; line-height:12px; color:#d2dbf2; }
   .shTile.pc .shCond{ display:block; left:2px; right:2px; bottom:0; height:2px; background:var(--row); }
   .shTile.pc .shTQ{ top:5px; left:calc(50% + 11px); right:auto; }
-  .shTile .shCond i{ background:#52c264; }   /* (full fitness a darker green than the game's good, #7fe08c) */
-  :is(#bpBody,#mtacBody) .shFitB{ --fc:#52c264; }
+  .shTile .shCond.full i{ background:#52c264; }   /* (v344: full fitness, exactly 100%, a darker green than the game's good, #7fe08c, which 85 to 99 keep; v341-v343 every man 85 and up had it) */
+  :is(#bpBody,#mtacBody) .shFitB.full{ --fc:#52c264; }
   /* (his state on the plate and the oval under him, not a box round him: the bench on its turf the same) */
   .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.tired,.spent,.dropOver,.dropNo,.qpCan,.qpOn,.shPrev){ background:none; box-shadow:none; outline:none; }
-  .selRow.shTile:is(.pc,.bn:not(.shNt)).tired .shTM{ box-shadow:0 0 0 1.5px var(--warn); } .selRow.shTile:is(.pc,.bn:not(.shNt)).spent .shTM{ box-shadow:0 0 0 1.5px var(--bad); }
+  /* (v344) no yellow or red ring round a tired man's plate (v341-v343): the fitness line under his name says it, in its colour */
   .selRow.shTile:is(.pc,.bn:not(.shNt)).dropOver .shTM{ background:var(--acc); box-shadow:0 0 0 1.5px var(--ol); } .selRow.shTile:is(.pc,.bn:not(.shNt)).dropNo .shTM{ background:var(--bad); box-shadow:0 0 0 1.5px var(--ol); }
   .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.dropOver,.dropNo) :is(.shTO,.shTP,.shTN){ color:var(--accInk) !important; }
   .selRow.shTile:is(.pc,.bn:not(.shNt)):is(.dropOver,.qpOn,.pxGhost) .shOval{ fill:var(--acc); } .selRow.shTile:is(.pc,.bn:not(.shNt)).dropNo .shOval{ fill:var(--bad); }
@@ -19687,7 +19687,7 @@
         +(gone?'':shManW(mtWho(t,si),gk?gkit:kit))   // (v341: the man standing, as the career's; v318-v340 his face ringed by his legs)
         +'<span class="shTM"><span class="shTR"><b class="shTO">'+ovrShownOf(e,r)+'</b><i class="shTP"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+natPos(e)+'</i></span>'
         +'<span class="shTN">'+(hurt?'<b class="injX">✚</b>':'')+mgEsc(surname(e.name))+'</span>'
-        +(gone?'':'<span class="shCond '+mtFitC(v)+'"><i style="width:'+w+'%"></i></span>')+'</span>'+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
+        +(gone?'':'<span class="shCond '+mtFitC(v)+(w>=100?' full':'')+'"><i style="width:'+w+'%"></i></span>')+'</span>'+(wait(si)?'<em class="shTQ">⇅</em>':'')+'</div>'; };
     const nine=[...S.keys()].filter(si=>SQUAD[t][si]), men=nine.map(si=>tile(si,S.get(si),si===li.gk?'gk':'field')).join(''), tired=nine.filter(si=>mtLegsOf(t,si,true)<=0.6).length;
     const strip='<div class="shStrip">'+(mine?'<span class="shTip q tipQ"'+tipAt(SH_HOW,'THE TEAM SHEET')+'>?</span>':'<span class="shTip">THEIR SIDE: LOOK, DON’T TOUCH</span>')   // (v322: how it works, a ? to hold or tap)
       +'<span class="shUnder'+(tired?'':' ok')+'"><i></i>'+(tired?tired+' TIRING':'ALL GOING STRONG')+'</span>'+'</div>';
@@ -20334,7 +20334,7 @@
   const SAVE_ORDER=[SAVE_KEYS['1'],SAVE_KEYS['2'],SAVE_KEYS['3']];
   function readSave(k){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):null; }catch(e){ return null; } }
   function writeSave(k,d){ try{ d.updated=Date.now(); localStorage.setItem(k,JSON.stringify(d)); localStorage.setItem(SAVE_LAST,k); cloudMark(k); return true; }catch(e){ return false; } }
-  function deleteSave(k){ try{ localStorage.removeItem(k); if(localStorage.getItem(SAVE_LAST)===k)localStorage.removeItem(SAVE_LAST); }catch(e){} cloudMark(k,true); }
+  function deleteSave(k){ try{ localStorage.removeItem(k); if(localStorage.getItem(SAVE_LAST)===k)localStorage.removeItem(SAVE_LAST); }catch(e){} CLOUD.del.add(k); cloudMark(k,true); }
   // KEPT WITH YOUR ACCOUNT (v283). The browser's own storage, where the slots live, can come back empty -- after an
   // update of the published game, a cleared browser, another device -- so on the published page every slot is copied
   // to the game's database as well, into the player's own part of it (data/users/<id>: private, nobody else on the
@@ -20347,14 +20347,22 @@
   // exhibition's sides and the squads kept with a club (CLOUD_KEYS) go up together (prefs) and come into a browser
   // that has never had the account's copies (no ft_cloud). Off the published page (no window.claude, no db, no id),
   // or once a write is refused, it is all off and the game keeps to the browser, as before.
-  const CLOUD={on:false, pulled:false, col:null, dirty:new Set(), busy:false, t:0, first:0, heads:{}, back:[], keysAt:''};
+  // TWO SETS OF PIECES (v344). A save past CLOUD_PIECE takes two pieces or more, and a write cut short (the phone puts
+  // the game away while it goes up) used to leave the head naming the old save and its pieces half the new one's:
+  // neither could be read back. Now a slot keeps two sets (s1.a0, s1.a1 ... and s1.b0 ...), the head (b) names the one
+  // that's whole, and a new copy goes into the other set, the head after it: cut short, the old copy is still whole.
+  // A copy that can't be read whole is looked for in the other set, or in the old single set (s1.0 ...) a copy from
+  // before v344 left, and kept if it reads whole (cloudSalvage). And a slot's copy is marked gone only when it was
+  // deleted here (CLOUD.del), never because the browser's own copy has gone missing.
+  const CLOUD={on:false, pulled:false, col:null, dirty:new Set(), del:new Set(), busy:false, t:0, first:0, heads:{}, back:[], keysAt:''};
   const CLOUD_PIECE=200000, CLOUD_WAIT=12000, CLOUD_MAX=60000, CLOUD_KEYS=['ftc_prefs','ft_btnlayout','ft_exh','ft7_squads','ft_clubsq','ft_mgr_last'];
   const cloudId=k=>'s'+String(k).slice(-1);   // (ft_mgr_slot1: s1)
+  const cloudPc=(id,h,i)=>id+'.'+(h&&h.b?h.b:'')+i;   // (a head's piece i: s1.a0 / s1.b0; before v344 s1.0)
   function cloudMark(k,now){ if(!CLOUD.on) return; if(!CLOUD.dirty.size) CLOUD.first=Date.now(); CLOUD.dirty.add(k);
     clearTimeout(CLOUD.t); CLOUD.t=setTimeout(cloudPush, now?500:Date.now()-CLOUD.first>CLOUD_MAX?0:CLOUD_WAIT); }
   async function cloudPush(){ clearTimeout(CLOUD.t); if(!CLOUD.on||CLOUD.busy||!CLOUD.pulled) return; CLOUD.busy=true;   // (nothing up before the account's copies are read: cloudStart pushes then)
     try{ for(const k of [...CLOUD.dirty]){ CLOUD.dirty.delete(k); let raw=null; try{ raw=localStorage.getItem(k); }catch(e){}
-        try{ if(raw) await cloudUp(k,raw); else await cloudGone(k); }
+        try{ if(raw){ CLOUD.del.delete(k); await cloudUp(k,raw); } else if(CLOUD.del.has(k)){ await cloudGone(k); CLOUD.del.delete(k); } }
         catch(e){ if(e&&(e.code==='unavailable'||e.code==='resource_exhausted')){ CLOUD.dirty.add(k); break; } cloudOff(e); return; } }
       if(CLOUD.on&&!CLOUD.dirty.size) await cloudKeysUp(); }
     catch(e){ if(!(e&&(e.code==='unavailable'||e.code==='resource_exhausted'))) cloudOff(e); }
@@ -20363,19 +20371,30 @@
   async function cloudUp(k,raw){ let d; try{ d=JSON.parse(raw); }catch(e){ return; } if(!d||d.kind!=='manager') return;
     const u=+d.updated||0, h=CLOUD.heads[k]; if(h&&!h.gone&&h.u===u) return;                  // (there already)
     const t=await saveToText(raw), n=Math.max(1,Math.ceil(t.length/CLOUD_PIECE)), id=cloudId(k);
-    for(let i=0;i<n;i++) await CLOUD.col.doc(id+'.'+i).set({u, i, t:t.slice(i*CLOUD_PIECE,(i+1)*CLOUD_PIECE)});
-    const head={u, n, v:d.v||0, len:t.length}; await CLOUD.col.doc(id).set(head);            // (the head last: it names pieces all there)
-    for(let i=n;i<((h&&h.n)||0);i++) await CLOUD.col.doc(id+'.'+i).delete();                  // (pieces it no longer has)
-    CLOUD.heads[k]=head; }
+    const hs=await CLOUD.col.doc(id).get(), hx=hs.exists?hs.data():null, old=hx&&!hx.gone&&typeof hx.u==='number'?hx:null;   // (as it is now: another device may have written)
+    const b=old&&old.b==='a'?'b':'a', head={u, n, v:d.v||0, len:t.length, b, o:old&&old.b?(old.n||0):0};   // (into the set the head doesn't name; o: how many the other has)
+    for(let i=0;i<n;i++) await CLOUD.col.doc(cloudPc(id,head,i)).set({u, i, t:t.slice(i*CLOUD_PIECE,(i+1)*CLOUD_PIECE)});
+    await CLOUD.col.doc(id).set(head); CLOUD.heads[k]=head;                                     // (the head last: it names pieces all there)
+    if(old&&!old.b) for(let i=0;i<(old.n||0);i++) await CLOUD.col.doc(cloudPc(id,old,i)).delete();   // (the single set from before v344)
+    for(let i=n;i<((old&&old.o)||0);i++) await CLOUD.col.doc(cloudPc(id,head,i)).delete(); }   // (pieces this set no longer has)
   async function cloudGone(k){ const h=CLOUD.heads[k]; if(!h||h.gone) return; const id=cloudId(k), head={gone:true, u:Date.now(), n:0};
-    await CLOUD.col.doc(id).set(head); for(let i=0;i<(h.n||0);i++) await CLOUD.col.doc(id+'.'+i).delete(); CLOUD.heads[k]=head; }
+    await CLOUD.col.doc(id).set(head); CLOUD.heads[k]=head;
+    for(let i=0;i<(h.n||0);i++) await CLOUD.col.doc(cloudPc(id,h,i)).delete();
+    if(h.b) for(let i=0;i<(h.o||0);i++) await CLOUD.col.doc(id+'.'+(h.b==='a'?'b':'a')+i).delete(); }
   function cloudKeysNow(){ const o={}; for(const k of CLOUD_KEYS){ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} } return o; }
   async function cloudKeysUp(){ const o=cloudKeysNow(), j=JSON.stringify(o); if(j===CLOUD.keysAt||j.length>CLOUD_PIECE) return;
     await CLOUD.col.doc('prefs').set({u:Date.now(), keys:o}); CLOUD.keysAt=j; }
-  // (a slot's text from its pieces, all of them its head's: else null -- caught between two writes, it waits)
-  async function cloudFetch(k,h){ const id=cloudId(k); let t='';
-    for(let i=0;i<h.n;i++){ const s=await CLOUD.col.doc(id+'.'+i).get(), x=s.exists?s.data():null; if(!x||x.u!==h.u||typeof x.t!=='string') return null; t+=x.t; }
-    const raw=await textToRaw(t), d=JSON.parse(raw); return d&&d.kind==='manager'&&+d.updated===h.u?raw:null; }
+  // (a slot's save from its head's pieces; if they don't read whole, the other set's, or the single set's from before
+  // v344, if those read whole: else null)
+  async function cloudFetch(k,h){ const id=cloudId(k); let t='', ok=true;
+    for(let i=0;i<h.n;i++){ const s=await CLOUD.col.doc(cloudPc(id,h,i)).get(), x=s.exists?s.data():null; if(!x||x.u!==h.u||typeof x.t!=='string'){ ok=false; break; } t+=x.t; }
+    if(ok) try{ const raw=await textToRaw(t), d=JSON.parse(raw); if(d&&d.kind==='manager'&&+d.updated===h.u) return raw; }catch(e){}
+    return await cloudSalvage(id+'.'+(h.b?(h.b==='a'?'b':'a'):'')); }
+  async function cloudSalvage(pre){ let t='', u=null;   // (pieces pre0, pre1 ... while there are any, all with the first one's stamp)
+    for(let i=0;i<40;i++){ const s=await CLOUD.col.doc(pre+i).get(), x=s.exists?s.data():null;
+      if(!x||typeof x.t!=='string'||typeof x.u!=='number'||(u!==null&&x.u!==u)) break; if(u===null) u=x.u; t+=x.t; }
+    if(!t) return null;
+    try{ const raw=await textToRaw(t), d=JSON.parse(raw); return d&&d.kind==='manager'&&+d.updated===u?raw:null; }catch(e){ return null; } }
   // (the account's copies of the settings and the rest, into a browser that's never had them: into the game too, if
   // it's on its menu -- else from the next time it opens)
   function cloudKeysIn(keys){ for(const k of CLOUD_KEYS) if(typeof keys[k]==='string') try{ localStorage.setItem(k,keys[k]); }catch(e){}
@@ -20389,7 +20408,8 @@
       CLOUD.heads[k]=h&&typeof h.u==='number'?h:null; const H=CLOUD.heads[k], loc=readSave(k), lu=loc?(+loc.updated||0):0;
       if(CAREER&&CAREER.key===k){ if(loc&&(!H||H.gone||lu>H.u)) CLOUD.dirty.add(k); continue; }   // (open already: the browser's)
       if(H&&H.gone){ if(loc&&lu>H.u) CLOUD.dirty.add(k); else if(loc){ try{ localStorage.removeItem(k); }catch(e){} } continue; }   // (deleted since, elsewhere)
-      if(H&&H.u>lu){ let raw=null; try{ raw=await cloudFetch(k,H); }catch(e){} if(raw){ try{ localStorage.setItem(k,raw); back.push(label); }catch(e){} } }
+      let raw=null, ru=0; if(H&&H.u>lu){ try{ raw=await cloudFetch(k,H); }catch(e){} try{ ru=raw?(+JSON.parse(raw).updated||0):0; }catch(e){} }
+      if(raw&&ru>lu){ try{ localStorage.setItem(k,raw); back.push(label); if(ru!==H.u) CLOUD.dirty.add(k); }catch(e){} }   // (an older copy, read whole: it goes up as the head)
       else if(loc&&(!H||lu>H.u)) CLOUD.dirty.add(k); }
     let fresh=false; try{ fresh=!localStorage.getItem('ft_cloud'); localStorage.setItem('ft_cloud','1'); }catch(e){}
     const ps=await CLOUD.col.doc('prefs').get(), p=ps.exists?ps.data():null;
@@ -24968,7 +24988,7 @@
   function benchLv(d){ return d?clamp(Math.round(stadOf(d).lvl)||1,1,5):5; }   // (v342: the bench's look, lv1 to lv5: the career's stadium level, an exhibition's the grand stadium's)
   function shManW(who,kit){ const u=SPRITE.body(who,kit); return '<span class="shMan">'+SH_OVAL+(u?'<img class="shBody" src="'+u+'" alt="" draggable="false">':'<i class="shBody"></i>')+'</span>'; }
   const shLight=c=>{ const m=/^#?([0-9a-f]{6})$/i.exec(c||''); if(!m) return false; const n=parseInt(m[1],16); return 0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255)>165; };   // (a light shirt: its number dark)
-  const shBar=p=>{ const c=condOf(p); return '<span class="shCond '+shFitC(c)+'"><i style="width:'+Math.round(c*100)+'%"></i></span>'; };
+  const shBar=p=>{ const c=condOf(p); return '<span class="shCond '+shFitC(c)+(Math.round(c*100)>=100?' full':'')+'"><i style="width:'+Math.round(c*100)+'%"></i></span>'; };   // (v344: full, exactly 100%: the darker green)
   // where each of the nine plays in a phase, by his roster index: the spot's role and fit, its name, its line, x and y
   function sheetSpots(d,ph){ const lu=ensureLineup(d), form=ph==='def'?d.formDef:d.formation, slots=careerSlots(form,ph,widthSnap(d.width[ph])), order=lu[ph], m=new Map();
     if(lu.gk!=null) m.set(lu.gk,{role:'GK',pos:'GK',lbl:'GK',line:-1,x:TAC_GK[0],y:TAC_GK[1]});
@@ -25100,7 +25120,7 @@
       +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
       +'<div class="shKitBody">'+bodyImg(m.look,gk||p.role==='GK'?gkit:kit)+'</div></div>'
       +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+m.sub+'</span>'+m.stars+'</div>'+m.perks+'</div></div>'
-      +'<div class="shCardM"><div class="shFitB '+m.fk+'"><div class="shFitT"><span class="shFitL">'+m.fl+'</span><span class="shFitW">'+m.fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
+      +'<div class="shCardM"><div class="shFitB '+m.fk+(m.fk!=='inj'&&Math.round(c*100)>=100?' full':'')+'"><div class="shFitT"><span class="shFitL">'+m.fl+'</span><span class="shFitW">'+m.fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
       +'<div class="shFitBar"><i style="width:'+Math.round(c*100)+'%"></i></div></div>'   // (v315: no marks at 85 and 65 -- the colour and the words say it)
       +'<div class="shSixA">'+six+'</div>'
       +'</div>'   // (v311: no buttons under it -- drag a row onto another to swap; an empty QUICK SUBS tile plans one)

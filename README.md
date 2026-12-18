@@ -653,6 +653,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **SAVES THAT CAN'T BE HALF WRITTEN (v344).** Your careers are copied to your account so a browser that comes back
+  empty gets them back. A big save goes up in two pieces or more, and if the game was put away while it went up (a
+  phone closing the app straight after a match), the account's copy could end up half old and half new, and then
+  couldn't be read back at all. Now each slot keeps two copies there and a new one never touches the one that's whole:
+  cut short, you get the copy from before it. A copy left half written by an older version is read back if all of the
+  new save got there. And the account's copy is only ever marked deleted when you delete the slot yourself.
+- **FULL FITNESS, DARKER GREEN (v344).** On the Gameplan the darker green bar is kept for a man at exactly 100%; 85 to
+  99 are the usual green. The yellow or red ring round a tired man's plate on the pitch and bench is gone: the colour
+  of his fitness line says it.
 - **NO GRASS ALONG THE FOOT (v343).** The strip of bushes and grass along the bottom of the career's screens is gone.
   Every page now runs down to the bottom of the screen's safe area instead, about 16 px lower on a phone held sideways:
   the campus, the Gameplan (its pitch and panel taller, the men spread further apart), the squad, every building's page
@@ -4760,6 +4769,23 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v344: two piece sets a slot; the green at 100% only; no tired ring.** cloudUp reads the head fresh, writes the new
+  copy into the set it doesn't name (b: 'a' or 'b'; pieces s1.a0 ... / s1.b0 ..., cloudPc), then the head {u, n, v, len,
+  b, o} (o: the other set's count), then deletes the set's extra pieces past n (up to the old head's o) and, once, the
+  pre-v344 single set (s1.0 ...). cloudGone writes the gone head first, then deletes both sets. cloudFetch reads the
+  head's set; if that isn't whole (a piece missing or another stamp, or it doesn't decode to a manager save with
+  updated = u) it tries cloudSalvage on the other set, or on the single set for a pre-v344 head: pieces pre0, pre1 ...
+  while they exist and share the first one's u, kept if they decode to a manager save with updated = that u. cloudPull
+  puts back a copy read whole that's newer than the browser's, and marks it to go up when it isn't the head's (u !==
+  H.u). CLOUD.del: deleteSave adds the slot; cloudPush sends cloudGone only for a slot in it (a slot with no local copy
+  and not deleted here sends nothing; one written again leaves it). The why: a v343 copy at 199,613 characters grew past
+  CLOUD_PIECE, and a pagehide push cut after s1.0 left the head naming the old save and s1.0 half the new one.
+  The team sheet: shBar, the match tile and the card add .full at Math.round(c*100) >= 100 (the tile at w >= 100), and
+  .shTile .shCond.full i / .shFitB.full take #52c264 (v341-v343: every bar and card fit, 85 and up); the .tired/.spent
+  .shTM box-shadow on pc and bench plates is gone (the not-taken chips keep their rim). Tests: manager-cloud (both sets
+  through a big save and back; a write cut after the new set's pieces keeps the old copy; a pre-v344 copy half new but
+  whole read back and put up as set a; half of a two-piece save left alone, the slot empty, no fault; a head's set
+  mixed, the other set's copy back; a browser's copy gone missing doesn't mark the account's gone).
 - **v343: no grass along the foot.** The v225 footer is gone: its CSS (the --cfH padding rules and their media queries,
   .cfFoot with .cfL/.cfM/.cfR and their base64 webp art, about 95 KB) and its three markups (the hub's, #bldgPanel's, and
   the end of the match report's string). --tplB, the content's foot, is max(8px, env(safe-area-inset-bottom), 100dvh -
