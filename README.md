@@ -653,6 +653,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE BENCH GROWS WITH YOUR STADIUM (v342).** On the Gameplan's TEAM SHEET the bench is now a place of its own, and
+  in a career it gets better as your stadium does. At level 1 (Bleachers) the five sit on a plank on two concrete
+  blocks, the grass worn to mud under their boots and the metal bleacher behind. At level 2 (Four stands) they get a
+  metal bench with a slatted back on the same ground. At level 3 (Park) they sit in a brick dugout under a tin roof, on a
+  green bench along its wall. At level 4 (Covered stands) it is one long padded bench in front of the advertising boards.
+  At level 5 (Grand stadium) it is a dugout under a clear roof with a blue bucket seat for each man. An exhibition always
+  has the grand stadium's dugout. The men on the team sheet are also a little smaller, on the pitch and on the bench.
 - **THE MEN STAND ON THE TEAM SHEET (v341).** On the Gameplan's TEAM SHEET (the career's and the match's) each of
   the nine now stands on the pitch as his whole self, in your kit (the keeper in his), on a small pixel shadow. Under his
   boots a little plate gives his rating, his position (coloured by how well he fits the spot), his name and a thin
@@ -4748,6 +4755,20 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v342: the bench grows with the stadium; the men smaller.** .shMan is 30x46.667 (five thirds of the 18x28 art, so
+  each art pixel is five device pixels at a devicePixelRatio of 3; v341 2x, 36x56): .shOval 23.333x8.333 at 3.333,40,
+  the pitch tile 88x67 (sm 76x66, xs 64x65) with --dn 23/22/21 unchanged and --hw 25, .shTM at top 50, .shTQ at 5px,
+  50%+11px. The bench box .shDkBn keeps 98px but pads 10px at the top and its tiles are 88 high. mgSheetTab adds
+  lv+benchLv(d) to it, mtSheetHtml lv+benchLv(CAREER.data when matchReturn is 'hub', else null); benchLv(d) is
+  clamp(stadOf(d).lvl,1,5), 5 without a career. Each .shDkBn.lvN is one background stack in the box's own pixels (the
+  men's heads from 17, feet at 54, tags from 59; a 2px gap kept for the rim's inset shadow, which paints over the
+  background): flat linear-gradient strips, things at the left, the middle and the right (posts, legs, blocks), and
+  repeat-x SVG data-URI tiles for texture (grass, concrete, rubber speckle, brick, tufting, the ad boards a third of
+  the width each). A man's own piece rides on .shMan::before (z-index -1, .shMan z-index 0): mud under his boots at
+  lv1/lv2 (32x8 at -1,42), a bucket seat at lv5 (36x26 at -3,19). The turf stays as .shDkBn's plain background for a box
+  with no level. The art follows the design canvas's row Q (Q1 to Q5). Tests: manager-sheet (lv1 to lv5 as the stadium
+  level changes, the pieces, every man 30x47), classic-tactics (a career match's bench at its level), classic-exh (an
+  exhibition's lv5 with seats).
 - **v341: the men stand on the team sheet.** shManW(who,kit) (before shLight) draws SPRITE.body at 2x (36x56, feet at
   y 53) over SH_OVAL, a 14x5 pixel-oval SVG; mgSheetTab and mtSheetHtml use it in place of shFaceW and the face span, the
   .shBar/.shCond line moves inside .shTM, and the bench is wrapped in .shDkBn (turf). The pitch tile is 88x76

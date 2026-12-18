@@ -73,6 +73,17 @@ const lay = await page.evaluate(() => { const f = document.querySelector('#bpBod
   for(const m of M) for(const b of B) if(hit({ left: m.left + 4, right: m.right - 4, top: m.top, bottom: m.bottom }, b)) badge++;
   return { over, out: Math.round(out), badge, n: M.length }; });
 ok(!lay.over && lay.out <= 0 && !lay.badge && lay.n === 9, 'no man on another, none off the pitch, none under the strip\'s badges (' + JSON.stringify(lay) + ')');
+// (v342) the men a size smaller, five thirds of the art's size (30 by 46.7; v341 twice it), on the pitch and on the bench; and
+// the bench on its stadium's floor, lv1 to lv5 as the stadium goes up: mud under their boots at 1 and 2, a seat behind each at 5
+const lv0 = await K(`stadOf(CAREER.data).lvl`), bl = [];
+for (const lv of [1, 2, 3, 4, 5]) { await K(`(()=>{ const d=CAREER.data; stadOf(d).lvl=${lv}; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+  bl.push(await page.evaluate(() => { const b = document.querySelector('#bpBody .shDkBn'), m = b && b.querySelector('.shTile.bn .shMan'), pe = m && getComputedStyle(m, '::before');
+    return { cls: b ? [...b.classList].filter(c => /^lv\d$/.test(c)).join() : '', art: b ? getComputedStyle(b).backgroundImage.split('gradient(').length > 10 : false, pe: pe ? pe.content : '', w: pe ? pe.width : '' }; })); }
+await K(`(()=>{ const d=CAREER.data; stadOf(d).lvl=${lv0}; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+const size = await page.evaluate(() => [...document.querySelectorAll('#bpBody .shPf .shTile.pc .shMan, #bpBody .shDkBn .shTile.bn .shMan')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
+ok(bl.map(x => x.cls).join('|') === 'lv1|lv2|lv3|lv4|lv5' && bl.every(x => x.art), 'the bench\'s floor goes with the stadium: lv1 to lv5, each drawn (v342; v341 turf at every level) (' + bl.map(x => x.cls + (x.art ? '' : ' bare')).join(', ') + ')');
+ok(bl[0].w === '32px' && bl[1].w === '32px' && bl[2].pe === 'none' && bl[3].pe === 'none' && bl[4].w === '36px', 'mud under their boots at the bleachers and the four stands, a seat behind each man at the grand stadium, nothing of his own at 3 and 4 (' + bl.map(x => x.pe === 'none' ? '-' : x.w).join(', ') + ')');
+ok(size.length >= 14 && size.every(s => s === '30x47'), 'every man on the pitch and the bench five thirds of the art\'s size: 30 by 47 (v342; v341 36 by 56) (' + [...new Set(size)].join(', ') + ')');
 const strip = await page.evaluate(() => { const q = s => document.querySelector('#bpBody .shStrip ' + s); return { tip: q('.shTip').textContent, how: /^Tap a man for his card\. Drag him onto another man/.test(q('.shTip').dataset.tip || ''), under: q('.shUnder').textContent, best: !!document.querySelector('#bpBody .shSdHd [data-mg="best8"]'),
   tired: document.querySelectorAll('#bpBody .shPf .shTile.pc.tired').length }; });
 ok(strip.tip === '?' && strip.how && strip.under === '2 UNDER 85%' && strip.tired === 2 && strip.best, 'over the far stand: a ? that says how the sheet works when held or tapped (v322; it said TAP FOR HIS CARD · DRAG TO SWAP), "2 UNDER 85%" (those two ringed); BEST 9 up in the SQUAD panel\'s head (v322) (' + JSON.stringify(strip) + ')');

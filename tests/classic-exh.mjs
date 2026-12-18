@@ -85,6 +85,10 @@ async function drag(a, b){ const p = await centre(a), q = await centre(b); await
   await page.mouse.up(); await page.waitForTimeout(120); }
 // (v318: on the TEAM SHEET -- a man off the bench carried onto one on the pitch; v243 to v317 PLAYER SWAP's taps and MAKE THE SWAP)
 await page.click('#mtacOv [data-mt="view"][data-v="sheet"]'); await page.waitForTimeout(150);
+// (v342) an exhibition's bench is always the grand stadium's: the dugout, a blue seat behind each man (a career's goes with its stadium)
+const bn = await page.evaluate(() => { const b = document.querySelector('#mtacBody .shDkBn'), m = b && b.querySelector('.shTile.bn .shMan');
+  return { lv: b ? [...b.classList].filter(c => /^lv\d$/.test(c)).join() : '', seat: m ? getComputedStyle(m, '::before').width : '' }; });
+ok(bn.lv === 'lv5' && bn.seat === '36px', 'an exhibition\'s bench: the grand stadium\'s dugout, a seat behind each man (v342): ' + bn.lv + ' ' + bn.seat);
 const inn = await page.$$eval('#mtacBody .shTile[data-mk="bench"]', ns => +ns[2].dataset.si);
 const out = await page.$$eval('#mtacBody .shTile.pc[data-mk="field"]', ns => +ns[3].dataset.si);
 const can = await page.evaluate(() => !document.querySelector('#mtacBody .shTile[data-mk="bench"].qpNo'));

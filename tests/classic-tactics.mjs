@@ -319,9 +319,12 @@ ok(mt.title === 'GAMEPLAN' && mt.tab === 'TACTICS' && mt.dots === 9 && mt.rows >
 // carried onto one on the pitch comes on (v243 to v317 PLAYER SWAP: the two tapped, then MAKE THE SWAP)
 await page.click('#mtacOv [data-mt="view"][data-v="sheet"]'); await page.waitForTimeout(200);
 const pre = await page.evaluate(() => ({ bench: document.querySelectorAll('#mtacBody .shTile[data-mk="bench"]').length, head: document.getElementById('mtSubs').textContent, tab: (document.querySelector('#mtViews .bpTab.on') || {}).textContent,
-  men: document.querySelectorAll('#mtacBody .shPf .shTile.pc').length, faces: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shMan img.shBody').length, ring: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shTM .shCond').length }));
+  men: document.querySelectorAll('#mtacBody .shPf .shTile.pc').length, faces: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shMan img.shBody').length, ring: document.querySelectorAll('#mtacBody .shPf .shTile.pc .shTM .shCond').length,
+  lv: [...(document.querySelector('#mtacBody .shDkBn') || { classList: [] }).classList].filter(c => /^lv\d$/.test(c)).join(), seat: (m => m ? getComputedStyle(m, '::before').width : '')(document.querySelector('#mtacBody .shDkBn .shTile.bn .shMan')) }));
 ok(pre.tab === 'TEAM SHEET' && pre.bench === 5 && pre.men === 9 && pre.faces === 9 && pre.ring === 9 && /SUBS LEFT 3/.test(pre.head),
   'its TEAM SHEET: the nine on the pitch, each standing over his plate with his legs on it (v341), the bench of five in the dock, three subs a match: ' + pre.head);
+const lvW = await page.evaluate(() => window.__S.d && window.__S.d.stadium ? window.__S.d.stadium.lvl : 1);
+ok(pre.lv === 'lv' + lvW && pre.seat === (lvW <= 2 ? '32px' : lvW === 5 ? '36px' : 'auto'), 'a career match\'s bench is its own stadium\'s, level ' + lvW + ' (v342; an exhibition\'s the grand stadium\'s): ' + pre.lv + ' ' + pre.seat);
 await page.click('#mtacBody .shPf .shTile.pc[data-mk="field"] >> nth=1'); await page.waitForTimeout(150);
 const mcd = await page.evaluate(() => ({ card: !!document.querySelector('#mtacBody .shPop .shCard'), fl: (document.querySelector('#mtacBody .shCard .shFitL') || {}).textContent, at: (document.querySelector('#mtacBody .shCard .shKitR i') || {}).textContent }));
 await page.click('#mtacBody .shCard .shX'); await page.waitForTimeout(120);
