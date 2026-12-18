@@ -119,7 +119,7 @@ for(const [w, h] of SIZES){
   await page.goto('file://' + copy); await page.waitForTimeout(700);
   const fails = [], check = async (what, sels) => { const bad = await onScreen(page, sels); if(bad.length) fails.push(what + ': ' + bad.slice(0, 2).join('; ')); };
   await check('start menu', ['#smItems .smBtn']);
-  const footOnTitle = await page.evaluate(() => [...document.querySelectorAll('.cfFoot')].filter(f => f.getClientRects().length).length);   // (v225: the footer's the career's alone)
+  const footOnTitle = await page.evaluate(() => [...document.querySelectorAll('.cfFoot')].filter(f => f.getClientRects().length).length);   // (v343: no footer anywhere now)
   await page.tap('#smItems [data-act="settings"]'); await page.waitForTimeout(150);
   await check('settings', ['#settingsOverlay .tplTitle', '#setRows .setOpt', '[data-setclose]']);
   if(w === 844 && h === 390){
@@ -292,23 +292,16 @@ for(const [w, h] of SIZES){
   await page.tap('.bpTopBack'); await page.waitForTimeout(80);
   ok(!fails.length, w + 'x' + h + ': every menu screen fits, and nothing on it scrolls (one waiting for its clubhouse, one to buy, every building\'s every tab, a stand\'s own panel, the sponsors\' OFFERS, SQUAD, GAMEPLAN, NEWS, FIXTURES, THE CLUB, DECORATE)' + (fails.length ? ' -- ' + fails.slice(0, 3).join(' | ') : ''));
   if(w === 844 && h === 390) ok(!audit.length, 'J1\'s audit: no building\'s screen, any tab (and the town hall, THE CLUB, v263, and the SQUAD, v269), shows a sentence longer than a label by default (48 characters; the news excepted)' + (audit.length ? ' -- ' + audit.slice(0, 4).join(' | ') : ''));
-  { // (v225) THE FOOTER: the Fulltime 9 kit's bushes and grass along the foot of the campus and of every building -- at the very
-    // foot, the full width, 8% of the screen's height (24 to 64 px), the bushes as drawn at each end and the grass repeating
-    // between them, behind the page and taking no taps; the page stops above it (380 px tall or less: halfway into it; 350 px
-    // or less: where it always stopped), and it's on no screen outside the career
-    const foot = sel => page.evaluate(sel => { const f = document.querySelector(sel + ' > .cfFoot'); if(!f || !f.getClientRects().length) return null;
-      const r = f.getBoundingClientRect(), cs = getComputedStyle(f), part = c => { const e = f.querySelector(c), s = getComputedStyle(e); return { w: e.getBoundingClientRect().width, img: /^url\("?data:image\/webp/.test(s.backgroundImage), rep: s.backgroundRepeat }; };
-      const page = sel === '#careerHub' ? ['.cpNav', '.cpMain', '.chNews', '.chFix', '.chOver'] : ['#bldgPanel .bpInner'], low = Math.max(...page.map(s => document.querySelector(s).getBoundingClientRect().bottom));
-      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, z: cs.zIndex, pe: cs.pointerEvents, L: part('.cfL'), M: part('.cfM'), R: part('.cfR'), low, W: innerWidth, H: innerHeight }; }, sel);
-    const want = Math.min(64, Math.max(24, h * 0.08)), stop = h > 380 ? h - want - 2 : h > 350 ? h - want * 0.5 : h - 8;
-    const good = f => !!f && Math.abs(f.bottom - f.H) < 1 && f.left === 0 && Math.abs(f.right - f.W) < 1 && Math.abs(f.h - want) < 1 && f.z === '-1' && f.pe === 'none'
-      && f.L.img && f.M.img && f.R.img && Math.abs(f.L.w - f.h * 406 / 107) < 1.5 && Math.abs(f.R.w - f.h * 232 / 107) < 1.5 && /round/.test(f.M.rep) && f.low <= stop + 1;
-    const hubF = await foot('#careerHub');
-    await page.tap('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100); const bldF = await foot('#bldgPanel');
+  { // (v343) NO FOOTER: the grass along the career's foot (v225) is gone, and the campus and every building run down to the
+    // safe line instead: 21 px up at 393 high, 8 px at the least (372 px down at 390 high; 8 px above the foot on a shorter screen)
+    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.cpNav', '.cpMain', '.chNews', '.chFix', '.chOver'] : ['#bldgPanel .bpInner'];
+      return Math.max(...page.map(s => document.querySelector(s).getBoundingClientRect().bottom)); }, sel);
+    const want = h - Math.max(8, h - 372), feet = await page.evaluate(() => document.querySelectorAll('.cfFoot').length);
+    const hubL = await low('#careerHub');
+    await page.tap('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100); const bldL = await low('#bldgPanel');
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
-    ok(good(hubF) && good(bldF) && footOnTitle === 0, w + 'x' + h + ': the footer along the foot of the campus and the Clubhouse, and not on the title page -- the full width, ' + (hubF ? Math.round(hubF.h * 10) / 10 : '-') + ' px tall (8% of the screen), the bushes as drawn at each end ('
-      + (hubF ? Math.round(hubF.L.w) + ' and ' + Math.round(hubF.R.w) : '-') + ' px wide) and the grass repeating between, behind the page and taking no taps; the page ending at '
-      + (hubF ? Math.round(hubF.low) + ' and ' + Math.round(bldF ? bldF.low : 0) : '-') + ' px (' + (h > 380 ? 'above it' : h > 350 ? 'halfway into it' : 'where it always did') + ') (v225)'); }
+    ok(feet === 0 && footOnTitle === 0 && Math.abs(hubL - want) < 1.5 && Math.abs(bldL - want) < 1.5, w + 'x' + h + ': no grass along the foot (v343): the campus ends at '
+      + Math.round(hubL) + ' px and the Clubhouse at ' + Math.round(bldL) + ' px, on the safe line (' + want + ' px)'); }
   if(w === 844 && h === 390){   // (v220) THE CAREER BACK IN THE PIXEL KIT: Fulltime 9's look (v206) and its type (v207) taken off the hub and the Tactics
     const hub = await page.evaluate(() => { const q = s => document.querySelector(s), fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
       const hex = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), n = parseInt(hex.slice(1), 16);

@@ -653,6 +653,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **NO GRASS ALONG THE FOOT (v343).** The strip of bushes and grass along the bottom of the career's screens is gone.
+  Every page now runs down to the bottom of the screen's safe area instead, about 16 px lower on a phone held sideways:
+  the campus, the Gameplan (its pitch and panel taller, the men spread further apart), the squad, every building's page
+  (its picture taller), the stadium, the clubhouse, the match report and the career maker. The settings, the skill moves
+  and the match's own Gameplan gain the same room. The title page is as it was.
 - **THE BENCH GROWS WITH YOUR STADIUM (v342).** On the Gameplan's TEAM SHEET the bench is now a place of its own, and
   in a career it gets better as your stadium does. At level 1 (Bleachers) the five sit on a plank on two concrete
   blocks, the grass worn to mud under their boots and the metal bleacher behind. At level 2 (Four stands) they get a
@@ -4755,6 +4760,18 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v343: no grass along the foot.** The v225 footer is gone: its CSS (the --cfH padding rules and their media queries,
+  .cfFoot with .cfL/.cfM/.cfR and their base64 webp art, about 95 KB) and its three markups (the hub's, #bldgPanel's, and
+  the end of the match report's string). --tplB, the content's foot, is max(8px, env(safe-area-inset-bottom), 100dvh -
+  372px) (v225 to v342: 100dvh - 356px), the safe line 21 px up at 393 high, so every use of it (#bldgPanel .bpInner's
+  bottom and about 140 more) sits 16 px lower. #careerHub pads its foot max(env(safe-area-inset-bottom), clamp(8px,
+  100dvh - 372px, 21px)); #matchReport's padding is 0. The start menu's .smVer and .smItems keep their 356/365 sums.
+  shPitchFit, met by the taller pitch: the longest line (3 men or more) a hair too tall for the box (by its 2 px
+  gaps alone) spaces its men h+up apart, touching, not h+up+2, rather than failing every try; and when no try fits
+  clean, the one that came closest (its worst overlap least) is kept, not the last (4-3-1 (2) with the ball at 667x375:
+  2.6 px off in its first xs try, 6.5 in the sideways one that won).
+  Tests: classic-ui (no .cfFoot anywhere; the campus and the Clubhouse end on the safe line at 844x390, 844x340 and
+  667x375), manager-squad (the hint's words inside the page's foot).
 - **v342: the bench grows with the stadium; the men smaller.** .shMan is 30x46.667 (five thirds of the 18x28 art, so
   each art pixel is five device pixels at a devicePixelRatio of 3; v341 2x, 36x56): .shOval 23.333x8.333 at 3.333,40,
   the pitch tile 88x67 (sm 76x66, xs 64x65) with --dn 23/22/21 unchanged and --hw 25, .shTM at top 50, .shTQ at 5px,

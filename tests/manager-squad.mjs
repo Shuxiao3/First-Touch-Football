@@ -126,8 +126,8 @@ const fit = () => page.evaluate(() => { const B = document.getElementById('bpBod
   for(const e of c.querySelectorAll('.sqKv, .sqMoods span, .mgPick0, .mgFact, .mgBtn, .mgMini')){ const r = e.getBoundingClientRect(); if(!r.width) continue;
     if(r.bottom > R.bottom + 1 || r.right > R.right + 1 || r.left < R.left - 1) bad.push((e.className || e.tagName) + ' out of the card'); }
   for(const e of c.querySelectorAll('.sqKv b, .sqMoods i')) if(e.scrollWidth > e.clientWidth + 1) bad.push('"' + e.textContent + '" cut');
-  const foot = document.querySelector('#bldgPanel > .cfFoot, #bldgPanel .cfFoot'), f = foot && foot.getBoundingClientRect();
-  const low = c.querySelector('.mgPick0'), rg = document.createRange(); if(low){ rg.selectNodeContents(low); if(f && f.height && rg.getBoundingClientRect().bottom > f.top + f.height / 2 + 1) bad.push('the hint\'s words under the footer'); }
+  const inner = document.querySelector('#bldgPanel .bpInner'), f = inner && inner.getBoundingClientRect();   // (v343: no footer; the page's own foot)
+  const low = c.querySelector('.mgPick0'), rg = document.createRange(); if(low){ rg.selectNodeContents(low); if(f && rg.getBoundingClientRect().bottom > f.bottom + 1) bad.push('the hint\'s words below the page'); }
   return bad; });
 let f0 = await fit();
 await page.click('#bpBody .sqMoodL .mgRow >> nth=0'); await page.waitForTimeout(200);
