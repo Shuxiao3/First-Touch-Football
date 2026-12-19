@@ -29,7 +29,7 @@ await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Path Town');
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); d.budget=250000; d.offers=[]; d.bids=[]; d.spOff=[]; for(const p of d.roster){ delete p.cAsk; delete p.inj; p.cond=1; } mgSave(d); renderHub(); return 1; })()`);
-const rail = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#chCampus .bldg')].map(b => [b.dataset.bldg, {
+const rail = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#careerHub [data-bldg]')].map(b => [b.dataset.bldg, {
   sub: (b.querySelector('.bn') || {}).dataset ? b.querySelector('.bn').dataset.sub || '' : '', price: (b.querySelector('.bPrice') || {}).textContent || '', locked: b.classList.contains('locked'),
   badge: (b.querySelector('.bBadge') || {}).style && b.querySelector('.bBadge').style.display !== 'none' ? b.querySelector('.bBadge').textContent : '', title: (b.querySelector('.bBadge') || {}).title || '',
   bar: (b.querySelector('.bProg i') || {}).style ? b.querySelector('.bProg i').style.width : null }])));

@@ -36,7 +36,7 @@ ok(await K('!!CAREER&&!!CAREER.data'), 'a new career from the menu, by taps');
 // press on it); a man carried by a finger onto another, the two swap (v313: the bench and the men not taken side by side
 // in SQUAD's strip; v311-v312 one list or the other, a man held over the other half opening it); held at an end of the
 // dock's strip, it rolls on --------------------------------------------------------------------------------------------------
-await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
 const row = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: a man's tile, on the pitch or in the dock)
 const nb = await K(`(()=>{ const lu=ensureLineup(CAREER.data), L=selList(lu); return Math.min(L.length,1+lu.atk.length+BENCH_N); })()`);
@@ -83,7 +83,7 @@ for(const k of [7, 8]){ await page.tap(row(k)); await page.waitForTimeout(200);
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------
-await page.tap('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.tap('#careerHub [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.tap('#bpBody .mgList .mgRow >> nth=0'); await page.waitForTimeout(120);
 if(await page.$('#bpBody [data-mside="deal"]')){ await page.tap('#bpBody [data-mside="deal"]'); await page.waitForTimeout(100); }
 await page.tap('#bpBody .mgQuick [data-mg="bidset"][data-k="1"]'); await page.waitForTimeout(80);
