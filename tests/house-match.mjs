@@ -44,7 +44,7 @@ ok(M.career.apps === 1, 'career apps = 1');
 
 // --- the House sees it, and spending reaches the pitch --------------------------------
 await page.click('#mrContinueBtn'); await page.waitForTimeout(400);
-await page.click('#careerHub [data-bldg="house"]'); await page.waitForTimeout(300);
+await page.click('#chCampus [data-bldg="house"]'); await page.waitForTimeout(300);
 await page.click('#bldgPanel [data-tab="Development"]'); await page.waitForTimeout(300);
 const pts = (await page.textContent('#bpBody .mkMeta')).replace(/\s+/g, ' ').trim();
 ok(new RegExp('PTS ' + (90 + +earned) + '(?!\\d)').test(pts),

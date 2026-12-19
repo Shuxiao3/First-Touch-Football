@@ -128,7 +128,7 @@ await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor 
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }
 await page.emulateMedia({ reducedMotion: 'reduce' });
-await page.click('#careerHub [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);   // (v315: the shape on GAMEPLAN's TACTICS, under the pitch; v313-v314 the Team sheet dock's PLAN; v311 its TEAM SHEET; v285 TACTICS, Formation's before)
+await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(100);   // (v315: the shape on GAMEPLAN's TACTICS, under the pitch; v313-v314 the Team sheet dock's PLAN; v311 its TEAM SHEET; v285 TACTICS, Formation's before)
 await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
 const cm = await page.$$eval('#bpBody [data-cform]', ns => ns.map(n => n.dataset.cform + (n.disabled ? '!' : '')));
 await page.click('#bpBody [data-cform="4-3-1 (2)"]'); await page.waitForTimeout(100);

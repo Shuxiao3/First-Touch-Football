@@ -34,7 +34,7 @@ info('goals ' + (S.goals > 0 ? 'YES' : 'no') + ' · assists ' + (S.assists > 0 ?
    + ' · on-target ' + (S.shotsOn > 0 ? 'YES' : 'no')
    + '  (scoring depends on where the ball goes; not asserted)');
 
-await page.click('#careerHub [data-bldg="house"]');
+await page.click('#chCampus [data-bldg="house"]');
 await page.waitForTimeout(400);
 const ov = (await page.textContent('#bpBody')).replace(/\s+/g, '');
 ok(new RegExp('Apps' + N).test(ov), 'the House overview shows ' + N + ' apps');

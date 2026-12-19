@@ -125,7 +125,7 @@ ok(r.news.length === 4 && /is Division 2’s player of the year \(8\.1\)/.test(r
   'the league\'s four in the news ("wins Division 2’s Golden Boot (31 goals)"); on their records ("D2 Player of the Year", "D2 Golden Boot", "D2 Golden Glove", "STO Player of the Year")');
 ok(r.all && r.wh[0] === 1 && r.wh[1] === 'STO' && r.wh[3] === 8 && r.wh[6] === 90 && r.xh && r.xh[0][3] === 20 && r.xh[0][6] === 81 && r.zh,
   'a season\'s line for each of your men (' + JSON.stringify(r.wh) + ') and for the award winners elsewhere (' + JSON.stringify(r.xh[0]) + ')');
-await page.click('#careerHub [data-bldg="review"]').catch(() => {}); await page.waitForTimeout(200);
+await page.click('#chCampus [data-bldg="review"]').catch(() => {}); await page.waitForTimeout(200);
 let txt = await page.textContent('#bpBody').catch(() => '');
 if(!/THE AWARDS/.test(txt)){ await K(`(()=>{ openBuilding('review'); return 1; })()`); await page.waitForTimeout(200); txt = await page.textContent('#bpBody').catch(() => ''); }
 ok(/THE AWARDS · DIVISION 2/.test(txt) && /Player of the Year/.test(txt) && /Golden Boot/.test(txt) && /Golden Glove/.test(txt), 'the season\'s review: THE AWARDS, the Golden Boot and the Golden Glove among them');
@@ -140,7 +140,7 @@ r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.id===KID); p.name=
 const kid = r;
 for(const [w, h] of [[640, 360], [844, 340]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
-  await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
+  await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
   await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), kid); await page.waitForTimeout(150);
   await page.click('.mgPaneR .sqMan'); await page.waitForTimeout(80);   // (v252: him in short first -- his well, a tap, his card's ratings)
   // HIS CARD'S SIDES (v116): a tab each along its foot -- in the Squad tab ◀ first (v252: back to him in short; ◀ TEAM before) -- the one showing lit
@@ -195,7 +195,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
 await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(200);
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), p=c.players.find(x=>x.role!=='GK'); p.hv=HV({pro:9,du:2,am:8,te:3}); d.lv.scouting=3; d.kn={}; d.kn[p.id]=2; mgSave(d); renderHub(); return p.id; })()`);
 const pid = r;
-await page.click('#careerHub [data-bldg="scouting"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Reports")'); await page.waitForTimeout(150);
+await page.click('#chCampus [data-bldg="scouting"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Reports")'); await page.waitForTimeout(150);
 const look = async () => { await page.evaluate(id => { const n = document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`); n.click(); }, pid); await page.waitForTimeout(150);
   await page.click('.mgPaneR .sqMan, .mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(80);
   return page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
@@ -212,7 +212,7 @@ ok(k2.facts.join('|') === 'WORKmodel pro|BODYinjury-prone' && /^SCOUT MORE \(\$[
 ok(/A full report/.test(msg) && k3.facts.length === 4 && !k3.more && k3.fits && !k3.cut.length, 'three times ("' + msg + '"): four things about him, nothing more to find, all on the card');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the club's records, on THE CLUB (v263: the hub's club overview -- the Clubhouse's Club tab before; v323: the Clubhouse's Club overview tab)
-await page.click('#careerHub .chId'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
+await page.click('#careerHub .chOver .chWell'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 const club = await K(`(()=>{ const o={}; for(const c of document.querySelectorAll('#bpBody .clRk')) o[c.querySelector('.clLbl').textContent]={ v:c.querySelector('b').textContent, who:c.querySelector('em').textContent, x:c.dataset.xpl }; return o; })()`);   // (v251: a row a record, as its template -- v172: a card a record, J2)
 info('THE CLUB\'s records: ' + JSON.stringify(club));
 const C = club, has = k => C[k] && C[k].v !== '–';

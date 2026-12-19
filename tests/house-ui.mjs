@@ -8,7 +8,7 @@ await createCareer(page, { buy: { pace: ['r1a', 'r1b'], shooting: ['r1a', 'r1b']
 ok(true, 'career created through the real new-game flow');
 
 // --- the House --------------------------------------------------------------------
-await page.click('#careerHub [data-bldg="house"]');
+await page.click('#chCampus [data-bldg="house"]');
 await page.waitForTimeout(300);
 ok(await page.isVisible('#bldgPanel'), 'house panel opened');
 ok((await page.textContent('#bpTitle')).includes('YOUR HOUSE'), 'house title');

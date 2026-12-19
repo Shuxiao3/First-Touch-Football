@@ -162,11 +162,11 @@ ok(r.inj && r.all === 3 && r.listed && r.rows.length === 3 && r.rows.every(t => 
 await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ delete p.inj; } const lu=ensureLineup(d); d.roster[lu.atk[0]].inj={k:'strain',d:15}; window.HURTNAME=d.roster[lu.atk[0]].name; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 const warn = await page.textContent('#chWarn');
-await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
 const tok = await page.$$eval('#bpBody .shPf .shTile.inj', ns => ns.length);   // (v312: the Gameplan's pitch; v311 the team sheet's small one)
 const sel = await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length);   // (v313: the dock's SQUAD, the bench and the men not taken in one strip; v312 BENCH or NOT TAKEN; v311 the team sheet's rows)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
 const hn = await K('HURTNAME'); await page.click(`#bpBody .mgRow:has-text("${hn}")`); await page.waitForTimeout(120);
 await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)

@@ -31,7 +31,7 @@ ok(M.season.season === 2 && M.season.apps === 0, 'season 2 starts clean');
 ok(M.career.apps === 11, 'career totals are untouched by the roll');
 ok(M.sp === 34, 'earned points survive the roll');
 
-await page.click('#careerHub [data-bldg="house"]'); await page.waitForTimeout(400);
+await page.click('#chCampus [data-bldg="house"]'); await page.waitForTimeout(400);
 const ov = (await page.textContent('#bpBody')).replace(/\s+/g, '');
 ok(/PREVIOUSSEASONS/.test(ov), 'the House shows a previous-seasons table');
 ok(/SEASON2/.test(ov), 'the current block is season 2');

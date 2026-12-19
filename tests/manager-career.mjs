@@ -15,10 +15,10 @@
 // physio against the best); WHO YOU TAKE, Gameplan's Team sheet (v311; Selection's list before: a bar dragged onto the nine, or off it, changes
 // places; on the bench or in the rest it goes in where it's put, the others moving along); the physio's level shows in
 // a match (half-time, tiring) and a simulated one; decorations bought one at a
-// time and put down anywhere free, moved, put away. Last, THE TOWN (the hub, v345): drawn as the club has it -- the stadium
+// time and put down anywhere free, moved, put away. Last, THE CAMPUS (the hub): drawn as the club has it -- the stadium
 // as built, its name, the clubhouse at its level with your crest and letters, each building or its plot, the
 // decorations where they were put -- a building tapped on it opens with the camera going in on it and comes back out
-// the same way; TRANSFERS is on your phone (straight in); NEXT WEEK brings the night down on it (a tap ends it).
+// the same way; TRANSFERS is on your phone (straight in); NEXT DAY sets the sun behind your stadium (a tap ends it).
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -30,7 +30,7 @@ const anchor = '  // ===== END MANAGER CAREER';
 if(src.split(anchor).length !== 2) throw new Error('instrumenting: anchor not found once: ' + anchor);
 src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }, mgForward, mgPlayGame, mgPos, mgWindowOpen, mgNextGame, mgSave, renderHub, mgStarters, '
   + 'mgMarketOpen, stadOf, stadUpgrade, partBuy, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, spWeekExp, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
-  + 'TOWN, townOf, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, decoFree, decoSpot, decoMakeRoom, physioWear, physioBack, get FORMS(){ return FORMS; }, '
+  + 'CAMPUS, CAMPUS_META, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, cpPieces, decoFree, decoMakeRoom, physioWear, physioBack, get FORMS(){ return FORMS; }, '
   + 'get DECO_SHOP(){ return DECO_SHOP; }, get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, get PLACE(){ return PLACE; }, set fix(v){ careerFix=v; }, '
   + 'mgFreeAsk, mgDemand, mgNewFreeAgent, mgIdleYear, mgSetOvr, devTick, devUnpack, mgToFree, mgRerender, get MGUI(){ return MGUI; }, ensureLineup, careerLineupYours, get MG_MAX(){ return MG_MAX; }, '
   + 'mgAiBids, mgRenew, ddDay, mgFaKept, FREE_OVER, FREE_OVER_MAX, FA_GROWN, '
@@ -139,16 +139,16 @@ ok((await page.textContent('#chMeta')).includes('Division 2'), 'the hub: ' + awa
 ok(JSON.stringify(d.lv) === '{"club":1,"train":1,"physio":0,"market":0,"scouting":0,"academy":0}' && d.deco.length === 0 && d.youth.length === 0,
   'a new career: the shed, the training pitch, nothing else built, nothing bought, no academy, so no youngsters');
 for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy']){   // (v274: GAMEPLAN, FINANCES gone)   // (v263: STAFF and FINANCES on the rail; v269: SQUAD in STAFF's place)
-  await page.click(`#careerHub [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
-  const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent)), chip = await page.textContent(`#careerHub [data-bldg="${b}"] .bPrice`);
+  await page.click(`#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
+  const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent)), chip = await page.textContent(`#chCampus [data-bldg="${b}"] .bPrice`);
   if(b === 'market'){ const sect = await page.textContent('#bpBody .clName'), body = await page.$eval('#bpBody .clChip', e => e.textContent + ' ' + e.dataset.xpl);   // (v173: its state a chip, the words a tap on it)
-    ok(!tabs.length && sect === 'YOUR PHONE' && /^NOT YET /.test(body) && /hasn’t rung yet: it will when the transfer window opens/.test(body) && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#careerHub [data-bldg="${b}"]`, e => e.classList.contains('locked')),
+    ok(!tabs.length && sect === 'YOUR PHONE' && /^NOT YET /.test(body) && /hasn’t rung yet: it will when the transfer window opens/.test(body) && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
       'market: your phone, not for sale -- it hasn\'t rung yet (locked in the menu)'); }
   else if(['physio', 'scouting', 'academy'].includes(b)){ const sect = await page.$$eval('#bpBody .clId .clChip', ns => ns.map(n => n.textContent).join(' · '));   // (v173: NOT BUILT, and the clubhouse it waits for, as chips)
-    const sub = await page.$eval(`#careerHub [data-bldg="${b}"] .bn`, e => e.dataset.sub || ''), path = await page.$$eval('#bpBody .clNode', ns => ns.map(n => n.className.replace('clNode ', '')));
+    const sub = await page.$eval(`#chCampus [data-bldg="${b}"] .bn`, e => e.dataset.sub || ''), path = await page.$$eval('#bpBody .clNode', ns => ns.map(n => n.className.replace('clNode ', '')));
     const way = await page.$eval('#bpBody .clGo .clHave', e => e.textContent);
     ok(!tabs.length && /^NOT BUILT · NEEDS (CABIN|CLUBHOUSE)$/.test(sect) && /^needs clubhouse [23]$/.test(sub) && path[0] === 'next lock' && path.slice(1).every(x => /^later/.test(x)) && /^(CABIN|CLUBHOUSE) \$/.test(way)
-       && await page.$('#bpBody .clGo [data-mg="goclub"]') && await page.$eval(`#careerHub [data-bldg="${b}"]`, e => e.classList.contains('locked')),
+       && await page.$('#bpBody .clGo [data-mg="goclub"]') && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
       b + ': ' + sect.toLowerCase() + ' ("' + sub + '" in the menu), its levels (' + path.join(', ') + '), the clubhouse on the way against your money (' + way + '), and a way to the clubhouse'); }
   else if(b === 'club'){ const now = await page.textContent('#bpBody .thWell'), bank = await page.textContent('#bpBody .bpLvl .thBank');   // (v263: one page, a town hall; v274: what's open at your level first, a level tapped to see what it'd unlock)
     await page.click('#bpBody .clNode[data-k="2"]'); await page.waitForTimeout(60);
@@ -166,7 +166,7 @@ for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio',
 
 // --- the market: scout, bid a quarter over the asking price (they take that there and then), sign him ---------------
 await page.evaluate(() => { const M = __MG, d = M.d; M.mgMarketOpen(d); M.mgSave(d); M.renderHub(); });   // (the call: see THE FIRST SEASON'S TWO ARRIVALS)
-await page.click('#careerHub [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
 d = await save();
 ok(d.lv.market === 1 && d.budget === 350000 && await page.isVisible('#bldgPanel .bpTab:text-is("Search")'), 'the phone\'s rung: on the transfer market, nothing paid, its tabs open up');
 await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 2000000; M.mgSave(d); });   // (v149: a season's money to spend -- a new club's $350,000 buys one cheap man, if that, at today's prices)
@@ -394,7 +394,7 @@ ok(r.pre === '{"club":4,"train":4,"physio":0,"market":1,"scouting":2,"academy":3
 // all open (v106) -- and the clubhouse says its level (v285) ------------------------------------------------------------------------
 const clubLv = await page.evaluate(() => { const d = __MG.d, c = d.lv.club; d.lv.club = 1; d.lv.train = 1; __MG.mgSave(d); return c; });   // (v285: the training pitch's level the clubhouse's -- the shed's for level 1)
 const tl1 = await page.evaluate(() => __MG.lvOf(__MG.d, 'train'));
-await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v311: the shape on its Team sheet, v285-v310 its Tactics)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v274: GAMEPLAN; v311: the shape on its Team sheet, v285-v310 its Tactics)
 const locks = async () => { const o = {}; await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80);   // (v315: the plan's chips under TACTICS' pitch; v313-v314 the Team sheet dock's PLAN)
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60); o.forms = await page.$$eval('#bpBody .formBtn.locked, #bpBody .formBtn[disabled]', ns => ns.map(n => n.dataset.cform)); o.open = await page.$$eval('#bpBody .formBtn:not([disabled])', ns => ns.length);
   await page.click('#bpBody [data-tdrop="form"]'); await page.waitForTimeout(60);
@@ -412,7 +412,7 @@ ok(tl1 === 1 && !l1.forms.length && l1.open === nForms && nForms === 16 && !l1.s
   'training pitch level 1 (the shed\'s): all ' + l1.open + ' shapes and every style open from the start (v130: they were locked by its level), and every team instruction (v106, the team\'s from v112: ' + l1.instr + ')');
 ok(tl4 === 4 && !l4.forms.length && l4.open === nForms && !l4.styles && !/locked/.test(l4.instr), 'level 4 (the hall\'s): the same');
 // (v285: the Pitch tab gone -- the clubhouse says what level the training pitch is at with it, and what it trains)
-await page.click('#careerHub [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
 await page.click('#bpBody .clNode.now'); await page.waitForTimeout(60);   // (the level it's at: an earlier tap on another level is remembered)
 const pitchRow = await page.evaluate(() => { const r = [...document.querySelectorAll('#bpBody .thRow')].find(e => /TRAINING/.test(e.querySelector('span').textContent)); return r ? r.querySelector('b').textContent + ' | ' + r.dataset.xpl : ''; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
@@ -427,7 +427,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; window.__keepSel = JSON
   while(d.roster.length < M.MG_MAX){ const p = JSON.parse(JSON.stringify(d.roster[d.roster.length % 12])); p.id = ++id; p.num = 60 + d.roster.length; p.name = 'Test Extra' + d.roster.length; d.roster.push(p); }
   d.lineup = null; const lu = M.ensureLineup(d); M.mgSave(d); M.renderHub();   // (picked afresh, as BEST 9 picks them)
   return { n: d.roster.length, max: M.MG_MAX, firstSub: d.roster[lu.bench[0]].role, benchGK: lu.bench.slice(0, 5).some(i => d.roster[i].role === 'GK'), keepers: d.roster.filter(p => p.role === 'GK').length }; });
-await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);   // (v311: GAMEPLAN's Team sheet; v274 its Selection)
 const selLu = () => page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), id = i => d.roster[i].id; return { gk: id(l.gk), atk: l.atk.map(id), def: l.def.map(id), bench: l.bench.map(id) }; });
 const selAt = k => '#bpBody .shTile[data-k="' + k + '"]';   // (v312: the nine on the pitch, the rest in the dock under it)
 const showFor = async k => {};   // (v315: the dock the squad alone -- the bench and the men not taken in one strip; v313-v314 SQUAD, switched to)
@@ -460,7 +460,7 @@ const m5 = await selFlip(9, 21), S5 = await selLu();                            
 const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await listKs('rest')).split(' ').length;
 const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, match: __MG.careerLineupYours(d).squad.length }; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
-await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(80);
 const sqSum = await page.textContent('#bpBody .sqHead'); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v252: the squad's count in its box's well)
 // (v323: sorted once you're off the team sheet -- here the Gameplan left for the clubhouse)
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
@@ -506,26 +506,21 @@ const left = await page.evaluate(() => ({ on: __MG.PLACE.on, cls: document.getEl
 ok(!left.on && !left.cls && left.panel && left.n === 0 && left.budget === b0, 'Escape while one is being put down: left, nothing paid, back in the shop');
 await page.click('#bpBody [data-mg="dbuy"][data-id="oak"]'); await page.waitForTimeout(150);
 const placing = await page.evaluate(() => ({ on: __MG.PLACE.on, k: __MG.PLACE.k, ok: __MG.PLACE.ok, bar: document.getElementById('cpPlace').textContent, cls: document.getElementById('careerHub').classList.contains('placing'), panel: document.getElementById('bldgPanel').classList.contains('show') }));
-// drag it onto the clubhouse (red: it can't go there), then onto a free square of lawn (green) -- v345: squares on the town's grid
+// drag it onto the clubhouse (red: it can't go there), then to the lawn by the stadium (green)
 const toScreen = (x, y) => page.evaluate(([x, y]) => { const v = document.getElementById('cpView').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform); return [v.left + m.e + x * m.a, v.top + m.f + y * m.a]; }, [x, y]);
-// (where on the screen to hold it, and where to let go for it to sit on (gx, gy): it keeps where it was held)
-const grip = await page.evaluate(() => { const T = __MG.TOWN, P = __MG.PLACE, D = T.meta.deco[P.k], [x, y] = T.P(P.gx, P.gy), at = [x + D.at[0] + D.s[2] / 2, y + D.at[1] + D.s[3] - 3], t = T.tileAt(at[0], at[1]);
-  const c = T.meta.plots.club, clubSq = [Math.floor(c[0] + c[2] / 2), Math.floor(c[1] + c[3] / 2)], lawn = __MG.decoSpot(__MG.d, P.k, P.gx + 5, P.gy + 1);
-  const to = (gx, gy) => T.P(gx + t[0] - P.gx, gy + t[1] - P.gy); return { at, clubSq, lawn, onClub: to(...clubSq), onLawn: to(...lawn), start: [P.gx, P.gy] }; });
-const from = await toScreen(...grip.at), onClub = await toScreen(...grip.onClub), lawn = await toScreen(...grip.onLawn);
+const g0 = await page.evaluate(() => [__MG.PLACE.x, __MG.PLACE.y]), from = await toScreen(g0[0] + 30, g0[1] + 50), club = await page.evaluate(() => __MG.cpPieces(__MG.d).find(p => p.id === 'club'));
+const onClub = await toScreen(club.x + club.box[2] / 2, club.y + club.box[3] - 20), lawn = await toScreen(560, 160);
 await page.mouse.move(from[0], from[1]); await page.mouse.down(); await page.mouse.move(onClub[0], onClub[1], { steps: 6 }); await page.waitForTimeout(60);
-const red = await page.evaluate(() => ({ ok: __MG.PLACE.ok, at: [__MG.PLACE.gx, __MG.PLACE.gy] })); await page.mouse.move(lawn[0], lawn[1], { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(80);
-const green = await page.evaluate(() => ({ ok: __MG.PLACE.ok, gx: __MG.PLACE.gx, gy: __MG.PLACE.gy, btn: !document.querySelector('#cpPlace [data-cp="ok"]').disabled }));
+const red = await page.evaluate(() => __MG.PLACE.ok); await page.mouse.move(lawn[0], lawn[1], { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(80);
+const green = await page.evaluate(() => ({ ok: __MG.PLACE.ok, x: __MG.PLACE.x, y: __MG.PLACE.y, btn: !document.querySelector('#cpPlace [data-cp="ok"]').disabled }));
 await page.click('#cpPlace [data-cp="ok"]'); await page.waitForTimeout(100);
 d = await save();
-info('putting it down: ' + JSON.stringify({ grip, red, green }));
 ok(decoTabs.join() === 'Trees,Garden,Plaza' && placing.on && placing.k === 'oak' && placing.cls && !placing.panel && /PUT IT HERE/.test(placing.bar),
-  'DECORATE: Trees, Garden, Plaza; an oak bought -- the shop shut, the oak over the town to put down: ' + placing.bar.replace(/\s+/g, ' '));
-ok(red.ok === false && red.at.join() === grip.clubSq.join() && green.ok && green.btn && green.gx === grip.lawn[0] && green.gy === grip.lawn[1] && d.deco.length === 1 && d.deco[0].k === 'oak' && d.deco[0].gx === green.gx && d.deco[0].gy === green.gy && d.budget === b0 - 20000,
-  'dragged onto the clubhouse it can\'t go (red); onto a free square of lawn it can (green): put down there, on the grid, $20,000 paid');
+  'DECORATE: Trees, Garden, Plaza; an oak bought -- the shop shut, the oak over the campus to put down: ' + placing.bar.replace(/\s+/g, ' '));
+ok(red === false && green.ok && green.btn && d.deco.length === 1 && d.deco[0].k === 'oak' && d.deco[0].x === green.x && d.budget === b0 - 20000,
+  'dragged onto the clubhouse it can\'t go (red); onto the lawn it can (green): put down there, $20,000 paid');
 await decorOpen(); await page.click('#bpFoot [data-hub="move"]'); await page.waitForTimeout(60);
-const oakAt = await page.evaluate(e => { const T = __MG.TOWN, D = T.meta.deco[e.k], [x, y] = T.P(e.gx, e.gy); return [x + D.at[0] + D.s[2] / 2, y + D.at[1] + D.s[3] / 2]; }, d.deco[0]);
-const oak = await toScreen(...oakAt); await page.mouse.click(oak[0], oak[1]); await page.waitForTimeout(80);
+const oak = await toScreen(d.deco[0].x + 30, d.deco[0].y + 40); await page.mouse.click(oak[0], oak[1]); await page.waitForTimeout(80);
 const picked = await page.evaluate(() => ({ k: __MG.PLACE.k, idx: __MG.PLACE.idx, bar: document.getElementById('cpPlace').textContent }));
 await page.click('#cpPlace [data-cp="store"]'); await page.waitForTimeout(60); await page.click('#cpPlace [data-cp="done"]'); await page.waitForTimeout(60);
 d = await save(); const stored = [d.deco.length, d.store.oak];
@@ -534,75 +529,69 @@ await page.click('#cpPlace [data-cp="ok"]'); await page.waitForTimeout(80);
 d = await save();
 ok(picked.k === 'oak' && /PUT AWAY/.test(picked.bar) && String(stored) === '0,1' && d.deco.length === 1 && !d.store.oak && d.budget === b0 - 20000,
   'MOVE: tapped, the oak is picked up; PUT AWAY puts it in store; PUT ONE OUT puts it down again (nothing more to pay)');
-r = await page.evaluate(() => { const M = __MG, d = M.d, TM = M.TOWN.meta, sq = id => { const c = TM.plots[id]; return [Math.floor(c[0] + c[2] / 2), Math.floor(c[1] + c[3] / 2)]; }, o = d.deco[0];
-  const onIt = M.decoFree(d, 'oak', ...sq('club')), inStad = M.decoFree(d, 'oak', ...sq('stadium')), onPlot = M.decoFree(d, 'oak', ...sq('academy')), offEdge = M.decoFree(d, 'oak', TM.gn, 3), onOak = M.decoFree(d, 'pine', o.gx, o.gy);
-  const fresh = JSON.parse(JSON.stringify(d)); fresh.deco = [{ k: 'pine', x: 120, y: 200 }, { k: 'oak', gx: o.gx, gy: o.gy }]; fresh.store = {}; M.mgMigrate(fresh);
-  return { onIt, inStad, onPlot, offEdge, onOak, room: M.decoMakeRoom(d), old: [fresh.deco.length, fresh.deco[0].gx === o.gx, fresh.store.pine || 0] }; });
-ok(!r.onIt && !r.inStad && !r.onPlot && !r.offEdge && !r.onOak && r.room === 0 && r.old.join() === '1,true,1',
-  'nothing goes down on a building, in the stadium, on a plot kept for one, off the edge or on another decoration (so nothing is ever in a new building\'s way); a decoration put down on the old campus (v344) goes into store to be put out again (' + JSON.stringify(r) + ')');
+r = await page.evaluate(() => { const M = __MG, d = M.d, P = M.cpPieces(d), club = P.find(p => p.id === 'club'), sp = M.CAMPUS_META.deco.oak.s;
+  const onIt = M.decoFree(d, 'oak', club.fp[0] + 10, club.fp[1] + club.fp[3] - sp[3] - 2), inStad = M.decoFree(d, 'oak', 300, 20), offEdge = M.decoFree(d, 'oak', 750, 300);
+  d.deco.push({ k: 'pine', x: club.fp[0] + 20, y: club.fp[1] + 10 - M.CAMPUS_META.deco.pine.s[3] + 20 }); const n = M.decoMakeRoom(d);
+  M.mgSave(d); M.renderHub(); return { onIt, inStad, offEdge, n, store: d.store.pine || 0 }; });
+ok(!r.onIt && !r.inStad && !r.offEdge && r.n === 1 && r.store === 1, 'nothing goes down on a building, in the stadium or off the edge; one in a new building\'s way goes into store');
 
-// --- THE TOWN (v345; the campus before): the hub draws the club as it is -- its stadium at its level with its name, the
-// clubhouse at its level with your crest, each building or its plot (or a padlock), the decorations, the club's colours --
-// and draws it again as it's built up; a building tapped in the town lights its tag, the camera goes in on it with its name
-// over it, it opens, and back out the camera comes back out ------------------------------------------------------------
+// --- THE CAMPUS: the hub draws the club as it is -- its stadium at its level with its name, the clubhouse at its level
+// with your crest and letters, each building or its plot, the decorations -- and draws it again as it's built up; a
+// building tapped on the campus lights its button, the camera goes in on it with its name over it, it opens, and back
+// out the camera comes back out --------------------------------------------------------------------------------------
 await page.emulateMedia({ reducedMotion: 'no-preference' });
 await create('Campus Town');
-await page.evaluate(() => __MG.renderHub()); await page.waitForTimeout(150);
-await page.waitForFunction(() => __MG.TOWN.ready, null, { timeout: 4000 }).catch(() => {});
-r = await page.evaluate(() => { const M = __MG, d = M.d, T = M.TOWN, TM = T.meta, cv = document.getElementById('cpCanvas');
-  const hash = c => { const p = c.getContext('2d').getImageData(0, 0, TM.w, TM.h).data; let s = 0; for(let i = 0; i < p.length; i++) s = (s * 31 + p[i]) >>> 0; return s; };
-  const draw = o => { const c = document.createElement('canvas'); c.width = TM.w; c.height = TM.h; T.draw(c, o); return c; };
-  const mine = () => Object.assign(M.townOf(d), { deco: d.deco || [], night: 0 }), but = o => Object.assign(mine(), o), keys = () => T.layout(M.townOf(d)).map(i => i.keys.join('+')).join();
-  const out = { lvl: M.stadOf(d).lvl, name: M.townOf(d).name, asClub: hash(cv) === hash(draw(mine())),
-    named: hash(draw(mine())) !== hash(draw(but({ name: 'Kestrel Arena' }))), crested: hash(draw(mine())) !== hash(draw(but({ crest: null }))),
-    coloured: hash(draw(mine())) !== hash(draw(but({ cols: ['#ff2050', '#20c0ff'] }))),
-    levels: new Set([1, 2, 3, 4, 5].map(l => hash(draw(but({ stad: { lvl: l, got: {} } }))))).size, pieces: keys() };
-  d.budget = 1e7; d.top = 4; const before = hash(cv);
-  M.bldUp(d, 'club'); M.renderHub(); out.club2 = hash(cv) !== before && hash(cv) === hash(draw(mine())); out.pieces2 = keys();
-  M.bldUp(d, 'club'); M.bldUp(d, 'club'); out.clubs = new Set([1, 2, 3, 4].map(l => { d.lv.club = l; return hash(draw(mine())); })).size;
-  for(const id of ['physio', 'scouting', 'academy']) M.bldUp(d, id); out.pieces4 = keys();
-  const sp = M.decoSpot(d, 'lamp', 4, 26); d.deco = [{ k: 'lamp', gx: sp[0], gy: sp[1] }]; const withLamp = hash(draw(mine())); d.deco = []; out.decoDrawn = withLamp !== hash(draw(mine()));
-  out.night = hash(draw(mine())) !== hash(draw(but({ night: 1 })));
-  const s0 = hash(cv); for(const p of M.stadNeeds(M.stadOf(d))) M.partBuy(d, p.id); out.up = M.bldUp(d, 'stadium'); M.renderHub(); out.rebuilt = hash(cv) !== s0 && hash(cv) === hash(draw(mine()));
+await page.evaluate(() => __MG.renderHub()); await page.waitForTimeout(100);
+r = await page.evaluate(() => { const M = __MG, d = M.d, CM = M.CAMPUS_META, cv = document.getElementById('cpCanvas'), me = d.world.clubs[d.clubId];
+  const hash = (c, b) => { const p = c.getContext('2d').getImageData(b[0], b[1], b[2], b[3]).data; let s = 0; for(let i = 0; i < p.length; i++) s = (s * 31 + p[i]) >>> 0; return s; };
+  const full = [0, 0, CM.w, CM.h], draw = o => { const c = document.createElement('canvas'); c.width = CM.w; c.height = CM.h; M.CAMPUS.draw(c, o); return c; };
+  const mine = () => ({ stad: M.stadOf(d).lvl, name: M.groundOfYours(d).name, crest: M.crestFor(me), code: me.code, pieces: M.cpPieces(d), deco: d.deco }), but = o => Object.assign(mine(), o);
+  const S = CM.stad[1].sign, nameAt = [S.cx - 40, S.y + CM.oys, 80, 9], band = [0, 0, CM.w, CM.foot];
+  const C1 = CM.club[1], crestAt = [C1.x + C1.c[0], C1.y + C1.c[1], 8, 9];
+  const out = { lvl: M.stadOf(d).lvl, name: M.groundOfYours(d).name, asClub: hash(cv, full) === hash(draw(mine()), full),
+    named: hash(draw(mine()), nameAt) !== hash(draw(but({ name: 'Kestrel Arena' })), nameAt), crested: hash(draw(mine()), crestAt) !== hash(draw(but({ crest: null })), crestAt),
+    levels: new Set([1, 2, 3, 4, 5].map(l => hash(draw(but({ stad: l })), band))).size, pieces: M.cpPieces(d).map(p => p.id + (p.plot ? '(plot)' : '')).join() };
+  d.budget = 1e7; d.top = 4; const before = hash(cv, full);
+  M.bldUp(d, 'club'); M.renderHub(); out.club2 = hash(cv, full) !== before && hash(cv, full) === hash(draw(mine()), full);
+  const C2 = CM.club[2], codeAt = [C2.x + C2.code[0] - 8, C2.y + C2.code[1], 16, 5]; out.coded = hash(draw(mine()), codeAt) !== hash(draw(but({ code: null })), codeAt);
+  out.pieces2 = M.cpPieces(d).map(p => p.id + (p.plot ? '(plot)' : '')).join();
+  M.bldUp(d, 'club'); M.bldUp(d, 'club'); out.clubs = new Set([1, 2, 3, 4].map(l => { d.lv.club = l; return hash(draw(mine()), full); })).size;
+  for(const id of ['physio', 'scouting', 'academy']) M.bldUp(d, id); out.pieces4 = M.cpPieces(d).map(p => p.id + (p.plot ? '(plot)' : '')).join();
+  d.deco = [{ k: 'lamp', x: 40, y: 330 }]; const withLamp = hash(draw(mine()), full); d.deco = []; out.decoDrawn = withLamp !== hash(draw(mine()), full);
+  const s0 = hash(cv, band); for(const p of M.stadNeeds(M.stadOf(d))) M.partBuy(d, p.id); out.up = M.bldUp(d, 'stadium'); M.renderHub(); out.rebuilt = hash(cv, band) !== s0 && hash(cv, full) === hash(draw(mine()), full);
   M.mgSave(d); return out; });
-info('the town: ' + JSON.stringify(r));
-ok(r.asClub && r.named && r.crested && r.coloured && r.levels === 5, 'the town is the club\'s: its stadium at level ' + r.lvl + ' with ' + r.name + ' on its gate, its crest on the clubhouse, its colours; each level of the stadium its own');
-ok(/^sb1\b/.test(r.pieces) && /club1,train1,market0,lock_physio,lock_scouting,lock_academy$/.test(r.pieces) && /club2,train1,market0,plot_physio,plot_scouting,lock_academy$/.test(r.pieces2) && /club4,train1,market0,physio1,scouting1,academy1$/.test(r.pieces4),
-  'what stands in it: the stadium, the shed, the training pitch, the shut market and three padlocked plots; at the cabin the physio\'s and the scouts\' plots open; every building once it\'s up (' + r.pieces2 + ')');
-ok(r.club2 && r.clubs === 4 && r.decoDrawn && r.night, 'the cabin drawn as soon as you move in; four clubhouses, each its own; a decoration where it was put; the town at night its own');
+info('the campus: ' + JSON.stringify(r));
+ok(r.asClub && r.named && r.crested && r.levels === 5, 'the campus is the club\'s: its stadium at level ' + r.lvl + ' with ' + r.name + ' on its gate, its crest on the shed; each level of the stadium its own');
+ok(r.pieces === 'club,train' && r.pieces2 === 'club,train,physio(plot),scouting(plot)' && r.pieces4 === 'club,train,physio,scouting,academy',
+  'what stands on it: the shed and the training pitch; the physio\'s and the scouts\' plots with the cabin; every building once it\'s up');
+ok(r.club2 && r.coded && r.clubs === 4 && r.decoDrawn, 'the cabin drawn as soon as you move in, your letters on its board; four clubhouses, each its own; a decoration where it was put');
 ok(r.up === null && r.rebuilt, 'the stadium built up a level, drawn again at once');
 { const tf = () => page.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform); return [m.a, m.e, m.f]; });
-  const at = await page.evaluate(() => { const T = __MG.TOWN, b = T.boxes(__MG.townOf(__MG.d)).stadium, v = document.getElementById('cpView').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform);
-    return [v.left + m.e + (b[0] + b[2] / 2) * m.a, v.top + m.f + (b[1] + b[3] * 0.6) * m.a]; });
+  const at = await page.evaluate(() => { const b = document.querySelector('#cpHots [data-bldg="stadium"]').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
   const m0 = await tf(); await page.mouse.click(at[0], at[1]); await page.waitForTimeout(90);
-  const mid = await page.evaluate(() => ({ sel: [...document.querySelectorAll('#careerHub [data-bldg].sel')].map(e => e.dataset.bldg).join(), tag: document.getElementById('cpTag').classList.contains('on') ? document.getElementById('cpTag').textContent : '' }));
+  const mid = await page.evaluate(() => ({ sel: [...document.querySelectorAll('#chCampus .bldg.sel')].map(e => e.dataset.bldg).join(), tag: document.getElementById('cpTag').classList.contains('on') ? document.getElementById('cpTag').textContent : '' }));
   let m1 = await tf(); for(let i = 0; i < 30 && m1[0] <= m0[0]; i++){ await page.waitForTimeout(50); m1 = await tf(); }   // (under load the zoom can take a frame or two to start)
   await page.waitForSelector('#bldgPanel.show', { timeout: 2000 }); const title = await page.textContent('#bpTitle'), back = await page.textContent('#bldgPanel .bpTopBack');
-  await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(450); const m2 = await tf(), lit = await page.$$eval('#careerHub [data-bldg].sel', ns => ns.length);
-  ok(m1[0] > m0[0] && mid.sel === 'stadium' && /STADIUM/.test(mid.tag) && title === r.name.toUpperCase() && /TOWN/.test(back),
-    'the ground tapped in the town: STADIUM lit, the camera in on it (x' + m1[0].toFixed(2) + ' from x' + m0[0].toFixed(2) + '), then ' + title + ', back to the ' + back.replace(/[^A-Z ]/g, '').trim());
+  await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(450); const m2 = await tf(), lit = await page.$$eval('#chCampus .bldg.sel', ns => ns.length);
+  ok(m1[0] > m0[0] && mid.sel === 'stadium' && /STADIUM/.test(mid.tag) && title === r.name.toUpperCase() && /CAMPUS/.test(back),
+    'the ground tapped on the campus: STADIUM lit, the camera in on it (x' + m1[0].toFixed(2) + ' from x' + m0[0].toFixed(2) + '), then ' + title + ', back to the ' + back.replace(/[^A-Z ]/g, '').trim());
   ok(m2.join() === m0.join() && !lit, 'back out: the camera where it was, nothing lit');
-  const t0 = await tf(); await page.mouse.move(at[0] - 60, at[1] + 10); await page.mouse.down(); await page.mouse.move(at[0] + 20, at[1] + 50, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(120);
-  const panned = { moved: (await tf()).join() !== t0.join(), open: await page.isVisible('#bldgPanel.show') };
-  const t1 = await tf(); await page.click('#careerHub [data-bldg="market"]'); await page.waitForTimeout(40);
-  const phone = { open: await page.isVisible('#bldgPanel.show'), title: await page.textContent('#bpTitle'), still: (await tf()).join() === t1.join() };
+  const t0 = await tf(); await page.click('#chCampus [data-bldg="market"]'); await page.waitForTimeout(40);
+  const phone = { open: await page.isVisible('#bldgPanel.show'), title: await page.textContent('#bpTitle'), still: (await tf()).join() === t0.join() };
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100);
-  ok(panned.moved && !panned.open, 'a drag in the town looks round it (the camera moves), and opens nothing');
   ok(phone.open && phone.title === 'TRANSFERS' && phone.still, 'TRANSFERS: on your phone, open at once, the camera not moving'); }
 
-// --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) brings night down on the town (v345; the sun set
-// behind the stadium over the campus before) and lifts it again, the dock waiting; it ends by itself, a tap ends it sooner, and it doesn't play
+// --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) sets the sun behind your stadium (the moon up and
+// down, the sun up again) over the campus, the menu waiting; it ends by itself, a tap ends it sooner, and it doesn't play
 // for a player who asks for less motion (in pre-season here: each press a week) -------------------------------------------
 const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 1; d.wday = 'mon'; __MG.mgSave(d); __MG.renderHub(); });
 await pre(); await page.waitForTimeout(80); const w0 = await page.evaluate(() => __MG.d.weeks);
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(500);
-const scene = await page.evaluate(w0 => { const el = document.getElementById('cpDay'), cv = document.getElementById('cpCanvas'), g = cv.getContext('2d'), px = g.getImageData(0, 0, cv.width, cv.height).data;
-  let lum = 0; for(let i = 0; i < px.length; i += 4 * 31) lum += px[i] + px[i + 1] + px[i + 2];
-  const day = document.createElement('canvas'); day.width = cv.width; day.height = cv.height; __MG.TOWN.draw(day, Object.assign(__MG.townOf(__MG.d), { deco: __MG.d.deco || [] }));
-  const dp = day.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let dl = 0; for(let i = 0; i < dp.length; i += 4 * 31) dl += dp[i] + dp[i + 1] + dp[i + 2];
-  return { on: el.classList.contains('on'), dark: +(lum / dl).toFixed(2), waits: getComputedStyle(document.querySelector('#careerHub .twDock')).pointerEvents === 'none', wk: __MG.d.weeks - w0 }; }, w0);
+const scene = await page.evaluate(w0 => { const el = document.getElementById('cpDay'), cv = document.getElementById('cpDayCv'), g = cv.getContext('2d'), px = g.getImageData(0, 0, cv.width, cv.height).data, cols = new Set();
+  for(let i = 0; i < px.length; i += 4 * 97) cols.add(px[i] + ',' + px[i + 1] + ',' + px[i + 2]);
+  return { on: el.classList.contains('on'), cols: cols.size, waits: getComputedStyle(document.querySelector('#careerHub .cpNav')).pointerEvents === 'none', wk: __MG.d.weeks - w0 }; }, w0);
 await page.waitForTimeout(3300);
-const after = await page.evaluate(() => ({ on: document.getElementById('cpDay').classList.contains('on'), label: document.getElementById('cpDayT').textContent, menu: getComputedStyle(document.querySelector('#careerHub .twDock')).pointerEvents }));
+const after = await page.evaluate(() => ({ on: document.getElementById('cpDay').classList.contains('on'), label: document.getElementById('cpDayT').textContent, menu: getComputedStyle(document.querySelector('#careerHub .cpNav')).pointerEvents }));
 await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(300); await page.click('#cpDay'); await page.waitForTimeout(350);
 const tapped = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
 await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(200);
@@ -612,10 +601,10 @@ const escd = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').c
 await pre(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
 const still = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
 info('the day\'s end: ' + JSON.stringify({ scene, after, tapped, twice, escd, still }));
-ok(scene.on && scene.dark < 0.85 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 2 OF 3 · MONDAY' && after.menu !== 'none',
-  'NEXT WEEK: the week turns, night falls on the town and lifts again (v345: its lights on; at ' + Math.round(scene.dark * 100) + '% of the day\'s light part way), the dock waiting; then ' + after.label + ', and it\'s gone');
+ok(scene.on && scene.cols > 20 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 2 OF 3 · MONDAY' && after.menu !== 'none',
+  'NEXT WEEK: the week turns, the sun goes down behind your stadium and comes up again (' + scene.cols + ' colours in it), the menu waiting; then ' + after.label + ', and it\'s gone');
 ok(!tapped.on && tapped.wk === 2 && twice === 3 && !escd.on && escd.wk === 3 && escd.hub && !still.on && still.wk === 4,
-  'a tap ends it at once; NEXT WEEK again while it plays does nothing, Escape ends it (still in the town); with less motion asked for, it doesn\'t play (the week still turns)');
+  'a tap ends it at once; NEXT WEEK again while it plays does nothing, Escape ends it (still on the campus); with less motion asked for, it doesn\'t play (the week still turns)');
 
 // --- FREE AGENTS: mostly old hands gone past their best, asking their wage; a younger man asks over the odds -- two and
 // a half times his wage at 21, sliding to his wage at 29 -- and up to twelve weeks of that to sign; none young with a
@@ -655,7 +644,7 @@ ok(r.young[0] === 23 && r.young[1] <= 55 && r.young[2] === 1 && r.vet[0] === 32 
 ok(!r.star.free && r.star.club, 'a 21-year-old with a future let go: ' + r.star.club + ' have him the same day');
 // signing a young one: his card says what he wants a week and to sign; SIGN HIM pays the fee
 await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 250000; M.mgMarketOpen(d); M.mgSave(d); });
-await page.click('#careerHub [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80);
 const fa = await page.evaluate(() => { const M = __MG, d = M.d;
   const p = d.world.free.find(q => q.age >= 21 && q.age <= 26) || Object.assign(d.world.free[0], { age: 23 });
   Object.assign(p, { ovr: 58, pot: 59 }); M.MGUI.sel = p.id;   // (v229: 58, 56 before -- every rating two up)
