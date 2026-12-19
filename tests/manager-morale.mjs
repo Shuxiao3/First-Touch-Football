@@ -114,7 +114,7 @@ await page.click(`#bpBody .mgRow:has-text("${capName}")`); await page.waitForTim
 const head = await page.textContent('#bpBody .mgCardName');
 ok(/\(C\)$/.test(head.trim()), 'his card says so: ' + head.trim());
 
-// --- a word with him: the Monday papers, the two unhappiest a week (v103; the check-ins before) -------------------------------
+// --- a word with him: the Monday papers, the unhappiest now and then (v348; the two unhappiest a week v103-v347) ---------------
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await K(`(()=>{ const d=CAREER.data; d.phase='league'; d.wday='mon'; d.bids=[]; d.offers=[]; d.spOff=[]; for(const p of d.roster){ p.kt=0; p.mor=6.5; delete p.cAsk; delete p.wantsOut; }
   d.roster[2].hv=HV({ch:8,te:7}); d.roster[2].mor=3; d.roster[3].mor=4.6; d.roster[4].mor=4.2; d.roster[5].mor=4.9; pileBuild(d,{dev:null}); mgSave(d); renderHub(); return 1; })()`);
@@ -122,8 +122,8 @@ await page.waitForTimeout(150);
 r = await K(`(()=>{ const d=CAREER.data, W=pileLeft(d).filter(x=>x.k==='word'), b=document.querySelector('#careerHub .cpPapers'); return { words:W.map(x=>d.roster.findIndex(p=>p.id===x.pid)), modal:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', n:+document.getElementById('cpPapersN').textContent, left:pileLeft(d).length }; })()`);
 info('the papers: ' + JSON.stringify(r));
 await page.click('#careerHub .cpPapers'); await page.waitForTimeout(150);
-ok(!r.modal && r.side && r.n === r.left && await K(`document.getElementById('pileModal').classList.contains('on')`) && r.words.length === 2 && r.words[0] === 2 && r.words[1] === 4,
-  'a Monday: the papers wait off to the side (PAPERS, ' + r.n + ' in its box), open when pressed, and the two unhappiest each ask for a word -- ' + r.words.join(' and ') + ', not the third');
+ok(!r.modal && r.side && r.n === r.left && await K(`document.getElementById('pileModal').classList.contains('on')`) && r.words.length === 1 && r.words[0] === 2,
+  'a Monday: the papers wait off to the side (PAPERS, ' + r.n + ' in its box), open when pressed, and the unhappiest asks for a word -- ' + r.words.join(' and ') + ', the one alone (v348; v103-v347 the two unhappiest)');
 const n2 = await K('CAREER.data.roster[2].name');
 for(let i = 0; i < 12; i++){   // (through the pile to his paper)
   const top = await page.textContent('#pileModal .plPaper');
@@ -138,6 +138,11 @@ ok(/would like a word/.test(ask) && /Unhappy · /.test(box) && /Fitness \d+%/.te
   'talking to an unhappy man: how he\'s feeling and why, his fitness, the coaches\' word, a trait out ("' + box.split('\n').slice(2).join(' / ') + '"); it lifts him (3 to ' + r.mor + ')');
 r = await K(`(()=>{ const d=CAREER.data; d.wday='sat'; renderHub(); const sat={left:pileLeft(d).length, modal:document.getElementById('pileModal').classList.contains('on')}; d.wday='mon'; pileHide(); renderHub(); return sat; })()`);
 ok(r.left === 0 && !r.modal, 'not on a matchday: the papers are Monday\'s');
+// (v348) now and then: nobody the week after one asked; then the next unhappiest under 4.5 (4.6 and 4.9 never); the man you
+// talked to not again for five weeks
+r = await K(`(()=>{ const d=CAREER.data, out=[]; for(let i=0;i<6;i++){ d.weeks=(d.weeks||0)+1; pileBuild(d,{dev:null});
+    out.push(pileLeft(d).filter(x=>x.k==='word').map(x=>d.roster.findIndex(p=>p.id===x.pid)).join('+')||'-'); } pileHide(); renderHub(); return out; })()`);
+ok(r.join() === '-,4,-,-,2,-', 'a word now and then (v348): the next six Mondays ' + r.join(' ') + ' -- none the week after one, the next unhappiest under 4.5, the one you talked to five weeks on');
 await K(`(()=>{ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); return 1; })()`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.click(`#bpBody .mgRow:has-text("${n2}")`); await page.waitForTimeout(150);
 const longest = await page.$$eval('#bpBody .mgCard *', ns => Math.max(...ns.filter(e => !e.children.length).map(e => e.textContent.trim().length)));

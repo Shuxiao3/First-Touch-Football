@@ -29,6 +29,7 @@ export function reporter(){
 // at half-time (no break: HALF-TIME's PLAY ON), without the tips over the pitch, the controls card taken as seen --
 // unless it sets them itself (manager-flow.mjs is theirs).
 export const STAR = () => { if(window.__rpOff === undefined) window.__rpOff = true;   // (v322: no goal replays -- a test of them, classic-replay.mjs, turns them on)
+  if(window.__ftOff === undefined) window.__ftOff = true;   // (v348: no moment on the pitch at full time -- a test of it, classic-fulltime.mjs, turns it on)
   try{ const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}') || {}; let ch = false;
   if(!o.diff || o.dk !== 1){ o.diff = o.diff || 'star'; o.dk = 1; ch = true; } if(o.ht == null){ o.ht = 'on'; ch = true; } if(o.tips == null){ o.tips = 0; ch = true; } if(o.seenCtl == null){ o.seenCtl = 1; ch = true; }
   if(o.ev == null){ o.oppShift = 0; o.ev = 1; ch = true; }   // (v242: the exhibition's opponents ELITE in the game -- the tests' matches as they were built, as they are; ev 0 for settings from before v242)

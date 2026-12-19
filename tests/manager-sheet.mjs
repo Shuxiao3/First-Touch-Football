@@ -141,8 +141,11 @@ const carry = async (from, to, peek, held) => { const A = await mid(tileOf(from)
   const B = to == null ? await mid('#bpBody .shStrip .shTip') : await mid(tileOf(to)); await page.mouse.move(B.x, B.y, { steps: 6 }); await page.waitForTimeout(60);
   const over = held ? await page.evaluate(held) : null;
   await page.mouse.up(); await page.waitForTimeout(150); return held ? { seen, over } : seen; };
-const heldOver = () => { const t = document.querySelector('#bpBody .shTile.lifted'); return t ? { prev: t.classList.contains('shPrev'), tag: (t.querySelector('.shOnTag') || {}).textContent, nm: (t.querySelector('.shTN') || {}).textContent,
-  ghost: !!document.querySelector('body > .shTile.pxGhost'), over: [...document.querySelectorAll('#bpBody .shTile.dropOver')].map(e => +e.dataset.k).join() } : null; };
+const heldOver = () => { const t = document.querySelector('#bpBody .shTile.lifted'), g = document.querySelector('body > .shTile.pxGhost'), o = document.querySelector('#bpBody .shTile.dropOver'), c = document.querySelector('body > .shCmp');
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.top, r.bottom]; }, gm = g && mid(g), om = o && mid(o), cm = c && mid(c);
+  return t ? { prev: t.classList.contains('shPrev'), tag: (t.querySelector('.shOnTag') || {}).textContent, nm: (t.querySelector('.shTN') || {}).textContent,
+  ghost: !!g, over: [...document.querySelectorAll('#bpBody .shTile.dropOver')].map(e => +e.dataset.k).join(),
+  centred: !!(gm && om) && Math.abs(gm[0] - om[0]) < 1.5 && Math.abs(gm[1] - om[1]) < 1.5, cmp: c ? c.textContent : '', cmpAbove: !!(cm && gm) && cm[3] <= gm[2] + 0.5 } : null; };
 let before = await lu();
 const pick = await carry(2, null, () => ({ lifted: [...document.querySelectorAll('#bpBody .shTile.lifted')].map(r => +r.dataset.k), at: document.querySelectorAll('#bpBody .shTile.at').length, card: !!document.querySelector('#bpBody .shPop'),
   ghost: !!document.querySelector('body > .shTile.pxGhost'), tip: document.querySelector('#bpBody .shTip').textContent, go: document.querySelector('#bpBody .shTip').classList.contains('go'),
@@ -157,12 +160,16 @@ ok(JSON.stringify(after) === JSON.stringify(before) && !(await page.$('#bpBody .
 // a man off the bench carried: the nine show him at each of their spots; held over one, his tile shows that man, TO THE BENCH; put down, they change places
 before = await lu();
 const nm4 = await K(`surname(CAREER.data.roster[selList(CAREER.data.lineup)[4]].name)`);
-const bc = await carry(10, 4, () => window.__K.ev(`(()=>{ const d=CAREER.data, L=selList(d.lineup), p=d.roster[L[10]], S=sheetSpots(d,'atk'), r=[...document.querySelectorAll('#bpBody .shPf .shTile.at')];
-  return r.length===9 && r.every(e=>{ const sp=S.get(L[+e.dataset.k]); return e.querySelector('.shTO').textContent===String(ovrShownOf(p,ovrAt(p,sp.role,sp.pos))); }); })()`), heldOver);
+const cmpWant = await K(`(()=>{ const d=CAREER.data, L=selList(d.lineup), off=d.roster[L[4]], on=d.roster[L[10]], sp=sheetSpots(d,'atk').get(L[4]);
+  return '▼'+ovrShownOf(off,ovrAt(off,sp.role,sp.pos))+natPos(off)+surname(off.name)+'▲'+ovrShownOf(on,ovrAt(on,sp.role,sp.pos))+natPos(on)+surname(on.name); })()`);
+const bc = await carry(10, 4, () => window.__K.ev(`(()=>{ const d=CAREER.data, L=selList(d.lineup), p=d.roster[L[10]], S=sheetSpots(d,'atk'), r=[...document.querySelectorAll('#bpBody .shPf .shTile.vs')];
+  return r.length===9 && !document.querySelector('#bpBody .shPf .shTile.at') && r.every(e=>{ const q=d.roster[L[+e.dataset.k]], sp=S.get(L[+e.dataset.k]), v=ovrShownOf(p,ovrAt(p,sp.role,sp.pos)), o=ovrShownOf(q,ovrAt(q,sp.role,sp.pos)), c=e.querySelector('.shTV');
+    return e.querySelector('.shTO').textContent===String(o) && c && c.textContent.slice(1)===String(v) && c.classList.contains(v>o?'up':v<o?'dn':'eq'); }); })()`), heldOver);
 after = await lu();
-ok(bc.seen, 'a man off the bench carried: each of the nine\'s tiles shows him at that spot');
+ok(bc.seen, 'a man off the bench carried: each of the nine keeps his own rating on his plate, and by his head the carried man\'s at that spot, ▲ above his, ▼ under (v348; v311-v347 the carried man\'s alone)');
+ok(bc.over && bc.over.centred && bc.over.cmp === cmpWant && bc.over.cmpAbove, 'held over one of the nine: the carried man centred on the finger (v348), and over him both ratings at that spot, the one going off and the one coming on ("' + (bc.over && bc.over.cmp) + '", centred ' + (bc.over && bc.over.centred) + ', above ' + (bc.over && bc.over.cmpAbove) + ')');
 ok(bc.over && bc.over.prev && bc.over.over === '4' && bc.over.nm === nm4 && bc.over.tag === nm4.toUpperCase() + ' TO THE BENCH', 'held over one of the nine: that man lit, and the bench man\'s own tile shows him, "' + (bc.over && bc.over.tag) + '"');
-ok(after.atk[3] === before.bench[1] && after.bench.includes(before.atk[3]) && !(await page.$('#bpBody .shTile.at')) && !(await page.$('#bpBody .shPop')), 'put down on him: the man off the bench and the one of the nine change places, no card');
+ok(after.atk[3] === before.bench[1] && after.bench.includes(before.atk[3]) && !(await page.$('#bpBody .shTile.at')) && !(await page.$('#bpBody .shTile.vs')) && !(await page.$('body > .shCmp')) && !(await page.$('#bpBody .shPop')), 'put down on him: the man off the bench and the one of the nine change places, no card, the ratings box gone');
 // two of the nine WITH BALL: everywhere
 before = await lu();
 const nm2 = await K(`surname(CAREER.data.roster[selList(CAREER.data.lineup)[2]].name)`);

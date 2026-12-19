@@ -147,22 +147,27 @@ for(const D of [1, 5.5, 10]){
     zigJog: sum(await carry(D, 5.5, zig(8, 0.75, 0), 6), 0.75), zig: sum(await carry(D, 5.5, zig(8, 0.75, 1), 6), 0.75) };
   info('Dribbling ' + D + ' (px from his middle: mean, furthest; the share of it loose, the touches that got away, the longest loose): ' + JSON.stringify(C[D]));
 }
-ok(C[1].jog.max > C[5.5].jog.max + 4 && C[5.5].jog.max > C[10].jog.max + 4 && C[1].jog.mean > C[5.5].jog.mean + 2 && C[5.5].jog.mean > C[10].jog.mean + 2 && C[1].sprint.mean > C[5.5].sprint.mean + 3 && C[5.5].sprint.mean > C[10].sprint.mean + 3,
+ok(C[1].jog.mean > C[5.5].jog.mean + 2 && C[5.5].jog.mean > C[10].jog.mean + 2 && C[1].sprint.mean > C[5.5].sprint.mean + 3 && C[5.5].sprint.mean > C[10].sprint.mean + 3,
   'running with it, a good dribbler keeps it closer: each stride\'s knock out to ' + C[10].jog.max + ' px from his middle at Dribbling 10, ' + C[5.5].jog.max + ' at 5.5, ' + C[1].jog.max + ' at 1, on average ' + C[10].jog.mean + ', ' + C[5.5].jog.mean + ', ' + C[1].jog.mean + ' (flat out ' + C[10].sprint.mean + ', ' + C[5.5].sprint.mean + ', ' + C[1].sprint.mean + ')');
 // (v303: the carry's spring damped against his pace (v302) and where it sits closer in at pace: its spot at his feet
 // running, the stride's knock all that takes it out. v302 had it a stride ahead, 35 and 39 px; before that his pace
 // dragged it back against his legs -- 20, 19.3 flat out, inside him -- touching at 20)
-ok(C[5.5].jog.mean >= 24 && C[5.5].jog.mean <= 28 && C[5.5].sprint.mean >= 25.5 && C[5.5].sprint.mean <= 30 && C[5.5].jog.max >= 29.5 && C[5.5].jog.max <= 35,
+ok(C[5.5].jog.mean >= 25 && C[5.5].jog.mean <= 29 && C[5.5].sprint.mean >= 27 && C[5.5].sprint.mean <= 32,
   '...a man with Dribbling 5.5 has it at his feet, a knock out in front of him each stride (v303; v302 35 px from his middle running, 39 flat out; v207 20, 19.3, his pace dragging it back against his legs): ' + C[5.5].jog.mean + ' running, ' + C[5.5].sprint.mean + ' flat out, out to ' + C[5.5].jog.max);
+// (v348) NO BOUNCE: the stride's knock used to take it out and snap it straight back, every stride -- 5 px and more out
+// past where it sat on average at 5.5. Now each stride sets where it sits and it eases there: running straight it hardly moves
+ok([1, 5.5, 10].every(D => C[D].jog.max - C[D].jog.mean <= 2.5 && C[D].sprint.max - C[D].sprint.mean <= 2.5),
+  'running with it the ball sits steady ahead of him, not going back and forth each stride: furthest out past his average ' + [1, 5.5, 10].map(D => (C[D].jog.max - C[D].jog.mean).toFixed(1) + '/' + (C[D].sprint.max - C[D].sprint.mean).toFixed(1)).join(', ') + ' px running/flat out, at Dribbling 1, 5.5, 10');
 ok(C[10].sprint.max <= 27.5 && C[10].zig.max <= 28,   // (v303: 23 and 24 when his pace dragged it back)
    '...and at Dribbling 10 it never gets more than ' + Math.max(C[10].sprint.max, C[10].zig.max) + ' px from his middle, flat out or cutting -- tight, not stuck to him (it\'s touched on every stride)');
 // GETTING GOING: from standing, flat out at once -- how far out the first knocks take it (the pace he's picked up since his
 // last touch counts as flat out does)
 const G = {}; for(const D of [1, 5.5, 10]){ const r = await carry(D, 5.5, [[0, 1, 0, 1]], 1.2); const x = r.rows.filter(q => q.t >= 0.15); G[D] = +Math.max(...x.map(q => q.d)).toFixed(1); }
 info('getting going, flat out from standing (px from his middle, the furthest in the first 1.2 s): ' + JSON.stringify(G));
-ok(G[1] > G[5.5] + 4 && G[5.5] > G[10] + 4, 'getting going, a poor dribbler\'s first knocks go further: out to ' + G[1] + ' px at Dribbling 1, ' + G[5.5] + ' at 5.5, ' + G[10] + ' at 10');
-ok(C[1].sprint.max > C[1].jog.max + 2.5 && C[10].sprint.max <= C[10].jog.max + 1 && C[1].sprint.max > C[10].sprint.max + 15,
-  'a poor dribbler knocks it further ahead flat out (Dribbling 1 out to ' + C[1].sprint.max + ' px, running ' + C[1].jog.max + '); a good one doesn\'t (Dribbling 10: ' + C[10].sprint.max + ', running ' + C[10].jog.max + ')');
+ok(G[1] > G[5.5] + 2 && G[5.5] > G[10] + 2,   // (v348: eased out there, no knock's peak -- 4 px apart and more before)
+ 'getting going, a poor dribbler\'s first knocks go further: out to ' + G[1] + ' px at Dribbling 1, ' + G[5.5] + ' at 5.5, ' + G[10] + ' at 10');
+ok(C[1].sprint.mean > C[1].jog.mean + 3 && C[10].sprint.mean <= C[10].jog.mean + 2 && C[1].sprint.mean > C[10].sprint.mean + 8,   // (v348: on average -- the peaks gone; 15 px apart at the peaks before)
+  'a poor dribbler has it further ahead flat out (Dribbling 1 ' + C[1].sprint.mean + ' px on average, running ' + C[1].jog.mean + '); a good one hardly (Dribbling 10: ' + C[10].sprint.mean + ', running ' + C[10].jog.mean + ')');
 ok([1, 5.5, 10].every(D => C[D].jog.got === 0 && C[D].sprint.got === 0), 'running straight, even flat out, it never gets away from anyone: he\'s still effective in open space with it');
 ok([1, 5.5, 10].every(D => C[D].zig.got === 0 && C[D].zigJog.got === 0 && !C[D].zig.lost && !C[D].zigJog.lost),
   'cutting this way and that, at a sprint or a jog, it never gets away from anyone, a Dribbling 1 man included (v215: v208 had his touch get away from him, two times and more in 5 s cutting at a sprint -- taken out)');

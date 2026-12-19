@@ -653,6 +653,26 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **WIDE MEN UP, A SMOOTH DRIBBLE, A MOMENT AT FULL TIME (v348).**
+  - **Wingers and wide midfielders push up.** In the other side's half they stay close to the other side's last line
+    (a winger 6 m short of it, a wide midfielder 10 m) and keep a step ahead of the man carrying the ball up. One
+    well short of his spot sprints there. They used to drop 12 to 18 m off that line and trail the ball. Told BALL AT
+    FEET, they still come short.
+  - **No more bouncing ball.** The dribbled ball no longer goes out and back at every stride. It sits out in front
+    and stays there: further out flat out, and further for a poor dribbler. A poor dribbler's ball still wanders off
+    his line, smoothly.
+  - **Full time, a moment.** At the whistle everyone stops where they are. The winners jump for joy, the losers
+    stand, and nobody moves after a draw. FULL TIME and the score show for a few seconds (confetti if you won), then
+    the result. A tap skips it.
+  - **The bench drag.** Carrying a man from the bench (or the men not taken), a small ▲ or ▼ by each head on the pitch
+    shows what he would be rated there. Held over one, a box shows both: the man going off (▼) and the man coming on
+    (▲). The man you carry sits centred on your finger, and a bench man keeps the bench's look while carried.
+  - **Stamina on the match's team sheet** shows each man's ceiling, the most he can get back to, not the bar he
+    sprints on. That is what drops through a match and what a sub fixes. Men off the pitch show their fitness.
+  - **Talk requests less often.** At most one player asks for a word in a fortnight, only under 4.5 morale, and the
+    same man waits 5 weeks after he asked or you talked to him, unless his morale drops a full point more.
+  - **No sticky note in the papers.** The handwritten "to go" note is gone; the stamps above the cutting say how
+    many are left.
 - **YOUR CLUB AS A TOWN (v347).** The career's home is now your club's grounds as a little town in the woods, seen from
   above at an angle and drawn from scratch in new pixel art. Every building stands on its own plot: the stadium (built
   stand by stand as you build it, in your colours, its name over the gate), the clubhouse with your crest on it (the
@@ -4794,6 +4814,24 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v348: wide men up; no bounce; a full-time moment; the bench drag's both ratings; fewer talks.** WIDE MEN UP
+  (after MID_UP): WIDE_HI {W 6, WM 10} m short of uol in their half (uB past halfway, no kpPhase), plus wLead (the
+  carrier's speed up the pitch, at most 9 m/s, times WIDE_LOOK 0.8 s); wideHi(q) joins the Math.max of the tri inSpot,
+  the ovSide and narrow INSIDE sets and the final WIDTH/INSIDE set ('short' men neither); WIDE_UP 5 m short of the
+  spot sprints (a.sprint, a.up). planSupport: in their half a support spot less than WIDE_SUP 5 m ahead of the ball
+  costs a W 0.9, a WM 0.5. NO BOUNCE: runTouch sets p.touchLead (the knock's mean out and back over a stride) and
+  p.carryDrift (the knock's wobble as rad/s); the carry eases touchKnock to touchLead (LEAD_EASE 4 a second) and turns
+  carryAngle by carryDrift; both reset with touchKnock. FULL TIME: FT_HOLD 3.6 s, ftStart from endHalf and simRest,
+  ftStep (winners jump in turn, losers and a draw still, keepers still, a loose ball rolls on), drawFT (FULL TIME,
+  the score, confetti on your win); the result waits for !ftWait(); a tap skips; window.__ftOff for the harness.
+  BENCH DRAG: tile() adds the .shTV chip (▲/▼/=) by each of the nine for the man carried; cmp(a)/cmpAt() draw .shCmp
+  (off ▼, on ▲) over the carried man; the ghost centred (st.dx, st.dy half the tile); .bn.pxGhost keeps the bench
+  plate. mtLegsOf: staminaCap for a man on the pitch. TALKS: WORD_UNDER 4.5, WORD_GAP 5 weeks, wordWeek(d) (d.wordWk,
+  one a fortnight), wordDue(d,p) (p.wordWk or p.talkWk, p.wordMor) before pileBuild. PAPERS: the sticky note (.plNote, plNote) and
+  the FTC Marker font (assets/fonts/ftc-marker.woff2 and its licence) removed. Tests: classic-dribble (means only for
+  the first carry check; a NO BOUNCE check, max minus mean 2.5 at most; getting going by 2; poor vs good flat out by
+  8), classic-pressure (knocks from touchLead), classic-fulltime (new; the harness sets __ftOff for the rest),
+  manager-morale (one word, then now and then), manager-papers (no note), manager-sheet (the chips, the box, centred).
 - **v347: the club town replaces the campus.** THE TOWN: TOWN_ART (four data URLs: ground, front, sprites, lights) and
   TOWN_META (world 620 x 344, grid GN 31 of 16 x 8 diamonds from OX, OY; plots, every piece's place, deco footprints,
   crest and sign spots), written by tools/town/make_town.py --embed-classic (iso.py its drawing kit, preview.py puts the

@@ -119,7 +119,7 @@ const touch = await page.evaluate(() => {
   // his touches running with it: how uneven (the spread of how far each goes), with and without the man on him
   const knocks = (tc, press) => { p.stats = Object.assign({}, keep, { composure: tc, dribbling: 5.5, speed: 6 }); o.x = press ? p.x + atk * 35 : 60; o.y = press ? p.y + 10 : 30;
     b.x = p.x + atk * 25; b.y = p.y; b.vx = b.vy = 0; T.own(p, 25); p.vx = atk * 120; p.vy = 0; p.carryAngle = atk > 0 ? 0 : Math.PI; const xs = [];
-    for(let i = 0; i < N; i++){ p.touchKnock = 0; p.touchOff = 0; p.touchSp = 120; T.runTouch(p, 120, 0); xs.push(p.touchKnock); if(!b.ownedBy) T.own(p, 25); }
+    for(let i = 0; i < N; i++){ p.touchKnock = 0; p.touchOff = 0; p.touchSp = 120; T.runTouch(p, 120, 0); xs.push(p.touchLead); if(!b.ownedBy) T.own(p, 25); }   // (v348: where each stride puts it -- touchLead)
     const m = xs.reduce((a, v) => a + v, 0) / N; return Math.round(Math.sqrt(xs.reduce((a, v) => a + (v - m) * (v - m), 0) / N) / m * 1000) / 1000; };
   out.dribFree1 = knocks(1, false); out.dribPress1 = knocks(1, true); out.dribPress10 = knocks(10, true);
   p.stats = keep; o.x = 60; o.y = 30; b.ownedBy = null; return out; });
