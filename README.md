@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **FULL RUN PAST THE DASHED RING, A SMALLER WALK ZONE (v345).** On a phone your man now runs at his full running
+  speed as soon as your thumb is past the move stick's dashed ring; from v338 he only got there near the stick's edge, so
+  most pushes left him at 70 to 90% of it and he felt slow. The dashed ring is smaller too (30 px from where your thumb
+  lands, it was 40), so the walk inside it is a shorter push: still a slow walk just past the middle, a brisker one
+  near the ring. Easing your thumb back onto the ring keeps the run, so he doesn't flicker between the two. Past the
+  outer ring he sprints as before. Your team-mates and the computer's men always moved at their full pace, and still do.
 - **SAVES THAT CAN'T BE HALF WRITTEN (v344).** Your careers are copied to your account so a browser that comes back
   empty gets them back. A big save goes up in two pieces or more, and if the game was put away while it went up (a
   phone closing the app straight after a match), the account's copy could end up half old and half new, and then
@@ -4769,6 +4775,13 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v345: full run past the dashed ring; the walk zone 30 px.** padDrag: PAD_WALK_TO 40 -> 30, and past it padK is 1 at
+  once (v338-v344 ramped 0.70 -> 1 out to PAD_RUN_AT, 50 px, now only where the knob stops). padRunOn holds the run
+  till the thumb's back in under PAD_WALK_BACK (26 px), set by a sprint too, cleared on touchstart and touchend; the
+  walk class and the walk's padK (PAD_SLOW 0.25 just past PAD_DEAD, rising to PAD_WALK_TOP 0.70 at the ring) only
+  while it's off. #pad .walkRing 60 px across (80). The WIP club town (d7f1888) is set aside in 3f59d6c, so this ships
+  on v344's hub. Tests: classic-stickwalk (14, 20, 28 px a walk; 34 px his full run; back to 28 px still a run, 22 px a
+  walk; the ring 60 px).
 - **v344: two piece sets a slot; the green at 100% only; no tired ring.** cloudUp reads the head fresh, writes the new
   copy into the set it doesn't name (b: 'a' or 'b'; pieces s1.a0 ... / s1.b0 ..., cloudPc), then the head {u, n, v, len,
   b, o} (o: the other set's count), then deletes the set's extra pieces past n (up to the old head's o) and, once, the
