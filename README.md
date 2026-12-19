@@ -653,6 +653,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE STICK AS IT WAS (v346).** The move stick is back to v338-v344: the dashed ring 40 px from where your thumb
+  lands, a walk inside it, his run building up past it to full speed where the knob stops, and a sprint past the outer
+  ring. v345's change is undone.
 - **FULL RUN PAST THE DASHED RING, A SMALLER WALK ZONE (v345).** On a phone your man now runs at his full running
   speed as soon as your thumb is past the move stick's dashed ring; from v338 he only got there near the stick's edge, so
   most pushes left him at 70 to 90% of it and he felt slow. The dashed ring is smaller too (30 px from where your thumb
@@ -4775,6 +4778,8 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v346: v345 undone.** padDrag, #pad .walkRing and classic-stickwalk as v344 had them (PAD_WALK_TO 40, the ramp
+  from PAD_WALK_TOP to his full run at PAD_RUN_AT, no padRunOn). The club town stays set aside.
 - **v345: full run past the dashed ring; the walk zone 30 px.** padDrag: PAD_WALK_TO 40 -> 30, and past it padK is 1 at
   once (v338-v344 ramped 0.70 -> 1 out to PAD_RUN_AT, 50 px, now only where the knob stops). padRunOn holds the run
   till the thumb's back in under PAD_WALK_BACK (26 px), set by a sprint too, cleared on touchstart and touchend; the
