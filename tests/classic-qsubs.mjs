@@ -158,7 +158,7 @@ if(await pc.isVisible('#storyModal.on')){ await pc.click('#storyModal [data-st="
 // you over to the Team sheet for the two men and back). + ADD and a man of each (the pitch and the bench, either first) into the next free one, the three popping up again; a quick sub tapped, its
 // pop-up: when the match is to suggest it (his stamina under, the match past, either or both), v285 MAKE IT BY ITSELF (v315: AUTO, a switch beside EITHER / BOTH on top),
 // REMOVE, DONE (no CHANGE); a row moved, the order changed
-await pc.click('#chCampus [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v316: the Team sheet, QUICK SUBS at its strip's end; v315 TACTICS; v311-v314 the Team sheet; Selection before)
+await pc.click('#careerHub [data-bldg="plan"]'); await pc.waitForSelector('#bldgPanel.show'); const noSubs = !(await pc.$('#bldgPanel .bpTab:text-is("Subs")')); await pc.click('#bldgPanel .bpTab:text-is("Team sheet")'); await pc.waitForTimeout(120);   // (v316: the Team sheet, QUICK SUBS at its strip's end; v315 TACTICS; v311-v314 the Team sheet; Selection before)
 const tab = () => pc.evaluate(() => ({ plan: JSON.stringify(__MG.d.qsubs || []),
   rows: [...document.querySelectorAll('#bpBody .shQsPop .gpQs')].map(e => e.classList.contains('empty') ? '-' : [...e.querySelectorAll('.shQn')].map(n => n.textContent).join(' ') + (e.querySelector('.qpWhen') ? ' ' + e.querySelector('.qpWhen').textContent : '')),
   head: (document.querySelector('#bpBody .shQsPop .gpPopHd b') || {}).textContent || '', chip: (document.querySelector('#bpBody .shCh[data-mg="shqs"] b') || {}).textContent || '',

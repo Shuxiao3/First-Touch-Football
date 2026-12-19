@@ -112,7 +112,7 @@ ok(r.shut, 'the window shuts: the bid is off');
 
 // --- ON HIS CARD: bid near their price, and it waits; the Bids tab lists your bids (v108; it was the Offers tab) -----------
 r = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)); if(p){ MGUI.sel=p.id; MGUI.tier=c.tier; MGUI.bid={pid:p.id,fee:mgRound(mgAsk(d,p,c)*0.9)}; return {id:p.id, name:p.name}; } } })()`);
-await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
+await page.click('#careerHub [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
 await K(`(()=>{ const d=CAREER.data; MGUI.sel=${r.id}; MGUI.bid={pid:${r.id},fee:mgRound(mgAsk(d,mgFind(d,${r.id}).p,mgFind(d,${r.id}).club)*0.9)}; mgRerender(); return 1; })()`); await page.waitForTimeout(60);
 if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
 const before = await page.innerText('#bpBody .mgCard');

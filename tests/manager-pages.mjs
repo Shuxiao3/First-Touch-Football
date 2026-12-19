@@ -33,19 +33,20 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
   d.budget=250000; d.offers=[]; d.bids=[]; d.spOff=[]; for(const p of d.roster){ delete p.cAsk; delete p.inj; } mgSave(d); renderHub(); return 1; })()`);
 await page.waitForTimeout(150);
 const at = () => page.evaluate(() => ({ title: document.getElementById('bpTitle').textContent, tabs: [...document.querySelectorAll('#bpTabs .bpTab')].map(n => n.textContent).join(','), on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent || '' }));
-const rail = async id => { await page.click(`#chCampus [data-bldg="${id}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150); return at(); };
+const rail = async id => { await page.click(`#careerHub [data-bldg="${id}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150); return at(); };
 const box = async sel => { await page.click(sel); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150); return at(); };
 const back = async () => { await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150); };
-const badges = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#chCampus .bldg')].map(b => { const g = b.querySelector('.bBadge');
+const badges = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#careerHub [data-bldg]')].map(b => { const g = b.querySelector('.bBadge');
   return [b.dataset.bldg, g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : '']; })));
 
-// --- THE RAIL ----------------------------------------------------------------------------------------------------------------
-const R = await page.$$eval('#chCampus .bldg', ns => { const r = ns.map(n => n.getBoundingClientRect());
-  return { ids: ns.map(n => n.dataset.bldg).join(), names: ns.map(n => (n.querySelector('.bn') || n).textContent.trim()).join(), hs: r.map(b => Math.round(b.height)),
-    apart: r.every((b, i) => !i || b.top >= r[i - 1].bottom - 0.5), low: Math.max(...r.map(b => b.bottom)) <= innerHeight }; });
-info('the rail: ' + JSON.stringify(R));
-ok(R.ids === 'club,plan,train,squad,stadium,market,physio,scouting,academy' && /^CLUBHOUSE,GAMEPLAN,TRAINING,SQUAD,STADIUM,[A-Z ]+,/.test(R.names) && !/FINANCES/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
-  'the rail: CLUBHOUSE, GAMEPLAN (v274), TRAINING, SQUAD (v269), STADIUM, TRANSFERS, then the physio, the scouts and the academy -- no FINANCES (v274), nine buttons, none on another, all on the screen (' + R.hs[0] + ' px tall)');
+// --- THE TOWN'S BUTTONS (v345: a tag over each building in the town, SQUAD and GAMEPLAN in the dock; v153-v344 a rail) ------
+const R = await page.$$eval('#careerHub [data-bldg]', ns => { const r = ns.map(n => n.getBoundingClientRect()), tags = r.slice(0, 7);
+  return { ids: ns.map(n => n.dataset.bldg).join(), names: ns.map(n => (n.querySelector('.bn, .twWord') || n).textContent.trim()).join(), hs: r.map(b => Math.round(b.height)),
+    apart: tags.every((b, i) => tags.every((c, j) => j <= i || b.right <= c.left + 2 || c.right <= b.left + 2 || b.bottom <= c.top + 2 || c.bottom <= b.top + 2)),
+    low: r.every(b => b.bottom <= innerHeight && b.top >= 0 && b.left >= 0 && b.right <= innerWidth) }; });
+info('the town\'s buttons: ' + JSON.stringify(R));
+ok(R.ids === 'stadium,club,market,train,physio,scouting,academy,squad,plan' && R.names === 'STADIUM,CLUBHOUSE,TRANSFERS,TRAINING,PHYSIO,SCOUTS,ACADEMY,SQUAD,GAMEPLAN' && R.hs.every(h => h >= 22) && R.apart && R.low,
+  'the town: a tag over the STADIUM, the CLUBHOUSE, TRANSFERS, TRAINING, the PHYSIO, the SCOUTS and the ACADEMY, none on another, and SQUAD and GAMEPLAN in the dock -- nine buttons, all on the screen (v345; the rail before)');
 let B = await badges();
 ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: nothing counted on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
 
@@ -63,7 +64,7 @@ ok(/CLUBHOUSE/.test(p.title) && thNow === 'OPEN AT LEVEL 1THE SHED' && r.well ==
 await K(`(()=>{ const d=CAREER.data; d.budget=1000000; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
 await page.click('#bpBody .bpR [data-mg="up"][data-b="club"]'); await page.waitForTimeout(250);
 r = await K(`(()=>{ const d=CAREER.data, B=document.getElementById('bpBody'); return { lv:lvOf(d,'club'), budget:d.budget, lvl:(B.querySelector('.bpLvl')||{}).textContent, well:(B.querySelector('.thWell')||{}).textContent,
-  btn:(B.querySelector('.bpR .tplBtn')||{}).textContent, physio:!document.querySelector('#chCampus [data-bldg="physio"]').classList.contains('locked') }; })()`);
+  btn:(B.querySelector('.bpR .tplBtn')||{}).textContent, physio:!document.querySelector('#careerHub [data-bldg="physio"]').classList.contains('locked') }; })()`);
 info('UPGRADE: ' + JSON.stringify(r));
 ok(r.lv === 2 && r.budget === 600000 && r.lvl === 'THE CABINLEVEL 2 OF 4BANK $600K' && r.well === 'OPEN AT LEVEL 2THE CABIN' && r.btn === undefined && r.physio,
   'UPGRADE with $1M: the cabin ($400K paid), the page now what the cabin has open (v274: the next a tap away); the physio\'s plot open on the rail');
@@ -125,17 +126,18 @@ await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeo
 const lg = !!(await page.$('#bpBody .lgBox'));
 ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s FIXTURES box: Fixtures (' + fx + ' games) and the League, a page of their own');
 await back();
-// (v285) the hub's CLUB OVERVIEW box: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place
-const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chOver .chKv')]; return { rows: R.map(e=>e.querySelector('span').textContent).join(','),
-  loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap') }; })()`);
-ok(ov.rows === 'League position,Record,Funds,Fans,Loyalty,Global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap,
-  'the hub\'s CLUB OVERVIEW box (v285): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' under Fans, the club\'s own, no Capacity (' + ov.rows + ')');
-p = await box('#careerHub .chOver .chWell');
+// (v285) the hub's figures: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place (v345: a coin each
+// up top -- funds, fans, loyalty, presence -- the league position and the record under the club's name)
+const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chOver .chKv')], me=document.getElementById('chMeta'); return { rows: R.map(e=>e.getAttribute('aria-label')).join(','),
+  loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap'), meta: me.dataset.long || '' }; })()`);
+ok(ov.rows === 'funds,fans,loyalty,global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap && /\d(st|nd|rd|th)\b/.test(ov.meta),
+  'the hub\'s figures (v345: a coin each up top): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' after the funds and the fans, the club\'s own, no Capacity; the place and the record under the name (' + ov.meta + ')');
+p = await box('#careerHub .chId');
 const wells = await page.$$eval('#bpBody .clTpl .tplWell', ns => ns.map(n => n.textContent).join(' | '));
-ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s CLUB OVERVIEW (MORE ›): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
+ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s club (its crest and name, v345; CLUB OVERVIEW before): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
 await back();
 
-// --- DECORATE ON THE CAMPUS ------------------------------------------------------------------------------------------------------
+// --- DECORATE IN THE TOWN ------------------------------------------------------------------------------------------------------
 const dec = () => page.evaluate(() => { const b = document.querySelector('#careerHub .cpDecor'), r = b.getBoundingClientRect(); return { lock: b.classList.contains('lock'), ic: b.querySelector('.hic').dataset.ic, t: b.textContent.trim(), on: r.width > 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
 let d0 = await dec();
 p = await box('#careerHub .cpDecor');
@@ -145,7 +147,7 @@ await K(`(()=>{ const d=CAREER.data; d.lv.club=3; mgSave(d); renderHub(); return
 const d1 = await dec();
 p = await box('#careerHub .cpDecor');
 ok(d0.t === 'DECORATE' && d0.on && d0.lock && d0.ic === 'lock' && /COMES WITH CLUBHOUSE 3/.test(locked) && !d1.lock && d1.ic === 'decorate' && p.tabs === 'Trees,Garden,Plaza',
-  'DECORATE on the campus: a padlock on it at the cabin (its page says it comes with clubhouse 3); at clubhouse 3 open, Trees, Garden and Plaza');
+  'DECORATE in the dock: a padlock on it at the cabin (its page says it comes with clubhouse 3); at clubhouse 3 open, Trees, Garden and Plaza');
 await back();
 
 // --- WHAT'S WAITING: THE SQUAD AND THE STADIUM (v274) --------------------------------------------------------------------------------------------------
@@ -193,11 +195,11 @@ await back();
 await page.click('#careerHub .chOver .chKv[data-ft="Global presence"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 const toP = await flv();
 await back();
-await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#careerHub [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 const toC = await at();
 await back();
 ok(go === 'Fans›+tip,Loyalty›+tip,Global presence›+tip' && toL.on === 'Loyalty' && toL.name === 'LOYALTY' && toP.on === 'Global presence' && toP.name === 'GLOBAL PRESENCE' && toC.on === 'Clubhouse',
-  'the Club overview\'s Fans, Loyalty and Global presence rows (a › and a hold each) tap to their tabs, as do the hub\'s; the campus\'s CLUBHOUSE opens on the Clubhouse (' + go + ')');
+  'the Club overview\'s Fans, Loyalty and Global presence rows (a › and a hold each) tap to their tabs, as do the hub\'s; the town\'s CLUBHOUSE opens on the Clubhouse (' + go + ')');
 
 process.exitCode = rep.finish();
 await browser.close();

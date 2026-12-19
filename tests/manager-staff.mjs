@@ -138,7 +138,7 @@ ok(r.kinds === 'def,tec' && r.spec === '2/0,0/1' && r.own && r.cand && r.fo === 
 // --- the staff (v285: TRAINING's page, no tabs) --------------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.train=2; d.lv.academy=1; d.staff=[]; d.cand=null; d.budget=1e6; const L=staffCands(d), c=L.find(x=>x.k==='fin');
   c.r=5; delete c.up; delete c.dn; coachSpec(c); c.name='Bartholomew Featherstonehaugh'; window.FIN=c.id; mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
+await page.click('#careerHub [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
 // (v285: TRAINING is its staff, no tabs -- the Pitch tab gone; v274-v284 Staff its second tab, v269 its fourth, v263-v268 its own button on the rail)
 const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length) };
@@ -179,7 +179,7 @@ ok(f1.fits && f1.tabs && !f1.long.length && !f1.cut.length && /RELEASE \(\$[\d,]
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the academy's COACH tab: the youth coach's post and the two men for it, what each is good and poor at (fields)
 await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chCampus [data-bldg="academy"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
+await page.click('#careerHub [data-bldg="academy"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const atabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
 await page.click('#bldgPanel .bpTab:text-is("Coach")'); await page.waitForTimeout(150);
 const ytile = () => page.$eval('#bpBody .coPost', e => e.textContent + ' ' + (e.dataset.xpl || '')), y0 = await ytile(), yc = await K('window.YCID');   // (v174: the youth coach's post a tile)
@@ -192,7 +192,7 @@ ok(atabs.join() === 'Prospects,Coach,Facilities' && /^YOUTHVACANT/.test(y0) && /
    && /^YOUTH COACH · 1 OF 1 /.test(y1) && /trains the academy/.test(y1) && yk === 1 && yf.fits && !yf.long.length && !yf.cut.length,
   'the academy\'s COACH tab: its own youth coach (' + y0.trim() + '), his card -- what he trains, a word a whole field (v285; GOOD AT and POOR AT before) -- fitting a phone, HIRE (' + y1.trim() + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
+await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
 const ids = await K(`(()=>{ const d=CAREER.data, m=d.roster.find(p=>p.role==='MID'), g=d.roster.find(p=>p.role==='GK'); m.fo=null; g.fo=null; mgSave(d); return [m.id,g.id]; })()`);
 const cycle = async id => { await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), id); await page.waitForTimeout(120);
   if(await page.$('#bpBody .sqMan')){ await page.click('#bpBody .sqMan'); await page.waitForTimeout(80); }   // (v252: him in short first -- his well, a tap, his card)

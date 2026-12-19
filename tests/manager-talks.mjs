@@ -129,7 +129,7 @@ ok(r.out && /transfer request/.test(r.L2[0]) && r.news.some(t => /handed in a tr
 // --- ON HIS CARD: TEN, IN A LIST THAT SCROLLS -------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; FRESH(); delete d.capWk; for(const p of d.roster){ delete p.tgt; delete p.ment; delete p.wantsOut; } mgSave(d); renderHub(); return 1; })()`);
 const pid = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===d.cap); p.age=Math.max(24,p.age||24); return p.id; })()`);
-await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
+await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 await page.evaluate(id => document.querySelector(`#bpBody .sqMoodL .mgRow[data-pid="${id}"]`).click(), pid); await page.waitForTimeout(150);
 await page.click('#bpBody [data-mg="talkopen"]'); await page.waitForTimeout(200);
 const panel = () => page.evaluate(() => { const B = document.getElementById('bpBody'), g = B.querySelector('.tkGrid'), c = B.querySelector('.mgPaneR .mgCard'), box = B.querySelector('.mgPaneR');
