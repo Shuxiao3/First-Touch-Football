@@ -36,7 +36,7 @@ await page.waitForTimeout(150);
 // --- THE HUB'S CLUBHOUSE BUTTON ----------------------------------------------------------------------------------------------
 const club = await page.evaluate(() => { const b = document.querySelector('#careerHub [data-bldg="club"]'), g = b.querySelector('.bBadge'), bn = b.querySelector('.bn');
   return { bar: !!b.querySelector('.bProg'), badge: g && getComputedStyle(g).display !== 'none' ? g.textContent : '', sub: bn ? bn.dataset.sub || '' : '', text: b.textContent.trim() }; });
-ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE\d$/.test(club.text), 'the hub\'s Clubhouse button: its name and its level (v345: the town\'s tag) and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
+ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE\d$/.test(club.text), 'the hub\'s Clubhouse button: its name and its level (v347: the town\'s tag) and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
 
 // --- SELECTION: A DROP SWAPS ---------------------------------------------------------------------------------------------------
 await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);   // (v311: GAMEPLAN's TEAM SHEET; v274: GAMEPLAN's Selection)

@@ -632,7 +632,7 @@
     .smBtn{ min-height:36px; padding-top:6px; padding-bottom:6px; }
   }
 
-  /* ===== CAREER HUB: THE TOWN (v345) ===== */
+  /* ===== CAREER HUB: THE TOWN (v347) ===== */
   /* the hub is the club's grounds, a little town (TOWN), over the whole screen: the club top left (its name, its
      division, where it stands and its record), the money, the fans, their loyalty and the club's reach top right as
      coloured coins, MENU in the corner; a tag over each building (its name, its level, what's waiting there, or what it
@@ -18449,7 +18449,7 @@
   })();
   try{ window.PITCH=PITCH; }catch(e){}
   // ===== END PITCH ART =========================================================================
-  // ===== THE TOWN (v345) =================================================================================================
+  // ===== THE TOWN (v347) =================================================================================================
   // The career's hub: the club's grounds as a little town, seen from above at an angle (each square of lawn a diamond 16
   // across and 8 down), in woods. The stadium top right, built stand by stand as the club builds it, its gate on the plaza
   // with the ground's name over it; the clubhouse in the middle with the crest on it; the transfer office beside it; the
@@ -25931,7 +25931,7 @@
     return L; }
   // a building's picture for its screen: the piece itself (with your crest), or the phone
   const PHONE_SVG='<svg viewBox="0 0 24 34"><rect x="2" y="1" width="20" height="32" rx="3"/><rect x="4.5" y="5" width="15" height="22"/><line x1="9" y1="30" x2="15" y2="30"/></svg>';
-  function bldPic(d,key){ const c=d.world.clubs[d.clubId]||{}, u=TOWN.preview(key,250,200,{crest:crestFor(c),cols:c.colors||d.colors});   // (v345: the town's own picture of it)
+  function bldPic(d,key){ const c=d.world.clubs[d.clubId]||{}, u=TOWN.preview(key,250,200,{crest:crestFor(c),cols:c.colors||d.colors});   // (v347: the town's own picture of it)
     return u?'<img class="bpBuildPic" src="'+u+'" alt="">':''; }
   // a building that isn't up: what it's for, and what it costs -- or the clubhouse it needs
   function mgBuildBody(d,id){ if(id==='market') return '<div class="bsWrap fitWhole"><div class="bpPhone">'+PHONE_SVG+'</div><div class="bsMain"><div class="clId"><b class="clName" data-xpl="'+xq(BLD_WHAT.market)+'">YOUR PHONE</b>'
@@ -25949,7 +25949,7 @@
   // tapped (data-xpl). (v172-v250: who you are, tiles, the form and the next game, the campus as tiles, the clubhouse's
   // path as nodes, your money against the next, a chip a season and the records as cards, in two columns.)
   const CL_SIX=['club','train','stadium','physio','scouting','academy'], CL_NM={club:'CLUB',train:'TRAINING',stadium:'STADIUM',physio:'PHYSIO',scouting:'SCOUTS',academy:'ACADEMY'};
-  const bldSvg=id=>BLD_IC[id]?hubIc(BLD_IC[id]):'';   // (its icon; v345: the town's tags')
+  const bldSvg=id=>BLD_IC[id]?hubIc(BLD_IC[id]):'';   // (its icon; v347: the town's tags')
   const xq=t=>mgEsc(String(t)).replace(/"/g,'&quot;');   // (words for a data-xpl)
   const kMoney=v=>{ v=Math.round(v||0); return (v<0?'−':'')+kPrice(Math.abs(v)); };
   const CL_IC={club:'clubhouse',train:'training',stadium:'stadium',physio:'physio',scouting:'scouting',academy:'academy'};
@@ -26145,7 +26145,7 @@
     ['pot','Big pot','Garden',5800],['plant','Pot plant','Garden',3300],['pumpkins','Pumpkins','Garden',5000],['scarecrow','Scarecrow','Garden',6700],['hay','Haystack','Garden',5800],['hive','Beehive','Garden',7500],
     ['lamp','Lamp post','Plaza',10000],['bench','Bench','Plaza',6700],['gbench','Garden bench','Plaza',7500],['bin','Bin','Plaza',2500],['bikes','Bike rack','Plaza',8300],
     ['statue','The maple leaf','Plaza',100000],['bus','The team bus','Plaza',200000]];
-  // (v345) ON THE GRID: each one on its squares of lawn ({k, gx, gy}: its back corner), inside the fence, off the
+  // (v347) ON THE GRID: each one on its squares of lawn ({k, gx, gy}: its back corner), inside the fence, off the
   // buildings' plots and the stadium's gate, and off the others
   const DECO_BLOCK=[[21,14,5,2]];   // (the stadium's gate, out on the plaza)
   function decoFoot(k,gx,gy){ const D=TOWN.meta.deco&&TOWN.meta.deco[k]; return D?[gx,gy,D.fp[0],D.fp[1]]:null; }
@@ -26161,7 +26161,7 @@
   function decoSpot(d,k,gx,gy){ gx=Math.round(gx); gy=Math.round(gy); let best=null, bd=1e9; const n=TOWN.meta.gn||31;
     for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const dd=(x-gx)*(x-gx)+(y-gy)*(y-gy); if(dd<bd&&decoFree(d,k,x,y)){ bd=dd; best=[x,y]; } }
     return best; }
-  // (a save from before v345: its decorations were put down by the pixel on the old campus; they go into store to be put
+  // (a save from before v347: its decorations were put down by the pixel on the old campus; they go into store to be put
   // out again, with a word in the news)
   function decoGrid(d){ const old=(d.deco||[]).filter(e=>e.gx==null); if(!old.length) return; d.store=d.store||{};
     for(const e of old) d.store[e.k]=(d.store[e.k]||0)+1; d.deco=(d.deco||[]).filter(e=>e.gx!=null);
@@ -26764,7 +26764,7 @@
     crestSet(document.getElementById('chCrest'),crestFor(d.world.clubs[d.clubId]),24);   // (v333: the small crest)
     // (v244) THE CLUB AT A GLANCE: where you stand, the season's record, the money and the fans (an arrow for what your last
     // game won or lost them); v285: their loyalty and the club's global presence, in place of the seats
-    // (v345: under the club's name, its division, its place in it and the season's record -- said shorter, if it's short
+    // (v347: under the club's name, its division, its place in it and the season's record -- said shorter, if it's short
     // of room: cpFitStats)
     { const F=mgForm(d,999), n=k=>F.filter(x=>x===k).length, me=document.getElementById('chMeta'), lg=MG_LEAGUE[d.tier], pos=ordinal(mgPos(d)), rec=F.length?n('W')+'W '+n('D')+'D '+n('L')+'L':'';
       me.dataset.long=lg+' · '+pos+(rec?' · '+rec:''); me.dataset.mid=lg+' · '+pos; me.dataset.short=lg; me.textContent=me.dataset.long; }
@@ -26811,7 +26811,7 @@
       el.classList.toggle('unbuilt',!L&&!lock); el.classList.toggle('locked',lock); if(pc) pc.innerHTML=!L&&!lock?kPrice(bldCost(id,1)):''; hubBldIc(el,lock?'lock':!L?'upgrade':null);
       { const bn=el.querySelector('.bn'); if(bn) bn.dataset.sub=lock?'needs clubhouse '+need:''; }   // (v153: under its name, what it waits for -- the lock and a number, "2", read as a building at level 2)
       el.setAttribute('aria-label',BLD_NAME[id]+(lock?': needs '+CLUB_LV[need].n.toLowerCase()+' (clubhouse '+need+')':!L?': '+money(bldCost(id,1))+' to build':'')); }
-    for(const el of document.querySelectorAll('#cpTags .bldg')){ const id=el.dataset.bldg, L=id==='market'?0:lvOf(d,id), t=el.querySelector('.tLv'); if(t) t.textContent=L?String(L):''; }   // (v345: each building's level on its tag)
+    for(const el of document.querySelectorAll('#cpTags .bldg')){ const id=el.dataset.bldg, L=id==='market'?0:lvOf(d,id), t=el.querySelector('.tLv'); if(t) t.textContent=L?String(L):''; }   // (v347: each building's level on its tag)
     { const el=document.querySelector('#cpTags [data-bldg="club"]');   // (v262: the clubhouse's button plain -- no bar, no count, no next price on it)
       if(el){ const pg=el.querySelector('.bProg'); if(pg) pg.remove(); el.classList.remove('nextUp'); const bn=el.querySelector('.bn'); if(bn) bn.dataset.sub=''; el.setAttribute('aria-label','the clubhouse'); } }
     // the week's button: on a Monday, on to the matchday (or the next week); on a matchday's morning, play it or simulate it
@@ -26948,7 +26948,7 @@
         if(t&&t[2]==null){ const home=t[0]===d.clubId; out.push({t:K.short+' '+K.rs[c[1]], w:K.name+' · '+K.rounds[c[1]], home, opp:home?t[1]:t[0], cup:true}); } } }
     for(const F of out) F.derby=isDerby(d,F.opp);
     return out; }
-  // (v345) the news' button: how many have come in since you last read it; over the week's button, the game to come --
+  // (v347) the news' button: how many have come in since you last read it; over the week's button, the game to come --
   // their crest, what it is (the league's week, or the cup's round) and where
   function hubBoxes(d){ const un=newsUnread(d), nn=document.getElementById('chNewsN'); if(nn) nn.textContent=un?(un>9?'9+':String(un)):'';
     const F=hubFixtures(d,1), g=mgNextGame(d), el=document.getElementById('chNextB'); if(!el) return;
@@ -26960,7 +26960,7 @@
     b.classList.toggle('none',!n); b.classList.toggle('fresh',!!n&&!!d.pile&&!d.pile.opened);   // (v244: always in the campus's corner, as DECORATE was)
     if(String(n)!==nEl.textContent){ nEl.textContent=n||''; if(n&&(MGUI.pileKey!==key||n>(MGUI.pileN||0))){ nEl.classList.remove('pop'); void nEl.offsetWidth; nEl.classList.add('pop'); } }
     MGUI.pileKey=key; MGUI.pileN=n; }
-  // ---- THE TOWN VIEW (v345): the town over the whole screen, the camera on its buildings -- as close as lets them all be
+  // ---- THE TOWN VIEW (v347): the town over the whole screen, the camera on its buildings -- as close as lets them all be
   // seen between the top's bar and the foot (no closer than 3x), in whole screen pixels where there are two or three to
   // a pixel -- and dragged to look round, as far as the town goes. Each building's tag sits over it, the same size
   // however close the camera is; tapping a building, or its tag, goes in with the camera closing on it, and coming back
@@ -27058,7 +27058,7 @@
   function cpGo(id){ const d=CAREER&&CAREER.data; if(CPV.busy||!d||!MG_BLDGS[id]) return; if(id==='club') curTab.club='Clubhouse';   // (v323: the building itself)
     document.querySelectorAll('#careerHub [data-bldg]').forEach(e=>e.classList.toggle('sel',e.dataset.bldg===id));
     const v=document.getElementById('cpView'), box=TOWN.ready?TOWN.boxes(townOf(d))[id]:null;
-    if(cpStill()||!box||!v||!v.clientWidth){ openBuilding(id); return; }
+    if(cpStill()||!box||!v||!v.clientWidth||(id==='market'&&!lvOf(d,'market'))){ openBuilding(id); return; }   // (the transfers not bought: your phone, so no flying in)
     const vw=v.clientWidth, vh=v.clientHeight, [bx,by,bw,bh]=box, z=Math.max(CPV.s*1.4,Math.min(CPV.s*2.6,0.62*vw/bw,0.62*vh/bh));
     const [tx,ty]=cpKeep(v,z,vw/2-(bx+bw/2)*z,vh/2-(by+bh/2)*z+16);
     CPV.busy=true; CPV.zoomed={id}; cpWorld(true,z,tx,ty);
@@ -27079,7 +27079,7 @@
   function mgMigrate(d){ careerTo7(d); careerTo8(d);   // (v124: a career saved with seven outfielders gets its eighth before anything reads its side)
     for(const c of Object.values((d.world&&d.world.clubs)||{})) if(c&&c.crest) crestNorm(c.crest);   // (v332: the crest's emblem in the list of six; v333: the crest a crest of the master sheet's)
     fanMigrate(d);   // (v281: the fans' three numbers)
-    decoGrid(d);   // (v345: the decorations on the town's grid)
+    decoGrid(d);   // (v347: the decorations on the town's grid)
     if(!flLog(d).p.length) flPoint(d);   // (v323: the fans' record starts here)
     d.listed=d.listed||{}; d.offers=d.offers||[]; d.kn=d.kn||{}; for(const id in d.scouted||{}) d.kn[id]=Math.max(d.kn[id]||0,1); delete d.scouted; d.rec=d.rec||{};
     for(const c of d.staff||[]){ if(c.k==='tac') c.k='def'; coachSpec(c); }   // (the coaches as they are now: see THE STAFF)
@@ -27372,9 +27372,9 @@
     if(k==='next'){ const a=hubWeekAct(d); if(!a) return; hubMenuClose(); mgAct(a,{}); return; }
     if(k==='add'){ const v=+b.dataset.v; if(!(v>0)) return; d.budget=(d.budget||0)+v; ledg(d,'shop',v); mgSave(d); renderHub(); hubMenuPaint(); } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('hubMenu').classList.contains('on')){ e.stopPropagation(); hubMenuClose(); } },true);
-  // THE DAY'S END (NEXT DAY; v345): the town darkens, its windows and floodlights come on, and the day comes back -- about
+  // THE DAY'S END (NEXT DAY; v347): the town darkens, its windows and floodlights come on, and the day comes back -- about
   // three seconds, a tap ends it, and for a player whose system asks for less motion it doesn't play. The day has
-  // already turned when it starts; f is called as it ends (v244-v344: the sun and the moon over the stadium)
+  // already turned when it starts; f is called as it ends (v244-v346: the sun and the moon over the stadium)
   function dayScene(d,f){ const el=document.getElementById('cpDay'), tx=document.getElementById('cpDayT'), hub=document.getElementById('careerHub');
     if(!el||!tx||cpStill()||!TOWN.ready||!hub.classList.contains('show')){ f(); return; }
     const DUR=2800; let t0=0, raf=0, done=false, said=false;

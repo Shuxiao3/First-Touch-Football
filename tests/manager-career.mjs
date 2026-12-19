@@ -15,7 +15,7 @@
 // physio against the best); WHO YOU TAKE, Gameplan's Team sheet (v311; Selection's list before: a bar dragged onto the nine, or off it, changes
 // places; on the bench or in the rest it goes in where it's put, the others moving along); the physio's level shows in
 // a match (half-time, tiring) and a simulated one; decorations bought one at a
-// time and put down anywhere free, moved, put away. Last, THE TOWN (the hub, v345): drawn as the club has it -- the stadium
+// time and put down anywhere free, moved, put away. Last, THE TOWN (the hub, v347): drawn as the club has it -- the stadium
 // as built, its name, the clubhouse at its level with your crest and letters, each building or its plot, the
 // decorations where they were put -- a building tapped on it opens with the camera going in on it and comes back out
 // the same way; TRANSFERS is on your phone (straight in); NEXT WEEK brings the night down on it (a tap ends it).
@@ -140,7 +140,7 @@ ok(JSON.stringify(d.lv) === '{"club":1,"train":1,"physio":0,"market":0,"scouting
   'a new career: the shed, the training pitch, nothing else built, nothing bought, no academy, so no youngsters');
 for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy']){   // (v274: GAMEPLAN, FINANCES gone)   // (v263: STAFF and FINANCES on the rail; v269: SQUAD in STAFF's place)
   await page.click(`#careerHub [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
-  const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent)), chip = await page.textContent(`#careerHub [data-bldg="${b}"] .bPrice`);
+  const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent));
   if(b === 'market'){ const sect = await page.textContent('#bpBody .clName'), body = await page.$eval('#bpBody .clChip', e => e.textContent + ' ' + e.dataset.xpl);   // (v173: its state a chip, the words a tap on it)
     ok(!tabs.length && sect === 'YOUR PHONE' && /^NOT YET /.test(body) && /hasn’t rung yet: it will when the transfer window opens/.test(body) && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#careerHub [data-bldg="${b}"]`, e => e.classList.contains('locked')),
       'market: your phone, not for sale -- it hasn\'t rung yet (locked in the menu)'); }
@@ -506,7 +506,7 @@ const left = await page.evaluate(() => ({ on: __MG.PLACE.on, cls: document.getEl
 ok(!left.on && !left.cls && left.panel && left.n === 0 && left.budget === b0, 'Escape while one is being put down: left, nothing paid, back in the shop');
 await page.click('#bpBody [data-mg="dbuy"][data-id="oak"]'); await page.waitForTimeout(150);
 const placing = await page.evaluate(() => ({ on: __MG.PLACE.on, k: __MG.PLACE.k, ok: __MG.PLACE.ok, bar: document.getElementById('cpPlace').textContent, cls: document.getElementById('careerHub').classList.contains('placing'), panel: document.getElementById('bldgPanel').classList.contains('show') }));
-// drag it onto the clubhouse (red: it can't go there), then onto a free square of lawn (green) -- v345: squares on the town's grid
+// drag it onto the clubhouse (red: it can't go there), then onto a free square of lawn (green) -- v347: squares on the town's grid
 const toScreen = (x, y) => page.evaluate(([x, y]) => { const v = document.getElementById('cpView').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform); return [v.left + m.e + x * m.a, v.top + m.f + y * m.a]; }, [x, y]);
 // (where on the screen to hold it, and where to let go for it to sit on (gx, gy): it keeps where it was held)
 const grip = await page.evaluate(() => { const T = __MG.TOWN, P = __MG.PLACE, D = T.meta.deco[P.k], [x, y] = T.P(P.gx, P.gy), at = [x + D.at[0] + D.s[2] / 2, y + D.at[1] + D.s[3] - 3], t = T.tileAt(at[0], at[1]);
@@ -539,9 +539,9 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, TM = M.TOWN.meta, sq = 
   const fresh = JSON.parse(JSON.stringify(d)); fresh.deco = [{ k: 'pine', x: 120, y: 200 }, { k: 'oak', gx: o.gx, gy: o.gy }]; fresh.store = {}; M.mgMigrate(fresh);
   return { onIt, inStad, onPlot, offEdge, onOak, room: M.decoMakeRoom(d), old: [fresh.deco.length, fresh.deco[0].gx === o.gx, fresh.store.pine || 0] }; });
 ok(!r.onIt && !r.inStad && !r.onPlot && !r.offEdge && !r.onOak && r.room === 0 && r.old.join() === '1,true,1',
-  'nothing goes down on a building, in the stadium, on a plot kept for one, off the edge or on another decoration (so nothing is ever in a new building\'s way); a decoration put down on the old campus (v344) goes into store to be put out again (' + JSON.stringify(r) + ')');
+  'nothing goes down on a building, in the stadium, on a plot kept for one, off the edge or on another decoration (so nothing is ever in a new building\'s way); a decoration put down on the old campus (v346) goes into store to be put out again (' + JSON.stringify(r) + ')');
 
-// --- THE TOWN (v345; the campus before): the hub draws the club as it is -- its stadium at its level with its name, the
+// --- THE TOWN (v347; the campus before): the hub draws the club as it is -- its stadium at its level with its name, the
 // clubhouse at its level with your crest, each building or its plot (or a padlock), the decorations, the club's colours --
 // and draws it again as it's built up; a building tapped in the town lights its tag, the camera goes in on it with its name
 // over it, it opens, and back out the camera comes back out ------------------------------------------------------------
@@ -567,8 +567,8 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, T = M.TOWN, TM = T.meta
   M.mgSave(d); return out; });
 info('the town: ' + JSON.stringify(r));
 ok(r.asClub && r.named && r.crested && r.coloured && r.levels === 5, 'the town is the club\'s: its stadium at level ' + r.lvl + ' with ' + r.name + ' on its gate, its crest on the clubhouse, its colours; each level of the stadium its own');
-ok(/^sb1\b/.test(r.pieces) && /club1,train1,market0,lock_physio,lock_scouting,lock_academy$/.test(r.pieces) && /club2,train1,market0,plot_physio,plot_scouting,lock_academy$/.test(r.pieces2) && /club4,train1,market0,physio1,scouting1,academy1$/.test(r.pieces4),
-  'what stands in it: the stadium, the shed, the training pitch, the shut market and three padlocked plots; at the cabin the physio\'s and the scouts\' plots open; every building once it\'s up (' + r.pieces2 + ')');
+ok(/^sb1\b/.test(r.pieces) && /club1,train1,market0,lock_physio,lock_scouting,lock_academy$/.test(r.pieces) && /club2,train2,market0,plot_physio,plot_scouting,lock_academy$/.test(r.pieces2) && /club4,train4,market0,physio1,scouting1,academy1$/.test(r.pieces4),
+  'what stands in it: the stadium, the shed, the training pitch, the shut market and three padlocked plots; at the cabin the physio\'s and the scouts\' plots open and the training ground grows with it; every building once it\'s up (' + r.pieces2 + ')');
 ok(r.club2 && r.clubs === 4 && r.decoDrawn && r.night, 'the cabin drawn as soon as you move in; four clubhouses, each its own; a decoration where it was put; the town at night its own');
 ok(r.up === null && r.rebuilt, 'the stadium built up a level, drawn again at once');
 { const tf = () => page.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform); return [m.a, m.e, m.f]; });
@@ -590,7 +590,7 @@ ok(r.up === null && r.rebuilt, 'the stadium built up a level, drawn again at onc
   ok(panned.moved && !panned.open, 'a drag in the town looks round it (the camera moves), and opens nothing');
   ok(phone.open && phone.title === 'TRANSFERS' && phone.still, 'TRANSFERS: on your phone, open at once, the camera not moving'); }
 
-// --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) brings night down on the town (v345; the sun set
+// --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) brings night down on the town (v347; the sun set
 // behind the stadium over the campus before) and lifts it again, the dock waiting; it ends by itself, a tap ends it sooner, and it doesn't play
 // for a player who asks for less motion (in pre-season here: each press a week) -------------------------------------------
 const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 1; d.wday = 'mon'; __MG.mgSave(d); __MG.renderHub(); });
@@ -613,7 +613,7 @@ await pre(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.cl
 const still = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
 info('the day\'s end: ' + JSON.stringify({ scene, after, tapped, twice, escd, still }));
 ok(scene.on && scene.dark < 0.85 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 2 OF 3 · MONDAY' && after.menu !== 'none',
-  'NEXT WEEK: the week turns, night falls on the town and lifts again (v345: its lights on; at ' + Math.round(scene.dark * 100) + '% of the day\'s light part way), the dock waiting; then ' + after.label + ', and it\'s gone');
+  'NEXT WEEK: the week turns, night falls on the town and lifts again (v347: its lights on; at ' + Math.round(scene.dark * 100) + '% of the day\'s light part way), the dock waiting; then ' + after.label + ', and it\'s gone');
 ok(!tapped.on && tapped.wk === 2 && twice === 3 && !escd.on && escd.wk === 3 && escd.hub && !still.on && still.wk === 4,
   'a tap ends it at once; NEXT WEEK again while it plays does nothing, Escape ends it (still in the town); with less motion asked for, it doesn\'t play (the week still turns)');
 

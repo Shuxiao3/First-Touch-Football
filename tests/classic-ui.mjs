@@ -225,9 +225,9 @@ for(const [w, h] of SIZES){
   await page.tap('#mgrMaker [data-mm="cancel"]'); await page.waitForTimeout(200);
   await newCareer(page);
   await check('hub', ['#chBottom button', '.twDock .twRound', '.chMenuBtn', '#cpStats', '#cpView', '.chId', '.chNext .chNgS', '.chOver .chKv']);
-  { // (v345) THE HUB AS THE TOWN: the town covers the screen (no gap at any edge) at whole pixels; the stadium's and the
+  { // (v347) THE HUB AS THE TOWN: the town covers the screen (no gap at any edge) at whole pixels; the stadium's and the
     // clubhouse's tags in view between the top bar and the foot; the week whole; the club, its pills and the menu in a row
-    // up top; the dock and the week's button side by side along the foot (v244-v344: the campus in its box, the menu down a side)
+    // up top; the dock and the week's button side by side along the foot (v244-v346: the campus in its box, the menu down a side)
     await page.waitForTimeout(150);
     const c = await page.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), v = R('#cpView'), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform),
       ph = document.getElementById('chPhase'), rg = document.createRange(); rg.selectNodeContents(ph);
@@ -237,7 +237,7 @@ for(const [w, h] of SIZES){
         week: rg.getBoundingClientRect().width <= ph.getBoundingClientRect().width + 0.05, phase: ph.textContent,
         bar: id.right <= st.left + 1 && st.right <= mn.left + 1 && Math.abs(st.top - id.top) < 12, foot: dk.right <= go.left + 1 && dk.left >= 0 && go.right <= innerWidth }; });
     const good = c.cover && c.whole && c.tags && c.week && c.bar && c.foot;
-    ok(good, w + 'x' + h + ': the hub as the town (v345) -- the town covers the screen (x' + c.s + ') at whole pixels, the stadium\'s and the clubhouse\'s tags in view between the top bar and the foot, the week whole ("' + c.phase + '"), the club, the pills and the menu in a row up top, the dock and the week\'s button side by side along the foot' + (good ? '' : ' -- ' + JSON.stringify(c)));
+    ok(good, w + 'x' + h + ': the hub as the town (v347) -- the town covers the screen (x' + c.s + ') at whole pixels, the stadium\'s and the clubhouse\'s tags in view between the top bar and the foot, the week whole ("' + c.phase + '"), the club, the pills and the menu in a row up top, the dock and the week\'s button side by side along the foot' + (good ? '' : ' -- ' + JSON.stringify(c)));
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once; NEXT DAY's sunset is manager-career.mjs's)
   const audit = [];   // (v177, the handoff's J1: no sentence longer than a label on a building's screen, by default -- its words a tap away)
@@ -292,18 +292,18 @@ for(const [w, h] of SIZES){
   if(w === 844 && h === 390) ok(!audit.length, 'J1\'s audit: no building\'s screen, any tab (and the town hall, THE CLUB, v263, and the SQUAD, v269), shows a sentence longer than a label by default (48 characters; the news excepted)' + (audit.length ? ' -- ' + audit.slice(0, 4).join(' | ') : ''));
   { // (v343) NO FOOTER: the grass along the career's foot (v225) is gone, and the campus and every building run down to the
     // safe line instead: 21 px up at 393 high, 8 px at the least (372 px down at 390 high; 8 px above the foot on a shorter screen)
-    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.twDock', '.twGo'] : ['#bldgPanel .bpInner'];   // (v345: the town's dock and the week's button)
+    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.twDock', '.twGo'] : ['#bldgPanel .bpInner'];   // (v347: the town's dock and the week's button)
       return Math.max(...page.map(s => document.querySelector(s).getBoundingClientRect().bottom)); }, sel);
     const want = h - Math.max(8, h - 372), feet = await page.evaluate(() => document.querySelectorAll('.cfFoot').length);
     const hubL = await low('#careerHub');
     await page.tap('#careerHub [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100); const bldL = await low('#bldgPanel');
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
-    ok(feet === 0 && footOnTitle === 0 && Math.abs(hubL - want) < 1.5 && Math.abs(bldL - want) < 1.5, w + 'x' + h + ': no grass along the foot (v343): the town's foot ends at '
+    ok(feet === 0 && footOnTitle === 0 && Math.abs(hubL - want) < 1.5 && Math.abs(bldL - want) < 1.5, w + 'x' + h + ': no grass along the foot (v343): the town\'s foot ends at '
       + Math.round(hubL) + ' px and the Clubhouse at ' + Math.round(bldL) + ' px, on the safe line (' + want + ' px)'); }
   if(w === 844 && h === 390){   // (v220) THE CAREER BACK IN THE PIXEL KIT: Fulltime 9's look (v206) and its type (v207) taken off the hub and the Tactics
     const hub = await page.evaluate(() => { const q = s => document.querySelector(s), fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
       const hex = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), n = parseInt(hex.slice(1), 16);
-      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub > #chBottom'), strip: !!q('.chTop #cpStats'),
+      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub .twGo #chBottom'), strip: !!q('.chTop #cpStats'),
         font: fam(q('#chClub')), bg: getComputedStyle(q('#careerHub')).backgroundColor, want: 'rgb(' + (n >> 16) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')',
         roboto: [...document.fonts].some(f => /Roboto/.test(f.family)) }; });
     await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)
@@ -315,7 +315,7 @@ for(const [w, h] of SIZES){
         faces: T.filter(e => e.querySelector('.shMan img.shBody')).length, figs: document.querySelectorAll('#bpBody .ptkFig, #bpBody .tpV').length, font: getComputedStyle(document.getElementById('bpTitle')).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
     ok(!hub.ft && hub.crest && hub.week && hub.strip && hub.font === 'Roboto Condensed' && hub.bg === hub.want && hub.roboto,
-      'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest, the club and the week in the top bar, the week\'s button beside it; its words in Roboto Condensed (v224)');
+      'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest and the club in the top bar (v347: the coins beside them, the week\'s button at the foot); its words in Roboto Condensed (v224)' + (hub.week ? '' : ' -- ' + JSON.stringify(hub)));
     ok(tac.below && tac.side && tac.faces === 9 && !tac.figs && tac.font === 'Roboto Condensed',
       'the Team sheet as a pitch (v312; three columns v311, the Tactics\' big pitch v226-v310): seen from the touchline, the keeper on the left and the eight beyond him, each shown by his face (' + tac.faces + '); the squad down the right (v322; the dock under it v313-v321), the men alone, and under the pitch WITH BALL / WITHOUT and the plan\'s chips (v322; v315-v321 on TACTICS alone); the title in Roboto Condensed (v224)');
   }

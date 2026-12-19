@@ -39,14 +39,14 @@ const back = async () => { await page.click('#bldgPanel .bpTopBack'); await page
 const badges = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#careerHub [data-bldg]')].map(b => { const g = b.querySelector('.bBadge');
   return [b.dataset.bldg, g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : '']; })));
 
-// --- THE TOWN'S BUTTONS (v345: a tag over each building in the town, SQUAD and GAMEPLAN in the dock; v153-v344 a rail) ------
+// --- THE TOWN'S BUTTONS (v347: a tag over each building in the town, SQUAD and GAMEPLAN in the dock; v153-v346 a rail) ------
 const R = await page.$$eval('#careerHub [data-bldg]', ns => { const r = ns.map(n => n.getBoundingClientRect()), tags = r.slice(0, 7);
   return { ids: ns.map(n => n.dataset.bldg).join(), names: ns.map(n => (n.querySelector('.bn, .twWord') || n).textContent.trim()).join(), hs: r.map(b => Math.round(b.height)),
     apart: tags.every((b, i) => tags.every((c, j) => j <= i || b.right <= c.left + 2 || c.right <= b.left + 2 || b.bottom <= c.top + 2 || c.bottom <= b.top + 2)),
     low: r.every(b => b.bottom <= innerHeight && b.top >= 0 && b.left >= 0 && b.right <= innerWidth) }; });
 info('the town\'s buttons: ' + JSON.stringify(R));
 ok(R.ids === 'stadium,club,market,train,physio,scouting,academy,squad,plan' && R.names === 'STADIUM,CLUBHOUSE,TRANSFERS,TRAINING,PHYSIO,SCOUTS,ACADEMY,SQUAD,GAMEPLAN' && R.hs.every(h => h >= 22) && R.apart && R.low,
-  'the town: a tag over the STADIUM, the CLUBHOUSE, TRANSFERS, TRAINING, the PHYSIO, the SCOUTS and the ACADEMY, none on another, and SQUAD and GAMEPLAN in the dock -- nine buttons, all on the screen (v345; the rail before)');
+  'the town: a tag over the STADIUM, the CLUBHOUSE, TRANSFERS, TRAINING, the PHYSIO, the SCOUTS and the ACADEMY, none on another, and SQUAD and GAMEPLAN in the dock -- nine buttons, all on the screen (v347; the rail before)');
 let B = await badges();
 ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: nothing counted on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
 
@@ -126,15 +126,15 @@ await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeo
 const lg = !!(await page.$('#bpBody .lgBox'));
 ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s FIXTURES box: Fixtures (' + fx + ' games) and the League, a page of their own');
 await back();
-// (v285) the hub's figures: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place (v345: a coin each
+// (v285) the hub's figures: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place (v347: a coin each
 // up top -- funds, fans, loyalty, presence -- the league position and the record under the club's name)
 const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chOver .chKv')], me=document.getElementById('chMeta'); return { rows: R.map(e=>e.getAttribute('aria-label')).join(','),
   loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap'), meta: me.dataset.long || '' }; })()`);
 ok(ov.rows === 'funds,fans,loyalty,global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap && /\d(st|nd|rd|th)\b/.test(ov.meta),
-  'the hub\'s figures (v345: a coin each up top): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' after the funds and the fans, the club\'s own, no Capacity; the place and the record under the name (' + ov.meta + ')');
+  'the hub\'s figures (v347: a coin each up top): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' after the funds and the fans, the club\'s own, no Capacity; the place and the record under the name (' + ov.meta + ')');
 p = await box('#careerHub .chId');
 const wells = await page.$$eval('#bpBody .clTpl .tplWell', ns => ns.map(n => n.textContent).join(' | '));
-ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s club (its crest and name, v345; CLUB OVERVIEW before): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
+ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s club (its crest and name, v347; CLUB OVERVIEW before): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
 await back();
 
 // --- DECORATE IN THE TOWN ------------------------------------------------------------------------------------------------------

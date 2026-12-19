@@ -653,6 +653,22 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **YOUR CLUB AS A TOWN (v347).** The career's home is now your club's grounds as a little town in the woods, seen from
+  above at an angle and drawn from scratch in new pixel art. Every building stands on its own plot: the stadium (built
+  stand by stand as you build it, in your colours, its name over the gate), the clubhouse with your crest on it (the
+  shed, the cabin, then bigger at each level), the transfer office, the training ground, the physio, the scouts' house
+  and the academy. One you haven't built is a dug plot, roped off while it waits for its clubhouse. A tag over each
+  building gives its name and level (a padlock and what it needs while it's locked); tap the tag or the building and
+  the camera moves in on it before its page opens (TRANSFERS opens at once while it's still your phone). Drag the town
+  to look around. Up top are your crest and club, then your money, fans, loyalty (a heart) and global presence (a
+  globe) as coins, each a tap from the Club overview, and the menu. Along the foot sit SQUAD, GAMEPLAN, PAPERS, NEWS,
+  LEAGUE and DECORATE as round buttons, with the next match, the day and NEXT WEEK on the right. Every screen opens as
+  it did, and a building's back button reads TOWN. When the week moves on, night falls on the town for a moment: its
+  windows and floodlights come on, then the day comes back (a tap skips it, and it doesn't play if your phone asks for
+  less motion). Decorations go down on the town's squares of lawn: drag one, green where it fits and red where it
+  doesn't (on a building or its plot, the stadium's gate or another decoration), then PUT IT HERE; MOVE THEM on
+  DECORATE picks up one that's out. A save from before this puts its decorations in store, with a line in the news, to
+  be put out again. Each building's page shows the town's own picture of it.
 - **THE STICK AS IT WAS (v346).** The move stick is back to v338-v344: the dashed ring 40 px from where your thumb
   lands, a walk inside it, his run building up past it to full speed where the knob stops, and a sprint past the outer
   ring. v345's change is undone.
@@ -4778,6 +4794,26 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v347: the club town replaces the campus.** THE TOWN: TOWN_ART (four data URLs: ground, front, sprites, lights) and
+  TOWN_META (world 620 x 344, grid GN 31 of 16 x 8 diamonds from OX, OY; plots, every piece's place, deco footprints,
+  crest and sign spots), written by tools/town/make_town.py --embed-classic (iso.py its drawing kit, preview.py puts the
+  town together off the game, as TOWN.draw does). TOWN.draw(cv, o) paints o = townOf(d) (levels, stadium stands from
+  stadKeys, the club's colours over the magenta and cyan keys, crest, ground name, deco, ghost, grid, night 0 to 1);
+  TOWN.boxes / hit / tileAt / P / preview / whenReady. #careerHub: #cpView > #cpWorld (canvas + #cpTags, a .bldg per
+  building with .tLv) under .chTop (chId, #cpStats coins, menu), .twDock (squad, plan, papers, news, fixtures, decor) and
+  .twGo (chNextB, chPhase, chBottom). CPV {s, tx, ty, busy, zoomed}: cpFit scales TOWN_CORE to fit (whole device pixels,
+  never under cover, so the woods reach every edge), cpKeep clamps a pan, pointer drag pans, a tap hits TOWN.hit;
+  cpGo zooms (z 1.4 to 2.6 of s, 300 ms, #cpTag over it) then openBuilding (the market at level 0 opens at once),
+  cpBack on hideBldg. dayScene replaces the
+  sun and moon: cpPaint's night sin-ramped over 2.8 s, the phase label at 0.4, a tap ends it, skipped under reduced
+  motion. Decorations: {k, gx, gy} on the grid (decoFoot, decoFree off plots, DECO_BLOCK and others, decoSpot the
+  nearest free square from viewMid); PLACE {on, k, gx, gy, ok, buy, move, idx} with the #cpPlace bar (PUT IT HERE,
+  PUT AWAY, ✕, DONE), drag by the piece only; decoGrid (mgMigrate) stores pre-v347 pixel decorations and says so in the
+  news. bldPic is TOWN.preview of the building. The back button reads TOWN. Tests: every hub selector moved to
+  #careerHub [data-bldg] and the dock; classic-ui (the town covers the screen at whole pixels, the foot on the safe
+  line), manager-career (decorations on the grid, the town as the club has it, the day's end), manager-pages (the
+  tags and the dock), manager-select (the clubhouse tag). The v345 and v346 notes below call it set aside; it is back
+  here unchanged on v346's stick.
 - **v346: v345 undone.** padDrag, #pad .walkRing and classic-stickwalk as v344 had them (PAD_WALK_TO 40, the ramp
   from PAD_WALK_TOP to his full run at PAD_RUN_AT, no padRunOn). The club town stays set aside.
 - **v345: full run past the dashed ring; the walk zone 30 px.** padDrag: PAD_WALK_TO 40 -> 30, and past it padK is 1 at
