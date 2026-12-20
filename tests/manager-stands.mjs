@@ -80,20 +80,20 @@ const SP_WORD = { N: 'NORTH', S: 'SOUTH', E: 'EAST', W: 'WEST', C: 'CORNER', G: 
 await open_('stadium'); await tab('Ground');
 let a = await look(), s = await st();
 info('the bleachers: ' + JSON.stringify({ a, next: s.next }));
-ok(a.tab === 'Ground' && a.chip === 'LEVEL 1 · 900 SEATS' && a.stands === 'n:built w:lock e:lock s:open' && a.corners === 'nw:none ne:open sw:none se:open'
-   && a.blk.n === 'NORTH BLEACHERS|900 SEATS' && a.blk.s === 'SOUTH BLEACHERS|$150K' && a.blk.ne === 'N. EXTENSION|$90K' && a.blk.se === 'S. EXTENSION|$90K'
+ok(a.tab === 'Ground' && a.chip === 'LEVEL 1 · 1,500 SEATS' && a.stands === 'n:built w:lock e:lock s:open' && a.corners === 'nw:none ne:open sw:none se:open'
+   && a.blk.n === 'NORTH BLEACHERS|1,500 SEATS' && a.blk.s === 'SOUTH BLEACHERS|$75K' && a.blk.ne === 'N. EXTENSION|$45K' && a.blk.se === 'S. EXTENSION|$45K'
    && a.lockWhy.w === 'West Stand comes with the four stands (level 2).' && a.lockWhy.e === 'East Stand comes with the four stands (level 2).'
-   && a.ads === 'an:built:2 FREE / as:open:AD BOARD · $50K' && s.next === 3600,
-  'GROUND (v353): LEVEL 1 · 900 SEATS by the title; the ground from above -- the North bleachers built (900 seats), the South to build ($150K), the North and South extensions ($90K) at the corners, the East and West locked till the four stands; the North\'s ad board, two places FREE (v349: two to a board), one to build on the South; the four stands would seat 3,600');
-ok(a.lit === 's' && a.part && a.part.name === 'South bleachers' && a.part.chips === '+900 SEATS,NEEDED' && a.part.btn === 'BUILD · $150K' && a.part.xpl === 'South bleachers: 900 more seats. The next level needs it built.'
-   && a.hd === 'LEVEL 2 · 4 STANDS|0/3' && a.parts.join(' / ') === 'South bleachers $150K * / North extension $90K / South extension $90K / An ad board on the South bleachers $50K opt'
-   && a.go === 'LEVEL UP · $500K off' && a.goWhy === 'First build 3 more parts: the South bleachers and the North extension and the rest.',
-  'the first NEEDED part picked and lit: the South bleachers, +900 SEATS, NEEDED, BUILD · $150K; the level card: LEVEL 2 · 4 STANDS, 0 of the 3 it needs, the NEEDED first, then the board; LEVEL UP greyed till the three are built (' + a.goWhy + ')');
+   && a.ads === 'an:built:2 FREE / as:open:AD BOARD · $25K' && s.next === 3600,
+  'GROUND (v353): LEVEL 1 · 1,500 SEATS by the title (v354: 900 before); the ground from above -- the North bleachers built (1,500 seats), the South to build ($75K), the North and South extensions ($45K) at the corners, the East and West locked till the four stands; the North\'s ad board, two places FREE (v349: two to a board), one to build on the South; the four stands would seat 3,600');
+ok(a.lit === 's' && a.part && a.part.name === 'South bleachers' && a.part.chips === '+900 SEATS,NEEDED' && a.part.btn === 'BUILD · $75K' && a.part.xpl === 'South bleachers: 900 more seats. The next level needs it built.'
+   && a.hd === 'LEVEL 2 · 4 STANDS|0/3' && a.parts.join(' / ') === 'South bleachers $75K * / North extension $45K / South extension $45K / An ad board on the South bleachers $25K opt'
+   && a.go === 'LEVEL UP · $250K off' && a.goWhy === 'First build 3 more parts: the South bleachers and the North extension and the rest.',
+  'the first NEEDED part picked and lit: the South bleachers, +900 SEATS, NEEDED, BUILD · $75K; the level card: LEVEL 2 · 4 STANDS, 0 of the 3 it needs, the NEEDED first, then the board; LEVEL UP greyed till the three are built (' + a.goWhy + ')');
 await pick('S1x'); const sx = (await look()).part;
 await pick('S1b'); const sb = (await look()).part;
 info('the South\'s extension and board: ' + JSON.stringify({ sx, sb }));
-ok(sx.name === 'South extension' && sx.btn === 'BUILD · $90K off' && sx.why === 'Build the South Bleachers first.' && sb.name === 'An ad board on the South bleachers' && sb.chips === '+1 BOARD' && sb.btn === 'BUILD · $50K off' && sb.why === 'Build the South Bleachers first.',
-  'the South\'s extension ($90K) and its board ($50K) greyed till it\'s built: "Build the South Bleachers first."');
+ok(sx.name === 'South extension' && sx.btn === 'BUILD · $45K off' && sx.why === 'Build the South Bleachers first.' && sb.name === 'An ad board on the South bleachers' && sb.chips === '+1 BOARD' && sb.btn === 'BUILD · $25K off' && sb.why === 'Build the South Bleachers first.',
+  'the South\'s extension ($45K) and its board ($25K) greyed till it\'s built: "Build the South Bleachers first."');
 
 // --- A STAND TAPPED: its next part; a part bought -----------------------------------------------------------------------------
 await tap('#bpBody .laGround .laSt.n');
@@ -101,12 +101,12 @@ a = await look(); const n0 = a;
 await build('N1x');
 s = await st(); a = await look();
 info('the North extension: ' + JSON.stringify({ n0: { lit: n0.lit, part: n0.part }, s, a: { chip: a.chip, blk: a.blk.n, corners: a.corners, part: a.part, hd: a.hd, parts: a.parts } }));
-ok(n0.lit === 'n ne' && n0.part.name === 'North extension' && n0.part.chips === '+300 SEATS,NEEDED' && n0.part.btn === 'BUILD · $90K' && n0.parts[1] === 'North extension $90K *',
-  'the North bleachers tapped: its next part in the card, the North extension (+300 SEATS, NEEDED, BUILD · $90K), lit on the drawing and the level card');
-ok(s.budget === 1910000 && s.cap === 1200 && s.bld === -90000 && s.news === 'Stand Town build the North extension at Stand Park: 300 more seats, room for 1,200.'
-   && a.chip === 'LEVEL 1 · 1,200 SEATS' && a.blk.n === 'NORTH BLEACHERS|1,200 SEATS' && a.corners === 'nw:none ne:none sw:none se:open'
+ok(n0.lit === 'n ne' && n0.part.name === 'North extension' && n0.part.chips === '+300 SEATS,NEEDED' && n0.part.btn === 'BUILD · $45K' && n0.parts[1] === 'North extension $45K *',
+  'the North bleachers tapped: its next part in the card, the North extension (+300 SEATS, NEEDED, BUILD · $45K), lit on the drawing and the level card');
+ok(s.budget === 1955000 && s.cap === 1800 && s.bld === -45000 && s.news === 'Stand Town build the North extension at Stand Park: 300 more seats, room for 1,800.'
+   && a.chip === 'LEVEL 1 · 1,800 SEATS' && a.blk.n === 'NORTH BLEACHERS|1,800 SEATS' && a.corners === 'nw:none ne:none sw:none se:open'
    && a.part.name === 'North extension' && a.part.chips === '+300 SEATS,BUILT' && a.part.btn === 'BUILT off' && a.hd === 'LEVEL 2 · 4 STANDS|1/3' && a.parts.includes('✓ North extension BUILT *'),
-  'BUILD: the North extension, $90,000, 300 seats more (1,200 on the stand and by the title), in the papers and the books\' building; the card stays on it, BUILT; 1 of the 3');
+  'BUILD: the North extension, $45,000, 300 seats more (1,800 on the stand and by the title), in the papers and the books\' building; the card stays on it, BUILT; 1 of the 3');
 await tap('#bpBody .laGround .laSt.s'); a = await look();
 const south0 = a;
 await build('S1');
@@ -116,14 +116,14 @@ s = await st(); const nb = s.news;
 await tap('#bpBody .laGround .laSt.c.se'); const ext0 = (await look()).part;
 await build('S1x');
 s = await st(); a = await look();
-const books = await K(`(()=>{ const d=CAREER.data, h=ldgRows(d.wl,Math.round(d.budget)); return { bld:/Building and decorating<\\/span><b[^>]*>-\\$380,000</.test(h), other:/Anything else/.test(h) }; })()`);
+const books = await K(`(()=>{ const d=CAREER.data, h=ldgRows(d.wl,Math.round(d.budget)); return { bld:/Building and decorating<\\/span><b[^>]*>-\\$190,000</.test(h), other:/Anything else/.test(h) }; })()`);
 info('the South bleachers: ' + JSON.stringify({ south0: { lit: south0.lit, part: south0.part, ads: south0.ads }, board0, ext0, s, nb, a: { blk: a.blk.s, ads: a.ads, corners: a.corners, hd: a.hd }, books }));
-ok(south0.lit === 's' && south0.part.name === 'South bleachers' && south0.part.btn === 'BUILD · $150K' && board0.name === 'An ad board on the South bleachers' && board0.btn === 'BUILD · $50K'
-   && ext0.name === 'South extension' && ext0.btn === 'BUILD · $90K',
-  'the South tapped: its bleachers ($150K); once they\'re built, its ad board ($50K, the strip by the pitch) and its extension ($90K, the corner) to build');
-ok(nb === 'Stand Park: an ad board on the South bleachers; 2 ad boards round the pitch, places for 4 sponsors.' && s.cap === 2400 && s.boards === 2 && s.budget === 1620000
+ok(south0.lit === 's' && south0.part.name === 'South bleachers' && south0.part.btn === 'BUILD · $75K' && board0.name === 'An ad board on the South bleachers' && board0.btn === 'BUILD · $25K'
+   && ext0.name === 'South extension' && ext0.btn === 'BUILD · $45K',
+  'the South tapped: its bleachers ($75K); once they\'re built, its ad board ($25K, the strip by the pitch) and its extension ($45K, the corner) to build');
+ok(nb === 'Stand Park: an ad board on the South bleachers; 2 ad boards round the pitch, places for 4 sponsors.' && s.cap === 3000 && s.boards === 2 && s.budget === 1810000
    && a.blk.s === 'SOUTH BLEACHERS|1,200 SEATS' && a.ads === 'an:built:2 FREE / as:built:2 FREE' && a.corners === 'nw:none ne:none sw:none se:none' && books.bld && !books.other,
-  'the South bleachers, its board and its extension: 2,400 seats, 2 boards ("' + nb + '"), two places FREE on each; the week\'s money says Building and decorating -$380,000 and nothing else unaccounted');
+  'the South bleachers, its board and its extension: 3,000 seats, 2 boards ("' + nb + '"), two places FREE on each; the week\'s money says Building and decorating -$190,000 and nothing else unaccounted');
 
 // --- LEVEL UP: four stands ------------------------------------------------------------------------------------------------
 const ready = a;
@@ -131,11 +131,11 @@ await clk('#bpBody .laLv [data-stad="upgrade"]');
 s = await st(); a = await look();
 const cn2 = await page.$$eval('#bpBody .laGround .laSt.c', ns => ns.map(n => [...n.classList].find(c => c.length === 2) + ':' + n.dataset.v + ':' + n.textContent.trim()).join(' / '));   // (the corners at four stands: which part each picks)
 info('four stands: ' + JSON.stringify({ ready: { hd: ready.hd, go: ready.go }, s, a, cn2 }));
-ok(ready.hd === 'LEVEL 2 · 4 STANDS|3/3' && ready.go === 'LEVEL UP · $500K' && !ready.goWhy, 'the needed built (3 of 3): LEVEL UP · $500K');
-ok(s.lvl === 2 && s.budget === 1120000 && s.cap === 3600 && s.boards === 2 && s.north === 2 && s.bld === -880000 && s.news === 'Stand Town build Stand Park up to level 2 (Four stands): room for 3,600.'
-   && a.chip === 'LEVEL 2 · 3,600 SEATS' && a.stands === 'n:built w:open e:open s:built' && a.blk.w === 'WEST STAND|$150K' && a.blk.n === 'NORTH STAND|1,800 SEATS' && a.ads === 'an:built:2 FREE / as:built:2 FREE'
+ok(ready.hd === 'LEVEL 2 · 4 STANDS|3/3' && ready.go === 'LEVEL UP · $250K' && !ready.goWhy, 'the needed built (3 of 3): LEVEL UP · $250K');
+ok(s.lvl === 2 && s.budget === 1560000 && s.cap === 3600 && s.boards === 2 && s.north === 2 && s.bld === -440000 && s.news === 'Stand Town build Stand Park up to level 2 (Four stands): room for 3,600.'
+   && a.chip === 'LEVEL 2 · 3,600 SEATS' && a.stands === 'n:built w:open e:open s:built' && a.blk.w === 'WEST STAND|$75K' && a.blk.n === 'NORTH STAND|1,800 SEATS' && a.ads === 'an:built:2 FREE / as:built:2 FREE'
    && /^LEVEL 3 · PARK\|/.test(a.hd) && a.parts.length === 8 && a.parts.slice(0, 6).every(p => !/opt|✓/.test(p)) && a.parts.slice(6).every(p => / opt$/.test(p)) && s.next === 9800,
-  'LEVEL UP, $500,000: four stands -- the North and South rebuilt as stands (3,600 seats), by their names now (NORTH STAND), the East and West to build ($150K); the match\'s ground with it; the level card the Park\'s, the six NEEDED first, then two boards; in the books\' building');
+  'LEVEL UP, $250,000: four stands -- the North and South rebuilt as stands (3,600 seats), by their names now (NORTH STAND), the East and West to build ($75K); the match\'s ground with it; the level card the Park\'s, the six NEEDED first, then two boards; in the books\' building');
 
 // --- not the money, or over what the board lets the club owe ----------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.budget=1000; paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
@@ -146,15 +146,15 @@ const ids = await page.$$eval('#bpBody .laPrs .laPr:not(.done)', ns => ns.map(n 
 for(const id of ids){ await pick(id); const p = (await look()).part; whys[id] = p.btn.endsWith(' off') ? p.why : 'ON ' + p.btn; }
 const owe = { err: await K(`partBlock(CAREER.data,'E2')`), same: await K(`BOARD_NO`), want: await K(`Object.fromEntries(${JSON.stringify(ids)}.map(id=>[id,partBlock(CAREER.data,id)]))`), whys };
 info('no money: ' + JSON.stringify({ poor, owe }));
-ok(poor.part.name === 'East Stand' && poor.part.btn === 'BUILD · $150K off' && poor.part.why === 'Not enough budget: it costs $150,000.' && poor.err === 'Not enough budget: it costs $150,000.'
+ok(poor.part.name === 'East Stand' && poor.part.btn === 'BUILD · $75K off' && poor.part.why === 'Not enough budget: it costs $75,000.' && poor.err === 'Not enough budget: it costs $75,000.'
    && owe.err === owe.same && ids.length === 8 && JSON.stringify(whys) === JSON.stringify(owe.want) && ['E2', 'W2', 'N2x', 'S2x'].every(id => whys[id] === owe.same),
   '$1,000: the East Stand\'s BUILD greyed, saying what it costs; over what the club may owe, every part\'s BUILD greyed (' + ids.length + ' of them), the board\'s no on each but those that wait for their stand');
 await K(`(()=>{ const d=CAREER.data; d.budget=1120000; for(const id of ['E2','W2','E2x','W2x','N2x','S2x']) partBuy(d,id); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 s = await st(); a = await look();
 const clubWhy = await K(`stadBlock(CAREER.data)`), cabin = await K(`CLUB_LV[2].n.toLowerCase()`), cabinS = await K(`clubShort(2)`);
 info('the clubhouse: ' + JSON.stringify({ s, hd: a.hd, hdWhy: a.hdWhy, go: a.go, goWhy: a.goWhy, clubWhy }));
-ok(s.cap === 7400 && s.budget === 420000 && clubWhy === 'That needs clubhouse 2 (' + cabin + ').' && a.stands === 'n:built w:built e:built s:built'
-   && a.hd === 'LEVEL 3 · PARK|NEEDS ' + cabinS + '|6/6' && a.hdWhy === 'Level 3 needs clubhouse 2 (' + cabin + ').' && a.go === 'LEVEL UP · $900K off' && a.goWhy === clubWhy,
+ok(s.cap === 7400 && s.budget === 770000 && clubWhy === 'That needs clubhouse 2 (' + cabin + ').' && a.stands === 'n:built w:built e:built s:built'
+   && a.hd === 'LEVEL 3 · PARK|NEEDS ' + cabinS + '|6/6' && a.hdWhy === 'Level 3 needs clubhouse 2 (' + cabin + ').' && a.go === 'LEVEL UP · $450K off' && a.goWhy === clubWhy,
   'the six bought: 7,400 seats, four stands, the level card\'s six NEEDED built (6/6, the parts on it: the level before\'s, built, are off it); the Park waits for clubhouse 2: NEEDS ' + cabinS + ' on the level card, LEVEL UP greyed (' + clubWhy + ')');
 
 // --- THE PARK: the second tiers, a stand's name, the terraces -----------------------------------------------------------------
@@ -164,7 +164,7 @@ s = await st(); a = await look();
 const open3 = await K(`['N','S','E','W','ground'].map(k=>k+':'+(spOpen(CAREER.data,k)?1:0)).join(' ')`);
 info('the Park: ' + JSON.stringify({ s, chip: a.chip, hd: a.hd, need: a.need, open3 }));
 ok(s.lvl === 3 && s.cap === 9800 && s.seats === 'N:4800,S:2400,E:1300,W:1300' && a.chip === 'LEVEL 3 · 9,800 SEATS' && /^LEVEL 4 · COVERED\|/.test(a.hd) && /\|0\/3$/.test(a.hd) && a.need.split(' ').sort().join() === 'E3,S3,W3' && open3 === 'N:1 S:0 E:0 W:0 ground:0',
-  'the Park ($900,000): the North\'s second tier with it (9,800 seats), each stand its own price; three more NEEDED, the other three second tiers (0 of 3: ' + a.need + '); the North\'s name open to sponsors, the rest once they have their second tier');
+  'the Park ($450,000): the North\'s second tier with it (9,800 seats), each stand its own price; three more NEEDED, the other three second tiers (0 of 3: ' + a.need + '); the North\'s name open to sponsors, the rest once they have their second tier');
 await tap('#bpBody .laGround .laSt.e'); a = await look(); const e0 = a;
 await pick('E3t'); const t0 = (await look()).part;
 await tap('#bpBody .laGround .laSt.e'); await build('E3'); a = await look(); const e1 = a;
@@ -176,17 +176,17 @@ const loy1 = await K(`loySettle(CAREER.data)`);
 await clk('#bpBody .laPart [data-stad="terr"][data-id="E"]');
 s = await st(); a = await look();
 info('the East: ' + JSON.stringify({ e0: { part: e0.part, parts: e0.parts }, t0, e1: { blk: e1.blk.e, part: e1.part }, t1, e2: { blk: e2.blk.e, part: e2.part, parts: e2.parts }, s2, s, a: { blk: a.blk.e, part: a.part }, loy0, loy1 }));
-ok(e0.part.name === 'East second tier' && e0.part.chips === '+1,300 SEATS,NEEDED' && e0.part.btn === 'BUILD · $350K'
-   && ['The East as a terrace FREE opt', 'An ad board behind the East goal $100K opt', 'An ad board on the East Stand $75K opt'].every(p => e0.parts.includes(p))
+ok(e0.part.name === 'East second tier' && e0.part.chips === '+1,300 SEATS,NEEDED' && e0.part.btn === 'BUILD · $175K'
+   && ['The East as a terrace FREE opt', 'An ad board behind the East goal $50K opt', 'An ad board on the East Stand $37.5K opt'].every(p => e0.parts.includes(p))
    && t0.name === 'The East as a terrace' && t0.chips === '−35% SEATS' && t0.btn === 'TERRACE · FREE off' && t0.why === 'First the East second tier.',
-  'the East Stand at the Park: its second tier NEEDED, $350K; its boards ($75K, $100K) to buy; a terrace, free, once the second tier\'s built');
+  'the East Stand at the Park: its second tier NEEDED, $175K; its boards ($37.5K, $50K) to buy; a terrace, free, once the second tier\'s built');
 ok(e1.blk.e === 'EAST STAND|2,600 SEATS' && e1.part.name === 'East second tier' && e1.part.btn === 'BUILT off' && t1.btn === 'TERRACE · FREE' && !t1.why,
   'the second tier built: 2,600 seats on the East; the terrace FREE the first time');
-ok(e2.blk.e === 'EAST STAND|1,690 TERRACE' && e2.part.chips === 'TERRACE,BUILT' && e2.part.btn === 'SEATS · $130K' && e2.parts.includes('✓ The East as a terrace BUILT *') && s2.budget === s.budget + 130000
+ok(e2.blk.e === 'EAST STAND|1,690 TERRACE' && e2.part.chips === 'TERRACE,BUILT' && e2.part.btn === 'SEATS · $65K' && e2.parts.includes('✓ The East as a terrace BUILT *') && s2.budget === s.budget + 65000
    && s2.news === 'The East Stand at Stand Park is a terrace now: 1,690 standing, cheaper, and the loudest end of the ground.' && loy1 === loy0 + 3,
-  'the East a terrace, free: 1,690 of its 2,600 (65%), TERRACE on the drawing; the loyalty settles 3 higher; back to seats $130,000 ($50 a seat)');
-ok(s.cap === 9800 + 1300 && a.blk.e === 'EAST STAND|2,600 SEATS' && a.part.btn === 'TERRACE · $130K' && a.part.chips === '−35% SEATS' && s.news === 'The East Stand at Stand Park has its seats back: 2,600 of them.',
-  'seated again for $130,000: 2,600 seats; a terrace again would cost the same');
+  'the East a terrace, free: 1,690 of its 2,600 (65%), TERRACE on the drawing; the loyalty settles 3 higher; back to seats $65,000 ($25 a seat, v354)');
+ok(s.cap === 9800 + 1300 && a.blk.e === 'EAST STAND|2,600 SEATS' && a.part.btn === 'TERRACE · $65K' && a.part.chips === '−35% SEATS' && s.news === 'The East Stand at Stand Park has its seats back: 2,600 of them.',
+  'seated again for $65,000: 2,600 seats; a terrace again would cost the same');
 // (a stand's name for a sponsor: the Stadium's SPONSORS, a row each -- open once it has its second tier)
 await tab('Sponsors'); let v = await sp(); await tab('Ground');
 const names = v.rows.filter(x => ['N', 'S', 'E', 'W', 'ground'].includes(x.k));
@@ -201,22 +201,22 @@ s = await st(); a = await look();
 const open4 = await K(`['N','S','E','W','ground'].map(k=>k+':'+(spOpen(CAREER.data,k)?1:0)).join(' ')`);
 info('covered stands: ' + JSON.stringify({ s, a: { chip: a.chip, hd: a.hd, corners: a.corners, blk: a.blk, part: a.part, parts: a.parts.slice(0, 5) }, open4 }));
 ok(s.lvl === 4 && s.cap === 19300 && s.seats === 'N:6000,S:6000,E:3350,W:3350,away:600' && a.chip === 'LEVEL 4 · 19,300 SEATS' && /^LEVEL 5 · GRAND\|/.test(a.hd) && a.corners === 'nw:open ne:open sw:open se:open'
-   && ['nw', 'ne', 'sw', 'se'].every(c => a.blk[c] === c.toUpperCase() + '|$750K') && a.part.name === 'North-east corner'
-   && a.parts.slice(0, 4).join(' / ') === 'North-east corner $750K * / North-west corner $750K / South-east corner $750K / South-west corner $750K' && open4 === 'N:1 S:1 E:1 W:1 ground:1',
-  'covered stands ($7M): every stand rebuilt under cover (19,300), the away sections in the North and South (300 each, at the going rate), the four corners to build ($750K each, NEEDED first), the ground\'s name open to sponsors');
+   && ['nw', 'ne', 'sw', 'se'].every(c => a.blk[c] === c.toUpperCase() + '|$375K') && a.part.name === 'North-east corner'
+   && a.parts.slice(0, 4).join(' / ') === 'North-east corner $375K * / North-west corner $375K / South-east corner $375K / South-west corner $375K' && open4 === 'N:1 S:1 E:1 W:1 ground:1',
+  'covered stands ($3.5M): every stand rebuilt under cover (19,300), the away sections in the North and South (300 each, at the going rate), the four corners to build ($375K each, NEEDED first), the ground\'s name open to sponsors');
 await tap('#bpBody .laGround .laSt.c.sw'); a = await look(); const c0 = a;
 await tap('#bpBody .laGround .laSt.c.ne'); await build('NE4');
 s = await st(); a = await look();
 info('the corners: ' + JSON.stringify({ c0: { lit: c0.lit, part: c0.part }, s, corners: a.corners, ne: a.blk.ne, part: a.part }));
-ok(c0.lit === 'sw' && c0.part.name === 'South-west corner' && c0.part.chips === '+1,500 SEATS,NEEDED' && c0.part.btn === 'BUILD · $750K'
+ok(c0.lit === 'sw' && c0.part.name === 'South-west corner' && c0.part.chips === '+1,500 SEATS,NEEDED' && c0.part.btn === 'BUILD · $375K'
    && s.cap === 20800 && a.corners === 'nw:open ne:built sw:open se:open' && a.blk.ne === 'NE|BUILT' && a.part.chips === '+1,500 SEATS,BUILT' && s.news === 'Stand Town build the North-east corner at Stand Park: 1,500 more seats, room for 20,800.',
-  'a corner tapped: its own part (the south-west, +1,500 SEATS, $750K); the north-east built, 1,500 seats, BUILT on the drawing');
+  'a corner tapped: its own part (the south-west, +1,500 SEATS, $375K); the north-east built, 1,500 seats, BUILT on the drawing');
 await pick('N4v'); const vip0 = (await look()).part;
 await build('N4v');
 s = await st();
-ok(vip0.name === 'North VIP section' && vip0.chips === '600 VIP SEATS' && vip0.btn === 'BUILD · $1.5M'
+ok(vip0.name === 'North VIP section' && vip0.chips === '600 VIP SEATS' && vip0.btn === 'BUILD · $750K'
    && s.seats === 'N:5400,S:6000,E:3350,W:3350,C:1500,vipN:600,away:600' && /^Stand Town open the North VIP section at Stand Park: 600 seats at four times the going rate\.$/.test(s.news),
-  'the North VIP section ($1.5M, 600 VIP SEATS): 600 of the North\'s seats at four times the going rate');
+  'the North VIP section ($750K, 600 VIP SEATS): 600 of the North\'s seats at four times the going rate');
 
 // --- THE GRAND STADIUM: the top tiers, the owner's box, the boards, the roof ----------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; for(const id of ['NW4','SE4','SW4']) partBuy(d,id); d.lv.club=4; d.budget=100000000; MGUI.part=null; paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
@@ -228,7 +228,7 @@ const corner = await K(`standSeats(stadOf(CAREER.data),'C')/4`);
 await K(`paintBuilding()`); await page.waitForTimeout(80); a = await look();
 info('the grand stadium: ' + JSON.stringify({ s, box, roof, corner, chip: a.chip, corners: a.corners, hd: a.hd, go: a.go }));
 ok(s.lvl === 5 && s.cap === 45300 && s.north === 5 && corner === 2550 && a.chip === 'LEVEL 5 · 45,300 SEATS' && a.corners === 'nw:built ne:built sw:built se:built' && /^LEVEL 5 · GRAND\|/.test(a.hd) && a.go === 'AS BIG AS IT GETS',
-  'the grand stadium ($35M): the top tiers, the corners\' among them (45,300; a corner 2,550); AS BIG AS IT GETS');
+  'the grand stadium ($17.5M): the top tiers, the corners\' among them (45,300; a corner 2,550); AS BIG AS IT GETS');
 ok(box[1] === box[0] + 4 && box[2] === 'Stand Town build an owner’s box at Stand Park: the club’s name goes further round the world.'
    && roof.boards === 16 && roof.G === 4 && roof.C === 4 && roof.news.includes('Stand Town put a roof over Stand Park.') && roof.news.includes('Stand Park: ads by the goals, as on TV; 12 ad boards round the pitch, places for 24 sponsors.'),
   'the owner\'s box: global presence heads 4 higher; the ads by the goals and at the corners, four each (16 boards); a roof');
@@ -284,7 +284,7 @@ r = await K(`(()=>{ const d=CAREER.data, base=JSON.parse(JSON.stringify(d)), mk=
   return { keep, a:[A.lvl, stadCapOf(A), A.boards, 'sl' in A, 'ex' in A, A.v281, JSON.stringify(a.seats)].join(' '), b:[B.lvl, stadCapOf(B), B.boards, vipSecOf(B).join(''), partHas(B,PART.G5r)?'roof':''].join(' '),
     c:[C.lvl, stadCapOf(C), C.boards].join(' '), e:[E.lvl, stadCapOf(E), vipSecOf(E).join('')].join(' ') }; })()`);
 info('saves: ' + JSON.stringify(r));
-ok(r.keep === '45300 16 true' && r.a === '3 14800 8 false false 1 {"N":40,"vipN":120}' && r.b === '5 45300 16 NS roof' && r.c === '1 2400 1' && r.e === '4 25300 N',
+ok(r.keep === '45300 16 true' && r.a === '3 14800 8 false false 1 {"N":40,"vipN":120}' && r.b === '5 45300 16 NS roof' && r.c === '1 3000 1' && r.e === '4 25300 N',
   'a save keeps its parts; one from before v281 keeps its level with every part it needs built (the Park 14,800, the grand stadium 45,300), at least as many boards as it had (8, 16), its VIP seats and roof; the old executive boxes and members\' club gone; a save from before v103 the level that seated as many');
 
 process.exitCode = rep.finish();

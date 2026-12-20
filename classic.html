@@ -2235,6 +2235,36 @@
   #skillsOverlay .skRow.on{ background:var(--rowOn); box-shadow:inset 3px 0 0 var(--acc); }
   #skillsOverlay .skRow .stars{ font-size:13px; letter-spacing:0; }
   @media (max-height:370px){ #skillsOverlay .skList{ gap:3px; } #skillsOverlay .skRow{ height:22px; min-height:22px; } }   /* (a short phone: closer together) */
+  /* THE PERK ENCYCLOPEDIA (v354): PERKS and SUPERSTAR tabs in the head; the list on the left, seven columns, two perks a
+     row; the one picked on the right, five columns: its name, what it does, who can have it */
+  .perksCard{ max-width:860px; }
+  #perksOverlay .tplTabs .bpTab{ min-height:36px; height:36px; }
+  #perksOverlay .peL, #perksOverlay .peR{ position:absolute; top:calc(var(--tplT) + 44px); bottom:var(--tplB); display:flex; flex-direction:column; overflow:hidden; }
+  #perksOverlay .peL{ left:var(--tplL); width:calc(var(--tplC) * 7 + 48px); }
+  #perksOverlay .peR{ right:var(--tplR); width:calc(var(--tplC) * 5 + 32px); }
+  #perksOverlay .peList{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; align-content:start; }
+  #perksOverlay .peList::-webkit-scrollbar{ display:none; }
+  #perksOverlay .peRow{ display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; height:38px; min-height:38px; margin:0; padding:0 8px; border:0; border-radius:var(--rS); background:var(--win); color:var(--ink); box-shadow:none; text-shadow:none; text-align:left; filter:none; transform:none; cursor:pointer; }
+  #perksOverlay .peRow.on{ background:var(--rowOn); box-shadow:inset 3px 0 0 var(--acc); }
+  #perksOverlay .peNm{ display:flex; flex-direction:column; min-width:0; line-height:1.2; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  #perksOverlay .peNm b{ font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #perksOverlay .peNm i{ font-style:normal; font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #perksOverlay .peOdds{ flex:none; color:var(--ink2); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; }
+  #perksOverlay .peOdds.star{ color:#ffd84a; font-size:13px; }
+  #perksOverlay .peCard{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; padding:6px 8px 8px; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  #perksOverlay .peCard::-webkit-scrollbar{ display:none; }
+  #perksOverlay .peHd{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #perksOverlay .peHd b{ min-width:0; font-size:19px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #perksOverlay .peKind{ flex:none; padding:3px 7px; border-radius:var(--rS); background:var(--well); color:var(--ink2); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
+  #perksOverlay .peKind.star{ background:#ffd84a; color:#1b1206; }
+  #perksOverlay .peWhat{ margin:8px 0 4px; font-size:14px; line-height:1.35; color:var(--ink); }
+.peWhat .peN{ white-space:nowrap; }   /* (a +2 kept whole: it broke after its +) */
+  #perksOverlay .peKv{ margin-top:10px; }
+  #perksOverlay .peKv > div{ font-size:12.5px; line-height:1.35; color:var(--ink2); }
+  #perksOverlay .pePos{ display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; }
+  #perksOverlay .pePos span{ width:34px; padding:2px 0; border-radius:var(--rS); background:var(--dim); color:#0b0f1e; font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
+  #perksOverlay .pePos .gk{ background:#ffd84a; } #perksOverlay .pePos .def{ background:#6aa8f8; } #perksOverlay .pePos .mid{ background:#7fe08c; } #perksOverlay .pePos .att{ background:#ff6d5e; }
+  @media (max-height:370px){ #perksOverlay .peRow{ height:34px; min-height:34px; } #perksOverlay .peWhat{ font-size:13px; } }
   /* the controls: a card the width of the grid over the match -- HOW TO PLAY, eight things to know in two columns of four
      (a mark, the name at 13, a line at 11; the whole of it a tap away), BACK TO THE GAME bottom right */
   #ctlModal .ctlCard{ position:absolute; left:var(--tplL); right:var(--tplR); top:calc(var(--tplT) + 44px); bottom:var(--tplB); width:auto; max-width:none; max-height:none; margin:0; padding:6px 4px 4px; box-sizing:border-box;
@@ -4033,12 +4063,20 @@
       <div class="setRows" id="setRows"></div>
       <div class="setRow layoutEntry"><div class="setLbl" data-tip="Where the match buttons sit, and how big they are." data-tiph="BUTTON LAYOUT">BUTTON LAYOUT</div><div class="setOpts"><button class="pauseBtn" data-setlayout="1" data-tip="Where the match buttons sit, and how big they are." data-tiph="BUTTON LAYOUT">BUTTON LAYOUT ›</button></div></div>
       <div class="setRow setMenuOnly"><div class="setLbl" data-tip="Every move: how to do it, and its stars." data-tiph="SKILL MOVES">SKILL MOVES</div><div class="setOpts"><button class="pauseBtn" data-setskills="1" data-tip="Every move: how to do it, and its stars." data-tiph="SKILL MOVES">SKILL MOVES ›</button></div></div>
+      <div class="setRow"><div class="setLbl" data-tip="Every perk: what it does, and who can have it." data-tiph="PERK ENCYCLOPEDIA">PERK ENCYCLOPEDIA</div><div class="setOpts"><button class="pauseBtn" data-setperks="1" data-tip="Every perk: what it does, and who can have it." data-tiph="PERK ENCYCLOPEDIA">PERKS ›</button></div></div>
       <div class="setRow setMenuOnly"><div class="setLbl" data-tip="The five labs: practise one thing at a time." data-tiph="LABS">LABS</div><div class="setOpts"><button class="pauseBtn" data-setlabs="1" data-tip="The five labs: practise one thing at a time." data-tiph="LABS">LABS ›</button></div></div>
       <div class="setRow devOnly"><div class="setLbl" data-tip="The game&#39;s dials, for its makers." data-tiph="ADVANCED">ADVANCED</div><div class="setOpts"><button class="pauseBtn" data-setdev="1" data-tip="The game&#39;s dials, for its makers." data-tiph="ADVANCED">ADVANCED · DEV ›</button></div></div>
       <div id="settingsDials"></div>
       <div class="setCredits">The career's campus is drawn from tilesets by TerribleJared, with VeonTrainer and Ekat99, and HimuraKenshin2010's shop items. The font is Roboto Condensed by the Roboto Project Authors (SIL Open Font License); its symbols are DotGothic16's, by Fontworks (SIL Open Font License).</div>
     </div>
     </div>
+  </div>
+</div>
+<div id="perksOverlay" class="pauseOv tplPageOv">
+  <div class="pauseCard perksCard">
+    <div class="tplHead"><button class="smBtn tplBack" data-peclose="1"><i class="hic" data-ic="back"></i>BACK</button><h3 class="tplTitle">PERK ENCYCLOPEDIA</h3><div class="tplTabs" id="peTabs"></div></div>
+    <div class="peL tplBox"><div class="peList" id="peList"></div></div>
+    <div class="peR tplBox"><div class="peCard" id="peCard"></div></div>
   </div>
 </div>
 <div id="skillsOverlay" class="pauseOv tplPageOv">
@@ -5415,6 +5453,13 @@
     WNG:[[28,47,22,3,0], [14,45,35,6,0],   [6,30,46,17.7,0.3], [0,13,45,38,4]],
     TRK:[[15,42,35,8,0], [6,34,45,15,0],   [2,18,45.5,34,0.5], [0,6,32,48,14]]      // (v118: a trickster, of the wingers; the others a little less)
   };
+  // (v354) MORE SKILLERS: every row a half step up -- half the men of each count moved up a star, so about twice as many
+  // with three stars or more, and with four or five -- a centre-back still three at most. And a trickster is a five-star
+  // man at any age, his ceiling and all (see careerStars, entryStars: TRK's row is for the record)
+  const SKILL_UP=0.5;
+  for(const k of Object.keys(STAR_ODDS)) STAR_ODDS[k]=STAR_ODDS[k].map(o=>{ const n=o.map((v,i)=>v*(1-SKILL_UP)+(i?o[i-1]*SKILL_UP:0)); n[4]+=o[4]*SKILL_UP;
+    if(k==='CB'){ n[2]+=n[3]+n[4]; n[3]=n[4]=0; } return n; });
+  const isTrickster=e=>!!e&&typeNow(e.style)==='trickster';
   STAR_ODDS.CM=STAR_ODDS.DM; STAR_ODDS.DEF=STAR_ODDS.CB; STAR_ODDS.MID=STAR_ODDS.DM; STAR_ODDS.ATT=STAR_ODDS.STK;   // (a man with only his line)
   // the odds a man's drawn from: his position's -- a trequartista's and a shadow striker's an attacking midfielder's (as
   // they were while they were CMs: v118 to v126), a central midfielder's a holding one's -- and a trickster's the most of
@@ -5434,13 +5479,13 @@
   }
   // a squad entry's stars: given (a career man's), else his ceiling, the same every time -- an exhibition club's men have
   // no age (drawn from his name)
-  function entryStars(e){ if(!e) return 1; if(e.stars) return e.stars; if(e.role==='GK') return 1;
+  function entryStars(e){ if(!e) return 1; if(e.stars) return e.stars; if(e.role==='GK') return 1; if(isTrickster(e)) return 5;
     return starPot(starPos(e), e.ovr||overallOf(e), rng32(hashStr('stars|'+e.name+'|'+e.role))()); }
   // a career man's: his ceiling, drawn the first time he's seen and kept (p.sp) -- for the league between where his rating
   // is and where his potential would take him -- and his age
-  function careerStarPot(p){ if(p.role==='GK') return 1;
+  function careerStarPot(p){ if(p.role==='GK') return 1; if(isTrickster(p)&&!(p.star&&p.sp)) return 5;   // (v354: a trickster's five, whatever was drawn)
     if(p.sp==null) p.sp=starPot(starPos(p),((p.ovr||62)+(p.pot||p.ovr||62))/2,rng32(((p.seed>>>0)||p.id||1)^0x9E3779B9)()); return p.sp; }
-  function careerStars(p){ return p.role==='GK'?1:p.star&&p.sp?p.sp:starsAt(careerStarPot(p),p.age,(p.seed>>>0)||p.id||1); }   // (v200: a star's are the sheet's, at any age)
+  function careerStars(p){ return p.role==='GK'?1:p.star&&p.sp?p.sp:isTrickster(p)?5:starsAt(careerStarPot(p),p.age,(p.seed>>>0)||p.id||1); }   // (v200: a star's are the sheet's, at any age; v354: a trickster's five)
   // anyone's: a career man's, else a squad entry's
   function starsOf(x){ return x&&!x.stats&&x.pot!=null?careerStars(x):entryStars(x); }
   function starsHtml(n,plain){ n=Math.max(1,Math.min(5,n||1)); return '<span class="stars"'+(plain?'':' data-xpl="stars"')+'>'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'; }   // (v152: a man's stars say what they are when tapped -- plain: a move's, on the skill moves page)
@@ -6323,7 +6368,7 @@
   // Superstar perks, and any regular ones, go to the stars they're given to on the Signature Players sheet (STARS' pk);
   // a star isn't rolled. Every number is the Perks Master Sheet's, on the game's 1 to 10 scale. (A man's character traits
   // -- TRAITS: Natural Leader and the rest -- are another thing.)
-  const PERK_SET={favMul:3, maxPer:3}, PERK_MAX=3;   // (PERK_MAX: no man has more, a star included)
+  const PERK_SET={favMul:3, maxPer:3, x:1.5}, PERK_MAX=3;   // (PERK_MAX: no man has more, a star included; x: v354, see PERK_NEED)
   const PK_OUT=['CB','FB','DM','CM','AM','WM','WNG','STK'];
   const PERKS={
     presser:    {n:'Presser',         kind:'reg', who:['WNG','STK'], chance:5, favs:['complete','speedster','paceywinger','winger'], p:{drain:50}},
@@ -6404,21 +6449,41 @@
     } return ''; }
   // his position for his perks: his sub-role, else his playstyle's
   function pkSub(e){ return (e&&(e.subRole||(e.role==='GK'?'GK':STYLES[e.style]&&STYLES[e.style].sub)))||null; }
-  function rollPerks(seed,sub,style){ const R=rng32(hashStr('perks|'+seed)), hits=[];
-    for(const k of PERK_REG){ const d=PERKS[k], r=R(); if(!sub||d.who.indexOf(sub)<0) continue;
-      const c=Math.min(0.95,d.chance/100*(d.favs.indexOf(style)>=0?PERK_SET.favMul:1)); if(r<c) hits.push([k,c]); }
+  // (v354) WHAT A PERK NEEDS: a regular perk comes only to a man whose stats are up to it -- each stat named at least the
+  // number given (Screamer: Long shots 6.5 and Shot power 6; a centre-back with 5 long shots never has it). Ibiza, Big
+  // game player and Reliable need nothing but luck. The odds a perk's rolled at are half as much again for a man who
+  // meets it (PERK_SET.x): the Premier Division has as many perks as before, the leagues below fewer, their men's stats
+  // being lower. A career man's are rolled again whenever his stats change (careerPerks): a perk comes as he grows into
+  // it, and goes if he falls below it -- the same draws every time, so it's always the same perks for the same stats
+  const PERK_NEED={presser:{stamina:6}, jumper:{heading:6}, whipped:{passAcc:6,curve:5.5}, bendit:{crossing:6,curve:5.5}, finesse:{longShots:6,curve:6},
+    touchpass:{passAcc:6.5}, fox:{offIQ:6,compFinal:5.5}, quickshot:{shotAcc:6}, pressres:{ballControl:6,composure:6}, shotblock:{defIQ:6},
+    interceptor:{interceptions:6.5}, clearhead:{heading:6}, hookslide:{slideTackle:6.5}, holdup:{strength:6.5}, engine:{stamina:6.5},
+    clutch:{compFinal:6}, phantom:{offIQ:6.5}, widevision:{passAcc:6,longPass:6}, lastditch:{slideTackle:6,defIQ:6}, screamer:{longShots:6.5,shotPower:6},
+    cushion:{ballControl:6.5}, contest:{strength:6}, pest:{tackle:6}};
+  function perkMeets(k,st){ const n=PERK_NEED[k]; if(!n||!st) return true; for(const s in n) if(!((st[s]??0)>=n[s]-1e-9)) return false; return true; }
+  const perkChance=(k,style)=>{ const d=PERKS[k]; return Math.min(0.95,d.chance*PERK_SET.x/100*(d.favs.indexOf(style)>=0?PERK_SET.favMul:1)); };
+  // (st: his stats -- none, and nothing's asked of them, as before v354)
+  function rollPerks(seed,sub,style,st){ const R=rng32(hashStr('perks|'+seed)), hits=[];
+    for(const k of PERK_REG){ const d=PERKS[k], r=R(); if(!sub||d.who.indexOf(sub)<0||!perkMeets(k,st)) continue;
+      const c=perkChance(k,style); if(r<c) hits.push([k,c]); }
     return hits.sort((a,b)=>b[1]-a[1]).slice(0,Math.min(PERK_SET.maxPer,PERK_MAX)).map(h=>h[0]); }
   function starPerks(key){ const s=STARS.find(x=>x.key===key); return s&&Array.isArray(s.pk)?s.pk.filter(k=>PERKS[k]).slice(0,PERK_MAX):[]; }
   // what a man in a squad has: a star what he's given; a career man his own (kept: careerPerks); anyone else rolled
   function perksOfEntry(e){ if(!e) return []; if(e.star) return starPerks(e.star); if(Array.isArray(e.pk)) return e.pk.filter(k=>PERKS[k]).slice(0,PERK_MAX);
-    return rollPerks(e.lookKey!=null?'c'+e.lookKey:'n'+(e.name||'')+'|'+(e.style||''), pkSub(e), e.style); }
+    return rollPerks(e.lookKey!=null?'c'+e.lookKey:'n'+(e.name||'')+'|'+(e.style||''), pkSub(e), e.style, e.stats); }
+  // (v354: rolled again, with what each perk needs, when his stats aren't the ones they were rolled for -- p.pkAt, a
+  // short print of his packed stats then (pkKey: a copy of them in every man made a five-season save 30 KB bigger) --
+  // and for every man kept from before; v237-v353: rolled once and kept, Screamer kept before v237 made Finesse)
+  function pkKey(p){ const s=p&&p.at; if(!s) return null; let h=2166136261;
+    for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
   function careerPerks(p){ if(!p) return []; if(p.star) return starPerks(p.star);
-    if(!Array.isArray(p.pk)) p.pk=rollPerks('c'+p.id, p.subRole||pkSub(p), p.style);
-    else if(!(p.pkv>=237)) p.pk=p.pk.map(k=>k==='screamer'?'finesse':k);   // (v237: Screamer, kept before, is Finesse now)
-    p.pkv=237; return p.pk; }
-  // the chips on a card: his perks, a superstar's gold
+    if(!Array.isArray(p.pk)||p.pkv!==354||(p.at&&p.pkAt!==pkKey(p))){ p.pk=rollPerks('c'+p.id, p.subRole||pkSub(p), p.style, p.at?devUnpack(p.at):null); p.pkAt=pkKey(p); p.pkv=354; }
+    return p.pk; }
+  // the chips on a card: his perks, a superstar's gold. (v354) Held, a chip says what its perk does (data-tip: a hold
+  // tip -- see HOLD TIPS); it was a title, which a phone never shows. SETTINGS' PERK ENCYCLOPEDIA has every perk
   function perkChips(pk){ if(!pk||!pk.length) return '';
-    return '<div class="pkRow">'+pk.filter(k=>PERKS[k]).map(k=>'<span class="pkTag'+(PERKS[k].kind==='super'?' pkStar':'')+'" title="'+String(perkLine(k)).replace(/"/g,'&quot;')+'">'+PERKS[k].n+'</span>').join('')+'</div>'; }
+    const q=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+    return '<div class="pkRow">'+pk.filter(k=>PERKS[k]).map(k=>'<span class="pkTag'+(PERKS[k].kind==='super'?' pkStar':'')+'" data-tip="'+q(perkLine(k))+'" data-tiph="'+q(PERKS[k].n.toUpperCase())+'">'+PERKS[k].n+'</span>').join('')+'</div>'; }
   function exhibOppShift(){ try{ return CAREER ? 0 : ((P.oppShift&&P.oppShift.val)||0); }catch(e){ return 0; } }   // try: CAREER is TDZ at boot-time buildTeams
   function applyEntry(p,entry,idx){ if(!entry)return; p.stats={...entry.stats};
     if(p.team==='R'){ const _os=exhibOppShift(); if(_os){ for(const k in p.stats) p.stats[k]=clamp(p.stats[k]+_os,1,10); } } p.defPers=entry.defPers; p.pname=entry.name; p.uniq=!!entry.uniq; p.pk=perksOfEntry(entry); p.pkm=null; p.pko=null; p.foxT=0; p.maestroT=0; p.holdUpT=0; p.natRole=entry.role; p.subRole=entry.subRole; p.style=typeNow(entry.style); p.rosterRi=(entry.ri!=null?entry.ri:null); p.ovr=entry.ovr; p.num=entry.num; p.me=!!entry.me; p.lookKey=entry.lookKey!=null?entry.lookKey:null; p.stars=entryStars(entry); p.cond0=entry.cond!=null?entry.cond:1; if(idx!=null)p.squadIdx=idx; }
@@ -20443,6 +20508,38 @@
   function closeSkills(){ skillsOpen=false; cancelAnimationFrame(skRaf); document.getElementById('skillsOverlay').classList.remove('on'); if(SCREEN==='match') openPause(); else if(skFromSet){ skFromSet=false; openSettings(); } }
   document.getElementById('skillsOverlay').onclick=e=>{ const p=e.target.closest('[data-skpick]'); if(p){ skSel=p.dataset.skpick; renderSkills(); return; }   // (v246: a move picked from the list)
     if(e.target.closest('[data-skclose]')||e.target===e.currentTarget) closeSkills(); };   // (v160: or a tap outside the card)
+  // ===== THE PERK ENCYCLOPEDIA (v354), from SETTINGS: every perk. PERKS, the regular ones -- a man's by his position,
+  // his stats and luck, likelier for the playstyles each suits (see PERKS, PERK_NEED) -- and SUPERSTAR, the stars' own;
+  // the list two a row, each with who can have it and how often (1 in 13: perkChance, of the men whose position can and
+  // who meet it), the one picked on the right: what it does (perkLine, as a chip's hold says), what it needs, the
+  // positions, the playstyles it suits, how common it is -- a superstar perk's, who has it. Back to SETTINGS (settingsOpen stays true under it: a match stays paused)
+  let peOpen=false, peTab='reg', peSel=null;
+  const PE_LINE={GK:'gk',CB:'def',FB:'def',DM:'mid',CM:'mid',AM:'mid',WM:'mid',WNG:'att',STK:'att'};
+  const peOdds=c=>'1 in '+Math.max(1,Math.round(1/c));   // (c: perkChance, 0 to 1)
+  const peNeed=k=>{ const n=PERK_NEED[k]; return n?Object.keys(n).map(s=>(STAT_LABEL[s]||s)+' '+n[s]+'+').join(', '):''; };
+  const peWho=q=>q.who.length>=PK_OUT.length+1?'Any position':q.who.length>=PK_OUT.length&&PK_OUT.every(x=>q.who.includes(x))?'Any outfielder':q.who.join(' · ');
+  const peStars=k=>STARS.filter(s=>Array.isArray(s.pk)&&s.pk.includes(k)).map(s=>s.name);
+  function openPerks(){ peOpen=true; const ov=document.getElementById('perksOverlay'); tpIcons(ov); renderPerks(); document.getElementById('peList').scrollTop=0; document.getElementById('peCard').scrollTop=0; ov.classList.add('on'); }
+  function closePerks(){ peOpen=false; document.getElementById('perksOverlay').classList.remove('on'); openSettings(); }
+  function renderPerks(){ const sup=peTab==='super', L=sup?PERK_KEYS.filter(k=>PERKS[k].kind==='super'):PERK_REG; if(!L.includes(peSel)) peSel=L[0];
+    const k=peSel, P=PERKS[k], kv=(l,v)=>'<div class="peKv"><span class="tplLbl">'+l+'</span><div>'+v+'</div></div>';
+    document.getElementById('peTabs').innerHTML=[['reg','PERKS'],['super','SUPERSTAR']].map(([t,n])=>'<button class="bpTab'+(peTab===t?' on':'')+'" data-petab="'+t+'">'+n+'</button>').join('');
+    const el=document.getElementById('peList'), top=el.scrollTop;
+    el.innerHTML=L.map(m=>{ const q=PERKS[m], s=q.kind==='super';
+      return '<button class="peRow'+(m===k?' on':'')+'" data-pepick="'+m+'"><span class="peNm"><b>'+mgEsc(q.n)+'</b><i>'+(s?mgEsc(peStars(m).join(', ')||'Superstars only'):peWho(q))+'</i></span>'
+        +(s?'<span class="peOdds star">★</span>':'<span class="peOdds">'+peOdds(perkChance(m,null))+'</span>')+'</button>'; }).join('');
+    el.scrollTop=top;
+    let h='<div class="peHd"><b>'+mgEsc(P.n)+'</b><span class="peKind'+(sup?' star':'')+'">'+(sup?'SUPERSTAR':'PERK')+'</span></div><p class="peWhat">'+mgEsc(perkLine(k)).replace(/([+−-]\d[\d.%]*)/g,'<span class="peN">$1</span>')+'</p>';
+    if(sup){ const S=peStars(k); h+=kv('WHO HAS IT',S.length?mgEsc(S.join(', ')):'No superstar yet.'); }
+    else { const F=(P.favs||[]).filter(f=>STYLES[f]).map(f=>STYLES[f].name);
+      h+=kv('NEEDS',peNeed(k)||'Nothing but luck.')
+        +kv('POSITIONS','<div class="pePos">'+P.who.map(x=>'<span class="'+(PE_LINE[x]||'')+'">'+x+'</span>').join('')+'</div>')
+        +kv('SUITS',F.length?mgEsc(F.join(', ')):'No playstyle more than another.')
+        +kv('HOW COMMON',peOdds(perkChance(k,null))+' men'+(PERK_NEED[k]?' who meet it':'')+(F.length?', '+peOdds(perkChance(k,P.favs[0]))+' of the playstyles it suits':'')+'.'); }
+    document.getElementById('peCard').innerHTML=h; }
+  document.getElementById('perksOverlay').onclick=e=>{ const p=e.target.closest('[data-pepick]'); if(p){ peSel=p.dataset.pepick; renderPerks(); return; }
+    const t=e.target.closest('[data-petab]'); if(t){ if(peTab!==t.dataset.petab){ peTab=t.dataset.petab; peSel=null; document.getElementById('peList').scrollTop=0; renderPerks(); } return; }
+    if(e.target.closest('[data-peclose]')||e.target===e.currentTarget) closePerks(); };
   let skSel=null;   // (v246: the move picked: its drawing and its clip in the box on the left)
   function renderSkills(){ if(!SKILL_KINDS.includes(skSel)) skSel=SKILL_KINDS[0]; const k=skSel;
     document.getElementById('skHint').innerHTML='<b>'+SKILL_NAME[k]+'</b>: '+SKILL_HOW[k]+'.<br>'+(SKILL_HOW2[k]||'Hold <b>SKILL</b> and draw from it; ahead is the way he\'s going, <b>→</b> here.');   // (v159: the screen's buttons, on any device; v276: how to do the move picked, first -- and a tap's or the shield's own line: nothing to draw)
@@ -20542,6 +20639,7 @@
     if(pf) setPref(pf.dataset.pref,pf.dataset.val);
     else if(e.target.closest('[data-setdev]')) showDevDials(!document.getElementById('settingsDials').classList.contains('on'));
     else if(e.target.closest('[data-setclose]')) closeSettings();
+    else if(e.target.closest('[data-setperks]')){ document.getElementById('settingsOverlay').classList.remove('on'); openPerks(); }   // (v354: the perk encyclopedia; back here after)
     else if(e.target.closest('[data-setskills]')){ document.getElementById('settingsOverlay').classList.remove('on'); settingsOpen=false; skFromSet=true; openSkills(); }   // (v242: and back here after)
     else if(e.target.closest('[data-setlabs]')){ document.getElementById('settingsOverlay').classList.remove('on'); settingsOpen=false; showSub('labsPanel'); }   // (v242: the labs, a page of their own)
     else if(e.target.closest('[data-setlayout]')){ document.getElementById('settingsOverlay').classList.remove('on'); openLayout(); } };   // (still in Settings: the match stays paused)
@@ -20649,6 +20747,7 @@
     else if(ctlOpen){ ctlHide(); }            // (v148) the controls card -> where it came from
     else if(menuOpen){ if(document.getElementById('mtacOv').classList.contains('on')) closeMatchTac(); else closeMenu(); }   // tactics -> back to menu list
     else if(skillsOpen){ closeSkills(); }     // skill moves -> back to menu list
+    else if(peOpen){ closePerks(); }          // (v354) the perk encyclopedia -> back to settings
     else if(settingsOpen){ closeSettings(); } // settings -> back to menu list
     else if(pauseOpen){ closePause(); }       // menu list -> resume
     else if(htOpen){ htGo(); }                // (v148) half-time -> the second half
@@ -21337,7 +21436,11 @@
   const STAFF_ORDER=['fit','tec','fin','def','gk'], areaOf=k=>STAFF_ORDER.find(a=>COACH_AREA[a].includes(k))||'tec';
   const DEV_FOCUS={fit:'FITNESS',tec:'TECHNICAL',fin:'FINISHING',def:'DEFENDING',gk:'KEEPING'};
   const STAFF_KIND={fit:{n:'fitness'},tec:{n:'technical'},fin:{n:'finishing'},def:{n:'defending'},gk:{n:'goalkeeping'},youth:{n:'youth'}};
-  const staffCap=d=>4+1.5*d.tier, staffWage=r=>mgRound(1000*PAY_K*Math.pow(1.45,r-1));   // (v149: twenty times what it was, as wages went up)
+  const staffCap=d=>4+1.5*d.tier, staffWage=r=>mgRound(COACH_PAY*PAY_K*Math.pow(1.45,r-1));   // (v149: twenty times what it was, as wages went up)
+  // (v354) COACHES AT HALF THE WAGE: $350 a week for a 1, $740 for a 3, $1,550 for a 5, $9,900 for a 10 (it was $700,
+  // $1,500, $3,100 and $19,800: a 3 cost more than any man in a new club's squad but one). The men you have, the lists to
+  // hire from and the agency's fee (staffFee) with them: see mgMigrate
+  const COACH_PAY=500;
   const coachOf=(d,k)=>(d.staff||[]).find(c=>c.k===k)||null;
   const youthPost=d=>lvOf(d,'academy')?1:0;
   const coachSpecN=r=>[clamp(Math.round((r-4)/2),0,3),clamp(Math.round((6-r)/2),0,2)];   // (his strengths, his weak spots)
@@ -22181,7 +22284,7 @@
       const k=d.phase==='league'?0.15:last?2.5:1.5; mgAiTrades(d,k); mgAiBids(d,k,last?DD_BID:1);   // (DEADLINE DAY: more bids, and dearer)
       if(last) dd=ddDay(d); }
     const wind=wkWindfall(d), comm=wkCommunity(d), loans=wkLoans(d), bbo=wkBuyback(d);   // (THE WEEK'S EVENTS)
-    const shirts=shirtWeek(d);                // (the club shop's week: the shirts sold, in the bank)
+    const shirts=shirtWeek(d);                // (the club shop's week: the shirts sold, put by; v354: in the bank on the month's last Monday)
     pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts}); }     // (and it's all on your desk: THE MONDAY PAPERS)
   // ===== THE MONDAY PAPERS (v103) =====================================================================================
   // Each Monday the week's papers are on your desk, a pile to go through (d.pile): how the dressing room is and how it's
@@ -22983,7 +23086,7 @@
         L.push(plF([['THIS SEASON',money(x.season)]]));
         if(tops.length) L.push('The best sellers: '+tops.join(', ')+'.');
         L.push('<span class="dim">The more popular your men, the more shirts go (each man’s popularity is on his card).</span>');
-        next(); return ['The club shop: +'+money(x.wk)+' in shirts this week',L,B]; }
+        next(); return ['The club shop: +'+money(x.wk)+' in shirts '+(x.mo?'this month':'this week'),L,B]; }
       case 'table': { const me=x.rows.findIndex(r=>r.id===d.clubId), opp=d.world.clubs[x.opp], oi=x.rows.findIndex(r=>r.id===x.opp), mv=me>=0?x.rows[me].mv:0;
         { const tv=tmOvr(d), tm=d.tm??MOR0; L.push(plF([oi>=0&&x.rows[oi].p&&['THEY\u2019RE',ordinal(oi+1).toUpperCase()],['ON THE DAY',Math.abs(tv)>=0.05?(tv>0?'+':'')+tv.toFixed(1):'±0',tv>=0.05?'up':tv<=-0.05?'dn':'']]));   // (v176: the numbers first -- the morale's in the head)
           L.push('Today: '+mgEsc(x.label)+' · '+(x.home?'at home to ':'away at ')+'<b>'+mgEsc(opp?opp.name:'?')+'</b>'+(isDerby(d,x.opp)?' <span class="dn">· the derby</span>':''));
@@ -23981,7 +24084,12 @@
   const loyOf=d=>d.loy!=null?d.loy:LOY0;
   const presOf=d=>d.pres!=null?d.pres:(PRES_USUAL[d.tier||1]||PRES_USUAL[1]);
   const fansNear=d=>fansOf(d)*(1-fanAbroad(presOf(d)));
-  const fansAll=d=>fansNear(d)*fanShare(loyOf(d));   // (everyone who'd ever come to a game: the most a game can bring)
+  // (v354) THREE TIMES THE CROWD: of the fans near the ground, three times as many would ever come to a game as fanShare
+  // says -- 31% at normal loyalty, 51% at 100 -- so a new club's 5,000 fans bring about 1,100 to a league game, not 350,
+  // and the gate is about a third of its money, not an eighth. Yours only: the computer clubs' grounds (aiFill) fill as
+  // they did, and with them their home crowd boost
+  const GATE_X=3;
+  const fansAll=d=>fansNear(d)*fanShare(loyOf(d))*GATE_X;   // (everyone who'd ever come to a game: the most a game can bring)
   const fansShort=n=>{ n=Math.round(n||0); return n>=1e6?(+(n/1e6).toFixed(n<1e7?2:1))+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(+(n/1e3).toFixed(1))+'K':String(n); };
   const loyTxt=v=>String(Math.round(v)), presTxt=v=>String(Math.round(v));
   // where the presence heads: the league's usual; in the Continental Champions Cup 10 and 2 a knockout round won; the
@@ -24146,7 +24254,7 @@
   const popRel=d=>popStar(d)*(POP_LOCAL[d.tier||1]||1);
   const popDraw=d=>clamp(1+(popRel(d)-40)/300,1,1.2);
   const popWord=v=>v>=85?'an idol':v>=70?'a fans’ favourite':v>=50?'popular':v>=30?'known':'barely known';
-  // SHIRT SALES: each Monday, the week's at the club shop (v105: no longer with a matchday's money). (v281) Every fan buys:
+  // SHIRT SALES: each Monday, the week's at the club shop (v105: no longer with a matchday's money; v354: paid monthly, see shirtWeek). (v281) Every fan buys:
   // one near the ground about 33 cents a week, one abroad 6 cents, times loyalty (0.45 and its hundredth: 1 at 55, 1.45 at
   // 100) -- then, as before, the more popular your three most popular men (popF: 0.65 and a hundredth of their popularity
   // against the league's, popRel -- 0.85 to 1.6: a star sells shirts) and the happier the club (the dressing room's mood: 6%
@@ -24157,11 +24265,17 @@
   function shirtSales(d){ const F=fansOf(d), a=fanAbroad(presOf(d)), Y=loyOf(d), top=popRel(d);
     const popF=clamp(0.65+top/100,0.85,1.6), moodF=clamp(1+0.06*((d.tm??MOR0)-MOR0),0.8,1.25), loyF=0.45+loyFx(Y)/100;
     return {wk:Math.round((F*(1-a)*SHIRT_NEAR+F*a*SHIRT_FAR)*loyF*popF*moodF), popF, moodF, loyF, fans:F, top}; }
-  // the Monday's sales, into the bank -> for the papers: what came in, and the best sellers' shares
-  function shirtWeek(d){ const s=shirtSales(d); if(!(d.roster||[]).length) return null; d.budget=(d.budget||0)+s.wk; d.inRed=d.budget<0; ledg(d,'shirts',s.wk);
+  // the Monday's sales -> (v354) PAID MONTHLY: each week's sold is put by (d.shirtAcc) and the month's goes into the bank
+  // on its last Monday -- every fourth week of the career (d.weeks), a month as the player talks count one (SHIRT_MONTH)
+  // -> for the papers that Monday: what came in, and the best sellers' shares (null the other weeks). (v170-v353: each
+  // Monday, a week's)
+  const SHIRT_MONTH=4, shirtPayIn=d=>{ const r=(d.weeks||0)%SHIRT_MONTH; return r?SHIRT_MONTH-r:SHIRT_MONTH; };   // (the weeks till the next payday, counting this one's after it)
+  function shirtWeek(d){ const s=shirtSales(d); if(!(d.roster||[]).length) return null; d.shirtAcc=(d.shirtAcc||0)+s.wk;
+    if((d.weeks||0)%SHIRT_MONTH) return null;
+    const mo=Math.round(d.shirtAcc); d.shirtAcc=0; d.budget=(d.budget||0)+mo; d.inRed=d.budget<0; ledg(d,'shirts',mo);
     const W=d.roster.map(p=>[p.id,Math.pow(popOf(d,p),2)]).sort((a,b)=>b[1]-a[1]), sum=W.reduce((a,x)=>a+x[1],0)||1;
-    d.shirtSeason=(d.shirtSeason&&d.shirtSeason.s===d.season?d.shirtSeason:{s:d.season,n:0}); d.shirtSeason.n+=s.wk;
-    return {wk:s.wk, top:W.slice(0,3).map(([id,v])=>[id,Math.round(v/sum*100)]), season:d.shirtSeason.n}; }
+    d.shirtSeason=(d.shirtSeason&&d.shirtSeason.s===d.season?d.shirtSeason:{s:d.season,n:0}); d.shirtSeason.n+=mo;
+    return {wk:mo, mo:1, top:W.slice(0,3).map(([id,v])=>[id,Math.round(v/sum*100)]), season:d.shirtSeason.n}; }
   // TICKETS (v108; v281 the new grounds and the fans' three numbers). The going rate for a seat in a league is FIN_TIER's
   // price ($25 in Division 2, $30, $40, $60), up to half as much again when more want in than there are seats (v281: twice
   // as many, 1.19 times; five times as many, 1.5 -- goingRate). Levels 1 and 2: one price for the whole ground
@@ -24260,7 +24374,7 @@
     const boardsWk=d.stadium?(d.stadium.ads||[]).reduce((a,x)=>a+spWeekExp(d,x),0):0;                        // the boards: each sponsor's fee (v103; v304 about what it pays, as things stand -- spWeekExp)
     const dealsWk=d.stadium?Object.values(d.stadium.deals||{}).reduce((a,x)=>a+spWeekExp(d,x),0):0;           // the shirt, the ground's name, the stands'
     const commercialWk=boardsWk+dealsWk, shirtWk=shirtSales(d).wk;
-    const poolWk=broadcastWk+commercialWk+shirtWk;   // a week's (home or away; the shirts on its Monday -- see shirtWeek)
+    const poolWk=broadcastWk+commercialWk+shirtWk;   // a week's (home or away; the shirts a week's share of the month's -- see shirtWeek)
     const ticketGate=seats.reduce((a,x)=>a+x.price*x.att,0);
     const homeGate=Math.round(ticketGate);   // HOME games only
     const awayGate=Math.round(homeGate*0.35);          // your cut of receipts as the VISITING side (away games)
@@ -24327,10 +24441,10 @@
     let h='<div class="pauseTitle">THE WEEK’S MONEY</div><div class="pScroll ldgMid" data-pages="ldg"><div class="ldgSect">THIS WEEK SO FAR · WEEK '+(d.weeks||0)+'</div>'+ldgRows(W,Math.round(d.budget));
     if(d.wlPrev) h+='<div class="ldgSect">LAST WEEK</div>'+ldgRows(d.wlPrev,d.wlPrev.b1);
     const GS=gateSoFar(d), net=weekNetNow(d,f), row=(l,v)=>'<div class="ldgRow"><span>'+l+'</span><b>'+(v>=0?'+':'')+money(v)+'</b></div>';   // (v186: the gate as it's gone, not as it's guessed)
-    h+='<div class="ldgSect">A LEAGUE WEEK, AS IT’S GONE</div>'+row('The TV',f.broadcastWk)+(f.commercialWk?row('Sponsors',f.commercialWk):'')+row('Shirt sales',f.shirtWk)
+    h+='<div class="ldgSect">A LEAGUE WEEK, AS IT’S GONE</div>'+row('The TV',f.broadcastWk)+(f.commercialWk?row('Sponsors',f.commercialWk):'')+row('Shirt sales (a week’s, paid monthly)',f.shirtWk)
       +(GS.half!=null?row('The gate (last home '+money(GS.home)+', last away '+money(GS.away)+', half each)',GS.half):'<div class="ldgRow"><span>The gate</span><b>not known yet</b></div>')
       +row('Wages',-f.wageWk)+'<div class="ldgRow tot"><span>Net'+(GS.half!=null?'':', before the gate')+'</span><b>'+(net>=0?'+':'')+money(net)+'</b></div>'
-      +(pre?'<div class="ldgNote">Pre-season: no games, so no gate, TV or wages till the league starts -- only the shirts come in.</div>':'')
+      +(pre?'<div class="ldgNote">Pre-season: no games, so no gate, TV or wages till the league starts -- only the shirts come in, paid each month.</div>':'')
       +'</div><div class="cfBtns"><button class="pauseBtn" data-ldg="close">◀ BACK</button></div>';
     fitForget('ldg'); card.innerHTML=h; document.getElementById('ldgModal').classList.add('on'); }   // (each time from its first page)
   document.getElementById('ldgModal').addEventListener('click',e=>{ if(e.target===e.currentTarget||e.target.closest('[data-ldg="close"]')) document.getElementById('ldgModal').classList.remove('on'); });
@@ -24343,7 +24457,7 @@
     const aud = mine ? tvNote(d,mine.aud=tvAud(d,mine)) : 0, tv = tvFixed(d)+tvMoney(aud);   // (v350: the league's deal and the game's audience -- before a sponsor looks at it)
     if(mine){ if(d.runS!==d.season){ d.runS=d.season; d.winRun=0; } d.winRun=mine.win?(d.winRun||0)+1:0; }   // (v304: league wins in a row, for a win runs deal)
     const sp = spPaid(d,mine);   // (v304: the sponsors by the result -- f.commercialWk is about what they pay, as things stood)
-    const income = sp + tv + gate;   // (the shirts are Monday's: see shirtWeek)
+    const income = sp + tv + gate;   // (the shirts are paid on the month's last Monday: see shirtWeek)
     ledg(d,'tv',tv); ledg(d,'sponsors',sp); ledg(d,'gate',gate); ledg(d,'wages',-f.wageWk);   // (v151: THE WEEK'S MONEY)
     d.budget=(d.budget||0)+income-f.wageWk; d.week=(d.week||0)+1;
     d.ledger=d.ledger||[]; d.ledger.unshift({week:d.week,season:d.season,income,gate,tv,wages:f.wageWk,net:income-f.wageWk,budget:Math.round(d.budget)});
@@ -24417,70 +24531,73 @@
   // level opens; a part of a level gone by stays for sale. Its stand: N S E W, C the four corners (level 4 on), G the
   // ground as a whole. seats: what it adds to its stand; boards: the ad boards it brings; base: the part that builds its
   // stand (the others on a stand wait for it); req: a part it waits for; k: what else it is -- terr: the stand as a
-  // terrace (35% fewer seats, free the first time, $50 a seat of the stand each change after: terrFlip); away: 300 of
+  // terrace (35% fewer seats, free the first time, $25 a seat of the stand each change after (v354; $50 before): terrFlip); away: 300 of
   // its stand's seats for the visitors' fans; vip: 600 of them sold at four times the rate; box: the owner's box (global
   // presence +4); roof: over every seat (the game has no weather yet: it's for the look of it); name: the ground's name
   // open to sponsors. cn: a corner's own. (v103-v280: five grounds of so many seats and boards, a stand's own level a
-  // level ahead at most, more seats and more boards along a stand)
+  // level ahead at most, more seats and more boards along a stand.) (v354) Everything at half the price it was -- the
+  // levels $250,000, $450,000, $3.5M and $17.5M (it was $500,000, $900,000, $7M and $35M), every part and a terrace's
+  // change ($25 a seat) with them -- and the North bleachers seat 1,500, not 900: a new club's ground holds 1,500
+  // (rebuilt as a stand, the North adds none: from the four stands on, every level seats what it did)
   const STAD_PLAN=[null,
     {n:'Bleachers', short:'BLEACHERS', cost:0, what:'a pitch and a metal bleacher down the north side, with room for one down the south', parts:[
-      {id:'N1',st:'N',n:'North bleachers',seats:900,boards:1,w:1,base:1},
-      {id:'S1',st:'S',n:'South bleachers',seats:900,cost:150000,need:1,base:1},
-      {id:'S1b',st:'S',n:'An ad board on the South bleachers',boards:1,cost:50000},
-      {id:'N1x',st:'N',n:'North extension',seats:300,cost:90000,need:1},
-      {id:'S1x',st:'S',n:'South extension',seats:300,cost:90000,need:1}]},
-    {n:'Four stands', short:'4 STANDS', cost:500000, what:'the North and South rebuilt as stands, with room for an East and a West', parts:[
-      {id:'N2',st:'N',n:'North rebuilt as a stand',seats:600,w:1},
+      {id:'N1',st:'N',n:'North bleachers',seats:1500,boards:1,w:1,base:1},
+      {id:'S1',st:'S',n:'South bleachers',seats:900,cost:75000,need:1,base:1},
+      {id:'S1b',st:'S',n:'An ad board on the South bleachers',boards:1,cost:25000},
+      {id:'N1x',st:'N',n:'North extension',seats:300,cost:45000,need:1},
+      {id:'S1x',st:'S',n:'South extension',seats:300,cost:45000,need:1}]},
+    {n:'Four stands', short:'4 STANDS', cost:250000, what:'the North and South rebuilt as stands, with room for an East and a West', parts:[
+      {id:'N2',st:'N',n:'North rebuilt as a stand',seats:0,w:1},   // (v354: 600 before -- the North's 600 more from the start, so the stand's 1,800 as it was)
       {id:'S2',st:'S',n:'South rebuilt as a stand',seats:600,w:1},
-      {id:'E2',st:'E',n:'East Stand',seats:900,cost:150000,need:1,base:1},
-      {id:'W2',st:'W',n:'West Stand',seats:900,cost:150000,need:1,base:1},
-      {id:'E2b',st:'E',n:'An ad board on the East Stand',boards:1,cost:75000},
-      {id:'W2b',st:'W',n:'An ad board on the West Stand',boards:1,cost:75000},
-      {id:'E2x',st:'E',n:'East Stand upgrade',seats:400,cost:80000,need:1},
-      {id:'W2x',st:'W',n:'West Stand upgrade',seats:400,cost:80000,need:1},
-      {id:'N2x',st:'N',n:'North Stand upgrade',seats:600,cost:120000,need:1},
-      {id:'S2x',st:'S',n:'South Stand upgrade',seats:600,cost:120000,need:1}]},
-    {n:'Park', short:'PARK', cost:900000, what:'a second tier on every stand, a price for each stand, and terraces if you like', parts:[
+      {id:'E2',st:'E',n:'East Stand',seats:900,cost:75000,need:1,base:1},
+      {id:'W2',st:'W',n:'West Stand',seats:900,cost:75000,need:1,base:1},
+      {id:'E2b',st:'E',n:'An ad board on the East Stand',boards:1,cost:37500},
+      {id:'W2b',st:'W',n:'An ad board on the West Stand',boards:1,cost:37500},
+      {id:'E2x',st:'E',n:'East Stand upgrade',seats:400,cost:40000,need:1},
+      {id:'W2x',st:'W',n:'West Stand upgrade',seats:400,cost:40000,need:1},
+      {id:'N2x',st:'N',n:'North Stand upgrade',seats:600,cost:60000,need:1},
+      {id:'S2x',st:'S',n:'South Stand upgrade',seats:600,cost:60000,need:1}]},
+    {n:'Park', short:'PARK', cost:450000, what:'a second tier on every stand, a price for each stand, and terraces if you like', parts:[
       {id:'N3',st:'N',n:'North second tier',seats:2400,w:1},
-      {id:'S3',st:'S',n:'South second tier',seats:2400,cost:700000,need:1},
-      {id:'E3',st:'E',n:'East second tier',seats:1300,cost:350000,need:1},
-      {id:'W3',st:'W',n:'West second tier',seats:1300,cost:350000,need:1},
+      {id:'S3',st:'S',n:'South second tier',seats:2400,cost:350000,need:1},
+      {id:'E3',st:'E',n:'East second tier',seats:1300,cost:175000,need:1},
+      {id:'W3',st:'W',n:'West second tier',seats:1300,cost:175000,need:1},
       {id:'E3t',st:'E',n:'The East as a terrace',k:'terr',req:'E3'},
       {id:'W3t',st:'W',n:'The West as a terrace',k:'terr',req:'W3'},
-      {id:'E3b',st:'E',n:'An ad board behind the East goal',boards:1,cost:100000},
-      {id:'W3b',st:'W',n:'An ad board behind the West goal',boards:1,cost:100000},
-      {id:'N3b',st:'N',n:'The North’s ad board split in two',boards:1,cost:150000},
-      {id:'S3b',st:'S',n:'The South’s ad board split in two',boards:1,cost:150000,req:'S1b'}]},
-    {n:'Covered stands', short:'COVERED', cost:7000000, what:'every stand rebuilt under cover, the corners to fill in, the away sections, and the ground’s name for a sponsor', parts:[
+      {id:'E3b',st:'E',n:'An ad board behind the East goal',boards:1,cost:50000},
+      {id:'W3b',st:'W',n:'An ad board behind the West goal',boards:1,cost:50000},
+      {id:'N3b',st:'N',n:'The North’s ad board split in two',boards:1,cost:75000},
+      {id:'S3b',st:'S',n:'The South’s ad board split in two',boards:1,cost:75000,req:'S1b'}]},
+    {n:'Covered stands', short:'COVERED', cost:3500000, what:'every stand rebuilt under cover, the corners to fill in, the away sections, and the ground’s name for a sponsor', parts:[
       {id:'N4',st:'N',n:'North rebuilt, covered',seats:1500,w:1},
       {id:'S4',st:'S',n:'South rebuilt, covered',seats:1500,w:1},
       {id:'E4',st:'E',n:'East rebuilt, covered',seats:750,w:1},
       {id:'W4',st:'W',n:'West rebuilt, covered',seats:750,w:1},
-      {id:'NE4',st:'C',cn:'NE',n:'North-east corner',seats:1500,cost:750000,need:1,base:1},
-      {id:'NW4',st:'C',cn:'NW',n:'North-west corner',seats:1500,cost:750000,need:1,base:1},
-      {id:'SE4',st:'C',cn:'SE',n:'South-east corner',seats:1500,cost:750000,need:1,base:1},
-      {id:'SW4',st:'C',cn:'SW',n:'South-west corner',seats:1500,cost:750000,need:1,base:1},
+      {id:'NE4',st:'C',cn:'NE',n:'North-east corner',seats:1500,cost:375000,need:1,base:1},
+      {id:'NW4',st:'C',cn:'NW',n:'North-west corner',seats:1500,cost:375000,need:1,base:1},
+      {id:'SE4',st:'C',cn:'SE',n:'South-east corner',seats:1500,cost:375000,need:1,base:1},
+      {id:'SW4',st:'C',cn:'SW',n:'South-west corner',seats:1500,cost:375000,need:1,base:1},
       {id:'N4a',st:'N',n:'Away section, North (west side)',k:'away',w:1},
       {id:'S4a',st:'S',n:'Away section, South (east side)',k:'away',w:1},
-      {id:'N4v',st:'N',n:'North VIP section',k:'vip',cost:1500000},
+      {id:'N4v',st:'N',n:'North VIP section',k:'vip',cost:750000},
       {id:'G4n',st:'G',n:'The ground’s name, for a sponsor',k:'name',w:1}]},
-    {n:'Grand stadium', short:'GRAND', cost:35000000, what:'a top tier on every stand and the corners, and room for a roof', parts:[
+    {n:'Grand stadium', short:'GRAND', cost:17500000, what:'a top tier on every stand and the corners, and room for a roof', parts:[
       {id:'N5',st:'N',n:'North top tier',seats:4500,w:1},
       {id:'S5',st:'S',n:'South top tier',seats:4500,w:1},
       {id:'E5',st:'E',n:'East top tier',seats:3400,w:1},
       {id:'W5',st:'W',n:'West top tier',seats:3400,w:1},
       {id:'C5',st:'C',n:'The corners’ top tier',seats:4200,w:1},
-      {id:'S5v',st:'S',n:'South VIP section',k:'vip',cost:2000000},
-      {id:'N5o',st:'N',n:'The owner’s box',k:'box',cost:3000000},
-      {id:'G5b',st:'G',n:'Ads by the goals, as on TV',boards:4,cost:400000},
-      {id:'C5b',st:'C',n:'Ads at the corners',boards:4,cost:400000},
-      {id:'G5r',st:'G',n:'A roof',k:'roof',cost:10000000}]}];
+      {id:'S5v',st:'S',n:'South VIP section',k:'vip',cost:1000000},
+      {id:'N5o',st:'N',n:'The owner’s box',k:'box',cost:1500000},
+      {id:'G5b',st:'G',n:'Ads by the goals, as on TV',boards:4,cost:200000},
+      {id:'C5b',st:'C',n:'Ads at the corners',boards:4,cost:200000},
+      {id:'G5r',st:'G',n:'A roof',k:'roof',cost:5000000}]}];
   const PARTS=[], PART={}; STAD_PLAN.forEach((L,k)=>{ if(L) for(const p of L.parts){ p.lv=k; p.cost=p.w?0:(p.cost||0); PARTS.push(p); PART[p.id]=p; } });
   // each level as the rest of the game knows it: its name, its price, the seats once every part it needs is built, the
   // most ad boards it can have
   const STAD_LEVELS=STAD_PLAN.map((L,k)=>{ if(!L) return null; const P=PARTS.filter(p=>p.lv<=k);
     return {n:L.n, short:L.short, cost:L.cost, what:L.what, cap:P.filter(p=>p.w||p.need).reduce((a,p)=>a+(p.seats||0),0), boards:P.reduce((a,p)=>a+(p.boards||0),0)}; });
-  const STAD_MAX=STAD_LEVELS.length-1, STAD_START=900, TERR_KEEP=0.65, TERR_FEE=50;
+  const STAD_MAX=STAD_LEVELS.length-1, STAD_START=1500, TERR_KEEP=0.65, TERR_FEE=25;
   const STANDS=[{id:'N',n:'North Stand'},{id:'S',n:'South Stand'},{id:'E',n:'East Stand'},{id:'W',n:'West Stand'}];
   const ST5=['N','S','E','W','C'], CORNERS=['NW','NE','SW','SE'];
   const STAND_NAME={N:'North Stand',S:'South Stand',E:'East Stand',W:'West Stand',C:'The corners',G:'The ground'};
@@ -24570,7 +24687,7 @@
     return null; }
   // a terrace (the Park on, once the stand's second tier is built): the East or the West, 35% fewer seats, cheaper, and the
   // loyalty settles 3 higher for each (applyLoyalty); its fans bring tifos for a cup tie or a derby. The first change free,
-  // every change after $50 a seat of the stand, back to seats or to a terrace again
+  // every change after $25 a seat of the stand (v354; it was $50), back to seats or to a terrace again
   const terrCost=(S,st)=>(S.tf&&S.tf[st])?Math.round(standRaw(S,st)*TERR_FEE/1000)*1000:0;
   function terrBlock(d,st){ const S=stadOf(d); if(st!=='E'&&st!=='W') return 'Only the East and the West can be terraces.';
     if(S.lvl<3) return 'Terraces come with '+levelThe(3)+'.';
@@ -25747,7 +25864,7 @@
   const kPartWhat=(S,p)=>p.k==='terr'?(stTerr(S,p.st)?'TERRACE':'−35% SEATS'):p.k==='vip'?VIP_SEATS+' VIP SEATS':p.k==='away'?AWAY_SEATS+' AWAY SEATS':p.k==='box'?'PRESENCE +4':p.k==='roof'?'OVER EVERY SEAT':p.k==='name'?'FOR A SPONSOR'
     :p.seats?'+'+p.seats.toLocaleString()+' SEATS':p.boards?'+'+p.boards+(p.boards>1?' BOARDS':' BOARD'):'';
   function partXpl(d,p){ const S=stadOf(d);
-    const w=p.k==='terr'?'The '+(p.st==='E'?'East':'West')+' as a terrace: 35% fewer seats, the rest standing, at three-quarters of the going rate; the fans’ loyalty settles 3 higher, and they bring tifos for a cup tie or a derby. The first change is free, every change after $50 a seat of the stand.'
+    const w=p.k==='terr'?'The '+(p.st==='E'?'East':'West')+' as a terrace: 35% fewer seats, the rest standing, at three-quarters of the going rate; the fans’ loyalty settles 3 higher, and they bring tifos for a cup tie or a derby. The first change is free, every change after $'+TERR_FEE+' a seat of the stand.'
       :p.k==='vip'?p.n+': '+VIP_SEATS+' of the '+(p.st==='N'?'North':'South')+'’s seats sold at four times the going rate, to the money in the town.'
       :p.k==='away'?p.n+': '+AWAY_SEATS+' seats for the visitors’ fans, at the going rate.'
       :p.k==='box'?'The owner’s box, at the top of the North Stand: the club better known round the world (global presence +4).'
@@ -26374,7 +26491,7 @@
       +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three; tap for how they’ve moved.','','','Fans')
       +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.','','','Loyalty')
       +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, TV viewers (and the TV money with them) and the biggest sponsors.','','','Global presence')
-      +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
+      +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts, paid each month: the next in '+shirtPayIn(d)+' week'+(shirtPayIn(d)>1?'s':'')+'): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
       +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
       +kv('calendar','Seasons',String(seasons),seasons+' season'+(seasons>1?'s':'')+' in charge of '+d.clubName+'.')
@@ -26902,7 +27019,7 @@
     return h||'<div class="mgSum"><span class="clChip dim" data-xpl="'+xq(d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">NO CUPS</span></div>'; }
   function mgFinanceTab(d,noBud){ const f=computeFinance(d); let h=noBud?'':finRow('Budget',money(d.budget),true,d.budget<0?'var(--bad)':'var(--good)');   // (v263: none under Finances' BANK)
     if(d.budget<0) h+='<div class="mgHint" style="color:var(--bad)">In the red: you can’t buy or sign anyone until you’re back in the black. Selling still works.</div>';
-    h+='<div class="bpSect">EVERY WEEK OF THE SEASON</div>'+finRow('TV (a usual game)',money(f.broadcastWk))+finRow('Shirt sales (each Monday)',money(f.shirtWk))
+    h+='<div class="bpSect">EVERY WEEK OF THE SEASON</div>'+finRow('TV (a usual game)',money(f.broadcastWk))+finRow('Shirt sales (paid monthly)',money(f.shirtWk))
       +(f.commercialWk>0?finRow('Sponsors & boards',money(f.commercialWk)):'')+finRow('Wages','−'+money(f.wageWk),false,'var(--bad)');
     const GS=gateSoFar(d), wkNet=weekNetNow(d,f);   // (v186: the last gates, not projected ones)
     h+='<div class="bpSect">MATCHDAYS</div>'+finRow('Last home gate',GS.home!=null?money(GS.home):'none yet')+finRow('Last away gate share',GS.away!=null?money(GS.away):'none yet');
@@ -27321,6 +27438,7 @@
     return '<div class="laPg laTwo tplPage mgPanes stGround"><div class="tplBox laL">'+draw+'</div><div class="laR2"><div class="tplBox laTopCard">'+top+'</div><div class="tplBox laLvBox">'+lvl+'</div></div></div>'; }
   // TICKETS: a section's price (−/+), the crowd and the gate it would bring, the price guide -- five prices round it, the
   // crowd and the gate at each and how the fans would take it -- and the home games: the next, then the last ones
+  // (v354: a derby's DERBY under the name, by the crowd: beside a long name and v354's bigger gates it was cut on a phone)
   function laFore(d,id,price,m){ const was=id==='B'?d.ticketPrice:(d.seats||{})[id];
     if(id==='B') d.ticketPrice=price; else { d.seats=d.seats||{}; d.seats[id]=price; }
     let r; try{ const st=seatPlan(d,m); r={att:st.reduce((a,x)=>a+x.att,0), gate:Math.round(st.reduce((a,x)=>a+x.price*x.att,0)), cap:st.reduce((a,x)=>a+x.cap,0)}; }
@@ -27338,8 +27456,8 @@
       return '<button class="laG'+(v===pr?' on':'')+'" data-stad="seatset" data-id="'+id+'" data-v="'+v+'"><span class="laGb"><i>'+r.att.toLocaleString()+'</i><s style="height:'+(r.att/hi*100).toFixed(0)+'%"></s></span><b>$'+v+'</b><u>'+money(r.gate)+'</u>'+loy+'</button>'; }).join('')+'</div>';
     const left='<div class="laTk">'+head+boxes+guide+'</div>';
     const G=(d.gateLog||[]).slice(0,8), tvN=nh?tvAud(d,{opp:nh.opp,competition:'league',derby:isDerby(d,nh.opp)}):0;
-    let rows=nh?'<div class="laHg next"><span class="laW">WK '+nh.md+'<em>NEXT</em></span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,nh.opp))+(isDerby(d,nh.opp)?' <em class="warn">DERBY</em>':'')+'</b><i><i class="hic" data-ic="fans"></i>~'+now.att.toLocaleString()+' · TV ~'+fansShort(tvN)+'</i></span><b class="laG$">~'+kPrice(now.gate)+'</b></div>':'';
-    rows+=G.map(g=>'<div class="laHg"><span class="laW">'+(g.comp==='cup'?'CUP':'WK '+(g.md||g.w||''))+'</span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,g.opp))+(g.derby?' <em class="warn">DERBY</em>':'')+'</b><i><i class="hic" data-ic="fans"></i>'+g.att.toLocaleString()+(g.tv?' · TV '+fansShort(g.tv):'')+'</i></span><b class="laG$">'+money(g.gate)+'</b></div>').join('');
+    let rows=nh?'<div class="laHg next"><span class="laW">WK '+nh.md+'<em>NEXT</em></span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,nh.opp))+'</b><i>'+(isDerby(d,nh.opp)?'<em class="warn">DERBY</em> · ':'')+'<i class="hic" data-ic="fans"></i>~'+now.att.toLocaleString()+' · TV ~'+fansShort(tvN)+'</i></span><b class="laG$">~'+kPrice(now.gate)+'</b></div>':'';
+    rows+=G.map(g=>'<div class="laHg"><span class="laW">'+(g.comp==='cup'?'CUP':'WK '+(g.md||g.w||''))+'</span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,g.opp))+'</b><i>'+(g.derby?'<em class="warn">DERBY</em> · ':'')+'<i class="hic" data-ic="fans"></i>'+g.att.toLocaleString()+(g.tv?' · TV '+fansShort(g.tv):'')+'</i></span><b class="laG$">'+money(g.gate)+'</b></div>').join('');
     if(!rows) rows='<div class="laNone">NO HOME GAMES YET</div>';
     const right='<div class="tplWell">HOME GAMES</div><div class="mgPaneScroll laHgs">'+rows+'</div>';
     return '<div class="laPg laTk2 tplPage mgPanes"><div class="tplBox laL">'+left+'</div><div class="tplBox laR">'+right+'</div></div>'; }
@@ -27945,6 +28063,11 @@
     if(!d.m349){ econV349(d); d.m349=true; }   // (v349: the money rebalanced -- econV349)
     if(!d.m350){ delete d.sponsorWk; d.m350=true;   // (v350: no partners; the TV by its audience -- see THE TV AUDIENCE)
       mgNews(d,'The partners are gone: no more money from them. The TV pays by its audience now: half the league’s deal, half by how many watch each game, home, away or in a cup.'); }
+    if(!d.m354){ d.m354=true;   // (v354: the coaches at half the wage -- COACH_PAY -- the men you have and the lists to hire from; the first bleachers 1,500 seats: the ground's room again)
+      for(const c of [...(d.staff||[]),...((d.cand&&d.cand.list)||[]),...((d.ycand&&d.ycand.list)||[])]) if(c&&c.wage>0) c.wage=mgRound(c.wage/2);
+      { const W=d.world||{}; for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]) if(p&&!p.star) delete p.sp; }   // (MORE SKILLERS: every man's ceiling drawn again, the same draw against the new odds -- careerStarPot; his perks rolled again with what they need -- careerPerks)
+      if(d.stadium) d.capacity=stadCapOf(stadOf(d));
+      if((d.staff||[]).length) mgNews(d,'Your coaches have taken new deals at half the wage.'); }
     if(!d.m351){ d.m351=true;   // (v351: the career hub as v346 had it, the club town undone; v347 to v350 put decorations down on the town's grid, {k, gx, gy}, so those go into store to be put out again on the grounds)
       const grid=(d.deco||[]).filter(e=>e&&e.x==null); d.store=d.store||{};
       for(const e of grid) d.store[e.k]=(d.store[e.k]||0)+1; d.deco=(d.deco||[]).filter(e=>e&&e.x!=null);
@@ -28456,7 +28579,7 @@
       budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
-      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
+      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
     mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest,form:d.formation});   // (v282: your squad dealt for it)
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);

@@ -36,7 +36,7 @@ r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=shirtSales(d), F
   const best=popTop(d,1)[0], p0=best.pop; best.pop=95; const star=shirtSales(d).wk; best.pop=p0;   // (v105: a star is a man the fans love -- his popularity)
   return { wk:f.shirtWk, s, more:at({fans:F0*2}), happy:at({tm:9}), low:at({tm:2}), star, pool:f.poolWk===f.broadcastWk+f.commercialWk+f.shirtWk&&f.sponsorWk===undefined }; })()`);
 info('shirt sales: ' + JSON.stringify(r));
-ok(r.wk > 0 && r.wk === r.s.wk && r.pool && Math.abs(r.more - 2 * r.wk) <= 2, 'shirt sales: ' + r.wk + ' a week from ' + Math.round(r.s.fans) + ' fans, counted in a typical week (paid each Monday since v105: see manager-deadline); twice the fans, twice the sales (' + r.more + ')');
+ok(r.wk > 0 && r.wk === r.s.wk && r.pool && Math.abs(r.more - 2 * r.wk) <= 2, 'shirt sales: ' + r.wk + ' a week from ' + Math.round(r.s.fans) + ' fans, counted in a typical week (paid each Monday v105-v353, each month since v354: see manager-deadline); twice the fans, twice the sales (' + r.more + ')');
 ok(r.star > r.wk && r.happy > r.wk && r.low < r.wk, 'a star sells shirts (' + r.star + ' with a man the fans idolise, popularity 95), a happy club more (' + r.happy + '), an unhappy one fewer (' + r.low + ')');
 
 // --- the boards come with the stands: one round a new ground, bare, and nobody calling yet (v103) -------------------------
@@ -175,9 +175,9 @@ await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},
     bonus:[{sp:'Apex Motors',lbl:'top 6',amt:2800},{sp:'Kestrel Bank',lbl:'not 75% full',amt:0}]}; const h=mgReviewBody(d).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); const b=mgFinanceTab(d).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); d.review=null;
-  return { review:h.slice(h.indexOf('SPONSORS'),h.indexOf('SPONSORS')+90), books:/Shirt sales \\(each Monday\\) \\$[\\d,]+/.test(b) }; })()`);   // (v105: the shirts are each Monday's)
+  return { review:h.slice(h.indexOf('SPONSORS'),h.indexOf('SPONSORS')+90), books:/Shirt sales \\(paid monthly\\) \\$[\\d,]+/.test(b) }; })()`);   // (v105: the shirts were each Monday's; v354 each month's)
 info('the review and the books: ' + JSON.stringify(r));
-ok(/SPONSORS’ BONUSES Apex Motors · top 6 \+\$2,800 Kestrel Bank · not 75% full none/.test(r.review) && r.books,   /* (v250: none, as the review's other boxes have it) */ 'the season\'s review lists the sponsors\' bonuses; the books, the shirt sales (each Monday)');
+ok(/SPONSORS’ BONUSES Apex Motors · top 6 \+\$2,800 Kestrel Bank · not 75% full none/.test(r.review) && r.books,   /* (v250: none, as the review's other boxes have it) */ 'the season\'s review lists the sponsors\' bonuses; the books, the shirt sales (paid monthly, v354)');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

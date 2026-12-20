@@ -45,10 +45,10 @@ ok(Math.abs(r.stk79 - 13.3e6) <= 0.7e6 && Math.abs(r.cm65 - 0.77e6) <= 0.07e6 &&
   'in his prime, a striker of 81 is worth $' + M(r.stk79) + 'M, a midfielder of 67 $' + M(r.cm65) + 'M (of 57 $' + r.cm55.toLocaleString() + '), a striker of 92 $' + M(r.stk90) + 'M (79, 65, 55 and 90 before v229; $19M, $1.1M, $150,000 and $169M before v349)');
 ok(r.caps.STK === 140e6 && r.caps.WNG === 140e6 && r.caps.WM === 140e6 && r.caps.AM === 133e6 && r.caps.CM === 126e6 && r.caps.DM === 84e6 && r.caps.CB === 70e6 && r.caps.FB === 56e6 && r.caps.GK === 49e6,
   'and never more than the most the real game has paid, less 30% (v349): at 95, $' + Object.entries(r.caps).map(([k, x]) => k + ' ' + M(x) + 'M').join(', '));
-ok(Math.abs(r.age[1] / r.age[0] - 0.3) < 0.02 && Math.abs(r.age[2] / r.age[0] - 0.15) < 0.02 && r.ask <= r.gkCap * 1.25,
+ok(Math.abs(r.age[1] / r.age[0] - 0.3) < 0.02 && Math.abs(r.age[2] / r.age[0] - 0.15) < 0.02 && r.ask <= r.gkCap * 1.25 + 50000,   // (rounded to the $100K step: mgRound)
   'the veteran\'s slide: at 32 three-tenths of his prime\'s worth, at 34 15%; an asking price never more than a quarter over his position\'s most (a keeper of 95: $' + M(r.ask) + 'M asked)');
-ok(Math.abs(r.wage[0] - 770) <= 30 && r.wage[1] === 1400 && Math.abs(r.wage[4] - 48300) <= 700 && Math.abs(r.wage[7] - 439000) <= 2100 && r.staff[0] === 700,
-  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was; v349 30% less)');
+ok(Math.abs(r.wage[0] - 770) <= 30 && r.wage[1] === 1400 && Math.abs(r.wage[4] - 48300) <= 700 && Math.abs(r.wage[7] - 439000) <= 2100 && r.staff[0] === 350 && r.staff[2] === 6800,
+  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was; v349 30% less; v354 half)');
 // (v230: a new club's men vary -- 46 to 52 on average -- so the bill does, about $8,000 to $17,000)
 ok(r.start === 350000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.start.toLocaleString() + ' in the bank, its ' + r.n + ' men (rated ' + r.avg + ') on $' + r.bill.toLocaleString() + ' a week');
 
@@ -68,11 +68,12 @@ r = await K(`(()=>{ const d=CAREER.data, out={};
 info('the money: ' + JSON.stringify(r));
 // (v349: the TV a third, the partners half, the wages 30% less -- and here no boards sold, whose money doubled: v281-v348 1.5M, 10M, 38M, 162M)
 // (v350: no partners, and the TV half the league's deal, half by the audience -- a usual club's usual audience here)
-const want = { 1: 0.4e6, 2: 3.3e6, 3: 12e6, 4: 85e6 };
+// (v354: three times the crowd -- GATE_X; in the Premier Division the grounds are full already, so a little more)
+const want = { 1: 1.1e6, 2: 5.9e6, 3: 17.8e6, 4: 89e6 };
 ok([1, 2, 3, 4].every(t => r.mid[t].partners === undefined && r.mid[t].fixed === [0, 7500, 41500, 150000, 535000][t] && r.mid[t].aud === [0, 60000, 330000, 1090000, 2560000][t] && r.mid[t].tv === r.mid[t].fixed + Math.round(r.mid[t].aud * 0.17) && r.mid[t].rate === [0, 25, 30, 40, 60][t] && r.mid[t].going >= r.mid[t].rate && r.mid[t].going <= Math.round(r.mid[t].rate * 1.5)),
   'each league\'s TV (v350: half its deal, $7,500 to $535k a week at the bottom, and $0.17 a viewer -- a usual club\'s usual audience 60,000 to 2.56M: $' + [1, 2, 3, 4].map(t => r.mid[t].tv.toLocaleString()).join(', $') + ' a week), no partners (v350) and going rate for a seat ($25, $30, $40, $60; v281: up to half as much again when more want in than there are seats -- $' + [1, 2, 3, 4].map(t => r.mid[t].going).join(', $') + ' for a usual club)');
 ok([1, 2, 3, 4].every(t => Math.abs(r.mid[t].net / want[t] - 1) <= 0.25),
-  'a mid-table club\'s season before prizes and transfers: ' + [1, 2, 3, 4].map(t => '$' + M(r.mid[t].net) + 'M (the change list: ~$' + M(want[t]) + 'M)').join(', ') + ' -- each within a quarter (v349: no boards sold)');
+  'a mid-table club\'s season before prizes and transfers: ' + [1, 2, 3, 4].map(t => '$' + M(r.mid[t].net) + 'M (measured for v354: ~$' + M(want[t]) + 'M)').join(', ') + ' -- each within a quarter (v349: no boards sold)');
 ok(r.prize[1] === 500000 && r.prize[4] === 60e6 && r.ai[1] === 280000 && r.ai[4] === 105e6 && r.cl.join() === '12000000,2500000,8000000,15000000' && r.fa.join() === '500000,5000000' && r.coco.join() === '50000,400000',
   'the league prizes ($0.5M to $60M), the computer clubs\' budgets ($0.28M to $105M; v349 30% less), the Continental Champions Cup ($12M in it, $2.5M a group game won, $8M to $15M a knockout round), the cups ($0.5M to $5M a round, $50k to $400k)');
 // (v170) THE HANDOFF'S TUNING: the Player of the Month's prize, the shirts, the league prize's floor and its own line,
@@ -86,8 +87,8 @@ ok(T.clubs === 14 && T.share[0] === 1 && T.share[4] === 0.1 && T.share[3] === 0.
   'the league\'s prize money never under a tenth of the champions\' (' + T.share.join(', ') + ' for 1st, 2nd, 7th, 13th, 14th): 14th in Division 2 $' + T.last + ' (v170: $7,300), on a line of its own in the week\'s money ("' + T.lname + '")');
 ok(T.top >= T.floor, 'the richest Premier Division club ($345M) can go for a man asking $250M: what his club would settle for ($' + T.floor + 'M) is within the 65% it spends on one man ($' + T.top + 'M; v170: only an ask under 60% of its money, $207M)');
 ok(r.club.join() === '400000,2000000,8000000' && r.train.join() === '150000,700000,2500000' && r.physio.join() === '75000,300000,1000000,3000000' && r.scout.join() === '200000,250000,1200000'
-  && r.acad.join() === '400000,400000,2500000' && r.stad.join() === '500000,900000,7000000,35000000' && r.scoutOne[1] === 3000 && r.scoutOne[4] === 100000 && r.deco[0] === 2500 && r.deco[1] === 200000,
-  'what it costs: the clubhouse $0.4M, $2M, $8M; the stadium\'s levels $0.5M, $0.9M, $7M, $35M (v281: and their parts); the rest as the change list has them; scouting a man $3k to $100k; the decorations $2,500 to $200,000');
+  && r.acad.join() === '400000,400000,2500000' && r.stad.join() === '250000,450000,3500000,17500000' && r.scoutOne[1] === 3000 && r.scoutOne[4] === 100000 && r.deco[0] === 2500 && r.deco[1] === 200000,
+  'what it costs: the clubhouse $0.4M, $2M, $8M; the stadium\'s levels $0.25M, $0.45M, $3.5M, $17.5M (v281: and their parts; v354: half); the rest as the change list has them; scouting a man $3k to $100k; the decorations $2,500 to $200,000');
 { const A = r.tvA; info('the TV audience: ' + JSON.stringify(A));
   ok(A.noBump === 'undefined' && A.hi > A.lo && Math.abs(A.derby / A.lo - 1.5) < 0.01 && A.r1 > A.lo && A.fin > A.r1 * 2 && Math.abs(A.semi / A.lo - 1.6) < 0.01 && Math.abs(A.pf / A.lo - 2.2) < 0.01 && A.cl > A.fin && A.per === 0.17 && Math.abs(A.money - A.lo * 0.17) <= 1,
     'v350: THE TV AUDIENCE -- the league\'s smallest draw ' + A.lo.toLocaleString() + ', its biggest ' + A.hi.toLocaleString() + '; a derby half as many again, a cup\'s first round ' + A.r1.toLocaleString() + ' and its final ' + A.fin.toLocaleString() + ', a playoff semi-final 1.6 times and its final 2.2, the Continental Champions Cup final ' + A.cl.toLocaleString() + '; $0.17 a viewer (no cup TV bump)'); }

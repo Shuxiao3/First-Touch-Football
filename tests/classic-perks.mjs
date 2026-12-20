@@ -5,6 +5,8 @@
 // Bend it like.., Finesse (Screamer before v237), Touch pass, Reliable, Fox in the box, Quickshot, Press resistant; and the superstar ones,
 // Untouchable, Apex, Godspeed, Predator, Tiki taka, Maestro, Aura Defense and Glorious Leader (one of each of those two a
 // side). They show as chips on a man's card. (A man's character traits -- Natural Leader and the rest -- are another thing.)
+// (v354) Held, a chip says what its perk does; SETTINGS has a PERK ENCYCLOPEDIA of every one. Most perks now need stats
+// first (PERK_NEED: no Screamer for a man who can't shoot from distance), so the odds are 1.5 times the sheet's (PERK_SET.x).
 // On a copy of the game that lets the test reach inside.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -36,14 +38,31 @@ const roll = await K(`(()=>{ const per={}, tally={}, fav={}; let men=0, over=0, 
       for(let i=0;i<3000;i++){ const h=rollPerks('t'+k+i,sub,k).indexOf(x)>=0; if(isF){ fN++; fH+=h; } else { oN++; oH+=h; } } }
     rate[x]={fav:+(fH/fN).toFixed(3), other:+(oH/oN).toFixed(3)}; }
   const share=s=>+(per[s].a/per[s].n).toFixed(2);
-  return { men, over, wrong, same, CB:share('CB'), AM:share('AM'), STK:share('STK'), GK:share('GK'), presserWho:PERKS.presser.who.join(), foxWho:PERKS.fox.who.join(), rate }; })()`);
+  return { men, over, wrong, same, CB:share('CB'), AM:share('AM'), STK:share('STK'), GK:share('GK'), presserWho:PERKS.presser.who.join(), foxWho:PERKS.fox.who.join(), rate, x:PERK_SET.x }; })()`);
 info('rolled: ' + JSON.stringify(roll));
 ok(roll.over === 0 && roll.wrong === 0 && roll.same === 34 * 50, 'a man rolls only perks his position can have, three at most, and the same ones every time (' + roll.men + ' men)');
-ok(near(roll.CB, 0.67, 0.03) && near(roll.AM, 0.68, 0.03) && near(roll.STK, 0.72, 0.03) && roll.GK <= 0.14,
-  'with twenty-six regular perks (v237) about seven in ten outfielders have one, keepers about one in ten (Reliable, Doctor from Ibiza, Big game player): CB ' + roll.CB + ', AM ' + roll.AM + ', ST ' + roll.STK + ', GK ' + roll.GK + ' -- as the sheet works it out');
-ok(Object.values(roll.rate).every(r => r.fav > 2.4 * r.other && near(r.other, 0.04, 0.012)),
-  'a perk comes three times as often to the playstyles it suits (4 in 100 men, 12 in 100 of those): ' + JSON.stringify(roll.rate));
+// (v354: rolled with no stats, so nothing he needs to meet; the odds are the sheet's times PERK_SET.x, 1.5, since most men miss some perks' needs)
+ok(roll.x === 1.5 && near(roll.CB, 0.82, 0.03) && near(roll.AM, 0.82, 0.03) && near(roll.STK, 0.85, 0.03) && roll.GK <= 0.2,
+  'with twenty-six regular perks and no stats to meet, about eight in ten outfielders have one, keepers about one in six (Reliable, Doctor from Ibiza, Big game player): CB ' + roll.CB + ', AM ' + roll.AM + ', ST ' + roll.STK + ', GK ' + roll.GK + ' -- the sheet\'s odds times ' + roll.x);
+ok(Object.values(roll.rate).every(r => r.fav > 2.4 * r.other && near(r.other, 0.06, 0.012)),
+  'a perk comes three times as often to the playstyles it suits (6 in 100 men, 18 in 100 of those): ' + JSON.stringify(roll.rate));
 ok(roll.presserWho === 'WNG,STK' && roll.foxWho === 'STK,AM,WNG', 'Presser only for attackers; Fox in the box for strikers, attacking midfielders and wingers');
+
+// --- (v354) WHAT A PERK NEEDS: a man's stats, before his position and playstyle are even asked --------------------------
+const need = await K(`(()=>{ const R=rng32(hashStr('need354')), keys=Object.keys(STAT_LABEL), out={men:0, unmet:0, got:0, cbLow:0, cbHigh:{screamer:0, finesse:0}, cbN:0};
+  const cbStyles=Object.keys(STYLES).filter(k=>STYLES[k].sub==='CB');
+  for(const k in STYLES){ const sub=STYLES[k].sub; for(let i=0;i<1500;i++){ const st={}; for(const s of keys) st[s]=+(1+R()*9).toFixed(1);
+    const pk=rollPerks('n'+k+i,sub,k,st); out.men++; out.got+=pk.length>0; for(const x of pk) if(!perkMeets(x,st)) out.unmet++; } }
+  for(const k of cbStyles) for(let i=0;i<4000;i++){ const st={}; for(const s of keys) st[s]=+(4+R()*6).toFixed(1); st.longShots=5;
+    const lo=rollPerks('cb'+k+i,'CB',k,st); out.cbN++; if(lo.some(x=>x==='screamer'||x==='finesse')) out.cbLow++;
+    st.longShots=8; st.shotPower=8; st.curve=8; const hi=rollPerks('cb'+k+i,'CB',k,st); for(const x of ['screamer','finesse']) if(hi.indexOf(x)>=0) out.cbHigh[x]++; }
+  out.cbWho=['screamer','finesse'].every(x=>PERKS[x].who.indexOf('CB')>=0); out.share=+(out.got/out.men).toFixed(2);
+  out.needs=Object.keys(PERK_NEED).length; out.known=Object.entries(PERK_NEED).every(([k,n])=>PERKS[k]&&Object.keys(n).every(s=>keys.indexOf(s)>=0));
+  return out; })()`);
+info('what perks need: ' + JSON.stringify(need));
+ok(need.needs >= 20 && need.known && need.unmet === 0, 'twenty-odd perks need stats (' + need.needs + '), each a real stat; a man rolls none he doesn\'t meet (' + need.men + ' men of random stats)');
+ok(need.cbWho && need.cbLow === 0 && need.cbHigh.screamer > 0 && need.cbHigh.finesse > 0,
+  'a centre-back with long shots 5 never has Screamer or Finesse (' + need.cbN + ' of them); the same men with long shots, shot power and curve 8, some do (' + need.cbHigh.screamer + ', ' + need.cbHigh.finesse + ')');
 
 // --- IN A MATCH: a man takes his squad entry's perks; a star what he's given --------------------------------------------
 await K(`startExhibition()`); await page.waitForTimeout(300); await K(`kickOffExhibition()`); await page.waitForTimeout(1500);
@@ -173,7 +192,7 @@ ok(nv.clutch.late === 1.5 && nv.clutch.early === 0, 'Clutch: the last 15 minutes
 ok(nv.bigExh === 0, 'Big game player: nothing in an exhibition (cup ties and derbies are a career\'s)');
 ok(nv.phantom.phantom < nv.phantom.plain, 'Phantom: a defender reads his run less far (' + nv.phantom.plain + ' px ahead of where he is, ' + nv.phantom.phantom + ' with Phantom)');
 const nv2 = await K(`(()=>{ const d=mgNewCareer({slot:'x', manager:'Sam Okafor', clubName:'Fenmoor Athletic', colors:['#d4202a','#ffffff'], code:'FEN', crest:null});
-  const p=d.roster.find(q=>q.role!=='GK'), q=d.roster.find(q=>q!==p&&q.role!=='GK'); p.pk=['ibiza']; q.pk=[]; p.inj={d:20}; q.inj={d:20}; injHeal(d,4);
+  const p=d.roster.find(q=>q.role!=='GK'), q=d.roster.find(q=>q!==p&&q.role!=='GK'); p.pk=['ibiza']; q.pk=[]; for(const m of [p,q]){ m.pkv=354; m.pkAt=pkKey(m); } p.inj={d:20}; q.inj={d:20}; injHeal(d,4);
   const k=careerFix; careerFix={kind:'cup'}; const a=players.find(x=>x.team==='G'&&x!==controlled); const kp=a.pk; a.pk=['biggame']; perkTick(); const big=statOf(a,'composure',5)-a.stats.composure; a.pk=kp; careerFix=k; perkTick();
   return { ibiza:(20-p.inj.d)/(20-q.inj.d), big }; })()`);
 ok(near(nv2.ibiza, 1.75, 0.01), 'Doctor from Ibiza: back from an injury 75% faster (' + nv2.ibiza + ' times the days a day)');
@@ -210,10 +229,12 @@ const v7 = await K(`(()=>{ const out={}, a=players.find(x=>x.team==='G'&&x!==con
   ball.y=YC+60; ball.x=gx-atkOf(c.team)*200; const nearTy=YC+90, farTy=YC-90;
   out.post={near:postK(nearTy,0.1,200,false), farLow:postK(farTy,0.1,200,false), farHigh:postK(farTy,1,600,false), long:postK(nearTy,0.1,200,true), sideNear:postSide(nearTy), sideFar:postSide(farTy)};
   ball.y=YC; out.post.middle=postK(nearTy,0.1,200,false);
-  // a career man with Screamer from before v237 has Finesse now; a star given it on the sheet too
-  const d=mgNewCareer({slot:'x', manager:'Sam Okafor', clubName:'Fenmoor Athletic', colors:['#d4202a','#ffffff'], code:'FEN', crest:null}), r=d.roster.find(q=>q.role!=='GK');
-  r.pk=['screamer','engine']; delete r.pkv; const mig=careerPerks(r).join(); r.pk=['screamer']; const kept=careerPerks(r).join();
-  out.mig={old:mig, new:kept, star:(STARS.find(x=>x.key==='cutinside').pk||[]).join()};
+  // (v354) a career man's perks are rolled with his stats, and again when they change; one from an older save is rolled afresh
+  const d=mgNewCareer({slot:'x', manager:'Sam Okafor', clubName:'Fenmoor Athletic', colors:['#d4202a','#ffffff'], code:'FEN', crest:null}), r=d.roster.find(q=>q.role!=='GK'), at0=r.at, sub=r.subRole||pkSub(r);
+  r.pk=['screamer','engine']; delete r.pkv; const mig=careerPerks(r).join(), fresh=rollPerks('c'+r.id, sub, r.style, devUnpack(r.at)).join(), kept=careerPerks(r)===r.pk;
+  const all=v=>devPack(Object.fromEntries(DEV_KEYS.map(k=>[k,v])));
+  r.at=all(1); const low=careerPerks(r).slice(); r.at=all(9.5); const high=careerPerks(r).join(), free=rollPerks('c'+r.id, sub, r.style, null).join(); const pkAt=r.pkAt===pkKey(r); r.at=at0; careerPerks(r);
+  out.mig={mig, fresh, kept, low:low.filter(k=>PERK_NEED[k]).length, high, free, pkAt, star:(STARS.find(x=>x.key==='cutinside').pk||[]).join()};
   c.pk=ck; Object.assign(c,cs); a.pk=keep; ball.x=kb.x; ball.y=kb.y; ball.z=kb.z; ball.ownedBy=kb.o; ball.passFrom=kb.pf; ball.lastTouch=kb.lt; ball.vx=0; ball.vy=0; perkTick(); return out; })()`);
 info('v237 perks: ' + JSON.stringify(v7));
 ok(v7.wide === 0.5, 'Wide vision: a pass before he\'s ready goes half as far off line (' + v7.wide + ')');
@@ -223,7 +244,8 @@ ok(v7.contest.loose === 1.5 && v7.contest.held === 0, 'Contest: with the ball lo
 ok(v7.pest.near[0] === 2 && v7.pest.near[1] === 2 && v7.pest.notNearest === 0 && v7.pest.loose === 0, 'Pest: their ball and him the nearest of his side to it, Acceleration and Agility +2; another nearer, or a loose ball, his own');
 ok(v7.screamer.with > v7.screamer.plain && near(v7.screamer.lossCut, 0.35, 0.02), 'Screamer: from 25 m out a shot loses 35% less of its pace (' + v7.screamer.plain + ' px/s, ' + v7.screamer.with + ' with it: ' + v7.screamer.lossCut + ' of the loss gone)');
 ok(v7.finesse.name === 'Finesse' && v7.finesse.newName === 'Screamer' && v7.finesse.curve >= 1, 'Finesse is what Screamer was (a long shot\'s curl, Curve +1.5); Screamer is the new one');
-ok(v7.mig.old === 'finesse,engine' && v7.mig.new === 'screamer' && v7.mig.star === 'finesse', 'a career man with Screamer from before v237 has Finesse now (a new one keeps the new Screamer); Le CutInside, given it on the sheet, Finesse');
+ok(v7.mig.mig === v7.mig.fresh && v7.mig.kept && v7.mig.star === 'finesse', 'a career man\'s perks from an older save are rolled again with his stats (' + (v7.mig.mig || 'none') + '), then kept; Le CutInside, given it on the sheet, Finesse');
+ok(v7.mig.low === 0 && v7.mig.high === v7.mig.free && v7.mig.pkAt, 'his stats all 1, no perk that needs one; all 9.5, every perk his seed gives (' + (v7.mig.high || 'none') + '): rolled again when his stats change');
 ok(v7.post.sideNear === 'near' && v7.post.sideFar === 'far' && v7.post.near === 0.8 && v7.post.farLow === 1.2 && v7.post.farHigh === 1 && v7.post.long === 1 && v7.post.middle === 1,
   'near post 20% less spray, far post along the ground 20% more (a high one as it was); from outside the box or the middle, as it was');
 // --- QUICKSHOT, RELIABLE, MAESTRO'S TOUCH, AND THE CARDS ----------------------------------------------------------------
@@ -237,7 +259,7 @@ const ms = await K(`(()=>{ const c=controlled, keep=c.pk; c.pk=['maestro']; ball
 ok(ms.vz === 0 && ms.z <= 1 && near(ms.t, 1, 0.05) && ms.plainVz > 0, 'Maestro: his directional touch stays on the ground (a man without it pops it up ' + Math.round(ms.plainVz) + ' px/s) and a second of pace comes with it');
 const cr = await K(`(()=>{ const d=mgNewCareer({slot:'x', manager:'Sam Okafor', clubName:'Fenmoor Athletic', colors:['#d4202a','#ffffff'], code:'FEN', crest:null});
   const p=d.roster.find(q=>q.role!=='GK'), q=d.roster.find(q=>q!==p&&q.role!=='GK'); const pk1=careerPerks(p).slice(), pk2=careerPerks(p).slice();
-  p.pk=['reliable']; q.pk=[]; p.cond=0.5; q.cond=0.5; mgRest(d,1); const rp=p.cond-0.5, rq=q.cond-0.5;
+  p.pk=['reliable']; q.pk=[]; for(const m of [p,q]){ m.pkv=354; m.pkAt=pkKey(m); } p.cond=0.5; q.cond=0.5; mgRest(d,1); const rp=p.cond-0.5, rq=q.cond-0.5;
   const club=Object.values(d.world.clubs).find(c=>c.id!==d.clubId), sq=careerSquad(club,null), ents=sq.every(e=>Array.isArray(e.pk));
   const men=d.roster.length+Object.values(d.world.clubs).reduce((a,c)=>a+(c.id===d.clubId?0:c.players.length),0);
   let w=0; for(const c of Object.values(d.world.clubs)) for(const m of (c.id===d.clubId?[]:c.players)) if(careerPerks(m).length) w++;
@@ -246,7 +268,36 @@ ok(cr.same && cr.ents, 'in a career a man\'s perks are rolled once and kept, and
 ok(near(cr.rel, 1.5, 0.01), 'Reliable: between matches he gets his legs back half as quick again (' + cr.rel + ' times)');
 info('a new career\'s other clubs: ' + Math.round(cr.share * 100) + ' in 100 men with a perk');
 const chips = await K(`perkChips(['jumper','godspeed'])`);
-ok(/pkTag[^>]*>Jumper/.test(chips) && /pkTag pkStar[^>]*>Godspeed/.test(chips) && /title="Jumps 20% higher/.test(chips), 'on his card a chip a perk, a superstar\'s in gold, and a tap says what it does');
+ok(/pkTag[^>]*>Jumper/.test(chips) && /pkTag pkStar[^>]*>Godspeed/.test(chips) && /data-tip="Jumps 20% higher/.test(chips) && /data-tiph="JUMPER"/.test(chips), 'on his card a chip a perk, a superstar\'s in gold, and a hold says what it does (v354: a hold tip, not a title)');
+
+// --- (v354) HOLD A CHIP: the bubble says what the perk does ------------------------------------------------------------
+await K(`(()=>{ const w=document.createElement('div'); w.id='__pkHold'; w.style.cssText='position:fixed;left:200px;top:200px;z-index:99999'; w.innerHTML=perkChips(['jumper']); document.body.appendChild(w); return 1; })()`);
+const chip = await page.$('#__pkHold .pkTag'); const cb = await chip.boundingBox();
+await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2); await page.mouse.down(); await page.waitForTimeout(600);
+const held = await page.evaluate(() => { const t = document.querySelector('.hTip.on'); return t ? t.textContent : ''; });
+await page.mouse.up(); await page.waitForTimeout(100);
+ok(/JUMPER/.test(held) && /Jumps 20% higher/.test(held), 'held a moment, a perk chip says what it does: ' + JSON.stringify(held));
+await K(`(()=>{ document.getElementById('__pkHold').remove(); holdTipHide(); return 1; })()`);
+
+// --- (v354) THE PERK ENCYCLOPEDIA, from SETTINGS ----------------------------------------------------------------------
+await K(`(()=>{ openSettings(); return 1; })()`); await page.waitForTimeout(150);
+await page.evaluate(() => document.querySelector('[data-setperks]').click()); await page.waitForTimeout(200);
+const enc = await page.evaluate(() => ({ on: document.getElementById('perksOverlay').classList.contains('on'), set: document.getElementById('settingsOverlay').classList.contains('on'),
+  rows: document.querySelectorAll('#peList .peRow').length, tabs: [...document.querySelectorAll('#peTabs .bpTab')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(),
+  card: document.getElementById('peCard').textContent }));
+ok(enc.on && !enc.set && enc.rows === 26 && enc.tabs === 'PERKS*,SUPERSTAR' && /Presser/.test(enc.card) && /Loses 50% less stamina/.test(enc.card) && /POSITIONS/.test(enc.card) && /NEEDS/.test(enc.card) && /Stamina 6\+/.test(enc.card) && /1 in 13 men who meet it/.test(enc.card),
+  'SETTINGS\' PERK ENCYCLOPEDIA: the 26 perks, the first picked, what it does, what it needs (Stamina 6+), its positions and how common it is (' + enc.rows + ' rows, ' + enc.tabs + ')');
+await page.evaluate(() => document.querySelector('[data-pepick="holdup"]').click()); await page.waitForTimeout(100);
+const hu = await page.evaluate(() => ({ card: document.getElementById('peCard').textContent, on: document.querySelector('#peList .peRow.on')?.dataset.pepick }));
+ok(hu.on === 'holdup' && /Hold up/.test(hu.card) && /Strength \+2/.test(hu.card) && /STK/.test(hu.card), 'a perk tapped on the list is the one on the right');
+await page.evaluate(() => document.querySelector('[data-petab="super"]').click()); await page.waitForTimeout(100);
+const su = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#peList .peRow')].map(r => r.dataset.pepick).join(), card: document.getElementById('peCard').textContent }));
+ok(su.rows === 'untouchable,apex,godspeed,predator,tikitaka,maestro,aura,leader' && /SUPERSTAR/.test(su.card) && /WHO HAS IT/.test(su.card) && /Messiah Petita/.test(su.card),
+  'SUPERSTAR: the eight superstar perks, each with the stars who have it');
+await page.evaluate(() => document.querySelector('[data-peclose]').click()); await page.waitForTimeout(150);
+const back = await page.evaluate(() => ({ pe: document.getElementById('perksOverlay').classList.contains('on'), set: document.getElementById('settingsOverlay').classList.contains('on') }));
+ok(!back.pe && back.set, 'BACK: to SETTINGS');
+await K(`(()=>{ closeSettings(); return 1; })()`);
 
 process.exitCode = rep.finish() ? 1 : 0;
 

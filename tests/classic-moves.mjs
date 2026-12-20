@@ -37,8 +37,8 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={readSkill, skillFor, startSkill, mkSkill, stepSkill:dt=>skillStep(controlled,dt), cam:v=>{ camX=v; }, setSkill:s=>{ skill=s; }, skill:()=>skill, grade:()=>lastGrade, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, proj, screenDirToPitch, SKILL_STARS, SKILL_NAME, '
-  + 'STAR_ODDS, starPot, starsAt, starLeague, get SKILL_CLIPS(){ return SKILL_CLIPS; }, get SKILL_DRAWS(){ return SKILL_DRAWS; }, SKILL_KINDS, clipSig:()=>hashStr(String(mkSkill)+String(skillStep)), hold:()=>holdMode, skillTap, startSlide, SK_KNEE, sprintSpeedOf, press:()=>{ skillG={t0:simNow, pts:[{x:500,y:300}], mouse:false}; }, release:()=>{ skillG=null; holdMode=null; }, nickWindowOf, freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; bpLate=null; }};\n  const LAB_TITLE=');
-patch('  // ===== END MANAGER CAREER', '  window.__S={get d(){ return CAREER&&CAREER.data; }, careerStars, careerStarPot, starLeague, starsAt, natPos, mgAgeWorld, mgYouthIntake};\n  // ===== END MANAGER CAREER');
+  + 'STAR_ODDS, starPot, starsAt, starLeague, careerStars, careerStarPot, entryStars, isTrickster, get SKILL_CLIPS(){ return SKILL_CLIPS; }, get SKILL_DRAWS(){ return SKILL_DRAWS; }, SKILL_KINDS, clipSig:()=>hashStr(String(mkSkill)+String(skillStep)), hold:()=>holdMode, skillTap, startSlide, SK_KNEE, sprintSpeedOf, press:()=>{ skillG={t0:simNow, pts:[{x:500,y:300}], mouse:false}; }, release:()=>{ skillG=null; holdMode=null; }, nickWindowOf, freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; bpLate=null; }};\n  const LAB_TITLE=');
+patch('  // ===== END MANAGER CAREER', '  window.__S={get d(){ return CAREER&&CAREER.data; }, careerStars, careerStarPot, starLeague, starsAt, natPos, mgAgeWorld, mgYouthIntake, isTrickster};\n  // ===== END MANAGER CAREER');
 patch('  function checkOffsideTouch(t){\n', '  function checkOffsideTouch(t){\n    if(window.__noOffside) return false;\n');
 patch('  function humanIntent(){\n', '  function humanIntent(){\n    if(window.__stick) return {ix:window.__stick.x, iy:window.__stick.y};\n');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-moves-')), 'classic.html');
@@ -356,24 +356,36 @@ const cp = await newPage();
 await cp.goto('file://' + copy); await cp.waitForTimeout(600);
 const odds = await cp.evaluate(() => { const T = window.__T, O = T.STAR_ODDS, o = {};
   o.sums = Object.entries(O).every(([k, rows]) => rows.every(r => Math.abs(r.reduce((a, x) => a + x, 0) - 100) < 1e-6));
-  const pl = k => O[k][3], low = k => [O[k][0], O[k][1]];
-  o.cb = O.CB.every(r => r[3] === 0 && r[4] === 0) && pl('CB')[0] + pl('CB')[1] >= 90;
-  o.lowDef = ['CB', 'FB'].every(k => low(k).every(r => r[0] + r[1] >= 95));
-  o.lowFive = Object.values(O).every(rows => rows[0][4] === 0 && rows[1][4] === 0 && rows[2][4] <= 0.5);
-  o.wing = pl('WNG')[2] + pl('WNG')[3] >= 75 && Object.keys(O).every(k => k === 'WNG' || k === 'TRK' || pl(k)[4] < pl('WNG')[4]);
-  o.trk = pl('TRK')[4] > 2 * pl('WNG')[4] && pl('TRK')[3] + pl('TRK')[4] > pl('WNG')[3] + pl('WNG')[4];   // (v118: a trickster, the most of anyone)
-  o.stk = pl('STK')[2] > 45 && pl('STK')[3] > pl('STK')[4] * 4 && pl('STK')[4] <= 3;
-  o.mid = pl('DM')[4] <= 0.5 && pl('CM')[4] <= 0.5 && pl('AM')[4] <= 1 && pl('WM')[4] > pl('AM')[4] && pl('WM')[4] < pl('STK')[4];
-  o.fb = pl('FB')[4] <= 1;
+  // (v354: MORE SKILLERS -- every row v353's a half step up: half of each count moved up a star, a centre-back's capped at three)
+  const V353 = { CB: [[94,6,0,0,0],[86,14,0,0,0],[72,27,1,0,0],[52,42,6,0,0]], FB: [[76,23,1,0,0],[64,32,4,0,0],[55,38.5,6,0.5,0],[30,41,22,6,1]],
+    DM: [[62,34,4,0,0],[45,45,9,1,0],[30,50,17,3,0],[15,48,30.5,6.2,0.3]], AM: [[42,43,14,1,0],[28,46,23,3,0],[15,42,36,7,0],[5,30,47,17.4,0.6]],
+    WM: [[45,41,13,1,0],[32,45,20,3,0],[18,43,32,6.5,0.5],[8,34,40,17,1]], STK: [[40,46,13,1,0],[25,49,23,3,0],[12,42,38,7.7,0.3],[5,22,51.5,19.5,2]],
+    WNG: [[28,47,22,3,0],[14,45,35,6,0],[6,30,46,17.7,0.3],[0,13,45,38,4]], TRK: [[15,42,35,8,0],[6,34,45,15,0],[2,18,45.5,34,0.5],[0,6,32,48,14]] };
+  o.shift = Object.entries(V353).every(([k, rows]) => rows.every((r, l) => { const n = r.map((v, i) => v / 2 + (i ? r[i - 1] / 2 : 0)); n[4] += r[4] / 2;
+    if(k === 'CB'){ n[2] += n[3] + n[4]; n[3] = n[4] = 0; } return n.every((v, i) => Math.abs(v - O[k][l][i]) < 1e-9); }));
+  const top = k => V353[k][3], pl = k => O[k][3], up = (T, k) => T[k][3][3] + T[k][3][4];
+  o.twice = ['STK', 'WNG', 'AM', 'WM'].every(k => up(O, k) >= 1.5 * up(V353, k)) && ['STK', 'AM', 'WM'].every(k => up(O, k) >= 1.9 * up(V353, k));
+  o.cb = O.CB.every(r => r[3] === 0 && r[4] === 0) && pl('CB')[0] + pl('CB')[1] >= 70;
+  o.lowDef = ['CB', 'FB'].every(k => [O[k][0], O[k][1]].every(r => r[0] + r[1] >= 80));
+  o.lowFive = Object.entries(O).every(([k, rows]) => k === 'TRK' || (rows[0][4] <= 1.5 && rows[1][4] <= 3));
+  o.wing = pl('WNG')[3] + pl('WNG')[4] >= 60 && Object.keys(O).every(k => k === 'WNG' || k === 'TRK' || pl(k)[4] < pl('WNG')[4]);
+  o.stk = pl('STK')[2] + pl('STK')[3] >= 65 && pl('STK')[4] <= 12;
+  o.mid = pl('DM')[4] <= 4 && pl('CM')[4] <= 4 && pl('AM')[4] <= 10 && pl('WM')[4] > pl('AM')[4] && pl('WM')[4] < pl('STK')[4];
+  o.fb = pl('FB')[4] <= 4;
+  // (v354) a trickster: five stars at any age, his ceiling and all, wherever he plays
+  const trk = { role: 'W', style: 'trickster', ovr: 52, pot: 54, age: 16, id: 7, seed: 7 }, trk2 = Object.assign({}, trk, { age: 34, ovr: 80, pot: 80, id: 9, seed: 9, sp: 2 });
+  o.trk = T.careerStars(trk) === 5 && T.careerStarPot(trk) === 5 && T.careerStars(trk2) === 5 && T.careerStarPot(trk2) === 5 && T.entryStars({ name: 'Ned Trick', role: 'W', style: 'trickster', ovr: 50 }) === 5;
   // drawn: u spread evenly over 0..1 gives each ceiling its share
   const n = [0, 0, 0, 0, 0]; for(let i = 0; i < 10000; i++) n[T.starPot('WNG', 82, (i + 0.5) / 10000) - 1]++;   // (v229: 82, 80 before -- every rating two up)
   o.drawn = n.map(x => x / 100); o.leagues = [T.starLeague(60), T.starLeague(61), T.starLeague(69), T.starLeague(77)].join('');   // (v229: two up with the ratings)
   return o; });
 info('a top-league winger\'s ceiling 1..5, drawn: ' + odds.drawn.join('% ') + '%');
-ok(odds.sums && odds.leagues === '1234' && odds.drawn.join() === '0,13,45,38,4', 'each position\'s odds in each league add up, and a draw gives each ceiling its share');
-ok(odds.cb && odds.lowDef, 'a centre-back three stars at most (the top league\'s 9 in 10 one or two); the lower two leagues\' defenders one or two, 95 in 100 or more');
-ok(odds.lowFive, 'no five-stars in the lower two leagues, hardly any in the one below the top');
-ok(odds.wing && odds.trk && odds.stk && odds.mid && odds.fb, 'in the top league: wingers mostly three or four stars and the most five-stars -- a trickster most of all (v118); strikers mostly three, some four, five rare; a five-star midfielder very rare (the wide one a little less); a full-back hardly ever');
+ok(odds.sums && odds.leagues === '1234' && odds.drawn.join() === '0,6.5,29,41.5,23', 'each position\'s odds in each league add up, and a draw gives each ceiling its share');
+ok(odds.shift && odds.twice, 'more skillers (v354): every row of the odds v353\'s a half step up, so about twice as many four and five-star strikers and midfielders (half as many again of the wingers, most of them four or five already)');
+ok(odds.cb && odds.lowDef, 'a centre-back three stars at most (the top league\'s 7 in 10 one or two); the lower two leagues\' defenders one or two, 8 in 10 or more');
+ok(odds.lowFive, 'five-stars hardly any in the lowest league (1.5 in 100 at most), a few in the next (3 at most), a trickster aside');
+ok(odds.wing && odds.stk && odds.mid && odds.fb, 'in the top league: wingers mostly four or five stars and the most five-stars; strikers mostly three or four, some five; a five-star midfielder rare (the wide one a little less); a full-back hardly ever');
+ok(odds.trk, 'a trickster five stars at any age, whatever was drawn for him (v354), and an exhibition club\'s too');
 
 // --- grown into, and perhaps one lost: his stars at each age -------------------------------------------------------
 const ages = await cp.evaluate(() => { const T = window.__T, o = { mono: true, young: true, prime: true, lose: 0, peaks: {}, n: 2000 };
@@ -397,17 +409,17 @@ ok(ages.one, 'a one-star man is one star at any age; with no age (an exhibition 
 await cp.click('#smItems [data-act="new"]'); await cp.waitForTimeout(200); await cp.click('#newSlotList .slotBtn >> nth=1'); await cp.waitForTimeout(300);
 await cp.fill('#mgName', 'Sam Okafor'); await cp.fill('#mgClubIn', 'Fenmoor Athletic'); await cp.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await cp.waitForSelector('#careerHub.show', { timeout: 8000 });
 if(await cp.isVisible('#storyModal.on')){ await cp.click('#storyModal [data-st="answer"]'); await cp.waitForTimeout(40); await cp.click('#storyModal [data-st="phone"]'); await cp.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
-const world = await cp.evaluate(() => { const S = window.__S, d = S.d, o = { men: 0, gk: true, cb: true, cur: true, low5: 0, fives: [], young: 0, youngShort: true, prime: true };
+const world = await cp.evaluate(() => { const S = window.__S, d = S.d, o = { men: 0, gk: true, cb: true, cur: true, low5: 0, trk: 0, fives: [], young: 0, youngShort: true, prime: true };
   for(const t of [1, 2, 3, 4]) for(const id of d.div[t]){ const ps = id === d.clubId ? d.roster : d.world.clubs[id].players;
     for(const p of ps){ o.men++; const sp = S.careerStarPot(p), s = S.careerStars(p);
       if(p.role === 'GK'){ if(sp !== 1 || s !== 1) o.gk = false; continue; }
       if(S.natPos(p) === 'CB' && sp > 3) o.cb = false;
       if(s > sp || s < 1) o.cur = false;
       const rl = S.starLeague(((p.ovr || 60) + (p.pot || p.ovr || 60)) / 2);
-      if(sp === 5){ o.fives.push(S.natPos(p) + ' ' + p.age); if(rl <= 2) o.low5++; }
+      if(sp === 5){ o.fives.push(S.natPos(p) + ' ' + p.age); if(S.isTrickster(p)) o.trk++; else if(rl <= 2) o.low5++; }
       if(p.age >= 24 && p.age <= 31 && s !== sp) o.prime = false; } }
   for(let i = 0; i < 3 && (d.youth || []).length < 8; i++) S.mgYouthIntake(d);   // (the academy's lads, 16 and 17)
-  for(const p of [...d.youth, ...d.roster]) if(p.role !== 'GK' && p.age < 19 && S.careerStarPot(p) >= 2){ o.young++; if(S.careerStars(p) >= S.careerStarPot(p)) o.youngShort = false; }
+  for(const p of [...d.youth, ...d.roster]) if(p.role !== 'GK' && p.age < 19 && !S.isTrickster(p) && S.careerStarPot(p) >= 2){ o.young++; if(S.careerStars(p) >= S.careerStarPot(p)) o.youngShort = false; }
   // your man grows into another star: the news says so
   const p = d.roster.find(q => q.role !== 'GK'); p.sp = 5; let a = 15; while(a < 23 && !(S.starsAt(5, a + 1, (p.seed >>> 0) || p.id || 1) > S.starsAt(5, a, (p.seed >>> 0) || p.id || 1))) a++;
   p.age = a; const before = S.careerStars(p), R = { grew: [], retired: [], expired: [], youthOut: [] };
@@ -415,7 +427,7 @@ const world = await cp.evaluate(() => { const S = window.__S, d = S.d, o = { men
   return o; });
 info(world.men + ' men; ' + world.fives.length + ' five-star ceilings: ' + (world.fives.join(', ') || 'none') + '; ' + world.young + ' in the academy with a ceiling of two stars or more');
 ok(world.gk && world.cb && world.cur, 'in a new career\'s world: every keeper one star, no centre-back over three, no man over his ceiling');
-ok(world.fives.length <= 10 && world.low5 === 0 && world.fives.filter(f => f.startsWith('FB ')).length <= 1, 'five-stars rare (' + world.fives.length + ' in the world), none whose rating belongs in the lower two leagues, one full-back at most');
+ok(world.fives.length - world.trk <= 45 && world.low5 <= 8 && world.fives.filter(f => f.startsWith('FB ')).length <= 3, 'five-stars a few in every hundred (' + world.fives.length + ' in the world, ' + world.trk + ' of them tricksters), few whose rating belongs in the lower two leagues (' + world.low5 + '), three full-backs at most');
 ok(world.youngShort && world.prime, 'the academy\'s lads short of their ceilings (' + world.young + ' of them with two stars or more to come' + (world.youngShort ? '' : ', NOT all short') + '), everyone 24 to 31 at his' + (world.prime ? '' : ' (NOT)'));
 ok(world.news && world.to === world.from + 1, 'a year on, your man has grown into another star, and the news says so: "' + world.news + '"');
 

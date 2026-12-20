@@ -275,7 +275,7 @@ d = await save();
 ok(d.tier === 2 && d.lg[2].ids.includes(d.clubId) && d.lg[2].fx.filter(day => day.some(m => m[0] === d.clubId || m[1] === d.clubId)).length === 26,
    'promoted: Division 1, 26 games');
 ok(d.sponsorWk === undefined &&   /* (v350: no partners -- v349 half what they were) */
-   d.stadium.lvl === 1 && d.capacity === 900, 'no partners\' money (v350); the ground is as it was built (promotion builds nothing)');
+   d.stadium.lvl === 1 && d.capacity === 1500, 'no partners\' money (v350); the ground is as it was built (promotion builds nothing)');
 
 // --- the playoffs: a top-six side, until one finishes 3rd to 6th -------------------------------------
 let po = null;
@@ -334,9 +334,9 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, S = M.stadOf(d), out = 
   out.was = { ads: was.stadium.ads.map(a => a.sp.short + ' $' + a.wk + ' till S' + a.until), bids: 'bids' in was.stadium };
   return out; });
 info('the ground: ' + JSON.stringify(r));
-ok(r.start.lvl === 1 && r.start.cap === 900 && r.start.boards === 1 && r.start.ads === 0 && r.start.deals === 0 && r.start.offers === 0, 'a new career\'s ground: a pitch and the North bleachers, 900 seats, one board and nothing on it, no sponsors, no offers');
-ok(/^First build 3 more parts/.test(r.needs) && /costs \$500,000/.test(r.poor) && r.up === null && r.lvl2.lvl === 2 && r.lvl2.cap === 3600 && r.lvl2.cost === 830000,
-  'the next level (four stands, 3,600 seats) waits for the parts it needs ($330,000: the South bleachers and the two extensions), then costs $500,000 -- and waits till you have it');
+ok(r.start.lvl === 1 && r.start.cap === 1500 && r.start.boards === 1 && r.start.ads === 0 && r.start.deals === 0 && r.start.offers === 0, 'a new career\'s ground: a pitch and the North bleachers, 1,500 seats (v354; 900 before), one board and nothing on it, no sponsors, no offers');
+ok(/^First build 3 more parts/.test(r.needs) && /costs \$250,000/.test(r.poor) && r.up === null && r.lvl2.lvl === 2 && r.lvl2.cap === 3600 && r.lvl2.cost === 415000,
+  'the next level (four stands, 3,600 seats) waits for the parts it needs ($165,000: the South bleachers and the two extensions), then costs $250,000 (v354: half) -- and waits till you have it');
 ok(/part by part/.test(r.board) && r.boardCost === 0 && r.boardsN === 1 && r.bare === 0, 'no boards to buy here: they\'re parts of the stands (one at level 2 till one\'s bought), bare');
 ok(r.bsign === null && /gone/.test(r.bagain) && r.boardWk[0] === r.boardWk[1] && r.boardWk[2] === 1 && r.boardWk[3] === 'steady', 'a local firm\'s offer for a board signed: a steady deal (v304), about ' + r.boardWk[0] + ' a week in the books; the same offer twice, no');
 ok(!r.kitShut && /isn’t open/.test(r.kitNo) && !r.kitStill && r.kitOpen && r.sign === null && r.deal && r.deal.until === r.deal.exp && r.deal.until >= r.deal.s - 0.5 && r.again === null && r.over,

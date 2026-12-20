@@ -1,7 +1,7 @@
 // FOOTBALL CLASSIC, DEADLINE DAY AND THE FANS (v105): every man's popularity (1-99, on his card: how good he is against
 // his league, his season, his years, the armband, the academy, his honours; yours a fifth of the way to it each Monday, a
 // new man eight under it; an honour lifts him at once); your three most popular bring more through the gate and sell the
-// shirts -- paid each Monday now, not with a matchday's money (THE CLUB SHOP paper); the matchday paper (the table on the
+// shirts -- paid each month now (v354; each Monday v105-v353), not with a matchday's money (THE CLUB SHOP paper); the matchday paper (the table on the
 // morning of each of your games); the dressing room, every man, each Monday; DEADLINE DAY (the winter break's Monday:
 // the clubs desperate, the sellers' prices down, every bid answered there and then, a bigger club's late bid); and a
 // bigger club's youngster on a buyback clause (taken back if he comes on, or the clause runs out). On a copy of the game
@@ -67,12 +67,19 @@ r = await K(`(()=>{ const d=CAREER.data, keep=d.roster.map(p=>(popOf(d,p),p.pop)
 ok(Math.abs(r.d1 - 1.1) < 1e-9 && Math.abs(r.a1 - r.a0 * 1.1) <= 2 && r.a1 < r.cap && r.books === '10',
   'your three most popular bring people through the gate, against the league\'s usual: at ' + r.at + ' in Division 2 (as 70 was before), 10% more (' + Math.round(r.a0) + ' -> ' + r.a1 + '), in the books too ("+' + r.books + '%")');
 ok(r.s1 > r.s40 * 1.2, 'and sell the shirts: ' + r.s1 + ' a week with three at 70, ' + r.s40 + ' with nobody over 40');
-r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), w=applyWeek(d,{home:true}), L0=d.ledger.length, b0=d.budget, R=Math.random; Math.random=()=>0.995;
-  try{ mgWeekStart(d); } finally { Math.random=R; } const x=d.pile.list.find(y=>y.k==='shirts'), best=popTop(d,1)[0];
-  return { game:w.income-w.gate-w.tv, pool:f.poolWk-f.shirtWk-f.broadcastWk, gain:d.budget-b0, wk:x&&x.wk, top:x&&x.top, best:best.id, ledger:d.ledger.length-L0, season:x&&x.season, title:x&&pileBody(d,x)[0], want:x&&'The club shop: +'+money(x.wk)+' in shirts this week' }; })()`);
-ok(r.game === r.pool && r.wk > 0 && r.gain === r.wk && r.ledger === 0, 'the shirts aren\'t a matchday\'s money any more (a game pays the rest, the TV apart, since v350 pays all of it by the game\'s audience: ' + r.game + ') but each Monday\'s: +' + r.wk + ' into the bank as the week starts');
+// (v354: the shirts are put by each Monday and paid into the bank on the month's last -- every fourth week, SHIRT_MONTH)
+r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), w=applyWeek(d,{home:true}), R=Math.random; Math.random=()=>0.995;
+  d.weeks=Math.ceil((d.weeks||0)/SHIRT_MONTH)*SHIRT_MONTH; d.shirtAcc=0; const gains=[], papers=[], sold=[];
+  /* (sold: each week's as it starts -- the fans move a little in the week start, so within 3%) */
+  try{ for(let i=0;i<SHIRT_MONTH;i++){ const b0=d.budget; sold.push(shirtSales(d).wk); mgWeekStart(d); gains.push(d.budget-b0); papers.push((d.pile&&d.pile.list.find(y=>y.k==='shirts'))||null);   /* (each Monday's papers a new pile) */ } } finally { Math.random=R; }
+  const x=papers[SHIRT_MONTH-1], best=popTop(d,1)[0];
+  return { game:w.income-w.gate-w.tv, pool:f.poolWk-f.shirtWk-f.broadcastWk, gains, none:papers.slice(0,-1).every(p=>!p), month:Math.round(sold.reduce((a,v)=>a+v,0)), wk:x&&x.wk, top:x&&x.top, best:best.id,
+    acc:d.shirtAcc, title:x&&pileBody(d,x)[0], want:x&&'The club shop: +'+money(x.wk)+' in shirts this month', ledger:(d.wl&&d.wl.L.shirts)||0 }; })()`);
+info('a month of shirts: ' + JSON.stringify({ gains: r.gains, month: r.month, wk: r.wk, ledger: r.ledger }));
+ok(r.game === r.pool && r.none && r.gains.slice(0, -1).every(g => g === 0) && r.wk > 0 && Math.abs(r.wk - r.month) <= r.month * 0.03 && r.gains[3] === r.wk && r.acc === 0 && r.ledger === r.wk,
+  'the shirts aren\'t a matchday\'s money (a game pays the rest, the TV apart: ' + r.game + ') but the month\'s (v354): nothing in the bank for three Mondays, then the four weeks\' +' + r.wk + ' on the fourth (' + r.gains.join(', ') + ')');
 ok(r.title === r.want && r.top.length === 3 && r.top[0][0] === r.best && r.top[0][1] >= r.top[1][1] && r.top[1][1] >= r.top[2][1],
-  'THE CLUB SHOP in the Monday papers ("' + r.title + '"): the best sellers, the most popular first (' + r.top.map(x => x[1] + '%').join(', ') + '), the season\'s shirts so far');
+  'THE CLUB SHOP in that Monday\'s papers ("' + r.title + '"): the best sellers, the most popular first (' + r.top.map(x => x[1] + '%').join(', ') + '), the season\'s shirts so far');
 
 // --- THE MATCHDAY PAPER --------------------------------------------------------------------------------------------------------
 await aside();

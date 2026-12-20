@@ -653,6 +653,33 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **CHEAPER TO BUILD AND COACH, MORE AT THE GATE, PERKS EXPLAINED (v354).**
+  - **Coaches cost half** what they did: $350 a week for a one-star coach, about $740 for a three-star, $1,550 for a
+    five-star. Coaches you already have take new deals at half their wage.
+  - **The stadium costs half:** the four stands $250,000 (it was $500,000), the Park $450,000, covered stands $3.5M, the
+    grand stadium $17.5M, and every part with them (the South bleachers $75,000, an extension $45,000, an ad board
+    $25,000). Turning a terrace back into seats is $25 a seat.
+  - **The North bleachers hold 1,500**, not 900, so a new ground seats 1,500 (3,000 with the South and both
+    extensions). From the four stands on, every level seats what it did.
+  - **Three times the crowd.** Three times as many of your fans come to games. A new club draws about 1,050 into its
+    1,500 seats, $26,250 at the gate a home game (it was 350 and $8,750), and clears about $27,000 a week, not $15,000.
+    The computer clubs' crowds are as they were.
+  - **Shirt sales are paid monthly**, every fourth Monday, the four weeks' sales together; THE CLUB SHOP paper comes
+    that Monday.
+  - **Hold a perk** on a man's card to see what it does.
+  - **PERK ENCYCLOPEDIA** in SETTINGS: every perk with what it does, the stats a man needs for it, the positions it's
+    for, the playstyles it suits and how common it is; and a SUPERSTAR tab with the eight superstar perks and the stars
+    who have them.
+  - **Perks need the stats for them.** Most perks now need a man good at what they're about: Screamer long shots 6.5
+    and shot power 6, Finesse long shots 6 and curve 6, Jumper heading 6, and so on (the encyclopedia has them all). A
+    centre-back who can't shoot from distance won't have Screamer or Finesse. A man who meets them gets each perk half
+    as often again as before, so the top league has about as many perks as it had (two men in three) and the lower
+    ones fewer (about three in ten in Division 2, where few men have the stats). Perks follow a man's stats: one he
+    grows into can come, one he loses can go. Careers you have going get their perks rolled again by the new rules.
+  - **More skillers.** Every position's skill-star odds move half a step up: about twice as many four and five-star
+    strikers and midfielders, half as many again of the wingers. A centre-back is still three stars at most. **A
+    trickster is always five stars**, at any age. Careers you have going get their men's ceilings drawn again (the
+    signature stars keep theirs).
 - **THE CLUB PAGES REMADE (v353).** Transfers, the Stadium, the Squad and the Clubhouse share one layout now: the
   page's name with a chip beside it (the window's weeks, the ground's level and seats, the squad and its wages, the
   clubhouse's level), the tabs worded at the top right with a red count on any that wants you, a list on the left and
@@ -4897,6 +4924,41 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v354: coaches and the stadium at half, GATE_X, shirts monthly; perk hold tips and the encyclopedia; PERK_NEED; more
+  skill stars.**
+  - COACH_PAY 500 (staffWage = mgRound(COACH_PAY*PAY_K*1.45^(r-1)): $350, $740, $1,550, $9,900 at 1, 3, 5, 10);
+    staffFee's $2,000 floor kept. STAD_PLAN's costs halved (levels $250K, $450K, $3.5M, $17.5M; every part); N1 seats
+    1,500 and N2 0, so the North is 1,800 from level 2 as before and only level 1 changes (1,500 to 3,000);
+    STAD_START 1500; TERR_FEE 25 (terrFlip). fansAll = fansNear*fanShare(loyOf)*GATE_X (3); aiFill keeps
+    fanShare(LOY0) as it was, so computer grounds and their home crowd boost are unchanged.
+  - SHIRT_MONTH 4: shirtWeek adds shirtSales(d).wk to d.shirtAcc each Monday and pays it in (budget, ledg 'shirts', the
+    shirts paper with mo:1, "this month") when d.weeks%4===0; shirtPayIn(d) is the weeks to the next. The ledger row
+    'Shirt sales (a week’s, paid monthly)', the finance tab's 'Shirt sales (paid monthly)', the club kv tip.
+  - perkChips writes data-tip (perkLine) and data-tiph (the name) for holdTipShow, in place of title. SETTINGS has a PERK
+    ENCYCLOPEDIA row (data-setperks): it hides #settingsOverlay (settingsOpen kept, so a match stays paused) and opens
+    #perksOverlay (tplPageOv; .peL's #peList of .peRow, .peR's #peCard; tabs data-petab 'reg' and 'super'; data-pepick;
+    BACK data-peclose and Escape go back to SETTINGS: closePerks calls openSettings). The card: perkLine; a superstar's
+    WHO HAS IT (peStars); a regular one's NEEDS (peNeed, STAT_LABEL's names), POSITIONS (peWho), SUITS (STYLES' names) and
+    HOW COMMON (peOdds of perkChance, for any playstyle and for one it suits).
+  - PERK_NEED: 23 perks' least stats; perkMeets(k,st) (no stats: met). rollPerks(seed,sub,style,st) draws each perk's
+    R() before skipping it, so the draws stay put and a man's perks change only at a threshold. perkChance(k,style) =
+    chance*PERK_SET.x (1.5)/100, times favMul for a playstyle it suits, 0.95 at most. perksOfEntry passes e.stats;
+    careerPerks rolls again when p.pkv!==354 or p.pkAt!==pkKey(p), a short hash of p.at (a full copy of p.at made a
+    five-season save about 30 KB bigger); the v237 Screamer-to-Finesse mapping is gone with it.
+    Outfielders with a perk: Division 2 28%, Division 1 35%, National 48%, Premier 66% (62% to 68% everywhere before).
+  - SKILL_UP 0.5: each STAR_ODDS row moves half of each count up a star (a CB's capped at three). isTrickster(e)
+    (typeNow 'trickster'): entryStars, careerStarPot and careerStars give 5 (a signature star keeps his sheet's).
+  - m354 (a new career sets it): staff and candidates' wages halved; every non-star's p.sp cleared, to be drawn again
+    from the new odds; d.capacity from stadCapOf; a news line when there were coaches.
+  - Tests: classic-perks (a held chip's bubble; the encyclopedia from SETTINGS, NEEDS, the SUPERSTAR tab, BACK; no unmet
+    perk over 51,000 men of random stats, a CB with long shots 5 never Screamer or Finesse; perks rolled again when his
+    stats change; the shares with no stats at 1.5 times the odds), classic-moves (STAR_ODDS as v353's half a step up;
+    a trickster five at any age; the world's five-stars), manager-economy (coach wages, the nets measured, the stadium's
+    levels), -money and -deadline (shirts paid on the fourth Monday, nothing the three before), -stands and -tickets
+    (1,500 seats, the halved prices, level 1's 3,000), manager-career (the new ground's 1,500 seats, level 2 at
+    $250,000), classic-settings (PERK ENCYCLOPEDIA's row), manager-dev (a five-season save under 660 KB).
+  - TICKETS' home games: a derby's DERBY moves under the name, by the crowd (beside a long name and the bigger gate it
+    was cut at 667 wide).
 - **v353: layout A on Transfers, the Stadium, the Squad and the Clubhouse.** The la* module (before scouting) draws the
   four pages: MG_BLDGS tabs club ['Club','Building','Records'], market ['Buy','Bids','Sell'], stadium ['Ground',
   'Tickets','Sponsors'] (squad's Mood and Contracts as before). LA_OLD maps the old names (laTab, from openBuilding,

@@ -41,11 +41,11 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=f.seats;
   return { rates:[1,2,3,4].map(t=>FIN_TIER[t].price), own:d.ticketPrice, n:s.length, id:s[0].id, nm:s[0].n, price:s[0].price, cap:s[0].cap, att:f.attendance, gate:f.ticketGate, fans:d.fans, loy:d.loy, pres:d.pres, all:Math.round(fansAll(d)), going:goingRate(d) }; })()`);
 info('a new career: ' + JSON.stringify(r));
-ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === 'B' && r.nm === 'The bleachers' && r.price === 25 && r.going === 25 && r.cap === 900 && r.gate === r.att * 25
-   && r.fans === 5000 && r.loy === 35 && r.pres === 5 && r.all > 450 && r.all < 550 && r.att > 300 && r.att < 400,
-  'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 35 (v296: the normal; it was 55), presence 5 -- about 500 of them who\'d ever come (' + r.all + '); the bleachers\' 900 seats at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 500 at a league game (' + r.att + ')');
-r = await K(`(()=>{ const d=CAREER.data, a=F=>{ d.fans=F; return goingRate(d); }, o={ f10k:a(10000), f40k:a(40000), f100k:a(100000), f1m:a(1000000) }; d.fans=10000; return o; })()`);
-ok(r.f10k === 25 && r.f40k > 25 && r.f100k >= r.f40k && r.f1m === 38, 'the going rate rises when more want in than there are seats: $' + [r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 10K, 40K, 100K and 1M fans -- half as much again at the most');
+ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === 'B' && r.nm === 'The bleachers' && r.price === 25 && r.going === 25 && r.cap === 1500 && r.gate === r.att * 25
+   && r.fans === 5000 && r.loy === 35 && r.pres === 5 && r.all > 1350 && r.all < 1650 && r.att > 900 && r.att < 1200,
+  'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 35 (v296: the normal; it was 55), presence 5 -- about 1,500 of them who\'d ever come (' + r.all + '; v354: three times the 500 it was, GATE_X); the bleachers\' 1,500 seats (v354: 900 before) at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 1,500 at a league game (' + r.att + ')');
+r = await K(`(()=>{ const d=CAREER.data, F0=d.fans, a=F=>{ d.fans=F; return goingRate(d); }, o={ f5k:a(5000), f10k:a(10000), f40k:a(40000), f100k:a(100000), f1m:a(1000000) }; d.fans=F0; return o; })()`);
+ok(r.f5k === 25 && r.f10k > 25 && r.f40k >= r.f10k && r.f100k >= r.f40k && r.f1m === 38, 'the going rate rises when more want in than there are seats: $' + [r.f5k, r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 5K, 10K, 40K, 100K and 1M fans -- half as much again at the most');
 
 // --- dearer, emptier; THE MOST YOU CAN CHARGE; the loyal mind it least -----------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=p=>{ d.ticketPrice=p; const f=computeFinance(d); return [f.attendance, f.ticketGate, +seatPriceRatio(d).toFixed(2)]; }, o={ cheap:a(20), rate:a(25), dear:a(35), steep:a(50) }; d.ticketPrice=null; return o; })()`);
@@ -64,7 +64,7 @@ r = await K(`(()=>{ const d=CAREER.data, out={};
   __build(1); return out; })()`);
 info('the sections, level by level: ' + JSON.stringify(r));
 ok(r[1].ids === 'B' && r[1].nm === 'The bleachers' && r[2].ids === 'B' && r[2].nm === 'Every stand' && r[3].ids === 'N,S,E,W' && r[4].ids === 'N,S,E,W,C,vipN,away' && r[5].ids === 'N,S,E,W,C,vipN,vipS,away'
-   && [1,2,3,4,5].map(l => r[l].cap).join() === '2400,7400,14800,25300,45300' && [1,2,3,4,5].every(l => r[l].caps === r[l].cap),
+   && [1,2,3,4,5].map(l => r[l].cap).join() === '3000,7400,14800,25300,45300' && [1,2,3,4,5].every(l => r[l].caps === r[l].cap),
   'one price for the ground at levels 1 and 2 (the bleachers, every stand); each stand its own from the Park; the corners, the North VIP and the away sections with covered stands; the South VIP with the grand stadium -- every seat counted once (' + [1,2,3,4,5].map(l => r[l].cap).join(', ') + ')');
 ok(r[3].prices === 'N$30 S$25 E$20 W$20' && r[4].prices === 'N$30 S$25 E$20 W$20 C$23 vipN$100 away$25',
   'their rates in Division 2: the North $30, the South $25, the East and West $20, the corners $23, a VIP seat $100, the away fans $25');
