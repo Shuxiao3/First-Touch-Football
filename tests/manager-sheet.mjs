@@ -42,7 +42,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 await page.waitForTimeout(150);
 
 // --- THE TABS --------------------------------------------------------------------------------------------------------------------
-await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 const tabs = await page.$$eval('#bpTabs .bpTab', b => b.map(x => x.textContent + (x.classList.contains('on') ? '*' : '')));
 ok(tabs.join('|') === 'Team sheet*|Tactics', 'Gameplan\'s tabs: TEAM SHEET (open) and TACTICS (v315; INSTRUCTIONS before) (' + tabs.join(', ') + ')');
 

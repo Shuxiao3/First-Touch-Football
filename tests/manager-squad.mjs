@@ -40,12 +40,12 @@ await page.waitForTimeout(150);
 const ID = await K('ID'), N = await K('CAREER.data.roster.length');
 
 // --- THE RAIL'S COUNT ----------------------------------------------------------------------------------------------------------
-const badge = () => page.evaluate(() => { const g = document.querySelector('#careerHub [data-bldg="squad"] .bBadge'); return g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : ''; });
+const badge = () => page.evaluate(() => { const g = document.querySelector('#chCampus [data-bldg="squad"] .bBadge'); return g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : ''; });
 let b = await badge();
 ok(b === '2|2 of your men are unhappy or want to leave', 'the rail: SQUAD counts the unhappy and those who want out, and says so (' + b + ')');
 
 // --- THE PAGE, NOBODY PICKED ---------------------------------------------------------------------------------------------------
-await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 const page0 = () => page.evaluate(() => { const B = document.getElementById('bpBody'), rows = [...B.querySelectorAll('.sqMoodL .mgRow')];
   return { title: document.getElementById('bpTitle').textContent, tabs: [...document.querySelectorAll('#bpTabs .bpTab')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '')).join(),
     head: (B.querySelector('.sqHead span') || {}).textContent || '', badges: [...B.querySelectorAll('.sqHead .tplBadge')].map(e => e.textContent).join(','),
@@ -120,7 +120,7 @@ ok(b === '', 'nobody unhappy and nobody wanting out: nothing on SQUAD');
 // --- ON A PHONE ------------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data, R=d.roster; R[0].mor=3.2; R[0].wantsOut=true; mgSave(d); renderHub(); return 1; })()`);
 await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(250);
-await page.click('#careerHub [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(250);
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(250);
 const fit = () => page.evaluate(() => { const B = document.getElementById('bpBody'), P = B.querySelector('.mgPaneR'), c = P && P.querySelector('.mgCard'), R = c && c.getBoundingClientRect(), bad = [];
   if(!c) return ['no card'];
   for(const e of c.querySelectorAll('.sqKv, .sqMoods span, .mgPick0, .mgFact, .mgBtn, .mgMini')){ const r = e.getBoundingClientRect(); if(!r.width) continue;

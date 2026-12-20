@@ -72,14 +72,14 @@ r = await K(`(()=>{ const d=CAREER.data, keep=Object.assign({},SP_MIX[2]); for(c
   const over=spWeekPay(d,x,{aud:m,opp:1}), under=spWeekPay(d,x,{aud:m-100,opp:1});
   const S=stadOf(d), ads0=S.ads.slice(); S.ads.push(x); const cup=spCupPaid(d,{aud:m+1000,opp:d.lg[d.tier].ids.find(id=>id!==d.clubId)}), cupNo=spCupPaid(d,{aud:m-1000,opp:d.lg[d.tier].ids.find(id=>id!==d.clubId)}); const news=d.news[0]&&d.news[0].t; S.ads=ads0;
   const L=tvAudList(d), n=L.filter(a=>a>=m).length;
-  return { t:T.t, over, under, cup, cupNo, news:typeof news==='string'?news:JSON.stringify(d.news[0]), exp:spWeekExp(d,x), amt:spAmtTxt(x), body:spTermsBody(d,x,true), name:SP_TERMS.tv.n, risk:SP_RISK[SP_TERMS.tv.risk], share:n/L.length, n, edge:SP_EDGE.tv, mix:SP_MIX.map(z=>z.tv||0) }; })()`);
+  return { t:T.t, over, under, cup, cupNo, news:typeof news==='string'?news:JSON.stringify(d.news[0]), exp:spWeekExp(d,x), expWant:Math.round(T.t.base+T.t.pay*tvOver(d,T.t.x)), played:(d.tvA&&d.tvA.all||[]).length, amt:spAmtTxt(x), body:spTermsBody(d,x,true), name:SP_TERMS.tv.n, risk:SP_RISK[SP_TERMS.tv.risk], share:n/L.length, n, edge:SP_EDGE.tv, mix:SP_MIX.map(z=>z.tv||0) }; })()`);
 info('the TV AUDIENCE deal: ' + JSON.stringify(r));
 ok(r.t.k === 'tv' && r.t.base === 3500 && r.t.x >= 100 && String(r.t.x).replace(/0+$/, '').length <= 2 && r.share >= 0.25 && r.share <= 0.65 && Math.abs(r.t.pay - Math.round(10000 * (1.15 - 0.35) * 26 / r.n / 10) * 10) <= 10,
   'a TV AUDIENCE offer for a $10,000 place: $3,500 a week and $' + r.t.pay.toLocaleString() + ' for every game watched by ' + r.t.x.toLocaleString() + ' or more -- a mark ' + Math.round(r.share * 100) + '% of your league games reach as things stand, so it comes to about 1.15 times the flat fee');
 ok(r.over[0] === r.t.base + r.t.pay && /watching on TV/.test(r.over[1]) && r.under[0] === r.t.base && !r.under[1] && r.cup === r.t.pay && r.cupNo === 0,
   'it pays its bonus for a game at the mark (' + r.over[0].toLocaleString() + ', "' + r.over[1] + '"), not one short of it; a cup tie over it pays the bonus too');
-ok(r.exp > r.t.base && r.exp < r.t.base + r.t.pay && r.name === 'TV AUDIENCE' && r.risk === 'SOME RISK' && r.edge === 1.15 && r.mix.join() === '0,0,2,2,3' && new RegExp('/' + '[0-9.]+[KM]?$').test(r.amt) && /watch on TV, cups too · about [0-9,]+ a league game/.test(r.body),
-  'TV AUDIENCE, SOME RISK: about $' + r.exp.toLocaleString() + ' a week as things stand; "' + r.amt + '"; "' + r.body + '"; asked by a town firm and up');
+ok(r.exp === r.expWant && r.exp >= r.t.base && r.exp <= r.t.base + r.t.pay && r.name === 'TV AUDIENCE' && r.risk === 'SOME RISK' && r.edge === 1.15 && r.mix.join() === '0,0,2,2,3' && new RegExp('/' + '[0-9.]+[KM]?$').test(r.amt) && /watch on TV, cups too · about [0-9,]+ a league game/.test(r.body),
+  'TV AUDIENCE, SOME RISK: about $' + r.exp.toLocaleString() + ' a week as things stand (the base and the bonus times the share of the season\'s ' + r.played + ' games so far at the mark, the fixtures\' once five are played: between the base and the two together); "' + r.amt + '"; "' + r.body + '"; asked by a town firm and up');
 
 // --- the tiles and the fund summary ---------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), T=tvAudTile(d);

@@ -653,6 +653,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE CAREER HUB AS IT WAS (v351).** The club town from v347 is gone: the career's home is the hub as v346 had it again,
+  the campus picture with the buildings' buttons down the side, the papers, the news, the fixtures, the next game and the
+  club overview, and the sun and moon when the week moves on. Every building's page looks as it did before the town, and
+  its back button takes you to the hub. Decorations put down on the town go into store, with a line in the news, to be
+  put out again on the campus from DECORATE. Everything else since v347 stays: the TV audience, the sponsors, the wide
+  men, the full-time moment and the rest.
 - **THE TV AUDIENCE, AND NO MORE PARTNERS (v350).**
   - **Every game of yours has a TV audience,** home, away or in a cup. It starts from the league's usual (60,000 in
     Division 2, 330,000 in Division 1, 1.09M in the National Division, 2.56M in the Premier Division), then goes up or
@@ -4855,6 +4861,17 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v351: the club town undone; the hub as v346 had it.** classic.html's v347 changes (ce6a681..686cfb8, the club town:
+  TOWN_ART, TOWN_META, TOWN, #careerHub's #cpView / .twDock / .twGo, CPV, cpGo, the grid decorations, decoGrid, the
+  town's bldPic, dayScene's night) reversed exactly, onto v350: the game equals v346 plus v348 to v350's changes, line for
+  line. Saves: m351 in mgMigrate puts every decoration on the town's grid ({k, gx, gy}, no x) into store, keeps the
+  pixel ones ({k, x, y}), and says so in the news once; a new career starts with m351. tools/town stays in the repo
+  (the town's art kit), unused by the game. Tests: the hub selectors back as v346 had them (#chCampus [data-bldg],
+  #chBottom, .cpPapers, the campus's #cpView and #cpPlace) in every test the town changed; manager-career checks m351
+  (two grid oaks into store beside a pine already there, the pixel bench kept, one news line, a second load does
+  nothing). Older checks brought up to date: classic-ui's bench drag expects v348's man centred under the finger, and
+  its Stands tab v349's AD PLACES (both had failed since then); manager-tv's TV AUDIENCE estimate is checked against
+  its formula (base + pay x tvOver), which can sit at the base when none of the season's games so far reached the mark.
 - **v350: the TV audience; TV money by it; the TV AUDIENCE deal; no partners.** THE TV AUDIENCE (by broadcastFor):
   tvAud(d,mine) = TV_USUAL[tier] (60,000, 330,000, 1.09M, 2.56M) x tvPullYou(d) x tvPullOf(d,opp)^0.8 x tvStakes(d,mine),
   to the 100. tvPull(fans,pres,loy,t) = (fans/FAN_USUAL[t])^0.45 x tvPresF (1+0.02 a presence point over PRES_USUAL[t],

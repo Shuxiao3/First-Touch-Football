@@ -224,24 +224,26 @@ for(const [w, h] of SIZES){
   await check('new career', ['#mgGo', '#mgrMaker [data-mm="cancel"]', '#mgName', '#mgClubIn']);
   await page.tap('#mgrMaker [data-mm="cancel"]'); await page.waitForTimeout(200);
   await newCareer(page);
-  await check('hub', ['#chBottom button', '.twDock .twRound', '.chMenuBtn', '#cpStats', '#cpView', '.chId', '.chNext .chNgS', '.chOver .chKv']);
-  { // (v347) THE HUB AS THE TOWN: the town covers the screen (no gap at any edge) at whole pixels; the stadium's and the
-    // clubhouse's tags in view between the top bar and the foot; the week whole; the club, its pills and the menu in a row
-    // up top; the dock and the week's button side by side along the foot (v244-v346: the campus in its box, the menu down a side)
+  await check('hub', ['#chBottom button', '#chCampus .bldg', '.chMenuBtn', '.cpStats', '#cpView', '.cpPapers', '.chNews .chWell', '.chFix .chFx', '.chNext .chNgS', '.chOver .chKv']);
+  { // (v244) THE HUB AS THE HUB TEMPLATE: the top bar and the week's button over the boxes; the campus in its box, as wide
+    // as the box (its own size at most) with the stand and the clubhouse in it; the week in the top bar whole; the menu
+    // down the left, or the right if Settings says so (the next game and the club's box then down the left)
     await page.waitForTimeout(150);
-    const c = await page.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), v = R('#cpView'), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform),
-      ph = document.getElementById('chPhase'), rg = document.createRange(); rg.selectNodeContents(ph);
-      const top = R('.chTop'), id = R('.chId'), st = R('#cpStats'), mn = R('.chMenuBtn'), dk = R('.twDock'), go = R('.twGo'), tags = ['stadium', 'club'].map(k => R('#cpTags [data-bldg="' + k + '"]'));
-      return { s: +m.a.toFixed(3), cover: m.e <= 0.5 && m.f <= 0.5 && m.e + 620 * m.a >= v.width - 0.5 && m.f + 344 * m.a >= v.height - 0.5, whole: Number.isInteger(m.e) && Number.isInteger(m.f),
-        tags: tags.every(t => t.top >= top.bottom - 2 && t.bottom <= Math.min(dk.top, go.top) + 2 && t.left >= 0 && t.right <= innerWidth),
-        week: rg.getBoundingClientRect().width <= ph.getBoundingClientRect().width + 0.05, phase: ph.textContent,
-        bar: id.right <= st.left + 1 && st.right <= mn.left + 1 && Math.abs(st.top - id.top) < 12, foot: dk.right <= go.left + 1 && dk.left >= 0 && go.right <= innerWidth }; });
-    const good = c.cover && c.whole && c.tags && c.week && c.bar && c.foot;
-    ok(good, w + 'x' + h + ': the hub as the town (v347) -- the town covers the screen (x' + c.s + ') at whole pixels, the stadium\'s and the clubhouse\'s tags in view between the top bar and the foot, the week whole ("' + c.phase + '"), the club, the pills and the menu in a row up top, the dock and the week\'s button side by side along the foot' + (good ? '' : ' -- ' + JSON.stringify(c)));
+    const cp = async () => page.evaluate(() => { const v = document.getElementById('cpView').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform),
+      ph = document.getElementById('chPhase'), nav = document.querySelector('.cpNav').getBoundingClientRect(), nx = document.querySelector('.chNext').getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(ph);
+      const top = document.querySelector('.chTop').getBoundingClientRect(), btn = document.getElementById('chBottom').getBoundingClientRect();
+      return { s: +m.a.toFixed(3), want: +Math.max(v.width / 768, v.height / 448, Math.min(1, v.width / 768)).toFixed(3), whole: Number.isInteger(m.e) && Number.isInteger(m.f),
+        stand: m.f + 74 * m.a >= -1, club: m.f + 287 * m.a <= v.height + 1, week: rg.getBoundingClientRect().width <= ph.getBoundingClientRect().width + 0.05, phase: ph.textContent,
+        bar: btn.left >= top.right && Math.abs(btn.top - top.top) < 1 && top.bottom <= v.top, right: nav.left > v.left && nx.right <= v.left }; });
+    const c = await cp();
+    ok(Math.abs(c.s - c.want) < 0.004 && c.whole && c.stand && c.club && c.week && c.bar && !c.right,
+      w + 'x' + h + ': the hub as the template -- the top bar with the week\'s button beside it, the campus in its box as wide as the box (x' + c.s + ') with the stand and the clubhouse in it, the week whole ("' + c.phase + '"), the menu on the left (v244)');
+    if(w === 844 && h === 390){ await page.evaluate(() => window.__MG.setPref('side', 'right')); await page.waitForTimeout(150); const r = await cp();
+      ok(!r.right && Math.abs(r.s - r.want) < 0.004, 'v272: no CAMPUS MENU -- a RIGHT kept from before still has the buildings down the left'); }
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once; NEXT DAY's sunset is manager-career.mjs's)
   const audit = [];   // (v177, the handoff's J1: no sentence longer than a label on a building's screen, by default -- its words a tap away)
-  const HUBBOX = { news: '#careerHub .chNews', fixtures: '#careerHub .chFix', history: '#careerHub .chId' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes)
+  const HUBBOX = { news: '#careerHub .chNews', fixtures: '#careerHub .chFix', history: '#careerHub .chOver .chWell' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes)
   const PANEL = () => { const box = document.querySelector('#bpBody .sgSide.sgOne'); if(!box) return 'no panel';   // (v264: a stand's panel -- its well, four rows and two cards in its box, the cards under the rows, each row's things on its line)
     const R = box.getBoundingClientRect(), rows = [...box.querySelectorAll('.sgRow')], ups = box.querySelector('.sgUps'), bad = [];
     for(const e of box.querySelectorAll('.sgWell, .sgRow, .sgUp, .sgUp .tplBtn')){ const r = e.getBoundingClientRect(); if(r.bottom > R.bottom + 1 || r.top < R.top - 1 || r.right > R.right + 1 || r.left < R.left - 1) bad.push(e.className + ' out of its box'); }
@@ -253,12 +255,12 @@ for(const [w, h] of SIZES){
   const J1 = () => [...document.querySelectorAll('#bldgPanel *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
     .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim()).filter(t => t.length > 48);
   for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy', 'news', 'fixtures', 'history']){   // (v274: GAMEPLAN, FINANCES gone)   // (v269: SQUAD in STAFF's place, the coaches Training's fourth tab)
-    await page.tap(HUBBOX[b] || `#careerHub [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
+    await page.tap(HUBBOX[b] || `#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
     let tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent));
     if(!tabs.length && await page.$('#bpBody .clGo [data-mg="goclub"]')){   // (not yet: what it is, the clubhouse it needs -- then the clubhouse built up to it; v173: ◀ CLUBHOUSE on its screen)
       await check(b + ' / waits for its clubhouse', ['.bpTopBack', '#bpBody', '#bpBody .clGo [data-mg="goclub"]', '#bpBody .bsTiles', '#bpBody .clNodes']);
       await page.evaluate(() => { const M = window.__MG, d = M.d; d.budget = 1e9; d.top = 4; while(M.lvOf(d, 'club') < 4) M.bldUp(d, 'club'); M.mgSave(d); M.renderHub(); });
-      await page.tap('.bpTopBack'); await page.waitForTimeout(80); await page.tap(HUBBOX[b] || `#careerHub [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80); }
+      await page.tap('.bpTopBack'); await page.waitForTimeout(80); await page.tap(HUBBOX[b] || `#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80); }
     if(!tabs.length && await page.$('#bpBody .clGo [data-mg="up"]') && await page.$('#bpBody .clChip.dim')){   // (one to buy: NOT BUILT, what it'd do, BUILD IT -- then its own screen)
       await check(b + ' / to buy', ['.bpTopBack', '#bpBody', '#bpBody .clGo [data-mg="up"]', '#bpBody .bsTiles']);
       await page.evaluate(() => { window.__MG.d.budget = 1e9; }); await page.tap('#bpBody .clGo [data-mg="up"]'); await page.waitForTimeout(150);
@@ -266,7 +268,7 @@ for(const [w, h] of SIZES){
     if(!tabs.length && b === 'market'){   // (your phone, before it rings: what it's for -- then the call, and its tabs)
       await check(b + ' / before the call', ['.bpTopBack', '#bpBody']);
       await page.evaluate(() => { const M = window.__MG; M.mgMarketOpen(M.d); M.mgSave(M.d); M.renderHub(); });
-      await page.tap('.bpTopBack'); await page.waitForTimeout(80); await page.tap(HUBBOX[b] || `#careerHub [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
+      await page.tap('.bpTopBack'); await page.waitForTimeout(80); await page.tap(HUBBOX[b] || `#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
       tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent)); }
     if(!tabs.length){ await check(b, ['.bpTopBack', '#bpBody', '.mgPager', '#bpFoot .mgBtn', '#bpBody .clGo .mgBtn', '#bpBody .clGo .tplBtn', '#bpBody .bsTiles', '#bpBody .thRow', '#bpBody .clKv']);
       if(w === 844 && h === 390 && ['club', 'squad', 'history'].includes(b)) for(const x of await page.evaluate(J1)) audit.push(b + ': "' + x.slice(0, 70) + '"'); }   // (v263: the pages with no tabs now, in J1's audit as they were as tabs; v269: the SQUAD's)
@@ -292,21 +294,21 @@ for(const [w, h] of SIZES){
   if(w === 844 && h === 390) ok(!audit.length, 'J1\'s audit: no building\'s screen, any tab (and the town hall, THE CLUB, v263, and the SQUAD, v269), shows a sentence longer than a label by default (48 characters; the news excepted)' + (audit.length ? ' -- ' + audit.slice(0, 4).join(' | ') : ''));
   { // (v343) NO FOOTER: the grass along the career's foot (v225) is gone, and the campus and every building run down to the
     // safe line instead: 21 px up at 393 high, 8 px at the least (372 px down at 390 high; 8 px above the foot on a shorter screen)
-    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.twDock', '.twGo'] : ['#bldgPanel .bpInner'];   // (v347: the town's dock and the week's button)
+    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.cpNav', '.cpMain', '.chNews', '.chFix', '.chOver'] : ['#bldgPanel .bpInner'];
       return Math.max(...page.map(s => document.querySelector(s).getBoundingClientRect().bottom)); }, sel);
     const want = h - Math.max(8, h - 372), feet = await page.evaluate(() => document.querySelectorAll('.cfFoot').length);
     const hubL = await low('#careerHub');
-    await page.tap('#careerHub [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100); const bldL = await low('#bldgPanel');
+    await page.tap('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100); const bldL = await low('#bldgPanel');
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
-    ok(feet === 0 && footOnTitle === 0 && Math.abs(hubL - want) < 1.5 && Math.abs(bldL - want) < 1.5, w + 'x' + h + ': no grass along the foot (v343): the town\'s foot ends at '
+    ok(feet === 0 && footOnTitle === 0 && Math.abs(hubL - want) < 1.5 && Math.abs(bldL - want) < 1.5, w + 'x' + h + ': no grass along the foot (v343): the campus ends at '
       + Math.round(hubL) + ' px and the Clubhouse at ' + Math.round(bldL) + ' px, on the safe line (' + want + ' px)'); }
   if(w === 844 && h === 390){   // (v220) THE CAREER BACK IN THE PIXEL KIT: Fulltime 9's look (v206) and its type (v207) taken off the hub and the Tactics
     const hub = await page.evaluate(() => { const q = s => document.querySelector(s), fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
       const hex = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), n = parseInt(hex.slice(1), 16);
-      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub .twGo #chBottom'), strip: !!q('.chTop #cpStats'),
+      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub > #chBottom'), strip: !!q('.chTop #cpStats'),
         font: fam(q('#chClub')), bg: getComputedStyle(q('#careerHub')).backgroundColor, want: 'rgb(' + (n >> 16) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')',
         roboto: [...document.fonts].some(f => /Roboto/.test(f.family)) }; });
-    await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)
+    await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)
     await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);   // (v311: the Team sheet; the Tactics before)
     const tac = await page.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), f = R('#bpBody .shPf'), k = R('#bpBody .shDock');
       const mid = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')], gk = T.find(e => e.dataset.k === '0'), F = T.filter(e => e !== gk);
@@ -315,13 +317,13 @@ for(const [w, h] of SIZES){
         faces: T.filter(e => e.querySelector('.shMan img.shBody')).length, figs: document.querySelectorAll('#bpBody .ptkFig, #bpBody .tpV').length, font: getComputedStyle(document.getElementById('bpTitle')).fontFamily.split(',')[0].replace(/["']/g, '').trim() }; });
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
     ok(!hub.ft && hub.crest && hub.week && hub.strip && hub.font === 'Roboto Condensed' && hub.bg === hub.want && hub.roboto,
-      'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest and the club in the top bar (v347: the coins beside them, the week\'s button at the foot); its words in Roboto Condensed (v224)' + (hub.week ? '' : ' -- ' + JSON.stringify(hub)));
+      'the career\'s home in the pixel kit: no Fulltime 9 cards or cream (the hub on the scheme\'s ' + hub.bg + '); v244: the crest, the club and the week in the top bar, the week\'s button beside it; its words in Roboto Condensed (v224)');
     ok(tac.below && tac.side && tac.faces === 9 && !tac.figs && tac.font === 'Roboto Condensed',
       'the Team sheet as a pitch (v312; three columns v311, the Tactics\' big pitch v226-v310): seen from the touchline, the keeper on the left and the eight beyond him, each shown by his face (' + tac.faces + '); the squad down the right (v322; the dock under it v313-v321), the men alone, and under the pitch WITH BALL / WITHOUT and the plan\'s chips (v322; v315-v321 on TACTICS alone); the title in Roboto Condensed (v224)');
   }
   { // THE WIDTH SHOWS ON THE PITCH and nobody overlaps: a four across the middle (3-4-1), COMPACT and WIDE, on the Gameplan's pitch (v312; v311 the team sheet's small one, the training pitch's before)
     await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });   // (every shape: the training pitch's locks are manager-career.mjs's)
-    await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForTimeout(120); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
+    await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(120); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
     const d0 = await page.evaluate(() => [window.__MG.d.formation, window.__MG.d.width.atk]);
     // (v315: SHAPE and WIDTH under the pitch on TACTICS -- v313-v314 the dock's PLAN -- WITH BALL / WITHOUT on its card; the men on the Team sheet)
     const tabTo = async t => { await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(120); };
@@ -365,7 +367,7 @@ for(const [w, h] of SIZES){
         stuck: (!f || fr.top >= br.top - 1 && fr.bottom <= top + 1) && !!cr && cr.top >= br.top - 1 && cr.bottom <= top + 1 || !!cr && !b.contains(c) && cr.bottom <= br.top + 1 && (!f || fr.bottom <= br.top + 1) }; }, sel);
     const L = '#bpBody .mgPaneL .plPane';
     if(w === 844 && h === 390){
-      await page.tap('#careerHub [data-bldg="market"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Search")'); await page.waitForTimeout(150);
+      await page.tap('#chCampus [data-bldg="market"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Search")'); await page.waitForTimeout(150);
       const a = await look(L); await swipe(L, 150); const b = await look(L);
       await page.evaluate(L => { const e = document.querySelector(L); e.scrollTop = e.scrollHeight; e.dispatchEvent(new Event('scroll')); }, L); await page.waitForTimeout(100); const z = await look(L);
       info('the market list: ' + JSON.stringify({ top: { rows: a.rows, seen: a.seen.length, n: a.n, more: a.more }, swiped: { st: b.st, seen: b.seen.length, more: b.more, stuck: b.stuck }, end: { st: z.st, max: z.max, last: z.last, more: z.more, end: z.end } }));
@@ -375,7 +377,7 @@ for(const [w, h] of SIZES){
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
     { const n0 = await page.evaluate(() => { const M = window.__MG, d = M.d, n0 = d.roster.length, R = ['GK', 'DEF', 'MID', 'ATT'];
         while(d.roster.length < 25) d.roster.push(M.mgNewPlayer(d, R[d.roster.length % 4], 45, 24)); M.mgSave(d); M.renderHub(); return n0; });
-      await page.tap('#careerHub [data-bldg="squad"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
+      await page.tap('#chCampus [data-bldg="squad"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
       const a = await look(L), got = new Set(a.seen); let z = a, k = 0;
       while(z.st < z.max - 1 && k++ < 20){ await swipe(L, 120); z = await look(L); z.seen.forEach(x => got.add(x)); }
       const want = w === 844 && h === 340 ? 7 : 8, back = (await onScreen(page, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody .mgPaneL .tplWell'])).length;   // (v252: the template's rows of 28, eight on the screen -- 11 and 10 before, rows of 22)
@@ -400,7 +402,7 @@ for(const [w, h] of SIZES){
     // OPEN, each building as far as it goes, and no button. Every row and level a tap from its sentence.
     const lv0 = await page.evaluate(() => { const d = __MG.d, v = d.lv.club; d.lv.club = 1; __MG.mgSave(d); return v; });   // (at the shed: the hall's after, as an earlier scene left it)
     const b0 = await page.evaluate(() => { const d = __MG.d, v = d.budget; d.budget = 250000; __MG.mgSave(d); return v; });
-    await page.tap('#careerHub [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+    await page.tap('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
     const hall = () => page.evaluate(() => { const B = document.getElementById('bpBody'), br = B.getBoundingClientRect(), q = s => [...B.querySelectorAll(s)];
       const out = q('.thTpl *').filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.top < br.top - 1 || r.left < br.left - 1); }).map(e => e.className).slice(0, 3);
       const cut = q('.thRow span, .thRow b, .thTpl .clChip, .clNode, .clHave, .thTpl .tplBtn, .thWell span, .thWell b').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
@@ -434,7 +436,7 @@ for(const [w, h] of SIZES){
     // size: no tabs, three boxes of four columns, the page's height, no frame, no pages, nothing off it and no words cut;
     // THE CLUB NOW (Bank, Fans, v285 Loyalty and Global presence, a week, Morale) and HISTORY (Seasons, Promotions, Titles, Now) as rows of 24 with their
     // marks, RECORDS as seven rows; every row a tap from its sentence
-    await page.tap('#careerHub .chId'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+    await page.tap('#careerHub .chOver .chWell'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
     const c = await page.evaluate(() => { const B = document.getElementById('bpBody'), br = B.getBoundingClientRect(), q = s => [...B.querySelectorAll(s)];
       const out = q('.clTpl *').filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.top < br.top - 1 || r.left < br.left - 1); }).map(e => e.className).slice(0, 3);
       const cut = q('.clKv .clLbl').filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent);
@@ -457,7 +459,7 @@ for(const [w, h] of SIZES){
     // its name, the ground's level as pips, its price on a chip and how full it is; the ends only once there are covered
     // stands; SEATS, LAST CROWD and BOARDS (v264: no FANS, the Ticket tab has them); the five levels as a path, your money
     // against the next, BUILD IT. (v264) A tap on a stand lights it and opens its own panel: its name, four rows, two cards
-    const plan = async stand => { await page.tap('#careerHub [data-bldg="stadium"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Stands")'); await page.waitForTimeout(150);
+    const plan = async stand => { await page.tap('#chCampus [data-bldg="stadium"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Stands")'); await page.waitForTimeout(150);
       const r = await page.evaluate(() => { const B = document.getElementById('bpBody'), q = s => [...B.querySelectorAll(s)];
         return { stands: q('.sgS:not(.none)').map(e => e.className.replace('sgS ', '') + ':' + e.querySelector('b').textContent + ':' + (e.querySelector('.sgPrice') || {}).textContent + ':' + !!e.querySelector('.sgFill i') + ':' + (e.dataset.stad === 'stand')).join(' '),
           ends: q('.sgS.none').length, pitch: !!B.querySelector('.sgPitch'), tiles: q('.sgSide .clTile .clLbl').map(e => e.textContent).join(' '), nodes: q('.sgSide .clNode').length, build: !!B.querySelector('.sgSide [data-stad="upgrade"]'), need: /NEEDED FIRST/.test((B.querySelector('.clGo') || {}).textContent || ''), corners: q('.sgC').length,
@@ -471,10 +473,10 @@ for(const [w, h] of SIZES){
     await page.evaluate(() => { const d = __MG.d; d.stadium.lvl = 4; __MG.mgSave(d); }); const p4 = await plan(true);
     await page.evaluate(lv => { const d = __MG.d; d.stadium.lvl = lv; delete d.stadium.sl; __MG.mgSave(d); }, lv0);   // (v266: each stand back at the ground's level)
     info('the ground from above: ' + JSON.stringify({ p1, p4 }));
-    ok(/^n:NORTH BLEACHERS:\$\d+:true:true$/.test(p1.stands) && p1.ends === 3 && p1.pitch && p1.tiles === 'SEATS LAST CROWD BOARDS' && p1.nodes === 5 && !p1.build && p1.need && p1.corners === 0 && !p1.paged
+    ok(/^n:NORTH BLEACHERS:\$\d+:true:true$/.test(p1.stands) && p1.ends === 3 && p1.pitch && p1.tiles === 'SEATS LAST CROWD AD PLACES' && p1.nodes === 5 && !p1.build && p1.need && p1.corners === 0 && !p1.paged
        && /^n:NORTH STAND:\$\d+:true:true w:WEST STAND:\$\d+:true:true e:EAST STAND:\$\d+:true:true s:SOUTH STAND:\$\d+:true:true$/.test(p4.stands) && p4.ends === 0 && p4.corners === 4 && p4.pagedParts
-       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME BOARDS' && /^ITS PARTS/.test(p4.pn.hd) && p4.pn.parts === 11,
-      'the Stands tab, the ground from above: at level 1 the North bleachers, the rest to build, and its parts NEEDED FIRST; at 4 four stands and the corners, each stand with its name, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS; v281 ITS PARTS); SEATS, LAST CROWD (v186: not a projected FULL), BOARDS (v264: no FANS); the five levels; only the parts list paged'); }
+       && p4.pn && p4.pn.lit === 'n' && p4.pn.name === 'NORTH STAND' && p4.pn.back && !p4.pn.tap && p4.pn.rows === 'SEATS LAST CROWD NAME AD PLACES' && /^ITS PARTS/.test(p4.pn.hd) && p4.pn.parts === 11,
+      'the Stands tab, the ground from above: at level 1 the North bleachers, the rest to build, and its parts NEEDED FIRST; at 4 four stands and the corners, each stand with its name, its price and how full it is, a tap away from its own panel (v264: lit, its name and THE GROUND, SEATS, LAST CROWD, NAME and BOARDS; v281 ITS PARTS); SEATS, LAST CROWD (v186: not a projected FULL), AD PLACES (v349: two sponsors to a board; BOARDS before; v264: no FANS); the five levels; only the parts list paged'); }
   // a match: the pause menu, the match's tactics, the report
   const mf = [], mcheck = async (what, sels) => { const bad = await onScreen(page, sels); if(bad.length) mf.push(what + ': ' + bad.slice(0, 2).join('; ')); };
   for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)
@@ -542,7 +544,7 @@ for(const [w, h] of SIZES){
   const page = await ctx.newPage(); await pileAside(page); page.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
   await page.goto('file://' + copy); await page.waitForTimeout(700); await newCareer(page); await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });
-  await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
+  await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);
   const cdp = await ctx.newCDPSession(page), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   const row = k => `#bpBody .shTile[data-k="${k}"]`, shut = async () => { if(await page.$('#bpBody .shPop .shX')){ await page.tap('#bpBody .shPop .shX'); await page.waitForTimeout(100); } };
   const at = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; });
@@ -561,8 +563,8 @@ for(const [w, h] of SIZES){
   await touch('touchEnd', b.x, b.y); await page.waitForTimeout(200);
   const o1 = (await order()).split(','), w0 = o0.split(',');
   ok(lifted && o1[1] === w0[3] && o1[3] === w0[1] && !(await page.$('#bpBody .shPop')), 'a finger that moves lifts him at once, no hold; dropped on another, they swap (and no card pops up)');
-  // ...and the stand-in starts up and to the right of where he was picked up (10 px across, 70% of his tile up: the tile under
-  // the finger shows), then follows the finger by as much as it's moved; let go on no man, nobody moves
+  // ...and the stand-in sits centred under the finger (v348; up and to the right of it before, 10 px across and 70% of his
+  // tile up), then follows the finger by as much as it's moved; let go on no man, nobody moves
   const c = await at(row(3)), tok = await page.$eval(row(3), e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top }; }), o2 = await order();
   await touch('touchStart', c.x + 5, c.y + 3); await page.waitForTimeout(20);
   await touch('touchMove', c.x + 25, c.y + 13); await page.waitForTimeout(40);
@@ -570,8 +572,8 @@ for(const [w, h] of SIZES){
   await touch('touchMove', c.x + 45, c.y + 23); await page.waitForTimeout(40);
   const g1 = await page.$eval('.pxGhost', e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top }; });
   const off = await at('#bpTitle'); await touch('touchMove', off.x, off.y); await page.waitForTimeout(40); await touch('touchEnd', off.x, off.y); await page.waitForTimeout(150);   // (let go on the title: on no man)
-  ok(Math.abs(g0.l - tok.l - 30) < 1.5 && Math.abs(g0.t - tok.t - (10 - c.h * 0.7)) < 1.5 && Math.abs(g1.l - g0.l - 20) < 1.5 && Math.abs(g1.t - g0.t - 10) < 1.5 && await order() === o2 && !(await page.$('.pxGhost')),
-    'the stand-in starts up and to the right of where he was picked up (' + [g0.l - tok.l, g0.t - tok.t].map(Math.round) + '), moves with the finger (' + [g1.l - g0.l, g1.t - g0.t].map(Math.round) + '), and let go on no man, nobody moves');
+  ok(Math.abs(g0.l - tok.l - 25) < 1.5 && Math.abs(g0.t - tok.t - 13) < 1.5 && Math.abs(g1.l - g0.l - 20) < 1.5 && Math.abs(g1.t - g0.t - 10) < 1.5 && await order() === o2 && !(await page.$('.pxGhost')),
+    'the stand-in sits centred under the finger, moved as far as it has from his own middle, 25,13 (' + [g0.l - tok.l, g0.t - tok.t].map(Math.round) + '), moves with the finger (' + [g1.l - g0.l, g1.t - g0.t].map(Math.round) + '), and let go on no man, nobody moves');
   // HIS CARD (v311: the design canvas's E1, popped up over the sheet, F2 over the pitch v312; v265-v310 in the tactics' right
   // column): all of him on his kit, his rating, name and stars; FITNESS up top; the six two by two, every stat in each
   // showing (v312; one tapped opened them v311); all of it in its box, nothing over pages, nothing scrolling, no long text
@@ -641,7 +643,7 @@ for(const [w, h] of SIZES){
     [lu.atk[0], lu.atk[j]] = [lu.atk[j], lu.atk[0]];                                                                                            // in the first spot: a defender's
     d.roster[f].name = 'Samuel Lindqvist'; d.roster[f].num = 23; d.lv.train = 4; window.__MG.mgSave(d); return f; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);   // (v311: the Team sheet; the Tactics before)
+  await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150);   // (v311: the Team sheet; the Tactics before)
   const nine = await page.evaluate(() => { const T = [...document.querySelectorAll('#bpBody .shPf .shTile.pc')], W = innerWidth, H = innerHeight;
     return { n: T.length, seen: T.every(t => { const r = t.getBoundingClientRect(); return r.top >= -0.5 && r.bottom <= H + 0.5 && r.left >= -0.5 && r.right <= W + 0.5; }),
       inside: T.every(t => { const r = t.getBoundingClientRect(), n = t.querySelector('.shTN'), q = n.getBoundingClientRect(); return q.left >= r.left - 0.5 && q.right <= r.right + 0.5 && n.scrollWidth <= n.clientWidth + 1; }),
@@ -715,7 +717,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
       cut: c ? [...c.querySelectorAll('.mgFact b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) : [],
       over: P && P.scrollHeight > P.clientHeight + 1 ? P.scrollHeight + ' in ' + P.clientHeight + '; two lines: ' + [...P.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && e.getClientRects().length > 1).map(e => e.textContent.trim().slice(0, 24)).join(' | ') : '' }; });
   const views = [], bad = [];
-  const walk = async (bldg, tab, pids) => { await page.tap(`#careerHub [data-bldg="${bldg}"]`); await page.waitForTimeout(150); await page.tap(`#bpTabs .bpTab:text-is("${tab}")`); await page.waitForTimeout(150);
+  const walk = async (bldg, tab, pids) => { await page.tap(`#chCampus [data-bldg="${bldg}"]`); await page.waitForTimeout(150); await page.tap(`#bpTabs .bpTab:text-is("${tab}")`); await page.waitForTimeout(150);
     const ids = pids || await page.$$eval('.mgPaneL .mgRow:not(.fitHide)', ns => ns.slice(0, 3).map(n => n.dataset.pid));
     for(const id of ids){ await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), id); await page.waitForTimeout(80);
       if(await page.$('.mgPaneR .sqSum')){   // (v252: the squad's man in short -- his well, five rows, SELL and NEW DEAL, all in its box; then his card, a tap on his well)
@@ -736,7 +738,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
   await walk('squad', 'Contracts', [R[0], R[3], R[5]]);   // (v263: the squad's Finances' Contracts; v274: the Squad's)
   await walk('market', 'Selling', [R[3], R[5]]); await walk('market', 'Search'); await walk('market', 'Free agents'); await walk('academy', 'Prospects');
   ok(views.length >= 30 && !bad.length, w + 'x' + h + ': a man\'s card in a building never goes over pages, any of its four sides, its tabs along its foot (28 px and taller, every label whole), no long text on it, no fact cut short (' + views.length + ' views: the squad, selling with three bids, the market, free agents, the academy)' + (bad.length ? ' -- ' + bad.slice(0, 2).join(' | ') : ''));
-  await page.tap('#careerHub [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(200);   // (v311: the Team sheet)
+  await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(200);   // (v311: the Team sheet)
   const pitch0 = await page.$eval('#bpBody .shPf', e => Math.round(e.getBoundingClientRect().height));
   const grow = n => page.evaluate(n => { const d = window.__MG.d; let id = 990000 + d.roster.length; while(d.roster.length < n){ const p = JSON.parse(JSON.stringify(d.roster[d.roster.length % 15])); p.id = ++id; p.num = d.roster.length + 1; d.roster.push(p); d.lineup.bench.push(d.roster.length - 1); } window.__MG.mgSave(d); }, n);
   const redraw = async () => { await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(120); await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(250); };

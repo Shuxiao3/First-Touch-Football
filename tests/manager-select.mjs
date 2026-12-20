@@ -34,12 +34,12 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 await page.waitForTimeout(150);
 
 // --- THE HUB'S CLUBHOUSE BUTTON ----------------------------------------------------------------------------------------------
-const club = await page.evaluate(() => { const b = document.querySelector('#careerHub [data-bldg="club"]'), g = b.querySelector('.bBadge'), bn = b.querySelector('.bn');
+const club = await page.evaluate(() => { const b = document.querySelector('#chCampus [data-bldg="club"]'), g = b.querySelector('.bBadge'), bn = b.querySelector('.bn');
   return { bar: !!b.querySelector('.bProg'), badge: g && getComputedStyle(g).display !== 'none' ? g.textContent : '', sub: bn ? bn.dataset.sub || '' : '', text: b.textContent.trim() }; });
-ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE\d$/.test(club.text), 'the hub\'s Clubhouse button: its name and its level (v347: the town\'s tag) and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
+ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE$/.test(club.text), 'the hub\'s Clubhouse button: its name and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
 
 // --- SELECTION: A DROP SWAPS ---------------------------------------------------------------------------------------------------
-await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);   // (v311: GAMEPLAN's TEAM SHEET; v274: GAMEPLAN's Selection)
+await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);   // (v311: GAMEPLAN's TEAM SHEET; v274: GAMEPLAN's Selection)
 const lu = () => K(`(()=>{ const d=CAREER.data, l=ensureLineup(d), id=i=>d.roster[i].id; return { gk:id(l.gk), atk:l.atk.map(id), bench:l.bench.map(id) }; })()`);
 // (v274: the nine are on the pitch beside the list -- a man of them is his card there; the bench and the men not taken a
 // list that scrolls: a bar out of view is reached by carrying the man to the list's edge, and it rolls on)
@@ -76,7 +76,7 @@ const s3 = await best();
 await page.click('#bldgPanel .bpTab:text-is("Tactics")'); await page.waitForTimeout(80); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(120);
 let L4 = await lu(); const s4 = await best();
 await drag(13, 9); const s5 = await best();
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80); await page.click('#careerHub [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show');
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80); await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show');
 await page.click('#bldgPanel .bpTab:text-is("Team sheet")').catch(() => {}); await page.waitForTimeout(120);
 const s6 = await best();
 info('the bench sorted: ' + JSON.stringify({ s0, s3, s4, s5, s6 }));
@@ -98,7 +98,7 @@ ok(red === '2 red' && JSON.stringify(after) === JSON.stringify(before) && /is in
 
 // --- TRANSFERS: TEAM ----------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.market=1; mgMarketOpen(d); mgSave(d); return 1; })()`);
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100); await page.click('#careerHub [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100); await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.click('#bpBody [data-mg="mdrop"][data-k="mclub"]'); await page.waitForTimeout(100);
 const opts = await page.$$eval('#bpBody .mkMenu [data-mg="filt"]', ns => ns.map(n => ({ v: n.dataset.v, t: n.textContent })));
 const want = await K(`(()=>{ const d=CAREER.data, ids=d.div[d.tier].filter(id=>id!==d.clubId); return { n:ids.length, mine:String(d.clubId) }; })()`);

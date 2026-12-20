@@ -48,7 +48,7 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once, the days just turn)
 await page.evaluate(() => { const d = window.__S.d; d.lv.train = 4; window.__S.mgSave(d); });   // (every shape, style and instruction: the training pitch's locks are manager-career.mjs's)
-await page.click('#careerHub [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
+await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
 // (v311: GAMEPLAN's TEAM SHEET -- the nine a row each, THE BENCH or NOT TAKEN beside them, and on the right the shape small
 // with WITH BALL / WITHOUT, BEST 9 and SHAPE, WIDTH and STYLE, each ‹ value › with its menu on the value; the team's
 // instructions a tab of their own, INSTRUCTIONS. v285-v310 TACTICS in three columns, BEST 9 on SELECTION)
@@ -198,10 +198,10 @@ const dots = await page.$$eval('#bpBody .shPf .shTile.pc[data-ri]', ns => ns.len
 ok(dots === 9, 'the nine on the pitch, a tile each where he plays (v312; the shape small beside rows v311) (' + dots + ')');
 lu = d.lineup;
 // Contracts (v265): the list and the man picked, no little pitch beside them (the team is Training's)
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#careerHub [data-bldg="squad"]'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(100);
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="squad"]'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(100);
 const ctr = await page.evaluate(() => ({ list: document.querySelectorAll('#bpBody .sqList .mgRow').length, pitch: document.querySelectorAll('#bpBody .sqPitch, #bpBody .tpitch, #bpBody .ptk').length }));
 ok(ctr.list >= 14 && !ctr.pitch, 'Contracts: the list (' + ctr.list + ' men), no pitch beside it');
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#careerHub [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
+await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
 
 // --- POSITIONS: his own, his second ones, the rest ------------------------------------------------------------------
 const fit = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
