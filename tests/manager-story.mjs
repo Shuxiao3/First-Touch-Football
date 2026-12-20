@@ -212,7 +212,7 @@ ok(k2.facts.join('|') === 'WORKmodel pro|BODYinjury-prone' && /^SCOUT MORE \(\$[
 ok(/A full report/.test(msg) && k3.facts.length === 4 && !k3.more && k3.fits && !k3.cut.length, 'three times ("' + msg + '"): four things about him, nothing more to find, all on the card');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the club's records, on THE CLUB (v263: the hub's club overview -- the Clubhouse's Club tab before; v323: the Clubhouse's Club overview tab)
-await page.click('#careerHub .chOver .chWell'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
+await page.click('#careerHub .chCoin[data-ft="Club overview"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);   // (v352: the money's coin in the top bar)
 const club = await K(`(()=>{ const o={}; for(const c of document.querySelectorAll('#bpBody .clRk')) o[c.querySelector('.clLbl').textContent]={ v:c.querySelector('b').textContent, who:c.querySelector('em').textContent, x:c.dataset.xpl }; return o; })()`);   // (v251: a row a record, as its template -- v172: a card a record, J2)
 info('THE CLUB\'s records: ' + JSON.stringify(club));
 const C = club, has = k => C[k] && C[k].v !== '–';

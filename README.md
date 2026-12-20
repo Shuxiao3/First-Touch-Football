@@ -653,6 +653,18 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE CAREER HUB, TIDIED, AND ITS BAR ON THE PAGES (v352).**
+  - **The bar across the top** has the club's name with its league and place under it, the week, then four coins: the
+    club's money, the fans (an arrow when they're on the move), loyalty and global presence, then MENU. Tap the money
+    for the club overview, or a coin for its own tab in the Clubhouse.
+  - **The same bar stays up** over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting, Academy and
+    Decorate, so the money is always in sight where it's spent or earned, and it changes the moment it is. The Gameplan,
+    the news and the fixtures have the whole screen, as before.
+  - **No news or fixtures boxes on the hub:** the campus picture is bigger, with the next game in a strip under it and
+    NEXT WEEK, taller, beside that. Tap the strip for the fixtures and the league. NEWS (with how many are unread) and
+    FIXTURES are in MENU now, under NEXT WEEK.
+  - MENU works from a page too: NEXT WEEK there closes the page and moves the week on. Transfers no longer repeats the
+    budget over "Tap a player", since the bar shows it.
 - **THE CAREER HUB AS IT WAS (v351).** The club town from v347 is gone: the career's home is the hub as v346 had it again,
   the campus picture with the buildings' buttons down the side, the papers, the news, the fixtures, the next game and the
   club overview, and the sun and moon when the week moves on. Every building's page looks as it did before the town, and
@@ -4861,6 +4873,31 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v352: the hub as F4 of the remake's mockups; the career bar on the money pages.** #careerHub's grid: the top bar
+  across all twelve columns (36 px), the nav and the campus (cam) under it, and under the campus the next game (.chNext,
+  nxt) and #chBottom (btn, 58 px, the week's button stretched to it). .chTop holds the crest, #chClub and #chSub
+  (MG_LEAGUE and ordinal(mgPos)), #chPhase, .chCoins (four .chCoin buttons, data-hub="overview" with data-ft: #chBudget
+  money(), #chLoyal fansShort(fansOf) with #chFansT, #chLoy, #chPres) and MENU; hubBar(d) fills it, from renderHub and,
+  on a BAR_BLDGS page (club, train, squad, market, stadium, physio, scouting, academy, decor), from paintBuilding.
+  openBuilding sets #careerHub.barUp for those ids, hideBldg clears it: .barUp .chTop is position:fixed at z-index 64
+  over #bldgPanel (63), full width, and the page's .bpInner starts 44 px lower. On a short screen (max-height 370) the
+  bar on a page is 30 px, 4 from the top (crest 20x24, #chSub hidden, panels and MENU 24, coins 20), the page head 30
+  and .bpInner 34 lower; at max-height 350 the page's gap is 6 and a man's card's pane 2 in. cardSnug(root), from
+  fitAll, measures each man's card in #bldgPanel afresh: one that would run over its pane gets .snug (head margin 2,
+  .mgFacts no margin, .mgAct and .mgSides 2), then .snug2 (.mgFact line-height 1.3, the head's .mgCardSub 1.2 with a 1 px margin), so a listed man's deal or a long
+  name on two lines still fits, 844x390 included. The .chNews, .chFix and .chOver boxes
+  and #chMeta / #chPos / #chRec are gone; hubBoxes(d) draws only the next game (.chNg with .chNgS, NEXT GAME). The hub
+  menu gains news and fixtures (data-hm, after next; news shows newsUnread); its next hides an open page first and its
+  add repaints one. mkPick0 drops mkBud. No save change (no m352). Tests: classic-ui (the hub's check list, the bar over
+  the campus and the strip beside the week's button, NEWS from the menu, FIXTURES from the strip, THE CLUB from the
+  money's coin, the hub's low edge from .chNext and #chBottom), manager-menu (six choices; NEWS and FIXTURES; MENU on
+  the Squad page; NEXT WEEK from a page closes it), manager-pages (the coins and #chSub; the bar on the nine pages and
+  not on plan, news or fixtures; the coin follows money spent on a page), manager-career (#chSub; the strip for the
+  fixtures), manager-story (the money's coin). classic-ui's list counts follow the page's lower top: the market at
+  844x390 at least 6 rows at once (7 before), the squad of 25 at least 7 (8 before; 844x340 at least 6). The Stands
+  tab under the bar: .sgSide's gap 4, .sgLvHd 22 high, the five levels' THE GROUND caption hidden, and fitPH(box) 32
+  for .sgParts (its pager's own height), so the bleachers' five parts fit on one page and later levels' parts four to
+  a page, as before.
 - **v351: the club town undone; the hub as v346 had it.** classic.html's v347 changes (ce6a681..686cfb8, the club town:
   TOWN_ART, TOWN_META, TOWN, #careerHub's #cpView / .twDock / .twGo, CPV, cpGo, the grid decorations, decoGrid, the
   town's bldPic, dayScene's night) reversed exactly, onto v350: the game equals v346 plus v348 to v350's changes, line for

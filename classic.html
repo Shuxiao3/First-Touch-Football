@@ -639,13 +639,14 @@
   #careerHub.show{ display:grid; }
   /* the hub is the club's campus: the buildings' menu down one side (the right, if Settings says so), the campus beside
      it -- its picture at 1x on a phone (cut to its middle where there's less room) -- and the figures along its foot */
-  /* THE HUB (v244), as the Hub template has it, on a grid of twelve columns: the top bar over the first nine (the crest and
-     the club, the week, the season and the division, MENU) and the week's button over the last three; the seven
-     buildings down columns 1 and 2; the campus in a box over 3 to 9, with the news (3 to 6) and the fixtures (7 to 9)
-     under it; the next game and the club at a glance down 10 to 12, all to the safe line (v343: no grass along the foot).
-     (v272: no CAMPUS MENU setting now: the buildings are always down the left.) */
-  #careerHub{ grid-template-columns:minmax(58px,1fr) minmax(58px,1fr) repeat(10,minmax(0,1fr)); grid-template-rows:36px minmax(0,128fr) minmax(0,32fr) minmax(0,128fr); gap:8px;
-    grid-template-areas:"top top top top top top top top top btn btn btn" "nav nav cam cam cam cam cam cam cam nxt nxt nxt" "nav nav cam cam cam cam cam cam cam ovr ovr ovr" "nav nav nws nws nws nws fix fix fix ovr ovr ovr";
+  /* THE HUB (v352: F4 of the remake's mockups), on a grid of twelve columns: the top bar over all twelve (the crest, the
+     club, its division and its place; the week; the money, the fans, their loyalty and the club's global presence as
+     coins; MENU); the nine buildings down columns 1 and 2; the campus over 3 to 12; under it the next game as one strip
+     (3 to 9, a door to the fixtures and the league) and the week's button (10 to 12), all to the safe line. The news and
+     the fixtures boxes and the club overview are gone (v244-v351: the top bar over nine columns, the campus over 3 to 9,
+     the news and the fixtures under it, the next game and the club at a glance down 10 to 12) */
+  #careerHub{ grid-template-columns:minmax(58px,1fr) minmax(58px,1fr) repeat(10,minmax(0,1fr)); grid-template-rows:36px minmax(0,1fr) 58px; gap:8px;
+    grid-template-areas:"top top top top top top top top top top top top" "nav nav cam cam cam cam cam cam cam cam cam cam" "nav nav nxt nxt nxt nxt nxt nxt nxt btn btn btn";
     padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
   .chTop{ grid-area:top; min-width:0; display:flex; align-items:center; gap:6px; padding:4px; background:var(--boxBg); border-radius:var(--rWin); box-shadow:var(--pxWin); }
   .chId{ flex:0 1 auto; display:flex; align-items:center; gap:8px; min-width:0; margin:0 6px 0 4px; }
@@ -660,11 +661,26 @@
   .hic{ display:inline-flex; flex:none; } .hic svg{ display:block; width:14px; height:14px; }
   .chPanel .hic{ color:var(--dim); }
   .chTop .chMenuBtn{ flex:none; display:flex; align-items:center; gap:6px; height:28px; min-height:28px; padding:0 10px; font-size:11px; }
-  .chSeason{ flex:none; }
+  /* (v352) THE COINS: the money, the fans (an arrow for what the last game won or lost them), their loyalty and the club's
+     global presence, right of the week -- each a dark pill, its figure on the right, a coloured coin over its left end
+     (the club town's, v347) -- and each a door to its page in the Clubhouse (the money: Club overview) */
+  .chCoins{ flex:none; display:flex; align-items:center; gap:13px; margin-left:auto; padding-left:8px; }
+  .chCoin{ position:relative; display:block; min-width:74px; height:22px; min-height:22px; margin:0; padding:0 9px 0 27px; box-sizing:border-box; border:0; border-radius:11px;
+    background:rgb(11 15 30 / .86); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--row); color:var(--ink); text-shadow:none;
+    font:700 13px/22px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.02em; text-align:right; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .chCoin b{ font-weight:700; } .chCoin em{ font-style:normal; margin-left:2px; font-size:9px; vertical-align:1px; }
+  .chCoinI{ position:absolute; left:-6px; top:-3px; width:26px; height:26px; border-radius:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--ol), inset 0 -3px 0 rgb(0 0 0 / .2); }
+  .chCoinI .hic svg{ width:15px; height:15px; }
+  .chCoinI.c1{ background:var(--warn); color:var(--accInk); } .chCoinI.c2{ background:var(--btnT); color:#fff; } .chCoinI.c3{ background:var(--bad); color:#fff; } .chCoinI.c4{ background:#4fc48a; color:#fff; }
+  @media (hover:hover){ .chCoin:hover{ filter:brightness(1.15); } }
+  .chCoin:active{ transform:translateY(1px); }
+  @media (max-width:760px){ .chCoins{ gap:11px; padding-left:6px; } .chCoin{ min-width:58px; padding-right:7px; font-size:12px; } }
   @media (max-width:760px){ .chPanel .hic, .chSub{ display:none; } .chPanel{ padding:0 7px; } .chId{ margin:0 2px; gap:6px; } .chTop{ gap:4px; } }
   #chBottom{ grid-area:btn; min-width:0; display:flex; gap:6px; }
   #chBottom button{ flex:1 1 auto; min-width:0; height:36px; min-height:36px; margin:0; padding:0 8px; display:flex; align-items:center; justify-content:center; border-radius:var(--r); font-size:13px; line-height:1.05; letter-spacing:.5px; white-space:normal; text-align:center; }
   #chBottom .chBtn2{ flex:0 1 auto; margin:0; padding:0 8px; font-size:11px; }
+  #careerHub #chBottom button{ height:auto; min-height:0; align-self:stretch; font-size:18px; }   /* (v352: the strip's height, 58, at the end of the next game) */
+  #careerHub #chBottom .chBtn2{ font-size:12px; }
   .cpNav{ grid-area:nav; min-width:0; min-height:0; display:flex; flex-direction:column; }
   .cpBldgs{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; }   /* (v263: nine buttons, 6 apart) */
   .cpBldgs .bldg{ flex:1 1 0; min-height:22px; max-height:36px; position:relative; display:flex; align-items:center; gap:7px; padding:0 7px 0 8px; border:0; border-radius:var(--r);
@@ -745,40 +761,26 @@
   .bBadge{ display:none; flex:none; min-width:18px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:var(--rS); background:var(--warn); color:var(--accInk); font-size:10px; line-height:16px; text-align:center; text-shadow:none; box-shadow:var(--pxOut); }
   .cpMain{ grid-area:cam; min-width:0; min-height:0; position:relative; overflow:hidden; border-radius:var(--rWin); background:#65815e; box-shadow:var(--pxOut); }
   /* (v244) putting a decoration down: the campus over the whole page, at its own size */
-  #careerHub.placing .cpMain{ grid-area:2 / 1 / 5 / 13; z-index:30; }
+  #careerHub.placing .cpMain{ grid-area:2 / 1 / 4 / 13; z-index:30; }
   .cpWorld.small canvas{ image-rendering:auto; }
   /* the boxes round the campus: a title in a well, then its rows */
   .chBox{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px; padding:4px; overflow:hidden; background:var(--boxBg); border-radius:var(--rWin); box-shadow:var(--pxWin); }
-  .chNews{ grid-area:nws; cursor:pointer; } .chFix{ grid-area:fix; cursor:pointer; } .chNext{ grid-area:nxt; } .chOver{ grid-area:ovr; cursor:pointer; }   /* (v263: the overview a door to THE CLUB) */
-  @media (hover:hover){ .chNews:hover, .chFix:hover, .chOver:hover{ filter:brightness(1.08); } }
-  .chWell{ flex:none; display:flex; align-items:center; gap:6px; height:24px; padding:0 8px; background:var(--well); border-radius:var(--r);
-    font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; color:var(--acc); white-space:nowrap; overflow:hidden; }
-  .chWell .hic svg{ width:13px; height:13px; }
-  .chPill{ margin-left:auto; padding:3px 6px; border-radius:3px; background:var(--fillAcc); color:var(--accInk); font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
-  .chPill:empty{ display:none; }
-  .chNewsL, .chFixL, .chOverL{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
-  .chNewsI{ flex:0 1 auto; min-height:0; overflow:hidden; box-sizing:border-box; padding:4px 8px; background:var(--win); border-radius:var(--r);
-    font:600 11.5px/1.25 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
-  .chNewsI span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-height:2.5em; }
-  .chNewsI.none{ color:var(--dim); font-weight:400; }
-  .chFx, .chKv{ flex:1 1 0; min-height:0; display:flex; align-items:center; gap:7px; padding:0 8px; background:var(--win); border-radius:var(--r);
-    font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); white-space:nowrap; overflow:hidden; }
-  .chFx{ max-height:28px; } .chKv{ max-height:24px; color:var(--ink2); }
-  .chFx > span, .chKv > span{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-  .chFx i.w{ flex:none; font-style:normal; color:var(--dim); min-width:20px; }
-  .chFx .hic, .chKv .hic{ color:var(--dim); } .chFx .hic svg, .chKv .hic svg{ width:13px; height:13px; }
-  .chKv b{ flex:none; font-weight:700; color:var(--ink); } .chKv em{ font-style:normal; margin-left:3px; font-size:9px; }
-  .chNextB{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:space-between; gap:3px; }
-  .chNg{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; justify-items:center; gap:4px; }
-  .chNg > div{ min-width:0; max-width:100%; display:flex; flex-direction:column; align-items:center; gap:3px; }
-  .chNg img{ width:36px; height:40px; max-height:calc(100% - 15px); object-fit:contain; image-rendering:pixelated; }
-  .chNg i{ font-style:normal; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink2); text-transform:uppercase; }
+  .chNext{ grid-area:nxt; flex-direction:row; align-items:stretch; cursor:pointer; }   /* (v352: the next game, one strip under the campus -- a door to the fixtures and the league; v244-v351 a box with its well) */
+  @media (hover:hover){ .chNext:hover{ filter:brightness(1.08); } }
+  .chNextB{ flex:1 1 auto; min-width:0; display:flex; flex-direction:row; align-items:center; gap:8px; }
+  .chNg{ flex:1 1 auto; min-width:0; display:grid; grid-template-columns:minmax(0,max-content) auto minmax(0,max-content); justify-content:center; align-items:center; gap:12px; }
+  .chNg > div{ min-width:0; display:flex; align-items:center; gap:8px; }
+  .chNg > div:last-child{ flex-direction:row-reverse; }   /* (the crests on the outside, the names in toward VS) */
+  .chNg img{ flex:none; width:36px; height:40px; object-fit:contain; image-rendering:pixelated; }
+  .chNg i{ min-width:0; font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 13px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink2); text-transform:uppercase; }
   .chNg b{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--dim); }
-  .chNgS{ flex:none; height:24px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 6px; background:var(--win); border-radius:var(--r);
+  .chNgS{ flex:none; width:150px; align-self:stretch; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:0 8px; background:var(--win); border-radius:var(--r);
     font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:var(--ink); text-transform:uppercase; white-space:nowrap; overflow:hidden; }
-  .chNgS span{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .chNgS b{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); }
+  .chNgS span{ max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:760px){ .chNg > div:first-child i{ display:none; } .chNgS{ width:124px; } .chNg{ gap:9px; } }   /* (a narrow phone: your own name goes, the crest stays) */
   .chNgNone{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--dim); text-align:center; }
-  @media (max-height:360px){ .chNg img{ width:28px; height:32px; } .chNgS{ height:20px; } .chWell{ height:20px; } .chTop .chMenuBtn, .chPanel{ height:26px; min-height:26px; } }
+  @media (max-height:360px){ .chNg img{ width:30px; height:34px; } .chTop .chMenuBtn, .chPanel{ height:26px; min-height:26px; } }
   .cpMain::after{ content:''; position:absolute; inset:0; z-index:6; border-radius:var(--rWin); box-shadow:inset 0 0 0 1px var(--rim); pointer-events:none; }   /* (v240: the match screen's thin rim) */
   .cpView{ position:absolute; inset:0; overflow:hidden; }
   .cpWorld{ position:absolute; left:0; top:0; width:768px; height:448px; transform-origin:0 0; }
@@ -1309,6 +1311,7 @@
   .mgCard, .tacStat, .sqCard, .exhSide, .mgOffer, .hsCell{ padding:12px 14px; }
   #bldgPanel .bpBody{ padding:12px 16px; }
   .chTop{ padding:8px 14px; }
+  #careerHub .chTop{ padding:4px 10px 4px 4px; }   /* (v352: the coins in it -- four in from the rim, the buttons and panels 28 high) */
   /* buttons: a light top over a darker band, a rim, the outline (v243: and no shadow under the words -- see the end) */
   .pauseBtn, .smBtn, .bpTab, .bpTopBack, .chPlay, .chBtn2, .chMenuBtn, .mgBtn, .mgAdj, .benchPg, .mgChip, .setOpt, .iOpt, .formBtn, .phTab,
   .mrContinue, .stadBtn, .btn, .mtab, .exhArr, .exhChip, .slotDel, .leBtn, .labChip, .iDone, .styBtn, .mkTab, .mkAdj, .menuChip, .cwSlider{
@@ -2529,6 +2532,35 @@
   #bldgPanel .bpTabs{ gap:4px; }
   #bldgPanel .bpTab{ min-width:60px; height:36px; min-height:36px; padding:0 10px; text-transform:uppercase; border:0; border-radius:var(--r); background:var(--fillBtn); box-shadow:var(--pxBtn); color:var(--btnInk); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
   #bldgPanel .bpTab.on{ background:var(--fillAcc); color:var(--accInk); box-shadow:var(--pxBtnOn); }
+  /* (v352) THE CAREER BAR ON THE PAGES: on the pages that spend the club's money or show its fans (BAR_BLDGS: not the
+     Gameplan, the season review, the news or the fixtures) the hub's top bar stays where it is -- the club, the week,
+     the coins, MENU -- over the page, and the page starts 44 lower */
+  #careerHub.barUp .chTop{ position:fixed; z-index:64; left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)); top:max(8px,env(safe-area-inset-top)); height:36px; box-sizing:border-box; }
+  #careerHub.barUp #bldgPanel .bpInner{ top:calc(var(--tplT) + 44px); }
+  @media (max-height:370px){   /* (a short phone: the bar 30 high 4 from the top, the club's line under its name gone, and the page's head 30 high -- the page 30 under the top, not 44) */
+    #careerHub.barUp .chTop{ top:max(4px,env(safe-area-inset-top)); height:30px; padding:2px 8px 2px 2px; }
+    #careerHub.barUp .chCrest{ width:20px; height:24px; }
+    #careerHub.barUp .chSub{ display:none; }
+    #careerHub.barUp .chTop .chMenuBtn, #careerHub.barUp .chPanel{ height:24px; min-height:24px; }
+    #careerHub.barUp .chCoin{ height:20px; min-height:20px; line-height:20px; padding-left:24px; }
+    #careerHub.barUp .chCoinI{ left:-5px; top:-2px; width:24px; height:24px; }
+    #careerHub.barUp #bldgPanel .bpInner{ top:calc(max(4px,env(safe-area-inset-top)) + 34px); }
+    #careerHub.barUp #bldgPanel .bpHead, #careerHub.barUp #bldgPanel .bpTopBack, #careerHub.barUp #bldgPanel .bpTab{ height:30px; min-height:30px; }
+    #careerHub.barUp #bldgPanel #bpTitle{ line-height:30px; }
+  }
+  @media (max-height:350px){   /* (the shortest: the page 6 under its head and a man's card 2 in from its box, for the card's rows) */
+    #careerHub.barUp #bldgPanel .bpInner{ gap:6px; }
+    #careerHub.barUp #bpBody .tplPanes .mgPaneR .mgPaneScroll:has(> .mgCard:not(.sqSum)){ padding-top:2px; padding-bottom:2px; }
+  }
+  /* (v352) A MAN'S CARD THAT WOULD RUN OVER ITS PANE (the bar over the page took 44 px; a listed man's deal, a long name
+     on two lines): cardSnug, from fitAll, draws it a little closer (snug: his head 2 over his rows, no margin round them,
+     his buttons and his tabs 2 under what's over them), then closer still (snug2: his rows' lines 1.3 high, his head's lines 1.2) */
+  #bldgPanel .mgCard.snug .mgCardHead{ margin-bottom:2px; }
+  #bldgPanel .mgCard.snug .mgFacts{ margin-top:0; margin-bottom:0; }
+  #bldgPanel .mgCard.snug .mgAct{ margin-top:2px; }
+  #bldgPanel .mgCard.snug .mgSides{ padding-top:2px; }
+  #bldgPanel .mgCard.snug2 .mgFact{ line-height:1.3; }
+  #bldgPanel .mgCard.snug2 .mgAct{ row-gap:2px; } #bldgPanel .mgCard.snug2 .mgCardHead .mgCardSub{ margin-top:1px; line-height:1.2; }
   #bldgPanel .bpTabs.tight{ gap:3px; } #bldgPanel .bpTabs.tight .bpTab{ min-width:0; padding:0 7px; letter-spacing:.02em; }   /* (v323: tabs that don't fit beside the title, closer) */
   /* the season review: the result in a box 88 high (the season at its top left, the place at 28 in a well over the middle
      four columns, what it meant under it), the prize money, top scorer and next season in three boxes of four columns 104
@@ -2589,7 +2621,6 @@
   #bpBody .clTpl .clKv.clGoT{ cursor:pointer; } #bpBody .clTpl .clKv.clGoT .clGoA{ font-style:normal; color:var(--acc); margin-left:6px; }
   @media (hover:hover){ #bpBody .clTpl .clKv.clGoT:hover{ background:var(--rowOn); } }
   #bpBody .bpTpl .bpLvl .clChip.clChip.thBank::before{ content:none; } #bpBody .clId .thBank{ margin-left:auto; } #bpBody .clId .thBank b{ color:var(--ink); margin-left:4px; } #bpBody .clId .thBank.red b{ color:var(--bad); }
-  #careerHub .chOver .chKv[data-ft]{ cursor:pointer; }
   #bpBody .flTpl{ display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px; height:100%; min-height:0; }
   #bpBody .flTpl .flBox{ display:flex; flex-direction:column; gap:4px; min-width:0; min-height:0; overflow:hidden; }
   #bpBody .flTpl .tplWell{ flex:none; } #bpBody .flTpl .tplWell .hic{ width:12px; height:12px; margin-right:6px; vertical-align:-2px; }
@@ -3289,6 +3320,7 @@
   #bpBody .stTpl .sgRows2 > .sgRow{ min-width:0; } #bpBody .stTpl .sgRows2 > .sgRow > .sgK{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .stTpl .sgLvHd{ flex:none; height:26px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 2px; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; color:var(--acc); cursor:help; }
   #bpBody .stTpl .sgLvHd em{ margin-left:auto; font-style:normal; font-weight:600; font-size:9px; color:var(--dim); }
+  #careerHub.barUp #bpBody .stTpl .sgTpl > .sgSide{ gap:4px; } #careerHub.barUp #bpBody .stTpl .sgLvHd{ height:22px; } #careerHub.barUp #bpBody .stTpl .sgSide .clPath > .clLbl{ display:none; }   /* (v352: under the career bar the ground's boxes 4 apart, the level's head 22 high and the five levels without their THE GROUND over them (the box beside is THE GROUND), so the bleachers' five parts fit with no pages, and the parts after them two rows to a page) */
   #bpBody .stTpl .sgPart{ flex:none; height:26px; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:0 3px 0 6px; border-radius:var(--rS); background:var(--win); cursor:help; }
   #bpBody .stTpl .sgPart.later{ opacity:.6; }
   #bpBody .stTpl .sgPart .sgMk{ flex:none; width:10px; font-style:normal; font-size:10px; color:var(--good); text-align:center; }
@@ -3640,9 +3672,14 @@
   <div id="matchReport"></div>
   <div id="careerHub">
     <div class="chTop">
-      <div class="chId"><img id="chCrest" class="chCrest" alt=""><div class="chIdT"><div class="chClub" id="chClub">YOUR CLUB</div><div class="chSub">Career mode</div></div></div>
+      <div class="chId"><img id="chCrest" class="chCrest" alt=""><div class="chIdT"><div class="chClub" id="chClub">YOUR CLUB</div><div class="chSub" id="chSub">Career mode</div></div></div>
       <div class="cpStats" id="cpStats"><span class="chPanel chDate"><i class="hic" data-ic="calendar"></i><span id="chPhase"></span></span></div>
-      <span class="chPanel chSeason"><i class="hic" data-ic="trophy"></i><span id="chMeta">Division 2</span></span>
+      <div class="chCoins" id="chCoins">
+        <button class="chCoin" data-hub="overview" data-ft="Club overview" aria-label="funds: the club overview"><span class="chCoinI c1"><i class="hic" data-ic="funds"></i></span><b id="chBudget">$0</b></button>
+        <button class="chCoin" data-hub="overview" data-ft="Fans" aria-label="fans"><span class="chCoinI c2"><i class="hic" data-ic="fans"></i></span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></button>
+        <button class="chCoin" data-hub="overview" data-ft="Loyalty" aria-label="loyalty"><span class="chCoinI c3"><i class="hic" data-ic="loyalty"></i></span><b id="chLoy">35</b></button>
+        <button class="chCoin" data-hub="overview" data-ft="Global presence" aria-label="global presence"><span class="chCoinI c4"><i class="hic" data-ic="presence"></i></span><b id="chPres">5</b></button>
+      </div>
       <button class="chMenuBtn" data-hub="menu"><i class="hic" data-ic="menu"></i>MENU</button>
     </div>
     <div class="chBottom" id="chBottom"></div>
@@ -3668,17 +3705,7 @@
       <div class="cpPlace" id="cpPlace"></div>
       <div class="cpDay" id="cpDay" aria-hidden="true"><canvas id="cpDayCv"></canvas><div class="cpDayT" id="cpDayT"></div></div>
     </div>
-    <div class="chBox chNews" data-hub="news" role="button" tabindex="0" aria-label="the news"><div class="chWell"><i class="hic" data-ic="news"></i>NEWS<b class="chPill" id="chNewsN"></b></div><div class="chNewsL" id="chNewsL"></div></div>
-    <div class="chBox chFix" data-hub="fixtures" role="button" tabindex="0" aria-label="the fixtures"><div class="chWell"><i class="hic" data-ic="calendar"></i>FIXTURES<b class="chPill">ALL ›</b></div><div class="chFixL" id="chFixL"></div></div>
-    <div class="chBox chNext"><div class="chWell">NEXT GAME</div><div class="chNextB" id="chNextB"></div></div>
-    <div class="chBox chOver" data-hub="overview" role="button" tabindex="0" aria-label="the club: now, its history and its records"><div class="chWell"><i class="hic" data-ic="books"></i>CLUB OVERVIEW<b class="chPill">MORE ›</b></div><div class="chOverL">
-      <div class="chKv"><i class="hic" data-ic="leaguepos"></i><span>League position</span><b id="chPos"></b></div>
-      <div class="chKv"><i class="hic" data-ic="formation"></i><span>Record</span><b id="chRec"></b></div>
-      <div class="chKv"><i class="hic" data-ic="funds"></i><span>Funds</span><b id="chBudget">$0</b></div>
-      <div class="chKv" data-ft="Fans"><i class="hic" data-ic="fans"></i><span>Fans</span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></div>
-      <div class="chKv" data-ft="Loyalty"><i class="hic" data-ic="loyalty"></i><span>Loyalty</span><b id="chLoy">55</b></div>
-      <div class="chKv" data-ft="Global presence"><i class="hic" data-ic="presence"></i><span>Global presence</span><b id="chPres">5</b></div>
-    </div></div>
+    <div class="chBox chNext" data-hub="fixtures" role="button" tabindex="0" aria-label="the next game: the fixtures and the league"><div class="chNextB" id="chNextB"></div></div>
     <div id="bldgPanel"><div class="bpInner">
       <div class="bpHead"><button class="bpTopBack" data-hub="bldgback" aria-label="back to the campus"><i class="hic" data-ic="back"></i><span>CAMPUS</span></button><h3 id="bpTitle"></h3><div class="bpTabs" id="bpTabs"></div></div>
       <div class="bpBody" id="bpBody"></div>
@@ -3938,8 +3965,11 @@
   const FITPG={};                                      // the page each box is on
   const PLSCR={};                                      // (v171) how far down each list of players was scrolled -- kept as it's redrawn (a man picked, one dropped on the pitch)
   let fitGoTo=null;                                    // a part to bring up: the page it's on is shown (a category just opened)
-  const fitPH=()=>innerHeight<=360?32:40;              // the pager's height (smaller on a short phone)
-  function fitAll(root){ for(const b of (root||document).querySelectorAll('[data-pages]')) fitBox(b); for(const b of (root||document).querySelectorAll('.tbBench')) fitBench(b); fitGoTo=null; plFootAll(root); rvFoot(); }
+  const fitPH=box=>innerHeight<=360||(box&&box.matches('#bpBody .stTpl .sgParts'))?32:40;   // the pager's height (smaller on a short phone; v352: the Stands' parts' pager its own 32 over a 4 foot, as tplRows draws it)
+  function fitAll(root){ for(const b of (root||document).querySelectorAll('[data-pages]')) fitBox(b); for(const b of (root||document).querySelectorAll('.tbBench')) fitBench(b); fitGoTo=null; plFootAll(root); rvFoot(); cardSnug(root); }
+  // (v352) A MAN'S CARD THAT WOULD RUN OVER ITS PANE: a little closer (snug), then closer still (snug2) -- measured afresh each time it's fitted
+  function cardSnug(root){ for(const c of (root||document).querySelectorAll('#bldgPanel .mgPaneScroll > .mgCard[data-side]:not(.sqSum)')){ const P=c.parentElement, over=()=>P.scrollHeight>P.clientHeight+1;
+    c.classList.remove('snug','snug2'); if(over()){ c.classList.add('snug'); if(over()) c.classList.add('snug2'); } } }
   // A SCROLLING LIST'S FOOT (v171): how many rows are still under the bottom of it -- "6 MORE" on a fade -- gone at the
   // end; kept up as it scrolls (once a pane, the listener stays with it)
   function plFootAll(root){ for(const b of (root||document).querySelectorAll('.plPane')) plFoot(b); }
@@ -3978,7 +4008,7 @@
     if(!box.getClientRects().length) return;                                        // (not showing)
     if(box.scrollHeight<=box.clientHeight+1){ const f=FITPG[box.dataset.pages]; if(f) f.n=1; return; }   // (it fits: v242, one page, kept for the review's NEXT)
     const padT=parseFloat(getComputedStyle(box).paddingTop)||0, R0=box.getBoundingClientRect();
-    const room=box.classList.contains('fitOut')?box.clientHeight-padT-(parseFloat(getComputedStyle(box).paddingBottom)||0):box.clientHeight-padT-fitPH()-4, keep=el=>el.matches('thead,.fitKeep');   // (the pager sits over the box's foot, padding and all -- v248: or under a box marked fitOut, taking none of its room)
+    const room=box.classList.contains('fitOut')?box.clientHeight-padT-(parseFloat(getComputedStyle(box).paddingBottom)||0):box.clientHeight-padT-fitPH(box)-4, keep=el=>el.matches('thead,.fitKeep');   // (the pager sits over the box's foot, padding and all -- v248: or under a box marked fitOut, taking none of its room)
     const open=el=>{ if(keep(el)||!el.children.length||el.matches('button,a,input,select,textarea,label,img,canvas,svg,tr,.fitWhole')) return false;
       const h=el.getBoundingClientRect().height; return el.children.length>1?h>Math.min(60,room/3):h>room-4; };
     let items=[...box.children];
@@ -26710,7 +26740,7 @@
   const mkCols=(amt,other,pot)=>plHead('',amt,other,pot).replace(/^<div class="plTop">/,'').replace(/<\/div>$/,'');
   function mkBud(d){ const b=Math.round(d.budget||0), agreed=(d.bids||[]).filter(x=>x.st==='yes').reduce((a,x)=>a+x.fee,0);
     return '<div class="sqKv mkBudRow" data-xpl="'+xq('Your budget: '+money(b)+(agreed?', '+money(agreed)+' of it agreed in bids.':'.'))+'"><i class="hic" data-ic="funds"></i><span>BUDGET</span><b style="color:'+(b<0?'var(--bad)':'var(--good)')+'">'+money(b)+'</b></div>'; }
-  const mkPick0=d=>mkBud(d)+'<div class="mgPick0">Tap a player to see him here.</div>';
+  const mkPick0=d=>'<div class="mgPick0">Tap a player to see him here.</div>';   // (v352: no budget row over it: the career bar shows the budget)
   function mkSum(d,f,ctx){ const p=f.p, kit=f.mine||f.youth?careerKit(d):f.club?f.club.home:null, sty=styleOf(p), known=f.mine||f.youth||mgKnown(d,p);
     const kv=(ic,l,v,x,col)=>'<div class="sqKv" data-xpl="'+xq(x)+'"><i class="hic" data-ic="'+ic+'"></i><span>'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';
     const btn=(pri,attr,ic,t)=>'<button class="tplBtn'+(pri?' pri':'')+'" '+attr+'>'+(ic?'<i class="hic" data-ic="'+ic+'"></i>':'')+t+'</button>';
@@ -26917,19 +26947,20 @@
     if(foot.dataset.rv!==want||!foot.children.length){ foot.innerHTML=want; foot.dataset.rv=want; tpIcons(foot); } foot.classList.add('on'); }
 
   // ---- the town (until it can be walked round: its buildings in a row) ----
+  // (v352) THE TOP BAR: the crest and the club, its division and where it stands under the name (v244-v351 the season and
+  // the division in a panel, the place and the record in the club overview); the money, the fans (an arrow for what the
+  // last game won or lost them), their loyalty and the club's global presence as coins (v285: loyalty and presence, out of
+  // 100). The hub's, and the pages' that keep it (BAR_BLDGS), so a page's spending shows as it's spent
+  function hubBar(d){ if(!d) return; const $=id=>document.getElementById(id);
+    $('chClub').textContent=d.clubName;
+    crestSet($('chCrest'),crestFor(d.world.clubs[d.clubId]),24);   // (v333: the small crest)
+    $('chSub').textContent=MG_LEAGUE[d.tier]+' · '+ordinal(mgPos(d));
+    const bEl=$('chBudget'); bEl.textContent=money(d.budget); bEl.style.color=d.budget<0?'var(--bad)':'';
+    $('chLoy').textContent=loyTxt(loyOf(d)); $('chPres').textContent=presTxt(presOf(d));
+    $('chLoyal').textContent=fansShort(fansOf(d));
+    { const t=$('chFansT'), v=d.loyD||0; t.textContent=v>0?'▲':v<0?'▼':''; t.style.color=v>0?'var(--good)':'var(--bad)'; } }
   function renderHub(){ const d=CAREER&&CAREER.data; if(!d) return; const f=computeFinance(d);
-    hubIcons();
-    document.getElementById('chClub').textContent=d.clubName;
-    crestSet(document.getElementById('chCrest'),crestFor(d.world.clubs[d.clubId]),24);   // (v333: the small crest)
-    document.getElementById('chMeta').textContent='Season '+d.season+' · '+MG_LEAGUE[d.tier];   // (v244: the top bar's -- your place in the league is the club's box)
-    // (v244) THE CLUB AT A GLANCE: where you stand, the season's record, the money and the fans (an arrow for what your last
-    // game won or lost them); v285: their loyalty and the club's global presence, in place of the seats
-    document.getElementById('chPos').textContent=ordinal(mgPos(d));
-    { const F=mgForm(d,999), n=k=>F.filter(x=>x===k).length; document.getElementById('chRec').textContent=n('W')+'W '+n('D')+'D '+n('L')+'L'; }
-    const bEl=document.getElementById('chBudget'); bEl.textContent=money(d.budget); bEl.style.color=d.budget<0?'var(--bad)':'';
-    document.getElementById('chLoy').textContent=loyTxt(loyOf(d)); document.getElementById('chPres').textContent=presTxt(presOf(d));   // (v285: the fans' loyalty and the club's global presence, out of 100 -- the seats, the Stadium's)
-    document.getElementById('chLoyal').textContent=fansShort(fansOf(d));
-    { const t=document.getElementById('chFansT'), v=d.loyD||0; t.textContent=v>0?'▲':v<0?'▼':''; t.style.color=v>0?'var(--good)':'var(--bad)'; }
+    hubIcons(); hubBar(d);
     const w=[], lu=ensureLineup(d), gk=d.roster[lu.gk], bad=t=>'<span style="color:var(--bad)">'+t+'</span>', info=t=>'<span style="color:var(--warn)">'+t+'</span>';
     if(debtOver(d)) w.push(bad('THE BOARD: '+money(-d.budget-debtLimitOf(d))+' over what it lets the club owe — no signings or building, and if it’s still so at the season’s end your most valuable man is sold'));   // (v150)
     else if(d.budget<0) w.push(bad('IN THE RED — sell before you can buy'));
@@ -27105,18 +27136,16 @@
         if(t&&t[2]==null){ const home=t[0]===d.clubId; out.push({t:K.short+' '+K.rs[c[1]], w:K.name+' · '+K.rounds[c[1]], home, opp:home?t[1]:t[0], cup:true}); } } }
     for(const F of out) F.derby=isDerby(d,F.opp);
     return out; }
-  function hubBoxes(d){ const N=d.news||[], un=newsUnread(d);
-    document.getElementById('chNewsN').textContent=un?(un>9?'9+':un)+' UNREAD':'';
-    document.getElementById('chNewsL').innerHTML=N.length?N.slice(0,2).map(n=>'<div class="chNewsI"><span>'+mgEsc(n.t)+'</span></div>').join(''):'<div class="chNewsI none">No news yet.</div>';
-    const F=hubFixtures(d,3), ic=k=>'<i class="hic">'+hubIc(k)+'</i>', mark=x=>(x.home?ic('home'):'')+(x.derby?ic('derby'):'')+(x.cup?ic('cup'):'');
-    document.getElementById('chFixL').innerHTML=F.length?F.map(x=>'<div class="chFx"><i class="w">'+x.t+'</i><span>'+(x.home?'vs ':'at ')+mgEsc(mgNameOf(d,x.opp))+'</span>'+mark(x)+'</div>').join('')
-      :'<div class="chFx"><span style="color:var(--dim)">No more games this season</span></div>';
+  // (v352) THE NEXT GAME, the strip under the campus: the crests on the outside, the names in toward VS, what it is (the
+  // league's week or the cup's round, home or away) at the right end under NEXT GAME. (v244-v351: the news and the
+  // fixtures boxes too, NEWS and FIXTURES in the hub's MENU now)
+  function hubBoxes(d){ const F=hubFixtures(d,1);
     const g=mgNextGame(d), nx=g?{opp:g.opp, home:g.home, w:g.kind==='league'?MG_LEAGUE[d.tier]+' · Week '+(d.md+1):g.kind==='cup'?g.label:g.label}:(F[0]||null), el=document.getElementById('chNextB');
     if(!nx){ el.innerHTML='<div class="chNgNone">No game to come this season</div>'; return; }
     const you=d.world.clubs[d.clubId]||{}, them=d.world.clubs[nx.opp]||{}, cr=c=>crestTag(crestFor(c),36);   // (v333: the big crest, 36 across)
     const what=F[0]&&!g?(F[0].cup?F[0].w:MG_LEAGUE[d.tier]+' · '+F[0].w):nx.w;
     el.innerHTML='<div class="chNg"><div>'+cr(you)+'<i>'+mgEsc(d.clubName)+'</i></div><b>VS</b><div>'+cr(them)+'<i>'+mgEsc(mgNameOf(d,nx.opp))+'</i></div></div>'
-      +'<div class="chNgS"><span>'+mgEsc(what)+' · '+(nx.home?'Home':'Away')+'</span></div>'; }
+      +'<div class="chNgS"><b>NEXT GAME</b><span>'+mgEsc(what)+' · '+(nx.home?'Home':'Away')+'</span></div>'; }
   function pilesBtn(d){ const b=document.querySelector('#careerHub .cpPapers'), nEl=document.getElementById('cpPapersN'); if(!b||!nEl) return;
     const n=pileLeft(d).length, key=d.pile?(d.pile.w+'.'+(d.pile.day||'mon')):'';
     b.classList.toggle('none',!n); b.classList.toggle('fresh',!!n&&!!d.pile&&!d.pile.opened);   // (v244: always in the campus's corner, as DECORATE was)
@@ -27218,7 +27247,7 @@
   function cpBack(){ document.querySelectorAll('#chCampus .bldg.sel').forEach(e=>e.classList.remove('sel'));
     if(!CPV.zoomed) return; CPV.zoomed=null; cpWorld(!cpStill(),CPV.s,CPV.tx,CPV.ty); }
   try{ new ResizeObserver(()=>cpFit()).observe(document.getElementById('cpView')); }catch(e){ addEventListener('resize',()=>cpFit()); }
-  function hideBldg(){ tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('bpBody').innerHTML=''; cpBack(); }   // (none of it left behind in the page)
+  function hideBldg(){ tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('careerHub').classList.remove('barUp'); document.getElementById('bpBody').innerHTML=''; cpBack(); }   // (none of it left behind in the page)
   function hideHub(){ document.getElementById('careerHub').classList.remove('show'); hideBldg();
     const dy=document.getElementById('cpDay'); if(dy&&dy.onclick) dy.onclick();   // (left part way: the day's end ends, a decoration being put down is left)
     if(PLACE.on){ PLACE.on=false; placeUI(); } }
@@ -27315,7 +27344,11 @@
       d.pace267=true; }
     return d; }
   let curBldg=null; const curTab={};
-  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
+  // (v352) THE PAGES THAT KEEP THE TOP BAR: the ones that spend the club's money or show its fans -- the Clubhouse, Training
+  // (the staff), the Squad, Transfers, the Stadium, the Physio, Scouting, the Academy and Decorate. Not the Gameplan,
+  // the season review, the news or the fixtures. (see THE CAREER BAR ON THE PAGES)
+  const BAR_BLDGS=new Set(['club','train','squad','market','stadium','physio','scouting','academy','decor']);
+  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; document.getElementById('careerHub').classList.toggle('barUp',BAR_BLDGS.has(id)); statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
     Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,ntier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now'});   // (the Search's filters stay as you left them; none of its drop-downs open)
     document.getElementById('bpTitle').innerHTML=b.title;
     if(b.tabs&&!curTab[id]) curTab[id]=b.tabs[0];
@@ -27334,6 +27367,7 @@
     if(!(id==='plan'&&t==='Team sheet')) benchHold=false;   // (v323: off the team sheet, the bench sorts again)
     { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
+    if(BAR_BLDGS.has(id)&&CAREER&&CAREER.data) hubBar(CAREER.data);   // (v352: the top bar over the page, as the page spends)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
     const tabN=x=>id==='market'&&x==='Offers'&&D?(lvOf(D,'market')?laterLeft(D).length:0):0;   // (v309: the papers put down, counted on OFFERS)
     document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'"'+(tabN(x)?' data-n="'+tabN(x)+'"':'')+'>'+x+'</button>').join('')
@@ -27509,6 +27543,8 @@
     else { const a=hubWeekAct(d), why=a?'':d.phase==='review'?'SEASON REVIEW FIRST':'AFTER TODAY’S MATCH';
       h='<div class="tplWell hmHead"><span><i class="hic" data-ic="menu"></i>MENU</span><b>'+mgWeekShort(d).toUpperCase()+'</b></div>'
       +'<button class="tplBtn'+(a?'':' off')+'" data-hm="next"><i class="hic" data-ic="next"></i>NEXT WEEK'+(why?'<small>'+why+'</small>':'')+'</button>'
+      +(()=>{ const un=newsUnread(d); return '<button class="tplBtn" data-hm="news"><i class="hic" data-ic="news"></i>NEWS'+(un?'<small>'+(un>9?'9+':un)+' UNREAD</small>':'')+'</button>'; })()   // (v352: the hub's news and fixtures boxes, here)
+      +'<button class="tplBtn" data-hm="fixtures"><i class="hic" data-ic="calendar"></i>FIXTURES</button>'
       +'<button class="tplBtn" data-hm="shop"><i class="hic" data-ic="funds"></i>CASH SHOP</button>'
       +'<button class="tplBtn" data-hm="main"><i class="hic" data-ic="home"></i>BACK TO MAIN MENU</button>'
       +'<button class="tplBtn pri" data-hm="back"><i class="hic" data-ic="back"></i>BACK</button>'; }
@@ -27523,9 +27559,11 @@
     const b=e.target.closest('[data-hm]'); if(!b) return; const k=b.dataset.hm;
     if(k==='back'||!d){ hubMenuClose(); return; }
     if(k==='main'){ hubMenuClose(); hubToMenu(); return; }
+    if(k==='news'){ hubMenuClose(); openBuilding('news'); return; }
+    if(k==='fixtures'){ hubMenuClose(); curTab.fixtures='Fixtures'; openBuilding('fixtures'); return; }
     if(k==='shop'||k==='list'){ hubMenuView=k; hubMenuPaint(); return; }
-    if(k==='next'){ const a=hubWeekAct(d); if(!a) return; hubMenuClose(); mgAct(a,{}); return; }
-    if(k==='add'){ const v=+b.dataset.v; if(!(v>0)) return; d.budget=(d.budget||0)+v; ledg(d,'shop',v); mgSave(d); renderHub(); hubMenuPaint(); } });
+    if(k==='next'){ const a=hubWeekAct(d); if(!a) return; hubMenuClose(); if(curBldg) hideBldg(); mgAct(a,{}); return; }   // (v352: from a page's top bar too -- back to the hub for the week)
+    if(k==='add'){ const v=+b.dataset.v; if(!(v>0)) return; d.budget=(d.budget||0)+v; ledg(d,'shop',v); mgSave(d); renderHub(); if(curBldg) paintBuilding(); hubMenuPaint(); } });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('hubMenu').classList.contains('on')){ e.stopPropagation(); hubMenuClose(); } },true);
   // THE DAY'S END (NEXT DAY): the sun goes down behind your stadium, the moon comes up over it and goes down again, and the
   // sun comes up -- about three seconds over the campus, a tap ends it, and for a player whose system asks for less motion

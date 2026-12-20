@@ -131,7 +131,7 @@ ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
 ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');
 ok(!d.roster.some(p => p.stats) && d.roster.every(p => /^![#-~]{28}$/.test(p.at) && /^![#-~]{28}$/.test(p.cl) && /^[a-s]{9}$/.test(p.hv)), 'each man\'s own attributes in the save, a letter a tenth (v340: a ! first; a letter a half point before) -- 28 since v163 (and his ceilings; his hidden values still a letter a half point)');
-ok((await page.textContent('#chMeta')).includes('Division 2'), 'the hub: ' + await page.textContent('#chMeta'));
+ok((await page.textContent('#chSub')).includes('Division 2'), 'the hub: ' + await page.textContent('#chSub'));   // (v352: under the club's name in the top bar)
 
 // --- every building, every tab: a new career has the shed, the stadium and the training pitch; the transfer market is
 // your phone, not bought (it rings on the first day of pre-season); the physio, the scouts' house and the academy wait for the next
@@ -787,7 +787,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; d.story = { vet: 2, kid
 const cal = r.cal; sn = await season();
 const cupAt = sn.seq.map((x, i) => [x, i]).filter(([x]) => /@/.test(x));
 const onCal = cupAt.every(([x, i]) => { const m = x.match(/^(\w+?)(\d+)@(\d+)$/), c = cal[m[3]]; return c && c[0] === m[1] && String(c[1]) === m[2] && sn.seq[i - 1] === 'l' + m[3]; });
-await page.click('#careerHub .chFix'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v263: FIXTURES, from the hub's box -- the Clubhouse's tab before)
+await page.click('#careerHub .chNext'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v263: FIXTURES, from the hub's box -- the Clubhouse's tab before; v352 the next game's strip)
 const fxCup = await page.$$eval('#bpBody .mgFx.cup', ns => ns.map(n => n.querySelector('.md').textContent)); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 info('National Division: ' + JSON.stringify({ r: { coco: r.coco, fashion: r.fashion, cl: r.cl, in: r.in }, cups: cupAt.map(x => x[0]), hub: sn.hub, runs: sn.runs, fxCup }));
 ok(r.coco === '42,10,22' && r.fashion === '28,12,4' && r.cl === '16,4+4+4+4,12,4' && !r.l2 && r.abroad,

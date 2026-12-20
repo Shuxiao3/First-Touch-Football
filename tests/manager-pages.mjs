@@ -115,25 +115,39 @@ ok(/^YOUR SPONSORS · \d+\* \/ OFFERS · \d+$/.test(r.seg) && !r.calls && r.rows
   'Sponsors: the Stadium\'s (v274) -- YOUR SPONSORS (' + r.rows + ' rows: nobody yet, and what\'s open) and OFFERS (WHO CALLS) (v264)');
 await back();
 
-// --- FROM THE HUB'S BOXES ------------------------------------------------------------------------------------------------------
-p = await box('#careerHub .chNews');
-ok(/NEWS/.test(p.title) && p.tabs === '' && await page.$('#bpBody .tplPage, #bpBody .nwList, #bpBody .tplBox'), 'the hub\'s NEWS box: the news, a page of its own (' + p.title + ')');
+// --- FROM THE HUB'S TOP BAR, ITS NEXT GAME AND THE MENU (v352: the NEWS, FIXTURES and CLUB OVERVIEW boxes gone) -----------------
+await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
+p = await box('#hubMenu [data-hm="news"]');
+ok(/NEWS/.test(p.title) && p.tabs === '' && await page.$('#bpBody .tplPage, #bpBody .nwList, #bpBody .tplBox'), 'the MENU\'s NEWS (v352; the hub\'s NEWS box before): the news, a page of its own (' + p.title + ')');
 await back();
-p = await box('#careerHub .chFix');
+p = await box('#careerHub .chNext');
 const fx = await page.$$eval('#bpBody .mgFx', ns => ns.length);
 await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeout(150);
 const lg = !!(await page.$('#bpBody .lgBox'));
-ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s FIXTURES box: Fixtures (' + fx + ' games) and the League, a page of their own');
+ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s next game (v352; the FIXTURES box before): Fixtures (' + fx + ' games) and the League, a page of their own');
 await back();
-// (v285) the hub's CLUB OVERVIEW box: the fans' Loyalty and the club's Global presence, out of 100, in Capacity's place
-const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chOver .chKv')]; return { rows: R.map(e=>e.querySelector('span').textContent).join(','),
-  loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap') }; })()`);
-ok(ov.rows === 'League position,Record,Funds,Fans,Loyalty,Global presence' && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap,
-  'the hub\'s CLUB OVERVIEW box (v285): Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + ' under Fans, the club\'s own, no Capacity (' + ov.rows + ')');
-p = await box('#careerHub .chOver .chWell');
+// (v285) the fans' Loyalty and the club's Global presence, out of 100; (v352) four coins in the top bar: the money, the fans, Loyalty, Global presence
+const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chTop .chCoin')]; return { rows: R.map(e=>e.dataset.ft).join(','), ic: R.map(e=>e.querySelector('.hic').dataset.ic).join(','),
+  budget: document.getElementById('chBudget').textContent, wantB: money(Math.round(d.budget)), fans: document.getElementById('chLoyal').textContent, wantF: fansShort(fansOf(d)),
+  loy: document.getElementById('chLoy').textContent, pres: document.getElementById('chPres').textContent, want: [String(Math.round(loyOf(d))), String(Math.round(presOf(d)))], cap: !!document.getElementById('chCap'),
+  sub: document.getElementById('chSub').textContent, old: document.querySelectorAll('#careerHub .chNews, #careerHub .chFix, #careerHub .chOver').length }; })()`);
+ok(ov.rows === 'Club overview,Fans,Loyalty,Global presence' && ov.ic === 'funds,fans,loyalty,presence' && ov.budget === ov.wantB && ov.fans === ov.wantF && ov.loy === ov.want[0] && ov.pres === ov.want[1] && /^\d+$/.test(ov.loy) && /^\d+$/.test(ov.pres) && !ov.cap && !ov.old && /^Division 2 · \d+(st|nd|rd|th)$/.test(ov.sub),
+  'the hub\'s top bar (v352): four coins, the money (' + ov.budget + '), the fans (' + ov.fans + '), Loyalty ' + ov.loy + ' and Global presence ' + ov.pres + '; the league and place under the club\'s name (' + ov.sub + '); no NEWS, FIXTURES or CLUB OVERVIEW boxes');
+p = await box('#careerHub .chCoin[data-ft="Club overview"]');
 const wells = await page.$$eval('#bpBody .clTpl .tplWell', ns => ns.map(n => n.textContent).join(' | '));
-ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the hub\'s CLUB OVERVIEW (MORE ›): the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
+ok(/CLUBHOUSE/.test(p.title) && p.on === 'Club overview' && wells === 'THE CLUB NOW | HISTORY | RECORDS', 'the money\'s coin: the Clubhouse on its Club overview tab (v323; THE CLUB before), the club now, its history and its records (' + wells + ')');
 await back();
+
+// --- (v352) THE CAREER BAR ON THE PAGES: the money and the fans in sight on the pages that spend or earn them, not the Gameplan --
+const bars = await K(`(()=>{ const out=[]; for(const id of ['club','train','squad','market','stadium','physio','scouting','academy','decor','plan','news','fixtures']){ openBuilding(id);
+    const H=document.getElementById('careerHub'), t=document.querySelector('#careerHub .chTop').getBoundingClientRect(), i=document.querySelector('#bldgPanel .bpInner').getBoundingClientRect(), m=document.querySelector('#careerHub .chTop [data-hub="menu"]');
+    const hit=document.elementFromPoint(t.left+t.width/2, t.top+t.height/2), up=H.classList.contains('barUp');
+    out.push(id+':'+(up&&t.height>0&&t.bottom<=i.top&&t.top>=0&&H.querySelector('.chTop').contains(hit)&&m.getBoundingClientRect().width>0?'bar':up?'BAD':'-')); hideBldg(); }
+  return { pages: out.join(','), after: document.getElementById('careerHub').classList.contains('barUp') }; })()`);
+ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,decor:bar,plan:-,news:-,fixtures:-' && !bars.after,
+  'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting, Academy and Decorate, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
+const live = await K(`(()=>{ const d=CAREER.data, b0=d.budget; openBuilding('market'); d.budget=b0-123456; paintBuilding(); const t=document.getElementById('chBudget').textContent, want=money(Math.round(d.budget)); d.budget=b0; hideBldg(); renderHub(); return { t, want }; })()`);
+ok(live.t === live.want, 'the bar keeps up: money spent on a page is off the coin at once (' + live.t + ')');
 
 // --- DECORATE ON THE CAMPUS ------------------------------------------------------------------------------------------------------
 const dec = () => page.evaluate(() => { const b = document.querySelector('#careerHub .cpDecor'), r = b.getBoundingClientRect(); return { lock: b.classList.contains('lock'), ic: b.querySelector('.hic').dataset.ic, t: b.textContent.trim(), on: r.width > 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
@@ -167,7 +181,7 @@ const flv = () => page.evaluate(() => { const B = document.getElementById('bpBod
   return { on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent || '', name: t('.flTpl .tipQ'), rg: [...B.querySelectorAll('.flRg button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(','),
     tiles: [...B.querySelectorAll('.flTile span')].map(e => e.textContent).join(','), line: !!B.querySelector('.flGraph polyline.flLine'), ref: t('.flRefT'), rows: B.querySelectorAll('.flRow').length,
     first: t('.flRow span'), n: t('.flTpl .flN'), tip: !!(B.querySelector('.flTpl .tipQ') || {}).dataset?.tip }; });
-await page.click('#careerHub .chOver .chKv[data-ft="Fans"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#careerHub .chCoin[data-ft="Fans"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v352: the fans' coin, the overview box's row before)
 let fv = await flv();
 info('Fans: ' + JSON.stringify(fv));
 ok(fv.on === 'Fans' && fv.name === 'FANS' && fv.tip && fv.rg === 'MONTH,6 MONTHS,SEASON*,5 SEASONS' && fv.tiles === 'NOW,THE SEASON,HEADING FOR' && fv.line && /^LEAGUE’S USUAL /.test(fv.ref) && fv.rows > 0 && +fv.n === fv.rows,
@@ -190,7 +204,7 @@ const go = await page.$$eval('#bpBody .clTpl .clKv.clGoT', ns => ns.map(n => n.d
 await page.click('#bpBody .clKv.clGoT[data-t="Loyalty"]'); await page.waitForTimeout(150);
 const toL = await flv();
 await back();
-await page.click('#careerHub .chOver .chKv[data-ft="Global presence"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+await page.click('#careerHub .chCoin[data-ft="Global presence"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 const toP = await flv();
 await back();
 await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
