@@ -197,9 +197,9 @@ ok(d.lineup.atk[1] === b0 && d.lineup.atk[2] === a0 && d.lineup.def.indexOf(a0) 
 const dots = await page.$$eval('#bpBody .shPf .shTile.pc[data-ri]', ns => ns.length);
 ok(dots === 9, 'the nine on the pitch, a tile each where he plays (v312; the shape small beside rows v311) (' + dots + ')');
 lu = d.lineup;
-// Contracts (v265): the list and the man picked, no little pitch beside them (the team is Training's)
+// Contracts (v265; v353 layout A's rows): the list and the man picked, no little pitch beside them (the team is Training's)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="squad"]'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(100);
-const ctr = await page.evaluate(() => ({ list: document.querySelectorAll('#bpBody .sqList .mgRow').length, pitch: document.querySelectorAll('#bpBody .sqPitch, #bpBody .tpitch, #bpBody .ptk').length }));
+const ctr = await page.evaluate(() => ({ list: document.querySelectorAll('#bpBody .laRows .laRow').length, pitch: document.querySelectorAll('#bpBody .sqPitch, #bpBody .tpitch, #bpBody .ptk').length }));
 ok(ctr.list >= 14 && !ctr.pitch, 'Contracts: the list (' + ctr.list + ' men), no pitch beside it');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await page.click('#chCampus [data-bldg="plan"]'); await page.click('#bldgPanel .bpTab:text-is("Team sheet")'); await page.waitForTimeout(80);
 

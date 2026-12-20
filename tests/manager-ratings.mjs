@@ -87,10 +87,10 @@ ok(r.fade < 9 && r.fade > 6.6, 'form fades back without games to keep it (9 to '
 await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
 await K(`(()=>{ const d=CAREER.data; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
-const nm = await K(`CAREER.data.roster.find(p=>p.rn>0&&p.role!=='GK').name`);
-await page.click(`#bpBody .mgRow:has-text("${nm}")`); await page.waitForTimeout(150);
-await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)
-const card = await page.innerText('#bpBody .mgCard').catch(() => '');
+const pid = await K(`CAREER.data.roster.find(p=>p.rn>0&&p.role!=='GK').id`);
+await page.click(`#bpBody .laRows .laRow[data-pid="${pid}"]`); await page.waitForTimeout(150);   // (v353, layout A: CONTRACTS' row, him in short)
+await page.click('#bpBody .laR .laHd.go[data-mside="rate"]'); await page.waitForTimeout(150);   // (a tap on its head: his card in full, on its RATINGS side -- v252-v352 his well, .sqMan)
+const card = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
 info('his card: ' + card.split('\n').filter(l => /GAMES|ASSISTS|RATING|CLEAN|\d/.test(l)).slice(-8).join(' | '));
 ok(/GAMES · GOALS\s*\d+ · \d+/.test(card) && /ASSISTS( · CS)?\s*\d+/.test(card) && /RATING · FORM/.test(card) && /\d\.\d · \d\.\d/.test(card), 'his card: this season\'s games, goals and assists, his average rating and his form');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.rn>0); const R={grew:[],retired:[],expired:[],youthOut:[]}; mgAgeWorld(d,R); return { rn:p.rn, rs:p.rs, as:p.as, apps:p.apps, fm:p.fm!=null }; })()`);

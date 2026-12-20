@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, A NEW CAREER'S FIRST WEEK, EMPTY SCREENS AND THE MATCH'S BUTTONS (v157): the menu says NEW CAREER;
 // a new career's campus has no YOUR FIRST WEEK box (v265: v157-v264 it had, four steps ticked as each was done); an empty
-// record, a man with no games, a season with no form and a league with no goals each say why, never a bare dash; and
+// record (v353: on the Clubhouse's RECORDS), a man with no games, a season with no form and a league with no goals each say why, never a bare dash; and
 // every chip and button in a match says what it is, the menu's top the score, the minute and your subs left. On a
 // copy the test can reach.
 import { open, startExhibition } from './_harness.mjs';
@@ -37,20 +37,34 @@ const fw1 = await fw();
 ok(!fw0.box && !fw0.words && !fwd && !fw1.box && !fw1.words, 'a new career\'s campus: no YOUR FIRST WEEK box (v265), nor after its first game, and nothing kept for it in the save');
 
 // --- AN EMPTY SCREEN SAYS WHY --------------------------------------------------------------------------------------------------
-let r = await K(`(()=>{ const d=CAREER.data, keep=d.rec, p=d.roster.find(q=>!q.rn), strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');
-  d.rec={}; const ch=mgClubTab(d), recs=[...ch.matchAll(/<div class="clKv clRk none" data-xpl="([^"]*)"><span class="clLbl">([^<]*)<\\/span><em><\\/em><b>([^<]*)<\\/b>/g)].map(m=>[m[2],m[3],m[1]]); d.rec=keep; const p0=JSON.parse(JSON.stringify(d.roster[0])); delete p0.rn; delete p0.fm;   // (v251: a row a record, "–" till it's set, why a tap away; v172: a card a record)
+let r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.rn), strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');
   const k=JSON.stringify(d.lg[d.tier].fx), f=d.lg[d.tier]; const saved=JSON.parse(JSON.stringify(f.fx)); for(const day of f.fx) for(const m of day){ m[2]=null; m[3]=null; }
   const fxh=mgFixturesTab(d), fx=((fxh.match(/class="tplPanel fxNone" data-xpl="([^"]*)">([^<]*)</)||[]).slice(1).join(' · '))+' rated '+(fxh.match(/class="fxR">\\d+</g)||[]).length; f.fx=saved;   // (v253: NO CUPS YET and why a tap away; every game to come rated -- v177-v252 the form as dots)
   const sc=d.div[d.tier].flatMap(id=>mgPlayersOf(d,id)), g=sc.map(q=>q.goals); for(const q of sc) q.goals=0; const top=strip(mgScorersTab(d)); sc.forEach((q,i)=>q.goals=g[i]);
-  return { recs, fx, top }; })()`);
+  return { fx, top }; })()`);
+// (v353, layout A) the club's records on the Clubhouse's RECORDS tab, ALL TIME: a row a record, "–" till it's set and why a tap on it
+// (v251-v352 the Club overview's rows; v172 a card a record)
+await K(`(()=>{ const d=CAREER.data; window.KEEPREC=d.rec; d.rec={}; curTab.club='Records'; openBuilding('club'); return 1; })()`); await page.waitForTimeout(150);
+r.tab = await page.evaluate(() => (document.querySelector('#bpTabs .bpTab.on') || {}).textContent || '');
+r.recs = await page.evaluate(() => [...document.querySelectorAll('#bpBody .laRows .laRec')].map(e => { const n = e.querySelectorAll('.laNm > b'), x = e.dataset.xpl || (e.querySelector('[data-xpl]') || { dataset: {} }).dataset.xpl || '';
+  return [n[0] ? n[0].textContent : '', (n[1] ? n[1].textContent : '') + '|' + ((e.querySelector('.laAmt') || {}).textContent || ''), x]; }));
+await K(`(()=>{ const d=CAREER.data; d.rec=KEEPREC; hideBldg(); return 1; })()`);
 info('empty: ' + JSON.stringify(r));
 const why = k => (r.recs.find(x => x[0] === k) || [])[2] || '';
-ok(r.recs.length === 7 && r.recs.every(x => x[1] === '–') && why('Most games') === 'Set after your first game.' && why('Biggest win') === 'Set with your first win.' && why('Record signing') === 'Set with your first fee paid.'
-   && /^Division 2 plays only the league: the Coco Cup comes with Division 1\. · NO CUPS rated 2[0-9]$/.test(r.fx) && /No goals yet: the scorers start on matchday 1\./.test(r.top),
-  'an empty screen says why: the club\'s records, "–" on each row till it\'s set and why a tap on it (v172: "Set after your first game.", "Set with your first win.", "Set with your first fee paid."), the fixtures (NO CUPS, why a tap away -- Division 2 plays only the league -- and every game to come rated: v253; v177-v252 five empty form dots), the top scorers');
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'), keep=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; mgSide='rate'; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; paintBuilding();
-  const t=[...document.querySelectorAll('#bpBody .mgCard .mgFact')].map(e=>e.textContent).find(x=>/RATING/.test(x)); hideBldg(); [p.rn,p.rs,p.fm]=keep; return t; })()`);
-ok(/RATING · FORM\s*none yet$/.test(r), 'a man with no games: "' + r + '"');
+ok(r.tab === 'Records' && r.recs.length === 8 && r.recs.every(x => x[1] === '–|–'),
+  'an empty record on the Clubhouse\'s RECORDS (v353, layout A): a row each (' + r.recs.map(x => x[0]).join(', ') + '), "–" on each till it\'s set');
+ok(r.recs.length && r.recs.every(x => x[2]) && why('Most games') === 'Set after your first game.' && why('Biggest win') === 'Set with your first win.' && why('Record signing') === 'Set with your first fee paid.',
+  'and why a tap on it, never a bare dash (v172: "Set after your first game.", "Set with your first win.", "Set with your first fee paid."): ' + (r.recs.filter(x => x[2]).length) + ' of ' + r.recs.length + ' say why');
+ok(/^Division 2 plays only the league: the Coco Cup comes with Division 1\. · NO CUPS rated 2[0-9]$/.test(r.fx) && /No goals yet: the scorers start on matchday 1\./.test(r.top),
+  'an empty screen says why: the fixtures (NO CUPS, why a tap away -- Division 2 plays only the league -- and every game to come rated: v253; v177-v252 five empty form dots), the top scorers');
+// (v353, layout A: the Squad's Contracts, his row tapped -- him in short -- and a tap on its head, his card in full, its RATINGS side)
+const pNo = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); window.KEEP=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; curTab.squad='Contracts'; openBuilding('squad'); return p.id; })()`);
+await page.waitForTimeout(150);
+await page.click(`#bpBody .laRow[data-pid="${pNo}"]`); await page.waitForTimeout(120);
+await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(120);
+r = await page.evaluate(() => ({ side: (document.querySelector('#bpBody .mgCard .mgSideT.on') || {}).textContent || '', t: [...document.querySelectorAll('#bpBody .mgCard .mgFact')].map(e => e.textContent).find(x => /RATING/.test(x)) }));
+await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${pNo}); hideBldg(); [p.rn,p.rs,p.fm]=KEEP; return 1; })()`);
+ok(r.side === 'RATINGS' && /RATING · FORM\s*none yet$/.test(r.t), 'a man with no games, his card from the Squad\'s Contracts: "' + r.t + '"');
 
 // --- EVERY MATCH BUTTON SAYS WHAT IT IS ---------------------------------------------------------------------------------------
 await K(`(()=>{ hubToMenu(); return 1; })()`); await page.waitForTimeout(200);

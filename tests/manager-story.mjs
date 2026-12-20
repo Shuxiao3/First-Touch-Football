@@ -142,7 +142,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
   await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
   await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), kid); await page.waitForTimeout(150);
-  await page.click('.mgPaneR .sqMan'); await page.waitForTimeout(80);   // (v252: him in short first -- his well, a tap, his card's ratings)
+  await page.click('.mgPaneR .laHd.go'); await page.waitForTimeout(80);   // (v252: him in short first; v353: the card's head, his name, a tap, his card's ratings)
   // HIS CARD'S SIDES (v116): a tab each along its foot -- in the Squad tab ◀ first (v252: back to him in short; ◀ TEAM before) -- the one showing lit
   const tabsOf = () => page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), S = P.querySelector('.mgSides'), b = S ? [...S.querySelectorAll('button')] : [];
     return { tabs: b.map(n => (n.querySelector('.hic[data-ic="back"]') ? '◀' : '') + n.textContent.trim() + (n.classList.contains('on') ? '*' : '')), foot: !!S && Math.abs(S.getBoundingClientRect().bottom - (P.getBoundingClientRect().bottom - parseFloat(getComputedStyle(P).paddingBottom))) <= 1,
@@ -174,7 +174,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   await page.click('.mgPaneR [data-mg="talkx"]'); await page.waitForTimeout(100); const tk2 = await mindOf();
   ok(tk.n === 10 && tk.x && tk.fits && !tk.cut.length && tk2.talk && tk2.facts.length === 10,
     w + 'x' + h + ': TALK TO HIM (v285): HOW TO PUT IT, the ten ways (v286) in a list on the card, nothing past its foot, CANCEL (' + JSON.stringify(tk) + '); CANCEL: his character back');
-  await page.click('.mgPaneR .sqMan, .mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(100); const back = await page.$eval('.mgPaneR .mgCard', c => c.dataset.side);
+  await page.click('.mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(100); const back = await page.$eval('.mgPaneR .mgCard', c => c.dataset.side);
   ok(back === 'rate', '...and RATINGS turns it back to his ratings');
   await page.click('.mgPaneR .mgSides [data-mside="career"]'); await page.waitForTimeout(80);   // (back to his career, for the checks below)
   const cv = await page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
@@ -187,7 +187,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
      && cv.ev.join('|') === 'S5D2 best young player|S4Won the Continental Champions Cup' && /^FOR STO/.test(cv.fact[0]) && /^potential \d+–\d+$/.test(cv.pot),
     w + 'x' + h + ': his career: this season and his last three (' + cv.rows.slice(1, 3).join(' / ') + '), his last two moments, his games and goals for you; his potential a range (' + cv.pot + ')');
   ok(cv.fits && !cv.long.length && !cv.cut.length, w + 'x' + h + ': his career fits the card, nothing long or cut on it' + (cv.fits && !cv.long.length && !cv.cut.length ? '' : ' ' + JSON.stringify(cv)));
-  const rows = await page.$$eval('.mgPaneL .sqList .mgRow', ns => ns.map(n => ({ ovr: (n.querySelector('.ovr') || {}).textContent, pot: !!n.querySelector('.pot') })));   // (v171: the list's rows as J3 has them)
+  const rows = await page.$$eval('.mgPaneL .laRows .laRow', ns => ns.map(n => ({ ovr: (n.querySelector('.laNum b') || {}).textContent, pot: !!n.querySelector('.laNum i') })));   // (v171: the list's rows as J3 has them; v353: layout A's CONTRACTS, his rating a number and nothing under it)
   ok(rows.length >= 12 && rows.every(r => /^\d+$/.test(r.ovr) && !r.pot), w + 'x' + h + ': the squad list: his rating on every row, a number (' + rows.slice(0, 3).map(r => r.ovr).join(', ') + '...) -- his potential a range on his card, as above');
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 }
@@ -211,14 +211,21 @@ ok(k2.facts.join('|') === 'WORKmodel pro|BODYinjury-prone' && /^SCOUT MORE \(\$[
   'another club\'s man scouted twice: what stands out about him (' + k2.facts.join(', ') + '), his potential 10 wide (' + k2.pot + '), SCOUT MORE');
 ok(/A full report/.test(msg) && k3.facts.length === 4 && !k3.more && k3.fits && !k3.cut.length, 'three times ("' + msg + '"): four things about him, nothing more to find, all on the card');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-// the club's records, on THE CLUB (v263: the hub's club overview -- the Clubhouse's Club tab before; v323: the Clubhouse's Club overview tab)
+// the club's records (v263: the hub's club overview -- the Clubhouse's Club tab before; v323: the Clubhouse's Club overview tab;
+// v353: layout A's RECORDS tab, a row a record: what, who and when, the record on the right)
 await page.click('#careerHub .chCoin[data-ft="Club overview"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);   // (v352: the money's coin in the top bar)
-const club = await K(`(()=>{ const o={}; for(const c of document.querySelectorAll('#bpBody .clRk')) o[c.querySelector('.clLbl').textContent]={ v:c.querySelector('b').textContent, who:c.querySelector('em').textContent, x:c.dataset.xpl }; return o; })()`);   // (v251: a row a record, as its template -- v172: a card a record, J2)
-info('THE CLUB\'s records: ' + JSON.stringify(club));
-const C = club, has = k => C[k] && C[k].v !== '–';
-ok(Object.keys(C).length === 7 && C['Most games'].who === 'YOUNG' && /^Most games for the club: Kit Young, \d+\.$/.test(C['Most games'].x) && C['Biggest win'].v === '6–0' && /^v [A-Z]+ · S1$/.test(C['Biggest win'].who) && /^The biggest win: 6–0 v [A-Z][a-z]/.test(C['Biggest win'].x)
-   && C['Record signing'].v === '$80K' && /\$80,000\.$/.test(C['Record signing'].x) && C['Record sale'].v === '$120K' && /\$120,000\.$/.test(C['Record sale'].x) && has('Most goals') && has('Youngest') && has('Youngest scorer'),
-  'THE CLUB\'s RECORDS, a row each, the record on the right and who holds it beside it: most games (' + C['Most games'].v + ' ' + C['Most games'].who + '), most goals, the youngest, the biggest win (6–0 ' + C['Biggest win'].who + ', the club by its name a tap away), the record signing ($80K) and sale ($120K)');
+const clubTab = await page.textContent('#bldgPanel .bpTab.on');
+await page.click('#bldgPanel .bpTab:text-is("Records")'); await page.waitForTimeout(150);
+const club = await page.evaluate(() => { const o = {}, t = e => e ? e.textContent.trim() : '';
+  for(const r of document.querySelectorAll('#bpBody .laRec')){ const N = r.querySelectorAll('.laNm'); o[t(N[0].querySelector('b'))] = { v: t(r.querySelector('.laAmt')), who: t(N[1].querySelector('b')), sub: t(N[1].querySelector('i')) }; }
+  return { on: t(document.querySelector('#bpBody .laChip.on')), o }; });
+const fees = await K(`(()=>{ const R=CAREER.data.rec; return { fp:surname(R.fp.name), fs:surname(R.fs.name) }; })()`);
+info('THE CLUB\'s records: ' + JSON.stringify({ clubTab, club, fees }));
+const C = club.o, has = k => C[k] && C[k].v !== '–' && C[k].who !== '–';
+ok(clubTab === 'Club' && club.on === 'ALL TIME' && Object.keys(C).join() === 'Most goals,Most games,Biggest win,Best crowd,Record signing,Record sale,Youngest,Youngest scorer'
+   && C['Most games'].who === 'Young' && /^\d+$/.test(C['Most games'].v) && C['Biggest win'].v === '6–0' && /^v [A-Z]+$/.test(C['Biggest win'].who) && C['Biggest win'].sub === 'season 1'
+   && C['Record signing'].v === '$80K' && C['Record signing'].who === fees.fp && C['Record sale'].v === '$120K' && C['Record sale'].who === fees.fs && has('Most goals') && has('Youngest') && has('Youngest scorer'),
+  'the club\'s records (v353: the Clubhouse\'s RECORDS, ALL TIME), a row each, who holds it and the record on the right: most games (' + C['Most games'].v + ' ' + C['Most games'].who + '), most goals, the youngest, the biggest win (6–0 ' + C['Biggest win'].who + ', season 1), the record signing ($80K, ' + fees.fp + ') and sale ($120K, ' + fees.fs + ')');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

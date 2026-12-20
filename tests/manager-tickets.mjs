@@ -6,8 +6,10 @@
 // six in ten filled (every seat for a cup tie or a derby). THE MOST YOU CAN CHARGE: a section's rate times 1.5 and the
 // loyalty over 100. The crowd: the fans near the ground, the share loyalty says would ever come, thinning the dearer the
 // seat (the loyal least). A price left alone follows the going rate; a save's old default price follows it, once. The
-// stadium's Ticket tab: GOING RATE on its head, each section its rate and its most, − and + (none for the away fans),
-// and the tiles FANS, LOYALTY, PRESENCE, LAST CROWD. On a copy of the game that lets the test reach it.
+// stadium's TICKETS tab (v353: layout A; the Ticket tab before): a chip a section (none for the away fans), its price
+// with − and +, the CROWD and the GATE it would bring at the next home game, a guide of five prices round it, and the
+// HOME GAMES, the next and then the last ones; the fans, loyalty and presence in the career bar over it. On a copy of the
+// game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -93,30 +95,64 @@ r = await K(`(()=>{ const d=CAREER.data, old=JSON.parse(JSON.stringify(d)); dele
   old.ticketPrice=5; mgMigrate(old); const c=old.ticketPrice; return { a, b, c }; })()`);
 ok(r.a === null && r.b === 9 && r.c === 5, 'a save from before: left at the old $3, it follows the new going rate; one set to $9 stays; and after that a $5 you set is yours (the change made once)');
 
-// --- ON THE STADIUM'S TICKET TAB ----------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data; __build(4); d.seats={}; d.ticketPrice=null; curTab.stadium='Ticket'; openBuilding('stadium'); paintBuilding(); return 1; })()`);
+// --- ON THE STADIUM'S TICKETS TAB (v353: layout A) ----------------------------------------------------------------------
+// what it shows: the tab lit, a chip a section (data-v its id), the price and whether − or + is greyed, the CROWD and GATE
+// boxes, the guide's prices (each its crowd, gate, the fans' word and whether it's the price set), the HOME GAMES rows, the
+// career bar's fans, loyalty and presence, the toast
+const tk = () => page.evaluate(() => { const B = document.getElementById('bpBody'), t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '', st = B.querySelector('.laStep'), $ = id => t(document.getElementById(id));
+  return { tab: t(document.querySelector('#bldgPanel .bpTab.on')), secs: [...B.querySelectorAll('.laSecs .laChip')].map(e => e.dataset.v + (e.classList.contains('on') ? '*' : '')).join(','),
+    price: t(st && st.querySelector('b')), minus: !!(st && st.querySelector('[data-stad="seat-"]:disabled')), plus: !!(st && st.querySelector('[data-stad="seat+"]:disabled')),
+    boxes: [...B.querySelectorAll('.laTk .laBox')].map(e => t(e.querySelector('i')) + ' ' + t(e.querySelector('b'))).join(' | '),
+    guide: [...B.querySelectorAll('.laGuide .laG[data-stad="seatset"]')].map(e => ({ v: +e.dataset.v, shown: t(e.querySelector('b')), att: +t(e.querySelector('.laGb i')).replace(/,/g, ''), gate: t(e.querySelector('u')), loy: t(e.querySelector('em')), on: e.classList.contains('on') })),
+    games: [...B.querySelectorAll('.laHgs .laHg')].map(e => { const N = e.querySelector('.laNm'); return { next: e.classList.contains('next'), wk: t(e.querySelector('.laW')), v: t(N.querySelector('b')), sub: t(N.querySelector(':scope > i')), gate: t(e.lastElementChild) }; }),
+    none: t(B.querySelector('.laHgs .laNone')),
+    bar: [$('chLoyal'), $('chLoy'), $('chPres')].join(' '), barUp: document.getElementById('careerHub').classList.contains('barUp'),
+    msg: document.getElementById('bpMsg').classList.contains('on') ? $('bpMsg') : '' }; });
+// the next home game as the game itself sees it: its crowd and gate at the prices set, as the CROWD and GATE boxes should say
+const fore = () => K(`(()=>{ const d=CAREER.data, nh=laNextHome(d), f=computeFinance(d,nh?laGameM(d,nh.opp):undefined);
+  return { att:f.attendance, crowd:'CROWD '+f.attendance.toLocaleString()+' / '+f.capacity.toLocaleString(), gate:'GATE '+money(f.homeGate), opp:nh?mgNameOf(d,nh.opp):'' }; })()`);
+const sec = async id => { await clk(`#bpBody .laSecs [data-k="tkSec"][data-v="${id}"]`); };
+await K(`(()=>{ const d=CAREER.data; __build(4); d.seats={}; d.ticketPrice=null; curTab.stadium='Ticket'; openBuilding('stadium'); paintBuilding(); return 1; })()`);   // (the old tab's name: TICKETS now)
 await page.waitForTimeout(150);
-const rows = await page.$$eval('#bpBody .tkRow', ns => ns.map(n => ({ id: n.dataset.seat, t: n.querySelector('.tkN i').textContent, b: n.querySelectorAll('[data-stad]').length })));
-const head0 = await K(`document.querySelector('#bpBody .bpSect').textContent`);
-await clk('#bpBody .tkRow[data-seat="N"] [data-stad="seat+"]');
-await clk('#bpBody .tkRow[data-seat="N"] [data-stad="seat+"]');
-await clk('#bpBody .tkRow[data-seat="vipN"] [data-stad="seat-"]');
-r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d); return { seats:JSON.stringify(d.seats), shown:[...document.querySelectorAll('#bpBody .tkRow[data-seat="N"] .tkP b')].map(b=>b.textContent).join() }; })()`);
-info('the Ticket tab: ' + JSON.stringify(rows) + ', then ' + JSON.stringify(r));
-const row = id => rows.find(x => x.id === id) || {};
-ok(head0 === 'TICKETS · GOING RATE $25' && rows.map(x => x.id).join() === 'N,S,E,W,C,vipN,away' && row('N').t === '5,400 seats · rate $30 · most $61' && row('vipN').t === '600 seats · rate $100 · most $205'
-   && /the visitors’$/.test(row('away').t) && row('away').b === 0 && rows.filter(x => x.id !== 'away').every(x => x.b === 2) && r.seats === '{"N":34,"vipN":95}' && r.shown === '$34',
-  'the Ticket tab: TICKETS · GOING RATE $25; each section its seats, its rate and the most it can cost, − and + (none for the away fans); + + on the North: $30 to $34; − on the North VIP: $100 to $95 (a twentieth of its rate a step)');
+let t0 = await tk(), f0 = await fore();
+await clk('#bpBody .laStep [data-stad="seat+"]');
+await clk('#bpBody .laStep [data-stad="seat+"]');
+await sec('vipN'); const vip0 = (await tk()).price;
+await clk('#bpBody .laStep [data-stad="seat-"]');
+await sec('N'); let t1 = await tk(), f1 = await fore();
+r = await K(`(()=>{ const d=CAREER.data; return { seats:JSON.stringify(d.seats), topN:seatTop(d,'N'), topV:seatTop(d,'vipN') }; })()`);
+info('the TICKETS tab: ' + JSON.stringify({ t0, f0, vip0, t1, f1, r }));
+ok(t0.tab === 'Tickets' && t0.secs === 'N*,S,E,W,C,vipN' && t0.price === '$30' && !t0.minus && !t0.plus && t0.boxes === f0.crowd + ' | ' + f0.gate && vip0 === '$100'
+   && r.seats === '{"N":34,"vipN":95}' && t1.price === '$34' && t1.secs === 'N*,S,E,W,C,vipN' && t1.boxes === f1.crowd + ' | ' + f1.gate && f1.att < f0.att,
+  'the TICKETS tab (v353; the old Ticket tab\'s name opens it): a chip a section, the North first at its $30 rate, the North VIP at $100, none for the away fans; + + on the North: $30 to $34; − on the North VIP: $100 to $95 (a twentieth of its rate a step); the CROWD and GATE the next home game would bring at those prices (' + f1.crowd + ', ' + f1.gate + ', fewer than at $30)');
+ok(t0.barUp && t0.bar === '10K 35 5', 'the fans, loyalty and presence over the page, in the career bar (' + t0.bar + ')');
+const g1 = t1.guide, gv = g1.map(x => x.v).join();
+ok(gv === '22,28,34,40,46' && g1.map(x => x.shown).join() === '$22,$28,$34,$40,$46' && g1.filter(x => x.on).map(x => x.v).join() === '34' && g1.every((x, i) => !i || x.att <= g1[i - 1].att) && g1[0].att > g1[4].att
+   && g1.find(x => x.on).att === f1.att && g1.map(x => x.loy).join() === 'loyalty ▲,loyalty ▲,loyalty ▼,loyalty ▼,loyalty ▼',
+  'the price guide: five prices a fifth of the rate apart round the $34 (' + gv + '), the one set lit; dearer, emptier (' + g1.map(x => x.att).join(', ') + '); under the $30 rate the loyalty goes up, over it down');
+await clk('#bpBody .laGuide .laG[data-v="40"]');
+let t2 = await tk(), f2 = await fore();
+r = await K(`JSON.stringify(CAREER.data.seats)`);
+ok(r === '{"N":40,"vipN":95}' && t2.price === '$40' && t2.boxes === f2.crowd + ' | ' + f2.gate && t2.guide.filter(x => x.on).map(x => x.v).join() === '40',
+  'a tap on the guide\'s $40: the North at $40, the CROWD and GATE as they\'d be (' + f2.crowd + ')');
 await K(`(()=>{ const d=CAREER.data; d.seats={N:61}; paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
-await clk('#bpBody .tkRow[data-seat="N"] [data-stad="seat+"]');
-r = await K(`(()=>{ const d=CAREER.data; return { n:d.seats.N, note:(document.querySelector('#bpBody .stNote')||{}).textContent||'' }; })()`);
-ok(r.n === 61 && r.note === '$61 is the most the fans will pay for it: 2.05 times its rate, by their loyalty (35).', '+ at the most: it stays $61, and says why ("' + r.note + '")');
+const t3 = await tk();
+await K(`(()=>{ applyStadium('seat+',{id:'N'}); return 1; })()`); await page.waitForTimeout(80);   // (the + is greyed at the most: the stadium's own answer to it)
+const t4 = await tk();
+r = await K(`(()=>{ const d=CAREER.data; return { n:d.seats.N }; })()`);
+info('at the most: ' + JSON.stringify({ t3: { price: t3.price, plus: t3.plus, guide: t3.guide.map(x => x.v) }, t4: { price: t4.price, msg: t4.msg }, r }));
+ok(t3.price === '$61' && t3.plus && !t3.minus && t3.guide.map(x => x.v).join() === '49,55,61' && r.n === 61 && t4.price === '$61'
+   && t4.msg === '$61 is the most the fans will pay for it: 2.05 times its rate, by their loyalty (35).',
+  'at the most the North can cost ($61: its rate times 2.05, by the loyalty): + greyed, the guide stops there (49, 55, 61); + asked anyway, it stays $61 and the toast says why ("' + t4.msg + '")');
 
-// --- NOBODY'S TOLD HOW MANY WILL COME (v186): the screens show the last home game's crowd, the stand is as full as it sold ---
+// --- WHAT THE TICKETS SAY OF A HOME GAME (v186; v353: layout A forecasts the next one) ----------------------------------------
+// before one: no gate kept, the ground's picture empty, HOME GAMES only the next one, with the crowd and gate the CROWD and GATE
+// say; after it the gate's kept as it was, and the crowd that came is the one forecast
 await K(`(()=>{ const d=CAREER.data; __build(2); d.seats={}; d.ticketPrice=null; paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
-r = await K(`(()=>{ const d=CAREER.data, bp=document.getElementById('bpBody'), f0=computeFinance(d);
-  const before={ none:d.lastGate==null, head:bp.querySelector('.bpSect').textContent, tiles:[...bp.querySelectorAll('.stTiles .clTile')].map(t=>t.textContent).join(' | '), proj:/projected/i.test(bp.innerHTML), fill0:standFill(d), pic:groundOfYours(d).fill };
-  const mine={opp:(d.clubId+1)%MG_CLUBS, home:true, you:1, them:0, win:true, draw:false, oppOvr:mgStrength(d,(d.clubId+1)%MG_CLUBS), competition:'league'};
+const tb = await tk(), fb = await fore();
+r = await K(`(()=>{ const d=CAREER.data, f0=computeFinance(d), nh=laNextHome(d), opp=nh.opp;
+  const before={ none:d.lastGate==null, fill0:standFill(d), pic:groundOfYours(d).fill };
+  const mine={opp, home:true, you:1, them:0, win:true, draw:false, derby:isDerby(d,opp), oppOvr:mgStrength(d,opp), competition:'league'};
   const want=computeFinance(d,mine), wk=applyWeek(d,mine), G=d.lastGate;
   const same=G&&G.att===want.attendance&&G.gate===want.homeGate&&G.seats.length===want.seats.length&&G.seats.every((x,i)=>x.id===want.seats[i].id&&x.att===want.seats[i].att&&x.price===want.seats[i].price);
   const B=G.seats.find(x=>x.id==='B'), gr=groundOfYours(d); PITCH.setGround(Object.assign({},gr,{fill:standFill(d,mine)})); const cr=PITCH.cfg.crowd; PITCH.setGround(null);
@@ -124,18 +160,21 @@ r = await K(`(()=>{ const d=CAREER.data, bp=document.getElementById('bpBody'), f
   const GS=gateSoFar(d), f=computeFinance(d);
   return { before, same, att:G.att, cap:G.cap, gate:G.gate, fillB:+(B.att/B.cap).toFixed(3), fill:+standFill(d).toFixed(3), cr, away:d.lastAway,
     half:GS.half, net:weekNetNow(d,f), steady:f.netAvg-Math.round((f.homeGate+f.awayGate)/2) }; })()`);
-info('before a home game: ' + JSON.stringify(r.before) + '; after: ' + JSON.stringify({ att: r.att, cap: r.cap, gate: r.gate, fill: r.fill, crowd: r.cr, away: r.away, half: r.half }));
-ok(r.before.none && r.before.head.trim() === 'TICKETS · GOING RATE $25' && r.before.tiles === 'FANS10K | LOYALTY35 | PRESENCE5 | LAST CROWD—' && !r.before.proj && r.before.fill0 === 0 && r.before.pic === 0,
-  'before a home game the stadium tells you no crowd: the going rate and no takings on the tickets\' head, the tiles FANS 10K, LOYALTY 35, PRESENCE 5 and LAST CROWD blank, nothing projected, the ground\'s picture empty');
+info('before a home game: ' + JSON.stringify({ tb: { secs: tb.secs, price: tb.price, boxes: tb.boxes, games: tb.games }, fb, before: r.before }) + '; after: ' + JSON.stringify({ att: r.att, cap: r.cap, gate: r.gate, fill: r.fill, crowd: r.cr, away: r.away, half: r.half }));
+ok(r.before.none && r.before.fill0 === 0 && r.before.pic === 0 && tb.secs === '' && tb.price === '$25' && tb.boxes === fb.crowd + ' | ' + fb.gate
+   && tb.games.length === 1 && tb.games[0].next && /^WK \d+NEXT$/.test(tb.games[0].wk) && tb.games[0].v === 'v ' + fb.opp && tb.games[0].sub.startsWith('~' + fb.att.toLocaleString() + ' · TV ~') && /^~\$/.test(tb.games[0].gate),
+  'before a home game: no gate kept and the ground\'s picture empty; one price for the ground ($25, no chips); HOME GAMES only the next one, v ' + fb.opp + ', about ' + fb.att.toLocaleString() + ' to come, as the CROWD box says');
 ok(r.same && r.fill === r.fillB, 'a home game played: its gate is kept as it was, section by section (' + r.att + ' of ' + r.cap + ', $' + r.gate + '), and the stand shown is as full as the ground sold (' + r.fill + ')');
+ok(r.att === fb.att, 'that game played as things stood when TICKETS forecast it (the same prices, fans and loyalty): the crowd that came is the one forecast (' + r.att + ')');
 ok(r.cr && Math.abs(r.cr.here / r.cr.fans - r.fill) < 0.04, 'the far stand in the match: ' + (r.cr && r.cr.here) + ' of its ' + (r.cr && r.cr.fans) + ' fans drawn -- the share that came, within four in a hundred');
 ok(r.away > 0 && r.half === Math.round((r.gate + r.away) / 2) && r.net === r.steady + r.half, 'the books: a week\'s gate is half the last home gate and half the last share away, as they went -- not projected');
 await K(`(()=>{ paintBuilding(); return 1; })()`); await page.waitForTimeout(150);
-r = await K(`(()=>{ const d=CAREER.data, bp=document.getElementById('bpBody'), G=d.lastGate; return { head:bp.querySelector('.bpSect').textContent, rows:[...bp.querySelectorAll('.tkRow .tkS')].map(x=>x.textContent).join(' | '),
-  tiles:[...bp.querySelectorAll('.stTiles .clTile')].map(t=>t.textContent).join(' | '), xpl:[...bp.querySelectorAll('.stTiles .clTile')].pop().dataset.xpl, att:G.att.toLocaleString(), pct:Math.round(G.att/G.cap*100), gate:money(G.gate) }; })()`);
-info('after it: ' + JSON.stringify(r));
-ok(r.head === 'TICKETS · GOING RATE $25 · LAST HOME GAME ' + r.gate && /last game/.test(r.rows) && /%/.test(r.rows) && r.tiles.endsWith('LAST CROWD' + r.att + ' · ' + r.pct + '%') && r.xpl.includes(r.gate + ' at the gate'),
-  'after it the Ticket tab shows that game: LAST HOME GAME ' + r.gate + ' on the tickets\' head, each section what it sold, LAST CROWD ' + r.att + ' (' + r.pct + '%), the gate a tap on it');
+const ta = await tk();
+r = await K(`(()=>{ const d=CAREER.data, G=d.lastGate, L=d.gateLog||[]; return { n:L.length, opp:mgNameOf(d,G.opp), att:G.att.toLocaleString(), gate:money(G.gate), tv:L[0]&&L[0].tv?fansShort(L[0].tv):'' }; })()`);
+info('after it: ' + JSON.stringify({ games: ta.games, r }));
+const played = ta.games[1] || {};
+ok(r.n === 1 && ta.games.length === 2 && ta.games[0].next && !played.next && /^WK/.test(played.wk) && played.v === 'v ' + r.opp && played.sub === r.att + (r.tv ? ' · TV ' + r.tv : '') && played.gate === r.gate,
+  'after it HOME GAMES shows that game under the next: v ' + r.opp + ', ' + r.att + ' came' + (r.tv ? ', ' + r.tv + ' on TV' : '') + ', ' + r.gate + ' at the gate');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

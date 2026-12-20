@@ -8,7 +8,8 @@
 // In a live match he slows (no sprinting, his legs' ceiling down to 40%, not back at half-time) and stays on, a red
 // cross over his head, till you take him off (v180): he tops the quick subs (the chip lights, it doesn't drop down), and
 // tapped he goes at the next break in play. The report lists him. And everywhere he's marked: the squad, Training's
-// the team sheet (its rows and its small pitch), his card, the hub. On a copy of the game that lets the test reach it.
+// the team sheet (its rows and its small pitch), his card, the hub (v353, layout A: the Squad's MOOD rows, his card in
+// short and in full). On a copy of the game that lets the test reach it.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -101,11 +102,12 @@ ok(r.ai, 'the computer leaves a man who\'s hurt out of its nine');
 ok(r.swapped && r.sameRole && r.notInj && r.def && r.benchOk, 'one of your nine hurt at kick-off: the best fit off the bench (his line\'s) takes his place, with the ball and without it; nobody hurt among the subs');
 
 // --- a season of them -----------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; d.news.length=0; let n=0, mine=0; const orig=injHurt; injHurt=function(a,p,k,c,h){ orig(a,p,k,c,h); n++; if(!c) mine++; };
+// (each of yours in the news as it happens: the news keeps its last 90 lines, and a season of many can push the first off)
+r = await K(`(()=>{ const d=CAREER.data; d.news.length=0; let n=0, mine=0, told=0; const orig=injHurt; injHurt=function(a,p,k,c,h){ orig(a,p,k,c,h); n++; if(!c){ mine++; if(a.news.slice(0,3).some(x=>x.t.startsWith(p.name+' is out for'))) told++; } };
   let s=0; while(d.phase!=='review'&&s++<500){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); } injHurt=orig;
-  return { n, mine, news:d.news.filter(x=>/is out for/.test(x.t)).length, nowHurt:[...mgAiClubs(d).flatMap(c=>c.players)].filter(p=>p.inj).length }; })()`);
+  return { n, mine, told, news:d.news.filter(x=>/is out for/.test(x.t)).length, lines:d.news.length, nowHurt:[...mgAiClubs(d).flatMap(c=>c.players)].filter(p=>p.inj).length }; })()`);
 info('a season: ' + JSON.stringify(r));
-ok(r.n >= 150 && r.n <= 500 && r.news === r.mine, 'a season: ' + r.n + ' injuries across the four leagues (about ' + (r.n / 56).toFixed(1) + ' a club), ' + r.mine + ' of yours, each in the news');
+ok(r.n >= 150 && r.n <= 500 && r.told === r.mine && r.news <= r.mine, 'a season: ' + r.n + ' injuries across the four leagues (about ' + (r.n / 56).toFixed(1) + ' a club), ' + r.mine + ' of yours, each in the news');
 
 // --- a live match: hurt in it -- v180: he stays on, slowed, a red cross over his head, till you take him off: the quick
 // subs put him first, for your planned man for him if you'd one, else the bench's best at his spot (rated by the spot's
@@ -166,14 +168,16 @@ await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#b
 const tok = await page.$$eval('#bpBody .shPf .shTile.inj', ns => ns.length);   // (v312: the Gameplan's pitch; v311 the team sheet's small one)
 const sel = await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length);   // (v313: the dock's SQUAD, the bench and the men not taken in one strip; v312 BENCH or NOT TAKEN; v311 the team sheet's rows)
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
-const row = await page.$$eval('#bpBody .mgRow .plSt.inj', ns => ns.map(n => n.textContent));   // (v171: OUT 2W by his name)
-const hn = await K('HURTNAME'); await page.click(`#bpBody .mgRow:has-text("${hn}")`); await page.waitForTimeout(120);
-await page.click('#bpBody .sqMan'); await page.waitForTimeout(100);   // (v252: him in short first -- his well, a tap, his card)
-const card = await page.innerText('#bpBody .mgCard').catch(() => '');
-info('marked: ' + JSON.stringify({ warn, tok, sel, row, card: card.split('\n').find(l => /INJURED/.test(l)) }));
-ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && /INJURED · a strain · 2 weeks/.test(card),
-  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + '), his card');
+await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v353, layout A: MOOD first, OUT 2W under his name; v171-v352 the Contracts' rows, which have no mark in layout A)
+const hp = await K('CAREER.data.roster.find(p=>p.name===HURTNAME).id');
+const row = await page.$$eval('#bpBody .laRows .laRow .laNm em.bad', ns => ns.map(n => n.textContent)), rowHis = await page.$$eval(`#bpBody .laRows .laRow[data-pid="${hp}"] .laNm em.bad`, ns => ns.map(n => n.textContent).join());
+await page.click(`#bpBody .laRows .laRow[data-pid="${hp}"]`); await page.waitForTimeout(150);   // (him in short: START HIM greyed, why a tap on it)
+const start = await page.evaluate(() => { const b = document.querySelector('#bpBody .laR .laCard .laActs [data-mg="lastart"]'); return b ? (b.disabled ? 'off:' : 'on:') + (b.dataset.xpl || '') : ''; });
+await page.click('#bpBody .laR .laHd[data-mside="mind"]'); await page.waitForTimeout(150);   // (a tap on its head: his card in full -- v252-v352 his well, .sqMan)
+const card = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
+info('marked: ' + JSON.stringify({ warn, tok, sel, row, rowHis, start, card: card.split('\n').find(l => /INJURED/.test(l)) }));
+ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis === row[0] && start === 'off:He’s injured.' && /INJURED · a strain · 2 weeks/.test(card),
+  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), him in short (START HIM greyed: "' + start.replace(/^off:/, '') + '"), his card in full');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

@@ -3585,6 +3585,222 @@
   #hubMenu .hmNote{ padding:0 4px; white-space:normal; line-height:18px; }
   /* (v243) no shadow under a button's words: every button in the game, and whatever's written inside it */
   button, button *, .smBtn, .pauseBtn, .bpTab, .bpTopBack, .mgBtn, .tbDrop, .tbOpt, .mgSideT, .cpBldgs .bldg{ text-shadow:none !important; }
+  /* (v353) LAYOUT A: TRANSFERS, THE STADIUM, THE SQUAD AND THE CLUBHOUSE -- the page as wide as the career bar over it;
+     the head CAMPUS, the title at 20, a chip by it (the window, the ground, the squad, the clubhouse), the tabs on the
+     right in words with a red badge on one that has something to answer; under it a list in a box and a card in another,
+     300 wide; the list's chips and its sort on a line, its columns' heads, rows 37 high, N MORE at its foot; the card's
+     head (his position, his name, the big number), its boxes, its buttons at its foot */
+  #bldgPanel.laOn{ --tplL:max(12px, env(safe-area-inset-left)); --tplR:max(12px, env(safe-area-inset-right)); --tplC:calc((100vw - var(--tplL) - var(--tplR) - 88px) / 12); }
+  #bldgPanel.laOn .bpTopBack{ width:auto; padding:0 12px 0 6px; gap:2px; font-size:13px; }
+  #bldgPanel.laOn #bpTitle{ font-size:20px; letter-spacing:.1em; text-shadow:2px 2px 0 var(--ol); margin-left:4px; }
+  #bpChip{ display:none; flex:none; padding:4px 7px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px #3a4f8c; color:var(--ink); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.05em; white-space:nowrap; }
+  #bldgPanel.laOn #bpChip.on{ display:block; }
+  #bpChip.good{ background:var(--good); color:#0b0f1e; box-shadow:none; } #bpChip.warn{ background:var(--warn); color:#1b1206; box-shadow:none; }
+  #bldgPanel.laOn .bpTabs{ gap:8px; overflow:visible; padding:0 8px 0 0; }
+  #bldgPanel.laOn .bpTab{ position:relative; min-width:64px; padding:0 14px; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #bldgPanel.laOn .bpTab[data-n]::after{ content:attr(data-n); position:absolute; top:-7px; right:-7px; min-width:18px; height:18px; margin:0; padding:0 4px; box-sizing:border-box; border-radius:9px; background:var(--bad); color:#0b0f1e; box-shadow:0 0 0 2px var(--ol); font:700 11px/18px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
+  @media (max-width:700px){ #bldgPanel.laOn .bpTab{ min-width:0; padding:0 9px; font-size:11px; letter-spacing:.04em; } #bldgPanel.laOn .bpTabs{ gap:6px; } #bpChip{ font-size:10px; padding:4px 5px; } #bldgPanel.laOn #bpTitle{ font-size:17px; letter-spacing:.06em; } }
+  #bpBody .laPg b{ color:var(--ink); }   /* (not the pages' orange: white, unless a number says otherwise) */
+  /* the two boxes */
+  #bpBody .laPg{ display:grid; grid-template-columns:minmax(0,1fr) clamp(250px, 36vw, 300px); gap:10px; height:100%; min-height:0; }
+  #bpBody .laPg > .laL, #bpBody .laPg > .laR, #bpBody .laPg .laR2 > .tplBox{ position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; border-radius:10px; background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--rim), inset 0 0 0 4px #7f93c4; }
+  #bpBody .laPg > .laL{ padding:9px 9px 6px; gap:6px; }
+  #bpBody .laPg > .laR{ padding:6px; }
+  #bpBody .laPg > .laR:has(> .mgPaneScroll > .sqRoom){ padding:2px; }   /* (the dressing room: its lines need the room) */
+  #bpBody .laNum b .trend, #bpBody .laBig b .trend{ font-size:9px; margin-left:1px; vertical-align:.5em; }
+  #bpBody .laPg > .laR > .mgPaneScroll{ flex:1 1 auto; min-height:0; padding:0; display:flex; flex-direction:column; overflow-y:auto; scrollbar-width:none; }
+  #bpBody .laPg > .laR > .mgPaneScroll:has(> .mgCard:not(.sqSum)){ padding:2px 4px; }
+  #bpBody .laPg .tplWell{ flex:none; margin:0; padding:0 2px; background:none; box-shadow:none; height:auto; color:var(--acc); font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  /* the list: its chips and its sort, its heads, its rows */
+  #bpBody .laTop{ flex:none; display:flex; align-items:center; gap:5px; min-height:28px; } #bpBody .laTop:empty{ display:none; }
+  #bpBody .laChip{ flex:none; height:28px; padding:0 9px; border:0; border-radius:var(--r); background:var(--row); color:var(--ink2); box-shadow:0 0 0 2px var(--ol); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; white-space:nowrap; cursor:pointer; }
+  #bpBody .laChip b{ font-weight:700; color:inherit; }
+  #bpBody .laChip.on{ background:var(--fillAcc); color:var(--accInk); }
+  #bpBody .laRight{ margin-left:auto; display:flex; align-items:center; gap:6px; min-width:0; }
+  #bpBody .laDrop{ height:28px; padding:0 4px; border:0; background:none; color:var(--dim); font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; cursor:pointer; }
+  #bpBody .laDrop.on{ color:var(--acc); }
+  #bpBody .laTalks, #bpBody .laRightT{ color:var(--dim); font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; } #bpBody .laTalks.none{ color:var(--bad); } #bpBody .laRightT.good{ color:var(--good); }
+  #bpBody .laCols, #bpBody .laRows > .laRow{ display:grid; align-items:center; column-gap:6px; }
+  #bpBody .laCols{ flex:none; padding:0 8px; color:var(--dim); font:600 11px/14px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; }
+  #bpBody .laCols > span{ white-space:nowrap; overflow:hidden; } #bpBody .laCols > span:has(> b){ text-align:right; } #bpBody .laCols b{ font-weight:600; color:inherit; }
+  #bpBody .laScroll{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; padding:2px 2px 22px; }
+  #bpBody .laScroll::-webkit-scrollbar{ display:none; }
+  #bpBody .laRows{ display:flex; flex-direction:column; gap:3px; }
+  #bpBody .laRows > .laRow{ flex:none; height:37px; min-height:37px; margin:0; padding:0 8px; border:0; border-radius:var(--r); background:var(--row); box-shadow:0 2px 0 0 var(--well); color:var(--ink); text-align:left; font-family:'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  #bpBody .laRows > .laRow.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc), 0 2px 0 0 var(--well); }
+  #bpBody .laRows > .laRow.lock{ opacity:.65; } #bpBody .laRows > .laRow:disabled{ cursor:default; }
+  #bpBody .laRows > .laRow > *{ min-width:0; }
+  #bpBody .laRows > .laRow{ grid-template-columns:inherit; }
+  #bpBody .laPos{ display:block; width:34px; padding:2px 0; border-radius:var(--rS); background:var(--dim); color:#0b0f1e; font:700 11px/1.2 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
+  #bpBody .laPos.gk{ background:#ffd84a; } #bpBody .laPos.def{ background:#6aa8f8; } #bpBody .laPos.mid{ background:#7fe08c; } #bpBody .laPos.att{ background:#ff6d5e; }
+  #bpBody .laNm{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+  #bpBody .laNm > b{ font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laNm > i{ font-style:normal; font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laNm em{ font-style:normal; color:var(--acc); } #bpBody .laNm em.good{ color:var(--good); } #bpBody .laNm em.warn{ color:var(--warn); } #bpBody .laNm em.bad{ color:var(--bad); }
+  #bpBody .laNum{ display:flex; flex-direction:column; align-items:center; line-height:1.05; }
+  #bpBody .laNum > b{ font-size:19px; font-weight:700; } #bpBody .laNum > i{ font-style:normal; font-size:10px; color:var(--dim); white-space:nowrap; }
+  #bpBody .laNum.rng > b{ font-size:14px; color:var(--acc); }
+  #bpBody .laAmt{ font-size:15px; font-weight:700; text-align:right; white-space:nowrap; overflow:hidden; } #bpBody .laAmt.bad{ color:var(--bad); } #bpBody .laAmt.dim{ font-size:13px; font-weight:600; color:var(--ink2); }
+  #bpBody .laEnd{ display:flex; justify-content:flex-end; align-items:center; gap:4px; }
+  #bpBody .laTag{ display:inline-block; padding:3px 7px; border-radius:var(--rS); background:var(--well); color:var(--ink2); font:700 11px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; white-space:nowrap; }
+  #bpBody .laTag.good{ background:var(--good); color:#0b0f1e; } #bpBody .laTag.warn{ background:var(--warn); color:#1b1206; } #bpBody .laTag.bad{ background:var(--bad); color:#0b0f1e; } #bpBody .laTag.acc{ background:var(--acc); color:var(--accInk); }
+  #bpBody .laWhy{ font-size:12px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laMd{ display:flex; align-items:baseline; gap:4px; white-space:nowrap; } #bpBody .laMd > b{ font-size:15px; font-weight:700; } #bpBody .laMd > i{ font-style:normal; font-size:11px; font-weight:600; color:var(--dim); }
+  #bpBody .laNone{ padding:18px 8px; color:var(--dim); font:600 12px/1.2 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; text-align:center; }
+  #bpBody .laNote{ margin:6px 2px 0; color:var(--dim); font-size:11px; }
+  #bpBody .laMenu{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; }
+  #bpBody .laL > .plFade{ left:4px; right:4px; bottom:4px; background:linear-gradient(to bottom, transparent, var(--win) 80%); }
+  /* the columns of each list */
+  #bpBody .gBuy{ grid-template-columns:40px minmax(0,1fr) 56px 64px; }
+  #bpBody .gBids{ grid-template-columns:40px minmax(0,1fr) 62px 58px 92px; }
+  #bpBody .gSell{ grid-template-columns:40px minmax(0,1fr) 44px 56px 86px; }
+  #bpBody .gDown{ grid-template-columns:minmax(0,1fr) auto; }
+  #bpBody .gMood{ grid-template-columns:40px minmax(0,1fr) 84px minmax(0,1fr); }
+  #bpBody .gDeal{ grid-template-columns:40px minmax(0,1fr) 44px 52px 76px; }
+  #bpBody .gSp{ grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 76px 70px; }
+  #bpBody .gBld{ grid-template-columns:30px minmax(0,1fr) 94px 64px; }
+  #bpBody .laIcs{ display:flex; align-items:center; gap:3px; } #bpBody .laIcs .hic{ flex:none; width:13px; height:13px; color:var(--dim); } #bpBody .laIcs .hic.new{ color:var(--good); }
+  #bpBody .gRec{ grid-template-columns:minmax(0,1fr) minmax(0,1fr) 70px; }
+  #bpBody .laLvT{ display:block; width:26px; padding:4px 0; border-radius:var(--rS); background:var(--well); color:var(--ink2); font:700 10px/1.1 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
+  #bpBody .laRow.on .laLvT{ background:var(--acc); color:var(--accInk); }
+  #bpBody .laSp{ display:flex; align-items:center; gap:6px; min-width:0; font-size:14px; } #bpBody .laSp b{ display:none; }
+  #bpBody .laSp.offers{ color:var(--warn); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #bpBody .laSp.dim{ color:var(--dim); font-size:13px; } #bpBody .laSp.lock{ color:var(--dim); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #bpBody .laSp .hic{ width:12px; height:12px; }
+  #bpBody .laRec{ cursor:default; } #bpBody .laRec .laNm > b{ font-size:14px; }
+  /* the card */
+  #bpBody .laCard{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:7px; padding:5px 6px 4px; font-family:'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  #bpBody .laCard.laNo{ align-items:center; justify-content:center; color:var(--dim); font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #bpBody .laHd{ flex:none; display:flex; align-items:center; gap:8px; min-width:0; border-radius:var(--r); }
+  #bpBody .laHd.go{ cursor:pointer; } #bpBody .laHd.go:hover .laWho b{ color:#fff; }
+  #bpBody .laWho{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; line-height:1.1; }
+  #bpBody .laWho > b{ display:flex; align-items:center; gap:4px; font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laWho > b .hic{ flex:none; width:14px; height:14px; color:var(--dim); } #bpBody .laWho > b em{ font-style:normal; font-size:12px; color:var(--dim); }
+  #bpBody .laWho > i{ font-style:normal; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laBig{ flex:none; display:flex; flex-direction:column; align-items:flex-end; line-height:1; } #bpBody .laBig > b{ font-size:28px; font-weight:700; white-space:nowrap; } #bpBody .laBig.rng > b{ font-size:22px; } #bpBody .laBig > i{ font-style:normal; font-size:10px; color:var(--dim); letter-spacing:.06em; }
+  #bpBody .laBody{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; overflow-y:auto; scrollbar-width:none; }
+  #bpBody .laBody::-webkit-scrollbar{ display:none; }
+  #bpBody .laBoxes{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #bpBody .laBoxes.n3{ grid-template-columns:repeat(3,minmax(0,1fr)); } #bpBody .laBoxes.n1{ grid-template-columns:minmax(0,1fr); }
+  #bpBody .laBox{ min-width:0; padding:5px 8px; border-radius:var(--r); background:var(--well); } #bpBody .laBoxes.n3 .laBox{ padding-left:6px; padding-right:6px; } #bpBody .laBoxes.n3 .laBox > i{ letter-spacing:.02em; }
+  #bpBody .laBox > i{ display:block; font-style:normal; font-size:10px; color:var(--dim); letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laBox > b{ display:block; font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laBox.wide > b{ white-space:normal; font-size:14px; line-height:1.2; } #bpBody .laBox.terms > b{ font-size:12px; font-weight:600; color:var(--ink2); }
+  #bpBody .laLine{ flex:none; display:flex; gap:6px; }
+  #bpBody .laRng{ flex:none; display:flex; align-items:center; gap:8px; } #bpBody .laRng > i{ font-style:normal; font-size:10px; color:var(--dim); width:38px; letter-spacing:.06em; }
+  #bpBody .laRngT{ position:relative; flex:1; height:8px; border-radius:var(--rS); background:var(--well); } #bpBody .laRngT > s{ position:absolute; top:0; bottom:0; border-radius:var(--rS); background:var(--good); }
+  #bpBody .laRng > b{ font-size:12px; color:var(--ink2); white-space:nowrap; }
+  #bpBody .laSix{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; }
+  #bpBody .laSix .laSt{ display:grid; grid-template-columns:60px minmax(0,1fr) 24px; align-items:center; gap:5px; font-size:11px; color:var(--ink2); }
+  #bpBody .laSix .laSt > i{ font-style:normal; white-space:nowrap; overflow:hidden; } #bpBody .laSix .laSt > s{ display:block; height:5px; border-radius:3px; background:var(--well); overflow:hidden; } #bpBody .laSix .laSt > s > u{ display:block; height:100%; }
+  #bpBody .laSix .laSt > b{ text-align:right; color:var(--ink); }
+  #bpBody .laVs{ position:relative; flex:none; height:8px; border-radius:var(--rS); background:var(--well); } #bpBody .laVs > s{ position:absolute; left:0; top:0; bottom:0; border-radius:var(--rS); background:var(--warn); } #bpBody .laVs > u{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); }
+  #bpBody .laNext{ flex:none; align-self:flex-end; border:0; background:none; color:var(--dim); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; cursor:pointer; }
+  #bpBody .laYrs{ display:flex; align-items:center; gap:6px; } #bpBody .laYrs .mgAdj{ width:24px; min-width:24px; height:22px; min-height:22px; padding:0; } #bpBody .laYrs b{ font-size:14px; font-weight:700; white-space:nowrap; }
+  #bpBody .laActs{ flex:none; display:flex; gap:8px; margin-top:auto; padding-top:4px; }
+  #bpBody .laActs .laBtn{ flex:1 1 auto; min-width:0; height:36px; min-height:36px; padding:0 10px; display:flex; align-items:center; justify-content:center; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .laActs .laBtn.pri{ flex:1.6 1 auto; }
+  #bpBody .laActs .laBtn:disabled{ background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px #3a4f8c; color:var(--dim); cursor:default; }
+  #bpBody .laLbl{ font-style:normal; font-size:10px; font-weight:700; color:var(--acc); letter-spacing:.08em; }
+  /* the squad's mood: the last weeks as bars */
+  #bpBody .laWks{ flex:none; padding:6px 8px; border-radius:var(--r); background:var(--well); }
+  #bpBody .laBars{ display:flex; align-items:flex-end; gap:6px; height:66px; margin-top:4px; }
+  #bpBody .laBars > span{ flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:2px; }
+  #bpBody .laBars > span > em{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; color:var(--ink); }
+  #bpBody .laBars > span > s{ display:block; width:100%; max-width:30px; min-height:3px; border-radius:2px; } #bpBody .laBars > span > i{ font-style:normal; font-size:9px; color:var(--dim); text-align:center; height:10px; }
+  /* the stadium's ground, drawn */
+  #bpBody .laTwo{ grid-template-columns:minmax(0,1fr) clamp(250px, 36vw, 300px); }
+  #bpBody .laPg .laR2{ min-width:0; min-height:0; display:flex; flex-direction:column; gap:10px; }
+  #bpBody .laTopCard{ flex:none; padding:8px 10px; } #bpBody .laLvBox{ flex:1 1 auto; padding:9px 10px 8px; }
+  #bpBody .laGround{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.8fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) 16px minmax(0,3fr) 16px minmax(0,1fr); gap:5px 8px; padding:4px 16px; }
+  #bpBody .laGround .laSt{ min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; border-radius:var(--r); background:var(--well); color:var(--dim); font:700 11px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; text-align:center; padding:2px 4px; cursor:pointer; overflow:hidden; }
+  #bpBody .laGround .laSt > b{ font-weight:700; } #bpBody .laGround .laSt > i{ font-style:normal; font-size:10px; } #bpBody .laGround .laSt .hic{ width:13px; height:13px; }
+  #bpBody .laGround .laSt.built{ background:#c8463d; color:#fff; box-shadow:0 0 0 2px var(--ol); }
+  #bpBody .laGround .laSt.c.built{ background:#a8423a; }
+  #bpBody .laGround .laSt.c{ padding:0 1px; } #bpBody .laGround .laSt.c > b{ max-width:100%; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:clip; font-size:clamp(8px,1.25vw,11px); }   /* (a corner's name on one line, smaller on a narrow screen) */
+  #bpBody .laGround .laSt.open{ background:rgb(11 15 30 / .5); color:var(--ink); box-shadow:inset 0 0 0 2px var(--ink2); outline:2px dashed var(--well); outline-offset:-2px; border:2px dashed var(--ink2); }
+  #bpBody .laGround .laSt.lock{ cursor:default; box-shadow:inset 0 0 0 1px #2b3a68; }
+  #bpBody .laGround .laSt.none{ background:none; box-shadow:none; cursor:default; }
+  #bpBody .laGround .laSt.on{ box-shadow:0 0 0 2px var(--acc), inset 0 0 0 2px var(--acc); }
+  #bpBody .laGround .n{ grid-area:1 / 2; } #bpBody .laGround .s{ grid-area:5 / 2; } #bpBody .laGround .w{ grid-area:2 / 1 / 5 / 2; } #bpBody .laGround .e{ grid-area:2 / 3 / 5 / 4; }
+  #bpBody .laGround .nw{ grid-area:1 / 1; } #bpBody .laGround .ne{ grid-area:1 / 3; } #bpBody .laGround .sw{ grid-area:5 / 1; } #bpBody .laGround .se{ grid-area:5 / 3; }
+  #bpBody .laGround .laAds{ min-width:0; display:flex; align-items:center; justify-content:center; margin:0 10px; padding:0 6px; border:0; border-radius:2px; background:#e6eeff; color:#0b0f1e; font:700 9px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  #bpBody .laGround .laAds.an{ grid-area:2 / 2; } #bpBody .laGround .laAds.as{ grid-area:4 / 2; }
+  #bpBody .laGround .laAds.open, #bpBody .laGround .laAds.offers{ background:none; color:var(--warn); outline:2px dashed var(--warn); outline-offset:-2px; }
+  #bpBody .laGround .laAds.on{ outline-color:var(--acc); color:var(--acc); }
+  #bpBody .laGround .laAds.none{ background:none; cursor:default; }
+  #bpBody .laGround .laPitch{ grid-area:3 / 2; position:relative; min-height:0; border-radius:2px; background:repeating-linear-gradient(90deg, #4ea85a 0 9.09%, #46a053 9.09% 18.18%); box-shadow:0 0 0 2px var(--ol); }
+  #bpBody .laGround .laPitch::before{ content:''; position:absolute; inset:6px; border:2px solid rgb(255 255 255 / .85); }
+  #bpBody .laGround .laPitch::after{ content:''; position:absolute; left:50%; top:6px; bottom:6px; width:0; border-left:2px solid rgb(255 255 255 / .85); }
+  #bpBody .laGround .laPitch > i{ position:absolute; left:50%; top:50%; width:24%; aspect-ratio:1; max-height:42%; transform:translate(-50%,-50%); border:2px solid rgb(255 255 255 / .85); border-radius:50%; }
+  #bpBody .laPart{ display:flex; flex-direction:column; gap:6px; font-family:'Roboto Condensed','FTC Dot',sans-serif; } #bpBody .laPart > b{ font-size:16px; font-weight:700; }
+  #bpBody .laChips{ display:flex; flex-wrap:wrap; gap:4px; } #bpBody .laChips > span{ padding:4px 7px; border-radius:var(--rS); background:var(--well); box-shadow:inset 0 0 0 1px #3a4f8c; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; white-space:nowrap; }
+  #bpBody .laChips > span.warn{ color:var(--warn); } #bpBody .laChips > span.good{ color:var(--good); }
+  #bpBody .laPart .laBtn, #bpBody .laLv .laBtn{ height:32px; min-height:32px; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }
+  #bpBody .laPart .laBtn:disabled, #bpBody .laLv .laBtn:disabled{ background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px #3a4f8c; color:var(--dim); }
+  #bpBody .laLv{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:6px; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .laLvHd{ flex:none; display:flex; align-items:center; gap:6px; color:var(--acc); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #bpBody .laLvHd > b{ margin-left:auto; color:var(--ink); } #bpBody .laLvHd em{ font-style:normal; padding:2px 5px; border-radius:var(--rS); background:var(--warn); color:#1b1206; }
+  #bpBody .laPrs{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:3px; }
+  #bpBody .laPr{ flex:none; display:grid; grid-template-columns:16px minmax(0,1fr) auto; align-items:center; gap:6px; min-height:26px; padding:3px 8px; border:0; border-radius:var(--r); background:var(--row); color:var(--ink); text-align:left; font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; }
+  #bpBody .laPr > i{ width:12px; height:12px; border-radius:50%; box-shadow:inset 0 0 0 2px var(--ink2); font-style:normal; font-size:9px; line-height:12px; text-align:center; } #bpBody .laPr.done > i{ background:var(--good); box-shadow:none; color:#0b0f1e; }
+  #bpBody .laPr > span{ line-height:1.15; overflow-wrap:anywhere; } #bpBody .laPr > b{ color:var(--warn); white-space:nowrap; } #bpBody .laPr.done > b{ color:var(--good); } #bpBody .laPr.opt > span{ color:var(--ink2); }
+  #bpBody .laPr.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .laLv > .laBtn{ flex:none; align-self:flex-start; width:auto; height:30px; min-height:30px; padding:0 14px; }
+  #bpBody .laMax{ color:var(--dim); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; text-align:center; padding:8px; }
+  /* tickets: the price, the crowd and gate, the five prices as bars; the home games */
+  #bpBody .laTk{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; padding:2px 4px; font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .laTkHd{ flex:none; display:flex; align-items:center; gap:8px; } #bpBody .laTkHd > .laLbl{ font-size:11px; }
+  #bpBody .laSecs{ display:flex; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:none; } #bpBody .laSecs .laChip{ height:24px; padding:0 6px; font-size:10px; letter-spacing:.02em; }
+  #bpBody .laStep{ margin-left:auto; display:flex; align-items:center; gap:10px; } #bpBody .laStep .mgAdj{ width:34px; min-width:34px; height:30px; min-height:30px; padding:0; font-size:18px; } #bpBody .laStep > b{ min-width:54px; text-align:center; font-size:26px; font-weight:700; color:var(--acc); }
+  #bpBody .laGuide{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
+  #bpBody .laG{ min-height:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 6px 3px; border:0; border-radius:var(--r); background:none; color:var(--ink); font-family:inherit; cursor:pointer; }
+  #bpBody .laG.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .laGb{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; }
+  #bpBody .laGb > i{ font-style:normal; font-size:11px; font-weight:700; } #bpBody .laGb > s{ display:block; width:70%; min-height:4px; border-radius:2px 2px 0 0; background:#6aa8f8; } #bpBody .laG.on .laGb > s{ background:var(--acc); }
+  #bpBody .laG > b{ font-size:14px; font-weight:700; } #bpBody .laG.on > b{ color:var(--acc); } #bpBody .laG > u{ text-decoration:none; font-size:10px; color:var(--dim); } #bpBody .laG > em{ font-style:normal; font-size:10px; font-weight:600; height:12px; } #bpBody .laG > em.good{ color:var(--good); } #bpBody .laG > em.warn{ color:var(--warn); }
+  #bpBody .laHgs{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:4px; padding:4px 2px 2px; }
+  #bpBody .laHg{ flex:none; display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:6px; min-height:38px; padding:0 8px; border-radius:var(--r); background:var(--row); font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .laHg.next{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .laHg .laW{ display:flex; flex-direction:column; gap:2px; font-size:10px; font-weight:700; color:var(--dim); letter-spacing:.04em; } #bpBody .laHg .laW > em{ font-style:normal; font-size:9px; color:var(--acc); } #bpBody .laHg .laNm > b{ font-size:13px; } #bpBody .laHg .laNm > i{ display:flex; align-items:center; gap:3px; font-size:10px; } #bpBody .laHg .laNm .hic{ width:11px; height:11px; }
+  #bpBody .laHg .laNm em{ font-size:10px; } #bpBody .laHg .laNm em.warn{ color:var(--warn); } #bpBody .laHg .laNm em.acc{ color:var(--acc); }
+  #bpBody .laHg > b{ font-size:13px; font-weight:700; color:var(--good); white-space:nowrap; }
+  #bpBody .laTk2{ grid-template-columns:minmax(0,1fr) clamp(250px, 36vw, 300px); } #bpBody .laTk2 > .laR{ padding:8px 8px 6px; }
+  /* sponsors: the offers for a place */
+  #bpBody .laOffs{ flex:none; display:flex; flex-direction:column; gap:5px; }
+  #bpBody .laOff{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:6px; padding:5px 8px; border:0; border-radius:var(--r); background:var(--well); color:var(--ink); text-align:left; font-family:inherit; cursor:pointer; }
+  #bpBody .laOff.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
+  #bpBody .laOff > b{ font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laOff > u{ text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13px; font-weight:700; color:var(--good); }
+  #bpBody .laOff .laTag{ font-size:10px; padding:2px 5px; } #bpBody .laTag.tv{ background:#6aa8f8; color:#0b0f1e; }
+  #bpBody .laLen{ flex:none; display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:var(--r); background:var(--well); } #bpBody .laLen > i{ font-style:normal; font-size:10px; color:var(--dim); letter-spacing:.06em; margin-right:auto; }
+  #bpBody .laLen .mgAdj{ width:24px; min-width:24px; height:22px; min-height:22px; padding:0; } #bpBody .laLen > b{ font-size:13px; font-weight:700; min-width:42px; text-align:center; } #bpBody .laLen > span{ font-size:11px; color:var(--dim); }
+  /* the clubhouse: four tiles, each a number and a line of it */
+  #bpBody .laClub{ grid-template-columns:minmax(0,1fr) clamp(250px, 36vw, 300px); } #bpBody .laClub > .laL{ padding:0; background:none; box-shadow:none; overflow:visible; }
+  #bpBody .laTiles{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:12px; padding:2px; }
+  #bpBody .laTile{ position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:flex-start; padding:8px 10px 6px; border:0; border-radius:10px; background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--rim), inset 0 0 0 4px #7f93c4; color:var(--ink); text-align:left; font-family:'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; overflow:hidden; }
+  #bpBody .laTile.on{ box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc), inset 0 0 0 4px #c75a10; }
+  #bpBody .laTileH{ display:flex; align-items:center; gap:5px; color:var(--acc); font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #bpBody .laTileH .hic{ width:12px; height:12px; }
+  #bpBody .laTile > b{ font-size:24px; font-weight:700; line-height:1.15; } #bpBody .laTile > b.bad{ color:var(--bad); }
+  #bpBody .laTile > em{ position:absolute; top:8px; right:10px; font-style:normal; font-size:11px; font-weight:700; } #bpBody .laTile > em.good{ color:var(--good); } #bpBody .laTile > em.bad{ color:var(--bad); }
+  #bpBody .laSpk{ flex:1 1 auto; min-height:0; width:100%; } #bpBody .laSpk svg{ display:block; width:100%; height:100%; overflow:visible; }
+  #bpBody .laSpk polyline{ fill:none; stroke:var(--good); stroke-width:2.4; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+  #bpBody .laSpk .laRef{ stroke:var(--dim); stroke-width:1.4; stroke-dasharray:3 3; vector-effect:non-scaling-stroke; }
+  #bpBody .laClub > .laR{ padding:8px 8px 6px; }
+  #bpBody .laEvs{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:4px; padding:4px 2px 2px; }
+  #bpBody .laEv{ flex:none; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; min-height:28px; padding:0 8px; border-radius:var(--r); background:var(--row); font:600 12px/1.15 'Roboto Condensed','FTC Dot',sans-serif; }
+  #bpBody .laEv > em{ font-style:normal; font-size:10px; color:var(--dim); } #bpBody .laEv > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laEv > b{ font-weight:700; white-space:nowrap; } #bpBody .laEv > b.good{ color:var(--good); } #bpBody .laEv > b.bad{ color:var(--bad); }
+  #bpBody .laEv.wk > span{ color:var(--dim); }
+  #bpBody .laEvH{ flex:none; margin:4px 2px 0; color:var(--dim); font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
+  #bpBody .laOpens{ flex:none; padding:6px 8px; border-radius:var(--r); background:var(--well); display:flex; flex-direction:column; gap:4px; }
+  #bpBody .laOpen{ display:grid; grid-template-columns:16px max-content auto minmax(0,1fr); align-items:center; gap:6px; font:700 12px/1.2 'Roboto Condensed','FTC Dot',sans-serif; } #bpBody .laOpen .hic{ width:14px; height:14px; color:var(--good); }
+  #bpBody .laOpen > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laOpen > em{ font-style:normal; font-size:9px; padding:1px 4px; border-radius:2px; background:var(--good); color:#0b0f1e; } #bpBody .laOpen > b{ grid-column:4; font-size:10px; font-weight:600; color:var(--dim); text-align:right; line-height:1.1; }
+  @media (max-height:380px){ #bpBody .laRows > .laRow{ height:34px; min-height:34px; } #bpBody .laNm > b{ font-size:14px; } #bpBody .laActs .laBtn{ height:32px; min-height:32px; } #bpBody .laCard{ gap:5px; } #bpBody .laBox{ padding:4px 7px; } #bpBody .laBox > b{ font-size:14px; } }
+  /* a narrow phone (700 wide or less): BUY's chips closer, FREE AGENTS as FREE, so the division and the sort stay in reach;
+     and with a man's full card open (six and six, as the game has it there), the list keeps his place, name and the next
+     column only, so a name still reads */
+  @media (max-width:700px){
+    #bpBody .gSp{ grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) 70px 62px; }
+    #bpBody .laWho > b{ font-size:16px; }
+    #bpBody .laWho > i{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-height:1.15; }
+    #bpBody .laTop{ gap:4px; } #bpBody .laTop .laChip{ padding:0 6px; font-size:11px; } #bpBody .laLong{ display:none; }
+    #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols, .laRows){ grid-template-columns:44px minmax(0,1fr) auto; }
+    #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols, .laRows > .laRow) > :nth-child(n+4){ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -3707,7 +3923,7 @@
     </div>
     <div class="chBox chNext" data-hub="fixtures" role="button" tabindex="0" aria-label="the next game: the fixtures and the league"><div class="chNextB" id="chNextB"></div></div>
     <div id="bldgPanel"><div class="bpInner">
-      <div class="bpHead"><button class="bpTopBack" data-hub="bldgback" aria-label="back to the campus"><i class="hic" data-ic="back"></i><span>CAMPUS</span></button><h3 id="bpTitle"></h3><div class="bpTabs" id="bpTabs"></div></div>
+      <div class="bpHead"><button class="bpTopBack" data-hub="bldgback" aria-label="back to the campus"><i class="hic" data-ic="back"></i><span>CAMPUS</span></button><h3 id="bpTitle"></h3><span id="bpChip"></span><div class="bpTabs" id="bpTabs"></div></div>
       <div class="bpBody" id="bpBody"></div>
       <div class="bpFoot" id="bpFoot"></div>
       <div class="bpMsg" id="bpMsg"></div>
@@ -21953,6 +22169,7 @@
   function mgWeekStart(d){ d.wday='mon'; d.wkN=(d.wkN||0)+1; d.weeks=(d.weeks||0)+1; ldgCur(d); d.bidMemo={}; let dev=null;   // (v151: THE WEEK'S MONEY from its Monday)
     if(d.weeks%DEV_EVERY===0) dev=mgDevelop(d);   // (every third week: everyone's development)
     injTraining(d);                           // (a week's training: a knock now and then)
+    laMoodWeek(d);                            // (v353: each man's mood as last week ended -- MOOD's last six weeks, NOW the seventh)
     morWeek(d); mgCaptains(d);                // (your men's moods, and the side's)
     popWeek(d);                               // (POPULARITY: each man a fifth of the way to what the fans make of him)
     { const a=flNow(d), h=[Math.round(fanGoal(d)),Math.round(presTarget(d)*10)/10]; fanWeek(d); flNote(d,'week',a,h); }   // (v281: THE FANS and the global presence, a little of the way to where they head; v323 on the record)
@@ -22968,7 +23185,7 @@
       case 'frest': { let k=0; for(const {p,q} of fitPlan(d)) if(q&&!fitSwap(d,p.id,q.id)){ (x.sw||(x.sw=[])).push([p.id,q.id]); k++; }
         if(k) showNote(k+' fresh m'+(k>1?'en':'an')+' in.','var(--good)'); break; }
       case 'later': d.pile.list.splice(d.pile.list.indexOf(x),1);
-        if(LATER_KINDS.has(x.k)&&lvOf(d,'market')){ laterLeft(d).push(x); showNote('Put down. It waits for you in Transfers · Offers.','var(--good)'); }   // (v309: PUT DOWN)
+        if(LATER_KINDS.has(x.k)&&lvOf(d,'market')){ laterLeft(d).push(x); showNote('Put down. It waits for you in Transfers · Sell.','var(--good)'); }   // (v309: PUT DOWN)
         else d.pile.list.push(x); break;   // (the rest, or a transfer with no phone yet to keep it on: to the bottom)
       case 'accept': err=mgAcceptOffer(d,x.oid); x.done=true; if(!err) showNote('Sold.','var(--good)'); break;
       case 'reject': { const msg=mgRejectOffer(d,x.oid); x.done=true; if(msg) showNote(msg,'var(--warn)'); break; }   // (v156: HE HEARS OF IT)
@@ -23793,7 +24010,7 @@
   const flT=d=>Math.round(((d.weeks||0)+({wed:0.4,sat:0.7}[d.wday]||0))*10)/10;
   const flNow=d=>[fansOf(d),loyOf(d),presOf(d)];
   const flLog=d=>{ const L=d.fl&&Array.isArray(d.fl.p)&&Array.isArray(d.fl.e)?d.fl:(d.fl={p:[],e:[]}); return L; };
-  function flPoint(d){ const L=flLog(d), v=flNow(d), row=[flT(d),d.season||1,Math.round(v[0]),Math.round(v[1]*10)/10,Math.round(v[2]*10)/10], last=L.p[L.p.length-1];
+  function flPoint(d){ const L=flLog(d), v=flNow(d), row=[flT(d),d.season||1,Math.round(v[0]),Math.round(v[1]*10)/10,Math.round(v[2]*10)/10,Math.round(d.budget||0)], last=L.p[L.p.length-1];
     if(last&&last[0]===row[0]&&last[1]===row[1]) L.p[L.p.length-1]=row; else L.p.push(row);
     const s0=(d.season||1)-4; while(L.p.length&&L.p[0][1]<s0) L.p.shift(); while(L.e.length&&L.e[0].s<s0) L.e.shift(); if(L.e.length>400) L.e.splice(0,L.e.length-400); }
   function flNote(d,x,a,h){ const b=flNow(d), v=[Math.round(b[0]-a[0]),Math.round((b[1]-a[1])*10)/10,Math.round((b[2]-a[2])*10)/10];
@@ -24009,7 +24226,7 @@
   // stand, and what they paid. That's kept (d.lastGate) and is what the stadium's screens show: the last home game's
   // crowd, not the next one's. d.lastAway: your share of the last gate away.
   function gateNote(d,fh,mine){ d.lastGate={s:d.season, w:d.week||0, opp:mine.opp, comp:mine.competition||'league', derby:!!mine.derby, att:fh.attendance, cap:fh.capacity, gate:fh.homeGate,
-    seats:fh.seats.map(x=>({id:x.id, n:x.n, cap:x.cap, att:x.att, price:x.price, prem:x.prem?1:0}))}; }
+    seats:fh.seats.map(x=>({id:x.id, n:x.n, cap:x.cap, att:x.att, price:x.price, prem:x.prem?1:0}))}; laGateLog(d,mine); }   // (v353: and the home games' log, the best crowd)
   const lastSeat=(d,id)=>{ const G=d.lastGate; return (G&&G.seats&&G.seats.find(x=>x.id===id))||null; };
   // how full the stand the match shows was (the North Stand, or the bleachers): the game given, else the last home game
   function standFill(d,m){ const st=m?computeFinance(d,m).seats:((d.lastGate&&d.lastGate.seats)||[]), x=st.find(q=>q.id==='N')||st.find(q=>q.id==='B'); return x&&x.cap?clamp(x.att/x.cap,0,1):0; }
@@ -25664,13 +25881,14 @@
     }
     if(stadNote){ h+='<div class="stNote">'+stadNote+'</div>'; stadNote=''; }
     return '<div class="stTpl tplPage">'+h+'</div>'; }   // (v259: as its templates, no frame round it)
-  function applyStadium(action, ds){ const d=CAREER&&CAREER.data; if(!d)return; let err=null;
+  function applyStadium(action, ds){ const d=CAREER&&CAREER.data; if(!d)return; let err=null; MGUI.msg='';
     if(action==='stand'){ MGUI.stand=ds.id&&MGUI.stand!==ds.id?ds.id:null; paintBuilding(); return; }   // (v264: a stand's own panel; it again, the pitch or THE GROUND, back)
     if(action==='spview'){ MGUI.spView=ds.v==='offers'?'offers':'now'; paintBuilding(); return; }      // (v264: your sponsors, or the offers)
     if(action==='seat-'||action==='seat+'){ const id=ds.id; if(id==='away') return; const fair=seatFair(d,id), step=Math.max(1,Math.round(fair*0.05)), top=seatTop(d,id), was=seatPrice(d,id), np=clamp(was+(action==='seat+'?step:-step),1,top);
       if(action==='seat+'&&np===was) stadNote='$'+top+' is the most the fans will pay for it: '+(+priceTop(loyOf(d)).toFixed(2))+' times its rate, by their loyalty ('+loyTxt(loyOf(d))+').';   // (v281: THE MOST YOU CAN CHARGE)
       if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } }
     else if(action==='seatrate'){ d.ticketPrice=null; d.seats={}; }
+    else if(action==='seatset'){ const id=ds.id; if(id&&id!=='away'){ const np=clamp(Math.round(+ds.v)||1,1,seatTop(d,id)); if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } } }   // (v353: a price off TICKETS' guide)
     else if(action==='upgrade') err=stadUpgrade(d);
     else if(action==='part') err=partBuy(d,ds.id);         // (v281: a part of the ground)
     else if(action==='terr') err=terrFlip(d,ds.id);        // (v281: the East or West a terrace, or seated again)
@@ -26042,15 +26260,16 @@
   let matchReturn='menu';   // where Esc/finish returns after a match: 'menu' or 'hub'
   // ---- the buildings: each door opens one of these screens ----
   const MG_BLDGS={
-    club:    {title:'CLUBHOUSE', sub:'the clubhouse, the club, its fans, its name abroad and their loyalty', tabs:['Clubhouse','Club overview','Fans','Global presence','Loyalty']},   // (v323: tabs again -- the building, THE CLUB's page, and the fans' three numbers a graph each; v263-v322 one page, its town hall; v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
+    club:    {title:'CLUBHOUSE', sub:'the clubhouse, the club, its fans, its name abroad and their loyalty', tabs:['Club','Building','Records']},   // (v353: layout A -- the club's four numbers, the building, the records)
+      // (v323: tabs again -- the building, THE CLUB's page, and the fans' three numbers a graph each; v263-v322 one page, its town hall; v244-v262 it had Club, Squad, News, League, Fixtures and Decorate)
     plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Tactics']},   // (v311: a team sheet and the instructions; v315 TACTICS, the plan with them)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
     train:   {title:'TRAINING', sub:'your coaches, and what each trains'},   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
-    market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Search','Bids','Free agents','Offers','Selling']},
+    market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Buy','Bids','Sell']},   // (v353: layout A -- the free agents a chip of BUY, the offers and the papers put down in SELL)
     physio:  {title:'PHYSIO', sub:'stamina on match day, and injuries', tabs:null},
     scouting:{title:'SCOUTING', sub:'what a player is really worth', tabs:['Reports','Assignments','Network']},
     academy: {title:'ACADEMY', sub:'your own youngsters, and their coach', tabs:['Prospects','Coach','Facilities']},
-    stadium: {title:'STADIUM', sub:'tickets, stands and sponsors', tabs:['Ticket','Stands','Sponsors']},   // (v263: Money as TICKET; v274: Sponsors back, and FINANCES gone: its Contracts to the Squad, its Overview with it)
+    stadium: {title:'STADIUM', sub:'tickets, stands and sponsors', tabs:['Ground','Tickets','Sponsors']},   // (v353: layout A)   // (v263: Money as TICKET; v274: Sponsors back, and FINANCES gone: its Contracts to the Squad, its Overview with it)
     review:  {title:'SEASON REVIEW', sub:'how the season went', tabs:null},
     decor:   {title:'DECORATE', sub:'trees, flowers and things for the campus', tabs:['Trees','Garden','Plaza']},
     news:    {title:'NEWS', sub:'the club’s news', tabs:null},   // (v263: the hub's NEWS box -- the Clubhouse's News before)
@@ -26483,7 +26702,7 @@
       +'<div class="mgAct"><button class="mgBtn go" data-mg="promote" data-pid="'+p.id+'">PROMOTE</button><button class="mgBtn warn" data-mg="ryouth" data-pid="'+p.id+'">RELEASE</button></div>';
     else if(f.free) h+=mgFreeActions(d,p,known);
     else h+=mgBuyActions(d,p,f.club,known);
-    if(ctx==='mood') return h+mgSideTabs('<button class="mgSideT back" data-mg="sel" data-pid="'+p.id+'"><i class="hic" data-ic="back"></i>BACK</button>',MG_SIDES_MOOD)+'</div>';   // (v285)
+    if(ctx==='mood') return h+mgSideTabs('<button class="mgSideT back" data-mg="sqback" aria-label="back"><i class="hic" data-ic="back"></i></button>',MG_SIDES_MOOD)+'</div>';   // (v285)
     return h+mgSideTabs(sumOk?'<button class="mgSideT back" data-mg="sqback" aria-label="back"><i class="hic" data-ic="back"></i></button>':'')+'</div>'; }   // (v252: ◀, back to him in short -- v171-v251 ◀ TEAM, back to the little pitch)
   // THE ARMBAND, a fact on his card: CAPTAIN, or VC and C to make him vice-captain or captain (v269: on his PERSONALITY
   // side too, the SQUAD page's -- it was only on his DEAL side)
@@ -26842,6 +27061,401 @@
       '<div class="mgList plList">'+L.map(p=>mgRow(d,p,{ovr:String(ovrShownOf(p)), trend:true, right:p.hometown?'':d.listed[p.id]?money(d.listed[p.id]):money(mgValue(d,p)), sel:MGUI.sel===p.id,
       edge:d.listed[p.id]?'listed':'', tags:p.hometown?'<span class="plSt"'+tipAt(HOME_MSG,'HOME TO STAY')+'>HOME TO STAY</span>':''})).join('')+'</div>', card||mkPick0(d)); }
 
+  // ===== (v353) LAYOUT A: TRANSFERS, THE STADIUM, THE SQUAD AND THE CLUBHOUSE =====================================
+  // The four pages as the overhaul's layout A has them. The head: CAMPUS, the title, a chip with what matters most (the
+  // window, the ground's level and seats, the squad and its wage bill, the clubhouse), the tabs at the right in words, a
+  // red badge on one with something to answer. Under it a list and a card: the list's chips to filter it and its sort at
+  // the right, its columns' heads, rows of 37 (a name, a line under it), N MORE at its foot; the card five columns wide,
+  // the one picked, what to do about it at its foot. Labels and numbers, no sentences. A man's card in full (his ratings,
+  // his deal, his career, his character) is a tap on his name. The tabs: Transfers BUY (the free agents a chip of it),
+  // BIDS and SELL (the offers for your men, and the papers put down, in it); the Stadium GROUND, TICKETS and SPONSORS;
+  // the Squad MOOD and CONTRACTS; the Clubhouse CLUB (the bank, the fans, loyalty and global presence), BUILDING and
+  // RECORDS. (v257-v352: Search, Bids, Free agents, Offers, Selling; Ticket, Stands, Sponsors; Mood, Contracts;
+  // Clubhouse, Club overview, Fans, Global presence, Loyalty)
+  const LA_OLD={Search:'Buy','Free agents':'Buy',Offers:'Sell',Selling:'Sell',Ticket:'Tickets',Stands:'Ground',Clubhouse:'Building','Club overview':'Club',Fans:'Club',Loyalty:'Club','Global presence':'Club'};
+  const LA_CLK={'Club overview':'b',Fans:'f',Loyalty:'l','Global presence':'p'};
+  function laTab(id){ const t=curTab[id]; if(!t||!LA_OLD[t]) return; if(t==='Free agents') MGUI.laFree=1; else if(t==='Search') MGUI.laFree=0;
+    if(LA_CLK[t]) MGUI.clK=LA_CLK[t]; if(t==='Offers') MGUI.laSell='off'; curTab[id]=LA_OLD[t]; }
+  // the head's chip: [text, colour] or null
+  function laChip(d,id){
+    if(id==='market'){ if(!lvOf(d,'market')) return null; const w=mgWindowWeeks(d); return mgWindowOpen(d)?['WINDOW · '+(w>1?w+' WKS':'LAST WEEK'),'good']:['WINDOW SHUT','warn']; }
+    if(id==='stadium'){ const S=stadOf(d); return ['LEVEL '+S.lvl+' · '+stadCap(d).toLocaleString()+' SEATS','']; }
+    if(id==='squad'){ const w=d.roster.reduce((a,p)=>a+(p.wage||0),0); return [d.roster.length+'/'+MG_MAX+' · '+money(w)+'/WK','']; }
+    if(id==='club'){ const L=Math.max(1,lvOf(d,'club')); return ['LEVEL '+L+' · '+CLUB_LV[L].n.toUpperCase(),'']; }
+    return null; }
+  // a tab's badge: what's waiting on you there
+  function laBadge(d,id,t){
+    if(id==='market'&&lvOf(d,'market')){ if(t==='Bids') return (d.bids||[]).filter(b=>b.st!=='wait'&&laBidLive(d,b)).length;
+      if(t==='Sell') return laOffers(d).length+laterLeft(d).length; }
+    if(id==='stadium'&&t==='Sponsors') return (d.spOff||[]).length;
+    if(id==='squad'&&t==='Contracts') return d.roster.filter(p=>p.cAsk).length;
+    return 0; }
+  // ---- the parts every page is built from ----
+  const LA_ROLE={GK:'gk',DEF:'def',MID:'mid',ATT:'att'};
+  const laPos=p=>'<span class="laPos '+(LA_ROLE[p.role]||'')+'">'+(p.subRole||p.role)+'</span>';
+  const laCh=(k,v,t,on,n)=>'<button class="laChip'+(on?' on':'')+'" data-mg="la" data-k="'+k+'" data-v="'+v+'">'+t+(n!=null?' <b>'+n+'</b>':'')+'</button>';
+  const laTag=(t,k,x)=>'<span class="laTag'+(k?' '+k:'')+'"'+(x?' data-xpl="'+xq(x)+'"':'')+'>'+t+'</span>';
+  const laNm=(a,b,c)=>'<span class="laNm"><b>'+a+'</b>'+(b!=null&&b!==''?'<i'+(c?' style="color:'+c+'"':'')+'>'+b+'</i>':'')+'</span>';
+  const laNum=(a,b,c)=>'<span class="laNum"><b'+(c?' style="color:'+c+'"':'')+'>'+a+'</b>'+(b?'<i>'+b+'</i>':'')+'</span>';
+  const laRow=(on,attrs,cells,cls)=>'<button class="mgRow laRow'+(on?' on':'')+(cls?' '+cls:'')+'" '+attrs+'>'+cells+'</button>';
+  // a list: its chips and sort, its columns' heads (o.grid, the columns' class), its rows (N MORE at the foot), or a menu in their place
+  function laList(o){ return '<div class="laTop fitKeep">'+(o.chips||'')+(o.right?'<span class="laRight">'+o.right+'</span>':'')+'</div>'
+      +(o.menu?'<div class="mgPaneScroll laMenu">'+o.menu+'</div>'
+      :(o.cols?'<div class="laCols '+o.grid+'">'+o.cols.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')
+      +'<div class="mgPaneScroll plPane laScroll" data-pl="LA:'+o.key+'"><div class="laRows '+o.grid+'">'+(o.rows||'')+'</div>'+(o.rows?'':'<div class="laNone">'+(o.empty||'NOTHING HERE')+'</div>')+(o.foot||'')+'</div><div class="plFade end"><b class="plMore"></b></div>'); }
+  const laDrop=(k,t)=>'<button class="laDrop'+(MGUI.drop===k?' on':'')+'" data-mg="mdrop" data-k="'+k+'">'+t+' ▾</button>';
+  const laCyc=(k,opts,cur)=>{ const i=Math.max(0,opts.findIndex(o=>o[0]===cur)), nx=opts[(i+1)%opts.length]; return '<button class="laDrop" data-mg="la" data-k="'+k+'" data-v="'+nx[0]+'">'+opts[i][1]+' ▾</button>'; };
+  // the card: its head (a tap on it, with o.go, his card in full), its body, its buttons
+  function laCard(o){ return '<div class="laCard'+(o.cls?' '+o.cls:'')+'"><div class="laHd'+(o.go?' go':'')+'"'+(o.go?' '+o.go:'')+'>'+(o.pos||'')
+      +'<span class="laWho"><b>'+o.name+'</b>'+(o.sub?'<i>'+o.sub+'</i>':'')+'</span>'
+      +(o.big!=null?'<span class="laBig'+(/[–-]\d/.test(String(o.big).replace(/<[^>]*>/g,''))?' rng':'')+'"><b'+(o.bigC?' style="color:'+o.bigC+'"':'')+'>'+o.big+'</b>'+(o.bigL?'<i>'+o.bigL+'</i>':'')+'</span>':'')+'</div>'
+      +'<div class="laBody">'+(o.body||'')+'</div>'+(o.acts?'<div class="laActs">'+o.acts+'</div>':'')+'</div>'; }
+  const laBox=(l,v,c,x)=>'<div class="laBox"'+(x?' data-xpl="'+xq(x)+'"':'')+'><i>'+l+'</i><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';
+  const laBoxes=(...b)=>'<div class="laBoxes n'+b.length+'">'+b.join('')+'</div>';
+  const laXpl=(b,x)=>b.replace('<button','<button data-xpl="'+xq(x)+'"');   // (a button that works, and why a hold on it)
+  const laBtn=(t,attrs,k,why)=>'<button class="tplBtn laBtn'+(k?' '+k:'')+'" '+attrs+(why?' disabled data-xpl="'+xq(why)+'"':'')+'>'+t+'</button>';
+  const laEmpty=t=>'<div class="laCard laNo"><span>'+t+'</span></div>';
+  function laPanes(list,card,cls){ return '<div class="mgPanes tplPanes tplPage laPg'+(cls?' '+cls:'')+'"><div class="mgPane mgPaneL tplBox laL">'+list+'</div>'
+      +'<div class="mgPane mgPaneR tplBox laR"><div class="mgPaneScroll">'+card+'</div></div></div>'; }
+  // a bar from lo to hi along 40 to 99 (a rating's range, his potential)
+  const laRange=(lo,hi,lbl)=>{ const x=v=>clamp((v-40)/59*100,0,100); return '<div class="laRng"><i>'+lbl+'</i><span class="laRngT"><s style="left:'+x(lo).toFixed(1)+'%;width:'+Math.max(2,x(hi)-x(lo)).toFixed(1)+'%"></s></span><b>'+rangeShown([lo,hi])+'</b></div>'; };
+  // his six, two columns of three (a ? each till he's scouted)
+  function laSix(p,known){ const G=p.role==='GK'?SIX_GK:SIX, st=known?mgStats(p):null;
+    return '<div class="laSix"'+(st?'':' data-xpl="sixNo"')+'>'+G.map(([k,nm,ks])=>{ if(!st) return '<span class="laSt"><i>'+nm+'</i><s></s><b>?</b></span>';
+      const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length; return '<span class="laSt"><i>'+nm+'</i><s><u style="width:'+((clamp(v,1,10)-1)/9*100).toFixed(0)+'%;background:'+sixCol(v)+'"></u></s><b>'+v.toFixed(1)+'</b></span>'; }).join('')+'</div>'; }
+  const laSel=(d,pid)=>MGUI.sel===pid;
+  // the first in the list picked when nobody (or somebody not in it) is: the card is never empty while the list isn't
+  const laAuto=ids=>{ if(ids.length&&!ids.includes(MGUI.sel)){ MGUI.sel=ids[0]; mgSide='sum'; } };
+  const LA_BLDGS=new Set(['market','stadium','squad','club']);
+  const laMenu=(key,opts,cur)=>mkMenu(key,opts,cur);
+
+  // ---- TRANSFERS ----
+  const LA_BUYR=[['ALL','ALL'],['GK','GK'],['DEF','DEF'],['MID','MID'],['ATT','ATT']];
+  const LA_SORTW={ovr:'Best',pot:'Potential',cheap:'Cheapest',dear:'Dearest',age:'Youngest',old:'Oldest'};
+  const laDivShort=t=>t==='cl'?'CHAMPIONS CUP':'DIV '+t;
+  const laBidLive=(d,b)=>{ const f=mgFind(d,b.pid); return f&&f.club&&!f.mine?f:null; };
+  // BUY: everyone in a division (or the free agents), the best first
+  function laBuy(d){ const fs=MGUI.sel!=null?mgFind(d,MGUI.sel):null;   // (a man picked from the papers or a bid: his list, whatever was showing)
+    if(fs&&fs.free&&!MGUI.laFree) MGUI.laFree=1; else if(fs&&fs.club&&!fs.mine&&MGUI.laFree) MGUI.laFree=0;
+    if(fs&&(fs.free||fs.club&&!fs.mine)&&MGUI.laRole&&MGUI.laRole!=='ALL'&&fs.p.role!==MGUI.laRole) MGUI.laRole='ALL';
+    const free=!!MGUI.laFree, role=MGUI.laRole||'ALL', so=free?MK_SORT_FREE:MK_SORT, srt=so.some(x=>x[0]===MGUI.sort)?MGUI.sort:'ovr', t=mkDivOf(d), divs=mkDivOpts(d), bud=Math.round(d.budget||0);
+    const chips=LA_BUYR.map(([k,l])=>laCh('laRole',k,l,role===k)).join('')+laCh('laFree',free?0:1,'FREE<span class="laLong"> AGENTS</span>',free);
+    const right=(free?'':laDrop('tier',laDivShort(t)))+laDrop('sort',LA_SORTW[srt]||'Best');
+    const D={tier:free?null:[divs,t],sort:[so,srt]}[MGUI.drop];
+    let L=[];
+    if(free) L=d.world.free.filter(p=>role==='ALL'||p.role===role).map(p=>[p,null,mgFreeAskSeen(d,p).wage]);
+    else for(const id of mkDivIds(d,t)){ if(id===d.clubId) continue; const c=d.world.clubs[id]; if(!c) continue; for(const p of c.players) if(role==='ALL'||p.role===role) L.push([p,c,mgAsk(d,p,c)]); }
+    mkSorted(d,L,srt); if(!D) laAuto(L.map(x=>x[0].id));
+    const rows=L.map(([p,c,pr])=>{ const kn=mgKnown(d,p), B=c?mgBidOf(d,p.id):null, pot=kn?potTxt(d,p,c?{club:c}:{free:true},true):'';
+      const bt=B?(B.st==='yes'?' · <em class="good">AGREED</em>':B.st==='wait'?' · <em>BID IN</em>':' · <em class="warn">THEY WANT MORE</em>'):'';
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name),p.age+' · '+(c?mgEsc(c.name):'free agent')+bt)
+        +(kn?laNum(ovrShownOf(p),pot==='?'?'':pot):laNum(mgOvrTxt(d,p),'','')).replace('class="laNum"','class="laNum'+(kn?'':' rng')+'"')
+        +'<span class="laAmt'+(c&&pr>bud?' bad':'')+'">'+kPrice(pr)+(c?'':'/wk')+'</span>'); }).join('');
+    const f=MGUI.sel?mgFind(d,MGUI.sel):null, ok=f&&(free?f.free:(f.club&&!f.mine));
+    const card=ok?(mgSide==='sum'?laBuyCard(d,f):mgCard(d,MGUI.sel,free?'free':'buy')):laEmpty('TAP A PLAYER');
+    return laPanes(laList({chips,right,key:'market/Buy',grid:'gBuy',cols:['POS','PLAYER','RATING','<b>'+(free?'WAGE':'PRICE')+'</b>'],rows,
+      menu:D?laMenu(MGUI.drop,D[0],D[1]):null,empty:free?'NO FREE AGENTS':'NOBODY FITS'}),card); }
+  // a man to buy (or sign), in short
+  function laBuyCard(d,f){ const p=f.p, c=f.club, kn=mgKnown(d,p), go='data-mside="rate"';
+    let body='', acts=''; const scout=!kn&&lvOf(d,'scouting')?laBtn('SCOUT','data-mg="scout" data-pid="'+p.id+'"'):'';
+    const k=knOf(d,p); body+=k>=2?laRange(...potRange(p,k>=3?3:5),'POT'):kn?'<div class="laRng" data-xpl="potNo"><i>POT</i><span class="laRngT"></span><b>NOT SCOUTED</b></div>':laRange(...mgRange(d,p),'RANGE');
+    body+=laSix(p,kn);
+    if(f.free){ const a=mgFreeAskSeen(d,p);
+      body+=laBoxes(laBox('TO SIGN',a.fee?(kn?'':'~')+money(a.fee):'NOTHING',a.fee?'var(--warn)':''),laBox('WAGE',(kn?'':'~')+money(a.wage)+'/wk'));
+      acts=laBtn('OFFER A DEAL','data-mside="deal"','pri')+scout; }
+    else { const ask=mgAsk(d,p,c), B=mgBidOf(d,p.id);
+      body+=laBoxes(laBox(B&&B.st==='more'?'THEY WANT':'ASKING',money(B&&B.st==='more'?B.ask:ask),'var(--warn)'),laBox('WAGE',(kn?'':'~')+money(mgDemandSeen(d,p,true))+'/wk'));
+      if(!mgWindowOpen(d)) acts=laBtn('WINDOW SHUT','','',"The window’s shut: bids wait till it opens.")+scout;
+      else if(B&&B.st==='yes') acts=laBtn('SIGN HIM','data-mside="deal"','pri')+laBtn('WALK AWAY','data-mg="walk" data-pid="'+p.id+'"');
+      else if(B&&B.st==='wait') acts=laBtn('BID IN · MONDAY','','','They answer on Monday.')+laBtn('WALK AWAY','data-mg="walk" data-pid="'+p.id+'"');
+      else if(B&&B.st==='more') acts=laBtn('MEET '+kPrice(B.ask),'data-mg="meet" data-pid="'+p.id+'"','pri')+laBtn('NEW BID','data-mside="deal"')+laBtn('WALK AWAY','data-mg="walk" data-pid="'+p.id+'"');
+      else acts=laBtn('MAKE A BID','data-mside="deal"','pri')+scout; }
+    return laCard({go,pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+' · '+(c?mgEsc(c.name):'free agent'),big:kn?ovrShownOf(p)+trendHtml(p):mgOvrTxt(d,p),bigL:'RATING',body,acts}); }
+  // BIDS: yours out now (their answers), and this season's as they went
+  function laBids(d){ const live=(d.bids||[]).map(b=>({b,f:laBidLive(d,b)})).filter(x=>x.f), S=d.season||1, log=(d.bidLog||[]).filter(e=>e.season===S), v=MGUI.laBids==='season'?'season':'now';
+    const chips=laCh('laBids','now','OUT NOW',v==='now',live.length)+laCh('laBids','season','THIS SEASON',v==='season',log.length);
+    let rows='', cols;
+    if(v==='now'){ cols=['POS','PLAYER','<b>BID</b>','<b>ASKING</b>','<b>ANSWER</b>'];
+      rows=live.map(({b,f})=>{ const ans=b.st==='yes'?laTag('ACCEPTED','good'):b.st==='more'?laTag('WANT '+kPrice(b.ask),'warn'):laTag('THINKING','dim');
+        return laRow(laSel(d,b.pid),'data-mg="sel" data-pid="'+b.pid+'"',laPos(f.p)+laNm(mgEsc(f.p.name),f.p.age+' · '+mgEsc(f.club.name))+'<span class="laAmt">'+kPrice(b.fee)+'</span><span class="laAmt dim">'+kPrice(mgAsk(d,f.p,f.club))+'</span><span class="laEnd">'+ans+'</span>'); }).join(''); }
+    else { cols=['','PLAYER','<b>BID</b>','','<b>HOW IT WENT</b>'];
+      rows=log.map(e=>{ const o=BID_OUT[e.out]||[String(e.out).toUpperCase(),'var(--dim)'], f=mgFind(d,e.pid);
+        return laRow(f&&laSel(d,e.pid),f?'data-mg="sel" data-pid="'+e.pid+'"':'disabled','<span></span>'+laNm(mgEsc(e.name),mgEsc(e.club))+'<span class="laAmt">'+kPrice(e.fee)+'</span><span></span><span class="laEnd"><span class="laTag" style="color:'+o[1]+'">'+o[0]+'</span></span>'); }).join(''); }
+    if(v==='now') laAuto(live.map(y=>y.b.pid));
+    const x=MGUI.sel?live.find(y=>y.b.pid===MGUI.sel):null, f=MGUI.sel?mgFind(d,MGUI.sel):null;
+    const card=x?(mgSide==='sum'?laBidCard(d,x.b,x.f):mgCard(d,MGUI.sel,'buy')):f&&f.club&&!f.mine?(mgSide==='sum'?laBuyCard(d,f):mgCard(d,MGUI.sel,'buy')):laEmpty(live.length||log.length?'TAP A BID':'NO BIDS YET');
+    return laPanes(laList({chips,key:'market/Bids/'+v,grid:'gBids',cols,rows,empty:v==='now'?(mgWindowOpen(d)?'NO BIDS OUT':'WINDOW SHUT'):'NONE THIS SEASON'}),card); }
+  function laBidCard(d,b,f){ const p=f.p, kn=mgKnown(d,p), ask=mgAsk(d,p,f.club);
+    const body=laBoxes(laBox('YOUR BID',money(b.fee)),laBox('THEY WANT',b.st==='more'?money(b.ask):b.st==='yes'?money(b.fee):money(ask),b.st==='more'?'var(--warn)':b.st==='yes'?'var(--good)':''))
+      +laBoxes(laBox('WAGE',(kn?'':'~')+money(mgDemandSeen(d,p,true))+'/wk'),laBox('ANSWER',b.st==='yes'?'ACCEPTED':b.st==='more'?(b.firm?'LAST WORD':b.rival?'RIVAL IN':'COUNTER'):'MONDAY',b.st==='yes'?'var(--good)':b.st==='more'?'var(--warn)':''));
+    const walk=laBtn('WALK AWAY','data-mg="walk" data-pid="'+p.id+'"');
+    const acts=b.st==='yes'?laBtn('SIGN HIM','data-mside="deal"','pri')+walk:b.st==='more'?laBtn('MEET '+kPrice(b.ask),'data-mg="meet" data-pid="'+p.id+'"','pri')+(b.firm?'':laBtn('NEW BID','data-mside="deal"'))+walk:walk;
+    return laCard({go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+' · '+mgEsc(f.club.name),big:kn?ovrShownOf(p)+trendHtml(p):mgOvrTxt(d,p),bigL:'RATING',body,acts}); }
+  // SELL: your men -- the offers for them, the ones you've put up for sale; the papers you put down (LATER)
+  const laOffers=d=>{ const T=laterLeft(d); return (d.offers||[]).filter(o=>d.roster.some(p=>p.id===o.pid)&&d.world.clubs[o.club]&&!T.some(x=>x.k==='offer'&&x.oid===o.id)); };
+  const LA_SELLS=[['off','Offers'],['worth','Worth'],['ovr','Rating']];
+  function laSell(d){ const O=laOffers(d), T=laterLeft(d), all=d.roster.filter(p=>!p.loan), v=(x=>x==='later'&&!T.length?'all':x)(['all','off','sale','later'].includes(MGUI.laSell)?MGUI.laSell:'all'), srt=LA_SELLS.some(x=>x[0]===MGUI.laSellS)?MGUI.laSellS:'off';
+    const best=p=>O.filter(o=>o.pid===p.id).sort((a,b)=>b.fee-a.fee)[0]||null, fs=all.filter(p=>d.listed[p.id]);
+    const chips=laCh('laSell','all','ALL',v==='all',all.length)+laCh('laSell','off','OFFERS',v==='off',new Set(O.map(o=>o.pid)).size)+laCh('laSell','sale','FOR SALE',v==='sale',fs.length)+(T.length?laCh('laSell','later','PUT DOWN',v==='later',T.length):'');
+    if(v==='later'){ const rows=T.map(x=>{ const [title]=pileBody(d,x); return '<div class="mgRow laRow laDown"><span class="laNm"><b>'+title+'</b><i>'+pileStamp(d,x)+'</i></span><span class="laEnd">'+laBtn('READ IT','data-mg="trayopen" data-x="'+x.id+'"','pri')+'</span></div>'; }).join('');
+      return laPanes(laList({chips,key:'market/Sell/later',grid:'gDown',rows,empty:'NOTHING PUT DOWN'}),laEmpty('PUT DOWN FOR LATER')); }
+    let L=v==='off'?all.filter(p=>best(p)):v==='sale'?fs:all.slice();
+    const key={off:p=>-((best(p)||{}).fee||0)*10-(d.listed[p.id]?1:0), worth:p=>-mgValue(d,p), ovr:p=>-p.ovr}[srt];
+    L.sort((a,b)=>key(a)-key(b)||mgValue(d,b)-mgValue(d,a));
+    laAuto(L.map(p=>p.id));
+    const rows=L.map(p=>{ const o=best(p), left=mgLeft(d,p), ends=(p.until||0)<=d.season;
+      const st=p.hometown?laTag('HOME','dim',HOME_MSG):o?laTag('OFFER '+kPrice(o.fee),'good'):d.listed[p.id]?laTag('FOR SALE','warn'):'';
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name),p.age+' · '+(ends?'deal ends':left+(left>1?' yrs':' yr')),ends?'var(--warn)':'')
+        +laNum(ovrShownOf(p)+trendHtml(p))+'<span class="laAmt">'+kPrice(d.listed[p.id]||mgValue(d,p))+'</span><span class="laEnd">'+st+'</span>'); }).join('');
+    const away=mgAiClubs(d).flatMap(c=>c.players.filter(p=>p.loan&&p.loan.from===d.clubId).map(p=>surname(p.name)+' at '+mgEsc(c.code||c.name)));
+    const foot=away.length?'<div class="laNote">On loan: '+away.join(', ')+'</div>':'';
+    const sel=MGUI.sel&&d.roster.find(p=>p.id===MGUI.sel&&!p.loan);
+    const card=sel?(mgSide==='sum'?laSellCard(d,sel,O):mgCard(d,MGUI.sel,'sale')):laEmpty('TAP A PLAYER');
+    return laPanes(laList({chips,right:laCyc('laSellS',LA_SELLS,srt),key:'market/Sell/'+v,grid:'gSell',cols:['POS','PLAYER','RATING','<b>'+(v==='sale'?'PRICE':'WORTH')+'</b>',''],rows,foot,empty:v==='off'?'NO OFFERS':v==='sale'?'NOBODY FOR SALE':'NOBODY'}),card); }
+  function laSellCard(d,p,O0){ const O=(O0||laOffers(d)).filter(o=>o.pid===p.id).sort((a,b)=>b.fee-a.fee), w=mgValue(d,p), L=d.listed[p.id], left=mgLeft(d,p), ends=(p.until||0)<=d.season;
+    let body='', acts='';
+    if(p.hometown){ body=laBoxes(laBox('WORTH',money(w)),laBox('WAGE',money(p.wage)+'/wk'))+'<div class="laLine">'+laTag('HOME TO STAY','dim',HOME_MSG)+'</div>'; }
+    else if(O.length){ const i=((MGUI.offI||0)%O.length+O.length)%O.length, o=O[i], c=d.world.clubs[o.club], mx=Math.max(o.fee,w)*1.15;
+      body=laBoxes(laBox(mgEsc(c.name.split(' ')[0].toUpperCase())+' OFFER',money(o.fee),'var(--warn)',c.name+' · '+MG_LEAGUE[c.tier]),laBox(L?'YOUR PRICE':'WORTH',money(L||w)))
+        +'<div class="laVs"><s style="width:'+(o.fee/mx*100).toFixed(1)+'%"></s><u style="left:'+((L||w)/mx*100).toFixed(1)+'%"></u></div>'
+        +laBoxes(laBox('WAGE',money(p.wage)+'/wk'),laBox('DEAL',ends?'ENDS':left+(left>1?' YRS':' YR'),ends?'var(--warn)':''))
+        +(O.length>1?'<button class="laNext" data-mg="la" data-k="offI" data-v="'+(i+1)+'">OFFER '+(i+1)+' OF '+O.length+' ▸</button>':'');
+      acts=laBtn('ACCEPT','data-mg="accept" data-oid="'+o.id+'"','pri')+laBtn('NO','data-mg="reject" data-oid="'+o.id+'"'); }
+    else { body=laBoxes(laBox(L?'YOUR PRICE':'WORTH',money(L||w),L?'var(--warn)':''),laBox('WAGE',money(p.wage)+'/wk'))+laBoxes(laBox('DEAL',ends?'ENDS':left+(left>1?' YRS':' YR'),ends?'var(--warn)':''),laBox('MOOD',(p.mor??MOR0).toFixed(1),morCol(p.mor??MOR0)));
+      acts=L?laBtn('TAKE HIM OFF','data-mg="unlist" data-pid="'+p.id+'"')+laBtn('NEW PRICE','data-mside="deal"','pri'):laBtn('PUT UP FOR SALE','data-mg="list" data-pid="'+p.id+'"','pri')+laBtn('SET A PRICE','data-mside="deal"'); }
+    return laCard({go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+' · '+(ends?'deal ends':left+(left>1?' yrs':' yr')),big:ovrShownOf(p)+trendHtml(p),bigL:'RATING',body,acts}); }
+
+  // ---- THE SQUAD ----
+  // MOOD: the unhappiest first, why in a word; the man picked -- his mood, its last six weeks, why, TALK and START HIM
+  const laInXI=(d,p)=>{ const lu=ensureLineup(d), i=d.roster.indexOf(p); return lu.gk===i||lu.atk.includes(i); };
+  function laMood(d){ const R=d.roster, low=R.filter(p=>(p.mor??MOR0)<4||p.wantsOut); let v=['low','room'].includes(MGUI.laMood)?MGUI.laMood:'all';
+    if(v==='room'&&MGUI.sel&&R.some(p=>p.id===MGUI.sel)) MGUI.laMood=v='all';   // (a man tapped from THE ROOM: him, and the list ALL)
+    const chips=laCh('laMood','all','ALL',v==='all',R.length)+laCh('laMood','low','UNHAPPY',v==='low',low.length)+laCh('laMood','room','ROOM',v==='room',(d.tm??MOR0).toFixed(1));
+    const right='<span class="laTalks'+(talksLeft(d)?'':' none')+'" data-xpl="'+xq('Player talks: '+TALKS_MONTH+' a month. New in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.')+'">'+talksLeft(d)+' talk'+(talksLeft(d)===1?'':'s')+' left</span>';
+    const L=(v==='low'?low:R).slice().sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0)||b.ovr-a.ovr); if(v!=='room') laAuto(L.map(p=>p.id));
+    const rows=L.map(p=>{ const m=p.mor??MOR0, why=mgWhy(d,p);
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+(d.cap===p.id?' <em>C</em>':d.vice===p.id?' <em>VC</em>':''),p.age+(p.inj?' · <em class="bad">OUT '+injShort(p.inj.d).toUpperCase()+'</em>':''))
+        +'<span class="laMd"><b style="color:'+morCol(m)+'">'+m.toFixed(1)+'</b><i>'+morWord(m).toUpperCase()+'</i></span><span class="laWhy">'+mgEsc(why)+'</span>'); }).join('');
+    const p=MGUI.sel&&R.find(x=>x.id===MGUI.sel);
+    const card=p&&v!=='room'?(mgSide==='sum'?laMoodCard(d,p):mgCard(d,MGUI.sel,'mood')):sqRoom(d);
+    return laPanes(laList({chips,right,key:'squad/Mood/'+v,grid:'gMood',cols:['POS','NAME','MOOD','WHY'],rows,empty:'NOBODY UNHAPPY'}),card); }
+  function laMoodCard(d,p){ const m=p.mor??MOR0, H=(p.mh||[]).slice(-5).concat([Math.round(m*10)/10]), why=mgWhy(d,p), inXI=laInXI(d,p), spoke=talkAgo(d,p);
+    const bars='<div class="laWks"><i class="laLbl">LAST '+H.length+' WEEK'+(H.length>1?'S':'')+'</i><div class="laBars">'+H.map((v,i)=>'<span><em>'+v.toFixed(1)+'</em><s style="height:'+(clamp(v,1,10)/10*40).toFixed(0)+'px;background:'+morCol(v)+'"></s><i>'+(i===H.length-1?'NOW':'')+'</i></span>').join('')+'</div></div>';
+    const body=bars+'<div class="laBox wide"><i>WHY</i><b>'+capFirst(mgEsc(why))+'</b></div>';
+    const tl=talksLeft(d), nx=talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':''), acts=(tl||talkCan(d,p,'captain')?laBtn('TALK','data-mg="talkopen" data-pid="'+p.id+'"','pri',tl?null:'No talks left this month: the next in '+nx+'.')
+      :laXpl(laBtn('CAPTAIN’S WORD','data-mg="talkopen" data-pid="'+p.id+'"','pri'),'No talks left this month (the next in '+nx+'): the captain can still have a word.'))
+      +(inXI?laBtn('IN THE NINE','','','He starts as things are.'):laBtn('START HIM','data-mg="lastart" data-pid="'+p.id+'"','',p.inj?'He’s injured.':null));
+    return laCard({go:'data-mside="mind"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+(p.wantsOut?' · wants out':m<5.5&&(spoke==null||spoke>=4)?' · wants a word':''),big:m.toFixed(1),bigC:morCol(m),bigL:morWord(m).toUpperCase(),body,acts}); }
+  // START HIM: into the nine, in the place of the weakest man in his line (the keeper, for a keeper)
+  function laStart(d,pid){ const R=d.roster, i=R.findIndex(p=>p.id===pid), p=R[i], lu=ensureLineup(d); if(!p) return ['He isn’t in your squad.'];
+    if(p.inj) return ['He’s injured.']; if(lu.gk===i||lu.atk.includes(i)) return [surname(p.name)+' starts already.',1];
+    let j; if(p.role==='GK') j=lu.gk; else { const C=lu.atk.filter(k=>R[k]&&R[k].role===p.role); j=(C.length?C:lu.atk).slice().sort((a,b)=>R[a].ovr-R[b].ovr)[0]; }
+    if(j==null||!R[j]) return ['There’s no place for him.']; const out=R[j], f=x=>x===i?j:x===j?i:x;
+    lu.gk=f(lu.gk); lu.atk=lu.atk.map(f); lu.def=lu.def.map(f); lu.bench=lu.bench.map(f); return [surname(p.name)+' starts, in '+surname(out.name)+'’s place.',1]; }
+  // CONTRACTS: whose deal ends first; the man picked -- what he earns and wants, how long, RENEW, OFFER LESS, CUT
+  const LA_DEALS=[['soon','Soonest'],['ovr','Rating'],['wage','Wage']];
+  const laWksLeft=d=>d.phase==='league'?Math.max(1,MG_MD-(d.md||0)):d.phase==='summer'?MG_MD:1;   // (a deal ends with the season: the league weeks left)
+  function laContracts(d){ const R=d.roster, S=d.season, v=MGUI.laDeal==='end'?'end':'all', srt=LA_DEALS.some(x=>x[0]===MGUI.laDealS)?MGUI.laDealS:'soon', end=R.filter(p=>!p.loan&&(p.until||0)<=S);
+    const chips=laCh('laDeal','all','ALL',v==='all',R.length)+laCh('laDeal','end','ENDING',v==='end',end.length);
+    const key={soon:p=>(p.loan?99:(p.until||0))*100-p.ovr, ovr:p=>-p.ovr, wage:p=>-p.wage}[srt];
+    const L=(v==='end'?end:R).slice().sort((a,b)=>key(a)-key(b)); laAuto(L.map(p=>p.id));
+    const rows=L.map(p=>{ const left=mgLeft(d,p), ends=(p.until||0)<=S;
+      const tag=p.loan?laTag('LOAN','dim'):ends?laTag(laWksLeft(d)+(laWksLeft(d)===1?' WK':' WKS'),laWksLeft(d)<=4?'bad':'warn'):laTag(left+(left>1?' YRS':' YR'),'dim');
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name),p.age+(p.cAsk?' · <em class="warn">wants a new deal</em>':''))
+        +laNum(ovrShownOf(p)+trendHtml(p))+'<span class="laAmt">'+kPrice(p.wage)+'</span><span class="laEnd">'+tag+'</span>'); }).join('');
+    const p=MGUI.sel&&R.find(x=>x.id===MGUI.sel);
+    const card=p?(mgSide==='sum'?laDealCard(d,p):mgCard(d,MGUI.sel,'squad')):laEmpty('TAP A PLAYER');
+    return laPanes(laList({chips,right:laCyc('laDealS',LA_DEALS,srt),key:'squad/Contracts/'+v,grid:'gDeal',cols:['POS','NAME','RATING','<b>WAGE</b>','<b>ENDS IN</b>'],rows,empty:'NO DEALS ENDING'}),card); }
+  function laDealCard(d,p){ const left=mgLeft(d,p), ends=(p.until||0)<=d.season, y=MGUI.years||2;
+    const head={go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+(d.cap===p.id?' · captain':d.vice===p.id?' · vice-captain':''),big:ovrShownOf(p)+trendHtml(p),bigL:'RATING'};
+    if(p.loan) return laCard(Object.assign(head,{body:laBoxes(laBox('WAGE',money(p.wage)+'/wk'),laBox('ON LOAN',mgEsc(clubCode(d,p.loan.from)),'var(--warn)'))+laBoxes(laBox('BACK','SEASON’S END'))}));
+    const ask=mgRenewWage(d,p), T=cTalkOf(d,p), ban=cTalkBan(d,p);
+    const len='<span class="laYrs"><button class="mgAdj" data-mg="yrs" data-dir="-1"'+(y<=1?' disabled':'')+'>−</button><b>'+y+(y>1?' YRS':' YR')+'</b><button class="mgAdj" data-mg="yrs" data-dir="1"'+(y>=4?' disabled':'')+'>+</button></span>';
+    const body=laBoxes(laBox('NOW',money(p.wage)+'/wk'),laBox(T?'HE’LL SIGN FOR':'WANTS',money(T?T.cnt:ask)+'/wk','var(--warn)'))
+      +laBoxes('<div class="laBox"><i>LENGTH</i>'+len+'</div>',laBox('ENDS IN',ends?laWksLeft(d)+(laWksLeft(d)===1?' WK':' WKS'):left+(left>1?' YRS':' YR'),ends?'var(--warn)':''))
+      +(ban?'<div class="laLine">'+laTag('NO TALKS · '+ban+' WK','bad','He won’t talk terms for '+ban+' week'+(ban>1?'s':'')+'.')+'</div>':'');
+    const acts=(T?laBtn('MEET '+kPrice(T.cnt),'data-mg="meetc" data-pid="'+p.id+'"','pri'):laBtn('RENEW · '+(ask>=1e5?kPrice(ask):money(ask)),'data-mg="renew" data-pid="'+p.id+'"','pri'))
+      +laBtn('OFFER LESS','data-mside="deal"','',ban?'No talks for '+ban+' week'+(ban>1?'s':'')+'.':null)+laBtn('CUT','data-mg="release" data-cut="1" data-pid="'+p.id+'"','warn');
+    return laCard(Object.assign(head,{body,acts})); }
+
+  // ---- THE STADIUM ----
+  // GROUND: the ground drawn from above, each stand a block (built: its name and seats; to build now: dashed, its price;
+  // later: a lock), the ad boards along the North and South, the corners (the extensions, the corner stands); a tap on
+  // one, its part in the card; the card under it the level's parts -- the ones it needs first -- and LEVEL UP
+  const laPartsNow=S=>{ const rk=p=>partHas(S,p)?2:p.need?0:1; return PARTS.filter(p=>p.lv===S.lvl&&!p.w).concat(PARTS.filter(p=>p.lv<S.lvl&&!p.w&&p.k!=='terr'&&!partHas(S,p))).map((p,i)=>[p,i]).sort((x,y)=>rk(x[0])-rk(y[0])||x[1]-y[1]).map(x=>x[0]); };
+  const laPartFor=(S,st)=>laPartsNow(S).find(p=>p.st===st&&!partHas(S,p)&&p.k!=='terr')||null;
+  function laGround(d){ const S=stadOf(d), lv=S.lvl, P=laPartsNow(S), f=computeFinance(d), off=d.spOff||[];
+    if(MGUI.part&&!PART[MGUI.part]) MGUI.part=null;
+    const pick=MGUI.part||(P.find(p=>p.need&&!partHas(S,p))||P.find(p=>!partHas(S,p))||{}).id||null;
+    const pk=pick&&PART[pick];
+    const blk=(id,pos)=>{ const has=standRaw(S,id)>0, nx=laPartFor(S,id), on=pk&&pk.st===id&&(!nx||nx.id===pick||!has);
+      if(has) return '<button class="laSt '+pos+' built'+(on?' on':'')+'" data-mg="la" data-k="part" data-v="'+(nx?nx.id:'')+'"><b>'+mgEsc(standName(d,id).toUpperCase())+'</b><i>'+standSeats(S,id).toLocaleString()+(stTerr(S,id)?' TERRACE':' SEATS')+'</i></button>';
+      const bp=PARTS.find(p=>p.st===id&&p.base&&p.lv<=lv&&!partHas(S,p));
+      if(bp) return '<button class="laSt '+pos+' open'+(pick===bp.id?' on':'')+'" data-mg="la" data-k="part" data-v="'+bp.id+'"><b>'+mgEsc(bp.n.toUpperCase())+'</b><i>'+kPrice(bp.cost)+'</i></button>';
+      const later=PARTS.find(p=>p.st===id&&p.base);
+      return '<div class="laSt '+pos+' lock" data-xpl="'+xq(later?capFirst(STAND_NAME[id])+' comes with '+levelThe(later.lv)+'.':'Not yet.')+'"><b>'+STAND_NAME[id].toUpperCase()+'</b><i class="hic" data-ic="lock"></i></div>'; };
+    // a corner before level 4 (no corner stands yet): a stand's extension or upgrade, each corner its own stand -- at the
+    // bleachers the North's top right and the South's bottom right; from four stands on, clockwise: the North's top
+    // right, the East's bottom right, the South's bottom left, the West's top left
+    const CN=lv===1?{NE:'N',SE:'S'}:{NE:'N',SE:'E',SW:'S',NW:'W'};
+    const ext=cn=>{ if(lv>=4){ const p=PARTS.find(q=>q.cn===cn), has=partHas(S,p);
+        return '<button class="laSt c '+cn.toLowerCase()+(has?' built':' open')+(pick===p.id?' on':'')+'" data-mg="la" data-k="part" data-v="'+(has?'':p.id)+'"><b>'+cn+'</b><i>'+(has?'BUILT':kPrice(p.cost))+'</i></button>'; }
+      const st=CN[cn], p=st&&P.find(q=>q.st===st&&/x$/.test(q.id)&&!partHas(S,q)); if(!p) return '<span class="laSt c '+cn.toLowerCase()+' none"></span>';
+      return '<button class="laSt c '+cn.toLowerCase()+' open'+(pick===p.id?' on':'')+'" data-mg="la" data-k="part" data-v="'+p.id+'"><b>'+({N:'N.',S:'S.',E:'E.',W:'W.'})[st]+' '+(lv===1?'EXTENSION':'UPGRADE')+'</b><i>'+kPrice(p.cost)+'</i></button>'; };
+    const ads=st=>{ const nb=standBoards(S,st), A=S.ads.filter(a=>a.at===st), bo=off.filter(o=>o.k==='board').length;
+      const ac=' a'+st.toLowerCase();
+      if(nb){ const free=AD_PER*nb-A.length; return '<button class="laAds'+ac+(free&&bo?' offers':'')+'" data-mg="lago" data-b="stadium" data-t="Sponsors">'+(A.map(a=>mgEsc(a.sp.name.toUpperCase())).join(' · ')||'')+(free?(A.length?' · ':'')+(bo?bo+' OFFER'+(bo>1?'S':''):free+' FREE'):'')+'</button>'; }
+      const bp=P.find(p=>p.st===st&&p.boards&&!partHas(S,p)); return bp?'<button class="laAds'+ac+' open'+(pick===bp.id?' on':'')+'" data-mg="la" data-k="part" data-v="'+bp.id+'">AD BOARD · '+kPrice(bp.cost)+'</button>':'<span class="laAds'+ac+' none"></span>'; };
+    const draw='<div class="laGround">'+ext('NW')+blk('N','n')+ext('NE')+blk('W','w')+ads('N')+'<div class="laPitch"><i></i></div>'+ads('S')+blk('E','e')+ext('SW')+blk('S','s')+ext('SE')+'</div>';
+    // the card: the part picked
+    let top='';
+    if(pk){ const has=partHas(S,pk), why=pk.k==='terr'?terrBlock(d,pk.st):partBlock(d,pk.id), what=kPartWhat(S,pk);
+      const btn=pk.k==='terr'?laBtn((stTerr(S,pk.st)?'SEATS':'TERRACE')+' · '+(terrCost(S,pk.st)?kPrice(terrCost(S,pk.st)):'FREE'),'data-stad="terr" data-id="'+pk.st+'"','pri',why)
+        :has?laBtn('BUILT','','','It’s built.'):laBtn('BUILD · '+kPrice(pk.cost),'data-stad="part" data-id="'+pk.id+'"','pri',why);
+      top='<div class="laPart" data-xpl="'+xq(partXpl(d,pk))+'"><b>'+mgEsc(pk.n)+'</b><div class="laChips">'+(what?'<span>'+what+'</span>':'')+(pk.need&&!has?'<span class="warn">NEEDED</span>':'')+(has?'<span class="good">BUILT</span>':'')+'</div>'+btn+'</div>'; }
+    else top='<div class="laPart"><b>'+mgEsc(groundName(d))+'</b><div class="laChips"><span>'+f.capacity.toLocaleString()+' SEATS</span></div></div>';
+    const nx=STAD_PLAN[lv+1], nd=P.filter(p=>p.need), got=nd.filter(p=>partHas(S,p)).length, why=nx?stadBlock(d):'', cl=lvOf(d,'club'), lock=nx&&cl<STAD_CL[lv+1];
+    const rows=P.map(p=>{ const has=partHas(S,p); return '<button class="laPr'+(has?' done':'')+(p.id===pick?' on':'')+(p.need?'':' opt')+'" data-mg="la" data-k="part" data-v="'+p.id+'"><i>'+(has?'✓':'')+'</i><span>'+mgEsc(p.n)+'</span><b>'+(has?'BUILT':p.k==='terr'?(terrCost(S,p.st)?kPrice(terrCost(S,p.st)):'FREE'):kPrice(p.cost))+'</b></button>'; }).join('');
+    const lvl='<div class="laLv"><div class="laLvHd"><span>'+(nx?'LEVEL '+(lv+1)+' · '+STAD_LEVELS[lv+1].short:'LEVEL '+lv+' · '+STAD_LEVELS[lv].short)+'</span>'+(lock?'<em class="warn" data-xpl="'+xq('Level '+(lv+1)+' needs clubhouse '+STAD_CL[lv+1]+' ('+CLUB_LV[STAD_CL[lv+1]].n.toLowerCase()+').')+'">NEEDS '+clubShort(STAD_CL[lv+1])+'</em>':'')+'<b>'+got+'/'+nd.length+'</b></div>'
+      +'<div class="laPrs">'+rows+'</div>'+(nx?laBtn('LEVEL UP · '+kPrice(nx.cost),'data-stad="upgrade"','pri',why||null):'<span class="laMax">AS BIG AS IT GETS</span>')+'</div>';
+    return '<div class="laPg laTwo tplPage mgPanes stGround"><div class="tplBox laL">'+draw+'</div><div class="laR2"><div class="tplBox laTopCard">'+top+'</div><div class="tplBox laLvBox">'+lvl+'</div></div></div>'; }
+  // TICKETS: a section's price (−/+), the crowd and the gate it would bring, the price guide -- five prices round it, the
+  // crowd and the gate at each and how the fans would take it -- and the home games: the next, then the last ones
+  function laFore(d,id,price,m){ const was=id==='B'?d.ticketPrice:(d.seats||{})[id];
+    if(id==='B') d.ticketPrice=price; else { d.seats=d.seats||{}; d.seats[id]=price; }
+    let r; try{ const st=seatPlan(d,m); r={att:st.reduce((a,x)=>a+x.att,0), gate:Math.round(st.reduce((a,x)=>a+x.price*x.att,0)), cap:st.reduce((a,x)=>a+x.cap,0)}; }
+    finally{ if(id==='B') d.ticketPrice=was; else { if(was==null) delete d.seats[id]; else d.seats[id]=was; } }
+    return r; }
+  function laNextHome(d){ const L=d.lg&&d.lg[d.tier]; if(!L) return null; for(let i=Math.max(0,d.md||0);i<L.fx.length;i++){ const m=L.fx[i].find(x=>x[0]===d.clubId); if(m&&m[2]==null) return {opp:m[1], md:i+1}; } return null; }
+  const laGameM=(d,opp)=>({opp, home:true, derby:isDerby(d,opp), competition:'league', oppOvr:mgStrength(d,opp)});
+  function laTickets(d){ const f=computeFinance(d), secs=f.seats.filter(x=>!x.away), id=secs.some(x=>x.id===MGUI.tkSec)?MGUI.tkSec:secs[0].id, x=secs.find(s=>s.id===id), nh=laNextHome(d), m=nh?laGameM(d,nh.opp):undefined;
+    const fair=seatFair(d,id), top=seatTop(d,id), pr=x.price, now=laFore(d,id,pr,m), step=Math.max(1,Math.round(fair*0.2));
+    const chips=secs.length>1?'<div class="laSecs">'+secs.map(s=>laCh('tkSec',s.id,mgEsc(s.n.replace(/ Stand$/,'').toUpperCase()),s.id===id)).join('')+'</div>':'';
+    const head='<div class="laTkHd">'+(chips||'<span class="laLbl">TICKET PRICE</span>')+'<span class="laStep"><button class="mgAdj" data-stad="seat-" data-id="'+id+'"'+(pr<=1?' disabled':'')+'>−</button><b>$'+pr+'</b><button class="mgAdj" data-stad="seat+" data-id="'+id+'"'+(pr>=top?' disabled data-xpl="'+xq('$'+top+' is the most the fans will pay for it: '+(+priceTop(loyOf(d)).toFixed(2))+' times its rate, by their loyalty ('+loyTxt(loyOf(d))+').')+'"':'')+'>+</button></span></div>';
+    const boxes=laBoxes(laBox('CROWD',now.att.toLocaleString()+' / '+now.cap.toLocaleString(),'','About how many '+(nh?'come to the next home game, v '+mgNameOf(d,nh.opp):'come to a league game')+' at these prices.'),laBox('GATE',money(now.gate),'var(--good)','About what the gate takes at these prices.'));
+    const P=[-2,-1,0,1,2].map(k=>clamp(pr+k*step,1,top)).filter((v,i,a)=>a.indexOf(v)===i), F=P.map(v=>[v,laFore(d,id,v,m)]), hi=Math.max(...F.map(z=>z[1].att),1);
+    const guide='<div class="laGuide">'+F.map(([v,r])=>{ const loy=v<fair*0.98?'<em class="good">loyalty ▲</em>':v>fair*1.02?'<em class="warn">loyalty ▼</em>':'<em></em>';
+      return '<button class="laG'+(v===pr?' on':'')+'" data-stad="seatset" data-id="'+id+'" data-v="'+v+'"><span class="laGb"><i>'+r.att.toLocaleString()+'</i><s style="height:'+(r.att/hi*100).toFixed(0)+'%"></s></span><b>$'+v+'</b><u>'+money(r.gate)+'</u>'+loy+'</button>'; }).join('')+'</div>';
+    const left='<div class="laTk">'+head+boxes+guide+'</div>';
+    const G=(d.gateLog||[]).slice(0,8), tvN=nh?tvAud(d,{opp:nh.opp,competition:'league',derby:isDerby(d,nh.opp)}):0;
+    let rows=nh?'<div class="laHg next"><span class="laW">WK '+nh.md+'<em>NEXT</em></span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,nh.opp))+(isDerby(d,nh.opp)?' <em class="warn">DERBY</em>':'')+'</b><i><i class="hic" data-ic="fans"></i>~'+now.att.toLocaleString()+' · TV ~'+fansShort(tvN)+'</i></span><b class="laG$">~'+kPrice(now.gate)+'</b></div>':'';
+    rows+=G.map(g=>'<div class="laHg"><span class="laW">'+(g.comp==='cup'?'CUP':'WK '+(g.md||g.w||''))+'</span><span class="laNm"><b>v '+mgEsc(mgNameOf(d,g.opp))+(g.derby?' <em class="warn">DERBY</em>':'')+'</b><i><i class="hic" data-ic="fans"></i>'+g.att.toLocaleString()+(g.tv?' · TV '+fansShort(g.tv):'')+'</i></span><b class="laG$">'+money(g.gate)+'</b></div>').join('');
+    if(!rows) rows='<div class="laNone">NO HOME GAMES YET</div>';
+    const right='<div class="tplWell">HOME GAMES</div><div class="mgPaneScroll laHgs">'+rows+'</div>';
+    return '<div class="laPg laTk2 tplPage mgPanes"><div class="tplBox laL">'+left+'</div><div class="tplBox laR">'+right+'</div></div>'; }
+  // SPONSORS: every place a sponsor can have -- the ad boards' places, the shirt, the stands' names, the ground's -- who
+  // has it and what they pay, or the offers for it; the place picked in the card: its deal (END EARLY), or its offers
+  // (TAKE one, NOT NOW)
+  function laSpPlaces(d){ const S=stadOf(d), off=d.spOff||[], L=[], of=k=>off.filter(o=>o.k===k);
+    const ids=['N','S','E','W','C','G'].filter(st=>standBoards(S,st)>0), riv=spRivalOf(d,'board'); let firstFree=true;
+    const bName=st=>st==='G'?'GOAL BOARDS':st==='C'?'CORNER BOARDS':st==='B'?'BLEACHERS BOARD':({N:'NORTH',S:'SOUTH',E:'EAST',W:'WEST'})[st]+' BOARD';
+    for(const st of ids){ const n=AD_PER*standBoards(S,st), A=S.ads.map((a,i)=>[a,i]).filter(([a])=>a.at===st);
+      for(let j=0;j<n;j++){ const a=A[j]; if(a) L.push({key:'b'+a[1], nm:bName(st), sub:(j+1)+' of '+n, x:a[0], offs:riv&&riv.key==='b'+a[1]&&S.ads.length>=adSlots(S)?of('board'):[], k:'board'});
+        else { L.push({key:'free'+st+j, nm:bName(st), sub:(j+1)+' of '+n, x:null, offs:firstFree?of('board'):[], k:'board'}); firstFree=false; } } }
+    const one=(k,nm,lock)=>{ if(spAvail(d,k)||S.deals[k]||of(k).length) L.push({key:k, nm, sub:'', x:S.deals[k]||null, offs:of(k), k}); else if(lock) L.push({key:k, nm, sub:'', x:null, offs:[], k, lock}); };
+    one('kit','SHIRT','CABIN');
+    for(const x of STANDS) if(standRaw(S,x.id)>0||S.deals[x.id]||of(x.id).length) one(x.id,x.n.toUpperCase().replace(' STAND',' STAND'),'2ND TIER');
+    one('ground','GROUND NAME','LEVEL 4');
+    return L; }
+  const laRisk=t=>{ if(!t) return ['FLAT','dim']; const r=SP_TERMS[t.k]; return t.k==='tv'?['TV','tv']:[SP_RISK[r.risk],r.risk===0?'good':r.risk===1?'warn':'bad']; };
+  function laSponsors(d){ const f=computeFinance(d), L=laSpPlaces(d), v=['all','taken','open'].includes(MGUI.laSp)?MGUI.laSp:'all';
+    const tk=L.filter(x=>x.x), op=L.filter(x=>!x.x&&!x.lock);
+    const chips=laCh('laSp','all','ALL',v==='all',L.length)+laCh('laSp','taken','TAKEN',v==='taken',tk.length)+laCh('laSp','open','OPEN',v==='open',op.length);
+    const right='<span class="laRightT good">'+kPrice(f.dealsWk+f.boardsWk)+'/wk</span>';
+    const V=v==='taken'?tk:v==='open'?op:L, sel=L.find(x=>x.key===MGUI.spSel)||L.find(x=>x.offs.length)||L[0];
+    const rows=V.map(x=>{ const r=x.x?laRisk(x.x.t):null;
+      const who=x.x?'<span class="laSp">'+spChip(x.x.sp)+'<b>'+mgEsc(x.x.sp.name)+'</b></span>':x.lock?'<span class="laSp lock"><i class="hic" data-ic="lock"></i>'+x.lock+'</span>':x.offs.length?'<span class="laSp offers">'+x.offs.length+' OFFER'+(x.offs.length>1?'S':'')+'</span>':'<span class="laSp dim">FREE</span>';
+      return laRow(sel&&sel.key===x.key,'data-mg="la" data-k="spSel" data-v="'+x.key+'"',laNm(x.nm,x.sub)+who
+        +(x.x?laNum(kPrice(spWeekExp(d,x.x)),'to '+spEndShort(x.x.until)):'<span></span>')+'<span class="laEnd">'+(x.x?(x.offs.length?laTag(x.offs.length+' NEW','warn'):laTag(r[0],r[1])):'')+'</span>',x.lock?'lock':''); }).join('');
+    return laPanes(laList({chips,right,key:'stadium/Sponsors/'+v,grid:'gSp',cols:['PLACE','SPONSOR','<b>PAYS</b>','<b>TERMS</b>'],rows,empty:v==='open'?'NOTHING OPEN':'NO SPONSORS YET'}),sel?laSpCard(d,sel):laEmpty('NO PLACES YET')); }
+  function laSpCard(d,P){ const off=P.offs, oid=off.some(o=>o.id===MGUI.spO)?MGUI.spO:off.length?off[0].id:null, o=off.find(x=>x.id===oid);
+    const offRows=off.length?'<div class="laOffs">'+off.map(x=>{ const r=laRisk(x.t); return '<button class="laOff'+(x.id===oid?' on':'')+'" data-mg="la" data-k="spO" data-v="'+x.id+'">'+spChip(x.sp)+'<u>'+spAmtTxt(x)+'</u>'+laTag(r[0],r[1])+'</button>'; }).join('')+'</div>':'';
+    const oDet=o?'<div class="laBox wide terms"><i>'+mgEsc(o.sp.name.toUpperCase())+'</i><b>'+capFirst(spTermsBody(d,o,false))+(o.m?' · bonus '+dealMetTxt(o.m):'')+'</b></div>'
+      +'<div class="laLen"><i>LENGTH</i><button class="mgAdj" data-stad="splen" data-id="'+o.id+'" data-dir="-1"'+(o.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(o.yrs)+'</b><button class="mgAdj" data-stad="splen" data-id="'+o.id+'" data-dir="1"'+(o.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button><span>TO '+spEndShort(spUntil(d,o.yrs))+'</span></div>':'';
+    const take=o?laBtn('TAKE '+mgEsc(o.sp.short||o.sp.name).toUpperCase(),'data-stad="spsign" data-id="'+o.id+'"','pri')+laBtn('NOT NOW','data-stad="spno" data-id="'+o.id+'"'):'';
+    if(P.lock) return laCard({name:P.nm,sub:'not open yet',body:'<div class="laLine">'+laTag(P.lock,'dim')+'</div>'});
+    if(!P.x) return laCard({name:P.nm+(P.sub?' <em>'+P.sub+'</em>':''),sub:off.length?off.length+' offer'+(off.length>1?'s':''):'free',body:offRows+oDet+(off.length?'':'<div class="laNone">NO OFFERS YET</div>'),acts:take});
+    const x=P.x, r=laRisk(x.t), key=P.key, q=MGUI.spEnd===key, c=spBreak(d,x), wl=Math.round(Math.max(0,x.until-spNowT(d))*MG_MD), why='Ending it early costs '+money(c)+': '+Math.round(SP_BREAK*100)+'% of its '+kPrice(x.wk||0)+' fee for each of the '+wl+' league week'+(wl===1?'':'s')+' left.';
+    const tN=r[0]==='FLAT'?'FLAT FEE':x.t?SP_TERMS[x.t.k].n:'FLAT';
+    const body=off.length?'<div class="laLine">'+laTag(tN)+laTag('TO '+spEndShort(x.until))+'</div>'+offRows+oDet
+      :laBoxes(laBox('TERMS',tN),laBox('RUNS TO',spEndShort(x.until)))+'<div class="laBox wide terms"><i>PAYS</i><b>'+capFirst(spTermsBody(d,x,true))+(x.m?' · bonus '+dealMetTxt(x.m)+dealNowTxt(d,x.m.k):'')+'</b></div>';
+    const acts=o?take:q?laXpl(laBtn('PAY '+kPrice(c),'data-stad="spendgo" data-key="'+key+'"','warn'),why)+laBtn('KEEP','data-stad="spendno"'):laXpl(laBtn('END EARLY · '+kPrice(c),'data-stad="spend" data-key="'+key+'"'),why);
+    return laCard({name:spChip(x.sp)+' '+mgEsc(x.sp.name),sub:P.nm.toLowerCase()+(P.sub?' · '+P.sub:''),big:kPrice(spWeekExp(d,x)),bigL:'A WEEK',bigC:'var(--good)',body,acts}); }
+
+  // ---- THE CLUBHOUSE ----
+  // CLUB: four tiles -- the bank, the fans, loyalty, global presence -- each its number, how the season's moved it and a
+  // line of it, the league's usual dashed; the one picked lit, and beside them what moved it (the bank: the week's money)
+  const LA_CLT=[['b','BANK',5,'funds'],['f','FANS',2,'fans'],['l','LOYALTY',3,'loyalty'],['p','GLOBAL PRESENCE',4,'presence']];
+  function laSpark(pts,ref){ if(pts.length<2) return '<svg viewBox="0 0 100 30" preserveAspectRatio="none"></svg>';
+    const ys=pts.map(p=>p[1]).concat(ref!=null?[ref]:[]), lo=Math.min(...ys), hi=Math.max(...ys), sp=(hi-lo)||1, x0=pts[0][0], x1=pts[pts.length-1][0]||x0+1;
+    const X=t=>((t-x0)/((x1-x0)||1)*100).toFixed(1), Y=v=>(27-(v-lo)/sp*24).toFixed(1);
+    return '<svg viewBox="0 0 100 30" preserveAspectRatio="none">'+(ref!=null?'<line x1="0" x2="100" y1="'+Y(ref)+'" y2="'+Y(ref)+'" class="laRef"/>':'')+'<polyline points="'+pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'"/></svg>'; }
+  function laClub(d){ const k=LA_CLT.some(x=>x[0]===MGUI.clK)?MGUI.clK:'f', Lg=flLog(d), S=d.season||1, tier=d.tier||1, b=Math.round(d.budget||0);
+    const cur={b, f:fansOf(d), l:loyOf(d), p:presOf(d)}, ref={b:null, f:FAN_USUAL[tier]||1e4, l:LOY0, p:PRES_USUAL[tier]||5};
+    const fmt=(k,v)=>k==='b'?kMoney(v):k==='f'?fansShort(v):String(Math.round(v));
+    const tile=([kk,nm,ix,ic])=>{ const T=flT(d), pts=Lg.p.filter(p=>p[1]===S&&p[ix]!=null&&p[0]<T).map(p=>[p[0],p[ix]]).sort((a,b)=>a[0]-b[0]); pts.push([T,cur[kk]]);
+      const ch=cur[kk]-pts[0][1], t=Math.abs(ch)<(kk==='f'||kk==='b'?1:0.05)?'':'<em class="'+(ch>0?'good':'bad')+'">'+(ch>0?'▲ ':'▼ ')+fmt(kk,Math.abs(ch)).replace(/^−/,'')+'</em>';
+      return '<button class="laTile'+(kk===k?' on':'')+'" data-mg="la" data-k="clK" data-v="'+kk+'"><span class="laTileH"><i class="hic" data-ic="'+ic+'"></i>'+nm+'</span><b'+(kk==='b'&&b<0?' class="bad"':'')+'>'+fmt(kk,cur[kk])+'</b>'+t+'<span class="laSpk">'+laSpark(pts,ref[kk])+'</span></button>'; };
+    const left='<div class="laTiles">'+LA_CLT.map(tile).join('')+'</div>';
+    let rows='', hd;
+    if(k==='b'){ hd='THE WEEK’S MONEY'; const W=d.wl, P=d.wlPrev, nm={wages:'Wages',gate:'The gate',tv:'TV',sponsors:'Sponsors',shirts:'Shirts',transfers:'Transfers',building:'Building',prize:'Prize money',staff:'Coaches',youth:'Academy',scouting:'Scouting',loans:'Loans',windfall:'Windfall',fines:'Fines'};
+      const one=(w,lbl)=>{ if(!w||!w.L) return ''; const E=Object.entries(w.L).filter(([,v])=>v).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+        return E.length?'<div class="laEvH">'+lbl+'</div>'+E.map(([kk,v])=>'<div class="laEv"><span>'+(nm[kk]||capFirst(kk))+'</span><b class="'+(v>0?'good':'bad')+'">'+(v>0?'+':'−')+kPrice(Math.abs(v))+'</b></div>').join(''):''; };
+      rows=one(W,'THIS WEEK')+one(P,'LAST WEEK'); }
+    else { const i=({f:0,l:1,p:2})[k], ev=Lg.e.filter(e=>e.v[i]&&e.s===S).reverse().slice(0,40), K=LA_CLT.find(x=>x[0]===k);
+      hd='WHAT MOVED '+(k==='f'?'FANS':K[1]);
+      const sg=v=>(v>0?'+':'−')+(k==='f'?fansShort(Math.abs(v)):(Math.round(Math.abs(v)*10)/10).toString());
+      rows=ev.map(e=>'<div class="laEv'+(e.x==='week'?' wk':'')+'"><em>W'+e.w+'</em><span>'+mgEsc(e.x==='week'?'The week':e.x)+'</span><b class="'+(e.v[i]>0?'good':'bad')+'">'+sg(e.v[i])+'</b></div>').join(''); }
+    const right='<div class="tplWell">'+hd+'</div><div class="mgPaneScroll laEvs">'+(rows||'<div class="laNone">NOTHING YET THIS SEASON</div>')+'</div>';
+    return '<div class="laPg laClub tplPage mgPanes"><div class="tplBox laL">'+left+'</div><div class="tplBox laR">'+right+'</div></div>'; }
+  // BUILDING: the clubhouse's levels a row each -- what it costs, what it opens, BUILT, NEXT or LOCKED -- the one picked in
+  // the card, what it opens and UPGRADE
+  function laBuilding(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, b=Math.round(d.budget||0), sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:Math.min(mx,L+1);
+    const opens=k=>(k<=1?thHave(1):thBrings(k)).map(x=>x[1]).join(', '), ics=k=>(k<=1?thHave(1):thBrings(k)).map(x=>'<i class="hic'+(x[2]||k<=1?' new':'')+'" data-ic="'+x[0]+'"></i>').join('');
+    const rows=Array.from({length:mx},(_,i)=>i+1).map(k=>{ const C=CLUB_LV[k], st=k<=L?laTag(k===L?'NOW':'BUILT','good'):k===L+1?laTag('NEXT','warn'):laTag('LOCKED','dim');
+      return laRow(k===sel,'data-mg="thlv" data-k="'+k+'"','<span class="laLvT">'+k+'</span>'+laNm(mgEsc(C.n.toUpperCase()),k<=L?'built':kPrice(C.cost))+'<span class="laIcs" data-xpl="'+xq('Opens: '+opens(k).toLowerCase()+'.')+'">'+ics(k)+'</span><span class="laEnd">'+st+'</span>'); }).join('');
+    const C=CLUB_LV[sel], why=sel===L+1?bldBlock(d,'club'):null, list=(sel<=L?thHave(sel):thBrings(sel));
+    const body='<div class="laOpens"><i class="laLbl">'+(sel<=L?'OPEN NOW':'OPENS')+'</i>'+list.map(x=>'<div class="laOpen" data-xpl="'+xq(x[4])+'"><i class="hic" data-ic="'+x[0]+'"></i><span>'+x[1]+'</span>'+(x[2]&&sel>L?'<em>NEW</em>':'')+'<b>'+x[3]+'</b></div>').join('')+'</div>';
+    const acts=sel<=L?'':sel===L+1?laBtn('UPGRADE · '+kPrice(C.cost),'data-mg="up" data-b="club"','pri',why):laBtn('LEVEL '+(L+1)+' FIRST','','','Level '+sel+' comes after level '+(sel-1)+'.');
+    const card=laCard({name:mgEsc(C.n.toUpperCase()),sub:'level '+sel+' of '+mx,big:sel<=L?'BUILT':kPrice(C.cost),bigC:sel<=L?'var(--good)':sel===L+1&&b<C.cost?'var(--bad)':'',bigL:sel<=L?'':'BANK '+kMoney(b),body,acts});
+    return laPanes(laList({key:'club/Building',grid:'gBld',cols:['LEVEL','NAME','OPENS',''],rows}),card); }
+  // RECORDS: the club's, all time or this season -- a row each, who and what; the card the season: where you stand, won,
+  // drawn and lost, the goals, and the club's history
+  function laRecords(d){ const v=MGUI.laRec==='season'?'season':'all', R=d.rec||{}, S=d.season||1, sur=x=>mgEsc(surname(x.name));
+    const chips=laCh('laRec','all','ALL TIME',v==='all')+laCh('laRec','season','THIS SEASON',v==='season');
+    const row=(nm,who,val,sub,said,yet)=>'<div class="mgRow laRow laRec" data-xpl="'+xq(who?said:'Set '+yet+'.')+'">'+laNm(nm)+laNm(who||'–',sub||'')+'<span class="laAmt">'+(who&&val!=null?val:'–')+'</span></div>', ts='this season’s first ';
+    let rows='';
+    if(v==='all'){ const bw=R.bw;
+      rows=row('Most goals',R.gl&&sur(R.gl),R.gl&&R.gl.n,'',R.gl&&'Most goals for the club: '+R.gl.name+', '+R.gl.n+'.','with your first goal')
+        +row('Most games',R.ap&&sur(R.ap),R.ap&&R.ap.n,'',R.ap&&'Most games for the club: '+R.ap.name+', '+R.ap.n+'.','after your first game')
+        +row('Biggest win',bw&&'v '+mgEsc(bw.opp),bw&&bw.gf+'–'+bw.ga,bw&&'season '+bw.s,bw&&'The biggest win: '+bw.gf+'–'+bw.ga+' v '+bw.opp+' (season '+bw.s+').','with your first win')
+        +row('Best crowd',R.bc&&'v '+mgEsc(mgNameOf(d,R.bc.opp)),R.bc&&R.bc.att.toLocaleString(),R.bc&&'season '+R.bc.s,R.bc&&'The best crowd: '+R.bc.att.toLocaleString()+' v '+mgNameOf(d,R.bc.opp)+' (season '+R.bc.s+').','after your first home game')
+        +row('Record signing',R.fp&&sur(R.fp),R.fp&&kPrice(R.fp.fee),'',R.fp&&'The record signing: '+R.fp.name+', '+money(R.fp.fee)+'.','with your first fee paid')
+        +row('Record sale',R.fs&&sur(R.fs),R.fs&&kPrice(R.fs.fee),'',R.fs&&'The record sale: '+R.fs.name+', '+money(R.fs.fee)+'.','with your first fee taken')
+        +row('Youngest',R.yd&&sur(R.yd),R.yd&&R.yd.age,R.yd&&'season '+R.yd.s,R.yd&&'The youngest to play for the club: '+R.yd.name+', '+R.yd.age+' (season '+R.yd.s+').','after your first game')
+        +row('Youngest scorer',R.ys&&sur(R.ys),R.ys&&R.ys.age,R.ys&&'season '+R.ys.s,R.ys&&'The youngest to score for the club: '+R.ys.name+', '+R.ys.age+' (season '+R.ys.s+').','with your first goal'); }
+    else { const top=k=>d.roster.filter(p=>(p[k]||0)>0).sort((a,b)=>(b[k]||0)-(a[k]||0))[0], gl=top('goals'), ap=top('apps'), as=top('as');
+      const L=d.lg&&d.lg[d.tier]; let bw=null; if(L) L.fx.forEach(day=>{ const m=day.find(x=>(x[0]===d.clubId||x[1]===d.clubId)&&x[2]!=null); if(!m) return; const h=m[0]===d.clubId, gf=h?m[2]:m[3], ga=h?m[3]:m[2]; if(gf>ga&&(!bw||gf-ga>bw.gf-bw.ga||(gf-ga===bw.gf-bw.ga&&gf>bw.gf))) bw={gf,ga,opp:h?m[1]:m[0]}; });
+      const bc=(d.gateLog||[]).filter(g=>g.s===S).sort((a,b)=>b.att-a.att)[0], fp=(d.bidLog||[]).filter(e=>e.season===S&&e.out==='signed').sort((a,b)=>b.fee-a.fee)[0];
+      rows=row('Most goals',gl&&sur(gl),gl&&gl.goals,'',gl&&'Most goals this season: '+gl.name+', '+gl.goals+'.','with '+ts+'goal')
+        +row('Most assists',as&&sur(as),as&&as.as,'',as&&'Most assists this season: '+as.name+', '+as.as+'.','with '+ts+'assist')
+        +row('Most games',ap&&sur(ap),ap&&ap.apps,'',ap&&'Most games this season: '+ap.name+', '+ap.apps+'.','after '+ts+'game')
+        +row('Biggest win',bw&&'v '+mgEsc(mgNameOf(d,bw.opp)),bw&&bw.gf+'–'+bw.ga,'',bw&&'The biggest win this season: '+bw.gf+'–'+bw.ga+' v '+mgNameOf(d,bw.opp)+'.','with '+ts+'win')
+        +row('Best crowd',bc&&'v '+mgEsc(mgNameOf(d,bc.opp)),bc&&bc.att.toLocaleString(),'',bc&&'The best crowd this season: '+bc.att.toLocaleString()+' v '+mgNameOf(d,bc.opp)+'.','after '+ts+'home game')
+        +row('Top signing',fp&&mgEsc(surname(fp.name)),fp&&kPrice(fp.fee),'',fp&&'The top signing this season: '+fp.name+', '+money(fp.fee)+'.','with '+ts+'fee paid'); }
+    return laPanes(laList({chips,key:'club/Records/'+v,grid:'gRec',cols:['RECORD','WHO','<b>WHAT</b>'],rows}),laSeasonCard(d)); }
+  function laSeasonCard(d){ const M=d.manager, T=d.lg&&d.lg[d.tier]?mgTable(d,d.tier):[], r=T.find(x=>x.id===d.clubId)||{}, pos=d.md>0?mgPos(d):0, H=M.history||[];
+    const body=laBoxes(laBox('WON',r.w||0,'var(--good)'),laBox('DRAWN',r.d||0),laBox('LOST',r.l||0,'var(--bad)'))
+      +laBoxes(laBox('GOALS',(r.gf||0)+'–'+(r.ga||0)),laBox('POINTS',r.pts||0),laBox('PLAYED',(r.p||0)+'/'+MG_MD))
+      +laBoxes(laBox('SEASONS',String(H.length+(d.phase==='review'?0:1))),laBox('PROMOTIONS',String(M.promotions||0)),laBox('TITLES',String(M.titles||0)));
+    const acts=laBtn('LEAGUE TABLE','data-mg="lago" data-b="fixtures" data-t="League"','pri')+laBtn('FIXTURES','data-mg="lago" data-b="fixtures" data-t="Fixtures"');
+    return laCard({name:'SEASON '+(d.season||1),sub:MG_LEAGUE[d.tier].toLowerCase(),big:pos?ordinal(pos):'–',bigL:pos?'PLACE':'NO GAMES YET',body,acts}); }
+  // the gate's record: the last home games (the Stadium's TICKETS) and the best crowd (RECORDS)
+  function laGateLog(d,mine){ const G=d.lastGate; if(!G) return; let tv=0; try{ tv=tvAud(d,mine); }catch(e){}
+    d.gateLog=[{s:G.s, w:d.wkN||0, md:mine.competition&&mine.competition!=='league'?null:(d.md||0), opp:G.opp, comp:G.comp, derby:G.derby, att:G.att, cap:G.cap, gate:G.gate, tv}].concat(d.gateLog||[]).slice(0,12);
+    d.rec=d.rec||{}; if(!d.rec.bc||G.att>d.rec.bc.att) d.rec.bc={att:G.att, opp:G.opp, s:G.s}; }
+  // the men's moods, a week at a time (MOOD's last six weeks)
+  function laMoodWeek(d){ for(const p of d.roster||[]) p.mh=(p.mh||[]).concat([Math.round((p.mor??MOR0)*10)/10]).slice(-6); }
   // ---- scouting ----
   function mgReportsTab(d){ const K=d.kn||{}, L=Object.keys(K).filter(id=>K[id]>=1).map(Number).map(id=>mgFind(d,id)).filter(f=>f&&!f.mine&&!f.youth).sort((a,b)=>b.p.ovr-a.p.ovr);
     const f=MGUI.sel&&L.find(x=>x.p.id===MGUI.sel), card=f?mgCard(d,MGUI.sel,f.free?'free':'buy'):'';   // (v258: him in short, as on the market)
@@ -27349,7 +27963,8 @@
   // the season review, the news or the fixtures. (see THE CAREER BAR ON THE PAGES)
   const BAR_BLDGS=new Set(['club','train','squad','market','stadium','physio','scouting','academy','decor']);
   function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; curBldg=id; document.getElementById('careerHub').classList.toggle('barUp',BAR_BLDGS.has(id)); statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
-    Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,ntier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now'});   // (the Search's filters stay as you left them; none of its drop-downs open)
+    Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,ntier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now',laRole:'ALL',part:null,spSel:null,spO:null,spEnd:null,offI:0});   // (the Search's filters stay as you left them; none of its drop-downs open)
+    laTab(id);   // (v353: a tab of before layout A, as it is now)
     document.getElementById('bpTitle').innerHTML=b.title;
     if(b.tabs&&!curTab[id]) curTab[id]=b.tabs[0];
     document.getElementById('bldgPanel').classList.add('show'); paintBuilding(true); }
@@ -27363,13 +27978,15 @@
     const over=()=>T.scrollWidth>T.clientWidth+1; if(!over()) return; T.classList.add('tight'); if(!over()) return;
     for(const b of T.children){ const x=TAB_SHORT[b.dataset.tab]; if(x) b.textContent=x; } }
   addEventListener('resize',()=>{ if(curBldg) bpTabsFit(); });
-  function paintBuilding(top){ const id=curBldg, b=MG_BLDGS[id]; if(!b) return; if(b.tabs&&!b.tabs.includes(curTab[id])) curTab[id]=b.tabs[0]; const t=b.tabs?curTab[id]:null;   // (a tab that's gone: the first)
+  function paintBuilding(top){ const id=curBldg, b=MG_BLDGS[id]; if(!b) return; laTab(id); if(b.tabs&&!b.tabs.includes(curTab[id])) curTab[id]=b.tabs[0]; const t=b.tabs?curTab[id]:null;   // (a tab that's gone: the first)
     if(!(id==='plan'&&t==='Team sheet')) benchHold=false;   // (v323: off the team sheet, the bench sorts again)
     { const D=CAREER&&CAREER.data; if(D&&id==='news'&&D.news&&D.news.length) D.newsSeen=newsKey(D.news[0]); }   // (v244: the hub's news box, read)
     if(id==='stadium'&&CAREER&&CAREER.data) document.getElementById('bpTitle').textContent=groundName(CAREER.data).toUpperCase();   // (the stadium's door opens on its name)
     if(BAR_BLDGS.has(id)&&CAREER&&CAREER.data) hubBar(CAREER.data);   // (v352: the top bar over the page, as the page spends)
     const D=CAREER&&CAREER.data, off=D&&((BLD_LV[id]&&!lvOf(D,id))||(id==='decor'&&lvOf(D,'club')<DECOR_CL));
-    const tabN=x=>id==='market'&&x==='Offers'&&D?(lvOf(D,'market')?laterLeft(D).length:0):0;   // (v309: the papers put down, counted on OFFERS)
+    const tabN=x=>D&&!off&&LA_BLDGS.has(id)?laBadge(D,id,x):0;   // (v353: what's waiting on you there, a red badge -- v309-v352 the papers put down, counted on OFFERS)
+    { const P=document.getElementById('bldgPanel'), ch=document.getElementById('bpChip'), la=LA_BLDGS.has(id), c=la&&D?laChip(D,id):null; P.classList.toggle('laOn',la);   // (v353: layout A's page, as wide as the bar; its chip by the title)
+      if(ch){ ch.className=c?'on'+(c[1]?' '+c[1]:''):''; ch.textContent=c?c[0]:''; } }
     document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'"'+(tabN(x)?' data-n="'+tabN(x)+'"':'')+'>'+x+'</button>').join('')
       :'';   // (v274-v322 the clubhouse's BANK here, with no tabs: v323 in its level panel)   // (v274: the clubhouse's head, the bank top right)
     bpTabsFit();
@@ -27392,17 +28009,17 @@
     if(BLD_LV[id]&&!lvOf(d,id)) return mgBuildBody(d,id);                                         // (not up yet: what it'd cost, or what it needs)
     if(id==='decor'&&lvOf(d,'club')<DECOR_CL) return mgDecorLocked(d);
     const t=b.tabs?(b.tabs.includes(curTab[id])?curTab[id]:b.tabs[0]):null;   // (a tab that's gone -- v116's Subs, Concessions -- the first)
-    if(id==='club') h+=t==='Club overview'?mgClubTab(d):t==='Fans'?flTab(d,'f'):t==='Global presence'?flTab(d,'p'):t==='Loyalty'?flTab(d,'l'):mgTownHall(d);   // (v323: its tabs; v263-v322 one page, THE CLUB the hub's)
+    if(id==='club') h+=t==='Building'?laBuilding(d):t==='Records'?laRecords(d):laClub(d);   // (v353: layout A; v323-v352 the Clubhouse, Club overview, Fans, Global presence, Loyalty)   // (v323: its tabs; v263-v322 one page, THE CLUB the hub's)
     else if(id==='news') h+=mgHeadlinesTab(d);
     else if(id==='fixtures') h+=t==='League'?mgTablesTab(d):mgFixturesTab(d);   // (v253: the League's box holds its scorers and last results; the Fixtures' its cups)
     else if(id==='plan') h+=t==='Tactics'?mgInsTab(d):mgSheetTab(d);   // (v311: the team sheet and the instructions)   // (v274: GAMEPLAN, Training's before; v285: two tabs, three columns each)
     else if(id==='train') h+=mgStaffTab(d);   // (v269: Staff its tab again; v274: the pitch and the coaches; v285: the coaches alone)
-    else if(id==='squad') h+=t==='Contracts'?mgSquadTab(d):mgSquadMood(d);   // (v269; v274: its Contracts, Finances' before)
+    else if(id==='squad') h+=t==='Contracts'?laContracts(d):laMood(d);   // (v353: layout A)   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=mgPhysioBody(d);
-    else if(id==='market') h+=t==='Free agents'?mgFreeTab(d):t==='Offers'?mgOffersTab(d):t==='Selling'?mgSellingTab(d):t==='Bids'?mgBidsTab(d):mgSearchTab(d);
+    else if(id==='market') h+=t==='Bids'?laBids(d):t==='Sell'?laSell(d):laBuy(d);   // (v353: layout A)
     else if(id==='scouting') h+=t==='Assignments'?mgAssignTab(d):t==='Network'?mgNetworkTab(d):mgReportsTab(d);
     else if(id==='academy') h+=t==='Facilities'?mgFacilitiesTab(d):t==='Coach'?mgStaffTab(d,true):mgProspectsTab(d);
-    else if(id==='stadium') h+=renderStadiumTab(d,t);
+    else if(id==='stadium'){ if(stadNote){ MGUI.msg=stadNote; MGUI.msgCol='var(--warn)'; stadNote=''; } h+=t==='Tickets'?laTickets(d):t==='Sponsors'?laSponsors(d):laGround(d); }   // (v353: layout A; its word, if it has one, the toast along the foot)
     else if(id==='review') h+=mgReviewBody(d);
     else if(id==='decor') h+=mgDecorTab(d,t)+((d.deco||[]).length?'<button class="mgBtn bpPin" data-hub="move">MOVE THEM</button>':'');   // (v244: moving them, here now)
     return h; }
@@ -27424,7 +28041,8 @@
       case 'papers': pileShow(d,true); return;
       case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
       case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
-      case 'sel': MGUI.sel=(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2; if(MGUI.sel&&(curBldg==='squad'&&curTab.squad==='Contracts'||curBldg==='market'&&/^(Search|Free agents|Selling)$/.test(curTab.market)||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; else if(MGUI.sel&&curBldg==='squad') mgSide='mind'; break;   // (v252: the squad's man, in short; v269: on the SQUAD page, how he feels)
+      case 'sel': { const la=curBldg==='market'||curBldg==='squad'; MGUI.sel=la?pid:(MGUI.sel===pid?null:pid); MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.years=2;   // (v353: layout A's lists -- a tap picks him, in short; v252-v352 a tap again let him go)
+        if(MGUI.sel&&(la||curBldg==='scouting'&&curTab.scouting==='Reports'||curBldg==='academy'&&curTab.academy==='Prospects')) mgSide='sum'; break; }
       case 'talkopen': if(!talksLeft(d)&&talkCan(d,d.roster.find(x=>x.id===pid)||{},'captain')){ say('No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'); break; } MGUI.talkOpen=pid; mgSide='mind'; break;   // (v285: PLAYER TALKS, from his card -- v152-v284 TALK TO HIM, one kind)
       case 'talkx': MGUI.talkOpen=null; break;
       case 'talkdo': { const p=d.roster.find(x=>x.id===pid); if(!p) break; const r=mgTalkDo(d,p,ds.k); if(r.err){ say(r.err); break; }
@@ -27477,7 +28095,7 @@
       case 'reject': { const msg=mgRejectOffer(d,+ds.oid); if(msg) say(msg); break; }   // (v156: HE HEARS OF IT)
       case 'promote': { const err=mgPromoteYouth(d,pid); say(err||'Promoted to the first team.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
       case 'ryouth': mgReleaseYouth(d,pid); MGUI.sel=null; break;
-      case 'filt': MGUI[ds.k]=ds.k==='tier'&&ds.v==='cl'?'cl':ds.k==='tier'||ds.k==='ntier'?+ds.v:ds.v; if(ds.k==='mpos') MGUI.arch='ALL'; if(ds.k==='tier') MGUI.mclub='ALL'; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); if(ds.k==='fxc'||ds.k==='ntier') fitForget(':'+curBldg+'/'+curTab[curBldg]);   // (v253: a new competition or division, its first page)   // (v274: the Champions Cup a division; a new position, its types from none)
+      case 'filt': MGUI[ds.k]=ds.k==='tier'&&ds.v==='cl'?'cl':ds.k==='tier'||ds.k==='ntier'?+ds.v:ds.v; if(ds.k==='mpos') MGUI.arch='ALL'; if(ds.k==='tier') MGUI.mclub='ALL'; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); fitForget('LA:'+curBldg+'/'); if(ds.k==='fxc'||ds.k==='ntier') fitForget(':'+curBldg+'/'+curTab[curBldg]);   // (v253: a new competition or division, its first page)   // (v274: the Champions Cup a division; a new position, its types from none)
         if(ds.k==='arch'&&STYLES[ds.v]) MGUI.mpos=STYLES[ds.v].sub;                                    // (a type is a position's)
         if(ds.k==='mpos'&&ds.v!=='ALL'&&STYLES[MGUI.arch]&&STYLES[MGUI.arch].sub!==ds.v) MGUI.arch='ALL';   // (a position: only its own types)
         if(ds.k==='mpos'&&ds.v==='GK') MGUI.arch='ALL';
@@ -27490,10 +28108,17 @@
         const why=p.hometown?HOME_MSG:p.loan?'He’s on loan: he isn’t yours to sell.':!lvOf(d,'market')?'No selling yet: your phone rings on the first day of pre-season.':null;
         if(why){ say(why,'var(--warn)'); break; }
         curTab.market='Selling'; MGUI.sel=p.id; mgSide='sum'; openBuilding('market'); return; }
-      case 'sqback': mgSide='sum'; break;   // (v252: his card's ◀, back to him in short)
+      case 'sqback': mgSide='sum'; break;
+      // (v353) LAYOUT A: a chip, a row, a tile (la: what's picked or shown, MGUI[k]), a button to another page's tab (lago), START HIM
+      case 'la': { const k=ds.k; if(!k) break; const v=ds.v; MGUI[k]=v==null||v===''?null:/^-?\d+(\.\d+)?$/.test(v)?+v:v;
+        if(/^la(Role|Free|Bids|Sell|Mood|Deal|Rec|Sp)$/.test(k)){ MGUI.sel=null; MGUI.drop=null; MGUI.offI=0; fitForget('LA:'+curBldg+'/'); }
+        if(/^la(SellS|DealS)$/.test(k)) fitForget('LA:'+curBldg+'/');
+        if(k==='spSel'){ MGUI.spO=null; MGUI.spEnd=null; } break; }
+      case 'lago': if(MG_BLDGS[ds.b]){ curTab[ds.b]=ds.t; openBuilding(ds.b); } return;
+      case 'lastart': { const r=laStart(d,pid); say(r[0],r[1]?'var(--good)':'var(--bad)'); break; }   // (v252: his card's ◀, back to him in short)
       case 'thlv': MGUI.thLv=+ds.k; break;   // (v274: the clubhouse's level picked: what it has, or would unlock)
       case 'goclub': curTab.club='Clubhouse'; openBuilding('club'); return;
-      case 'cltab': if(MG_BLDGS.club.tabs.includes(ds.t)){ curTab.club=ds.t; paintBuilding(true); } return;   // (v323: a row of the club overview, to its tab)
+      case 'cltab': if(LA_OLD[ds.t]||MG_BLDGS.club.tabs.includes(ds.t)){ curTab.club=ds.t; laTab('club'); paintBuilding(true); } return;   // (v323: a row of the club overview, to its tab)
       case 'flrg': MGUI.flRg=ds.r; break;   // (v323: the fans' graphs' range)
       case 'goto': if(MG_BLDGS[ds.b]) openBuilding(ds.b); return;   // (v172: a tile on the Clubhouse's campus strip)
       case 'dbuy': case 'dout': { const err=placeStart(d,ds.id,a==='dbuy'); if(err) say(err,'var(--bad)'); else return; break; }

@@ -653,6 +653,30 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE CLUB PAGES REMADE (v353).** Transfers, the Stadium, the Squad and the Clubhouse share one layout now: the
+  page's name with a chip beside it (the window's weeks, the ground's level and seats, the squad and its wages, the
+  clubhouse's level), the tabs worded at the top right with a red count on any that wants you, a list on the left and
+  the thing picked in a card on the right. Less to read: the card says what matters and a tap on its head opens the rest.
+  - **Transfers: BUY, BIDS, SELL.** BUY is the old Search and Free agents in one: ALL, GK, DEF, MID, ATT or FREE AGENTS,
+    the division and the sort, and the man picked with his range (his potential once scouted), his six, the asking price
+    and wage, MAKE A BID and SCOUT. BIDS has the bids out now and every bid this season, with each club's answer. SELL
+    is Offers and Selling in one: an offer shown against his worth, ACCEPT or NO (tap through when there are several), or
+    PUT UP FOR SALE and SET A PRICE.
+  - **Stadium: GROUND, TICKETS, SPONSORS.** GROUND draws the ground from above; tap a stand, corner or ad board for what
+    it adds and BUILD, with the level's parts and LEVEL UP under it. TICKETS: the price with − and +, the crowd and the
+    gate it would bring at the next home game, five prices round it to compare (tap one to set it), and the home games
+    with their crowds. SPONSORS lists every place a sponsor can go, taken or open: the sponsor's badge, what it
+    brings a week, and NEW when a rival has made an offer. A deal's card says how it pays and, for a bonus, where you
+    stand now; END EARLY says what ending it costs (hold it for how that's worked out).
+  - **Squad: MOOD, CONTRACTS.** MOOD puts the unhappiest first with why; his card shows his last six weeks, TALK (the
+    captain's word when your talks are spent) and START HIM. ROOM, with the team's mood beside it, shows the dressing
+    room. CONTRACTS puts the soonest to end first: what he's on, what he wants, the length, RENEW, OFFER LESS or CUT.
+    BUY lists the men of the division you pick; there's no menu of single clubs now.
+  - **Clubhouse: CLUB, BUILDING, RECORDS.** CLUB has four tiles, the bank, fans, loyalty and global presence, each with
+    its line this season; tap one to see what moved it. BUILDING has the clubhouse's levels, each with the icons of
+    what it opens (green for what's new); tap one for the list in words and UPGRADE. RECORDS
+    keeps the club's records, all time or this season, beside the season so far; tap one for the full line, or for
+    when it will be set.
 - **THE CAREER HUB, TIDIED, AND ITS BAR ON THE PAGES (v352).**
   - **The bar across the top** has the club's name with its league and place under it, the week, then four coins: the
     club's money, the fans (an arrow when they're on the move), loyalty and global presence, then MENU. Tap the money
@@ -4873,6 +4897,49 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v353: layout A on Transfers, the Stadium, the Squad and the Clubhouse.** The la* module (before scouting) draws the
+  four pages: MG_BLDGS tabs club ['Club','Building','Records'], market ['Buy','Bids','Sell'], stadium ['Ground',
+  'Tickets','Sponsors'] (squad's Mood and Contracts as before). LA_OLD maps the old names (laTab, from openBuilding,
+  paintBuilding and cltab): Search and Free agents to Buy (MGUI.laFree), Offers and Selling to Sell (Offers sets
+  MGUI.laSell 'off'), Ticket to Tickets, Stands to Ground, Clubhouse to Building, Club overview, Fans, Loyalty and Global
+  presence to Club (LA_CLK picks the tile, MGUI.clK). The head gains #bpChip (laChip: the window's weeks, the ground's
+  level and seats, the squad's size and wages, the clubhouse's level); a tab's red count (data-n) is laBadge (Bids: the
+  answers waiting; Sell: live offers and papers put down; Sponsors: offers; Contracts: men asking). #bldgPanel.laOn has
+  the bar's 12 px gutters. The body: laPanes, .laPg a grid of minmax(0,1fr) and clamp(250px,36vw,300px): the list (laList:
+  .laTop with the chips .laChip and a right-hand note or menus .laDrop, .laCols, then .plPane.laScroll keyed
+  'LA:<bldg>/<key>' for plFoot's N MORE) and the card (laCard: .laHd, whose data-mside opens mgCard's sides as before,
+  the body of .laBox wells, .laActs of .laBtn; a button that can't be used is disabled with its reason as data-xpl).
+  mgAct: 'sel' on market and squad picks without toggling, mgSide 'sum'; 'la' sets MGUI[k] (a number when it looks like
+  one; a list's filter clears sel, drop and offI and fitForget's its scroll); 'lago' opens another page's tab; 'lastart'
+  (laStart: into the nine for the weakest man of his line, the keeper for a keeper). laAuto picks the first row when
+  nobody in the list is picked. Renderers: laBuy and laBuyCard (mkDivIds, mkSorted; POT on the bar at knOf 2), laBids and
+  laBidCard (OUT NOW, THIS SEASON from bidLog), laSell and laSellCard (laOffers; offI cycles a man's offers; ACCEPT and
+  NO, no counter-offer), laMood and laMoodCard (p.mh, the last five weeks and now; laMoodWeek, on Mondays before morWeek, keeps six; MGUI.laMood 'room' shows sqRoom, a man tapped there going back to 'all'; with no talks left, CAPTAIN'S WORD in TALK's place when talkCan allows it),
+  laContracts and laDealCard (LA_DEALS sorts; laWksLeft), laGround (a grid of .laSt stands and corners, .laAds strips
+  an/as and .laPitch; MGUI.part; the .laPart card and the .laLv level card with LEVEL UP), laTickets (MGUI.tkSec; TICKET PRICE
+  only when there are no section chips; the price stepper; laFore's five prices as bars, data-stad="seatset" sets one; laNextHome and d.gateLog's games, NEXT
+  under the week in .laW),
+  laSponsors and laSpCard (laSpPlaces: the boards two a stand, the shirt, the stands and the ground's name, locked
+  ones with what opens them, and any place with a deal or an offer though spAvail says no; a row's PAYS is
+  kPrice(spWeekExp), its sponsor the spChip alone (.laSp b hidden), TERMS one tag, 'N NEW' before the risk; .laOff is
+  badge, spAmtTxt and risk; a taken place with offers shows a .laLine of its terms and end above them; PAYS adds
+  dealNowTxt; END EARLY and PAY carry the SP_BREAK sum as data-xpl), laClub (LA_CLT's four tiles, laSpark of the season's flLog points before now and now;
+  WHAT MOVED from flLog's events, or the week's money from d.wl and d.wlPrev), laBuilding (CLUB_LV's rows, MGUI.thLv; the level as a number in .laLvT; OPENS as .laIcs, the .hic
+  icons of thBrings, or thHave at level 1, .new green, the names as data-xpl)
+  and laRecords with laSeasonCard (d.rec, ALL TIME or THIS SEASON; each row's data-xpl the full line, or 'Set after your first game.' and the like). laCard's .laBig takes .rng (22 px) for a range. RENEW's wage is kPrice'd. Fit: the @media (max-height:380px)
+  block (667x375 included) tightens rows and boxes; at max-width:700px .gSp is minmax(0,1.2fr) minmax(0,.8fr) 70px 62px,
+  .laWho b 16 px and its sub two lines; .laPr's names wrap. Lists and short cards keep trendHtml's arrow by the rating; a man scouted once shows POT NOT SCOUTED (data-xpl potNo), the six's ? sixNo. Data: gateNote calls laGateLog (d.gateLog, the last
+  12 home gates {s, w, md, opp, comp, derby, att, cap, gate, tv}; d.rec.bc the best crowd); flPoint keeps the budget as
+  its sixth value. A stadium action's stadNote shows as the page's toast (MGUI.msg), applyStadium clearing it first. No
+  save change (no m353): p.mh and d.gateLog fill in as weeks pass. The old renderers (mgSearchTab, mgSellingTab,
+  mgClubTab, flTab, renderStadiumTab and the rest) stay for the man's full card and the tests that call them.
+  Tests: classic-ui, manager-career, -contracts, -events, -explain, -firstweek, -hub, -injury, -later, -market, -money,
+  -morale, -pages, -ratings, -select, -signed, -signing, -squad, -staff, -stands, -story, -talks, -tickets, -touch,
+  -transfers and classic-tactics read layout A's rows, chips and cards (by data-pid, data-k and data-v) where they read the old lists, wells
+  and tabs; checks of parts the pages no longer have are gone. classic-ui adds a fit pass (nothing out of its box, no
+  word cut) over every layout A page at 844x390, 844x340, 667x375 and 640x360. manager-injury checks each injury's news
+  line as it's written (mgNews keeps 90); manager-signed lets the men not taken sort by rating (benchSort) after a
+  signing, the nine and the five subs as they were.
 - **v352: the hub as F4 of the remake's mockups; the career bar on the money pages.** #careerHub's grid: the top bar
   across all twelve columns (36 px), the nav and the campus (cam) under it, and under the campus the next game (.chNext,
   nxt) and #chBottom (btn, 58 px, the week's button stretched to it). .chTop holds the crest, #chClub and #chSub

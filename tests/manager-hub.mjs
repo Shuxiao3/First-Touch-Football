@@ -5,8 +5,9 @@
 // one UNLOCKS, ticked. What's waiting on you counted on the rail (deals ending and men asking, your nine's keeper and
 // its hurt and tired, sponsors' offers, bids for your men and answers to yours), and what has a deadline inside two
 // weeks said on the campus, four at most and the rest a tap away. A deal running out said at the season's start too. On
-// a copy the test can reach. (v263: the clubhouse a town hall, what the next unlocks and UPGRADE; the deals and the
-// sponsors' offers counted on the STADIUM (v274; FINANCES v263-v273), and the campus's lines send you there.)
+// a copy the test can reach. (v263: the clubhouse a town hall, what the next unlocks and UPGRADE -- v353, layout A, the
+// Clubhouse's BUILDING tab, a level a row, the one picked on its card; the deals and the sponsors' offers counted on the
+// STADIUM (v274; FINANCES v263-v273), and the campus's lines send you there.)
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -55,15 +56,17 @@ ok(r.lv === 2 && r.s.chips === 'LEVEL 2 OF 4 · NEEDS CLUBHOUSE' && r.s.nodes.jo
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.s.nodes.join(', ') + ', the clubhouse on the way (' + r.s.go + ')');
 R = await rail();
 ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === '', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse\'s button still plain (v262)');
-r = await K(`(()=>{ const d=CAREER.data; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v274: the next level tapped: what it'd unlock, and UPGRADE)
-  const btn=()=>{ const e=B.querySelector('.bpR [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; };
-  const rows=[...B.querySelectorAll('.thRow')].map(e=>e.querySelector('span').textContent+(e.querySelector('em')?' NEW':'')+':'+e.querySelector('b').textContent).join(' / '), well=(B.querySelector('.thWell')||{}).textContent||'';
-  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=btn(); d.budget=100000; paintBuilding(); const short=btn(), why=(B.querySelector('.bpR [data-mg="up"]')||{dataset:{}}).dataset.xpl||'';
-  const others=[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"]')].filter(e=>e.dataset.b!=='club').length; d.budget=b0; hideBldg();
-  return { up, short, why, rows, well, others }; })()`);   // (v263: the clubhouse a town hall -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
+r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v353, layout A: the Clubhouse's BUILDING tab, its levels a row each, the next one picked: what it opens, and UPGRADE)
+  const card=()=>B.querySelector('.laR .laCard'), btn=()=>{ const e=card()&&card().querySelector('.laActs [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; }, tx=s=>((card()&&card().querySelector(s))||{}).textContent||'';
+  const rows=[...card().querySelectorAll('.laOpens .laOpen')].map(e=>e.querySelector('span').textContent+(e.querySelector('em')?' NEW':'')+':'+e.querySelector('b').textContent).join(' / ');
+  const head=tx('.laWho > b')+' · '+tx('.laWho > i')+' · '+tx('.laOpens .laLbl'), lit=[...B.querySelectorAll('.laRows .laRow.on')].map(e=>e.dataset.mg+':'+e.dataset.k).join(), mx=CLUB_LV.length-1;
+  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=btn(); d.budget=100000; paintBuilding(); const short=btn(), why=((card()&&card().querySelector('[data-mg="up"]'))||{dataset:{}}).dataset.xpl||'', big=tx('.laBig > b')+' · '+tx('.laBig > i');
+  const others=[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"]')].filter(e=>e.dataset.b!=='club').length, tab=(document.querySelector('#bldgPanel .bpTab.on')||{}).textContent||''; d.budget=b0; hideBldg();
+  return { tab, lit, head, mx, up, short, why, big, rows, others }; })()`);   // (v263-v352: the clubhouse a town hall, its well LEVEL 3 WOULD UNLOCK -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
 info('the clubhouse: ' + JSON.stringify(r));
-ok(r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.well === 'LEVEL 3 WOULD UNLOCKTHE CLUBHOUSE' && /ACADEMY NEW:LEVEL 1/.test(r.rows) && /DECORATIONS NEW/.test(r.rows) && !r.others,
-  'the clubhouse at the cabin, a town hall: what clubhouse 3 unlocks (' + r.rows + '), UPGRADE and its price ($2M), not to be tapped while it\'s more than you have; no other building\'s upgrade on it');
+ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'THE CLUBHOUSE · level 3 of ' + r.mx + ' · OPENS' && /ACADEMY NEW:LEVEL 1/.test(r.rows) && /DECORATIONS NEW/.test(r.rows)
+   && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && /^\$2M · BANK \$/.test(r.big) && !r.others,
+  'the clubhouse at the cabin, its BUILDING tab (v353, layout A): level 3 picked, what it opens on its card (' + r.rows + '), UPGRADE and its price ($2M, the bank under it: ' + r.big + '), not to be tapped while it\'s more than you have; no other building\'s upgrade on it');
 
 // --- WHAT'S WAITING ON YOU -----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).find(k=>k.tier===d.tier), xi=mgStarters(d);

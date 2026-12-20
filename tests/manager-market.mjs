@@ -41,10 +41,10 @@ r = await K(`(()=>{ const d=CAREER.data, p=d.roster.slice().sort((a,b)=>mgValue(
 ok(r.capped <= 2 * r.v + 100 && r.half > r.capped && r.all, 'releasing a cheap man on a long, dear deal: $' + r.capped.toLocaleString() + ' -- twice his worth ($' + r.v.toLocaleString() + '), not half his deal ($' + r.half.toLocaleString() + '); nobody of yours costs more than twice his worth to let go');
 
 // --- A BID IN A TAP, OR TYPED ---------------------------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data; d.budget=50e6; MGUI.sel=null; curTab.market='Search'; openBuilding('market'); paintBuilding(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.budget=50e6; MGUI.sel=null; curTab.market='Buy'; openBuilding('market'); paintBuilding(); return 1; })()`);
 await page.waitForTimeout(150);
-await page.click('#bpBody .mgList .mgRow >> nth=0'); await page.waitForTimeout(100);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(80); }   // (his card turned over: his deal)
+await page.click('#bpBody .laRow >> nth=0'); await page.waitForTimeout(100);
+await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(80);   // (v353: MAKE A BID on him in short -- his card turned over: his deal)
 r = await K(`(()=>{ const d=CAREER.data, f=mgFind(d,MGUI.sel); return { pid:f.p.id, ask:mgAsk(d,f.p,f.club) }; })()`);
 const pid = r.pid, ask = r.ask;
 const fee = () => K(`MGUI.bid&&MGUI.bid.pid===${pid}?MGUI.bid.fee:null`);
@@ -60,9 +60,10 @@ ok(quick.join() === 'HALF,3/4,THEIR PRICE,+10%' && got[0] === want[0] && got[1] 
   'a bid in a tap: HALF, 3/4, THEIR PRICE, +10% -- or any figure typed (2.5m: $' + (typed || 0).toLocaleString() + '; under half their price, half: $' + (tiny || 0).toLocaleString() + ') -- one tap, or a field, a figure and Enter');
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), p=c.players.find(x=>!mgWontCome(d,x)); const before=mgBuyActions(d,p,c,false); knUp(d,p,3,3); const after=mgBuyActions(d,p,c,true); return { before:/WORTH/.test(before), after:/WORTH/.test(after), v:mgValue(d,p), ask:mgAsk(d,p,c) }; })()`);
 ok(!r.before && r.after, 'once he\'s scouted, what he\'s worth ($' + r.v.toLocaleString() + ') beside what they ask ($' + r.ask.toLocaleString() + '): a dear price in red, a cheap one in green');
-await K(`(()=>{ const d=CAREER.data; MGUI.sel=d.roster[3].id; curTab.market='Selling'; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(80); }
-const lp = await K(`(()=>{ const d=CAREER.data; return mgValue(d,d.roster[3]); })()`);
+await page.click('#bldgPanel .bpTab:text-is("Sell")'); await page.waitForTimeout(120);
+const lp = await K(`(()=>{ const d=CAREER.data; return mgValue(d,d.roster[3]); })()`), lpid = await K('CAREER.data.roster[3].id');
+await page.click(`#bpBody .laRow[data-pid="${lpid}"]`); await page.waitForTimeout(80);
+await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(80);   // (v353: SET A PRICE on him in short)
 await page.click('#bpBody .mgQuick [data-mg="listset"][data-k="1.5"]'); await page.waitForTimeout(60);
 const l15 = await K('MGUI.list&&MGUI.list.price');
 await page.fill('#bpBody .mgAmtIn[data-amt="listset"]', '750k'); await page.press('#bpBody .mgAmtIn[data-amt="listset"]', 'Enter'); await page.waitForTimeout(80);

@@ -37,13 +37,15 @@ info('the deal side: ' + r.facts.join(' | '));
 ok(!r.nine && r.gone, 'a man to buy or sign shows nothing of what he\'d do for your nine -- unscouted, better or worse than yours, a free agent, or scouted (' + r.facts.length + ' cards)');
 // the deal side on the narrowest phone: on it, and no YOUR NINE
 await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(150);
-await K(`(()=>{ curTab.market='Search'; openBuilding('market'); paintBuilding(); return 1; })()`); await page.waitForTimeout(200);
-let over = 0, seen = 0;
-for(let i = 0; i < 4; i++){ const rows = page.locator('#bpBody .mgList .mgRow:visible'); if(i >= await rows.count()) break; await rows.nth(i).click(); await page.waitForTimeout(80);
-  if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(80); }
-  const f = await page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'); return { by: P.scrollHeight - P.clientHeight, nine: /YOUR NINE/.test(P.textContent) }; });
-  seen++; if(f.by > 1 || f.nine) over++; }
-ok(seen >= 3 && over === 0, 'on the narrowest phone (640x360) the deal side fits, and says nothing of your nine (' + seen + ' men)');
+await K(`(()=>{ curTab.market='Buy'; openBuilding('market'); paintBuilding(); return 1; })()`); await page.waitForTimeout(200);
+let over = 0, seen = 0; const fits = [];
+const fit = () => page.evaluate(() => { const P = document.querySelector('#bpBody .mgPaneR .mgPaneScroll'); return { by: P.scrollHeight - P.clientHeight, nine: /YOUR NINE/.test(P.textContent) }; });
+for(let i = 0; i < 4; i++){ const rows = page.locator('#bpBody .laRow:visible'); if(i >= await rows.count()) break; await rows.nth(i).click(); await page.waitForTimeout(80);
+  const s = await fit();   // (v353: him in short, MAKE A BID at its foot)
+  await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(80);
+  const f = await fit(); fits.push(s.by + '/' + f.by);
+  seen++; if(s.by > 1 || f.by > 1 || s.nine || f.nine) over++; }
+ok(seen >= 3 && over === 0, 'on the narrowest phone (640x360) him in short and the deal side fit, and say nothing of your nine (' + seen + ' men; over by ' + fits.join(', ') + ')');
 await page.setViewportSize({ width: 1100, height: 1000 }); await K(`(()=>{ hideBldg(); return 1; })()`);
 
 // --- HIS AGENT'S CUT ---------------------------------------------------------------------------------------------------------------

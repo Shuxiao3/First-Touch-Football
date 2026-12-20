@@ -46,10 +46,14 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 // --- A FREE AGENT, SIGNED ---------------------------------------------------------------------------------------------------------
 const fa = await K(`(()=>{ const d=CAREER.data, p=d.world.free.find(q=>!mgWontCome(d,q)&&q.role!=='GK'); knUp(d,p,3,3); curTab.market='Free agents'; openBuilding('market'); MGUI.sel=p.id; mgSide='deal'; paintBuilding(); return { id:p.id, name:p.name, fee:mgFreeAsk(d,p).fee }; })()`);
 await page.waitForTimeout(200);
-const lu0 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), a=lu.atk[2], b=lu.bench[lu.bench.length-1]; lu.atk[2]=b; lu.bench[lu.bench.length-1]=a; lu.def=careerMapDef(d); mgSave(d); return JSON.stringify([lu.gk,lu.atk,lu.bench]); })()`);   // (your own pick first: the last man on the bench in for a starter)
+const lu0 = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), a=lu.atk[2], b=lu.bench[lu.bench.length-1]; lu.atk[2]=b; lu.bench[lu.bench.length-1]=a; lu.def=careerMapDef(d); mgSave(d); return { xi:JSON.stringify([lu.gk,lu.atk,lu.def]), five:JSON.stringify(lu.bench.slice(0,BENCH_N)), rest:lu.bench.slice(BENCH_N) }; })()`);   // (your own pick first: the last man on the bench in for a starter)
 await page.tap('#bpBody [data-mg="signfree"]'); await page.waitForTimeout(300);
-const lu1 = await K(`(()=>{ const d=CAREER.data, lu=d.lineup, all=[lu.gk,...lu.atk,...lu.bench]; return { same:JSON.stringify([lu.gk,lu.atk,lu.bench.slice(0,-1)])===${JSON.stringify(lu0)}, last:lu.bench[lu.bench.length-1]===d.roster.length-1, once:new Set(all).size===all.length&&all.length===d.roster.length }; })()`);
-ok(lu1.same && lu1.last && lu1.once, 'your lineup as you set it: the signing leaves your nine and your bench be, and puts him at the end of the bench, once (it picked your whole nine again for you, and listed him twice)');
+// (v265: the men not taken are sorted best first whenever the side is read -- so he goes to the end of the bench, and from
+// there to his place among the men not taken by his rating: the end of the list only when he's the weakest of them)
+const lu1 = await K(`(()=>{ const d=CAREER.data, R=d.roster, lu=d.lineup, all=[lu.gk,...lu.atk,...lu.bench], me=R.length-1, rest=lu.bench.slice(BENCH_N), want=${JSON.stringify(lu0.rest)}.concat([me]).sort((a,b)=>R[b].ovr-R[a].ovr);
+  return { xi:JSON.stringify([lu.gk,lu.atk,lu.def])===${JSON.stringify(lu0.xi)}, five:JSON.stringify(lu.bench.slice(0,BENCH_N))===${JSON.stringify(lu0.five)}, rest:JSON.stringify(rest)===JSON.stringify(want), at:rest.indexOf(me)+1+'/'+rest.length,
+    him:R[me].id===${fa.id}, once:new Set(all).size===all.length&&all.length===R.length }; })()`);
+ok(lu1.xi && lu1.five && lu1.rest && lu1.him && lu1.once, 'your lineup as you set it: the signing leaves your nine and the five on your bench be, and puts him among the men not taken, once, in his place by his rating (v265: ' + lu1.at + ') (it picked your whole nine again for you, and listed him twice)');
 let v = await view();
 const me = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===${fa.id}); if(!p) return null; const lu=ensureLineup(d), bi=lu.bench.indexOf(d.roster.indexOf(p)), xi=mgStarters(d).includes(p);
   return { num:p.num, ovr:p.ovr, wage:money(p.wage)+'/wk', until:'to season '+p.until, pos:natPos(p), style:styleOf(p)?styleOf(p).name:'', age:p.age, where:xi?'nine':bi>=0&&bi<BENCH_N?'bench':'squad' }; })()`);

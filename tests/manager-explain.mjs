@@ -1,5 +1,5 @@
 // FOOTBALL CLASSIC, EVERY NUMBER EXPLAINED (v152): which way a man's going -- ▲ coming on, ▼ going back -- by his rating
-// on his card and in your lists, from his rating to the hundredth tick on tick (a man who comes on over a season shows ▲
+// on his card and in your lists (v353, layout A: his card in full a tap on him in short), from his rating to the hundredth tick on tick (a man who comes on over a season shows ▲
 // by his first month, nearly always, and almost never one who goes back); a word with him from his card (his mood and
 // why, TALK TO HIM -- v285: two talks a month, a way to put it picked, a second so soon a quarter of the lift -- and what he said); one figure for one thing (the papers' head and body give the same
 // team morale; a club's rating in the fixtures is the same all week, not its fitness on the day); his number named when
@@ -54,20 +54,27 @@ r = await K(`(()=>{ const keep=CAREER.data, d=JSON.parse(JSON.stringify(keep)); 
 info('a season, ' + r.n + ' men, ' + r.ticks + ' ticks: ' + r.up + ' came on (' + r.upA + ' ▲ at week ' + r.week + ', ' + r.upD + ' ▼); ' + r.a1 + ' ▲ at week ' + r.week + ' (' + r.a1back + ' went back); ' + r.d1 + ' ▼ (' + r.d1on + ' came on); an arrow on ' + r.shown + '% of men at a tick');
 ok(r.up >= 50 && r.upA >= 0.6 * r.up && r.upD <= 0.03 * r.up && r.a1back <= 0.05 * r.a1 && r.d1on <= 0.1 * r.d1 + 1 && r.shown <= 60,
   'a man who comes on over a season shows ▲ by his first month: ' + Math.round(100 * r.upA / r.up) + '% of the ' + r.up + ' at week ' + r.week + ' -- and of the ' + r.a1 + ' with ▲ then, ' + r.a1back + ' went back; arrows on ' + r.shown + '% of men at a time, not everyone');
-// on his card and in the squad's list, a tap says how fast and the coaches' word
-const pT = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); p.dv=0.4; p.ld=1.5; MGUI.sel=null; mgSide='rate'; curTab.squad='Contracts'; openBuilding('squad'); paintBuilding(); return p.id; })()`);
+// on his card and in the squad's list, a tap says how fast and the coaches' word (v353, layout A: the Squad's Contracts -- his row,
+// his rating in it; tapped, him in short; a tap on its head, his card in full)
+const pT = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); p.dv=0.4; p.ld=1.5; curTab.squad='Contracts'; openBuilding('squad'); return p.id; })()`);
 await page.waitForTimeout(150);
-const rowUp = await page.evaluate(id => !!document.querySelector('#bpBody .mgRow[data-pid="' + id + '"] .nm .trend.up'), pT);   // (v171: by his name, as J3 has the row)
-await K(`(()=>{ MGUI.sel=${pT}; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
-r = await page.evaluate(() => ({ card: !!document.querySelector('#bpBody .mgCardOvr .trend.up') })); r.row = rowUp;
-await page.click('#bpBody .mgCardOvr .trend.up'); await page.waitForTimeout(60);
-const tTrend = await tip();
-ok(r.row && r.card && /COMING ON/.test(tTrend) && /\+0\.4/.test(tTrend) && /sharp in training/.test(tTrend),
-  'his ▲ by his name in the squad\'s list and by his rating on his card; tapped: "' + tTrend + '"');
+const rowUp = await page.evaluate(id => !!document.querySelector('#bpBody .laRow[data-pid="' + id + '"] .trend.up'), pT);   // (v171-v352: by his name, as J3 has the row)
+await page.click(`#bpBody .laRow[data-pid="${pT}"]`); await page.waitForTimeout(120);
+const shortUp = await page.evaluate(() => !!document.querySelector('#bpBody .laR .laCard .laBig .trend.up'));
+await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(120);
+r = await page.evaluate(() => ({ card: !!document.querySelector('#bpBody .mgCardOvr .trend.up') })); r.row = rowUp; r.short = shortUp;
+let tTrend = '';
+if(r.card){ await page.click('#bpBody .mgCardOvr .trend.up'); await page.waitForTimeout(60); tTrend = await tip(); }
+ok(r.card && /COMING ON/.test(tTrend) && /\+0\.4/.test(tTrend) && /sharp in training/.test(tTrend),
+  'his ▲ by his rating on his card (from the Squad\'s Contracts, a tap on him in short); tapped: "' + tTrend + '"');
+ok(r.row && r.short, 'and in the squad\'s list, by his rating in his row (' + (r.row ? '▲' : 'none') + ') and on him in short (' + (r.short ? '▲' : 'none') + ')');
 
 // --- A WORD WITH HIM, FROM HIS CARD -----------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&q.id!==MGUI.sel); p.mor=5; delete p.talkWk; MGUI.sel=p.id; mgSide='mind'; paintBuilding(); return { pid:p.id, why:mgWhy(d,p) }; })()`);
-await page.waitForTimeout(120);
+// (v353, layout A: the Squad's MOOD, his row tapped, a tap on him in short -- his card in full, its PERSONALITY side)
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&q.id!==MGUI.sel); p.mor=5; delete p.talkWk; return { pid:p.id, why:mgWhy(d,p) }; })()`);
+await page.click('#bldgPanel .bpTab:text-is("Mood")'); await page.waitForTimeout(150);
+await page.click(`#bpBody .laRow[data-pid="${r.pid}"]`); await page.waitForTimeout(120);
+await page.click('#bpBody .laR .laCard .laHd[data-mside="mind"]'); await page.waitForTimeout(120);
 const pid = r.pid;
 const mind = () => page.evaluate(() => { const t = document.querySelector('#bpBody .mindTalk'); return t ? { txt: t.textContent, btn: !!t.querySelector('[data-mg="talkopen"]'), said: (document.querySelector('#bpBody .mindSaid') || {}).textContent || '' } : null; });
 const m0 = await mind(), up = await K(`talkSoft(CAREER.data.roster.find(q=>q.id===${pid}))?1:0.6`);
@@ -119,13 +126,26 @@ r = await K(`(()=>({ sec:ratingWhy(52,50,' sec'), oop:ratingWhy(60,54,' oop'), s
 ok(/52 → 50 · second position/.test(r.sec) && /60 → 54 · out of position/.test(r.oop) && r.same === '', 'in a match, the same under his number on his card ("52 → 50 · second position", "60 → 54 · out of position"); nothing when it\'s his rating');
 
 // --- A TAP SAYS WHAT IT IS ------------------------------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); mgSide='rate'; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; paintBuilding(); return 1; })()`); await page.waitForTimeout(120);
+const pS = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); curTab.squad='Contracts'; openBuilding('squad'); return p.id; })()`); await page.waitForTimeout(120);
+await page.click(`#bpBody .laRow[data-pid="${pS}"]`); await page.waitForTimeout(120);   // (v353, layout A: him in short, then a tap on its head)
+await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(120);
 await page.click('#bpBody .mgCard .mgCardSub .stars'); await page.waitForTimeout(60); const tStars = await tip();
 await page.click('#bpBody .mgCard .mgPop'); await page.waitForTimeout(60); const tPop = await tip();
 await page.click('#bpBody .mgCard .mgCardName'); await page.waitForTimeout(60); const tGone = await tip();
 ok(/SKILL STARS/.test(tStars) && /POPULARITY/.test(tPop) && tGone === '', 'tapped, his stars say what they are ("' + tStars.slice(0, 60) + '...") and his popularity ("' + tPop.slice(0, 50) + '..."); a tap elsewhere, gone');
-r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), p=c.players.find(x=>knOf(d,x)===0); return { h:mgCard(d,p.id), pid:p.id }; })()`);
-ok(/not scouted/.test(r.h) && !/potential \?/.test(r.h), 'a man your scouts haven\'t seen: potential "not scouted", not "?" -- and tapped, why');
+// (v353, layout A: Transfers' BUY, his row -- him in short, his rating a range; a tap on its head, his card in full)
+r = await K(`(()=>{ const d=CAREER.data; hideBldg(); d.lv.market=Math.max(1,lvOf(d,'market')); d.kn=d.kn||{}; const c=mkDivIds(d,mkDivOf(d)).filter(id=>id!==d.clubId).map(id=>d.world.clubs[id]).find(k=>k&&k.players.filter(x=>knOf(d,x)===0).length>1), U=c.players.filter(x=>knOf(d,x)===0);
+  d.kn[U[1].id]=1; curTab.market='Buy'; openBuilding('market'); return { pid:U[0].id, once:U[1].id }; })()`); await page.waitForTimeout(150);
+const potOf = () => page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? [...C.querySelectorAll('.laRng')].map(e => e.querySelector('i').textContent + '=' + e.querySelector('b').textContent + (e.dataset.xpl || e.querySelector('[data-xpl]') ? '+why' : '')).join(',') : ''; });
+await page.click(`#bpBody .laRow[data-pid="${r.pid}"]`); await page.waitForTimeout(120); const potU = await potOf();
+await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(120);
+const potCard = await page.evaluate(() => { const e = document.querySelector('#bpBody .mgCard .potNo'); return e ? e.textContent + '|' + (e.dataset.xpl || '') : ''; }), hCard = await page.textContent('#bpBody .mgCard');
+let tPot = ''; if(potCard){ await page.click('#bpBody .mgCard .potNo'); await page.waitForTimeout(60); tPot = await tip(); }
+await page.click(`#bpBody .laRow[data-pid="${r.once}"]`); await page.waitForTimeout(120); const potOnce = await potOf();
+info('a man unscouted, in short: ' + potU + '; on his card: ' + potCard + ' ("' + tPot.slice(0, 60) + '..."); a man scouted once, in short: ' + potOnce);
+ok(/^RANGE=\d+/.test(potU) && potCard === 'not scouted|potNo' && !/potential \?/.test(hCard) && /^POTENTIAL, not scouted/.test(tPot),
+  'a man your scouts haven\'t seen: in short his rating a range (' + potU + '); on his card potential "not scouted", not "?" -- and tapped, why');
+ok(/^POT=/.test(potOnce) && !/^POT=\?$/.test(potOnce), 'a man scouted once, in short: his potential not a bare "?" (' + potOnce + ')');
 await K(`(()=>{ hideBldg(); return 1; })()`);
 
 // --- THE MATCH'S TOP RIGHT, AND THE ▽ -------------------------------------------------------------------------------------------------

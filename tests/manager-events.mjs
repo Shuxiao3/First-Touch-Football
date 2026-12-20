@@ -116,10 +116,11 @@ r = await K(`(()=>{ const d=CAREER.data, xi=new Set(mgStarters(d)), p=d.roster.f
   return { err, gone:!d.roster.includes(p), there:c.players.includes(p), from:p.loan&&p.loan.from===d.clubId, saved:wk0-computeFinance(d).wageWk, wage:p.wage, still, kept:c.players.includes(p), bid:bid.msg }; })()`);
 ok(r.err === null && r.gone && r.there && r.from && r.saved === r.wage && r.still && r.kept && /yours/.test(r.bid),
   'a loan out: he goes to them to the season\'s end, his wages theirs (' + r.saved + ' a week off yours); they never sell or let him go, and you can\'t bid for your own man ("' + r.bid + '")');
-await K(`(()=>{ const d=CAREER.data; curTab.market='Selling'; openBuilding('market'); return 1; })()`); await page.waitForTimeout(150);
-const sellTxt = await page.textContent('#bpBody');
-const linName = await K('mgFind(CAREER.data,window.__lin.id).p.name');
-ok(/On loan: .+ at /.test(sellTxt) && !sellTxt.includes(linName), 'the Selling list: yours on loan elsewhere said ("' + (sellTxt.match(/On loan: [^.]+/) || [''])[0] + '"), the man you have on loan not for sale');
+await K(`(()=>{ const d=CAREER.data; curTab.market='Sell'; openBuilding('market'); return 1; })()`); await page.waitForTimeout(150);
+await page.click('#bpBody .laChip[data-k="laSell"][data-v="all"]'); await page.waitForTimeout(100);
+const sellTxt = await page.textContent('#bpBody .laL'), loanNote = await page.textContent('#bpBody .laNote').catch(() => '');
+const lin = await K('(()=>{ const d=CAREER.data, p=mgFind(d,window.__lin.id).p, q=mgFind(d,window.__lout.id), c=q&&q.club; return { name:p.name, out:q&&surname(q.p.name)+" at "+(c.code||c.name) }; })()');
+ok(/^On loan: .+ at /.test(loanNote) && loanNote.includes(lin.out) && !sellTxt.includes(lin.name), 'the Sell list: yours on loan elsewhere said under it ("' + loanNote + '"), the man you have on loan not for sale');
 await K(`(()=>{ hideBldg(); return 1; })()`);
 r = await K(`(()=>{ const d=CAREER.data; d.phase='league'; d.md=26; d.wkLog={}; mgSeasonEnd(d); const R=d.review, lin=mgFind(d,window.__lin.id), lout=mgFind(d,window.__lout.id);
   return { loans:R.loans, linHome:lin&&lin.club&&lin.club.id===window.__lin.cid, linWage:lin&&lin.p.wage===window.__lin.w0, linLoan:lin&&!!lin.p.loan, loutMine:lout&&lout.mine, loutLoan:lout&&!!lout.p.loan, back:(d.wkLog.loanback||[]).length }; })()`);
@@ -140,8 +141,10 @@ const n1 = await K('CAREER.data.roster.length');
 ok(/loanin/.test(r) && /UP FRONT\s*\$[\d,]+/.test(loanTxt) && /SHARE\s*\d+%/.test(loanTxt) && /WAGE\s*\$[\d,]+\/WK/.test(loanTxt) && n1 === n0 + 1,   /* (v176: the numbers first, a chip each) */ 'the papers: a club will lend you a man ("' + loanTxt.split('\n')[1] + '") -- v150: for a fee up front and a share of his wage -- and TAKE HIM brings him in');
 await K('pileHide()');
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2), e8=mgEight(c.players), p=c.players.find(x=>!e8.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,c));
-  mgSide='deal'; curTab.market='Search'; openBuilding('market'); MGUI.sel=p.id; MGUI.tier=c.tier; paintBuilding(); window.__ask=p.id; return p.name; })()`);   // (the card's deal side: OFFER, LOAN HIM)
+  curTab.market='Buy'; openBuilding('market'); MGUI.tier=c.tier; paintBuilding(); window.__ask=p.id; return p.name; })()`);
 await page.waitForTimeout(150);
+await page.click(`#bpBody .laRow[data-pid="${await K('window.__ask')}"]`); await page.waitForTimeout(80);
+if(await page.$('#bpBody .laCard [data-mside="deal"]')){ await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(80); }   // (v353: MAKE A BID on him in short -- his card's deal side: OFFER, LOAN HIM)
 const askBtn = await page.$('#bpBody [data-mg="loanask"]');
 if(askBtn){ await askBtn.click(); await page.waitForTimeout(100); }
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.id===window.__ask); return { joined:!!p, loan:!!(p&&p.loan) }; })()`);

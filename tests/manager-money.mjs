@@ -97,18 +97,22 @@ ok(r.crowd[0] === 1 && r.crowd[1] === 1 && r.crowd[2] === r.crowd[3], 'the home 
 // --- what you see: the offers, the deals with where you stand, the review ---------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.crowd={n:2,sum:1.4}; d.md=3; mgSave(d); renderHub(); return 1; })()`);   // (three games in: where you stand)
 await page.click('#chCampus [data-bldg="stadium"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Sponsors")');   // (v263: Finances' Sponsors -- the Stadium's before)
- await page.waitForTimeout(150);
-const deals = await page.$$eval('#bpBody .spBonus', ns => ns.map(n => n.textContent));
-const boards = await page.$$eval('#bpBody .spOpenRow .clChip', ns => ns.map(n => n.textContent).filter(t => /AD PLACE/.test(t)).join());   /* (v349: the places on them, two to a board) */   // (v264: the bare boards among what's OPEN, under YOUR SPONSORS)
+await page.waitForTimeout(150);
+// (v353, layout A: a place a row -- the boards, the shirt, the stands, the ground's name -- its deal or offers in the card beside)
+const spCard = async key => { const row = await page.$(`#bpBody .laRow[data-k="spSel"][data-v="${key}"]`); if(!row) return null; await row.click(); await page.waitForTimeout(120);
+  return page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? { terms: [...C.querySelectorAll('.laBox.terms b')].map(e => e.textContent), offs: C.querySelectorAll('.laOff').length, acts: [...C.querySelectorAll('.laActs .laBtn')].map(e => e.textContent).join(' / ') } : null; }); };
+const kitC = await spCard('kit'), grC = await spCard('ground');
+const deals = [kitC && kitC.terms[0] || '', grC && grC.terms[0] || ''];
+const boards = await page.$$eval('#bpBody .laRow[data-k="spSel"][data-v^="free"] .laSp', ns => ns.map(n => n.textContent));   /* (v349: the places on them, two to a board) */   // (v264: the bare boards among what's OPEN)
 const putUp = await page.$('#bpBody [data-stad="board"]');
 await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<200;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
-await page.click('#bpBody [data-stad="spview"][data-v="offers"]'); await page.waitForTimeout(150);   // (v264: the offers under OFFERS)
-const offers = await page.$$eval('#bpBody .spDeal:has([data-stad="spsign"])', ns => ns.map(n => { const a = n.querySelector('.spTerms'), b = [...n.querySelectorAll('.spBonus')].pop(); return (a ? a.textContent : '') + ' | ' + (b ? b.textContent : ''); }));   // (v305: its length and a rival's line between)
+const offC = [await spCard('N'), await spCard('kit')];   // (v353: an open place's offers on its card; a taken one's rival under its deal)
+const offers = offC.map(c => c && c.offs === 1 ? c.terms[c.terms.length - 1] + ' | ' + c.acts : '');
 info('the Sponsors tab: ' + JSON.stringify({ deals, boards, offers }));
-ok(deals.some(t => /^BONUS · top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(t)) && deals.some(t => /75% full \+\$2\.4K · now 70% full/.test(t)) && /^\d+ AD PLACES?$/.test(boards) && !putUp,
-  'the Sponsors tab: each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards among what\'s open (' + boards + ') with no buying');
-ok(offers.length === 2 && offers.every(t => /^TARGET · SOME RISK · \$[\d.]+K a week, and a bonus at the season’s end \| BONUS · /.test(t)), 'the offers waiting under OFFERS (v264), each with its terms (v304) and its bonus ("' + offers[0] + '")');
+ok(/ · bonus top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(deals[0]) && / · bonus 75% full \+\$2\.4K · now 70% full$/.test(deals[1]) && boards.length > 0 && boards.every(t => t === 'FREE' || /OFFER/.test(t)) && !putUp,
+  'the Sponsors tab (v353: a place a row, its deal on its card): each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards a row each (' + boards.length + ', FREE) with no buying');
+ok(offers.length === 2 && offers.every(t => /^\$[\d.]+K a week, and a bonus at the season’s end · bonus .+ \| TAKE .+ \/ NOT NOW$/.test(t)), 'the offers on the places they\'re for, each with its terms (v304) and its bonus, TAKE or NOT NOW ("' + offers[0] + '")');
 // --- (v305) a deal's length, its end, a rival for a taken place, ending one early ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), out={}, ph=d.phase, md=d.md, se=d.season, wk0=d.weeks, lvc=d.lv.club, bud=d.budget, deals=S.deals, ads=S.ads.slice();
   const o=spOfferFor(d,'kit',new Set()), w1=o.n1.wk; spLenSet(o,0.5); const a=[o.yrs,o.wk,o.t.k]; spLenSet(o,4); const b=[o.yrs,o.wk]; spLenSet(o,9); const c=o.yrs; spLenSet(o,1); out.len={w1, a, b, c, one:o.wk};
@@ -146,24 +150,27 @@ ok(r.board.gone && r.board.in && r.board.full && !r.end.err && r.end.paid === r.
   'a board: the deal cheapest to end goes; END on a deal ends it early, its price paid (' + r.end.c1 + ')');
 ok(r.half.kit && r.half.ground && r.half.paid === 2000 && r.half.news.some(t => /as their deal ends at the winter break: 6 wins by the half/.test(t)) && r.half.after,
   'a deal to the winter break ends there, paid on half its target (6 wins: half of 12, half its $4,000); one to the season\'s end runs on to it');
-// the screen: the offers scroll; a deal's length; END, then PAY
+// the screen (v353, layout A): a place's offers a row each on its card, an offer's LENGTH − +; a deal's END EARLY (why a hold on it), then PAY
 await K(`(()=>{ const d=CAREER.data; d.spOff=[]; for(let i=0;i<7;i++){ const o=spOfferFor(d,['kit','board'][i%2],new Set()); o.id=500+i; d.spOff.push(o); } mgSave(d); mgRerender(); return 1; })()`);
 await page.waitForTimeout(200);
-const scr = await page.$eval('#bpBody .spBox > .tplScroll', n => ({ h: n.scrollHeight, c: n.clientHeight, y: getComputedStyle(n).overflowY, pager: !!n.closest('.spBox').querySelector('.fitPager'), more: (n.parentElement.querySelector('.plMore') || {}).textContent || '' }));
-const len0 = await page.$eval('#bpBody .spDeal:has([data-id="500"]) .spLen b', n => n.textContent);
-await page.click('#bpBody .spLen [data-stad="splen"][data-id="500"][data-dir="1"]'); await page.waitForTimeout(150);
-const len1 = await page.$eval('#bpBody .spDeal:has([data-id="500"]) .spLen', n => n.textContent);
-info('the offers: ' + JSON.stringify({ scr, len0, len1 }));
-ok(scr.h > scr.c && scr.y === 'auto' && !scr.pager && /^\d+ MORE$/.test(scr.more) && len1.indexOf(len0) < 0 && /^LENGTH −.*\+TO THE (END|WINTER BREAK) OF SEASON \d+$/.test(len1),
-  'OFFERS scrolls (v305: it went over pages), "' + scr.more + '" at its foot; each offer\'s LENGTH − + (' + len0 + ' to "' + len1 + '")');
-await page.click('#bpBody [data-stad="spview"][data-v="now"]'); await page.waitForTimeout(150);
-const nb = await page.$$eval('#bpBody .spDeal', ns => ns.length);
-await page.click('#bpBody [data-stad="spend"] >> nth=0'); await page.waitForTimeout(150);
-const q = await page.$eval("#bpBody .spEndQ > span", n => n.textContent);
-await page.click('#bpBody [data-stad="spendgo"]'); await page.waitForTimeout(150);
-const na = await page.$$eval('#bpBody .spDeal', ns => ns.length);
-info('END: ' + JSON.stringify({ nb, q, na }));
-ok(/^ENDING IT EARLY COSTS \$[\d,]+: 40% OF ITS \$[\d.]+K? FEE FOR EACH OF THE \d+ LEAGUE WEEKS LEFT$/.test(q) && na === nb - 1, 'YOUR SPONSORS: END, then PAY to be sure ("' + q + '"), and the deal is gone');
+await page.click('#bpBody .laRow[data-k="spSel"][data-v="kit"]'); await page.waitForTimeout(150);
+const kitOffs = await page.$$eval('#bpBody .laR .laOff', ns => ns.map(n => n.dataset.v).join());
+await page.click('#bpBody .laR .laOff[data-v="500"]'); await page.waitForTimeout(120);
+const len0 = await page.$eval('#bpBody .laR .laLen b', n => n.textContent);
+await page.click('#bpBody .laR .laLen [data-stad="splen"][data-id="500"][data-dir="1"]'); await page.waitForTimeout(150);
+const len1 = await page.$eval('#bpBody .laR .laLen', n => n.textContent);
+info('the offers: ' + JSON.stringify({ kitOffs, len0, len1 }));
+ok(kitOffs === '500,502,504,506' && len1.indexOf(len0) < 0 && /^LENGTH−.+\+TO \S+/.test(len1),
+  'the shirt\'s card: its four offers a row each (' + kitOffs + '); an offer\'s LENGTH − + (' + len0 + ' to "' + len1 + '")');
+await page.click('#bpBody .laRow[data-k="spSel"][data-v="ground"]'); await page.waitForTimeout(150);
+const endB = await page.$eval('#bpBody .laR .laActs [data-stad="spend"]', n => [n.textContent, n.dataset.xpl || '']);
+await page.click('#bpBody .laR .laActs [data-stad="spend"]'); await page.waitForTimeout(150);
+const pay = await page.$eval('#bpBody .laR .laActs [data-stad="spendgo"]', n => n.textContent);
+await page.click('#bpBody .laR .laActs [data-stad="spendgo"]'); await page.waitForTimeout(150);
+const gone = await K('!stadOf(CAREER.data).deals.ground'), endNow = await page.$('#bpBody .laR .laActs [data-stad="spend"]');
+info('END: ' + JSON.stringify({ endB, pay, gone }));
+ok(/^END EARLY · \$[\d.]+K?$/.test(endB[0]) && /^Ending it early costs \$[\d,]+: 40% of its \$[\d.]+K? fee for each of the \d+ league weeks? left\.$/.test(endB[1]) && pay === endB[0].replace('END EARLY · ', 'PAY ') && gone && !endNow,
+  'a deal\'s card: END EARLY, and why a hold on it ("' + endB[1] + '"); then PAY to be sure (' + pay + '), and the deal is gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},

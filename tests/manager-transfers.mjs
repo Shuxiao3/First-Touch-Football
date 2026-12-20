@@ -111,41 +111,49 @@ ok(r.rivalAfter.gone && r.rivalAfter.club === r.rival.rivalClub && r.rivalAfter.
 ok(r.shut, 'the window shuts: the bid is off');
 
 // --- ON HIS CARD: bid near their price, and it waits; the Bids tab lists your bids (v108; it was the Offers tab) -----------
-r = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)); if(p){ MGUI.sel=p.id; MGUI.tier=c.tier; MGUI.bid={pid:p.id,fee:mgRound(mgAsk(d,p,c)*0.9)}; return {id:p.id, name:p.name}; } } })()`);
-await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
-await K(`(()=>{ const d=CAREER.data; MGUI.sel=${r.id}; MGUI.bid={pid:${r.id},fee:mgRound(mgAsk(d,mgFind(d,${r.id}).p,mgFind(d,${r.id}).club)*0.9)}; mgRerender(); return 1; })()`); await page.waitForTimeout(60);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
+// (v353: layout A -- BUY a list, the man tapped in short on the right; MAKE A BID turns his card to its deal side)
+r = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)); if(p) return {id:p.id, name:p.name}; } })()`);
+await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
+await page.click(`#bpBody .laRow[data-pid="${r.id}"]`); await page.waitForTimeout(60);
+const short = await page.textContent('#bpBody .laCard');
+await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(60);
+await K(`(()=>{ const d=CAREER.data, f=mgFind(d,${r.id}); MGUI.bid={pid:${r.id},fee:mgRound(mgAsk(d,f.p,f.club)*0.9)}; mgRerender(); return 1; })()`); await page.waitForTimeout(60);
 const before = await page.innerText('#bpBody .mgCard');
 await K(`(()=>{ window.__rnd=Math.random; Math.random=()=>0.99; return 1; })()`);
 await page.click('#bpBody [data-mg="bid"]'); await page.waitForTimeout(60);
 await K(`(()=>{ Math.random=window.__rnd; return 1; })()`);
 const after = await page.innerText('#bpBody .mgCard');
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
-const offers = await page.innerText('#bpBody'), bud = await K(`'$'+Math.round(CAREER.data.budget).toLocaleString()`);
-ok(/ASKING/.test(before) && /YOUR BID/.test(after) && /answer on Monday/.test(after) && /OUT NOW/.test(offers) && offers.includes(r.name) && /answer on Monday/.test(offers) && /BUDGET/.test(offers) && offers.includes(bud),
-  'on his card: ASKING, then your bid in -- "they answer on Monday"; the Bids tab lists it (OUT NOW), your budget on its top line (' + bud + ')');
-// Monday's answer, a counter: THEY WANT on his card -- MEET IT, AGREED, SIGN HIM
-await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
-await K(`(()=>{ const d=CAREER.data, B=mgBidOf(d,${r.id}); B.st='more'; B.ask=mgRound(B.fee*1.15); B.rival=null; MGUI.sel=${r.id}; MGUI.bid=null; mgRerender(); return 1; })()`); await page.waitForTimeout(60);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
-const counter = await page.innerText('#bpBody .mgCard');
-await page.click('#bpBody [data-mg="meet"]'); await page.waitForTimeout(60);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
+const offers = await page.innerText('#bpBody'), hisRow = await page.innerText(`#bpBody .laRow[data-pid="${r.id}"]`).catch(() => '');
+await page.click(`#bpBody .laRow[data-pid="${r.id}"]`); await page.waitForTimeout(60);
+const bidCard = await page.innerText('#bpBody .laCard');
+const bar = await K(`(()=>{ const d=CAREER.data, b=document.getElementById('chBudget'); return { up:document.getElementById('careerHub').classList.contains('barUp'), shown:!!b&&b.getBoundingClientRect().height>0, txt:b&&b.textContent, want:money(d.budget) }; })()`);
+ok(short.includes(r.name) && /ASKING/.test(short) && /MAKE A BID/.test(short) && /ASKING/.test(before) && /YOUR BID/.test(after) && /answer on Monday/.test(after)
+   && /OUT NOW/.test(offers) && offers.includes(r.name) && /THINKING/.test(hisRow) && /YOUR BID/.test(bidCard) && /ANSWER\s*MONDAY/.test(bidCard) && bar.up && bar.shown && bar.txt === bar.want,
+  'on his card: ASKING and MAKE A BID; on its deal side your bid in -- "they answer on Monday"; BIDS lists it (OUT NOW, THINKING), his card there ANSWER MONDAY; the budget on the bar over the page (' + bar.txt + ')');
+// Monday's answer, a counter: THEY WANT on his card -- MEET it, SIGN HIM: AGREED on his deal side, and he's yours
+await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
+const meetTxt = await K(`(()=>{ const d=CAREER.data, B=mgBidOf(d,${r.id}); B.st='more'; B.ask=mgRound(B.fee*1.15); B.rival=null; mgRerender(); return 'MEET '+kPrice(B.ask); })()`); await page.waitForTimeout(60);
+await page.click(`#bpBody .laRow[data-pid="${r.id}"]`); await page.waitForTimeout(60);
+const counter = await page.innerText('#bpBody .laCard');
+await page.click('#bpBody .laCard [data-mg="meet"]'); await page.waitForTimeout(60);
+const agreed0 = await page.innerText('#bpBody .laCard');
+await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(60);
 const agreed = await page.innerText('#bpBody .mgCard');
 await page.click('#bpBody [data-mg="sign"]'); await page.waitForTimeout(80);
 const signedUI = await K(`(()=>{ const d=CAREER.data; return { mine:d.roster.some(p=>p.id===${r.id}), bid:!!mgBidOf(d,${r.id}) }; })()`);
-ok(/THEY WANT/.test(counter) && /MEET IT/.test(counter) && /WALK AWAY/.test(counter) && /AGREED/.test(agreed) && signedUI.mine && !signedUI.bid,
-  'a counter on his card (THEY WANT, MEET IT, WALK AWAY); MEET IT: AGREED; SIGN HIM: he\'s yours');
-// another counter: WALK AWAY drops it; and from the Bids tab, HIS CARD
+ok(/THEY WANT/.test(counter) && counter.includes(meetTxt) && /NEW BID/.test(counter) && /WALK AWAY/.test(counter) && /SIGN HIM/.test(agreed0) && /AGREED/.test(agreed) && signedUI.mine && !signedUI.bid,
+  'a counter on his card (THEY WANT, ' + meetTxt + ', NEW BID, WALK AWAY); MEET it: SIGN HIM, AGREED on his deal side; SIGN HIM: he\'s yours');
+// another counter: on the Bids tab, his row tapped, his card there; WALK AWAY drops it
 const r2 = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)); if(p){
   mgBidSet(d,{p,club:c},mgRound(mgAsk(d,p,c)*0.9),'more',{ask:mgAsk(d,p,c),rival:null}); MGUI.sel=null; return {id:p.id, name:p.name}; } } })()`);
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
-await page.click(`#bpBody [data-mg="bidgo"][data-pid="${r2.id}"]`); await page.waitForTimeout(120);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
-const viaOffers = { tab: await page.textContent('#bldgPanel .bpTab.on').catch(() => ''), card: await page.innerText('#bpBody .mgCard') };
-await page.click('#bpBody [data-mg="walk"]'); await page.waitForTimeout(60);
+await page.click(`#bpBody .laRow[data-pid="${r2.id}"]`); await page.waitForTimeout(80);
+const viaBids = { tab: await page.textContent('#bldgPanel .bpTab.on').catch(() => ''), card: await page.innerText('#bpBody .laCard') };
+await page.click('#bpBody .laCard [data-mg="walk"]'); await page.waitForTimeout(60);
 const walked = await K(`!!mgBidOf(CAREER.data,${r2.id})`);
-ok(viaOffers.card.includes(r2.name) && /THEY WANT/.test(viaOffers.card) && !walked, 'from the Bids tab, HIS CARD opens his card in Search (' + viaOffers.tab + '); WALK AWAY drops the bid');
+ok(viaBids.tab === 'Bids' && viaBids.card.includes(r2.name) && /THEY WANT/.test(viaBids.card) && /ANSWER\s*COUNTER/.test(viaBids.card) && /MEET \$/.test(viaBids.card) && !walked,
+  'from the Bids tab, his row: his card on BIDS itself (THEY WANT, ANSWER COUNTER, MEET); WALK AWAY drops the bid');
 // HAGGLING (v116): their figure isn't take it or leave it -- a counter between yours and theirs, answered there and then
 const hg = await K(`(()=>{ const d=CAREER.data, out={}; d.budget=5e6;
   const set=()=>{ for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)&&!x.loan);
@@ -169,71 +177,76 @@ ok(hg.r1.more && hg.st1 === 'more' && hg.a1 < hg.a0 && hg.a1 > hg.c1 && hg.a2 < 
 ok(/won’t move/.test(hg.r4.msg) && hg.st4 === 'more', '...after it, they won\'t move ("' + hg.r4.msg + '")');
 ok(hg.ok.ok && hg.okSt === 'yes' && hg.okFee === hg.lo, 'a counter at what they\'d settle for: they accept (' + hg.okFee + ')');
 ok(hg.rv.more && hg.rvLo >= hg.rf && hg.rvSt === 'more', 'another club in for him: never under its fee (' + hg.rf + ': they\'d settle for ' + hg.rvLo + ')');
-// ...and on his card: COUNTER, its fee between theirs and yours, + and −, answered there and then
+// ...and on his card: COUNTER, its fee between theirs and yours, + and −, answered there and then (v353: NEW BID on his
+// card in short turns it to its deal side)
 const r3 = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)&&!x.loan); if(p){
-  mgBidSet(d,{p,club:c},40000,'more',{ask:50000,rival:null}); const B=mgBidOf(d,p.id); B.lo=49500; MGUI.sel=p.id; MGUI.tier=c.tier; MGUI.bid=null; mgRerender(); return {id:p.id, ask:B.ask, fee:B.fee}; } } })()`);
-await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
-await K(`(()=>{ MGUI.sel=${r3.id}; mgRerender(); return 1; })()`); await page.waitForTimeout(60);
-if(!(await page.$('#bpBody [data-mg="counter"]'))){ await page.click('#bpBody .mgPaneR .mgSides [data-mside="deal"]'); await page.waitForTimeout(60); }   // (to his deal side: its tab)
+  mgBidSet(d,{p,club:c},40000,'more',{ask:50000,rival:null}); const B=mgBidOf(d,p.id); B.lo=49500; MGUI.bid=null; mgRerender(); return {id:p.id, ask:B.ask, fee:B.fee}; } } })()`);
+await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
+await page.click(`#bpBody .laRow[data-pid="${r3.id}"]`); await page.waitForTimeout(60);
+const newBid = await page.innerText('#bpBody .laCard');
+await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(60);
 const cardH = await page.innerText('#bpBody .mgCard'); await page.click('#bpBody .mgStep [data-mg="bidstep"][data-dir="1"]'); await page.waitForTimeout(50);
 const stepped = await K(`MGUI.bid&&MGUI.bid.fee`); await page.click('#bpBody [data-mg="counter"]'); await page.waitForTimeout(80);
 const cardH2 = { msg: await page.textContent('#bpMsg').catch(() => ''), B: await K(`(()=>{ const B=mgBidOf(CAREER.data,${r3.id}); return B&&{ask:B.ask, fee:B.fee, st:B.st}; })()`) };
 info('haggling on his card: ' + JSON.stringify({ r3, stepped, cardH2 }));
-ok(/THEY WANT/.test(cardH) && /COUNTER/.test(cardH) && cardH.includes('$45,000') && stepped === 46300 && stepped <= r3.ask
+ok(/NEW BID/.test(newBid) && /THEY WANT/.test(cardH) && /COUNTER/.test(cardH) && cardH.includes('$45,000') && stepped === 46300 && stepped <= r3.ask
    && cardH2.B && cardH2.B.st === 'more' && cardH2.B.ask < r3.ask && cardH2.B.fee === stepped && /come down/.test(cardH2.msg),
-  'on his card: THEY WANT, and COUNTER with a fee between (' + stepped + ' after a +): they come down there and then ("' + cardH2.msg + '")');
+  'on his card: NEW BID, then THEY WANT, and COUNTER with a fee between (' + stepped + ' after a +): they come down there and then ("' + cardH2.msg + '")');
 await K(`(()=>{ const d=CAREER.data; d.bids=d.bids.filter(b=>b.pid!==${r3.id}); MGUI.sel=null; return 1; })()`);
-// THE SEARCH'S FILTERS (v116): POSITION, TYPE, SORT (rating, potential, price either way, age). (v274: POS's types chips
-// under the filters once a position's picked, a lit one tapped again for them all; SORT an icon on the right; no IN BUDGET)
-await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
-await K(`(()=>{ const d=CAREER.data; d.budget=20000; Object.assign(MGUI,{mpos:'ALL',arch:'ALL',sort:'ovr',cheap:false,drop:null,sel:null}); mgRerender(); return 1; })()`); await page.waitForTimeout(60);
-const rows = () => page.evaluate(() => [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r => ({ id: +r.dataset.pid, pos: r.querySelector('.pos').textContent, amt: +r.querySelector('.amt').textContent.replace(/[^\d]/g, ''), ovr: r.querySelector('.ovr').textContent, pt: (r.querySelector('.pt') || {}).textContent || '' })));   // (pt: v171's POT column)
+// BUY'S FILTERS (v116; v353: layout A): a chip for each line -- ALL, GK, DEF, MID, ATT -- and FREE AGENTS; on the right
+// the division's menu and SORT's (rating, potential, the price either way, age either way). (v116-v352: a man's own
+// POSITION, DM or STK, and TYPE, his archetype, in chips: layout A has neither)
+await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
+await K(`(()=>{ const d=CAREER.data; d.budget=20000; Object.assign(MGUI,{laRole:'ALL',laFree:0,sort:'ovr',drop:null,sel:null}); mgRerender(); return 1; })()`); await page.waitForTimeout(60);
+const rows = () => page.evaluate(() => [...document.querySelectorAll('#bpBody .mgPaneL .laRow')].map(r => ({ id: +r.dataset.pid, pos: r.querySelector('.laPos').textContent, amt: r.querySelector('.laAmt').textContent, ovr: r.querySelector('.laNum b').textContent, pt: (r.querySelector('.laNum i') || {}).textContent || '' })));
+// (each row's man as the game has him: his line, his age, the price or wage the list sorts on and shows, his potential to sort on)
+const facts = L => K(`(()=>{ const d=CAREER.data; return ${JSON.stringify(L.map(x => x.id))}.map(id=>{ const f=mgFind(d,id), pr=f.club?mgAsk(d,f.p,f.club):mgFreeAskSeen(d,f.p).wage; return { role:f.p.role, age:f.p.age, pr, shown:kPrice(pr)+(f.club?'':'/wk'), pot:mgPotSort(d,f.p) }; }); })()`);
+const listed = async () => { const L = await rows(); return { L, F: await facts(L) }; };
 const pick = async (k, v) => { await page.click(`#bpBody [data-mg="mdrop"][data-k="${k}"]`); await page.waitForTimeout(60); const opts = await page.$$eval('#bpBody .mkMenu [data-mg="filt"]', ns => ns.map(n => n.textContent));
   await page.click(`#bpBody .mkMenu [data-mg="filt"][data-k="${k}"][data-v="${v}"]`); await page.waitForTimeout(80); return opts; };
-const chips = () => page.$$eval('#bpBody .mkTypes [data-k="arch"]', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')));
-const chip = async v => { const o = (await chips()).map(t => t.replace('*', '')); await page.click(`#bpBody .mkTypes [data-k="arch"][data-v="${v}"]`); await page.waitForTimeout(80); return o; };
-const all0 = await rows(), chips0 = await chips(), cheapBtn = !!(await page.$('#bpBody [data-mg="cheap"]'));
-const posOpts = await pick('mpos', 'DM'); const dm = await rows();   // (v127: a holding midfielder's a position again)
-const typeOpts = await chip('deepcreator'); const chipsOn = await chips(); const dc = await rows(), dcStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
-const posAfter = await K('MGUI.mpos');
-await chip('ALL'); const dmAgain = await rows(), archOff = await K('MGUI.arch'); await pick('mpos', 'GK'); const gkTypes = await chip('shotstopper'), gkRows = await rows(), gkStyles = await K(`(()=>{ const d=CAREER.data; return ${JSON.stringify((await rows()).map(r => r.id))}.map(id=>mgFind(d,id).p.style); })()`);
-await pick('mpos', 'ALL'); const archAll = await K('MGUI.arch'), chipsAll = await chips();
-await pick('sort', 'cheap'); const cheap = await rows();
-await pick('sort', 'dear'); const dear = await rows();
-const agesNow = () => K(`(()=>{ const d=CAREER.data; return [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r=>mgFind(d,+r.dataset.pid).p.age); })()`);
-const sortOpts = await pick('sort', 'age'); const ages = await agesNow();
-await pick('sort', 'old'); const olds = await agesNow();
+const chips = () => page.$$eval('#bpBody .laTop .laChip', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')));
+const chip = async (k, v) => { await page.click(`#bpBody .laTop .laChip[data-k="${k}"]` + (v != null ? `[data-v="${v}"]` : '')); await page.waitForTimeout(80); };
+const all0 = await rows(), chips0 = await chips();
+await chip('laRole', 'MID'); const mid = await listed(), chipsMid = await chips();
+await chip('laRole', 'GK'); const gk = await listed();
+await chip('laRole', 'ALL'); const allAgain = await rows();
+await pick('sort', 'cheap'); const cheap = await listed();
+await pick('sort', 'dear'); const dear = await listed();
+const sortOpts = await pick('sort', 'age'); const ages = (await listed()).F.map(f => f.age);
+await pick('sort', 'old'); const olds = (await listed()).F.map(f => f.age);
 await K(`(()=>{ const d=CAREER.data, L=mgAiClubs(d).filter(c=>c.tier===(MGUI.tier||d.tier)).flatMap(c=>c.players); for(const p of L.slice(0,4)){ d.kn=d.kn||{}; d.kn[p.id]=2; } return 1; })()`);
-await pick('sort', 'pot'); const pot = await rows(), potKnown = await K(`(()=>{ const d=CAREER.data; return [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r=>mgPotSort(d,mgFind(d,+r.dataset.pid).p)); })()`);
+await pick('sort', 'pot'); const pot = await rows(), potKnown = (await facts(pot)).map(f => f.pot);
 await pick('sort', 'ovr');
 const asc = a => a.every((v, i) => !i || a[i - 1] <= v), desc = a => a.every((v, i) => !i || a[i - 1] >= v);
-info('the Search\'s filters: ' + JSON.stringify({ all: all0.length, dm: dm.length, dc: dc.length, posOpts, typeOpts, posAfter, cheap: cheap.slice(0, 4).map(r => r.amt), dear: dear.slice(0, 4).map(r => r.amt), ages: ages.slice(0, 6), pot: pot.slice(0, 5).map(r => r.ovr), chipsOn, gkTypes }));
-ok(posOpts.join() === 'ALL,GK,CB,FB,DM,CM,AM,WM,WNG,STK' && dm.length > 0 && dm.length < all0.length && dm.every(r => r.pos === 'DM'), 'POSITION: a man\'s own (' + posOpts.join(' ') + ': v127, a holding and an attacking midfielder positions again); DM, and only DMs (' + dm.length + ' of ' + all0.length + ')');
-ok(!chips0.length && !cheapBtn && String(typeOpts) === 'BALL-WINNER,DEEP CREATOR,ANCHOR' && String(chipsOn) === 'BALL-WINNER,DEEP CREATOR*,ANCHOR' && dcStyles.every(x => x === 'deepcreator') && dc.length <= dm.length && posAfter === 'DM'
-   && archOff === 'ALL' && dmAgain.length === dm.length,
-  'TYPE (v274: chips under the filters once a position\'s picked, none before, and no IN BUDGET): a DM\'s three archetypes, the commonest first (v127; v144: the ball-winner, the deep creator, the anchor); Deep creator lit, and only they (' + dc.length + '); tapped again, every DM');
-ok(String(gkTypes) === 'ALL-ROUNDER,SHOT-STOPPER,SWEEPER KEEPER' && gkRows.length > 0 && gkStyles.every(x => x === 'shotstopper') && archAll === 'ALL' && !chipsAll.length,
-  'a keeper\'s three types (v118; v144: no one-on-one keeper): Shot-stopper, and only they (' + gkRows.length + '); POS back to ALL, the type with it and the chips gone');
-ok(String(sortOpts) === 'RATING,POTENTIAL,PRICE ▲,PRICE ▼,AGE ▲,AGE ▼' && asc(cheap.map(r => r.amt)) && desc(dear.map(r => r.amt)) && asc(ages) && desc(olds) && ages[0] < olds[0] && cheap.length === all0.length,
-  'SORT: the price cheapest first and dearest first, and age youngest first and oldest first (v117: ' + ages[0] + ' to ' + olds[0] + ')');
-// ...and the Free agents tab has them too (v117), its price the wage he'd ask -- sharing what's picked with the Search
-await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80);
-const faAges = async () => K(`(()=>{ const d=CAREER.data; return [...document.querySelectorAll('#bpBody .mgPaneL .mgRow')].map(r=>mgFind(d,+r.dataset.pid).p.age); })()`);
-const faSort = await pick('sort', 'age'); const fa1 = await faAges(); await pick('sort', 'old'); const fa2 = await faAges();
-await pick('sort', 'cheap'); const fa3 = (await rows()).map(r => r.amt); await pick('sort', 'dear'); const fa4 = (await rows()).map(r => r.amt);
-const faPosOpts = await pick('mpos', 'CB'); const fa5 = await rows(); await pick('mpos', 'ALL'); await pick('sort', 'ovr');
+info('BUY\'s filters: ' + JSON.stringify({ all: all0.length, mid: mid.L.length, gk: gk.L.length, chips0, chipsMid, cheap: cheap.F.slice(0, 4).map(f => f.pr), dear: dear.F.slice(0, 4).map(f => f.pr), ages: ages.slice(0, 6), pot: pot.slice(0, 5).map(r => r.ovr + ' ' + r.pt) }));
+ok(String(chips0) === 'ALL*,GK,DEF,MID,ATT,FREE AGENTS' && mid.L.length > 0 && mid.L.length < all0.length && mid.F.every(f => f.role === 'MID') && String(chipsMid) === 'ALL,GK,DEF,MID*,ATT,FREE AGENTS'
+   && gk.L.length > 0 && gk.F.every(f => f.role === 'GK') && allAgain.length === all0.length,
+  'a chip for each line (ALL GK DEF MID ATT): MID, and only midfielders (' + mid.L.length + ' of ' + all0.length + '); GK, only keepers (' + gk.L.length + '); ALL, everyone again');
+ok(String(sortOpts) === 'RATING,POTENTIAL,PRICE ▲,PRICE ▼,AGE ▲,AGE ▼' && asc(cheap.F.map(f => f.pr)) && desc(dear.F.map(f => f.pr)) && cheap.F.every((f, i) => f.shown === cheap.L[i].amt) && asc(ages) && desc(olds) && ages[0] < olds[0] && cheap.L.length === all0.length,
+  'SORT: the price cheapest first and dearest first (the PRICE column what they ask), and age youngest first and oldest first (v117: ' + ages[0] + ' to ' + olds[0] + ')');
+// ...and FREE AGENTS has them too (v117), its column the wage he'd ask (v353: a chip of BUY's; it was a tab of its own)
+await chip('laFree');
+const faChips = await chips(), faTier = !!(await page.$('#bpBody [data-mg="mdrop"][data-k="tier"]'));
+const faSort = await pick('sort', 'age'); const fa1 = (await listed()).F.map(f => f.age); await pick('sort', 'old'); const fa2 = (await listed()).F.map(f => f.age);
+await pick('sort', 'cheap'); const fa3 = await listed(); await pick('sort', 'dear'); const fa4 = (await listed()).F.map(f => f.pr);
+await chip('laRole', 'DEF'); const fa5 = await listed(); await chip('laRole', 'ALL'); await pick('sort', 'ovr');
 const faAll = await K('CAREER.data.world.free.length');
-info('free agents, sorted: ' + JSON.stringify({ n: faAll, young: fa1.slice(0, 4), old: fa2.slice(0, 4), wageUp: fa3.slice(0, 3), wageDown: fa4.slice(0, 3), cb: fa5.length }));
-ok(String(faSort) === 'RATING,POTENTIAL,WAGE ▲,WAGE ▼,AGE ▲,AGE ▼' && fa1.length === faAll && asc(fa1) && desc(fa2) && asc(fa3) && desc(fa4) && faPosOpts.length === 10 && fa5.every(r => r.pos === 'CB'),
-  'free agents: POSITION, TYPE and SORT too -- age youngest or oldest first (' + fa1[0] + ' / ' + fa2[0] + '), the wage he asks either way, CBs only (' + fa5.length + ' of ' + faAll + ')');
-await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
-ok(potKnown.slice(0, 4).every(v => v > 0) && desc(potKnown.filter(v => v > 0)) && potKnown.slice(4).every(v => v < 0) && /^\d+(–\d+)?$/.test(pot[0].pt) && pot.slice(-1)[0].pt === '?', 'SORT POTENTIAL: the men your scouts know, best first, their potential in the list\'s POT column (' + pot[0].pt + '; v171 -- it took the rating\'s place); the rest after (' + pot.slice(-1)[0].pt + ')');
-// the Bids tab's history (v108): the one you signed, and the one you walked away from -- and the season's count
+info('free agents, sorted: ' + JSON.stringify({ n: faAll, chips: faChips, young: fa1.slice(0, 4), old: fa2.slice(0, 4), wageUp: fa3.F.slice(0, 3).map(f => f.pr), wageDown: fa4.slice(0, 3), def: fa5.L.length }));
+ok(String(faChips) === 'ALL*,GK,DEF,MID,ATT,FREE AGENTS*' && !faTier && String(faSort) === 'RATING,POTENTIAL,WAGE ▲,WAGE ▼,AGE ▲,AGE ▼' && fa1.length === faAll && asc(fa1) && desc(fa2)
+   && asc(fa3.F.map(f => f.pr)) && fa3.F.every((f, i) => f.shown === fa3.L[i].amt) && desc(fa4) && fa5.L.length > 0 && fa5.L.length < faAll && fa5.F.every(f => f.role === 'DEF'),
+  'FREE AGENTS: the chips and SORT too, no division -- age youngest or oldest first (' + fa1[0] + ' / ' + fa2[0] + '), the wage he asks either way (in its column), DEF only defenders (' + fa5.L.length + ' of ' + faAll + ')');
+await chip('laFree');
+ok(potKnown.slice(0, 4).every(v => v > 0) && desc(potKnown.filter(v => v > 0)) && potKnown.slice(4).every(v => v < 0) && /^\d+(–\d+)?$/.test(pot[0].pt) && pot.slice(-1)[0].pt === '',
+  'SORT POTENTIAL: the men your scouts know, best first, their potential under their rating (' + pot[0].pt + '; v171-v352 a POT column); the rest after, none shown');
+// the Bids tab's history (v108; v353: THIS SEASON, a chip of BIDS): the one you signed, and the one you walked away from -- and the season's count
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
-const hist = await K(`(()=>{ const L=CAREER.data.bidLog||[]; return { log:L.slice(0,4).map(e=>e.name+':'+e.out), txt:document.getElementById('bpBody').textContent }; })()`);   // (all its pages)
-info('the bids log: ' + JSON.stringify(hist.log) + ' -- ' + (hist.txt.match(/This season:[^·]*·[^·A-Z]*/) || [''])[0]);
-ok(hist.log.includes(r.name + ':signed') && hist.log.includes(r2.name + ':walked') && /HOW THEY WENT/.test(hist.txt) && /SIGNED/.test(hist.txt) && /YOU WALKED AWAY/.test(hist.txt) && /THIS SEASON: \d+ BIDS? · \d+ SIGNED/.test(hist.txt),   // (v257: a badge by HOW THEY WENT)
-  'the Bids tab keeps how each one went: ' + r.name + ' SIGNED, ' + r2.name + ' YOU WALKED AWAY; and the season\'s bids and signings');
+await chip('laBids', 'season');
+const hist = await K(`(()=>{ const d=CAREER.data, L=d.bidLog||[], R=[...document.querySelectorAll('#bpBody .laRow')].map(e=>e.textContent), row=n=>R.find(t=>t.includes(n))||'';
+  return { log:L.slice(0,4).map(e=>e.name+':'+e.out), n:L.filter(e=>e.season===(d.season||1)).length, rows:R.length, chip:document.querySelector('#bpBody .laChip[data-k="laBids"][data-v="season"]').textContent,
+    txt:document.getElementById('bpBody').textContent, signed:row(${JSON.stringify(r.name)}), walked:row(${JSON.stringify(r2.name)}) }; })()`);
+info('the bids log: ' + JSON.stringify(hist.log) + ' -- ' + hist.chip);
+ok(hist.log.includes(r.name + ':signed') && hist.log.includes(r2.name + ':walked') && /HOW IT WENT/.test(hist.txt) && /SIGNED/.test(hist.signed) && /YOU WALKED AWAY/.test(hist.walked) && hist.chip === 'THIS SEASON ' + hist.n && hist.rows === hist.n,
+  'the Bids tab keeps how each one went (THIS SEASON): ' + r.name + ' SIGNED, ' + r2.name + ' YOU WALKED AWAY; the season\'s bids counted on its chip (' + hist.chip + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60);
 
 // --- A MAN WHO'S COME ON asks for a new deal -------------------------------------------------------------------------------

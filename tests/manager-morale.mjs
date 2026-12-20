@@ -110,9 +110,11 @@ r = await K(`(()=>{ const d=CAREER.data; d.cap=null; d.vice=null; mgCaptains(d);
 ok(r.auto && !r.err && r.cap && r.pUp === 7.5 && r.senDown === 5.5 && /new captain/.test(r.news), 'the armband: till you name them, the side\'s strongest leaders; named, he\'s lifted (6.5 to ' + r.pUp + '), and an ambitious senior passed over minds (' + r.senDown + ')');
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const capName = await K('CAREER.data.roster.find(p=>p.id===CAREER.data.cap).name');
-await page.click(`#bpBody .mgRow:has-text("${capName}")`); await page.waitForTimeout(150);
+await page.click(`#bpBody .laRow:has-text("${capName}")`); await page.waitForTimeout(150);   // (v353, layout A: him in short, then a tap on its head his card in full)
+const short = await page.textContent('#bpBody .laR .laCard .laWho > i');
+await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(150);
 const head = await page.textContent('#bpBody .mgCardName');
-ok(/\(C\)$/.test(head.trim()), 'his card says so: ' + head.trim());
+ok(/ · captain$/.test(short.trim()) && /\(C\)$/.test(head.trim()), 'his card says so: in short "' + short.trim() + '", in full ' + head.trim());
 
 // --- a word with him: the Monday papers, the unhappiest now and then (v348; the two unhappiest a week v103-v347) ---------------
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
@@ -144,9 +146,9 @@ r = await K(`(()=>{ const d=CAREER.data, out=[]; for(let i=0;i<6;i++){ d.weeks=(
     out.push(pileLeft(d).filter(x=>x.k==='word').map(x=>d.roster.findIndex(p=>p.id===x.pid)).join('+')||'-'); } pileHide(); renderHub(); return out; })()`);
 ok(r.join() === '-,4,-,-,2,-', 'a word now and then (v348): the next six Mondays ' + r.join(' ') + ' -- none the week after one, the next unhappiest under 4.5, the one you talked to five weeks on');
 await K(`(()=>{ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); return 1; })()`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
-await page.click(`#bpBody .mgRow:has-text("${n2}")`); await page.waitForTimeout(150);
-const longest = await page.$$eval('#bpBody .mgCard *', ns => Math.max(...ns.filter(e => !e.children.length).map(e => e.textContent.trim().length)));
-ok(longest <= 32, 'nothing on the card longer than a short line (' + longest + ' characters)');
+await page.click(`#bpBody .laRow:has-text("${n2}")`); await page.waitForTimeout(150);
+const longest = await page.$$eval('#bpBody .laR .laCard *', ns => Math.max(...ns.filter(e => !e.children.length).map(e => e.textContent.trim().length)));   // (v353: him in short, layout A's card)
+ok(longest > 0 && longest <= 32, 'nothing on the card longer than a short line (' + longest + ' characters)');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

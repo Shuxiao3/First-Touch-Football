@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, TOUCH FIRST (v158), on a phone held sideways (844x390, touch only): a career from the menu to a
 // sub, all by taps -- a new career, the keeper and a man not taken swapped on Gameplan's Team sheet (v311: a finger
-// carries his row onto the other's), a bid in a tap, a match played, a sub made from SUBS (v158-v264: and the smallest button took a tap from
+// carries his row onto the other's), a bid by taps (v353: from Transfers' BUY, MAKE A BID on him in short), a match played, a sub made from SUBS (v158-v264: and the smallest button took a tap from
 // round it); and TEXT SIZE: LARGE makes a building's screens a size up. On a copy the test can reach.
 import { chromium } from 'playwright';
 import { STAR, pileAside, reporter } from './_harness.mjs';
@@ -84,12 +84,13 @@ await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- A BID IN A TAP ---------------------------------------------------------------------------------------------------------------
 await page.tap('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
-await page.tap('#bpBody .mgList .mgRow >> nth=0'); await page.waitForTimeout(120);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.tap('#bpBody [data-mside="deal"]'); await page.waitForTimeout(100); }
+await page.tap('#bpBody .laRows .laRow >> nth=0'); await page.waitForTimeout(120);   // (v353, layout A: BUY's first man, him in short)
+const mkBid = await page.$eval('#bpBody .laR .laActs [data-mside="deal"]', e => e.textContent.trim()).catch(() => '');
+await page.tap('#bpBody .laR .laActs [data-mside="deal"]'); await page.waitForTimeout(100);   // (MAKE A BID: his card's deal side)
 await page.tap('#bpBody .mgQuick [data-mg="bidset"][data-k="1"]'); await page.waitForTimeout(80);
 await page.tap('#bpBody [data-mg="bid"]'); await page.waitForTimeout(150);
 const bids = await K('(CAREER.data.bids||[]).length');
-ok(bids === 1, 'a bid in two taps: THEIR PRICE, then BID');
+ok(bids === 1 && mkBid === 'MAKE A BID', 'a bid by taps: a man in BUY, ' + (mkBid || 'no MAKE A BID') + ', THEIR PRICE, then BID');
 await page.tap('#bldgPanel .bpTopBack'); await page.waitForTimeout(120);
 
 // --- the smallest buttons, a tap from round them (v158-v264: YOUR FIRST WEEK's ✕, 6 px round it; v265: gone with its box) ---

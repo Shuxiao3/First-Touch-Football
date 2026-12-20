@@ -150,15 +150,17 @@ for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio',
     ok(!tabs.length && /^NOT BUILT · NEEDS (CABIN|CLUBHOUSE)$/.test(sect) && /^needs clubhouse [23]$/.test(sub) && path[0] === 'next lock' && path.slice(1).every(x => /^later/.test(x)) && /^(CABIN|CLUBHOUSE) \$/.test(way)
        && await page.$('#bpBody .clGo [data-mg="goclub"]') && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
       b + ': ' + sect.toLowerCase() + ' ("' + sub + '" in the menu), its levels (' + path.join(', ') + '), the clubhouse on the way against your money (' + way + '), and a way to the clubhouse'); }
-  else if(b === 'club'){ const now = await page.textContent('#bpBody .thWell'), bank = await page.textContent('#bpBody .bpLvl .thBank');   // (v263: one page, a town hall; v274: what's open at your level first, a level tapped to see what it'd unlock)
-    await page.click('#bpBody .clNode[data-k="2"]'); await page.waitForTimeout(60);
-    const well = await page.textContent('#bpBody .thWell'), rows = await page.$$eval('#bpBody .thRow', ns => ns.length), btn = await page.textContent('#bpBody .clGo.bpAct .tplBtn');
-    ok(tabs.join() === 'Clubhouse,Club overview,Fans,Global presence,Loyalty' && now === 'OPEN AT LEVEL 1THE SHED' && /^BANK \$/.test(bank) && well === 'LEVEL 2 WOULD UNLOCKTHE CABIN' && rows >= 3 && /^UPGRADE · \$400K$/.test(btn) && !(await page.$('#bpBody [data-mg="up"]:not([data-b="club"])')),
-      'club: ' + (await page.textContent('#bpTitle')) + ' -- its tabs (v323: Club overview, Fans, Global presence, Loyalty), the bank in its level panel (' + bank + '): ' + now + '; LEVEL 2 tapped: ' + well + ', ' + rows + ' rows, ' + btn); }
+  else if(b === 'club'){   // (v353, layout A: CLUB, BUILDING and RECORDS, the campus's CLUBHOUSE on BUILDING -- its levels as rows, the next picked; v263-v352 a town hall, the level you're at first)
+    const card = () => page.evaluate(() => { const c = document.querySelector('#bpBody .laR .laCard'), t = s => (c.querySelector(s) || {}).textContent || '';
+      return { name: t('.laWho b'), bank: t('.laBig i'), lbl: t('.laOpens .laLbl'), rows: c.querySelectorAll('.laOpen').length, btn: t('.laActs .tplBtn'), on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent }; });
+    const next = await card(); await page.click('#bpBody .laRow[data-mg="thlv"][data-k="1"]'); await page.waitForTimeout(60); const now = await card();
+    ok(tabs.join() === 'Club,Building,Records' && next.on === 'Building' && next.name === 'THE CABIN' && /^BANK \$/.test(next.bank) && next.lbl === 'OPENS' && next.rows >= 3 && next.btn === 'UPGRADE · $400K'
+       && now.name === 'THE SHED' && now.lbl === 'OPEN NOW' && !now.btn && !(await page.$('#bpBody [data-mg="up"]:not([data-b="club"])')),
+      'club: ' + (await page.textContent('#bpTitle')) + ' -- its tabs (v353: Club, Building and Records), on Building the next level picked against the bank (' + next.bank + '): ' + next.name + ', ' + next.lbl + ' ' + next.rows + ' rows, ' + next.btn + '; LEVEL 1 tapped: ' + now.name + ', ' + now.lbl); }
   else if(b === 'train'){ const head = (await page.textContent('#bpBody .stfHead span')).trim(), posts = await page.$$eval('#bpBody .coPost', ns => ns.length);   // (v285: its staff, no tabs -- the pitch's tab gone, its level the clubhouse's)
     ok(!tabs.length && /^YOUR STAFF · \d OF 5$/.test(head) && posts === 5 && !(await page.$('#bpBody [data-mg="up"]')), 'train: ' + (await page.textContent('#bpTitle')) + ' -- its staff, no tabs (v285): ' + head + ', a tile a post, nothing to build'); }
-  else if(b === 'squad'){ const rows = await page.$$eval('#bpBody .sqMoodL .mgRow', ns => ns.length), room = await page.$$eval('#bpBody .sqRoom', ns => ns.length);
-    ok(tabs.join() === 'Mood,Contracts' && rows === d.roster.length && room === 1, 'squad: ' + (await page.textContent('#bpTitle')) + ' -- Mood and Contracts (v274), a row a man (' + rows + '), the dressing room beside them'); }
+  else if(b === 'squad'){ const rows = await page.$$eval('#bpBody .laRows .laRow', ns => ns.length), card = await page.$$eval('#bpBody .laR .laCard .laHd[data-mside="mind"]', ns => ns.length);
+    ok(tabs.join() === 'Mood,Contracts' && rows === d.roster.length && card === 1, 'squad: ' + (await page.textContent('#bpTitle')) + ' -- Mood and Contracts (v274), a row a man (' + rows + '), the first picked and his mood beside them (v353; the dressing room v269-v352)'); }
   else { for(const t of tabs){ await page.click(`#bldgPanel .bpTab:text-is("${t}")`); await page.waitForTimeout(60); }
     ok(tabs.length >= 2, b + ': ' + (await page.textContent('#bpTitle')) + ' -- ' + tabs.join(', ')); }
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(50);
@@ -168,17 +170,17 @@ for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio',
 await page.evaluate(() => { const M = __MG, d = M.d; M.mgMarketOpen(d); M.mgSave(d); M.renderHub(); });   // (the call: see THE FIRST SEASON'S TWO ARRIVALS)
 await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
 d = await save();
-ok(d.lv.market === 1 && d.budget === 350000 && await page.isVisible('#bldgPanel .bpTab:text-is("Search")'), 'the phone\'s rung: on the transfer market, nothing paid, its tabs open up');
+ok(d.lv.market === 1 && d.budget === 350000 && await page.isVisible('#bldgPanel .bpTab:text-is("Buy")'), 'the phone\'s rung: on the transfer market, nothing paid, its tabs open up (v353: Buy, Bids and Sell)');
 await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 2000000; M.mgSave(d); });   // (v149: a season's money to spend -- a new club's $350,000 buys one cheap man, if that, at today's prices)
-await page.click('#bldgPanel .bpTab:text-is("Search")'); await page.waitForTimeout(80);
+await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);   // (v353: BUY, Search's before)
 let signed = false;
 for(let i = 0; i < 10 && !signed; i++){                          // the first man who'd come and whom we can afford (page 1: ten men)
-  await page.click(`#bpBody .mgList .mgRow >> nth=${i}`); await page.waitForTimeout(60);
+  await page.click(`#bpBody .laRows .laRow >> nth=${i}`); await page.waitForTimeout(60);   // (v353: a tap picks him, in short)
   if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }   // (his card turned over: his deal)
   const card = await page.innerText('#bpBody .mgCard');
   const ask = +(card.match(/ASKING\s*\$([\d,]+)/) || [0, '999999'])[1].replace(/,/g, '');
   if(i === 0) ok(!(await page.$('#bpBody [data-mg="scout"]')) && /scouts’ house/.test(await page.textContent('#bpBody')), 'no scouts\' house: his rating a range, and no SCOUT HIM');
-  if(/won’t drop/.test(card) || ask > 1500000){ await page.click(`#bpBody .mgList .mgRow >> nth=${i}`); continue; }
+  if(/won’t drop/.test(card) || ask > 1500000) continue;   // (v353: the next row's tap picks him; a tap again no longer lets one go)
   for(let k = 0; k < 5; k++){ await page.click('#bpBody [data-mg="bidstep"][data-dir="1"]'); await page.waitForTimeout(20); }   // (+5% a tap)
   if(await page.$('#bpBody [data-mg="scout"]')){ await page.click('#bpBody [data-mg="scout"]'); await page.waitForTimeout(60); ok(/Scouted/.test(await msg()), 'scouted: ' + await msg()); }
   await page.click('#bpBody [data-mg="bid"]'); await page.waitForTimeout(60);
@@ -191,10 +193,9 @@ const newMan = d.roster[15];
 ok(newMan.until >= d.season && newMan.wage > 0 && d.lineup.bench.indexOf(15) >= 5, 'he has a contract, and isn\'t taken till you pick him (the bench is five)');
 
 // --- selling: put the worst man on the list ------------------------------------------------
-await page.click('#bldgPanel .bpTab:text-is("Selling")'); await page.waitForTimeout(60);
-await page.click('#bpBody .mgList .mgRow >> nth=-1'); await page.waitForTimeout(60);
-if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }
-await page.click('#bpBody [data-mg="list"]'); await page.waitForTimeout(60);
+await page.click('#bldgPanel .bpTab:text-is("Sell")'); await page.waitForTimeout(60);   // (v353: SELL, Selling's before)
+await page.click('#bpBody .laRows .laRow >> nth=-1'); await page.waitForTimeout(60);
+await page.click('#bpBody .laCard [data-mg="list"]'); await page.waitForTimeout(60);   // (v353: PUT UP FOR SALE on his card in short)
 d = await save();
 ok(Object.keys(d.listed).length === 1, 'one man on the transfer list: ' + await msg());
 await page.click('#bldgPanel .bpTopBack');
@@ -413,9 +414,9 @@ ok(tl1 === 1 && !l1.forms.length && l1.open === nForms && nForms === 16 && !l1.s
   'training pitch level 1 (the shed\'s): all ' + l1.open + ' shapes and every style open from the start (v130: they were locked by its level), and every team instruction (v106, the team\'s from v112: ' + l1.instr + ')');
 ok(tl4 === 4 && !l4.forms.length && l4.open === nForms && !l4.styles && !/locked/.test(l4.instr), 'level 4 (the hall\'s): the same');
 // (v285: the Pitch tab gone -- the clubhouse says what level the training pitch is at with it, and what it trains)
-await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);
-await page.click('#bpBody .clNode.now'); await page.waitForTimeout(60);   // (the level it's at: an earlier tap on another level is remembered)
-const pitchRow = await page.evaluate(() => { const r = [...document.querySelectorAll('#bpBody .thRow')].find(e => /TRAINING/.test(e.querySelector('span').textContent)); return r ? r.querySelector('b').textContent + ' | ' + r.dataset.xpl : ''; });
+await page.click('#chCampus [data-bldg="club"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v353: on BUILDING)
+await page.click(`#bpBody .laRow[data-mg="thlv"][data-k="${clubLv}"]`); await page.waitForTimeout(60);   // (the level it's at: an earlier tap on another level is remembered)
+const pitchRow = await page.evaluate(() => { const r = [...document.querySelectorAll('#bpBody .laCard .laOpen')].find(e => /TRAINING/.test(e.querySelector('span').textContent)); return r ? r.querySelector('b').textContent + ' | ' + r.dataset.xpl : ''; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 ok(/^LEVEL 4 \| The training pitch is at level 4 with clubhouse 4: training ×0\.86\.$/.test(pitchRow), 'the clubhouse says where the training pitch is with it, and what it trains (v285: the Pitch tab gone): ' + pitchRow);
 
@@ -462,7 +463,7 @@ const shown = nineKs.length + (await listKs('bench')).split(' ').length + (await
 const tac = await page.evaluate(() => { const d = __MG.d; return { pitch: document.querySelectorAll('#bpBody .shPf .shTile.pc').length, match: __MG.careerLineupYours(d).squad.length }; });
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(80);
-const sqSum = await page.textContent('#bpBody .sqHead'); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v252: the squad's count in its box's well)
+const sqSum = await page.textContent('#bpChip'); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);   // (v353: the squad's count in the chip by the title; v252-v352 in its box's well)
 // (v323: sorted once you're off the team sheet -- here the Gameplan left for the clubhouse)
 const sorted = await page.evaluate(() => { const d = __MG.d, l = __MG.ensureLineup(d), o = i => d.roster[i].ovr || 0, dn = a => a.every((x, i) => !i || o(a[i - 1]) >= o(x)); return dn(l.bench.slice(0, 5)) && dn(l.bench.slice(5)); });
 await page.evaluate(() => { const d = __MG.d, k = JSON.parse(window.__keepSel); d.roster = k.roster; d.lineup = k.lineup; __MG.mgSave(d); __MG.renderHub(); });
@@ -470,8 +471,8 @@ info('selection: ' + JSON.stringify({ r, lay, m: [m1, m2, m3, m4, m5], tac, show
 // (v265: the bench and the men not taken each best first, whatever's dropped where -- a man goes to his place by his rating)
 const part = (L, i) => i < 5 ? L.bench.slice(0, 5) : L.bench.slice(5), same = (a, b) => a.slice().sort().join() === b.slice().sort().join();
 const sw = (A, B, x, y) => A.atk[A.atk.indexOf(x)] === x && B.atk[A.atk.indexOf(x)] === y && B.def[A.def.indexOf(x)] === y && part(B, A.bench.indexOf(y)).includes(x);
-ok(r.n === 22 && r.max === 22 && /22 PLAYERS OF 22/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 22, fewest 13" a tap on it; v317 twenty-two, twenty-one before)
-  'a squad is twenty-two at most (v317) (the clubhouse says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
+ok(r.n === 22 && r.max === 22 && /^22\/22 · \$[\d,]+\/WK$/.test(sqSum) && r.benchGK,   // (v171: the count over the list -- "most 22, fewest 13" a tap on it; v317 twenty-two, twenty-one before)
+  'a squad is twenty-two at most (v317) (the Squad\'s chip says so: "' + sqSum.split(' · ')[0] + '"); picked afresh, the next keeper on the bench (v265: in his place by his rating, ' + r.firstSub + ' first)');
 ok(String(lay.cols) === 'xi 9,bench 9 10 11 12 13,rest 14 15 16 17 18 19 20 21' && lay.top === 'GK',
   'the Team sheet (v311: GAMEPLAN\'s): the nine on the pitch (v312; a row each v311), the keeper k 0; under it SQUAD (v313): BENCH, the five, then NOT TAKEN, the eight, in one strip');
 ok(m1 === '2 swap' && sw(S0, S1, S0.atk[1], S0.bench[7]),
@@ -654,7 +655,8 @@ ok(r.young[0] === 23 && r.young[1] <= 55 && r.young[2] === 1 && r.vet[0] === 32 
 ok(!r.star.free && r.star.club, 'a 21-year-old with a future let go: ' + r.star.club + ' have him the same day');
 // signing a young one: his card says what he wants a week and to sign; SIGN HIM pays the fee
 await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 250000; M.mgMarketOpen(d); M.mgSave(d); });
-await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80);
+await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
+if(!(await page.$('#bpBody .laChip.on[data-k="laFree"]'))){ await page.click('#bpBody .laChip[data-k="laFree"]'); await page.waitForTimeout(80); }   // (v353: BUY's FREE AGENTS chip; their own tab before)
 const fa = await page.evaluate(() => { const M = __MG, d = M.d;
   const p = d.world.free.find(q => q.age >= 21 && q.age <= 26) || Object.assign(d.world.free[0], { age: 23 });
   Object.assign(p, { ovr: 58, pot: 59 }); M.MGUI.sel = p.id;   // (v229: 58, 56 before -- every rating two up)

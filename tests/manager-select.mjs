@@ -2,8 +2,8 @@
 // change places, wherever they are (on the bench and among the men not taken he went in where he was put and the others
 // moved along); the bar he'll land on lit while he's carried. Nobody hurt in the nine or on the bench, whenever the side
 // is read: the best fit takes a hurt man's place (from the bench, else the men not taken), and a hurt man dragged at the
-// nine or the bench lights the bar red and moves nothing. Transfers' Search: a TEAM filter, one club's men, its code on
-// the button, back to ALL in another division. And the hub's Clubhouse button plain: no bar, no count, no next price.
+// nine or the bench lights the bar red and moves nothing. Transfers' Search (v353: BUY): the division's men, another division
+// from its menu (the TEAM filter v262-v352). And the hub's Clubhouse button plain: no bar, no count, no next price.
 // On a copy the test can reach.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -99,21 +99,16 @@ ok(red === '2 red' && JSON.stringify(after) === JSON.stringify(before) && /is in
 // --- TRANSFERS: TEAM ----------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.market=1; mgMarketOpen(d); mgSave(d); return 1; })()`);
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100); await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
-await page.click('#bpBody [data-mg="mdrop"][data-k="mclub"]'); await page.waitForTimeout(100);
-const opts = await page.$$eval('#bpBody .mkMenu [data-mg="filt"]', ns => ns.map(n => ({ v: n.dataset.v, t: n.textContent })));
-const want = await K(`(()=>{ const d=CAREER.data, ids=d.div[d.tier].filter(id=>id!==d.clubId); return { n:ids.length, mine:String(d.clubId) }; })()`);
-ok(opts.length === want.n + 1 && opts[0].v === 'ALL' && !opts.some(o => o.v === want.mine), 'TEAM: ALL, then every club in the division (' + want.n + '), yours not among them');
-const pick = opts[3];
-await page.click(`#bpBody .mkMenu [data-mg="filt"][data-v="${pick.v}"]`); await page.waitForTimeout(150);
-r = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(pick.v)}]||d.world.clubs[+${JSON.stringify(pick.v)}];
-  const rows=[...document.querySelectorAll('#bpBody .mgRow')].map(e=>e.textContent), btn=document.querySelector('#bpBody [data-mg="mdrop"][data-k="mclub"]').textContent;
-  return { code:c.code, n:rows.length, all:rows.every(t=>t.includes(c.code)), btn, well:(document.querySelector('#bpBody .tplWell')||{}).textContent||'' }; })()`);
-info('one club: ' + JSON.stringify(r));
-ok(r.n > 0 && r.all && r.btn.includes(r.code) && new RegExp('(^|\\D)' + r.n + ' PLAYERS?').test(r.well), 'a club picked: only its men, the count in the well, its code on the button (' + r.code + ')');
+// (v353, layout A: BUY has no TEAM menu -- a man's club under his name on his row; the division's menu and the sort's at its top right)
+const buyRows = () => page.evaluate(() => [...document.querySelectorAll('#bpBody .laL .laRows .laRow')].map(e => (e.querySelector('.laNm > i') || {}).textContent || ''));
+const want = await K(`(()=>{ const d=CAREER.data, t=mkDivOf(d), nm=id=>d.world.clubs[id].name; return { names:d.div[t].filter(id=>id!==d.clubId).map(nm), mine:d.clubName, t }; })()`);
+const r0 = await buyRows(), noTeam = !(await page.$('#bpBody [data-mg="mdrop"][data-k="mclub"]'));
+ok(r0.length > 0 && r0.every(t => want.names.some(n => t.endsWith(' · ' + n))) && !r0.some(t => t.endsWith(' · ' + want.mine)) && noTeam,
+  'BUY (v353): every club in the division\'s men (' + r0.length + ' rows, the club under each name), none of yours; no TEAM menu');
 await page.click('#bpBody [data-mg="mdrop"][data-k="tier"]'); await page.waitForTimeout(100);   // (v274: DIVISION a menu, not a stepper)
 await page.click('#bpBody .mkMenu [data-mg="filt"][data-k="tier"]:not(.on) >> nth=0'); await page.waitForTimeout(150);
-r = await K(`({ club:MGUI.mclub, btn:document.querySelector('#bpBody [data-mg="mdrop"][data-k="mclub"]').textContent })`);
-ok(r.club === 'ALL' && /TEAM/.test(r.btn), 'another division: TEAM back to ALL');
+const r1 = await buyRows(), t1 = await K('mkDivOf(CAREER.data)'), n1 = await K(`(()=>{ const d=CAREER.data; return d.div[mkDivOf(d)].map(id=>d.world.clubs[id].name); })()`);
+ok(t1 !== want.t && r1.length > 0 && r1.every(t => n1.some(n => t.endsWith(' · ' + n))), 'another division from its menu: its clubs\' men (division ' + t1 + ', ' + r1.length + ' rows)');
 
 process.exitCode = rep.finish();
 await browser.close();
