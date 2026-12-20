@@ -34,7 +34,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=shirtSales(d), F0=d.fans, tm0=d.tm;
   const at=o=>{ Object.assign(d,o); const v=shirtSales(d).wk; d.fans=F0; d.tm=tm0; return v; };
   const best=popTop(d,1)[0], p0=best.pop; best.pop=95; const star=shirtSales(d).wk; best.pop=p0;   // (v105: a star is a man the fans love -- his popularity)
-  return { wk:f.shirtWk, s, more:at({fans:F0*2}), happy:at({tm:9}), low:at({tm:2}), star, pool:f.poolWk===f.sponsorWk+f.broadcastWk+f.commercialWk+f.shirtWk }; })()`);
+  return { wk:f.shirtWk, s, more:at({fans:F0*2}), happy:at({tm:9}), low:at({tm:2}), star, pool:f.poolWk===f.broadcastWk+f.commercialWk+f.shirtWk&&f.sponsorWk===undefined }; })()`);
 info('shirt sales: ' + JSON.stringify(r));
 ok(r.wk > 0 && r.wk === r.s.wk && r.pool && Math.abs(r.more - 2 * r.wk) <= 2, 'shirt sales: ' + r.wk + ' a week from ' + Math.round(r.s.fans) + ' fans, counted in a typical week (paid each Monday since v105: see manager-deadline); twice the fans, twice the sales (' + r.more + ')');
 ok(r.star > r.wk && r.happy > r.wk && r.low < r.wk, 'a star sells shirts (' + r.star + ' with a man the fans idolise, popularity 95), a happy club more (' + r.happy + '), an unhappy one fewer (' + r.low + ')');

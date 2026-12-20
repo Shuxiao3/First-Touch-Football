@@ -653,6 +653,28 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE TV AUDIENCE, AND NO MORE PARTNERS (v350).**
+  - **Every game of yours has a TV audience,** home, away or in a cup. It starts from the league's usual (60,000 in
+    Division 2, 330,000 in Division 1, 1.09M in the National Division, 2.56M in the Premier Division), then goes up or
+    down with:
+    - **your club's draw:** your fans, global presence and loyalty against the league's usual;
+    - **the other club's draw:** their fans and global presence (it counts a little less than yours), so a big club from
+      a league above brings a crowd of viewers in a cup;
+    - **what's on the game:** a derby half as many again; a cup tie more the further it goes (a final 2.6 times, the
+      Continental Champions Cup final 4 times); a playoff semi-final 1.6 times and its final 2.2; in the second half of
+      the season a game in a race for the title (up to half as many again), promotion, the playoffs or the top four, or
+      the drop, more against a side in the same race; and the top three playing each other.
+  - **The TV money goes by it:** half is the league's deal, paid every league week and more the higher you stand; the
+    rest is $0.17 for every viewer, game by game, cup ties included (a cup tie's flat TV bump is gone). A usual club
+    comes out with about the same TV money as before; a club that grows its fans, presence and loyalty gets more.
+  - **Where to see it:** the FUND SUMMARY after a game puts the audience on the TV's line ("The TV · 43,200 watched").
+    The Sponsors tab's TV AUDIENCE tile shows the last game's audience; hold it for the season's average and best and
+    what a league game of yours draws as things stand.
+  - **New sponsor terms, TV AUDIENCE (some risk):** a base every week and a bonus for every game watched by the deal's
+    mark or more, cups too. The mark is set so that 30% to 60% of your league games reach it when it's offered: the
+    higher the mark, the bigger the bonus. Town firms and up ask for it.
+  - **No partners:** the flat weekly partners' money is gone, from the books, the Sponsors tab and the FUND SUMMARY. A
+    career from before loses it once, with a line in the news. A usual club's season brings in about 10% less.
 - **LESS TV, TWO SPONSORS TO A BOARD, MORE SHIRTS, CHEAPER MEN (v349).**
   - **The TV pays a third of what it did:** $15,000 a week in Division 2 (it was $45,000), $83,000 in Division 1,
     $300,000 in the National Division and $1.07M in the Premier Division, before your place in the table and your
@@ -4833,6 +4855,31 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v350: the TV audience; TV money by it; the TV AUDIENCE deal; no partners.** THE TV AUDIENCE (by broadcastFor):
+  tvAud(d,mine) = TV_USUAL[tier] (60,000, 330,000, 1.09M, 2.56M) x tvPullYou(d) x tvPullOf(d,opp)^0.8 x tvStakes(d,mine),
+  to the 100. tvPull(fans,pres,loy,t) = (fans/FAN_USUAL[t])^0.45 x tvPresF (1+0.02 a presence point over PRES_USUAL[t],
+  0.6 to 2.2) x tvLoyF (1+(loy-LOY0)/60, 0.7 to 1.6), 0.3 to 6, against YOUR league's usuals; a computer club's from
+  aiFans(its tier, mgStrength), presOfClub, LOY0. tvStakes: cup (coco/fashion 1.1+0.7r/(n-2), the final 2.6, fashion
+  x1.1; cl groups 1.8, QF/SF/F 2.4/3/4), playoff semi 1.6 and final 2.2, league (competition 'league' only) 1+race x L
+  with L = (md-MG_HALF)/MG_HALF clamped 0..1 and TV_RACE(t,pos) 0.5 top three, 0.3 to 8th (tier 4 to 6th), 0.35 the
+  bottom five (tier>1), x(1+0.2L) against a side in the same race within two places, x1.2 for a top-three meeting from
+  md 4; mine.derby x1.5. THE TV MONEY: tvFixed(d) = TIER_BROADCAST x 0.5 x the old place factor (1 to 1.74), each
+  league week; tvMoney(aud) = aud x TV_PER (0.17), each game. applyWeek pays tvFixed + tvMoney(mine.aud) (income = sp
+  + tv + gate), applyCupGame tvMoney(mine.aud); both return aud, set mine.aud before the sponsors look, and tvNote()
+  keeps d.tvA {s, n, sum, last, best, all}. broadcastFor(d) = tvFixed + tvMoney(tvAudExp(d)), tvAudExp the mean of
+  tvAudList(d) (the season's 26 league games, competition 'flat', derbies in; memo TV_MEMO by club, season, tier, md,
+  week, fans, presence, loyalty). presTv and broadcastGameBump gone. SP_TERMS.tv 'TV AUDIENCE' risk 1, SP_EDGE 1.15,
+  SP_MIX sizes 2 to 4 (2, 2, 3); spTermsFor: x = tvMark (two figures) of the tvAudList value at a share of 0.3 to 0.6,
+  base wk x 0.35, pay wk x (E-0.35) x MG_MD / games at or over x; spWeekPay and spCupPaid pay it on mine.aud >= x;
+  spWeekExp base + pay x tvOver(d,x) (the season's games once five, else tvAudList); spAmtTxt "$base +$pay/40K".
+  NO PARTNERS: FIN_TIER loses sponsor, computeFinance sponsorWk (poolWk = broadcast + commercial + shirts), applyWeek's
+  ledger line, the Sponsors tile (TV AUDIENCE, tvAudTile), mgFinanceTab's row, the FUND SUMMARY's line (its TV line
+  carries ".mnAud · N watched"), mgNewSeason's and the new career's sponsorWk, econV149/econV349's. mgMigrate m350:
+  delete d.sponsorWk and a news line (new careers m350). LDG_NAME.partners kept for an old week's books. Tests:
+  manager-tv (new: the draw, a league game's audience and TV, the season's record, what's on it, TV_RACE, the deal, the
+  tile and the FUND SUMMARY, the migration), manager-economy (TV by league: the deal and a usual audience; no
+  partners; a mid-table season $0.4M, $3.3M, $12M, $85M with no boards; the audiences by what's on them),
+  manager-career, -money, -market, -fulltime, -flow, -stands (no partners; the TV AUDIENCE tile).
 - **v349: the money rebalanced; two sponsors to a board; PAY_K.** TIER_BROADCAST a third (15,000, 83,000, 300,000,
   1,070,000); FIN_TIER sponsor halved (7,500 to 750,000) and debtLimit x0.7 (105,000 to 10.5M); SHIRT_NEAR 1,
   SHIRT_FAR 0.18 (three times 0.33 and 0.06). AD_PER 2, adSlots(S) = AD_PER*S.boards: adsAlong gives each stand

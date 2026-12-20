@@ -149,7 +149,7 @@ if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
   info('the fund summary: ' + end.shown.join(' | '));
   ok(c0.title === 'FUND SUMMARY' && S[0].shown.length === 0 && /^CONTINUE/.test(end.btn) && /^(The gate|The TV)/.test(end.shown[0]) && /^(After wages|In all)/.test(end.shown[end.shown.length - 1])
      && !end.shown.some(t => /^(At the start of the week|This week|Now in the bank|Shirt sales|Transfers|Building|Anything else)/.test(t)),
-    'v295: THE FUND SUMMARY, the game\'s own money: what the game brought in, the partners and sponsors, the wages, a line a press, then what it came to, then CONTINUE; no shirts, transfers or bank');
+    'v295: THE FUND SUMMARY, the game\'s own money: what the game brought in, the sponsors (v350: no partners), the wages, a line a press, then what it came to, then CONTINUE; no shirts, transfers or bank');
   ok(iW < 0 || (iW > iG && end.red.includes(end.shown[iW].split(' ')[0]) || end.red.some(t => /^Wages/.test(t))), 'v242: the wages after the gate, in red' + (iW < 0 ? ' (none this week)' : '')); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
 if(pressDue){ ok(u.L.length === 1 && u.L[0] === 'pressModal' && !u.of, 'then the press conference, alone, the last of the run (v265: it came before the money)');

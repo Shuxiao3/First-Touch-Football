@@ -214,9 +214,9 @@ const sp = () => page.evaluate(() => { const B = document.getElementById('bpBody
     sign: B.querySelectorAll('[data-stad="spsign"]').length, none: t(B.querySelector('.spRow .v.dim')) }; });
 let v = await sp();
 info('YOUR SPONSORS: ' + JSON.stringify(v));
-ok(v.tiles === 'SPONSORS,PARTNERS,TV' && v.seg === 'YOUR SPONSORS · 32* / OFFERS · 0' && v.rows[0] === 'BOARD· the North Stand' && v.rows[28] === 'BOARD· by the goals' && v.rows[32] === 'OPEN'
+ok(v.tiles === 'SPONSORS,TV AUDIENCE,TV' && v.seg === 'YOUR SPONSORS · 32* / OFFERS · 0' && v.rows[0] === 'BOARD· the North Stand' && v.rows[28] === 'BOARD· by the goals' && v.rows[32] === 'OPEN'
    && v.open === 'SHIRT,NORTH STAND,SOUTH STAND,EAST STAND,WEST STAND,GROUND' && !v.calls && !v.sign,
-  'Sponsors: the money on top; YOUR SPONSORS (32) lit -- the boards and where each is -- and what\'s OPEN (the shirt, the four stands\' names, the ground\'s)');
+  'Sponsors: the money on top (v350: TV AUDIENCE for the partners); YOUR SPONSORS (32) lit -- the boards and where each is -- and what\'s OPEN (the shirt, the four stands\' names, the ground\'s)');
 await K(`(()=>{ const d=CAREER.data; d.spOff=[spOfferFor(d,'kit',new Set()), spOfferFor(d,'N',new Set())]; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 v = await sp(); const segNew = v.seg;
 await tap('#bpBody [data-stad="spview"][data-v="offers"]'); v = await sp();

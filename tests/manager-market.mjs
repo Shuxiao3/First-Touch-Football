@@ -81,7 +81,7 @@ r = await K(`(()=>{ const d=CAREER.data; while(d.phase!=='league'||!mgNextGame(d
   const P=d.wlPrev, W=d.wl, sum=X=>Object.values(X.L).reduce((a,v)=>a+v,0);
   return { b0:P.b0, b1:P.b1, restP:P.b1-P.b0-sum(P), L:P.L, restW:Math.round(d.budget)-W.b0-sum(W), W:W.L, now:Math.round(d.budget) }; })()`);
 info('the game\'s week: ' + JSON.stringify(r));
-ok(Math.abs(r.restP) <= 1 && Math.abs(r.restW) <= 1 && r.L.wages < 0 && r.L.tv > 0 && r.L.partners > 0,
+ok(Math.abs(r.restP) <= 1 && Math.abs(r.restW) <= 1 && r.L.wages < 0 && r.L.tv > 0 && !r.L.partners,   /* (v350: no partners) */
   'the game\'s week, line by line (' + Object.entries(r.L).map(([k, v]) => k + ' ' + v).join(', ') + '), takes its Monday\'s $' + r.b0.toLocaleString() + ' to the next Monday\'s $' + r.b1.toLocaleString() + ', and this week\'s (' + Object.entries(r.W).map(([k, v]) => k + ' ' + v).join(', ') + ') to the $' + r.now.toLocaleString() + ' in the bank -- nothing left over');
 // (v160-v241: NET/WK tapped opened THE WEEK'S MONEY; v242: a tap opened nothing; v244: no NET/WK -- the week's lines are the FUND SUMMARY's after a match)
 // a week on: last week's lines kept, and they still add up; a release and a scout's report in this one

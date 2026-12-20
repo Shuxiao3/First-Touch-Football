@@ -69,8 +69,8 @@ ok(Math.abs(r.d1 - 1.1) < 1e-9 && Math.abs(r.a1 - r.a0 * 1.1) <= 2 && r.a1 < r.c
 ok(r.s1 > r.s40 * 1.2, 'and sell the shirts: ' + r.s1 + ' a week with three at 70, ' + r.s40 + ' with nobody over 40');
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), w=applyWeek(d,{home:true}), L0=d.ledger.length, b0=d.budget, R=Math.random; Math.random=()=>0.995;
   try{ mgWeekStart(d); } finally { Math.random=R; } const x=d.pile.list.find(y=>y.k==='shirts'), best=popTop(d,1)[0];
-  return { game:w.income-w.gate-w.tv, pool:f.poolWk-f.shirtWk, gain:d.budget-b0, wk:x&&x.wk, top:x&&x.top, best:best.id, ledger:d.ledger.length-L0, season:x&&x.season, title:x&&pileBody(d,x)[0], want:x&&'The club shop: +'+money(x.wk)+' in shirts this week' }; })()`);
-ok(r.game === r.pool && r.wk > 0 && r.gain === r.wk && r.ledger === 0, 'the shirts aren\'t a matchday\'s money any more (a game pays the rest: ' + r.game + ') but each Monday\'s: +' + r.wk + ' into the bank as the week starts');
+  return { game:w.income-w.gate-w.tv, pool:f.poolWk-f.shirtWk-f.broadcastWk, gain:d.budget-b0, wk:x&&x.wk, top:x&&x.top, best:best.id, ledger:d.ledger.length-L0, season:x&&x.season, title:x&&pileBody(d,x)[0], want:x&&'The club shop: +'+money(x.wk)+' in shirts this week' }; })()`);
+ok(r.game === r.pool && r.wk > 0 && r.gain === r.wk && r.ledger === 0, 'the shirts aren\'t a matchday\'s money any more (a game pays the rest, the TV apart, since v350 pays all of it by the game\'s audience: ' + r.game + ') but each Monday\'s: +' + r.wk + ' into the bank as the week starts');
 ok(r.title === r.want && r.top.length === 3 && r.top[0][0] === r.best && r.top[0][1] >= r.top[1][1] && r.top[1][1] >= r.top[2][1],
   'THE CLUB SHOP in the Monday papers ("' + r.title + '"): the best sellers, the most popular first (' + r.top.map(x => x[1] + '%').join(', ') + '), the season\'s shirts so far');
 

@@ -273,8 +273,8 @@ await page.click('#bldgPanel [data-mg="newseason"]'); await page.waitForTimeout(
 d = await save();
 ok(d.tier === 2 && d.lg[2].ids.includes(d.clubId) && d.lg[2].fx.filter(day => day.some(m => m[0] === d.clubId || m[1] === d.clubId)).length === 26,
    'promoted: Division 1, 26 games');
-ok(d.sponsorWk === 30000 &&   /* (v349: half what it was) */
-   d.stadium.lvl === 1 && d.capacity === 900, 'the club\'s partners pay Division 1\'s rate; the ground is as it was built (promotion builds nothing)');
+ok(d.sponsorWk === undefined &&   /* (v350: no partners -- v349 half what they were) */
+   d.stadium.lvl === 1 && d.capacity === 900, 'no partners\' money (v350); the ground is as it was built (promotion builds nothing)');
 
 // --- the playoffs: a top-six side, until one finishes 3rd to 6th -------------------------------------
 let po = null;
@@ -320,7 +320,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, S = M.stadOf(d), out = 
   const ok2 = offer('kit'), first = S.deals.kit, cost = M.spBreak(d, first), bk = d.budget = Math.max(d.budget, cost + 1); out.again = M.spSign(d, ok2.id); out.over = S.deals.kit !== first && bk - d.budget === cost;   // (v305: a second replaces it, the first ended early at its price)
   const oe = offer('E'); out.east = M.spSign(d, oe.id);
   S.lvl = 4; const og = offer('ground'); out.gsign = M.spSign(d, og.id); out.gname = M.groundOfYours(d).name; out.gwant = og.ground;
-  const f2 = M.computeFinance(d); out.dealsWk = f2.dealsWk; out.sumWk = [M.spWeekExp(d, S.deals.kit) + M.spWeekExp(d, S.deals.ground), f2.poolWk, f2.sponsorWk + f2.broadcastWk + f2.boardsWk + f2.dealsWk + f2.shirtWk];
+  const f2 = M.computeFinance(d); out.dealsWk = f2.dealsWk; out.sumWk = [M.spWeekExp(d, S.deals.kit) + M.spWeekExp(d, S.deals.ground), f2.poolWk, f2.broadcastWk + f2.boardsWk + f2.dealsWk + f2.shirtWk];   /* (v350: no partners) */
   const opp = d.div[1].find(id => id !== d.clubId);
   M.mgSetTeams(d, { opp, home: true }); out.home = { lvl: M.G.lvl, boards: M.G.boards.length, want: S.boards, bare: M.G.boards.filter(b => b.short === 'YOUR AD HERE').length, venue: M.V, kit: M.T.G.kit.slice() };
   M.mgSetTeams(d, { opp, home: false }); const theirs = M.groundOfClub(d.world.clubs[opp]); out.away = { lvl: M.G.lvl, want: theirs.lvl, boards: M.G.boards.length, wantB: theirs.boards.length, venue: M.V, name: theirs.name };
@@ -341,7 +341,7 @@ ok(r.bsign === null && /gone/.test(r.bagain) && r.boardWk[0] === r.boardWk[1] &&
 ok(!r.kitShut && /isn’t open/.test(r.kitNo) && !r.kitStill && r.kitOpen && r.sign === null && r.deal && r.deal.until === r.deal.exp && r.deal.until >= r.deal.s - 0.5 && r.again === null && r.over,
   'the shirt: shut to sponsors on the shed ("' + r.kitNo + '") and still in the second season; open once you move into the cabin (v108); one signed, to ' + r.deal.until + ' (v305: to a winter break or a season\'s end); a second signed over it ends the first early, at its price');
 ok(/isn’t open/.test(r.east) && r.gsign === null && r.gname === r.gwant, 'no East End to name at level 2; with four stands, the ground renamed for its sponsor (' + r.gname + ')');
-ok(r.sumWk[1] === r.sumWk[2] && r.dealsWk === r.sumWk[0], 'the deals in the week\'s books (about what they pay, as things stand: v304), with the partners, TV, boards and shirt sales');
+ok(r.sumWk[1] === r.sumWk[2] && r.dealsWk === r.sumWk[0], 'the deals in the week\'s books (about what they pay, as things stand: v304), with the TV, boards and shirt sales (v350: no partners)');
 ok(r.home.lvl === 4 && r.home.boards === r.home.want && r.home.bare === r.home.want - 1 && r.home.venue === r.gname && r.home.kit.length === 5,
   'at home: your stand drawn, your boards up (' + r.home.boards + ', ' + r.home.bare + ' of them YOUR AD HERE), at ' + r.home.venue + ', the sponsor on the shirt');
 ok(r.away.lvl === r.away.want && r.away.boards === r.away.wantB && r.away.venue === r.away.name, 'away: their ground (' + r.away.name + ', level ' + r.away.lvl + ')');

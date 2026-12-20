@@ -116,12 +116,12 @@ if(gate){ info('THE STADIUM SUMMARY: ' + gate.first + ' · ' + gate.rows);
 // the week's net, the bank now -- adding up
 const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'); if(!c||!/FUND SUMMARY/.test(c.textContent)) return null;
   const num=t=>(/[−-]/.test(t)?-1:1)*(+t.replace(/[^0-9]/g,'')), rows=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>({ l:r.querySelector('span').childNodes[0].textContent, v:num(r.querySelector('b').textContent), cls:r.className }));
-  const game=W=>!!(W&&W.L&&['gate','tv','partners','wages'].some(k=>W.L[k])), wk=game(d.wl)?d.wl:game(d.wlPrev)?d.wlPrev:null;   // (the week the game was in)
+  const game=W=>!!(W&&W.L&&['gate','tv','wages'].some(k=>W.L[k])), wk=game(d.wl)?d.wl:game(d.wlPrev)?d.wlPrev:null;   // (the week the game was in)
   const cr=c.getBoundingClientRect(), rr=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height)), go=c.querySelector('[data-mn="go"]').getBoundingClientRect(), sk=c.querySelector('[data-mn="skip"]').getBoundingClientRect(), pr=document.createElement('i'); pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--tplC)'; document.body.appendChild(pr); const col=pr.getBoundingClientRect().width; pr.remove();   // (a column's width, as the grid has it)
   const tot=c.querySelector('.mnRow.tot');
   return { last:tot?tot.textContent:null, rows, b0:wk?Math.round(wk.b0):null, bank:Math.round(d.budget), n:c.querySelectorAll('.mnList > *').length, fans:!!c.querySelector('.mnFans')&&/ · loyalty [+−]\\d[\\d.]*, \\d+ now/.test(tot?tot.textContent:''),
     lay:{ x:Math.round(cr.left), w:Math.round(cr.width), col:Math.round(col*10)/10, rows:rr, goW:Math.round(go.width), skW:Math.round(sk.width), skLeft:sk.right<=go.left, inW:Math.round(cr.width-8), title:getComputedStyle(c.querySelector('.mnTitle')).color } }; })()`);
-{ const R = fund ? fund.rows : [], net = R[R.length - 1] || {}, mid = R.slice(0, -1), wages = R.find(x => /^Wages/.test(x.l)), OKL = /^(The gate|The TV|Prizes|Partners|Sponsors \(boards, the shirt, names\)|Wages)$/;
+{ const R = fund ? fund.rows : [], net = R[R.length - 1] || {}, mid = R.slice(0, -1), wages = R.find(x => /^Wages/.test(x.l)), OKL = /^(The gate|The TV|Prizes|Sponsors \(boards, the shirt, names\)|Wages)$/;   /* (v350: no partners) */
   info('the fund summary: ' + R.map(x => x.l + ' ' + x.v).join(' | ') + ' (its last line: ' + (fund && fund.last) + ')');
   ok(!!fund && mid.length >= 2 && mid.every(x => OKL.test(x.l)) && /^(After wages|In all)/.test(net.l) && mid.reduce((a, x) => a + x.v, 0) === net.v && fund.fans,
     'v295: THE FUND SUMMARY, the game\'s own money -- its lines (' + mid.map(x => x.l).join(', ') + ') and what they came to, ' + net.v + ', with nothing else the week brought and no bank; and the fans\' loyalty, up or down');

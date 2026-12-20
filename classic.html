@@ -2355,6 +2355,7 @@
   #moneyModal .mnCard:not(.mnWide) .mnRow.net{ margin-top:6px; padding-top:0; border-top:0; }
   #moneyModal .mnCard:not(.mnWide) .mnRow.tot{ height:26px; } #moneyModal .mnCard:not(.mnWide) .mnRow.tot b{ font-size:16px; color:var(--ink); }
   #moneyModal .mnCard:not(.mnWide) .mnRow.tot.up b{ color:var(--good); } #moneyModal .mnCard:not(.mnWide) .mnRow.tot.dn b{ color:var(--bad); }   /* (v295: what the game came to, green or red) */
+  #moneyModal .mnRow .mnAud{ display:inline; margin:0; font:inherit; color:inherit; }   /* (v350: the game's TV audience, after THE TV) */
   #moneyModal .mnRow .mnFans{ display:inline; opacity:1; margin:0; font:inherit; color:inherit; text-align:left; transition:none; }
   #moneyModal .mnGo{ flex:none; height:36px; min-height:36px; margin:auto 0 0; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; letter-spacing:.06em; }
   #moneyModal .mnCard:not(.mnWide) .mnGo{ width:100%; margin-top:8px; }
@@ -23192,14 +23193,14 @@
       return m[m[4]]===you?(ri===K.rounds.length-1?'WINNERS':'IN THE '+K.rounds[ri+1].toUpperCase()):(ri===K.rounds.length-1?'RUNNERS-UP':'OUT IN THE '+K.rounds[ri].toUpperCase()); }
     if(key==='cl') return C.ko.length?'OUT IN THE GROUP STAGE':'IN THE GROUP STAGE';
     return 'IN THE '+K.rounds[(C.r[0].byes||[]).includes(you)?1:0].toUpperCase(); }
-  // a cup game's money: the gate (or the away share) and the television's bump -- no week's wages or partners (those
-  // are the league week's) -- and the prize, if he won a round
-  function applyCupGame(d,mine){ const f=computeFinance(d), fhc=mine&&mine.home?computeFinance(d,Object.assign({competition:'cup'},mine)):null, gate=mine?(fhc?fhc.homeGate:f.awayGate):0, tv=mine?broadcastGameBump(d,mine):0, prize=(mine&&mine.prize)||0, sp=spCupPaid(d,mine), income=gate+tv+sp;   // (v304: sp, a big games deal's bonus)
+  // a cup game's money: the gate (or the away share) and the TV by the game's audience (v350; a bump before) -- no week's
+  // wages or league TV deal (those are the league week's) -- and the prize, if he won a round
+  function applyCupGame(d,mine){ const f=computeFinance(d), fhc=mine&&mine.home?computeFinance(d,Object.assign({competition:'cup'},mine)):null, gate=mine?(fhc?fhc.homeGate:f.awayGate):0, aud=mine?tvNote(d,mine.aud=tvAud(d,mine)):0, tv=tvMoney(aud), prize=(mine&&mine.prize)||0, sp=spCupPaid(d,mine), income=gate+tv+sp;   // (v304: sp, a big games deal's bonus)
     if(fhc) gateNote(d,fhc,Object.assign({competition:'cup'},mine));   // (v186: THE GATE, AS IT WAS)
     d.budget=(d.budget||0)+income; d.ledger=d.ledger||[]; ledg(d,'gate',gate); ledg(d,'tv',tv); if(sp) ledg(d,'sponsors',sp);
     d.ledger.unshift({week:d.week,season:d.season,income:income+prize,gate,tv,wages:0,net:income+prize,budget:Math.round(d.budget),cup:mine?CUP[mine.cup].short+' '+CUP[mine.cup].rs[mine.round]:'CUP'});
     if(d.ledger.length>12) d.ledger.length=12; d.inRed=d.budget<0;
-    return {f,gate,tv,income,wages:0,prize,cup:true,sp}; }
+    return {f,gate,tv,income,wages:0,prize,cup:true,sp,aud}; }
 
   // ---- the end of a season: who goes up and down, prize money, your record, then everyone a year older
   function mgSeasonEnd(d){
@@ -23284,7 +23285,7 @@
     for(const t of [1,2,3,4]){ const mv=R.moves[t]; for(const id of mv.table){ const nt=mv.up.includes(id)?t+1:mv.down.includes(id)?t-1:t; nd[nt].push(id); const c=d.world.clubs[id]; if(c) c.tier=nt; } }
     d.div=nd; d.tier=d.world.clubs[d.clubId].tier;
     d.season++; d.md=0; d.phase='summer'; d.day=1; d.wkN=0; d.crowd={n:0,sum:0}; d.po=null; d.poRound=0; d.offers=[]; d.bidMemo={}; d.bids=[]; mgForgetBids(d); knAge(d); d.review=null;
-    const ft=FIN_TIER[d.tier]; d.sponsorWk=ft.sponsor; dealsExpire(d);   // (the partners' money is the league's; the ground stays as you built it)
+    dealsExpire(d);   // (the ground stays as you built it; v350: no partners' money to set -- see FIN_TIER)
     d.presH=Math.round((d.presH||0)*0.8*100)/100; d.topYrs=d.tier===4?(d.topYrs||0)+1:0; d.clKo=0;   // (v281: the honours' presence a fifth fades; seasons in a row in the Premier Division; before, the fans went 30% of the way to the new league's usual)
     for(const c of mgAiClubs(d)){ c.budget=mgRound(Math.min(c.budget,MG_AI_BUDGET[c.tier]*1.5)+MG_AI_BUDGET[c.tier]*(0.4+Math.random()*0.4)); mgRefill(d,c); }   // (they pay no wages: what they hoard is capped)
     d.world.free=mgShuffle(d.world.free.filter(p=>(p.idle||0)<2)).slice(0,70);   // (two seasons without a club, and he's out of the game)
@@ -23701,11 +23702,11 @@
 
   // ===== WAGE & FINANCE LOOP (deletable) ======================================================
   const FIN_TIER={
-    1:{sponsor:7500,    capacity:1800,  price:25, debtLimit:105000},     // (price: the going rate for a seat -- v108; it was 3, 5, 8 and 14; League 2's $7 is $5 from v110;
-    2:{sponsor:30000,   capacity:6000,  price:30, debtLimit:700000},     //  v149, the real game's money: the partners 15,000 to 1.5M a week -- they were 300, 800, 2,200 and 9,000 --
-    3:{sponsor:125000,  capacity:14000, price:40, debtLimit:2100000},    //  a seat $25 to $60 -- it was $5, $10, $14 and $20 -- and what the board lets you owe about two weeks' income:
-    4:{sponsor:750000,  capacity:35000, price:60, debtLimit:10500000}    //  it was 3,000, 9,000, 25,000 and 120,000. v349: the partners half what they were, 7,500 to 750,000, and
-  };                                                                     //  what the board lets you owe 30% less, with the income)
+    1:{capacity:1800,  price:25, debtLimit:105000},     // (price: the going rate for a seat -- v108; it was 3, 5, 8 and 14; League 2's $7 is $5 from v110;
+    2:{capacity:6000,  price:30, debtLimit:700000},     //  v149, the real game's money: the partners 15,000 to 1.5M a week -- they were 300, 800, 2,200 and 9,000 --
+    3:{capacity:14000, price:40, debtLimit:2100000},    //  a seat $25 to $60 -- it was $5, $10, $14 and $20 -- and what the board lets you owe about two weeks' income:
+    4:{capacity:35000, price:60, debtLimit:10500000}    //  it was 3,000, 9,000, 25,000 and 120,000. v349: the partners half what they were, 7,500 to 750,000, and
+  };                                                    //  what the board lets you owe 30% less, with the income. v350: NO PARTNERS -- their money's gone from the game)
   // pooled (away-revenue analogue): paid EVERY week, scales with tier + league position
   // (v349) THE MONEY REBALANCED: the TV a third of what it was ($15,000 to $1.07M a week: it was 45,000 to 3.2M, half and
   // more of a club's money, so the gate, the sponsors and the shirts hardly counted), the partners half (FIN_TIER), two
@@ -23722,7 +23723,7 @@
   // 55 to start): how devoted they are -- how many of those near the ground would ever come (fanShare: 2% with none, 10%
   // at 55, 17% at 100), what they'll pay and put up with (priceTop, priceElas), the shirts they buy, and THE HOME CROWD
   // BOOST. GLOBAL PRESENCE (d.pres, 0 to 100, 5 to start): how well known the club is beyond its town -- how many of the
-  // fans live abroad (fanAbroad), how big the following can grow, the TV money and the biggest sponsors.
+  // fans live abroad (fanAbroad), how big the following can grow, the TV audience (v350; the TV money before) and the biggest sponsors.
   // (v297) the usual club's fans in each league -- the National 120,000 and the Premier Division 2 million (100,000 and 1
   // million before) -- and the weakest and strongest computer clubs' (FAN_LOW, FAN_TOP: aiFans; v298 the Premier
   // Division's strongest 30 million, 10 million in v297)
@@ -23801,10 +23802,64 @@
     delete d.loyalty; if(d.loyD) d.loyD=0; d.pres=Math.round(presTarget(d)*100)/100; }
   // a fans' favourite sold (popularity 70 or more): loyalty -5 at once; a man of 70 or more signed: 1% more fans
   const FAV_POP=70, favSold=(d,p)=>{ if(p&&popOf(d,p)>=FAV_POP) flAround(d,'Sold '+p.name+', a fans’ favourite',()=>loyBump(d,-5)); }, starSigned=(d,p,c)=>{ if(p&&popOf(d,p,c)>=FAV_POP) flAround(d,'Signed '+p.name,()=>fanBump(d,1)); };
-  function broadcastFor(d){ const base=TIER_BROADCAST[d.tier]||TIER_BROADCAST[1], pos=d.lg?mgPos(d):0;
-    return Math.round(base*(pos>0?1+(MG_CLUBS-pos)/MG_CLUBS*0.8:1)*presTv(d)); }
-  // (v281) the TV by global presence: 8% for every 10 points over or under the league's usual, 70% to 160% of the league's
-  const presTv=d=>clamp(1+0.8*(presOf(d)-(PRES_USUAL[d.tier||1]||5))/100,0.7,1.6);
+  // (v350) THE TV AUDIENCE: how many watch a game of yours, home or away. The league's usual (TV_USUAL: a usual club
+  // against a usual club, 60,000 in Division 2 to 2.56 million in the Premier Division, where the big names bring a
+  // usual club's games to about 4.3 million on average), times your club's draw and, a little less, the other club's
+  // (tvPull: its fans, its global presence and its loyalty, each against your league's usual -- a computer club's loyalty
+  // normal -- so a bigger club from a league above brings more), times what's on the game (tvStakes): a derby half as many
+  // again; a cup tie more the further it's gone, the Continental Champions Cup most; a playoff; in the second half of the
+  // season a game in a race (the title, going up, the playoffs or the top four, the drop), more against a side in the same
+  // race; and the top three playing each other.
+  // THE TV MONEY (v350): half the league's deal, every league week, more the higher you stand (tvFixed: half the league's
+  // TV figure, TIER_BROADCAST, times 1 at the bottom to 1.74 at the top), and the rest by the audience, a game at a time --
+  // league, playoff or cup -- TV_PER a viewer (a usual club's average league audience about the other half). broadcastFor
+  // is a week as things stand: the deal, and a game watched by your average league audience (tvAudExp: this season's
+  // games against the clubs in your league as things stand, nothing on them). (Before v350 a league week paid the figure by
+  // your place, times 70% to 160% by your presence, presTv, and a cup tie 80% of a week's on top)
+  const TV_USUAL={1:60000,2:330000,3:1090000,4:2560000}, TV_PER=0.17;
+  const tvPresF=(p,t)=>clamp(1+0.02*(p-(PRES_USUAL[t]||5)),0.6,2.2), tvLoyF=y=>clamp(1+(y-LOY0)/60,0.7,1.6), tvFanF=(f,t)=>Math.pow(Math.max(1,f)/(FAN_USUAL[t]||1e4),0.45);
+  const tvPull=(fans,pres,loy,t)=>clamp(tvFanF(fans,t)*tvPresF(pres,t)*tvLoyF(loy),0.3,6);
+  const tvPullYou=d=>tvPull(fansOf(d),presOf(d),loyOf(d),d.tier||1);
+  function tvPullOf(d,id){ if(id===d.clubId) return tvPullYou(d); const c=d.world&&d.world.clubs[id]; if(!c) return 1;
+    return tvPull(aiFans(c.tier||1,mgStrength(d,id)),presOfClub(d,id),LOY0,d.tier||1); }
+  const TV_RACE=(t,p)=>p<=0?0:p<=3?0.5:(t<4?p<=8:p<=6)?0.3:(t>1&&p>=MG_CLUBS-4)?0.35:0;   // (what's at stake for a club in a place, late on: the title, going up, the playoffs or the top four, the drop)
+  function tvStakes(d,mine){ const comp=mine.competition||'league'; let x=1;
+    if(comp==='cup'){ const K=CUP[mine.cup], n=K?K.rounds.length:6, r=mine.round||0;
+      x=mine.cup==='cl'?(r<6?1.8:[2.4,3,4][r-6]||4):(r>=n-1?2.6:1.1+0.7*r/Math.max(1,n-2))*(mine.cup==='fashion'?1.1:1); }
+    else if(comp==='playoff semi-final') x=1.6;
+    else if(comp==='playoff final') x=2.2;
+    else if(comp==='league'&&d.lg&&mine.opp!=null){ const t=d.tier||1, T=mgTable(d,t), pos=T.findIndex(r=>r.id===d.clubId)+1, op=T.findIndex(r=>r.id===mine.opp)+1, L=clamp(((d.md||0)-MG_HALF)/MG_HALF,0,1), a=TV_RACE(t,pos);
+      x=1+a*L; if(a&&TV_RACE(t,op)===a&&Math.abs(pos-op)<=2) x*=1+0.2*L;
+      if((d.md||0)>=4&&pos<=3&&op>0&&op<=3) x*=1.2; }
+    if(mine.derby) x*=1.5;
+    return x; }
+  const tvAud=(d,mine)=>Math.round((TV_USUAL[d.tier||1]||TV_USUAL[1])*tvPullYou(d)*Math.pow(tvPullOf(d,mine.opp),0.8)*tvStakes(d,mine)/100)*100;
+  const tvAudUsual=d=>Math.round((TV_USUAL[d.tier||1]||TV_USUAL[1])*tvPullYou(d)/100)*100;   // (your usual audience: against a usual side, nothing on it)
+  function tvFixed(d){ const base=TIER_BROADCAST[d.tier]||TIER_BROADCAST[1], pos=d.lg?mgPos(d):0; return Math.round(base*0.5*(pos>0?1+(MG_CLUBS-pos)/MG_CLUBS*0.8:1)); }
+  const tvMoney=aud=>Math.round(aud*TV_PER);
+  function broadcastFor(d){ return tvFixed(d)+tvMoney(tvAudExp(d)); }
+  // a game's audience, for the season's record (the Sponsors' TV AUDIENCE tile): -> it
+  function tvNote(d,aud){ const A=d.tvA=d.tvA&&d.tvA.s===d.season?d.tvA:{s:d.season,n:0,sum:0,best:0}; A.n++; A.sum+=aud; A.last=aud; A.best=Math.max(A.best,aud); (A.all=A.all||[]).push(aud); return aud; }
+  // the Sponsors' TV AUDIENCE tile: the last game's, and the season's average and best under it
+  function tvAudTile(d){ const A=d.tvA&&d.tvA.s===d.season&&d.tvA.n?d.tvA:null, U=tvAudExp(d);
+    return ['TV AUDIENCE',fansShort(A?A.last:U),(A?'Your last game: '+A.last.toLocaleString()+' watched. This season '+Math.round(A.sum/A.n).toLocaleString()+' a game on average, '+A.best.toLocaleString()+' at the most. ':'No game on TV yet this season. ')
+      +'A league game of yours draws about '+U.toLocaleString()+' as things stand (a usual club against a usual club, '+(TV_USUAL[d.tier||1]||0).toLocaleString()+'). More watch the bigger the two clubs (their fans, global presence and loyalty), a derby, a cup tie the further it goes, a playoff, and late in the season a game with the title, promotion, the playoffs or the drop on it. Half the TV money goes by it, and so do the TV AUDIENCE deals.']; }
+  // the audience each of your league games this season would have as things stand (no race in it yet), for a TV audience
+  // deal's mark and what it's about worth (spWeekExp) -- kept till anything it's made from moves
+  let TV_MEMO={k:null,v:null};
+  function tvAudList(d){ const t=d.tier||1, L=d.lg&&d.lg[t]; if(!L) return [];
+    const k=[d.clubId,d.season,t,d.md,d.week,Math.round(fansOf(d)),presOf(d),loyOf(d)].join('|'); if(TV_MEMO.k===k) return TV_MEMO.v;
+    const P={}, v=[];
+    for(const R of L.fx) for(const m of R){ const o=m[0]===d.clubId?m[1]:m[1]===d.clubId?m[0]:null; if(o==null) continue;
+      if(P[o]==null) P[o]=tvAud(d,{opp:o,competition:'flat',derby:isDerby(d,o)});
+      v.push(P[o]); }
+    TV_MEMO={k,v}; return v; }
+  const tvAudExp=d=>{ const L=tvAudList(d); return L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length/100)*100:tvAudUsual(d); };   // (your average league audience, as things stand)
+  const tvMark=v=>{ const p=Math.pow(10,Math.max(2,Math.floor(Math.log10(Math.max(100,v)))-1)); return Math.max(100,Math.round(v/p)*p); };   // (a TV audience deal's mark: two figures, 412,345 to 410,000)
+  // (a TV audience deal) how often a game reaches a mark: this season's so far once there are five, else your league
+  // games as things stand
+  function tvOver(d,x){ const A=d.tvA&&d.tvA.s===d.season?d.tvA:null; if(A&&A.all&&A.all.length>=5) return A.all.filter(a=>a>=x).length/A.all.length;
+    const L=tvAudList(d); return L.length?L.filter(a=>a>=x).length/L.length:0; }
   function money(n){ n=Math.round(n||0); return (n<0?'-$':'$')+Math.abs(n).toLocaleString(); }
   // THE BOARD'S LIMIT (v150): what it lets the club owe (FIN_TIER's debtLimit: about two weeks' income), read at last --
   // it was there, and nothing ever looked at it. Over it: no signings, loans or building, and a word from the board on the
@@ -23967,8 +24022,7 @@
   function computeFinance(d,m){   // (m: a home game being played -- its turnout; none, a league game as projected)
     const tier=d.tier||1, ft=FIN_TIER[tier]||FIN_TIER[1];
     const wageWk=(d.roster?d.roster.reduce((a,p)=>a+(p.wage||0),0):(d.wageWk||0))+(d.staff||[]).reduce((a,c)=>a+(c.wage||0),0);   // (and the coaches')
-    const sponsorWk=d.sponsorWk!=null?d.sponsorWk:ft.sponsor;   // (the club's partners: local firms, by the league)
-    const broadcastWk=broadcastFor(d);
+    const broadcastWk=broadcastFor(d);   // (v350: a week's TV as things stand -- the league's deal and a game your usual audience watches; the partners are gone)
     const capacity=stadCap(d), fans=fansOf(d), loy=loyOf(d), pres=presOf(d);   // (v281: the fans' three numbers)
     const draw=popDraw(d), seats=seatPlan(d,m), turn=turnout(d,m);   // (v105: your most popular men bring more through the gate; v108: stand by stand -- see TICKETS; v120: a share of the fans -- see THE TURNOUT)
     const stands=seats.filter(x=>!x.prem&&!x.away), price=stands[0].price;
@@ -23978,7 +24032,7 @@
     const boardsWk=d.stadium?(d.stadium.ads||[]).reduce((a,x)=>a+spWeekExp(d,x),0):0;                        // the boards: each sponsor's fee (v103; v304 about what it pays, as things stand -- spWeekExp)
     const dealsWk=d.stadium?Object.values(d.stadium.deals||{}).reduce((a,x)=>a+spWeekExp(d,x),0):0;           // the shirt, the ground's name, the stands'
     const commercialWk=boardsWk+dealsWk, shirtWk=shirtSales(d).wk;
-    const poolWk=sponsorWk+broadcastWk+commercialWk+shirtWk;   // a week's (home or away; the shirts on its Monday -- see shirtWeek)
+    const poolWk=broadcastWk+commercialWk+shirtWk;   // a week's (home or away; the shirts on its Monday -- see shirtWeek)
     const ticketGate=seats.reduce((a,x)=>a+x.price*x.att,0);
     const homeGate=Math.round(ticketGate);   // HOME games only
     const awayGate=Math.round(homeGate*0.35);          // your cut of receipts as the VISITING side (away games)
@@ -23987,7 +24041,7 @@
     const netSteady=netAway;                            // (kept for back-compat: the away/steady week)
     const incomeAvg=poolWk+Math.round((homeGate+awayGate)/2);   // ~half home, half away -> typical weekly income
     const netAvg=incomeAvg-wageWk;
-    return { wageWk, sponsorWk, broadcastWk, boardsWk, dealsWk, commercialWk, shirtWk, poolWk, capacity, price, fans, loy, pres, going:goingRate(d), demand:pct, rawDemand, attendance,
+    return { wageWk, broadcastWk, boardsWk, dealsWk, commercialWk, shirtWk, poolWk, capacity, price, fans, loy, pres, going:goingRate(d), demand:pct, rawDemand, attendance,
              homeGate, awayGate, netSteady, netHome, netAway, incomeAvg, netAvg, draw, turn, canPrice:true, soldOut:rawDemand>=1, seats, ticketGate:Math.round(ticketGate) };
   }
   // HE'S YOURS (v164): a man signed by a tap -- bought, a free agent, on loan, on a buyback clause -- or one of yours on
@@ -24045,10 +24099,10 @@
     let h='<div class="pauseTitle">THE WEEK’S MONEY</div><div class="pScroll ldgMid" data-pages="ldg"><div class="ldgSect">THIS WEEK SO FAR · WEEK '+(d.weeks||0)+'</div>'+ldgRows(W,Math.round(d.budget));
     if(d.wlPrev) h+='<div class="ldgSect">LAST WEEK</div>'+ldgRows(d.wlPrev,d.wlPrev.b1);
     const GS=gateSoFar(d), net=weekNetNow(d,f), row=(l,v)=>'<div class="ldgRow"><span>'+l+'</span><b>'+(v>=0?'+':'')+money(v)+'</b></div>';   // (v186: the gate as it's gone, not as it's guessed)
-    h+='<div class="ldgSect">A LEAGUE WEEK, AS IT’S GONE</div>'+row('Partners',f.sponsorWk)+row('The TV',f.broadcastWk)+(f.commercialWk?row('Sponsors',f.commercialWk):'')+row('Shirt sales',f.shirtWk)
+    h+='<div class="ldgSect">A LEAGUE WEEK, AS IT’S GONE</div>'+row('The TV',f.broadcastWk)+(f.commercialWk?row('Sponsors',f.commercialWk):'')+row('Shirt sales',f.shirtWk)
       +(GS.half!=null?row('The gate (last home '+money(GS.home)+', last away '+money(GS.away)+', half each)',GS.half):'<div class="ldgRow"><span>The gate</span><b>not known yet</b></div>')
       +row('Wages',-f.wageWk)+'<div class="ldgRow tot"><span>Net'+(GS.half!=null?'':', before the gate')+'</span><b>'+(net>=0?'+':'')+money(net)+'</b></div>'
-      +(pre?'<div class="ldgNote">Pre-season: no games, so no gate, TV, partners’ money or wages till the league starts -- only the shirts come in.</div>':'')
+      +(pre?'<div class="ldgNote">Pre-season: no games, so no gate, TV or wages till the league starts -- only the shirts come in.</div>':'')
       +'</div><div class="cfBtns"><button class="pauseBtn" data-ldg="close">◀ BACK</button></div>';
     fitForget('ldg'); card.innerHTML=h; document.getElementById('ldgModal').classList.add('on'); }   // (each time from its first page)
   document.getElementById('ldgModal').addEventListener('click',e=>{ if(e.target===e.currentTarget||e.target.closest('[data-ldg="close"]')) document.getElementById('ldgModal').classList.remove('on'); });
@@ -24058,16 +24112,16 @@
     const gate = mine ? (fh ? fh.homeGate : f.awayGate) : 0;
     if(fh&&fh.capacity){ d.crowd=d.crowd||{n:0,sum:0}; d.crowd.n++; d.crowd.sum+=fh.attendance/fh.capacity; }   // (the season's home crowds: see A SPONSOR'S BONUS)
     if(fh) gateNote(d,fh,mine); else if(mine) d.lastAway=gate;   // (v186: THE GATE, AS IT WAS)
-    const tv = mine ? broadcastGameBump(d,mine) : 0;
+    const aud = mine ? tvNote(d,mine.aud=tvAud(d,mine)) : 0, tv = tvFixed(d)+tvMoney(aud);   // (v350: the league's deal and the game's audience -- before a sponsor looks at it)
     if(mine){ if(d.runS!==d.season){ d.runS=d.season; d.winRun=0; } d.winRun=mine.win?(d.winRun||0)+1:0; }   // (v304: league wins in a row, for a win runs deal)
     const sp = spPaid(d,mine);   // (v304: the sponsors by the result -- f.commercialWk is about what they pay, as things stood)
-    const income = f.poolWk - f.shirtWk - f.commercialWk + sp + tv + gate;   // (the shirts are Monday's: see shirtWeek)
-    ledg(d,'partners',f.sponsorWk); ledg(d,'tv',f.broadcastWk+tv); ledg(d,'sponsors',sp); ledg(d,'gate',gate); ledg(d,'wages',-f.wageWk);   // (v151: THE WEEK'S MONEY)
+    const income = sp + tv + gate;   // (the shirts are Monday's: see shirtWeek)
+    ledg(d,'tv',tv); ledg(d,'sponsors',sp); ledg(d,'gate',gate); ledg(d,'wages',-f.wageWk);   // (v151: THE WEEK'S MONEY)
     d.budget=(d.budget||0)+income-f.wageWk; d.week=(d.week||0)+1;
     d.ledger=d.ledger||[]; d.ledger.unshift({week:d.week,season:d.season,income,gate,tv,wages:f.wageWk,net:income-f.wageWk,budget:Math.round(d.budget)});
     if(d.ledger.length>12)d.ledger.length=12;
     d.inRed=d.budget<0;
-    return {f,gate,tv,income,wages:f.wageWk,sp};
+    return {f,gate,tv,income,wages:f.wageWk,sp,aud};
   }
   // A CAREER FROM BEFORE THE REAL GAME'S MONEY (v149), put into it once (mgMigrate): every man's wage as wages went at
   // his rating (his deal against the going rate kept), a coach's twenty times; what's asked, bid or owed for a man as his
@@ -24088,7 +24142,6 @@
     for(const B of d.bids||[]){ const p=find(B.pid); if(B.fee>0) B.fee=vUp(B.fee,p); if(B.ask>0) B.ask=vUp(B.ask,p); }
     d.budget=Math.round((d.budget||0)*22);
     const AIK={1:16,2:25,3:41.7,4:25}; for(const c of clubs) if(c.budget!=null) c.budget=mgRound(Math.max(0,c.budget)*(AIK[c.tier]||25)*PAY_K);
-    d.sponsorWk=(FIN_TIER[d.tier]||FIN_TIER[1]).sponsor;
     const SZK=[50,60,75,90,100], spUp=x=>{ if(!x) return; const k=SZK[(x.sp&&x.sp.sz)??x.sz??0]||50; if(x.wk>0) x.wk=Math.round(x.wk*k); if(x.m&&Array.isArray(x.m.t)) x.m.t=x.m.t.map(([a,v])=>[a,Math.round(v*k)]); };
     const S=d.stadium; if(S){ (S.ads||[]).forEach(spUp); Object.values(S.deals||{}).forEach(spUp); } (d.spOff||[]).forEach(spUp);
     const rk=(FIN_TIER[d.tier]||FIN_TIER[1]).price/(({1:5,2:10,3:14,4:20})[d.tier]||5);
@@ -24100,7 +24153,7 @@
     mgNews(d,'The game’s money is the real game’s now -- wages, fees, the TV, the gate and what everything costs -- and the club’s bank with it: '+money(d.budget)+'.'); }
   // (v349) A CAREER FROM BEFORE THE MONEY WAS REBALANCED, put into it once (mgMigrate): every man's wage, and what's
   // asked, bid or owed for one, 30% lower (PAY_K) -- in the market's memory too -- a coach's wage and the computer clubs'
-  // money with them; the partners the league's now. The bank stays as it is: what the club has made is its own
+  // money with them. The bank stays as it is: what the club has made is its own
   function econV349(d){ const W=d.world||{}, clubs=Object.values(W.clubs||{}), all=[...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...clubs.flatMap(c=>c.players||[])], k=v=>mgRound(v*PAY_K);
     for(const p of all){ if(!p) continue;
       if(p.wage>0) p.wage=k(p.wage); if(p.loan&&p.loan.wage>0) p.loan.wage=k(p.loan.wage);
@@ -24113,8 +24166,7 @@
     d.bidMemo={};
     for(const c of clubs) if(c.budget>0) c.budget=k(c.budget);
     for(const x of (d.pile&&d.pile.list)||[]) if(x.k==='bboffer'){ if(x.fee>0) x.fee=k(x.fee); if(x.back>0) x.back=k(x.back); }
-    d.sponsorWk=(FIN_TIER[d.tier]||FIN_TIER[1]).sponsor;
-    mgNews(d,'The game’s money is rebalanced: the TV a third of what it was, the partners half, two sponsors to every ad board and three times the shirt sales. Every wage and transfer fee is 30% lower with it. The bank stays as it was.'); }
+    mgNews(d,'The game’s money is rebalanced: the TV a third of what it was, two sponsors to every ad board and three times the shirt sales. Every wage and transfer fee is 30% lower with it. The bank stays as it was.'); }
   function finRow(label,val,bold,color){ return '<div class="finRow" style="display:flex;justify-content:space-between;gap:12px;'+(bold?'font-weight:700;':'')+'padding:2px 0"><span style="color:var(--dim)">'+label+'</span><span style="color:'+(color||'var(--good)')+'">'+val+'</span></div>'; }
   // ===== END WAGE & FINANCE LOOP ==============================================================
 
@@ -24391,9 +24443,10 @@
     reach:{n:'GLOBAL REACH', risk:1},
     top:{n:'TABLE', risk:2},
     run:{n:'WIN RUNS', risk:2},
-    big:{n:'BIG GAMES', risk:1}};
-  const SP_MIX=[{steady:1}, {steady:5,target:3,top:2}, {steady:2,target:3,top:3,run:2}, {target:2,top:3,run:3,big:2,reach:2}, {top:3,run:2,big:3,reach:3}];   // (what each size of firm asks for, smallest first)
-  const SP_EDGE={steady:0.9, target:1.0, reach:1.1, top:1.2, run:1.15, big:1.15};
+    big:{n:'BIG GAMES', risk:1},
+    tv:{n:'TV AUDIENCE', risk:1}};   // (v350: a bonus for every game watched by a mark or more -- see THE TV AUDIENCE)
+  const SP_MIX=[{steady:1}, {steady:5,target:3,top:2}, {steady:2,target:3,top:3,run:2,tv:2}, {target:2,top:3,run:3,big:2,reach:2,tv:2}, {top:3,run:2,big:3,reach:3,tv:3}];   // (what each size of firm asks for, smallest first)
+  const SP_EDGE={steady:0.9, target:1.0, reach:1.1, top:1.2, run:1.15, big:1.15, tv:1.15};
   const SP_RISK=['SAFE','SOME RISK','RISKY'];
   const RUN_EV=[[1,1.27],[3,1.05],[5,0.75],[7,0.54],[10,0.29],[13,0.17],[14,0.14]];   // (a win runs deal at 0.55 a win, 6 for three in a row and 3 a win more: a season's pay against 26 weeks of the flat fee, by where a club finishes, from a model of the league)
   // another club's global presence: its league's usual, more or less by how big a club it is (fixed for it); a club from
@@ -24417,6 +24470,7 @@
   function spTermsFor(d,place,sz,wk,R){ const W=SP_MIX[sz]||SP_MIX[0], tot=Object.values(W).reduce((a,b)=>a+b,0); let x=R()*tot, k='steady';
     for(const [kk,w] of Object.entries(W)){ if((x-=w)<0){ k=kk; break; } }
     if(k==='big'&&!bigNamesAt(d,bigMark(d,sz)).length) k='top';
+    if(k==='tv'&&!tvAudList(d).length) k='top';
     const e=spExpRank(d), E=SP_EDGE[k];
     if(k==='steady') return {t:{k, base:r10(wk*0.55), pt:r10(wk*0.25)}};   // (0.9 of the flat fee at 1.4 points a game; a champion's about 1.06, the bottom side's 0.75)
     if(k==='target'){ const P=DEAL_PICK[place]||DEAL_PICK.stand, mk=P[Math.floor(R()*P.length)], nT=1+Math.floor(R()*3), T=DEAL_TIERS[mk], th=nT===1?[T[1]]:nT===2?[T[0],T[2]]:T;
@@ -24424,6 +24478,8 @@
     if(k==='reach'){ const p0=Math.max(1,presOf(d)); return {t:{k, per:Math.max(5,Math.round(wk*E/p0/5)*5), p0:Math.round(p0)}}; }
     if(k==='top'){ const st=sz>=3?2:1, n=clamp(Math.round(e)-st,1,MG_CLUBS-1); return {t:{k, n, pay:r10(wk*(st>1?2.6:2))}}; }   // (a place or two better than it's expected to finish: about 1.2 of the flat fee if it gets there half the time)
     if(k==='run'){ const f=clamp(E/runEv(e),0.6,2.5); return {t:{k, win:r10(wk*0.55*f), r3:r10(wk*6*f), more:r10(wk*3*f)}}; }
+    if(k==='tv'){ const L=tvAudList(d).slice().sort((a,b)=>b-a), f=0.3+0.3*R(), v=L[clamp(Math.floor(f*L.length),0,L.length-1)], m=tvMark(v), n=Math.max(1,L.filter(a=>a>=m).length);   // (a mark that about 30% to 60% of your league games reach, as things stand: the fewer, the more each pays)
+      return {t:{k, x:m, base:r10(wk*0.35), pay:r10(wk*(E-0.35)*MG_MD/n)}}; }
     const mark=bigMark(d,sz), n=bigNamesAt(d,mark).length; return {t:{k:'big', x:mark, base:r10(wk*0.35), pay:r10(wk*(E-0.35)*MG_MD/(2*n))}}; }
   // what a deal pays this week, after your league game (mine) -> [its amount, a line for the news when it's a bonus]
   function spWeekPay(d,x,mine){ const t=x.t; if(!t) return [x.wk||0];   // (a deal from before v304: its fee)
@@ -24433,6 +24489,7 @@
     if(t.k==='top'){ const p=d.lg&&d.md>0?mgPos(d):0; return [p&&p<=t.n?t.pay:0]; }
     if(t.k==='run'){ if(!mine||!mine.win) return [0]; const r=d.winRun||0, b=r===3?t.r3:r>3?t.more:0; return [t.win+b, b?r+' league wins in a row':null]; }
     if(t.k==='big'){ const big=!!(mine&&mine.opp&&presOfClub(d,mine.opp)>=t.x); return [t.base+(big?t.pay:0), big?'the game against '+mgNameOf(d,mine.opp):null]; }
+    if(t.k==='tv'){ const on=!!(mine&&mine.aud>=t.x); return [t.base+(on?t.pay:0), on?mine.aud.toLocaleString()+' watching on TV':null]; }
     return [0]; }
   // the week's sponsors, paid after your league game (a bonus in the news) -> the total
   function spPaid(d,mine){ const S=stadOf(d), B=[]; let sum=0;
@@ -24443,6 +24500,7 @@
   // a cup game: a big games deal's bonus, if it was against one of the big names (a club from abroad's one)
   function spCupPaid(d,mine){ if(!mine||!mine.opp) return 0; const S=stadOf(d), P=presOfClub(d,mine.opp), B=[]; let sum=0;
     for(const x of [...S.ads,...Object.values(S.deals)]) if(x.t&&x.t.k==='big'&&P>=x.t.x){ sum+=x.t.pay; B.push([x.sp.name,x.t.pay,'the cup tie against '+mgNameOf(d,mine.opp)]); }
+      else if(x.t&&x.t.k==='tv'&&mine.aud>=x.t.x){ sum+=x.t.pay; B.push([x.sp.name,x.t.pay,mine.aud.toLocaleString()+' watching the cup tie on TV']); }   // (v350)
     spBonusNews(d,B); return sum; }
   // about what a deal pays a week, as things stand (the books, the Sponsors' tile): a table deal's while you're in the
   // places (before a game, its odds), a win runs deal's wins at your rate, a big games deal's big names over the season
@@ -24454,11 +24512,12 @@
     if(t.k==='top') return row?(mgPos(d)<=t.n?t.pay:0):Math.round(t.pay*topOdds(t.n,spExpRank(d)));
     if(t.k==='run') return Math.round(t.win*(row&&row.p?row.w/row.p:0.38));
     if(t.k==='big') return Math.round(t.base+t.pay*2*bigNamesAt(d,t.x).length/MG_MD);
+    if(t.k==='tv') return Math.round(t.base+t.pay*tvOver(d,t.x));
     return 0; }
   // the terms in words: short (a row's amount), and in full (under the row; now: with where you stand)
   function spAmtTxt(x){ const t=x.t; if(!t) return kPrice(x.wk)+'/wk';
     return t.k==='steady'?kPrice(t.base)+' +'+kPrice(t.pt)+'/pt':t.k==='target'?kPrice(t.base)+' +bonus':t.k==='reach'?kPrice(t.per)+'×pres'
-      :t.k==='top'?kPrice(t.pay)+' top '+t.n:t.k==='run'?kPrice(t.win)+'/win':kPrice(t.base)+' +'+kPrice(t.pay)+'/big'; }
+      :t.k==='top'?kPrice(t.pay)+' top '+t.n:t.k==='run'?kPrice(t.win)+'/win':t.k==='tv'?kPrice(t.base)+' +'+kPrice(t.pay)+'/'+fansShort(t.x):kPrice(t.base)+' +'+kPrice(t.pay)+'/big'; }
   function spTermsBody(d,x,now){ const t=x.t; if(!t) return money(x.wk)+' a week';
     const pos=now&&d.lg&&d.md>0?mgPos(d):0;
     if(t.k==='steady') return kPrice(t.base)+' a week, and '+kPrice(t.pt)+' for every league point';
@@ -24466,6 +24525,7 @@
     if(t.k==='reach') return kPrice(t.per)+' a week for every point of your global presence'+(now?' · now '+presTxt(presOf(d))+', '+kPrice(Math.round(t.per*presOf(d)))+' a week':'');
     if(t.k==='top') return kPrice(t.pay)+' a week while you’re '+topTxt(t.n)+' after a league game, nothing below'+(pos?' · now '+ordinal(pos)+(pos<=t.n?', paying':', nothing'):'');
     if(t.k==='run') return kPrice(t.win)+' for every league win; three in a row +'+kPrice(t.r3)+', and +'+kPrice(t.more)+' for every win the run goes on'+(now&&d.winRun?' · now '+d.winRun+' in a row':'');
+    if(t.k==='tv'){ const A=d.tvA&&d.tvA.s===d.season&&d.tvA.n?d.tvA:null; return kPrice(t.base)+' a week, and +'+kPrice(t.pay)+' for every game '+t.x.toLocaleString()+' or more watch on TV, cups too'+(now?' · about '+tvAudExp(d).toLocaleString()+' a league game'+(A?', the last game '+A.last.toLocaleString():''):''); }
     return kPrice(t.base)+' a week, and +'+kPrice(t.pay)+' for every game against a club of global presence '+t.x+' or more, cups too'+(now?' · '+bigNamesAt(d,t.x).length+' in your league':''); }
   const spTermsTxt=(d,x,now)=>x.t?SP_TERMS[x.t.k].n+' · '+SP_RISK[SP_TERMS[x.t.k].risk]+' · '+spTermsBody(d,x,now):null;
   // one firm's offer for a place: one of the size the club is now (now and then a bigger one takes a punt, or a smaller
@@ -24578,14 +24638,8 @@
     if(won&&weight>1.05) up+=Math.min(1,0.4*(weight-1));
     d.loy=Math.round(clamp(Y0+(loySettle(d)-Y0)*0.05+up*loyGain(Y0)+dn,0,100)*100)/100;
   }
-  // THE TV MONEY FOR A GAME (v149: a cup tie's only): a league game's TV is the week's broadcast money and no more -- the
-  // stadium's figure is what comes in -- and a cup tie brings the cameras: 80% of a week's on top, more against a side
-  // better than yours (it was paid for league games too: a few dollars on the old money, $280,000 a season on the new)
-  function broadcastGameBump(d, mine){ if(!mine||(mine.competition||'league')==='league') return 0; const base=broadcastFor(d);
-    const oppOvr=mine.oppOvr||62, comp=mine.competition||'league';
-    let oppFac=1+Math.max(0,(oppOvr-mgStrength(d,d.clubId)))/40, compFac=(comp==='cup'?1.8:1.0);
-    if(comp==='cup'&&oppOvr>=90) compFac*=2.2;   // (v229: 90, two up with the ratings -- 88 before)
-    return Math.round(base*(oppFac*compFac-1)); }
+  // (gone in v350: broadcastGameBump, a cup tie's TV -- 80% of a week's, more against a better side. The TV goes by the
+  // game's audience now: see THE TV AUDIENCE)
   function ordinal(n){ const s=['th','st','nd','rd'],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
   // ===== YOUR LINEUP & TACTICS (career) ======================================================
   // a club's nine for a match: in a shape, its keeper, then in each spot the man who's best there -- in his own position
@@ -25544,8 +25598,8 @@
       const off=d.spOff||[], sz=spSizeNow(d), st=spStanding(d), nxt=sz<SP_SIZES.length-1?22*(sz+1):null, fee=(z,k)=>{ const F=SP_SIZES[z].fee[k==='kit'?'kit':k==='ground'?'ground':k==='board'?'board':'stand']; return kPrice(F[0])+'–'+kPrice(F[1]); };
       const szOf=k=>k==='ground'?Math.max(sz,1):sz;   // (v275: the ground's name a town firm's at the least, as spOfferFor has it)
       const tier=(x,k)=>'<span class="spTier" data-xpl="'+xq((x?'This deal: '+SP_SIZES[x.sp.sz||0].what+'.':'Who calls for it now: '+SP_SIZES[szOf(k)].many+', '+fee(szOf(k),k)+' a week.')+(szOf(k)<SP_SIZES.length-1?' '+capFirst(SP_SIZES[szOf(k)+1].many)+' would pay '+fee(szOf(k)+1,k)+'.':''))+'">'+SP_SIZES.map((z,i)=>'<i class="'+(x?(i===(x.sp.sz||0)?'on':''):(i===szOf(k)?'call':''))+'"></i>').join('')+'</span>';
-      h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: about '+money(f.dealsWk+f.boardsWk)+' a week as things stand, the boards and the deals. They pay by results: each deal’s terms are under it.'],['PARTNERS',money(f.sponsorWk)+'/wk','The club’s partners pay '+money(f.sponsorWk)+' a week: the same all season, more the higher the league.'],
-        ['TV',money(f.broadcastWk)+'/wk','TV pays '+money(f.broadcastWk)+' a week, more the higher the league and your place in it.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b></div>').join('')+'</div>';
+      h+='<div class="spTiles">'+[['SPONSORS',money(f.dealsWk+f.boardsWk)+'/wk','Your sponsors: about '+money(f.dealsWk+f.boardsWk)+' a week as things stand, the boards and the deals. They pay by results: each deal’s terms are under it.'],tvAudTile(d),
+        ['TV',money(f.broadcastWk)+'/wk','TV pays about '+money(f.broadcastWk)+' a week: the league’s deal, '+money(tvFixed(d))+' (more the higher you stand), and about '+money(tvMoney(tvAudExp(d)))+' a game by its audience ('+tvAudExp(d).toLocaleString()+' viewers at $'+TV_PER.toFixed(2)+' each). A cup tie pays by its audience too.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b></div>').join('')+'</div>';
       const view=MGUI.spView==='offers'?'offers':'now', mine=[];
       if(S.deals.kit) mine.push(['kit','SHIRT',S.deals.kit,'kit']);
       for(const x of STANDS) if(S.deals[x.id]) mine.push([x.id,x.n.toUpperCase(),S.deals[x.id],x.id]);
@@ -25592,7 +25646,7 @@
       const Y=loyOf(d), Pp=presOf(d), bd=loyBand(Y), tu=PRES_USUAL[d.tier||1]||5;   // (v281: the fans' three numbers, and the last crowd)
       h+='<div class="stTiles">'+[['FANS',fansShort(f.fans),'Fans: '+Math.round(f.fans).toLocaleString()+', everyone who follows the club; '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground, the rest abroad. Only those near come to games; they all buy shirts. They grow with global presence.','var(--warn)'],
         ['LOYALTY',loyTxt(Y),'Loyalty: '+loyTxt(Y)+' of 100; 35 is normal, and every point above it is hard won. It decides how many of the fans near the ground would ever come ('+Math.round(fansAll(d)).toLocaleString()+' now), what they’ll pay (at most '+(+priceTop(Y).toFixed(2))+' times a section’s rate) and the shirts they buy. '+(bd?'The home crowd boost: band '+bd+' ('+Object.keys(CROWD_BOOST[bd]).length+' stats; band 2 from 45, band 3 from 70).':'No home crowd boost below 30.')+' Wins build it; dear tickets in a losing run burn it.'],
-        ['PRESENCE',presTxt(Pp),'Global presence: '+presTxt(Pp)+' of 100 (the league’s usual is '+tu+'). It decides how many fans live abroad, how big the following can grow, the TV money ('+Math.round(presTv(d)*100)+'% of the league’s) and the biggest sponsors.'],
+        ['PRESENCE',presTxt(Pp),'Global presence: '+presTxt(Pp)+' of 100 (the league’s usual is '+tu+'). It decides how many fans live abroad, how big the following can grow, the TV audience ('+Math.round(tvPresF(Pp,d.tier||1)*100)+'% of what a club of the league’s usual presence draws) and the biggest sponsors.'],
         d.lastGate?['LAST CROWD',d.lastGate.att.toLocaleString()+(d.lastGate.att>=d.lastGate.cap?' · FULL':' · '+Math.round(d.lastGate.att/Math.max(1,d.lastGate.cap)*100)+'%'),'The last home game’s crowd: '+d.lastGate.att.toLocaleString()+' of '+d.lastGate.cap.toLocaleString()+' seats, and '+money(d.lastGate.gate)+' at the gate. Not every fan comes to every game: more come when the tickets are cheap, you’re high in the table or the game’s big, every one for a derby.','var(--good)']
           :['LAST CROWD','—','Nobody’s come through the gate yet. Not every fan comes to every game: you’ll see how many in the stands on the day, and in THE GATE at full time.']].map(t=>'<div class="clTile" data-xpl="'+xq(t[2])+'"><i class="clLbl">'+t[0]+'</i><b'+(t[3]?' style="color:'+t[3]+'"':'')+'>'+t[1]+'</b></div>').join('')+'</div>';   // (v175: four tiles, the words a tap away -- J4)
       h+='<div class="tplBox tplRows stBox" data-pages="ST:stadium/Ticket">'+seatTable(d,f)+'</div>';   // (v259: in a box, paged; v263: TICKET, the ticket rate a stand -- THE BOOKS in Finances)
@@ -25652,7 +25706,7 @@
     if(rep&&rep.mine){ const wk=rep.wk, pool=wk.income-wk.gate-wk.tv;   // (THE MONEY, for back at the club)
       MGUI.money={label:rep.g.label+' · '+(rep.mine.home?'vs ':'@ ')+mgNameOf(d,rep.mine.opp), home:rep.mine.home, from:Math.round(rep.budBefore), inc:Math.round(wk.income+(wk.prize||0)),
         gate:wk.gate, tv:wk.tv, pool:Math.max(0,pool), prize:wk.prize||0, wages:Math.round(wk.wages||0),
-        tvAll:Math.round(wk.tv+(wk.cup?0:wk.f.broadcastWk)), partners:wk.cup?0:Math.round(wk.f.sponsorWk), sponsors:Math.round(wk.sp!=null?wk.sp:wk.cup?0:wk.f.commercialWk), to:Math.round(rep.budAfter), fans:rep.loyDelta, fansNow:loyOf(d),   // (v295: tvAll, partners and sponsors, the game's own money, for the FUND SUMMARY) 
+        tvAll:Math.round(wk.tv), aud:wk.aud||0, sponsors:Math.round(wk.sp!=null?wk.sp:wk.cup?0:wk.f.commercialWk), to:Math.round(rep.budAfter), fans:rep.loyDelta, fansNow:loyOf(d),   // (v295: tvAll, partners and sponsors, the game's own money, for the FUND SUMMARY) 
         crowd:rep.mine.home&&d.lastGate?d.lastGate:null}; }   // (v186: THE GATE first, after a home game)
     mgSave(d);
     document.getElementById('stageWrap').classList.add('menuMode');
@@ -25765,8 +25819,8 @@
       // (v295) THE GAME'S OWN MONEY, as your note has it: the gate, the TV (the week's and the game's bump), a cup tie's
       // prize, the partners and the sponsors, against the week's wages -- and what it came to. Nothing else the week brought
       // (the shirts, transfers, building, the books' "anything else") and no bank
-      const L=[['gate',M.gate],['tv',M.tvAll??M.tv],['prizes',M.prize],['partners',M.partners??M.pool],['sponsors',M.sponsors],['wages',-(M.wages||0)]];
-      let net=0; for(const [k,v] of L){ const n=Math.round(v||0); if(!n) continue; net+=n; lines.push(row(n>=0?'up':'dn',LDG_NAME[k],fmt(n))); }
+      const L=[['gate',M.gate],['tv',M.tvAll??M.tv],['prizes',M.prize],['sponsors',M.sponsors],['wages',-(M.wages||0)]];   // (v350: no partners)
+      let net=0; for(const [k,v] of L){ const n=Math.round(v||0); if(!n) continue; net+=n; lines.push(row(n>=0?'up':'dn',LDG_NAME[k]+(k==='tv'&&M.aud?'<i class="mnAud"> · '+M.aud.toLocaleString()+' watched</i>':''),fmt(n))); }   // (v350: the game's TV audience beside the TV)
       lines.push(row('net tot '+(net>=0?'up':'dn'),(M.wages?'After wages':'In all')+(M.fans?'<i class="mnFans"> · loyalty '+(M.fans>0?'+':'−')+Math.abs(M.fans)+', '+loyTxt(M.fansNow)+' now</i>':''),fmt(net)));   // (the fans gained or lost after its words, v248)
       done=()=>{ el.classList.remove('on'); renderHub(); }; }
     card.classList.toggle('mnWide',!!body);
@@ -26089,7 +26143,7 @@
       +kv('funds','Bank',kMoney(b),'Budget: '+money(b)+(b<0?', in the red.':'.'),b<0?'var(--bad)':'')
       +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three; tap for how they’ve moved.','','','Fans')
       +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.','','','Loyalty')
-      +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, the TV money and the biggest sponsors.','','','Global presence')
+      +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, TV viewers (and the TV money with them) and the biggest sponsors.','','','Global presence')
       +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
       +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
@@ -26622,7 +26676,7 @@
     return h||'<div class="mgSum"><span class="clChip dim" data-xpl="'+xq(d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">NO CUPS</span></div>'; }
   function mgFinanceTab(d,noBud){ const f=computeFinance(d); let h=noBud?'':finRow('Budget',money(d.budget),true,d.budget<0?'var(--bad)':'var(--good)');   // (v263: none under Finances' BANK)
     if(d.budget<0) h+='<div class="mgHint" style="color:var(--bad)">In the red: you can’t buy or sign anyone until you’re back in the black. Selling still works.</div>';
-    h+='<div class="bpSect">EVERY WEEK OF THE SEASON</div>'+finRow('Partners',money(f.sponsorWk))+finRow('Broadcast',money(f.broadcastWk))+finRow('Shirt sales (each Monday)',money(f.shirtWk))
+    h+='<div class="bpSect">EVERY WEEK OF THE SEASON</div>'+finRow('TV (a usual game)',money(f.broadcastWk))+finRow('Shirt sales (each Monday)',money(f.shirtWk))
       +(f.commercialWk>0?finRow('Sponsors & boards',money(f.commercialWk)):'')+finRow('Wages','−'+money(f.wageWk),false,'var(--bad)');
     const GS=gateSoFar(d), wkNet=weekNetNow(d,f);   // (v186: the last gates, not projected ones)
     h+='<div class="bpSect">MATCHDAYS</div>'+finRow('Last home gate',GS.home!=null?money(GS.home):'none yet')+finRow('Last away gate share',GS.away!=null?money(GS.away):'none yet');
@@ -27280,6 +27334,8 @@
       d.w202=true; d.wr=OVR_RATE_V; }
     if(!d.w149){ econV149(d); d.w149=true; d.m349=true; }   // (v149: the real game's money -- econV149; in v349's at once, PAY_K in it)
     if(!d.m349){ econV349(d); d.m349=true; }   // (v349: the money rebalanced -- econV349)
+    if(!d.m350){ delete d.sponsorWk; d.m350=true;   // (v350: no partners; the TV by its audience -- see THE TV AUDIENCE)
+      mgNews(d,'The partners are gone: no more money from them. The TV pays by its audience now: half the league’s deal, half by how many watch each game, home, away or in a cup.'); }
     if(!d.pace267){ const W=d.world||{};   // (v267: PACE'S FLOOR -- every outfielder's speed and acceleration off it, his best and his ceiling too, and rated again; the stars as the sheet has them)
       for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at||p.star||p.role==='GK') continue;
         const at=paceLiftSt(devUnpack(p.at)); p.at=devPack(at);
@@ -27746,10 +27802,10 @@
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
-      budget:MG_START_BANK, sponsorWk:ft.sponsor, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
+      budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
-      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
+      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
     mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest,form:d.formation});   // (v282: your squad dealt for it)
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);
