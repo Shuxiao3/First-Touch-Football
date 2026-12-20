@@ -40,14 +40,15 @@ let r = await K(`(()=>{ const d=CAREER.data, role={STK:'ATT',WNG:'ATT',WM:'MID',
     wage:[53,57,67,77,81,87,92,96].map(mgWage), staff:[1,5,9].map(staffWage), start:d.budget, bill:d.roster.reduce((a,p)=>a+p.wage,0), n:d.roster.length, avg:+(d.roster.reduce((a,p)=>a+p.ovr,0)/d.roster.length).toFixed(1) }; })()`);
 info('values and wages: ' + JSON.stringify(r));
 const M = x => +(x / 1e6).toFixed(1);
-ok(Math.abs(r.stk79 - 19e6) <= 1e6 && Math.abs(r.cm65 - 1.1e6) <= 0.1e6 && r.cm55 === 150000 && Math.abs(r.stk90 - 169e6) <= 2e6,
-  'in his prime, a striker of 81 is worth $' + M(r.stk79) + 'M, a midfielder of 67 $' + M(r.cm65) + 'M (of 57 $' + r.cm55.toLocaleString() + '), a striker of 92 $' + M(r.stk90) + 'M (79, 65, 55 and 90 before v229)');
-ok(r.caps.STK === 200e6 && r.caps.WNG === 200e6 && r.caps.WM === 200e6 && r.caps.AM === 190e6 && r.caps.CM === 180e6 && r.caps.DM === 120e6 && r.caps.CB === 100e6 && r.caps.FB === 80e6 && r.caps.GK === 70e6,
-  'and never more than the most the real game has paid: at 95, $' + Object.entries(r.caps).map(([k, x]) => k + ' ' + M(x) + 'M').join(', '));
+// (v349: every price and wage 30% lower -- PAY_K -- as the game's money is)
+ok(Math.abs(r.stk79 - 13.3e6) <= 0.7e6 && Math.abs(r.cm65 - 0.77e6) <= 0.07e6 && r.cm55 === 105000 && Math.abs(r.stk90 - 118e6) <= 1.5e6,
+  'in his prime, a striker of 81 is worth $' + M(r.stk79) + 'M, a midfielder of 67 $' + M(r.cm65) + 'M (of 57 $' + r.cm55.toLocaleString() + '), a striker of 92 $' + M(r.stk90) + 'M (79, 65, 55 and 90 before v229; $19M, $1.1M, $150,000 and $169M before v349)');
+ok(r.caps.STK === 140e6 && r.caps.WNG === 140e6 && r.caps.WM === 140e6 && r.caps.AM === 133e6 && r.caps.CM === 126e6 && r.caps.DM === 84e6 && r.caps.CB === 70e6 && r.caps.FB === 56e6 && r.caps.GK === 49e6,
+  'and never more than the most the real game has paid, less 30% (v349): at 95, $' + Object.entries(r.caps).map(([k, x]) => k + ' ' + M(x) + 'M').join(', '));
 ok(Math.abs(r.age[1] / r.age[0] - 0.3) < 0.02 && Math.abs(r.age[2] / r.age[0] - 0.15) < 0.02 && r.ask <= r.gkCap * 1.25,
   'the veteran\'s slide: at 32 three-tenths of his prime\'s worth, at 34 15%; an asking price never more than a quarter over his position\'s most (a keeper of 95: $' + M(r.ask) + 'M asked)');
-ok(Math.abs(r.wage[0] - 1100) <= 30 && r.wage[1] === 2000 && Math.abs(r.wage[4] - 69000) <= 1000 && Math.abs(r.wage[7] - 627000) <= 3000 && r.staff[0] === 1000,
-  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was)');
+ok(Math.abs(r.wage[0] - 770) <= 30 && r.wage[1] === 1400 && Math.abs(r.wage[4] - 48300) <= 700 && Math.abs(r.wage[7] - 439000) <= 2100 && r.staff[0] === 700,
+  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was; v349 30% less)');
 // (v230: a new club's men vary -- 46 to 52 on average -- so the bill does, about $8,000 to $17,000)
 ok(r.start === 350000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.start.toLocaleString() + ' in the bank, its ' + r.n + ' men (rated ' + r.avg + ') on $' + r.bill.toLocaleString() + ' a week');
 
@@ -63,20 +64,21 @@ r = await K(`(()=>{ const d=CAREER.data, out={};
     stad:STAD_LEVELS.slice(2).map(x=>x.cost), scoutOne:MG_SCOUT_COST, deco:[Math.min(...DECO_SHOP.map(x=>x[3])),Math.max(...DECO_SHOP.map(x=>x[3]))],
     tvLeague:broadcastGameBump(d,{competition:'league',oppOvr:90,home:true}), tvCup:broadcastGameBump(d,{competition:'cup',oppOvr:60,home:true}), week:broadcastFor(d) }; })()`);
 info('the money: ' + JSON.stringify(r));
-const want = { 1: 1.5e6, 2: 10e6, 3: 38e6, 4: 162e6 };
-ok([1, 2, 3, 4].every(t => r.mid[t].partners === [0, 15000, 60000, 250000, 1500000][t] && r.mid[t].tv === [0, 45000, 250000, 900000, 3200000][t] && r.mid[t].rate === [0, 25, 30, 40, 60][t] && r.mid[t].going >= r.mid[t].rate && r.mid[t].going <= Math.round(r.mid[t].rate * 1.5)),
-  'each league\'s TV ($45k, $250k, $900k, $3.2M a week), partners ($15k to $1.5M) and going rate for a seat ($25, $30, $40, $60; v281: up to half as much again when more want in than there are seats -- $' + [1, 2, 3, 4].map(t => r.mid[t].going).join(', $') + ' for a usual club)');
+// (v349: the TV a third, the partners half, the wages 30% less -- and here no boards sold, whose money doubled: v281-v348 1.5M, 10M, 38M, 162M)
+const want = { 1: 0.6e6, 2: 4.1e6, 3: 15.6e6, 4: 113e6 };
+ok([1, 2, 3, 4].every(t => r.mid[t].partners === [0, 7500, 30000, 125000, 750000][t] && r.mid[t].tv === [0, 15000, 83000, 300000, 1070000][t] && r.mid[t].rate === [0, 25, 30, 40, 60][t] && r.mid[t].going >= r.mid[t].rate && r.mid[t].going <= Math.round(r.mid[t].rate * 1.5)),
+  'each league\'s TV ($15k, $83k, $300k, $1.07M a week; v349 a third of what it was), partners ($7,500 to $750k; v349 half) and going rate for a seat ($25, $30, $40, $60; v281: up to half as much again when more want in than there are seats -- $' + [1, 2, 3, 4].map(t => r.mid[t].going).join(', $') + ' for a usual club)');
 ok([1, 2, 3, 4].every(t => Math.abs(r.mid[t].net / want[t] - 1) <= 0.25),
-  'a mid-table club\'s season before prizes and transfers: ' + [1, 2, 3, 4].map(t => '$' + M(r.mid[t].net) + 'M (the change list: ~$' + M(want[t]) + 'M)').join(', ') + ' -- each within a quarter');
-ok(r.prize[1] === 500000 && r.prize[4] === 60e6 && r.ai[1] === 400000 && r.ai[4] === 150e6 && r.cl.join() === '12000000,2500000,8000000,15000000' && r.fa.join() === '500000,5000000' && r.coco.join() === '50000,400000',
-  'the league prizes ($0.5M to $60M), the computer clubs\' budgets ($0.4M to $150M), the Continental Champions Cup ($12M in it, $2.5M a group game won, $8M to $15M a knockout round), the cups ($0.5M to $5M a round, $50k to $400k)');
+  'a mid-table club\'s season before prizes and transfers: ' + [1, 2, 3, 4].map(t => '$' + M(r.mid[t].net) + 'M (the change list: ~$' + M(want[t]) + 'M)').join(', ') + ' -- each within a quarter (v349: no boards sold)');
+ok(r.prize[1] === 500000 && r.prize[4] === 60e6 && r.ai[1] === 280000 && r.ai[4] === 105e6 && r.cl.join() === '12000000,2500000,8000000,15000000' && r.fa.join() === '500000,5000000' && r.coco.join() === '50000,400000',
+  'the league prizes ($0.5M to $60M), the computer clubs\' budgets ($0.28M to $105M; v349 30% less), the Continental Champions Cup ($12M in it, $2.5M a group game won, $8M to $15M a knockout round), the cups ($0.5M to $5M a round, $50k to $400k)');
 // (v170) THE HANDOFF'S TUNING: the Player of the Month's prize, the shirts, the league prize's floor and its own line,
 // and the computer clubs' dearest deals
 const T = await K(`(()=>{ return { potm:[1,2,3,4].map(t=>POTM_PRIZE[t]), shirt:[SHIRT_NEAR,SHIRT_FAR], share:[1,2,7,13,14].map(p=>+lgPrizeShare(p).toFixed(3)), last:mgRound(MG_PRIZE[1]*lgPrizeShare(MG_CLUBS)),
   lname:LDG_NAME.league, top:+(AI_DEAL_SHARE[1]*345e6/1e6).toFixed(1), floor:+(AI_SETTLE*250e6/1e6).toFixed(1), clubs:MG_CLUBS }; })()`);
 info('the handoff\'s tuning: ' + JSON.stringify(T));
 ok(T.potm.join() === '25000,100000,300000,1000000', 'the Player of the Month\'s prize: $25k, $100k, $300k, $1M by the league (v170: $2,500 to $40,000) -- the Player of the Year four times it, the Golden Boot and Glove twice');
-ok(T.shirt.join() === '0.33,0.06', 'shirts: every fan buys, 33 cents a week near the ground and 6 abroad, times the loyalty (v281; v170-v280: $3.30 to $5.40 a fan who\'d come, by the league)');
+ok(T.shirt.join() === '1,0.18', 'shirts: every fan buys, $1 a week near the ground and 18 cents abroad, times the loyalty (v349: three times it; v281-v348 33 and 6 cents; v170-v280: $3.30 to $5.40 a fan who\'d come, by the league)');
 ok(T.clubs === 14 && T.share[0] === 1 && T.share[4] === 0.1 && T.share[3] === 0.1 && T.share[2] > 0.1 && T.last === 50000 && T.lname === 'League prize money',
   'the league\'s prize money never under a tenth of the champions\' (' + T.share.join(', ') + ' for 1st, 2nd, 7th, 13th, 14th): 14th in Division 2 $' + T.last + ' (v170: $7,300), on a line of its own in the week\'s money ("' + T.lname + '")');
 ok(T.top >= T.floor, 'the richest Premier Division club ($345M) can go for a man asking $250M: what his club would settle for ($' + T.floor + 'M) is within the 65% it spends on one man ($' + T.top + 'M; v170: only an ask under 60% of its money, $207M)');
@@ -103,7 +105,7 @@ r = await K(`(()=>{ const d=CAREER.data; d.roster=d.roster.filter(p=>!p.hometown
   return { b0, b1:Math.round(d.budget), pos:mgPos(d) }; })()`);
 const net = r.b1 - r.b0;
 info('the first season: ' + JSON.stringify(r));
-ok(net >= 1.35e6 && net <= 3.3e6, 'a new club\'s first season, no transfers: +$' + M(net) + 'M (' + r.pos + 'th) -- the change list reckons about $1.8M; where it finishes moves it ($1.8M 14th to $2.9M 9th, measured: the TV and the prize go by the table)');
+ok(net >= 0.4e6 && net <= 2e6, 'a new club\'s first season, no transfers and no boards sold: +$' + M(net) + 'M (' + r.pos + 'th) -- v349 (v281-v348 $1.35M to $3.3M; the change list reckoned about $1.8M); where it finishes moves it ($1.8M 14th to $2.9M 9th, measured: the TV and the prize go by the table)');
 
 // --- A CAREER KEPT FROM BEFORE: put into the new money, once ------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)), W=d.world, p=d.roster[0], c=mgAiClubs(d).find(c=>c.tier===4), coach={id:99,k:'tec',r:5,wage:250};
@@ -115,7 +117,7 @@ r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)), W=d.world, 
   mgMigrate(d); const once={ budget:d.budget, wage:p.wage, want:mgWage(p.ovr), coach:coach.wage, ai:c.budget, listed:d.listed[p.id], value:mgValue(d,p), price:d.ticketPrice, flag:d.w149 };
   mgMigrate(d); once.again=d.budget===once.budget&&p.wage===once.wage; once.w0=w0; once.v0=v0; return once; })()`);
 info('a career from before: ' + JSON.stringify(r));
-ok(r.flag && r.budget === 45000 * 22 && Math.abs(r.wage - r.want) <= r.want * 0.02 && r.coach === 5000 && r.ai === 150e6 && Math.abs(r.listed - r.value) <= Math.max(r.value * 0.02, 100) && r.price === 35 && r.again,   // (v250: or a rounding step, $100 -- both are rounded to it below $100,000)
+ok(r.flag && r.budget === 45000 * 22 && Math.abs(r.wage - r.want) <= r.want * 0.02 && r.coach === 3500 && r.ai === 105e6 && Math.abs(r.listed - r.value) <= Math.max(r.value * 0.02, 100) && r.price === 35 && r.again,   // (v250: or a rounding step, $100 -- both are rounded to it below $100,000)
   'a career from before: the bank $45,000 -> $' + r.budget.toLocaleString() + ' (22 times), a man on the going wage still on it ($' + r.w0 + ' -> $' + r.wage.toLocaleString() + '), a coach $250 -> $' + r.coach.toLocaleString() + ', a Premier Division club $6M -> $' + M(r.ai) + 'M, a man listed at his worth still at it ($' + r.v0.toLocaleString() + ' -> $' + r.listed.toLocaleString() + '), a $7 seat $' + r.price + ' -- and only once');
 
 process.exitCode = rep.finish();

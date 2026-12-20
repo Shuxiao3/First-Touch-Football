@@ -273,7 +273,8 @@ await page.click('#bldgPanel [data-mg="newseason"]'); await page.waitForTimeout(
 d = await save();
 ok(d.tier === 2 && d.lg[2].ids.includes(d.clubId) && d.lg[2].fx.filter(day => day.some(m => m[0] === d.clubId || m[1] === d.clubId)).length === 26,
    'promoted: Division 1, 26 games');
-ok(d.sponsorWk === 60000 && d.stadium.lvl === 1 && d.capacity === 900, 'the club\'s partners pay Division 1\'s rate; the ground is as it was built (promotion builds nothing)');
+ok(d.sponsorWk === 30000 &&   /* (v349: half what it was) */
+   d.stadium.lvl === 1 && d.capacity === 900, 'the club\'s partners pay Division 1\'s rate; the ground is as it was built (promotion builds nothing)');
 
 // --- the playoffs: a top-six side, until one finishes 3rd to 6th -------------------------------------
 let po = null;

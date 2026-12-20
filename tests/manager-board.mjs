@@ -80,8 +80,8 @@ r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d); d.budget=-lim+50000
   const club=mgAiClubs(d).find(c=>c.tier===d.tier), q=club.players[0], bid=mgBid(d,q.id,mgAsk(d,q,club));
   return { lim, red, over, b1, b2, s2, bid:bid&&bid.msg }; })()`);
 info('the limit: ' + JSON.stringify(r));
-ok(r.lim === 150000 && /IN THE RED/.test(r.red) && /THE BOARD: \$200,000 over/.test(r.over) && /board won’t let you spend/.test(r.b2) && /board won’t let you spend/.test(r.s2) && /in the red/.test(r.bid),
-  'Division 2\'s limit $150,000: in the red but inside it, IN THE RED as before; $200,000 over it, the board says so on the hub ("' + r.over.split('·')[0].trim().slice(0, 80) + '...") and no building ("' + r.b2 + '") or signing');
+ok(r.lim === 105000 &&   /* (v349: the limit 30% lower with the money) */ /IN THE RED/.test(r.red) && /THE BOARD: \$200,000 over/.test(r.over) && /board won’t let you spend/.test(r.b2) && /board won’t let you spend/.test(r.s2) && /in the red/.test(r.bid),
+  'Division 2\'s limit $105,000: in the red but inside it, IN THE RED as before; $200,000 over it, the board says so on the hub ("' + r.over.split('·')[0].trim().slice(0, 80) + '...") and no building ("' + r.b2 + '") or signing');
 r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d), hero=mgNewPlayer(d,'ATT',79,34,{until:d.season+1}); hero.hometown=true; mgRosterAdd(d,hero);
   const L=d.roster.filter(p=>!p.hometown&&!p.loan).sort((a,b)=>mgValue(d,b)-mgValue(d,a)), top=L[0], v=mgValue(d,top), n0=d.roster.length;
   d.budget=-lim-v*2; const b0=d.budget, sold=boardSale(d);

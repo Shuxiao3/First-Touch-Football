@@ -66,9 +66,9 @@ const st = () => K(`(()=>{ const d=CAREER.data, S=stadOf(d), f=computeFinance(d)
 await open_('stadium'); await tab('Stands');
 let a = await look();
 info('the bleachers: ' + JSON.stringify(a));
-ok(/^Tap a stand to see it/.test(a.tap) && !a.lit && a.name === null && a.path && a.tiles === 'SEATS|900|LEVEL 2 ▸ 3,600 / LAST CROWD|— / BOARDS|0 OF 1|LEVEL 2 ▸ 4'
+ok(/^Tap a stand to see it/.test(a.tap) && !a.lit && a.name === null && a.path && a.tiles === 'SEATS|900|LEVEL 2 ▸ 3,600 / LAST CROWD|— / AD PLACES|0 OF 2|LEVEL 2 ▸ 8'   /* (v349: two sponsors to a board) */
    && a.stands === 'n w:none e:none s:build' && a.corners === '' && a.hd === 'LEVEL 1 · BLEACHERS|3 NEEDED',
-  'the Stands tab: the ground from above, a hold on THE GROUND says tap a stand (v322; it was TAP A STAND) -- the North bleachers, the South to build; the tiles SEATS 900 (3,600 at four stands), LAST CROWD, BOARDS 0 OF 1; the five levels; the parts, 3 NEEDED');
+  'the Stands tab: the ground from above, a hold on THE GROUND says tap a stand (v322; it was TAP A STAND) -- the North bleachers, the South to build; the tiles SEATS 900 (3,600 at four stands), LAST CROWD, AD PLACES 0 OF 2 (v349: two to a board); the five levels; the parts, 3 NEEDED');
 ok(a.parts.join(' / ') === 'South bleachers NEEDED [$150K] / North extension NEEDED [$90K] / South extension NEEDED [$90K off] / An ad board on the South bleachers [$50K off] / North bleachers ✓ BUILT'
    && a.why === 'Build the South Bleachers first. / Build the South Bleachers first.'
    && a.go === 'BUILD THE 3 NEEDED FIRSTLEVEL 2' && a.goOff && a.goWhy === 'First build 3 more parts: the South bleachers and the North extension and the rest.',
@@ -79,9 +79,9 @@ await tap('#bpBody .sgS.n');
 a = await look();
 info('the North bleachers: ' + JSON.stringify(a));
 ok(a.lit === 'N' && a.name === 'NORTH BLEACHERS' && a.gback === 'THE GROUND' && !a.path
-   && a.rows.join(' / ') === 'SEATS|900 / LAST CROWD|— / NAME|SECOND TIER / BOARDS|FREE|0 OF 1' && a.hd === 'ITS PARTS|$25 A SEAT, THE GROUND'
+   && a.rows.join(' / ') === 'SEATS|900 / LAST CROWD|— / NAME|SECOND TIER / AD PLACES|FREE,FREE|0 OF 2' && a.hd === 'ITS PARTS|$25 A SEAT, THE GROUND'
    && a.parts.join(' / ') === 'North bleachers ✓ BUILT / North extension NEEDED [$90K] / North rebuilt as a stand LEVEL 2 / North Stand upgrade LEVEL 2 · $120K',
-  'a stand tapped: lit, its own panel -- NORTH BLEACHERS, THE GROUND to go back; SEATS 900, LAST CROWD none yet, NAME once it has a second tier, BOARDS one, bare; ITS PARTS to the next level');
+  'a stand tapped: lit, its own panel -- NORTH BLEACHERS, THE GROUND to go back; SEATS 900, LAST CROWD none yet, NAME once it has a second tier, AD PLACES two (one board), bare; ITS PARTS to the next level');
 await clk('#bpBody .sgOne [data-stad="part"][data-id="N1x"]');
 let s = await st(); a = await look();
 info('the North extension: ' + JSON.stringify({ s, rows: a.rows, parts: a.parts }));
@@ -97,10 +97,10 @@ await clk('#bpBody .sgOne [data-stad="part"][data-id="S1x"]');
 s = await st(); a = await look();
 const books = await K(`(()=>{ const d=CAREER.data, h=ldgRows(d.wl,Math.round(d.budget)); return { bld:/Building and decorating<\\/span><b[^>]*>-\\$380,000</.test(h), other:/Anything else/.test(h) }; })()`);
 info('the South bleachers: ' + JSON.stringify({ south0, s, nb, a: { rows: a.rows, parts: a.parts }, books }));
-ok(south0.lit === 'S' && south0.name === 'SOUTH BLEACHERS' && south0.rows.join(' / ') === 'SEATS|NOT BUILT / LAST CROWD|— / NAME|SECOND TIER / BOARDS||0 OF 0'
+ok(south0.lit === 'S' && south0.name === 'SOUTH BLEACHERS' && south0.rows.join(' / ') === 'SEATS|NOT BUILT / LAST CROWD|— / NAME|SECOND TIER / AD PLACES||0 OF 0'
    && south0.parts.join(' / ') === 'South bleachers NEEDED [$150K] / An ad board on the South bleachers [$50K off] / South extension NEEDED [$90K off] / South rebuilt as a stand LEVEL 2 / South Stand upgrade LEVEL 2 · $120K',
   'a stand not built: its panel says so, its parts the bleachers first ($150K), then its board and extension');
-ok(nb === 'Stand Park: an ad board on the South bleachers; 2 ad boards round the pitch.' && s.cap === 2400 && s.boards === 2 && s.budget === 1620000 && a.rows.join(' / ') === 'SEATS|1,200 / LAST CROWD|— / NAME|SECOND TIER / BOARDS|FREE|0 OF 1'
+ok(nb === 'Stand Park: an ad board on the South bleachers; 2 ad boards round the pitch, places for 4 sponsors.' && s.cap === 2400 && s.boards === 2 && s.budget === 1620000 && a.rows.join(' / ') === 'SEATS|1,200 / LAST CROWD|— / NAME|SECOND TIER / AD PLACES|FREE,FREE|0 OF 2'
    && books.bld && !books.other,
   'the South bleachers, its board and its extension: 2,400 seats, 2 boards ("' + nb + '"); the week\'s money says Building and decorating -$380,000 and nothing else unaccounted');
 
@@ -110,10 +110,10 @@ const ready = a;
 await clk('#bpBody [data-stad="upgrade"]');
 s = await st(); a = await look();
 info('four stands: ' + JSON.stringify({ ready: { hd: ready.hd, go: ready.go, off: ready.goOff, tiles: ready.tiles }, s, a }));
-ok(ready.hd === 'LEVEL 1 · BLEACHERS|READY' && /BUILD IT$/.test(ready.go) && !ready.goOff && ready.tiles === 'SEATS|2,400|LEVEL 2 ▸ 3,600 / LAST CROWD|— / BOARDS|0 OF 2|LEVEL 2 ▸ 4',
+ok(ready.hd === 'LEVEL 1 · BLEACHERS|READY' && /BUILD IT$/.test(ready.go) && !ready.goOff && ready.tiles === 'SEATS|2,400|LEVEL 2 ▸ 3,600 / LAST CROWD|— / AD PLACES|0 OF 4|LEVEL 2 ▸ 8',
   'the needed built: READY, BUILD IT');
 ok(s.lvl === 2 && s.budget === 1120000 && s.cap === 3600 && s.boards === 2 && s.north === 2 && s.bld === -880000 && s.news === 'Stand Town build Stand Park up to level 2 (Four stands): room for 3,600.'
-   && a.stands === 'n w:build e:build s' && a.hd === 'LEVEL 2 · 4 STANDS|6 NEEDED' && a.tiles === 'SEATS|3,600|LEVEL 3 ▸ 9,800 / LAST CROWD|— / BOARDS|0 OF 2|LEVEL 3 ▸ 8'
+   && a.stands === 'n w:build e:build s' && a.hd === 'LEVEL 2 · 4 STANDS|6 NEEDED' && a.tiles === 'SEATS|3,600|LEVEL 3 ▸ 9,800 / LAST CROWD|— / AD PLACES|0 OF 4|LEVEL 3 ▸ 16'
    && a.parts.slice(0, 6).every(p => /NEEDED/.test(p)) && /✓ BUILT$/.test(a.parts[a.parts.length - 1]),
   'BUILD IT, $500,000: four stands -- the North and South rebuilt as stands (3,600 seats), the East and West to build; the match\'s ground with it; the six NEEDED first; in the books\' building');
 await tap('#bpBody .sgS.n'); a = await look(); const nName = a.name; await tap('#bpBody .sgBack');
@@ -173,7 +173,7 @@ await tap('#bpBody .sgC.ne'); a = await look(); const c0 = a;
 await clk('#bpBody .sgOne [data-stad="part"][data-id="NE4"]');
 s = await st(); a = await look();
 info('the corners: ' + JSON.stringify({ c0: { lit: c0.lit, name: c0.name, rows: c0.rows, parts: c0.parts }, s, corners: a.corners, rows: a.rows }));
-ok(c0.lit === 'C C C C' && c0.name === 'THE CORNERS' && c0.rows.join(' / ') === 'SEATS|NOT BUILT / LAST CROWD|— / BOARDS||0 OF 0'
+ok(c0.lit === 'C C C C' && c0.name === 'THE CORNERS' && c0.rows.join(' / ') === 'SEATS|NOT BUILT / LAST CROWD|— / AD PLACES||0 OF 0'
    && c0.parts.join(' / ') === 'North-east corner NEEDED [$750K] / North-west corner NEEDED [$750K] / South-east corner NEEDED [$750K] / South-west corner NEEDED [$750K] / The corners’ top tier LEVEL 5 / Ads at the corners LEVEL 5 · $400K'
    && s.cap === 20800 && a.corners === 'nw:none ne sw:none se:none' && a.rows[0] === 'SEATS|1,500' && s.news === 'Stand Town build the North-east corner at Stand Park: 1,500 more seats, room for 20,800.',
   'a corner tapped: THE CORNERS, one panel (no name of their own); the north-east built, 1,500 seats, on the plan');
@@ -194,16 +194,16 @@ info('the grand stadium: ' + JSON.stringify({ s, box, roof, corner, go: a.go }))
 ok(s.lvl === 5 && s.cap === 45300 && s.north === 5 && corner === 'North-east corner: 2,550 seats.' && a.go === 'AS BIG AS IT GETS',
   'the grand stadium ($35M): the top tiers, the corners\' among them (45,300; a corner 2,550); AS BIG AS IT GETS');
 ok(box[1] === box[0] + 4 && box[2] === 'Stand Town build an owner’s box at Stand Park: the club’s name goes further round the world.'
-   && roof.boards === 16 && roof.G === 4 && roof.C === 4 && roof.news.includes('Stand Town put a roof over Stand Park.') && roof.news.includes('Stand Park: ads by the goals, as on TV; 12 ad boards round the pitch.'),
+   && roof.boards === 16 && roof.G === 4 && roof.C === 4 && roof.news.includes('Stand Town put a roof over Stand Park.') && roof.news.includes('Stand Park: ads by the goals, as on TV; 12 ad boards round the pitch, places for 24 sponsors.'),
   'the owner\'s box: global presence heads 4 higher; the ads by the goals and at the corners, four each (16 boards); a roof');
 
 // --- the boards along the stands ----------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), taken=new Set(), err=[]; let at16='', o17=null; for(let i=0;i<17;i++){ const o=spOfferFor(d,'board',taken); taken.add(o.sp.short); d.spOff.push(o); err.push(spSign(d,o.id)); if(i===15) at16=S.ads.map(a=>a.at).join(''); o17=o; }
+r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), taken=new Set(), err=[]; let at16='', o17=null; for(let i=0;i<33;i++){ const o=spOfferFor(d,'board',taken); taken.add(o.sp.short); d.spOff.push(o); err.push(spSign(d,o.id)); if(i===31) at16=S.ads.map(a=>a.at).join(''); o17=o; }   /* (v349: two to a board, 32 places) */
   const n17=S.ads.length, in17=S.ads.some(a=>a.sp.name===o17.sp.name), early=/deal for .* early for /.test((d.news[1]||{}).t||'');
   const at=at16; for(const x of S.ads) delete x.at; const again=stadOf(d).ads.map(a=>a.at).join(''); mgSave(d); return { at, again, last:err.pop(), ok:err.every(e=>!e), pic:groundOfYours(d).boards.length, n17, in17, early }; })()`);
 info('the boards: ' + JSON.stringify(r));
-ok(r.at === 'NNSSEEWWCCCCGGGG' && r.again === r.at && r.ok && r.last === null && r.n17 === 16 && r.in17 && r.early && r.pic === 16,
-  'a board signed goes along the first stand with a bare place: the North, South, East and West two each, the corners four, by the goals four; a seventeenth takes the place of one whose deal it ends early (v305), still 16; a save\'s boards put along them as it\'s read; the match shows all 16');
+ok(r.at === 'NNNNSSSSEEEEWWWWCCCCCCCCGGGGGGGG' && r.again === r.at && r.ok && r.last === null && r.n17 === 32 && r.in17 && r.early && r.pic === 16,
+  'a board signed goes along the first stand with a bare place, two to a board (v349): the North, South, East and West four each, the corners eight, by the goals eight; a thirty-third takes the place of one whose deal it ends early (v305), still 32; a save\'s boards put along them as it\'s read; the match shows all 16 boards');
 
 // --- THE STADIUM'S SPONSORS: the money, YOUR SPONSORS, OFFERS -------------------------------------------------------------------
 await back(); await open_('stadium'); await tab('Sponsors');
@@ -214,20 +214,20 @@ const sp = () => page.evaluate(() => { const B = document.getElementById('bpBody
     sign: B.querySelectorAll('[data-stad="spsign"]').length, none: t(B.querySelector('.spRow .v.dim')) }; });
 let v = await sp();
 info('YOUR SPONSORS: ' + JSON.stringify(v));
-ok(v.tiles === 'SPONSORS,PARTNERS,TV' && v.seg === 'YOUR SPONSORS · 16* / OFFERS · 0' && v.rows[0] === 'BOARD· the North Stand' && v.rows[14] === 'BOARD· by the goals' && v.rows[16] === 'OPEN'
+ok(v.tiles === 'SPONSORS,PARTNERS,TV' && v.seg === 'YOUR SPONSORS · 32* / OFFERS · 0' && v.rows[0] === 'BOARD· the North Stand' && v.rows[28] === 'BOARD· by the goals' && v.rows[32] === 'OPEN'
    && v.open === 'SHIRT,NORTH STAND,SOUTH STAND,EAST STAND,WEST STAND,GROUND' && !v.calls && !v.sign,
-  'Sponsors: the money on top; YOUR SPONSORS (16) lit -- the boards and where each is -- and what\'s OPEN (the shirt, the four stands\' names, the ground\'s)');
+  'Sponsors: the money on top; YOUR SPONSORS (32) lit -- the boards and where each is -- and what\'s OPEN (the shirt, the four stands\' names, the ground\'s)');
 await K(`(()=>{ const d=CAREER.data; d.spOff=[spOfferFor(d,'kit',new Set()), spOfferFor(d,'N',new Set())]; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 v = await sp(); const segNew = v.seg;
 await tap('#bpBody [data-stad="spview"][data-v="offers"]'); v = await sp();
-ok(segNew === 'YOUR SPONSORS · 16* / OFFERS · 2!' && v.seg === 'YOUR SPONSORS · 16 / OFFERS · 2*!' && v.calls && v.sign === 2 && !v.rows.length && !v.open,
+ok(segNew === 'YOUR SPONSORS · 32* / OFFERS · 2!' && v.seg === 'YOUR SPONSORS · 32 / OFFERS · 2*!' && v.calls && v.sign === 2 && !v.rows.length && !v.open,
   'two offers waiting: OFFERS · 2 in the warning colour; OFFERS shows WHO CALLS and the two, SIGN or NO');
 await tap('#bpBody [data-stad="spsign"]'); v = await sp(); const signed = v.seg;
 await tap('#bpBody [data-stad="spno"]'); v = await sp();
-ok(signed === 'YOUR SPONSORS · 17 / OFFERS · 1*!' && v.seg === 'YOUR SPONSORS · 17 / OFFERS · 0*' && v.none === 'NO OFFERS WAITING' && v.calls,
-  'SIGN: the deal to YOUR SPONSORS (17), OFFERS still open; NO: NO OFFERS WAITING, WHO CALLS still there');
+ok(signed === 'YOUR SPONSORS · 33 / OFFERS · 1*!' && v.seg === 'YOUR SPONSORS · 33 / OFFERS · 0*' && v.none === 'NO OFFERS WAITING' && v.calls,
+  'SIGN: the deal to YOUR SPONSORS (33), OFFERS still open; NO: NO OFFERS WAITING, WHO CALLS still there');
 await tap('#bpBody [data-stad="spview"][data-v="now"]'); v = await sp();
-ok(v.seg === 'YOUR SPONSORS · 17* / OFFERS · 0' && v.rows[0] === 'SHIRT' && !/SHIRT/.test(v.open), 'YOUR SPONSORS again: the shirt\'s deal first, the shirt no longer OPEN');
+ok(v.seg === 'YOUR SPONSORS · 33* / OFFERS · 0' && v.rows[0] === 'SHIRT' && !/SHIRT/.test(v.open), 'YOUR SPONSORS again: the shirt\'s deal first, the shirt no longer OPEN');
 
 // --- saves --------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, base=JSON.parse(JSON.stringify(d)), mk=(st,seats)=>{ const x=JSON.parse(JSON.stringify(base)); x.stadium=st; if(seats) x.seats=seats; return x; };

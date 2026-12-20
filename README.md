@@ -653,6 +653,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **LESS TV, TWO SPONSORS TO A BOARD, MORE SHIRTS, CHEAPER MEN (v349).**
+  - **The TV pays a third of what it did:** $15,000 a week in Division 2 (it was $45,000), $83,000 in Division 1,
+    $300,000 in the National Division and $1.07M in the Premier Division, before your place in the table and your
+    global presence move it.
+  - **The partners pay half:** the flat weekly money from local businesses is $7,500 a week in Division 2 (it was
+    $15,000), then $30,000, $125,000 and $750,000.
+  - **Two sponsors to every ad board,** so a ground has twice the places to sell. In a match a board with two sponsors
+    turns between them every 8 seconds. The Stadium's tile and each stand's panel count AD PLACES (two to a board), and
+    the Sponsors tab's OPEN row says how many are free.
+  - **Shirt sales three times what they were:** $1 a week from each fan near the ground and 18 cents from one abroad,
+    times the loyalty.
+  - **Wages and fees 30% lower** with the money: every man's wage and price, the most a position has ever cost,
+    coaches' wages, what the computer's clubs can spend and what the board lets you owe. A man of 57 earns $1,400 a week
+    and is worth $105,000.
+  - **What a season brings in** with every board sold and a shirt deal: about $2.0M in Division 2 (it was $2.6M), $9M in
+    Division 1 (was $12.4M), $32M in the National Division (was $44M) and $169M in the Premier Division (was $202M).
+    The boards are now the biggest single line for most clubs; the TV is about a fifth.
+  - **A career you have already** has every wage, contract offer, asking price, bid and offer in it cut by 30% once, as
+    it loads; the news says so. The bank stays as it was. Building costs, ticket prices and prize money are unchanged.
 - **WIDE MEN UP, A SMOOTH DRIBBLE, A MOMENT AT FULL TIME (v348).**
   - **Wingers and wide midfielders push up.** In the other side's half they stay close to the other side's last line
     (a winger 6 m short of it, a wide midfielder 10 m) and keep a step ahead of the man carrying the ball up. One
@@ -4814,6 +4833,23 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v349: the money rebalanced; two sponsors to a board; PAY_K.** TIER_BROADCAST a third (15,000, 83,000, 300,000,
+  1,070,000); FIN_TIER sponsor halved (7,500 to 750,000) and debtLimit x0.7 (105,000 to 10.5M); SHIRT_NEAR 1,
+  SHIRT_FAR 0.18 (three times 0.33 and 0.06). AD_PER 2, adSlots(S) = AD_PER*S.boards: adsAlong gives each stand
+  AD_PER*standBoards places; spOpen('board') and spOffers' pending count go by adSlots. groundOfYours returns boards
+  (S.ads 0..n-1, padded with AD_EMPTY) and boards2 (S.ads n..2n-1, else the same board's first); groundOfClub keeps its
+  first draw (ground names unchanged) and draws boards2 from rng32(hashStr('ground2|'+name)). PITCH: composeFor(g,side)
+  draws g.boards2 for side 1; compose() makes cfg.strip2 only when boards2 differs; draw() shows strip2 on odd
+  BOARD_FLIP (8,000 ms) periods of performance.now(). PAY_K 0.7 on mgWage, valCurve, the VAL_POS caps, staffWage and
+  ovrOfWage (the unscouted man's rating read from his wage); MG_AI_BUDGET x0.7. econV349(d), once (mgMigrate, flag
+  m349; new careers and saves going through econV149 set it, and econV149's coach and club budget factors carry PAY_K):
+  every wage, loan wage, contract ask and talk, mk.hi, bb.fee, staff and candidate wages, listed asks, offers, bids,
+  AI budgets and the papers' bboffer fee and back x0.7; bidMemo cleared; sponsorWk from FIN_TIER; a news line; the bank
+  untouched. Screens: the Stadium tile and the stand panel's row are AD PLACES (n OF adSlots, FREE chips to
+  AD_PER*nb), the Sponsors tab's OPEN chip "N AD PLACES", partBuy's news adds "places for N sponsors". Tests:
+  manager-economy (the new figures; no boards sold, a mid-table season $0.6M, $4.1M, $15.6M, $113M; a new club's
+  first season +$0.4M to $2M), manager-money and manager-stands (two to a board, 32 places at the grand stadium),
+  manager-board (limit $105,000), manager-career (Division 1's partners $30,000).
 - **v348: wide men up; no bounce; a full-time moment; the bench drag's both ratings; fewer talks.** WIDE MEN UP
   (after MID_UP): WIDE_HI {W 6, WM 10} m short of uol in their half (uB past halfway, no kpPhase), plus wLead (the
   carrier's speed up the pitch, at most 9 m/s, times WIDE_LOOK 0.8 s); wideHi(q) joins the Math.max of the tri inSpot,
