@@ -89,14 +89,16 @@ r = await K(`(()=>{ const d=CAREER.data, mk=()=>{ const p=mgNewPlayer(d,'MID',64
 ok(r.low < r.ok - 1, 'twenty-four weeks unhappy at 27: his touch ' + r.low + ' half points, against ' + r.ok + ' for his settled twin');
 
 // --- wanting out ------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster[4]; p.hv=HV({am:8.5}); let weeks=0; for(;weeks<30&&!p.wantsOut;weeks++){ p.mor=2; d.wday='mon'; morWeek(d); }
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find((q,i)=>i>=4&&!q.loan&&!mgNoSale(q)&&q.role!=='GK'); p.hv=HV({am:8.5});   // (v358: an ordinary man -- the hometown hero, or one signed on a free, never asks out)
+  let weeks=0; for(;weeks<30&&!p.wantsOut;weeks++){ p.mor=2; d.wday='mon'; morWeek(d); }
   const news=d.news.some(x=>x.t===p.name+' wants to leave '+d.clubName+'.'); d.phase='summer'; d.offers=[]; for(let i=0;i<6;i++) mgAiBids(d,1.5); const bids=d.offers.filter(o=>o.pid===p.id).length;
   const renew=mgRenew(d,d.roster.indexOf(p),2); p.mor=7; d.wday='mon'; morWeek(d); const settled=!p.wantsOut;
   return { weeks, news, bids, renew, settled }; })()`);
 ok(r.news && r.weeks < 30 && r.bids >= 1 && /won’t sign/.test(r.renew) && r.settled, 'an unhappy, ambitious man asks to leave (' + r.weeks + ' weeks): the news says so, clubs bid for him as if he were listed (' + r.bids + '), he won\'t renew ("' + r.renew + '"); happy again, he settles');
 
 // --- the loyal servant ----------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster[5]; p.hv=HV({lo:8.5}); p.since=d.season-4; p.ovr=Math.max(p.ovr,62); const full=mgDemand(d,p,false), w=mgRenewWage(d,p); let kept=0;   // (good enough to ask more than the least wage: 15% off shows)
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find((q,i)=>i>=5&&!q.loan&&!mgNoSale(q)&&!q.wantsOut&&q.role!=='GK'); p.hv=HV({lo:8.5});   // (v358: one who can be sold, not asking out)
+  p.since=d.season-4; p.ovr=Math.max(p.ovr,62); const full=mgDemand(d,p,false), w=mgRenewWage(d,p); let kept=0;   // (good enough to ask more than the least wage: 15% off shows)
   for(let i=0;i<40;i++){ const c=mgAiClubs(d).find(k=>k.budget>100000&&k.players.length<MG_MAX)||mgAiClubs(d)[0]; c.budget=Math.max(c.budget,1e7); d.offers=[{id:9000+i,pid:p.id,club:c.id,fee:1000,wk:d.wkN}]; const err=mgAcceptOffer(d,9000+i);
     if(err&&/doesn’t want to go/.test(err)) kept++; else if(!err){ const k=Object.values(d.world.clubs).find(x=>x.players.includes(p)); k.players.splice(k.players.indexOf(p),1); mgRosterAdd(d,p); p.since=d.season-4; } }
   return { full, w, kept }; })()`);

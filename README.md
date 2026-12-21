@@ -653,6 +653,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **FREE AGENTS COST MORE, AND THEY STAY (v358).**
+  - A free agent's wage is twice what it was. What he wants to sign is worked out as before (weeks of his old wage).
+  - A man you sign on a free can't be sold, for as long as he's yours. No club bids for him, you can't list him or
+    take an offer for him, and he never asks to leave. A new deal doesn't change it. He can still go out on loan, be
+    released, or leave when his deal runs out.
+  - On the Sell list he shows CAN'T SELL, and his card says SIGNED ON A FREE.
+  - A career you have going: the men you signed on a free (as the game knows them) can't be sold from now on. Any of
+    them on your transfer list comes off it, any bids for them go, and any asking out settle.
 - **DEFENSIVE MIDFIELD (v357).**
   - The DM position is called defensive midfield now, not holding midfield. Nothing about how it plays changed.
   - The central midfield style **Holding midfielder** keeps its name.
@@ -3877,7 +3885,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     club (see **Bids** and **What a club asks**). Once a fee's agreed you agree his contract: 1 to 4 seasons at the
     wage he asks, which isn't up for haggling (see **Wages**). A man rated two leagues above yours won't come. Put a man on the transfer list at your price
     (the market's Selling tab) and clubs bid for him -- most in pre-season and the winter break, now and then in the
-    weeks between (now and then they bid for your best men anyway -- never for a man you signed on a free, while he's on that deal: see **Free agents**); a bid stands for two weeks; accept or reject. Free agents sign any time, with no fee to a club (see **Free agents**). In the red you
+    weeks between (now and then they bid for your best men anyway -- never for a man you signed on a free, who can't be sold: see **Free agents**); a bid stands for two weeks; accept or reject. Free agents sign any time, with no fee to a club (see **Free agents**). In the red you
     can't buy or sign anyone until you're back in the black, but selling still works. All of it needs you on the
     transfer market first: your phone, which rings on the first day of pre-season (see above); till then nobody's
     bought, sold or signed, and nobody bids for your men.
@@ -4011,20 +4019,23 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     - **A season without a club** he hardly grows -- little training, no games -- and loses his sharpness and his
       legs (rust: a point or two of his rating in a season, more for an older man); after two seasons without one
       he's out of the game.
-    - **What they ask.** From 29, his wage, as from anyone. Younger, he reckons he's worth more than the club that
-      let him go did: up to two and a half times his wage at 21 and under, sliding to his wage at 29, and a fee to
+    - **What they ask.** From 29, twice his wage (v358; just his wage before, as from anyone). Younger, he reckons
+      he's worth more than the club that let him go did: up to two and a half times his wage at 21 and under, sliding to his wage at 29, and a fee to
       sign of up to twelve weeks of that (TO SIGN on his card), the younger the more. And a man who'd walk into most
       sides in your league knows it (v178): two weeks of his wage to sign for every point he's over its mid-table less
       three (over 54 in Division 2, 62 in Division 1, 70 in the National Division, 78 in the Premier Division; v229: each two up), thirty weeks at
-      most, at any age and on top of the young man's. In Division 2 a 54 of 29 asks $1,300 a week and nothing to sign;
-      a 60 of 29 $3,100 and $37,200 to sign; a 64 of 29 $6,500 and $130,000 (half a new career's budget); a 60 of 23
-      $6,600 and $139,000.
-    - **Signed on a free, nobody bids for him (v178).** Nobody wanted him while he was without a club, so nobody bids
-      for him while he's on the deal he signed with you -- not in the window, not on deadline day, not a club watching
-      him -- unless you list him, he wants out, or he's come on four points since he signed. A new deal with you ends
-      it: he's yours then, like anyone. (Till v178 a man you'd picked up for nothing could draw bids within the week.
-      A career from before v178 finds its men signed on a free in the transfers' log, as they were when they came --
-      one you've given a new deal since among them, as the log can't tell.)
+      most, at any age and on top of the young man's. And since v358 the wage is twice all that (the fee to sign is
+      still weeks of what it was). In Division 2 a 54 of 29 asks $1,800 a week and nothing to sign; a 60 of 29 $4,400
+      and $26,400 to sign; a 64 of 29 $9,000 and $90,000; a 60 of 25 $7,700 and $70,200.
+    - **Signed on a free, he can't be sold (v358).** Nobody wanted him while he was without a club, so nobody bids
+      for him -- not in the window, not on deadline day, not a club watching him -- and you can't sell him, for as
+      long as he's yours: no list, no offers, he never asks to leave, and a new deal doesn't change it (CAN'T SELL on
+      the Sell list, SIGNED ON A FREE on his card). He can go out on loan, be released, or leave when his deal ends;
+      released, he's a free agent like any other. (v178 to v357: nobody bid for him while he was on the deal he signed
+      with you, unless you listed him, he wanted out or he'd come on four points; a new deal ended it. Till v178 a man
+      you'd picked up for nothing could draw bids within the week. A career from before v178 finds its men signed on a
+      free in the transfers' log, as they were when they came -- one you've given a new deal since among them, as the
+      log can't tell; one from before v358 marks them all can't-sell when it's loaded.)
   - **Scouting** needs the scouts' house built (see **The campus**). What you know of a man at another club (or a
     free agent) goes in levels, as far as your scouts' house's level:
     - **None**: a rating range, 8 points wide, 6 and then 2 as you grow your scouting network; ? for the rest.
@@ -4957,6 +4968,20 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v358: free agents' wages doubled; signed on a free, never sold.**
+  - mgFreeAsk: FREE_WAGE 2 -- wage mgRound(w0*2), where w0 is what it was (mgDemand x (1 + 1.5 young)); the fee is still
+    mgRound(mgRound(w0) x weeks).
+  - p.fs (set in mgSignFree after mgRosterAdd; kept on a new deal; deleted in mgToFree, in mgSignDeal, and when a man
+    whose deal ends on loan stays at that club). mgNoSale(p): HOME_MSG for the hometown hero, FS_MSG for p.fs, else
+    null. It replaces p.hometown in mgAiBids (with mgFaKept and FA_GROWN gone), ddDay's late bid (which now skips the
+    hometown hero too), the board's forced sale, the asking-out checks (MOR_OUT, the listhint talk, cRefused), the
+    papers' LIST HIM and 'list', the market's 'list' and 'sqsell', and mgAcceptOffer (after mgCanLose). Loans and
+    releases go through mgCanLose, which doesn't look at it. UI: noSaleHint (mgSaleActions, the squad card), the
+    squad's sale list (no price, the tag), laSell rows (CAN'T SELL, FS_MSG), laSellCard (WORTH, WAGE and the tag).
+  - Migration d.fs358 (before fa178): a man not on loan nor the hometown hero, with p.fa or whose last arrival in d.tx
+    was from 'free agent', gets p.fs; his d.listed entry, his d.offers and wantsOut go. New careers start with fs358.
+  - Tests: manager-career (asks at FREE_WAGE; nothing bids for him listed, four points on or on a new deal; an offer
+    refused; the migration).
 - **v357: the DM position named defensive midfield.**
   - POS_NAME.DM is 'DEFENSIVE MIDFIELD' (was 'HOLDING MIDFIELD'). Screens show the position as DM, so nothing on them
     changes; the README's position names and the playstyle table follow. The CM style holdingmid ('Holding midfielder')

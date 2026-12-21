@@ -33,7 +33,7 @@ src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }
   + 'CAMPUS, CAMPUS_META, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, cpPieces, decoFree, decoMakeRoom, physioWear, physioBack, get FORMS(){ return FORMS; }, '
   + 'get DECO_SHOP(){ return DECO_SHOP; }, get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, get PLACE(){ return PLACE; }, set fix(v){ careerFix=v; }, '
   + 'mgFreeAsk, mgDemand, mgNewFreeAgent, mgIdleYear, mgSetOvr, devTick, devUnpack, mgToFree, mgRerender, get MGUI(){ return MGUI; }, ensureLineup, careerLineupYours, get MG_MAX(){ return MG_MAX; }, '
-  + 'mgAiBids, mgRenew, ddDay, mgFaKept, FREE_OVER, FREE_OVER_MAX, FA_GROWN, '
+  + 'mgAiBids, mgRenew, ddDay, mgAcceptOffer, FREE_OVER, FREE_OVER_MAX, get FREE_WAGE(){ return FREE_WAGE; }, get mgNoSale(){ return mgNoSale; }, get FS_MSG(){ return FS_MSG; }, '
   + 'mgCupsStart, condOf, condTire, condCost, COND_DAY, mgRest, spUntil, spBreak, wearOf, mgWearOff, mgTireGame, WEAR_GAME, WEAR_SLOW, WEAR_OFF, mgNewFixtures, mgAutoLineup, mgPlayoffsOut, get CUP_CAL(){ return CUP_CAL; }, MG_LEVEL, EURO_CLUBS, MG_LEAGUE, mgEuroClubs, mgEuro, STARS, STAR_KEYS, styleOf, '
   + 'get G(){ return MATCH_GROUND; }, get V(){ return VENUE; }, get T(){ return TEAM; }};\n' + anchor);
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-mgr-')), 'classic.html');
@@ -622,13 +622,14 @@ ok(!tapped.on && tapped.wk === 2 && twice === 3 && !escd.on && escd.wk === 3 && 
 // future (a club has him the day he's free); a season without a club nobody grows, and the old lose a point more. v178:
 // nobody wanted them -- eight under their leagues' mid-table, Division 2's or Division 1's -- and a man who'd walk into
 // most sides in your league wants FREE_OVER weeks of his wage to sign for every point over its mid-table less three;
-// and nobody bids for a man you've signed on a free (mgFaKept) -----------------------------------------------------------
+// and nobody bids for a man you've signed on a free. v358: FREE_WAGE, the wage twice that (the fee weeks of the old one),
+// and a man signed on a free can't be sold (mgNoSale) -------------------------------------------------------------------
 await create('Free Town');
 const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 r = await page.evaluate(() => { const M = __MG, d = M.d, F = d.world.free, out = { n: F.length, old: F.filter(p => p.age >= 29).length };
   out.room = Math.max(0, ...F.filter(p => p.age <= 24).map(p => p.pot - p.ovr));
   const man = (age, ovr) => ({ ovr: ovr || 54, age, role: 'MID' }), ask = (age, ovr) => Object.assign(M.mgFreeAsk(d, man(age, ovr)), { fair: M.mgDemand(d, man(age, ovr), false) });
-  Object.assign(out, { a21: ask(21), a25: ask(25), a29: ask(29), a33: ask(33), o60: ask(29, 60), o64: ask(29, 64), o72: ask(29, 72), y60: ask(25, 60), tier: d.tier, fo: M.FREE_OVER, foMax: M.FREE_OVER_MAX });   // (v229: two up with the ratings)
+  Object.assign(out, { a21: ask(21), a25: ask(25), a29: ask(29), a33: ask(33), o60: ask(29, 60), o64: ask(29, 64), o72: ask(29, 72), y60: ask(25, 60), tier: d.tier, fo: M.FREE_OVER, foMax: M.FREE_OVER_MAX, fw: M.FREE_WAGE });   // (v229: two up with the ratings)
   // (the generator: 3000 men as summers bring them, against Division 2's mid-table)
   const G = []; for(let i = 0; i < 3000; i++) G.push(M.mgNewFreeAgent(d).ovr); G.sort((a, b) => a - b);
   out.gen = { med: G[1500], q95: G[2850], atLv: G.filter(v => v >= M.MG_LEVEL[1]).length / G.length, at62: G.filter(v => v >= 62).length / G.length };
@@ -644,12 +645,12 @@ info('free agents: ' + JSON.stringify(r));
 ok(r.old >= r.n / 2 && r.room <= 4, 'the free agents: ' + r.old + ' of ' + r.n + ' are 29 or over, and none at 24 or under has more than 4 to grow into');
 ok(r.gen.med <= 48 && r.gen.q95 <= 58 && r.gen.atLv < 0.07 && r.gen.at62 < 0.01,
   'nobody wanted them: of 3000 free agents the middle man is rated ' + r.gen.med + ', one in twenty ' + r.gen.q95 + ' or more, ' + (r.gen.atLv * 100).toFixed(1) + '% at Division 2\'s mid-table (57) or over and ' + (r.gen.at62 * 100).toFixed(1) + '% at 62 (v177: 52, 67, a third and one in seven -- v229: every rating two up)');
-const wks = a => a.fee / a.wage;
-ok(r.tier === 1 && Math.abs(wks(r.o60) - 6 * r.fo) < 0.6 && Math.abs(wks(r.o64) - 10 * r.fo) < 0.6 && Math.abs(wks(r.o72) - r.foMax) < 0.6 && 18 * r.fo > r.foMax && r.o60.wage === r.o60.fair && Math.abs(wks(r.y60) - (6 + 6 * r.fo)) < 0.8,
-  'one who\'d walk into most sides in Division 2 wants a fee to sign at any age, two weeks\' wage for every point over 54: a 60 of 29 ' + money(r.o60.fee) + ' (' + wks(r.o60).toFixed(1) + ' weeks of his ' + money(r.o60.wage) + '), a 64 ' + wks(r.o64).toFixed(1) + ' weeks, a 72 thirty at most (' + wks(r.o72).toFixed(1) + '); at 25 on top of the young man\'s six (' + wks(r.y60).toFixed(1) + ')');
-ok(Math.abs(r.a21.wage / r.a21.fair - 2.5) < 0.06 && Math.abs(r.a21.fee / r.a21.wage - 12) < 0.7 && Math.abs(r.a25.wage / r.a25.fair - 1.75) < 0.06 && Math.abs(r.a25.fee / r.a25.wage - 6) < 0.4   // (v149: the fee rounded to $10,000 at that size)
-   && r.a29.wage === r.a29.fair && !r.a29.fee && r.a33.wage === r.a33.fair && !r.a33.fee,
-  'what they ask (a 54 in Division 2): at 21 ' + money(r.a21.wage) + '/wk and ' + money(r.a21.fee) + ' to sign (his wage ' + money(r.a21.fair) + '); at 25 ' + money(r.a25.wage) + ' and ' + money(r.a25.fee) + '; at 29 and 33 his wage and nothing to sign');
+const wks = a => a.fee / (a.wage / r.fw), x2 = (a, k) => Math.abs(a.wage / a.fair - k * r.fw) < 0.06;   // (v358: the fee in weeks of the wage before FREE_WAGE)
+ok(r.tier === 1 && Math.abs(wks(r.o60) - 6 * r.fo) < 0.6 && Math.abs(wks(r.o64) - 10 * r.fo) < 0.6 && Math.abs(wks(r.o72) - r.foMax) < 0.6 && 18 * r.fo > r.foMax && r.fw === 2 && x2(r.o60, 1) && Math.abs(wks(r.y60) - (6 + 6 * r.fo)) < 0.8,
+  'one who\'d walk into most sides in Division 2 wants a fee to sign at any age, two weeks\' wage for every point over 54: a 60 of 29 ' + money(r.o60.fee) + ' (' + wks(r.o60).toFixed(1) + ' weeks of his old wage; now ' + money(r.o60.wage) + ', twice his ' + money(r.o60.fair) + '), a 64 ' + wks(r.o64).toFixed(1) + ' weeks, a 72 thirty at most (' + wks(r.o72).toFixed(1) + '); at 25 on top of the young man\'s six (' + wks(r.y60).toFixed(1) + ')');
+ok(x2(r.a21, 2.5) && Math.abs(wks(r.a21) - 12) < 0.7 && x2(r.a25, 1.75) && Math.abs(wks(r.a25) - 6) < 0.4   // (v149: the fee rounded to $10,000 at that size)
+   && x2(r.a29, 1) && !r.a29.fee && x2(r.a33, 1) && !r.a33.fee,
+  'what they ask (a 54 in Division 2; v358, twice what they did): at 21 ' + money(r.a21.wage) + '/wk and ' + money(r.a21.fee) + ' to sign (his wage ' + money(r.a21.fair) + '); at 25 ' + money(r.a25.wage) + ' and ' + money(r.a25.fee) + '; at 29 and 33 twice his wage (' + money(r.a29.wage) + ') and nothing to sign');
 ok(r.young[0] === 23 && r.young[1] <= 55 && r.young[2] === 1 && r.vet[0] === 32 && r.vet[1] < r.vet[3] && r.vet[1] < 60 && r.vet[2] === 1,
   'a season without a club (little training, no games): the young man doesn\'t grow (55 to ' + r.young[1] + '), the old one loses more than he would at a club (60 to ' + r.vet[1] + '; at a club ' + r.vet[3] + ')');
 ok(!r.star.free && r.star.club, 'a 21-year-old with a future let go: ' + r.star.club + ' have him the same day');
@@ -669,33 +670,44 @@ d = await save(); const him = d.roster.find(p => p.id === fa.id);
 ok(/TO SIGN/.test(faCard) && fa.fee > 0 && him && him.wage === fa.wage && d.budget === fa.budget - fa.fee,
   'a ' + fa.age + '-year-old signed: ' + money(fa.fee) + ' to sign him (the budget ' + money(fa.budget) + ' to ' + money(d.budget) + '), ' + money(fa.wage) + '/wk');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60);
-// (v178) NOBODY BIDS FOR HIM: in pre-season, made a star (three over Division 2's mid-table -- a club would watch him,
-// and bid one week in eight), 300 weeks' worth of bids for your men and none for him, nor watching; listed, they bid;
-// come on four points since he signed, they bid; and on a new deal with you, they bid. Deadline day: him the best of your
-// squad and none of the late bids for him (200 deadline days); as he was when he signed no longer, some
-const nb = await page.evaluate(id => { const M = __MG, d = M.d, p = d.roster.find(q => q.id === id), lv = M.MG_LEVEL[d.tier], out = { fa: p.fa, ovr0: p.ovr };
+// (v178) NOBODY BIDS FOR HIM -- v358: AND HE CAN'T BE SOLD: in pre-season, made a star (three over Division 2's mid-table:
+// a club would watch him, and bid one week in eight), 300 weeks' worth of bids for your men and none for him, nor watching;
+// on the list somehow, none; come on four points, none; on a new deal with you, none and still not for sale. Deadline day:
+// him the best of your squad and none of the late bids for him (200 deadline days); not signed on a free, some. An offer
+// for him is refused: he can't be sold
+const nb = await page.evaluate(id => { const M = __MG, d = M.d, p = d.roster.find(q => q.id === id), lv = M.MG_LEVEL[d.tier], out = { fa: p.fa, fs: p.fs, ovr0: p.ovr };
   d.phase = 'summer'; d.listed = d.listed || {}; delete p.wantsOut;
   const set = v => { p.ovr = v; M.mgSetOvr(p, v); p.ovr = v; };
   const bids = () => { let n = 0; for(let i = 0; i < 300; i++){ d.offers = []; M.mgAiBids(d, 1); if(d.offers.some(o => o.pid === p.id)) n++; } return n; };
   const watched = () => d.news.filter(x => x.t.endsWith(' have been watching ' + p.name + '.')).length;
-  set(lv + 3); out.kept = M.mgFaKept(d, p); out.watch = -watched(); out.star = bids(); out.watch += watched();
+  set(lv + 3); out.no = M.mgNoSale(p) === M.FS_MSG; out.watch = -watched(); out.star = bids(); out.watch += watched();
   d.listed[p.id] = 20000; out.listed = bids(); delete d.listed[p.id];
-  set(p.fa + M.FA_GROWN); out.grownKept = M.mgFaKept(d, p); out.grown = bids(); set(lv + 3);
+  set(p.fa + 4); out.grown = bids(); set(lv + 3);
   const late = () => { let n = 0; for(let i = 0; i < 200; i++){ d.offers = []; M.ddDay(d); if(d.offers.some(o => o.dd && o.pid === p.id)) n++; } return n; };
-  const fa0 = p.fa, top = Math.max(...d.roster.map(q => q.ovr)) + 1; set(top); p.fa = top; out.dd = late(); out.ddFree = (delete p.fa, late()); p.fa = fa0; set(lv + 3);
-  out.renew = M.mgRenew(d, d.roster.indexOf(p), 2); out.faAfter = p.fa ?? null; out.renewed = bids();
+  const top = Math.max(...d.roster.map(q => q.ovr)) + 1; set(top); out.dd = late(); out.ddFree = (delete p.fs, late()); p.fs = 1; set(lv + 3);
+  const c = Object.values(d.world.clubs).find(k => k.id !== d.clubId && k.budget > 1e6 && k.players.length < M.MG_MAX), n0 = d.roster.length;
+  d.offers = [{ id: 9999, pid: p.id, club: c.id, fee: 1000000, wk: d.wkN || 0 }]; out.accept = M.mgAcceptOffer(d, 9999); out.acceptNo = out.accept === M.FS_MSG; out.stays = d.roster.length === n0 && d.roster.includes(p);
+  out.renew = M.mgRenew(d, d.roster.indexOf(p), 2); out.fsAfter = p.fs ?? null; out.renewed = bids();
   d.offers = []; set(out.ovr0); d.phase = 'league'; M.mgSave(d); return out; }, fa.id);
 info('signed on a free, the bids: ' + JSON.stringify(nb));
-ok(nb.fa === 58 && nb.kept && nb.star === 0 && nb.watch === 0 && nb.listed > 30 && !nb.grownKept && nb.grown > 5 && nb.renew === null && nb.faAfter === null && nb.renewed > 5,
-  'nobody bids for a man you signed on a free (he was ' + nb.fa + '): a star now, 300 weeks of bids and none for him, nor watching him; listed, ' + nb.listed + '; come on four points, ' + nb.grown + '; on a new deal, ' + nb.renewed + ' (v177: a star drew bids within the week)');
+ok(nb.fa === 58 && nb.fs === 1 && nb.no && nb.star === 0 && nb.watch === 0 && nb.listed === 0 && nb.grown === 0 && nb.renew === null && nb.fsAfter === 1 && nb.renewed === 0,
+  'a man you signed on a free can\'t be sold (he was ' + nb.fa + '): a star now, 300 weeks of bids and none for him, nor watching him; on the list, ' + nb.listed + '; come on four points, ' + nb.grown + '; on a new deal, ' + nb.renewed + ' (v178 to v357: listed, on four points or a new deal, the bids came)');
 ok(nb.dd === 0 && nb.ddFree > 10, 'deadline day: the best of your squad, signed on a free, draws none of the late bids (200 deadline days; ' + nb.ddFree + ' once he isn\'t)');
+ok(nb.acceptNo && nb.stays, 'an offer for him: "' + nb.accept + '" -- he stays');
 // a career from before v178: the men you'd signed on a free are found in the transfers' log (his last arrival, and what
-// he was then); one you bought isn't marked
-const mig = await page.evaluate(() => { const M = __MG, d = M.d, [a, b] = d.roster.filter(q => !q.loan && q.fa == null).slice(0, 2);
+// he was then); one you bought isn't marked. v358, once: those men can't be sold -- off the list, their bids gone, and
+// no longer asking out; one you bought, as he was
+const mig = await page.evaluate(() => { const M = __MG, d = M.d, [a, b] = d.roster.filter(q => !q.loan && !q.hometown && q.fa == null && !q.fs).slice(0, 2);
   d.tx.unshift({ s: d.season, dir: 'in', name: b.name, ovr: b.ovr, club: 'Somewhere FC', fee: 1000 }, { s: d.season, dir: 'in', name: a.name, ovr: a.ovr - 1, club: 'free agent', fee: 0 });
-  delete d.fa178; M.mgMigrate(d); const out = { a: a.fa ?? null, aOvr: a.ovr, b: b.fa ?? null, flag: d.fa178 === true };
-  delete a.fa; d.tx.splice(0, 2); M.mgSave(d); return out; });
+  d.listed = d.listed || {}; d.listed[a.id] = 50000; d.listed[b.id] = 50000; a.wantsOut = true; const c = Object.values(d.world.clubs).find(k => k.id !== d.clubId);
+  d.offers = [{ id: 9001, pid: a.id, club: c.id, fee: 90000, wk: 0 }, { id: 9002, pid: b.id, club: c.id, fee: 90000, wk: 0 }];
+  delete d.fa178; delete d.fs358; M.mgMigrate(d);
+  const out = { a: a.fa ?? null, aOvr: a.ovr, b: b.fa ?? null, flag: d.fa178 === true, fs: [a.fs ?? null, b.fs ?? null], listed: [!!d.listed[a.id], !!d.listed[b.id]],
+    offers: d.offers.map(o => o.id).join(), out: !!a.wantsOut, flag2: d.fs358 === true };
+  delete a.fa; delete a.fs; delete d.listed[b.id]; d.offers = []; d.tx.splice(0, 2); M.mgSave(d); return out; });
 ok(mig.a === mig.aOvr - 1 && mig.b === null && mig.flag, 'a career from before v178: a man whose last arrival was as a free agent is marked signed on a free (as he was then, ' + mig.a + '); one you bought, not');
+ok(mig.flag2 && mig.fs.join() === '1,' && mig.listed.join() === 'false,true' && mig.offers === '9002' && !mig.out,
+  'a career from before v358: the man signed on a free can\'t be sold (off the list, his bid gone, no longer asking out); the man you bought still listed, his bid there');
 
 // --- THE FIRST SEASON'S TWO ARRIVALS: after the 2nd game a hometown veteran of the top flight (rated in the 70s, 33 to 35)
 // joins on under a third of his wage; after the 5th a 16-year-old wonderkid (in the 60s, a ceiling of 85 to 90) asks to
