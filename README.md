@@ -653,6 +653,30 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THE GROUND AS THE STADIUM SHEET HAS IT (v359).** Every level and part of the ground now seats and costs what the
+  Stadium and Sponsors sheet says, at the sheet's full prices (v354's half prices are gone).
+  - **A new ground seats 1,400** (the North bleachers). The South bleachers are another 1,400 for $125,000, each
+    extension 500 for $80,000, the South's ad board $50,000: 3,800 seats with them all.
+
+    | Level | Costs | Seats, every part it needs built | Was (v354) |
+    |---|---|---|---|
+    | Bleachers | free | 3,800 | 3,000 |
+    | Four stands | $500,000 | 10,200 | 7,400 |
+    | Park | $900,000 | 20,400 | 14,800 |
+    | Covered stands | $7M | 34,400 | 25,300 |
+    | Grand stadium | $50M | 54,400 | 45,300 |
+
+  - **Four stands:** the North and South rebuilt (800 more each), the East and West $200,000 for 1,200 each, their
+    upgrades $100,000 for 400, the North and South upgrades $150,000 for 800; an ad board on the East or West $70,000.
+  - **Park:** the North's second tier (3,500) comes with it; the South's is $700,000 for 3,500, the East's and West's
+    $350,000 for 1,600. The boards behind the goals $100,000, a split board $150,000.
+  - **Covered stands:** the North and South 2,000 more, the East and West 1,000; each corner $500,000 for 2,000; the
+    North VIP section $1.5M.
+  - **Grand stadium:** the top tiers as before; the South VIP section $2M, the owner's box $3M, the ads by the goals
+    and at the corners $400,000 a set, the roof $10M.
+  - Turning a terrace back into seats is $50 a seat again.
+  - A career you have going: the parts you've built seat what they seat now, and the papers tell you the new room.
+    Your money is as it was.
 - **FREE AGENTS COST MORE, AND THEY STAY (v358).**
   - A free agent's wage is twice what it was. What he wants to sign is worked out as before (weeks of his old wage).
   - A man you sign on a free can't be sold, for as long as he's yours. No club bids for him, you can't list him or
@@ -4968,6 +4992,16 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v359: STAD_PLAN from the Stadium and Sponsors sheet, at full price.**
+  - STAD_PLAN: each level's cost and each part's seats and cost as the sheet's plan (L1 to L5); N1 1,400 (1,500 in
+    v354), N2 800 (0 in v354). STAD_START 1400, TERR_FEE 50 (25 in v354). Level caps 3,800, 10,200, 20,400, 34,400,
+    54,400.
+  - Migration d.m359: d.capacity = stadCapOf(stadOf(d)), with a news item when it changed. New careers start with m359.
+  - Tests: manager-stands, manager-tickets, manager-economy and manager-career to the new seats and prices.
+    manager-career also pins each man's perks before its fitness checks (careerPerks, then p.pk = []), and the playoff
+    check gets 30 tries (a side of 59s makes the top six about 1 season in 6). manager-fulltime's fund summary expects
+    the loyalty words only in a week the loyalty moved (d.loyD).
+    The busy-season fitness checks average two seasons each (one season's cup run swung them by several points).
 - **v358: free agents' wages doubled; signed on a free, never sold.**
   - mgFreeAsk: FREE_WAGE 2 -- wage mgRound(w0*2), where w0 is what it was (mgDemand x (1 + 1.5 young)); the fee is still
     mgRound(mgRound(w0) x weeks).

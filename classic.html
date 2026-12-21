@@ -24607,73 +24607,75 @@
   // level opens; a part of a level gone by stays for sale. Its stand: N S E W, C the four corners (level 4 on), G the
   // ground as a whole. seats: what it adds to its stand; boards: the ad boards it brings; base: the part that builds its
   // stand (the others on a stand wait for it); req: a part it waits for; k: what else it is -- terr: the stand as a
-  // terrace (35% fewer seats, free the first time, $25 a seat of the stand each change after (v354; $50 before): terrFlip); away: 300 of
+  // terrace (35% fewer seats, free the first time, $50 a seat of the stand each change after (v359; $25 in v354-v358): terrFlip); away: 300 of
   // its stand's seats for the visitors' fans; vip: 600 of them sold at four times the rate; box: the owner's box (global
   // presence +4); roof: over every seat (the game has no weather yet: it's for the look of it); name: the ground's name
   // open to sponsors. cn: a corner's own. (v103-v280: five grounds of so many seats and boards, a stand's own level a
-  // level ahead at most, more seats and more boards along a stand.) (v354) Everything at half the price it was -- the
-  // levels $250,000, $450,000, $3.5M and $17.5M (it was $500,000, $900,000, $7M and $35M), every part and a terrace's
-  // change ($25 a seat) with them -- and the North bleachers seat 1,500, not 900: a new club's ground holds 1,500
-  // (rebuilt as a stand, the North adds none: from the four stands on, every level seats what it did)
+  // level ahead at most, more seats and more boards along a stand.) (v354-v358: everything at half the price, the North
+  // bleachers 1,500 seats.) (v359) THE SHEET'S NEW GROUND, at its full prices: both bleachers 1,400 seats and each
+  // extension 500, so the first level seats 3,800 (it was 3,000); the four stands 10,200 (7,400), the park 20,400
+  // (14,800), covered 34,400 (25,300), grand 54,400 (45,300). The levels $500,000, $900,000, $7M and $50M (it was
+  // $35M before v354), every part at the sheet's price and a terrace's change $50 a seat again. A new club's ground
+  // holds 1,400
   const STAD_PLAN=[null,
     {n:'Bleachers', short:'BLEACHERS', cost:0, what:'a pitch and a metal bleacher down the north side, with room for one down the south', parts:[
-      {id:'N1',st:'N',n:'North bleachers',seats:1500,boards:1,w:1,base:1},
-      {id:'S1',st:'S',n:'South bleachers',seats:900,cost:75000,need:1,base:1},
-      {id:'S1b',st:'S',n:'An ad board on the South bleachers',boards:1,cost:25000},
-      {id:'N1x',st:'N',n:'North extension',seats:300,cost:45000,need:1},
-      {id:'S1x',st:'S',n:'South extension',seats:300,cost:45000,need:1}]},
-    {n:'Four stands', short:'4 STANDS', cost:250000, what:'the North and South rebuilt as stands, with room for an East and a West', parts:[
-      {id:'N2',st:'N',n:'North rebuilt as a stand',seats:0,w:1},   // (v354: 600 before -- the North's 600 more from the start, so the stand's 1,800 as it was)
-      {id:'S2',st:'S',n:'South rebuilt as a stand',seats:600,w:1},
-      {id:'E2',st:'E',n:'East Stand',seats:900,cost:75000,need:1,base:1},
-      {id:'W2',st:'W',n:'West Stand',seats:900,cost:75000,need:1,base:1},
-      {id:'E2b',st:'E',n:'An ad board on the East Stand',boards:1,cost:37500},
-      {id:'W2b',st:'W',n:'An ad board on the West Stand',boards:1,cost:37500},
-      {id:'E2x',st:'E',n:'East Stand upgrade',seats:400,cost:40000,need:1},
-      {id:'W2x',st:'W',n:'West Stand upgrade',seats:400,cost:40000,need:1},
-      {id:'N2x',st:'N',n:'North Stand upgrade',seats:600,cost:60000,need:1},
-      {id:'S2x',st:'S',n:'South Stand upgrade',seats:600,cost:60000,need:1}]},
-    {n:'Park', short:'PARK', cost:450000, what:'a second tier on every stand, a price for each stand, and terraces if you like', parts:[
-      {id:'N3',st:'N',n:'North second tier',seats:2400,w:1},
-      {id:'S3',st:'S',n:'South second tier',seats:2400,cost:350000,need:1},
-      {id:'E3',st:'E',n:'East second tier',seats:1300,cost:175000,need:1},
-      {id:'W3',st:'W',n:'West second tier',seats:1300,cost:175000,need:1},
+      {id:'N1',st:'N',n:'North bleachers',seats:1400,boards:1,w:1,base:1},
+      {id:'S1',st:'S',n:'South bleachers',seats:1400,cost:125000,need:1,base:1},
+      {id:'S1b',st:'S',n:'An ad board on the South bleachers',boards:1,cost:50000},
+      {id:'N1x',st:'N',n:'North extension',seats:500,cost:80000,need:1},
+      {id:'S1x',st:'S',n:'South extension',seats:500,cost:80000,need:1}]},
+    {n:'Four stands', short:'4 STANDS', cost:500000, what:'the North and South rebuilt as stands, with room for an East and a West', parts:[
+      {id:'N2',st:'N',n:'North rebuilt as a stand',seats:800,w:1},
+      {id:'S2',st:'S',n:'South rebuilt as a stand',seats:800,w:1},
+      {id:'E2',st:'E',n:'East Stand',seats:1200,cost:200000,need:1,base:1},
+      {id:'W2',st:'W',n:'West Stand',seats:1200,cost:200000,need:1,base:1},
+      {id:'E2b',st:'E',n:'An ad board on the East Stand',boards:1,cost:70000},
+      {id:'W2b',st:'W',n:'An ad board on the West Stand',boards:1,cost:70000},
+      {id:'E2x',st:'E',n:'East Stand upgrade',seats:400,cost:100000,need:1},
+      {id:'W2x',st:'W',n:'West Stand upgrade',seats:400,cost:100000,need:1},
+      {id:'N2x',st:'N',n:'North Stand upgrade',seats:800,cost:150000,need:1},
+      {id:'S2x',st:'S',n:'South Stand upgrade',seats:800,cost:150000,need:1}]},
+    {n:'Park', short:'PARK', cost:900000, what:'a second tier on every stand, a price for each stand, and terraces if you like', parts:[
+      {id:'N3',st:'N',n:'North second tier',seats:3500,w:1},
+      {id:'S3',st:'S',n:'South second tier',seats:3500,cost:700000,need:1},
+      {id:'E3',st:'E',n:'East second tier',seats:1600,cost:350000,need:1},
+      {id:'W3',st:'W',n:'West second tier',seats:1600,cost:350000,need:1},
       {id:'E3t',st:'E',n:'The East as a terrace',k:'terr',req:'E3'},
       {id:'W3t',st:'W',n:'The West as a terrace',k:'terr',req:'W3'},
-      {id:'E3b',st:'E',n:'An ad board behind the East goal',boards:1,cost:50000},
-      {id:'W3b',st:'W',n:'An ad board behind the West goal',boards:1,cost:50000},
-      {id:'N3b',st:'N',n:'The North’s ad board split in two',boards:1,cost:75000},
-      {id:'S3b',st:'S',n:'The South’s ad board split in two',boards:1,cost:75000,req:'S1b'}]},
-    {n:'Covered stands', short:'COVERED', cost:3500000, what:'every stand rebuilt under cover, the corners to fill in, the away sections, and the ground’s name for a sponsor', parts:[
-      {id:'N4',st:'N',n:'North rebuilt, covered',seats:1500,w:1},
-      {id:'S4',st:'S',n:'South rebuilt, covered',seats:1500,w:1},
-      {id:'E4',st:'E',n:'East rebuilt, covered',seats:750,w:1},
-      {id:'W4',st:'W',n:'West rebuilt, covered',seats:750,w:1},
-      {id:'NE4',st:'C',cn:'NE',n:'North-east corner',seats:1500,cost:375000,need:1,base:1},
-      {id:'NW4',st:'C',cn:'NW',n:'North-west corner',seats:1500,cost:375000,need:1,base:1},
-      {id:'SE4',st:'C',cn:'SE',n:'South-east corner',seats:1500,cost:375000,need:1,base:1},
-      {id:'SW4',st:'C',cn:'SW',n:'South-west corner',seats:1500,cost:375000,need:1,base:1},
+      {id:'E3b',st:'E',n:'An ad board behind the East goal',boards:1,cost:100000},
+      {id:'W3b',st:'W',n:'An ad board behind the West goal',boards:1,cost:100000},
+      {id:'N3b',st:'N',n:'The North’s ad board split in two',boards:1,cost:150000},
+      {id:'S3b',st:'S',n:'The South’s ad board split in two',boards:1,cost:150000,req:'S1b'}]},
+    {n:'Covered stands', short:'COVERED', cost:7000000, what:'every stand rebuilt under cover, the corners to fill in, the away sections, and the ground’s name for a sponsor', parts:[
+      {id:'N4',st:'N',n:'North rebuilt, covered',seats:2000,w:1},
+      {id:'S4',st:'S',n:'South rebuilt, covered',seats:2000,w:1},
+      {id:'E4',st:'E',n:'East rebuilt, covered',seats:1000,w:1},
+      {id:'W4',st:'W',n:'West rebuilt, covered',seats:1000,w:1},
+      {id:'NE4',st:'C',cn:'NE',n:'North-east corner',seats:2000,cost:500000,need:1,base:1},
+      {id:'NW4',st:'C',cn:'NW',n:'North-west corner',seats:2000,cost:500000,need:1,base:1},
+      {id:'SE4',st:'C',cn:'SE',n:'South-east corner',seats:2000,cost:500000,need:1,base:1},
+      {id:'SW4',st:'C',cn:'SW',n:'South-west corner',seats:2000,cost:500000,need:1,base:1},
       {id:'N4a',st:'N',n:'Away section, North (west side)',k:'away',w:1},
       {id:'S4a',st:'S',n:'Away section, South (east side)',k:'away',w:1},
-      {id:'N4v',st:'N',n:'North VIP section',k:'vip',cost:750000},
+      {id:'N4v',st:'N',n:'North VIP section',k:'vip',cost:1500000},
       {id:'G4n',st:'G',n:'The ground’s name, for a sponsor',k:'name',w:1}]},
-    {n:'Grand stadium', short:'GRAND', cost:17500000, what:'a top tier on every stand and the corners, and room for a roof', parts:[
+    {n:'Grand stadium', short:'GRAND', cost:50000000, what:'a top tier on every stand and the corners, and room for a roof', parts:[
       {id:'N5',st:'N',n:'North top tier',seats:4500,w:1},
       {id:'S5',st:'S',n:'South top tier',seats:4500,w:1},
       {id:'E5',st:'E',n:'East top tier',seats:3400,w:1},
       {id:'W5',st:'W',n:'West top tier',seats:3400,w:1},
       {id:'C5',st:'C',n:'The corners’ top tier',seats:4200,w:1},
-      {id:'S5v',st:'S',n:'South VIP section',k:'vip',cost:1000000},
-      {id:'N5o',st:'N',n:'The owner’s box',k:'box',cost:1500000},
-      {id:'G5b',st:'G',n:'Ads by the goals, as on TV',boards:4,cost:200000},
-      {id:'C5b',st:'C',n:'Ads at the corners',boards:4,cost:200000},
-      {id:'G5r',st:'G',n:'A roof',k:'roof',cost:5000000}]}];
+      {id:'S5v',st:'S',n:'South VIP section',k:'vip',cost:2000000},
+      {id:'N5o',st:'N',n:'The owner’s box',k:'box',cost:3000000},
+      {id:'G5b',st:'G',n:'Ads by the goals, as on TV',boards:4,cost:400000},
+      {id:'C5b',st:'C',n:'Ads at the corners',boards:4,cost:400000},
+      {id:'G5r',st:'G',n:'A roof',k:'roof',cost:10000000}]}];
   const PARTS=[], PART={}; STAD_PLAN.forEach((L,k)=>{ if(L) for(const p of L.parts){ p.lv=k; p.cost=p.w?0:(p.cost||0); PARTS.push(p); PART[p.id]=p; } });
   // each level as the rest of the game knows it: its name, its price, the seats once every part it needs is built, the
   // most ad boards it can have
   const STAD_LEVELS=STAD_PLAN.map((L,k)=>{ if(!L) return null; const P=PARTS.filter(p=>p.lv<=k);
     return {n:L.n, short:L.short, cost:L.cost, what:L.what, cap:P.filter(p=>p.w||p.need).reduce((a,p)=>a+(p.seats||0),0), boards:P.reduce((a,p)=>a+(p.boards||0),0)}; });
-  const STAD_MAX=STAD_LEVELS.length-1, STAD_START=1500, TERR_KEEP=0.65, TERR_FEE=25;
+  const STAD_MAX=STAD_LEVELS.length-1, STAD_START=1400, TERR_KEEP=0.65, TERR_FEE=50;
   const STANDS=[{id:'N',n:'North Stand'},{id:'S',n:'South Stand'},{id:'E',n:'East Stand'},{id:'W',n:'West Stand'}];
   const ST5=['N','S','E','W','C'], CORNERS=['NW','NE','SW','SE'];
   const STAND_NAME={N:'North Stand',S:'South Stand',E:'East Stand',W:'West Stand',C:'The corners',G:'The ground'};
@@ -24763,7 +24765,7 @@
     return null; }
   // a terrace (the Park on, once the stand's second tier is built): the East or the West, 35% fewer seats, cheaper, and the
   // loyalty settles 3 higher for each (applyLoyalty); its fans bring tifos for a cup tie or a derby. The first change free,
-  // every change after $25 a seat of the stand (v354; it was $50), back to seats or to a terrace again
+  // every change after $50 a seat of the stand (v359; $25 in v354-v358), back to seats or to a terrace again
   const terrCost=(S,st)=>(S.tf&&S.tf[st])?Math.round(standRaw(S,st)*TERR_FEE/1000)*1000:0;
   function terrBlock(d,st){ const S=stadOf(d); if(st!=='E'&&st!=='W') return 'Only the East and the West can be terraces.';
     if(S.lvl<3) return 'Terraces come with '+levelThe(3)+'.';
@@ -28153,6 +28155,9 @@
       { const W=d.world||{}; for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]) if(p&&!p.star) delete p.sp; }   // (MORE SKILLERS: every man's ceiling drawn again, the same draw against the new odds -- careerStarPot; his perks rolled again with what they need -- careerPerks)
       if(d.stadium) d.capacity=stadCapOf(stadOf(d));
       if((d.staff||[]).length) mgNews(d,'Your coaches have taken new deals at half the wage.'); }
+    if(!d.m359){ d.m359=true;   // (v359: the sheet's new ground -- THE GROUND'S PLAN -- every part's seats and price as the sheet has them; the parts you have built seat what they seat now)
+      if(d.stadium){ const was=d.capacity||0; d.capacity=stadCapOf(stadOf(d));
+        if(d.capacity!==was) mgNews(d,groundName(d)+' has been measured again: room for '+d.capacity.toLocaleString()+' (it was '+was.toLocaleString()+').'); } }
     if(!d.m351){ d.m351=true;   // (v351: the career hub as v346 had it, the club town undone; v347 to v350 put decorations down on the town's grid, {k, gx, gy}, so those go into store to be put out again on the grounds)
       const grid=(d.deco||[]).filter(e=>e&&e.x==null); d.store=d.store||{};
       for(const e of grid) d.store[e.k]=(d.store[e.k]||0)+1; d.deco=(d.deco||[]).filter(e=>e&&e.x!=null);
@@ -28664,7 +28669,7 @@
       budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
-      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
+      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, m359:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
     mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest,form:d.formation});   // (v282: your squad dealt for it)
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);

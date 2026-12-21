@@ -41,9 +41,9 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), s=f.seats;
   return { rates:[1,2,3,4].map(t=>FIN_TIER[t].price), own:d.ticketPrice, n:s.length, id:s[0].id, nm:s[0].n, price:s[0].price, cap:s[0].cap, att:f.attendance, gate:f.ticketGate, fans:d.fans, loy:d.loy, pres:d.pres, all:Math.round(fansAll(d)), going:goingRate(d) }; })()`);
 info('a new career: ' + JSON.stringify(r));
-ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === 'B' && r.nm === 'The bleachers' && r.price === 25 && r.going === 25 && r.cap === 1500 && r.gate === r.att * 25
+ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === 'B' && r.nm === 'The bleachers' && r.price === 25 && r.going === 25 && r.cap === 1400 && r.gate === r.att * 25
    && r.fans === 5000 && r.loy === 35 && r.pres === 5 && r.all > 1350 && r.all < 1650 && r.att > 900 && r.att < 1200,
-  'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 35 (v296: the normal; it was 55), presence 5 -- about 1,500 of them who\'d ever come (' + r.all + '; v354: three times the 500 it was, GATE_X); the bleachers\' 1,500 seats (v354: 900 before) at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 1,500 at a league game (' + r.att + ')');
+  'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 35 (v296: the normal; it was 55), presence 5 -- about 1,500 of them who\'d ever come (' + r.all + '; v354: three times the 500 it was, GATE_X); the bleachers\' 1,400 seats (v359; 1,500 in v354-v358, 900 before) at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 1,500 at a league game, most of the 1,400 seats (' + r.att + ')');
 r = await K(`(()=>{ const d=CAREER.data, F0=d.fans, a=F=>{ d.fans=F; return goingRate(d); }, o={ f5k:a(5000), f10k:a(10000), f40k:a(40000), f100k:a(100000), f1m:a(1000000) }; d.fans=F0; return o; })()`);
 ok(r.f5k === 25 && r.f10k > 25 && r.f40k >= r.f10k && r.f100k >= r.f40k && r.f1m === 38, 'the going rate rises when more want in than there are seats: $' + [r.f5k, r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 5K, 10K, 40K, 100K and 1M fans -- half as much again at the most');
 
@@ -64,12 +64,12 @@ r = await K(`(()=>{ const d=CAREER.data, out={};
   __build(1); return out; })()`);
 info('the sections, level by level: ' + JSON.stringify(r));
 ok(r[1].ids === 'B' && r[1].nm === 'The bleachers' && r[2].ids === 'B' && r[2].nm === 'Every stand' && r[3].ids === 'N,S,E,W' && r[4].ids === 'N,S,E,W,C,vipN,away' && r[5].ids === 'N,S,E,W,C,vipN,vipS,away'
-   && [1,2,3,4,5].map(l => r[l].cap).join() === '3000,7400,14800,25300,45300' && [1,2,3,4,5].every(l => r[l].caps === r[l].cap),
+   && [1,2,3,4,5].map(l => r[l].cap).join() === '3800,10200,20400,34400,54400' && [1,2,3,4,5].every(l => r[l].caps === r[l].cap),
   'one price for the ground at levels 1 and 2 (the bleachers, every stand); each stand its own from the Park; the corners, the North VIP and the away sections with covered stands; the South VIP with the grand stadium -- every seat counted once (' + [1,2,3,4,5].map(l => r[l].cap).join(', ') + ')');
 ok(r[3].prices === 'N$30 S$25 E$20 W$20' && r[4].prices === 'N$30 S$25 E$20 W$20 C$23 vipN$100 away$25',
   'their rates in Division 2: the North $30, the South $25, the East and West $20, the corners $23, a VIP seat $100, the away fans $25');
 r = await K(`(()=>{ const d=CAREER.data, S=__build(3,{E:1}), f=computeFinance(d), E=f.seats.find(x=>x.id==='E'); const o={ cap:E.cap, raw:standRaw(S,'E'), price:E.price, all:f.capacity }; __build(1); return o; })()`);
-ok(r.raw === 2600 && r.cap === 1690 && r.price === 19 && r.all === 14800 - 910, 'the East a terrace: 65% of its 2,600 seats (' + r.cap + '), at three-quarters of the rate ($' + r.price + ')');
+ok(r.raw === 3200 && r.cap === 2080 && r.price === 19 && r.all === 20400 - 1120, 'the East a terrace: 65% of its 3,200 seats (' + r.cap + '), at three-quarters of the rate ($' + r.price + ')');
 
 // per stand: dearer in the North, only the North thins
 r = await K(`(()=>{ const d=CAREER.data; __build(3); const g=()=>Object.fromEntries(computeFinance(d).seats.map(x=>[x.id,x.att]));
