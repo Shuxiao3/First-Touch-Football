@@ -67,7 +67,7 @@ const CUT = e => { const cs = getComputedStyle(e); if(cs.overflow === 'visible' 
   return Math.min(...q.map(x => x.left)) < L - 1 || Math.max(...q.map(x => x.right)) > R + 1 || e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== 'visible' && !/auto|scroll/.test(cs.overflowY); };
 const CUTJS = { content: 'window.__laCut = ' + CUT.toString() + ';' };   // (in each page, for LAFIT and the man in short)
 const LAFIT = () => { const CUT = window.__laCut; const P = document.getElementById('bldgPanel'), B = document.getElementById('bpBody'), bad = []; if(!P.classList.contains('laOn')) return bad;
-  const SC = '.plPane, .laEvs, .laHgs, .laPrs, .laMenu', nm = e => (typeof e.className === 'string' && e.className ? e.className.split(' ').pop() : e.tagName.toLowerCase());
+  const SC = '.plPane, .laEvs, .laHgs, .laPrs, .laMenu, .laFaceW', nm = e => (typeof e.className === 'string' && e.className ? e.className.split(' ').pop() : e.tagName.toLowerCase());
   for(const box of B.querySelectorAll('.laPg > .tplBox, .laR2 > .tplBox, .laTile, .laCard')){ const R = box.getBoundingClientRect();
     for(const e of box.querySelectorAll('*')){ if(!e.getClientRects().length) continue; const s = e.parentElement.closest(SC); if(s && box.contains(s)) continue;
       const r = e.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
@@ -765,11 +765,18 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     for(const id of ids){ await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), id); await page.waitForTimeout(80);
       if(await page.$('.mgPaneR .laCard .laHd.go')){   // (v353: layout A's man in short -- his head, his boxes, his buttons, all in its box; then his card, a tap on his head)
         const s = await page.evaluate(() => { const B = document.querySelector('.mgPaneR'), br = B.getBoundingClientRect(), C = B.querySelector('.laCard'), body = C.querySelector('.laBody');
-          const out = [...C.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.top < br.top - 1 || r.left < br.left - 1); }).map(e => e.className).slice(0, 3);
+          const out = [...C.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return !e.closest('.laStrip') && r.height > 0 && r.width > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1 || r.top < br.top - 1 || r.left < br.left - 1); }).map(e => e.className).slice(0, 3);   // (v360: the faces turned away sit in the face's window, which clips them; the window itself is checked)
           return { out, scrolls: body.scrollHeight > body.clientHeight + 1, boxes: C.querySelectorAll('.laBox').length, btns: [...C.querySelectorAll('.laActs .tplBtn')].map(b => b.textContent).join(' / '),
             cut: [...C.querySelectorAll('.laWho b, .laBig b, .laBig i, .laBox i, .laBox b, .laActs .tplBtn, .laNext')].filter(window.__laCut).map(e => e.textContent) }; });
         views.push(s); if(s.out.length || s.scrolls || s.cut.length || s.boxes < 2 || !s.btns || tab === 'Contracts' && !/^(RENEW · \$[\d,]+K?|MEET \$[\d.]+[KM]?) \/ OFFER LESS \/ (LET GO|CUT)$/.test(s.btns)) bad.push(tab + ' in short ' + JSON.stringify(s));
-        await page.tap('.mgPaneR .laCard .laHd.go'); await page.waitForTimeout(80); }
+        await page.tap('.mgPaneR .laCard .laHd.go'); await page.waitForTimeout(80);
+        if(await page.$('#bpBody .laFull')){   // (v360: the market's man in full -- across the page, six blocks of his stats, his boxes and buttons; BACK to him in short. No sides to walk)
+          const f = await page.evaluate(() => { const F = document.querySelector('#bpBody .laFull'), fr = F.getBoundingClientRect();
+            const out = [...F.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (r.bottom > fr.bottom + 1 || r.right > fr.right + 1 || r.top < fr.top - 1 || r.left < fr.left - 1); }).map(e => e.className).slice(0, 3);
+            return { out, blks: F.querySelectorAll('.laBlk').length, clip: [...F.querySelectorAll('.laBlk, .laFMind, .laFL, .laFR')].filter(e => e.scrollHeight > e.clientHeight + 1).map(e => e.className),
+              btns: [...F.querySelectorAll('.laActs .tplBtn')].map(b => b.textContent).join(' / '), cut: [...F.querySelectorAll('.laFN > b, .laFHb b, .laBox i, .laBox b, .laBlkH, .laActs .tplBtn, .laBack')].filter(window.__laCut).map(e => e.textContent.slice(0, 24)) }; });
+          views.push(f); if(f.out.length || f.blks !== 6 || f.clip.length || !f.btns || f.cut.length) bad.push(tab + ' in full ' + JSON.stringify(f));
+          await page.tap('#bpBody .laFull .laBack'); await page.waitForTimeout(80); continue; } }
       else if(await page.$('.mgPaneR .sqSum')){   // (v252: the squad's man in short -- his well, five rows, SELL and NEW DEAL, all in its box; then his card, a tap on his well)
         const s = await page.evaluate(() => { const B = document.querySelector('.mgPaneR'), br = B.getBoundingClientRect(), S = B.querySelector('.sqSum');
           const out = [...S.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && (r.bottom > br.bottom + 1 || r.right > br.right + 1); }).map(e => e.className).slice(0, 3);

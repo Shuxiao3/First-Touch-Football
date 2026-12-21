@@ -653,6 +653,34 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **TRANSFERS, AS THE A7 MOCKUPS HAVE THEM (v360).**
+  - **Buy.** The list's columns are POS, PLAYER, STYLE, RATING, POTENTIAL and PRICE (WAGE for free agents). Tap a head
+    to sort by it, tap it again to turn it round; the age sort is gone. A STYLE dropdown beside the positions shows one
+    style at a time, with how many there are of each.
+    - **Rating:** until a man's been scouted it's a range, in orange. Three bars under it light up, one for each
+      scout's report on him.
+    - **Potential:** ? till he's scouted. One report says the league he could reach (DIV 2, DIV 1, NAT DIV, PREM DIV,
+      PD STAR), two give a range.
+    - **Armbands:** every club's captain wears a C and his vice a VC (a club's two strongest voices). They cost more: a
+      captain a fifth more, a vice a tenth (+20% AS CAPTAIN on his card).
+  - **His card.** Its picture has three faces: the web of his six, his six as bars, and his personality. Swipe it, or
+    tap it, to turn to the next; the face you leave it on stays for the next man. Hold one of the six to see the stats
+    that make it up. His personality shows what your scouts can tell (two things after a second report, four after a
+    third). On a captain you haven't scouted it asks, in gold, if he's a leader and calm.
+  - **His full card.** Tap his name: his picture, his positions and perks, his personality, his six in their parts,
+    what he costs and his last seasons. BACK takes you to his card.
+  - **Bids.** CURRENT and PAST chips. A bid shows where it stands (THINKING, ACCEPTED, their ASKING price) with
+    WITHDRAW, and once they've named a price, ACCEPT $ or DECLINE. PAST lists this season's bids that are done, each
+    with how it was answered.
+  - **Sell.** LIST HIM puts him up with no price: clubs bid what he's worth to them, as his worth goes. SET PRICE opens
+    a panel: − and + steps, and HIS WORTH, +25%, +50% and TWICE, with how far over his worth it is and how clubs will
+    take it. LIST AT $ lists him at it.
+  - **Selling your captain.** His card (and the price panel) says what it costs you: IF HE GOES: TEAM MOOD −N. The room
+    feels it more late in the season, the longer he's worn the armband and been at the club, and the louder his voice;
+    less if they didn't rate him, half for the vice. When he goes, the papers say the dressing room feels it.
+  - MAKE A BID, SIGN HIM, AGREE HIS WAGE and COUNTER still open the deal panel as before. You can't counter an offer for
+    one of your men (accept or decline it), or make a new offer on a bid that's waiting for its answer.
+  - Fixed: typing a bid and pressing Enter could throw an error as the page redrew twice.
 - **THE GROUND AS THE STADIUM SHEET HAS IT (v359).** Every level and part of the ground now seats and costs what the
   Stadium and Sponsors sheet says, at the sheet's full prices (v354's half prices are gone).
   - **A new ground seats 1,400** (the North bleachers). The South bleachers are another 1,400 for $125,000, each
@@ -4992,6 +5020,41 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v360: Transfers as the A7 mockups (BUY, BIDS, SELL, the card's faces, the full card).**
+  - The TRANSFERS block's layout A code: laBuy/laBuyParts/laBuyCard, laBids/laBidParts/laBidCard, laSell/laSaleParts,
+    laPricing/laSellCard, laFull. Helpers laRt (the number, or mgOvrTxt's range with .rng in orange; laPips(knOf) under
+    it), laPot ([text, colour, sort key, label]: potRange after two reports, POT_SHORT's league after one, ? before),
+    laSty (styleOf's name), capBand/capSub, laFoot.
+  - Sorting: laList takes o.heads (laHeads: a button per column, data-mg="lasort" with data-t/k/n). mgAct 'lasort' sets
+    MGUI['so'+t]={k,dir}; a new numeric key starts at dir -1, the same key flips. laSoOf(t,def) and laSortBy(L,cols,so,
+    tie). The Buy style dropdown is MGUI.laSty (laDrop, 'ALL STYLES' then 'NAME · N').
+  - Armbands at other clubs: clubCaps(d,c) (WeakMap AI_CAPS, keyed on the squad size, week and season): the two highest
+    leadOf. capTag(d,p,club); mgAsk times CAP_PREM {C:1.2, VC:1.1}.
+  - The face: laFace (MGUI.face 0 web, 1 bars in .laSkB, renamed from .laBars, which the squad mood uses; 2 personality,
+    laNineKnown as hvSay's two or four strongest). A percent strip (.laStrip 300%, translateX(-(100/3*face)%)) moved by
+    a pointer IIFE: swipe past a third of the width turns it, a tap steps it, a 400 ms hold on a .laHd name shows
+    laHoldHtml (the stat's parts). laFB lays the face beside the boxes. laFull: .laFullPg with laF3 (picture and spots,
+    mind, blocks), six .laBlk, laHist. The name (laHead's go, data-mside="rate") opens it: any side but 'sum' or 'deal' shows it,
+    so in Transfers it replaces the rate, career and mind sides; BACK is 'sqback' (mgSide 'sum').
+  - No-price listing: d.lnp[pid] (set by mgAct 'list' with np, and the player talk's 'list'; 'unlist' clears it).
+    lnpOf, listShown ('no price' or the money) in the four places that showed d.listed's price. mgAiBids asks his
+    mgValue for a no-price man. Pricing: MGUI.list {pid,price}; 'lapr' opens it, 'laprx' shuts it, 'listset' (k of
+    LA_QUICK) and 'liststep' move it; 'sel' resets it.
+  - Captain sold: capMark(d) keeps p.capS (the season he got the armband; called in the captain functions), capGoCost
+    (0.3 + 0.15 a season with the armband (to 4) + 0.1 a season here (to 5) + 0.1 x hvLvl(ch) + 0.2 Natural Leader,
+    x the season gone (summer 0, else md/MG_MD, at least 0.2) x 1 liked, 0.4 toxic, else 0.7; half for the VC; at
+    least 0.1). mgAcceptOffer: tmAdd(d,-cost) and the news line.
+  - amtGo has a re-entrancy guard (amtBusy): Enter fired mgAct and the blur redrew again inside the first redraw.
+  - laShrink (run by fitAll): a card's name and the line under it (.laWho b and i) and a box's label, figure and note
+    (.laBox i, b, em) that would overflow take an inline font-size, down to 8 px, in place of the dots.
+    The side boxes (.laSide > .laBox) are flex 1 1 auto with their lines at line-height 1.2, so a box with a third line
+    (an offer's count) gets the room it needs on a short screen instead of all three clipping.
+  - Tests: manager-transfercard (new: rows, ranges, pips and potential; armbands and the premium; the captain's card;
+    swipe, tap and hold; the full card and BACK; bid tags; LIST HIM and an AI bid at his worth; SET PRICE +25%; the
+    captain sold). manager-transfers to the new heads, sorting, style menu, CURRENT/PAST and the bid buttons;
+    manager-market's price test through the panel. classic-ui: .laFaceW among LAFIT's scroll boxes, the man in short
+    not counting what's inside .laStrip (the face window clips it), and the card walk opens the full card (in the box,
+    six blocks, nothing cut) and goes BACK.
 - **v359: STAD_PLAN from the Stadium and Sponsors sheet, at full price.**
   - STAD_PLAN: each level's cost and each part's seats and cost as the sheet's plan (L1 to L5); N1 1,400 (1,500 in
     v354), N2 800 (0 in v354). STAD_START 1400, TERR_FEE 50 (25 in v354). Level caps 3,800, 10,200, 20,400, 34,400,

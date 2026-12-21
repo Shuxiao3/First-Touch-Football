@@ -63,12 +63,14 @@ ok(!r.before && r.after, 'once he\'s scouted, what he\'s worth ($' + r.v.toLocal
 await page.click('#bldgPanel .bpTab:text-is("Sell")'); await page.waitForTimeout(120);
 const lp = await K(`(()=>{ const d=CAREER.data; return mgValue(d,d.roster[3]); })()`), lpid = await K('CAREER.data.roster[3].id');
 await page.click(`#bpBody .laRow[data-pid="${lpid}"]`); await page.waitForTimeout(80);
-await page.click('#bpBody .laCard [data-mside="deal"]'); await page.waitForTimeout(80);   // (v353: SET A PRICE on him in short)
-await page.click('#bpBody .mgQuick [data-mg="listset"][data-k="1.5"]'); await page.waitForTimeout(60);
-const l15 = await K('MGUI.list&&MGUI.list.price');
-await page.fill('#bpBody .mgAmtIn[data-amt="listset"]', '750k'); await page.press('#bpBody .mgAmtIn[data-amt="listset"]', 'Enter'); await page.waitForTimeout(80);
-const l750 = await K('MGUI.list&&MGUI.list.price');
-ok(near(l15, lp * 1.5) && l750 === 750000, 'a price to list him at the same way: +50% of his worth ($' + l15.toLocaleString() + '), or typed (750k: $' + l750.toLocaleString() + ')');
+await page.click('#bpBody .laCard [data-mg="lapr"]'); await page.waitForTimeout(80);   // (v353: SET A PRICE on him in short; v360: SET PRICE, SET HIS PRICE in his card's place)
+await page.click('#bpBody .laPrice [data-mg="listset"][data-k="1.5"]'); await page.waitForTimeout(60);
+const l15 = await K('MGUI.list&&MGUI.list.price'), l15t = await page.innerText('#bpBody .laCard');
+await page.click('#bpBody .laPrice [data-mg="liststep"][data-dir="1"]'); await page.waitForTimeout(60);
+const lUp = await K('MGUI.list&&MGUI.list.price'), lUpT = await page.innerText('#bpBody .laCard');
+const lStep = await K(`mgRound(${l15}+Math.max(10,${lp}*0.1))`);
+ok(near(l15, lp * 1.5) && /\+50% OVER HIS WORTH/.test(l15t) && /LIST AT \$/.test(l15t) && lUp === lStep && lUpT.includes(await K(`money(${lUp})`)),
+  'a price to list him at the same way (v360: SET HIS PRICE): +50% of his worth ($' + l15.toLocaleString() + '), then + a tenth of his worth ($' + lUp.toLocaleString() + '); LIST AT on his card. (v151-v359: a figure typed too)');
 await K(`(()=>{ hideBldg(); return 1; })()`);
 
 // --- THE WEEK'S MONEY ----------------------------------------------------------------------------------------------------------------
