@@ -205,23 +205,24 @@ await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); await 
 
 // --- POSITIONS: his own, his second ones, the rest ------------------------------------------------------------------
 const fit = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
-  for(const nat of ['CB','FB','DM','CM','AM','WM','WNG','STK']) o[nat] = spots.map(sp => ({ main: 'M', second: 's', out: '.', far: 'x' })[S.posFit(nat, sp)]).join('');
+  for(const nat of ['CB','FB','DM','CM','AM','WM','WNG','STK']) o[nat] = spots.map(sp => ({ main: 'M', wide: 'w', second: 's', out: '.', far: 'x' })[S.posFit(nat, sp)]).join('');
   o.pen = T.FIT_PEN; return o; });
 info('fits (CB FB DM CM AM WM W ST; M his own, s a second, . out of it, x far out of it): ' + Object.entries(fit).filter(([k]) => k !== 'pen').map(([k, v]) => k + ' ' + v).join(' | '));
-ok(fit.CB === 'Ms..xxxx' && fit.FB === 'sM..xs.x' && fit.DM === 's.Ms..xx' && fit.CM === 'x.sMss..' && fit.AM === 'xx.sM.ss' && fit.WM === 'xs...Ms.' && fit.WNG === 'x.x..sMs' && fit.STK === 'xx....sM',
+ok(fit.CB === 'Ms..xxxx' && fit.FB === 'sM..xs.x' && fit.DM === 's.Ms..xx' && fit.CM === 'x.sMss..' && fit.AM === 'xx.sM.ss' && fit.WM === 'xs...Mw.' && fit.WNG === 'x.x..wMs' && fit.STK === 'xx....sM',
   'a man without an archetype: his own position and his second ones, as given -- a holding, a central and an attacking midfielder each his own (v127), covering the next one along; far out of position at the other end (v300)');
 // v118: an ARCHETYPE says where he plays -- its own spots, and the ones it covers -- not his position
 const tf = await page.evaluate(() => { const S = window.__S, T = window.__T, spots = ['CB','FB','DM','CM','AM','WM','W','ST'], o = {};
-  for(const k in T.STYLES) if(T.STYLES[k].role !== 'GK') o[k] = spots.map(sp => ({ main: 'M', second: 's', out: '.', far: 'x' })[S.posFit(k, sp)]).join('');
+  for(const k in T.STYLES) if(T.STYLES[k].role !== 'GK') o[k] = spots.map(sp => ({ main: 'M', wide: 'w', second: 's', out: '.', far: 'x' })[S.posFit(k, sp)]).join('');
   o.gk = ['allround','shotstopper','sweeperkeeper'].map(k => S.posFit(k, 'GK') + '/' + S.posFit(k, 'CB')).join(' ');   // (v144: three keepers -- no one-on-one keeper)
   o.fpCover = S.fitPos({ role: 'DEF', subRole: 'CB', style: 'cover' }); o.fpNone = S.fitPos({ role: 'DEF', subRole: 'CB' }); o.fpWas = S.fitPos({ role: 'MID', subRole: 'AM', style: 'creator' });
   return o; });
 info('archetypes\' fits (CB FB DM CM AM WM W ST): ' + Object.entries(tf).filter(([k]) => !['gk','fpCover','fpNone','fpWas'].includes(k)).map(([k, v]) => k + ' ' + v).join(' | '));
 const WANT = { stopper: 'M...xxxx', cover: 'Ms..x.xx', ballplayer: 'M.s..xxx', widecb: 'Ms..x.xx', libero: 'M.Ms..xx', fullback: '.M..xs.x', wingback: 'xM...Msx', deffb: 'sM..x.xx', invfb: '.Mss.sxx',
-  ballwinner: '..Ms..xx', deepcreator: '..Ms..xx', anchor: 's.Msx.xx', completemid: 'x.sMs...', boxtobox: 'x.sMss..', covermid: '..sM..xx', mezzala: 'x..Mss..', playmaker: 'xx.sM...', trequartista: 'xx.sM.ss', shadow: 'xx.sM..s', widemid: 'xs.s.M.x', wideplaymaker: 'x...sMs.',
-  halfback: 's.Msx.xx', regista: '..Ms..xx', metronome: 'x.sM..x.', boxcrasher: 'x..Ms...', carrier: 'x..Mss..', defwinger: 'xs...Ms.', crosser: 'xs...Msx',   // (v355: the new ones; no wide runner, trickster or speedster)
-  wideforward: 'xxx...Ms', raumdeuter: 'xxx.s.Ms', widetarget: 'x.x..sMs', advanced: 'xxx...sM', power: '.xx..x.M', second: 'xx..s..M',
-  winger: 'x.x..sM.', paceywinger: 'x.x..sMs', invwinger: 'x.x..sM.', complete: 'xx....sM', poacher: 'xxx....M', target: '.xx..x.M', falsenine: 'xx..s..M' };   // (v300: x far out of position -- a winger at centre-back)   // (v145: no pressing forward)   // (v127: DM and AM spots, and the central midfielders sorted among them; v143: the cover midfielder and the mezzala, the playmaker an AM, no inside forward; v144: the ball-winner a DM, the cover midfielder a CM, the complete midfielder and the pacey winger, an inverted full-back to CM too, a wide playmaker to AM)
+  ballwinner: '..Ms..xx', deepcreator: '..Ms..xx', anchor: 's.Msx.xx', completemid: 'x.sMs...', boxtobox: 'x.sMss..', covermid: '..sM..xx', mezzala: 'x..Mss..', playmaker: 'xx.sM...', trequartista: 'xx.sM.ss', shadow: 'xx.sM..s', widemid: 'xs.s.Mwx', wideplaymaker: 'x...sMw.',
+  halfback: 's.Msx.xx', regista: '..Ms..xx', metronome: 'x.sM..x.', boxcrasher: 'x..Ms...', carrier: 'x..Mss..', defwinger: 'xs...Mw.', crosser: 'xs...Mwx',   // (v355: the new ones; no wide runner, trickster or speedster)
+  completedm: '..Ms..xx', pivot: '..Ms..xx', holdingmid: '..sM..xx',   // (v356; w: a wide man in the other wide spot, a point off)
+  wideforward: 'xxx..wMs', raumdeuter: 'xxx.swMs', widetarget: 'x.x..wMs', advanced: 'xxx...sM', power: '.xx..x.M', second: 'xx..s..M',
+  winger: 'x.x..wM.', paceywinger: 'x.x..wMs', invwinger: 'x.x..wM.', complete: 'xx....sM', poacher: 'xxx....M', target: '.xx..x.M', falsenine: 'xx..s..M' };   // (v300: x far out of position -- a winger at centre-back)   // (v145: no pressing forward)   // (v127: DM and AM spots, and the central midfielders sorted among them; v143: the cover midfielder and the mezzala, the playmaker an AM, no inside forward; v144: the ball-winner a DM, the cover midfielder a CM, the complete midfielder and the pacey winger, an inverted full-back to CM too, a wide playmaker to AM)
 const tfBad = Object.keys(WANT).filter(k => tf[k] !== WANT[k]);
 ok(!tfBad.length && Object.keys(tf).length === 3 + 1 + Object.keys(WANT).length, 'every archetype\'s own spots and second ones, as agreed: a stopper only a centre-back, a libero a centre-back and a holding midfielder, a wing-back a full-back and a wide midfielder (and a winger at a push), an anchor a holding midfielder who covers centre-back, a false nine a striker who can drop into the hole' + (tfBad.length ? ' -- wrong: ' + tfBad.map(k => k + ' ' + tf[k]).join(', ') : ''));
 ok(tf.gk === 'main/far main/far main/far' && tf.fpCover === 'cover' && tf.fpNone === 'CB' && tf.fpWas === 'trequartista', 'a keeper\'s three types (v144): in goal and nowhere else (v300: far out of position outfield); a man goes by his archetype, one without by his position, and a Creator kept from before is a Trequartista (' + tf.gk + ')');
@@ -232,7 +233,7 @@ ok(fit.pen.second.offIQ > fit.pen.second.defIQ && fit.pen.second.defIQ > 0 && fi
 const cardMarks = { n: 0, bad: [], two: [] };
 for(let k = 0; k < 9; k++){ await page.click(`#bpBody .shTile[data-k="${k}"]`); await page.waitForTimeout(80);
   const r = await page.evaluate(k => { const S = window.__S, d = S.d, l = d.lineup, ri = [l.gk, ...l.atk][k], p = d.roster[ri], sp = S.sheetSpots(d, 'atk').get(ri), out = [];
-    const cls = { main: 'f0', second: 'f1', out: 'f2', far: 'f3' }; let now = null;
+    const cls = { main: 'f0', wide: 'f1', second: 'f1', out: 'f2', far: 'f3' }; let now = null;
     for(const s of document.querySelectorAll('#bpBody .shCard .shSpot')){ const lbl = s.querySelector('i').textContent, pos = { STK: 'ST', WNG: 'W' }[lbl] || lbl, has = (s.className.match(/\bf[0-3]\b/) || [''])[0], want = cls[S.posFit(S.fitPos(p), pos)];
       if(s.classList.contains('now')) now = pos; if(has !== want) out.push(S.natPos(p) + '@' + pos + ':' + has); }
     const o = document.querySelector('#bpBody .shTile[data-k="' + k + '"] .shTP'), rc = o ? o.style.color : '?', fc = S.fitCls(S.fitPos(p), sp.role, sp.pos), want = S.FIT_COL[fc] || '';

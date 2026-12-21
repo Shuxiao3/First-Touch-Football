@@ -50,7 +50,20 @@ const po = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, w
   out.fit = ['ballwinner', 'deepcreator', 'anchor', 'completemid', 'boxtobox', 'covermid', 'mezzala', 'playmaker', 'trequartista', 'shadow'].map(k => k + ' ' + fit(k)).join(', ');
   return out; });
 info('archetypes: ' + po.lists.join(' | ') + ' -- at DM, CM, AM: ' + po.fit);
-ok(po.lists.join(' | ') === 'DM ballwinner,deepcreator,anchor,halfback,regista (100) | CM completemid,boxtobox,covermid,metronome,mezzala,boxcrasher,carrier (100) | AM playmaker,trequartista,shadow (100)', 'the central midfield archetypes (v144; v355 the half-back and the regista, the metronome, the box crasher and the ball carrier, the commonest first): DM the ball-winner, the deep creator, the anchor, the half-back and the regista, CM the complete midfielder, the box-to-box, the cover midfielder, the metronome, the mezzala, the box crasher and the ball carrier, AM the playmaker, the trequartista and the shadow striker');
+ok(po.lists.join(' | ') === 'DM ballwinner,deepcreator,anchor,completedm,pivot,halfback,regista (100) | CM completemid,boxtobox,covermid,holdingmid,mezzala,metronome,boxcrasher,carrier (100) | AM playmaker,trequartista,shadow (100)', 'the central midfield archetypes (v144; v355 the half-back and the regista, the metronome, the box crasher and the ball carrier; v356 the complete DM, the double pivot and the holding midfielder; the commonest first): DM the ball-winner, the deep creator, the anchor, the complete DM, the double pivot, the half-back and the regista, CM the complete midfielder, the box-to-box, the cover midfielder, the holding midfielder, the mezzala, the metronome, the box crasher and the ball carrier, AM the playmaker, the trequartista and the shadow striker');
+
+// --- THE WIDE SWAP (v356): a wide midfielder on the wing, a winger in a wide midfielder's spot, a point off ----------------
+const ws = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, out = {};
+  out.wm = S.WM.map(k => k + ' ' + M.posFit(k, 'W')).join(', ');
+  out.w = S.WNG.map(k => k + ' ' + M.posFit(k, 'WM')).join(', ');
+  out.rate = [['widemid', 'W', 'ATT'], ['crosser', 'W', 'ATT'], ['wideforward', 'WM', 'MID'], ['raumdeuter', 'WM', 'MID'], ['widemid', 'CM', 'MID'], ['wingback', 'W', 'ATT']]
+    .map(([k, pos, role]) => k + '@' + pos + ' ' + M.rateAt(M.STYLES[k].role, 70, null, k, role, pos)).join(', ');
+  out.none = [M.posFit('wingback', 'W'), M.posFit('wingback', 'WM'), M.posFit('WM', 'W'), M.posFit('WNG', 'WM'), M.posFit('MID', 'W')].join(' ');
+  return out; });
+info('the wide swap: ' + ws.wm + ' | ' + ws.w + ' | rated 70: ' + ws.rate + ' | ' + ws.none);
+ok(/^(\w+ wide(, )?)+$/.test(ws.wm) && /^(\w+ wide(, )?)+$/.test(ws.w), 'every wide midfielder on the wing, and every winger in a wide midfielder\'s spot, is the wide swap, whatever his style\'s positions say (' + ws.wm + ' | ' + ws.w + ')');
+ok(ws.rate === 'widemid@W 69, crosser@W 69, wideforward@WM 69, raumdeuter@WM 69, widemid@CM 68, wingback@W 68', 'a point off his rating in the other wide spot, against two in a second position (' + ws.rate + ')');
+ok(ws.none === 'second main wide wide out', 'a wing-back (a full-back: a wide midfielder\'s spot his own) isn\'t one, and a wide man of no archetype is (' + ws.none + ')');
 ok(po.nat === 'DM AM DM AM AM', 'a holding and an attacking midfielder are positions of their own again, and an archetype\'s is his -- the playmaker\'s an AM (v143: ' + po.nat + ')');
 ok(po.fit === 'ballwinner mso, deepcreator mso, anchor msf, completemid sms, boxtobox sms, covermid smo, mezzala oms, playmaker osm, trequartista osm, shadow osm', 'each covers the next one along as a second position, and none the far end (' + po.fit + ')');
 

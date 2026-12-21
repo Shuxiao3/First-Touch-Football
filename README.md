@@ -653,6 +653,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **THREE MORE MIDFIELD STYLES, AND WIDE MEN SWAP EASILY (v356).**
+  - **Holding midfield:** the **Complete DM** (does it all from the base of midfield, no weak spot) and the **Double
+    pivot** (one of two at the base of midfield: when he's the holder, the central midfielder beside him sits too, and
+    the two stand level, side by side, instead of one a step behind the other).
+  - **Central midfield:** the **Holding midfielder**, a central midfielder who stays home: strong in the tackle, he
+    holds his place in front of the back line and lets the others go. The Cover midfielder reads the game and cuts it
+    out; the Holding midfielder wins it.
+  - **A wide midfielder on the wing, or a winger at wide midfield, is only one point off** his rating (a second position
+    is two). It goes for every wide midfield and winger style, whatever positions the style lists, since there aren't
+    enough of either to go round. On the team sheet it shows as a second position.
+  - Holding midfield now has seven styles and central midfield eight; the older ones are a little rarer to make room.
 - **MORE PLAYSTYLES (v355).** Thirteen new playstyles, and three gone.
   - **Gone: the Wide runner, the Trickster and the Speedster.** A man who was one, in a career you have going, is now
     the style of his position that his stats fit best, and rated by it (his stats are as they were). A trickster keeps
@@ -4943,6 +4954,26 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v356: completedm, pivot and holdingmid; the wide swap (FIT_PEN.wide).**
+  - STYLES: completedm (DM, also CM, w13), pivot (DM, CM, 12), holdingmid (CM, DM, 11); DM re-weighted to ballwinner 22,
+    deepcreator 18, anchor 15, halfback 10, regista 10 and CM to completemid 24, boxtobox 15, covermid 12, metronome 10,
+    boxcrasher 9 (mezzala 10 and carrier 9 as they were). STYLE_SHEET and OVR_W_SHEET rows; POS_FAR W and ST for all
+    three; INS_LEAN cmSupport -1 for pivot and holdingmid; HOLD_PREF holdingmid -120, pivot -100, completedm -90; OB_TYPE
+    rows; SKILL_KEEN pivot 0.6, holdingmid 0.5; TK_LEAN holdingmid 1 (a step tighter, where covermid reads it at -1);
+    perk favs (reliable, touchpass, pressres, interceptor, clearhead, hookslide, pest). SQ_DM gains completedm and pivot,
+    SQ_CM1 and SQ_CM holdingmid.
+  - teamPlan: dblPivot when the holder (pivot) or holds[0] is a 'pivot' style. The holder and holds[0] then stand at
+    Math.min(uP,uOn), level, at YC+(B.y-YC)*0.35 -/+ FH*0.08*wf (holds[0] on his homeY's side, the holder the other);
+    without it holds stand 30 behind and FH*0.16*wf off as before. A 'pivot' holder with nobody in holds takes the
+    deepest inside man whose cmSupport isn't 'run' and who isn't at AM.
+  - posFit returns 'wide' after 'main' and before 'second' when wideOf(nat) (a WM-sub style or WM: 'W'; a WNG-sub style,
+    WNG or W: 'WM') is in the spot. FIT_PEN.wide {offIQ 0.6, defIQ 0.4} (rateAt: his own ovr less 1), FIT_FAR.wide 0.01,
+    fitCls ' sec'. A wing-back (FB sub) isn't one.
+  - Tests: classic-midfield (the DM and CM lists; the wide swap for every WM and WNG style, 69 for a 70 against 68 in a
+    second position, a wing-back not one), classic-roster (the w lists; the fit strings with w), classic-tactics (WANT
+    with w, the three new styles; the card's f1 for wide), classic-shape (a double pivot level with the man beside him, an
+    anchor a step ahead of his; a double pivot holder takes a complete midfielder with him, an anchor doesn't; spots
+    read from window.__pre, before spaceNear), classic-perks (47 styles), classic-clubs (44 outfield styles).
 - **v355: thirteen styles in, mwinger, trickster and speedster out.**
   - STYLES: halfback (DM, also CB CM, w13), regista (DM, CM, 12), metronome (CM, DM, 11), boxcrasher (CM, AM, 10),
     carrier (CM, AM WM, 9), defwinger (WM, FB W, 20), crosser (WM, W FB, 18), wideforward (W, ST, 15), raumdeuter (W,
@@ -7929,7 +7960,8 @@ covering the next one along as a second position. A holding and an attacking mid
 central one: see **Positions, two to one to one** in the career.) (v143: nine of them, three to each position -- the
 Playmaker an attacking midfielder now, the Cover midfielder and the Mezzala new -- and the Inside forward gone from the
 wingers: a man who was one is re-labelled as the winger his stats fit best, his stats and rating as they were -- most
-are Inverted wingers. See **The types in each position (v143)** below.)
+are Inverted wingers. See **The types in each position (v143)** below.) (v356: a wide midfielder on the wing, or a
+winger at wide midfield, is only a point off his rating, whatever ALSO says: a second position is two.)
 
 | Position | Archetype | Plays | Also | How common | Pace | Good at | On the pitch |
 |---|---|---|---|---|---|---|---|
@@ -7942,18 +7974,21 @@ are Inverted wingers. See **The types in each position (v143)** below.)
 | | Wing-back | FB, WM | W | 25% | 8.5 *(v182; 7)* | pace, crossing, dribbling, engine | a step further up than the full-backs are told to go; down the line, and the cross |
 | | Defensive full-back *(v118)* | FB | CB | 25% | 5.5 *(v182; 5)* | tackling, strength, heading | a step further back: overlaps rarely, tucks in as a third centre-back, keeps it simple |
 | | Inverted full-back *(v118)* | FB | DM, CM, WM *(v144; DM, WM in v127--v143)* | 10% | 6.5 *(v182; 5.5)* | passing, composure, control | with the ball (out of our first quarter) steps in off his flank, into midfield beside the pivot; passes, doesn't cross |
-| Holding midfield *(v127)* | Ball-winner *(v118; a holding midfielder since v144)* | DM | CM | 30% *(v355; 40%)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
-| | Deep creator *(v116)* | DM | CM | 25% *(v355; 35%)* | 5.5 *(v182; 4.5)* | long passing, composure, reading the game | holds with the pivot and runs the game from deep: the long ball forward, never the dribble |
-| | Anchor | DM | CB, CM | 20% *(v355; 25%)* | 6 *(v182; 4.5)* | tackling, interceptions, strength | the holder first; a step back: screens the back line, keeps it simple |
-| | Half-back *(v355)* | DM | CB, CM | 13% | 4.5 | tackling, interceptions, reading the game, strength | a defender in midfield: with the ball in our half he drops in close to the centre-backs to take it off them, and starts the play from there; keeps it simple |
-| | Regista *(v355)* | DM | CM | 12% | 4.3 | long passing, vision, bend, composure | runs the game from deep but won't stay there: the long ball and the switch, carries it on, shoots from range |
-| Central midfield | Complete midfielder *(v144)* | CM | DM, AM | 28% *(v355; 40%)* | 5.5 | a bit of everything, no weak spot | for now he plays as his line's told, with nothing of his own -- till his own habits come |
-| | Box-to-box | CM | DM, AM, WM | 18% *(v355; 25%)* | 6.5 *(v182; 5.5)* | stamina, strength, tackling, shooting | a step further forward: arrives late in their box, gets back to ours -- his engine above all (v144: stamina 2.5 over the line's, it was 1.5) |
-| | Cover midfielder *(v143; a central midfielder since v144)* | CM | DM | 14% *(v355; 20%)* | 6.5 *(v182; 5.5)* | reading the game, interceptions, stamina | reads it from the middle; for now he plays as the anchor does -- holds with the pivot, reads it rather than wins it, keeps it simple -- till his own habits come: covering the space the others leave |
+| Holding midfield *(v127)* | Ball-winner *(v118; a holding midfielder since v144)* | DM | CM | 22% *(v356; 30%, 40% before v355)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
+| | Deep creator *(v116)* | DM | CM | 18% *(v356; 25%, 35% before v355)* | 5.5 *(v182; 4.5)* | long passing, composure, reading the game | holds with the pivot and runs the game from deep: the long ball forward, never the dribble |
+| | Anchor | DM | CB, CM | 15% *(v356; 20%, 25% before v355)* | 6 *(v182; 4.5)* | tackling, interceptions, strength | the holder first; a step back: screens the back line, keeps it simple |
+| | Half-back *(v355)* | DM | CB, CM | 10% *(v356; 13%)* | 4.5 | tackling, interceptions, reading the game, strength | a defender in midfield: with the ball in our half he drops in close to the centre-backs to take it off them, and starts the play from there; keeps it simple |
+| | Regista *(v355)* | DM | CM | 10% *(v356; 12%)* | 4.3 | long passing, vision, bend, composure | runs the game from deep but won't stay there: the long ball and the switch, carries it on, shoots from range |
+| | Complete DM *(v356)* | DM | CM | 13% | 4.3 | a bit of everything, no weak spot | does it all from the base of midfield: wins it, keeps it, carries it out and passes it forward; plays as his line's told |
+| | Double pivot *(v356)* | DM | CM | 12% | 4.4 | passing, reading the game, interceptions, stamina | one of two at the base of midfield: holds with the pivot, level beside him, not a step behind; holding himself, the central midfielder beside him sits too |
+| Central midfield | Complete midfielder *(v144)* | CM | DM, AM | 24% *(v356; 28%, 40% before v355)* | 5.5 | a bit of everything, no weak spot | for now he plays as his line's told, with nothing of his own -- till his own habits come |
+| | Box-to-box | CM | DM, AM, WM | 15% *(v356; 18%, 25% before v355)* | 6.5 *(v182; 5.5)* | stamina, strength, tackling, shooting | a step further forward: arrives late in their box, gets back to ours -- his engine above all (v144: stamina 2.5 over the line's, it was 1.5) |
+| | Cover midfielder *(v143; a central midfielder since v144)* | CM | DM | 12% *(v356; 14%, 20% before v355)* | 6.5 *(v182; 5.5)* | reading the game, interceptions, stamina | reads it from the middle; for now he plays as the anchor does -- holds with the pivot, reads it rather than wins it, keeps it simple -- till his own habits come: covering the space the others leave |
 | | Mezzala *(v143)* | CM | AM, WM | 10% *(v355; 15%)* | 5.5 *(v182; 6)* | dribbling, runs, finishing | for now he plays as the box-to-box does -- a step further forward, into the box for a cross -- runs with it and takes his man on, till his own habits come: out of the middle into the half-space, and the channel beyond the wide man |
-| | Metronome *(v355)* | CM | DM | 11% | 4.4 | short passing, composure, control, vision | short and simple, over and over: always shows for it, hardly ever gives it away, sets the tempo |
-| | Box crasher *(v355)* | CM | AM | 10% | 5.4 | stamina, finishing, runs | bursts from the middle into their box: further forward than his line's told, and in for the cross |
+| | Metronome *(v355)* | CM | DM | 10% *(v356; 11%)* | 4.4 | short passing, composure, control, vision | short and simple, over and over: always shows for it, hardly ever gives it away, sets the tempo |
+| | Box crasher *(v355)* | CM | AM | 9% *(v356; 10%)* | 5.4 | stamina, finishing, runs | bursts from the middle into their box: further forward than his line's told, and in for the cross |
 | | Ball carrier *(v355)* | CM | AM, WM | 9% | 5 | dribbling, control, strength, acceleration | picks it up in the middle and drives at them: carries it and takes men on more than any midfielder bar a trequartista |
+| | Holding midfielder *(v356)* | CM | DM | 11% | 5.1 | tackling, strength, reading the game | stays home: holds with the pivot, and a step tighter on the man on the ball than his line's told (he wins it, where the cover midfielder reads it); gives it simply |
 | Attacking midfield *(v127)* | Playmaker *(v143: a central midfielder before, 33% of them)* | AM | CM | 50% *(v144; 40% in v143)* | 6 *(v182; 4.5)* | passing, vision, bend | plays it through, keeps the ball |
 | | Trequartista *(v118: was the Creator)* | AM | CM, W, ST | 35% *(v144; 25% in v143, 40% before)* | 6.5 | dribbling, flair, control | a free role between their lines, drifting over to where the ball is; takes men on, the killer ball |
 | | Shadow striker *(v118)* | AM | CM, ST | 15% *(v144; 35% in v143, 60% before)* | 7 *(v182; 5.5)* | finishing, composure, runs | runs beyond the striker into the box, always: a second forward from midfield |

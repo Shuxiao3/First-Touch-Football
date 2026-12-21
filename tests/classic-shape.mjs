@@ -29,6 +29,8 @@ patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keep
 // Liverpool's 3-2-3 / 3-4-1 against City's 4-1-3 / 4-3-1, both BALANCED from the start, as they were made)
 patch("{id:'LIV',name:'Liverpool',         form:'3-2-3', style:'gegen'", "{id:'LIV',name:'Liverpool',         form:'3-2-3', style:'neutral'");
 patch("{id:'MCI',name:'Manchester City',   form:'3-4-1', style:'control'", "{id:'MCI',name:'Manchester City',   form:'4-1-3', style:'neutral'");
+// (v356: the plan's spots as set, before the men near the ball step into space -- see the double pivot)
+patch('    planRun(S,team,c,atk,U,uol,SP);\n', '    window.__pre=new Map([...S.jobs].map(([q,a])=>[q,{...a}]));\n    planRun(S,team,c,atk,U,uol,SP);\n');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-shape-')), 'classic.html');
 writeFileSync(copy, src);
 
@@ -39,6 +41,9 @@ const { ok, info } = rep;
 await page.evaluate(() => { const T = window.__T; T.EXH.you = 'LIV'; T.EXH.opp = 'MCI'; localStorage.removeItem('ft_clubsq'); });
 await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector('#exhPanel.show'); await page.click('#exhGo'); await page.waitForTimeout(1500);
 await page.evaluate(() => { const T = window.__T; T.setStyle('G', 'neutral'); T.setStyle('R', 'neutral'); });
+// (v356: Liverpool's Ball carrier is a Holding midfielder now, his stats fitting it best, and would stay home with the
+// pivot -- these scenes are made with him as he was, the central midfielder who gets forward)
+await page.evaluate(() => { for(const q of window.__T.players()) if(q.team === 'G' && q.style === 'holdingmid') q.style = 'carrier'; });
 await page.evaluate(() => { const T = window.__T, M = T.MK;
   // a scene: every outfield man at (u m from his own goal, w m across: + toward y=FH), the rest where they stand
   window.__at = (q, u, w) => { const a = T.atkOf(q.team); q.x = a > 0 ? u * M : T.FW - u * M; q.y = T.YC + w * M; q.vx = q.vy = 0; q.seenVx = q.seenVy = 0; q.state = 'normal'; q.runTarget = null; q.runCd = 0; q.gapRun = 0; };   // (still: and read as still -- seenVx -- not as he was moving in the frames before)
@@ -225,6 +230,22 @@ const hb = await page.evaluate(() => { const T = window.__T; T.reset(); window._
   const o = { ownHalf: [at('anchor', T.FW * 0.3), at('halfback', T.FW * 0.3)], theirHalf: [at('anchor', T.FW * 0.62), at('halfback', T.FW * 0.62)] }; h.style = was; return o; });
 ok(hb.ownHalf[1] < hb.ownHalf[0] - 3 && hb.ownHalf[1] >= 2 && hb.theirHalf[0] === hb.theirHalf[1],
   `a half-back drops in close to the centre-backs while the ball's in our half (${hb.ownHalf[1]}% of the pitch in front of the deepest, an anchor ${hb.ownHalf[0]}%), and holds as any holder once it's in theirs (${hb.theirHalf.join(' / ')})`);
+
+// (v356) THE DOUBLE PIVOT: the holder and a man holding with him (a Holding midfielder leans that way) stand level, side
+// by side either side of the ball's line, when either is a Double pivot -- with neither, the second a little behind; and a
+// Double pivot holding always has a partner: a central midfielder nobody told to stay back sits with him
+const dp = await page.evaluate(() => { const T = window.__T, cms = window.__men('G').filter(q => q.role === 'MID' && window.__pos(q, 'atk') === 'CM'), was = cms.map(q => q.style);
+  const cb = window.__men('G').find(q => window.__pos(q, 'atk') === 'CB');
+  const run = (s0, s1) => { cms[0].style = s0; cms[1].style = s1; T.reset(); window.__home('G', 0); window.__homeDef('R'); window.__give(cb, 30, 0);
+    const h = T.holderOf('G'), o = cms.find(q => q !== h); T.teamPlan('G', 1 / 60); const J = window.__pre, a = J.get(h), b = J.get(o);   // (where each is set, before stepping into space)
+    if(!a || !b) return null; const [ua, wa] = window.__uw('G', a.x, a.y), [ub, wb] = window.__uw('G', b.x, b.y);
+    return { h: h.style, du: +(ua - ub).toFixed(1), dw: +Math.abs(wa - wb).toFixed(1), jobs: a.job + '/' + b.job }; };
+  const out = { pair: run('pivot', 'holdingmid'), plain: run('anchor', 'holdingmid'), partner: run('pivot', 'completemid'), alone: run('anchor', 'completemid') }; cms.forEach((q, i) => q.style = was[i]); return out; });
+info('the double pivot: ' + JSON.stringify(dp));
+ok(dp.pair && dp.plain && dp.pair.jobs === 'PIVOT/PIVOT' && dp.plain.jobs === 'PIVOT/PIVOT' && Math.abs(dp.pair.du) < 0.5 && dp.plain.du > 1 && dp.pair.dw >= 5,
+  `a Double pivot and the man holding with him stand level, side by side (${dp.pair && dp.pair.du} m apart up the pitch, ${dp.pair && dp.pair.dw} m across); an anchor's second man a little behind him (${dp.plain && dp.plain.du} m)`);
+ok(dp.partner && dp.alone && dp.partner.h === 'pivot' && dp.partner.jobs === 'PIVOT/PIVOT' && Math.abs(dp.partner.du) < 0.5 && dp.alone.h === 'anchor' && !/PIVOT$/.test(dp.alone.jobs),
+  `a Double pivot holding has a partner: a complete midfielder sits with him, level (${dp.partner && dp.partner.jobs}); with an anchor holding he doesn't (${dp.alone && dp.alone.jobs})`);
 
 process.exitCode = rep.finish();
 await browser.close();

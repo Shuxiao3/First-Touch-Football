@@ -5137,29 +5137,35 @@
                 d:{speed:-0.5,tackle:1,defIQ:1,strength:0.5,heading:0.5,interceptions:0.5,crossing:-1,dribbling:-1}},
     invfb:     {role:'DEF',sub:'FB', w:10, plays:['FB'], also:['DM','CM','WM'], name:'Inverted full-back', blurb:'Steps inside into midfield when his side has the ball: passing, composure, control.',
                 d:{speed:-0.5,passAcc:1.5,composure:1,ballControl:1,offIQ:0.5,crossing:-0.5,heading:-0.5}},
-    ballwinner:{role:'MID',sub:'DM', w:30, plays:['DM'], also:['CM'], name:'Ball-winner',      blurb:'Hunts the ball in front of the back line: goes into the man on it sooner and higher, then keeps it simple.',   // (v144: a holding midfielder, 40 of a hundred -- a central one before)
+    ballwinner:{role:'MID',sub:'DM', w:22, plays:['DM'], also:['CM'], name:'Ball-winner',      blurb:'Hunts the ball in front of the back line: goes into the man on it sooner and higher, then keeps it simple.',   // (v144: a holding midfielder, 40 of a hundred -- a central one before)
                 d:{acceleration:0.5,stamina:1.5,tackle:2,slideTackle:1.5,strength:0.5,interceptions:0.5,passAcc:-1,offIQ:-1,ballControl:-0.5,shotAcc:-0.5}},
-    deepcreator:{role:'MID',sub:'DM', w:25, plays:['DM'], also:['CM'], name:'Deep creator',    blurb:'Holds in front of the back line and runs the game from there: the long ball forward, calm on the ball.',   // (v116; v143: 35)
+    deepcreator:{role:'MID',sub:'DM', w:18, plays:['DM'], also:['CM'], name:'Deep creator',    blurb:'Holds in front of the back line and runs the game from there: the long ball forward, calm on the ball.',   // (v116; v143: 35)
                 d:{speed:-1,acceleration:-0.5,passAcc:2,offIQ:1.5,composure:1.5,ballControl:1,curve:1,longShots:0.5,interceptions:1,defIQ:0.5,tackle:-0.5,slideTackle:-0.5,strength:-0.5,dribbling:-0.5}},
-    anchor:    {role:'MID',sub:'DM', w:20, plays:['DM'], also:['CB','CM'], name:'Anchor',       blurb:'Sits in front of the back line and screens it: tackles, and keeps it simple; slow.',   // (v144: 25 -- 40 in v143, 55 before)
+    anchor:    {role:'MID',sub:'DM', w:15, plays:['DM'], also:['CB','CM'], name:'Anchor',       blurb:'Sits in front of the back line and screens it: tackles, and keeps it simple; slow.',   // (v144: 25 -- 40 in v143, 55 before)
                 d:{speed:-1.5,acceleration:-1,strength:2,tackle:2,interceptions:2,defIQ:1.5,slideTackle:1.5,heading:1,dribbling:-1,shotAcc:-1,offIQ:-0.5}},
-    halfback:  {role:'MID',sub:'DM', w:13, plays:['DM'], also:['CB','CM'], name:'Half-back',     blurb:'A defender in midfield: drops in close to the centre-backs to take it off them, and starts the play from there.',   // (v355)
+    halfback:  {role:'MID',sub:'DM', w:10, plays:['DM'], also:['CB','CM'], name:'Half-back',     blurb:'A defender in midfield: drops in close to the centre-backs to take it off them, and starts the play from there.',   // (v355)
                 d:{}},
-    regista:   {role:'MID',sub:'DM', w:12, plays:['DM'], also:['CM'], name:'Regista',         blurb:'Runs the game from deep but won’t stay there: carries it forward, switches play and shoots from range.',   // (v355)
+    regista:   {role:'MID',sub:'DM', w:10, plays:['DM'], also:['CM'], name:'Regista',         blurb:'Runs the game from deep but won’t stay there: carries it forward, switches play and shoots from range.',   // (v355)
                 d:{}},
-    completemid:{role:'MID',sub:'CM', w:28, plays:['CM'], also:['DM','AM'], name:'Complete midfielder', blurb:'Good at everything and no weak spot: passes it, wins it, gets about the pitch, scores now and then.',   // (v144)
+    completedm:{role:'MID',sub:'DM', w:13, plays:['DM'], also:['CM'], name:'Complete DM', blurb:'Does it all from the base of midfield: wins it, keeps it, carries it out and passes it forward. No weak spot.',   // (v356)
+                d:{}},
+    pivot:     {role:'MID',sub:'DM', w:12, plays:['DM'], also:['CM'], name:'Double pivot', blurb:'One of two at the base of midfield: the man beside him sits too, level with him, and they keep it moving between them.',   // (v356)
+                d:{}},
+    completemid:{role:'MID',sub:'CM', w:24, plays:['CM'], also:['DM','AM'], name:'Complete midfielder', blurb:'Good at everything and no weak spot: passes it, wins it, gets about the pitch, scores now and then.',   // (v144)
                 d:{tackle:1,interceptions:0.5,defIQ:0.5,passAcc:0.5,offIQ:0.5,shotAcc:0.5,longShots:0.5,strength:0.5,heading:0.5,speed:-0.5}},
-    boxtobox:  {role:'MID',sub:'CM', w:18, plays:['CM'], also:['DM','AM','WM'], name:'Box-to-box',   blurb:'Runs all day: covers both boxes, arrives late in theirs and gets back to ours.',   // (v144: 25, and his engine above all -- stamina 2.5, it was 1.5)
+    boxtobox:  {role:'MID',sub:'CM', w:15, plays:['CM'], also:['DM','AM','WM'], name:'Box-to-box',   blurb:'Runs all day: covers both boxes, arrives late in theirs and gets back to ours.',   // (v144: 25, and his engine above all -- stamina 2.5, it was 1.5)
                 d:{speed:-0.5,stamina:2.5,strength:0.5,tackle:0.5,shotPower:0.5,longShots:0.5,defIQ:0.5}},
-    covermid:  {role:'MID',sub:'CM', w:14, plays:['CM'], also:['DM'], name:'Cover midfielder', blurb:'Reads the game from the middle: covers the space the others leave, and cuts it out.',   // (v144: a central midfielder, 20 -- a holding one in v143)
+    covermid:  {role:'MID',sub:'CM', w:12, plays:['CM'], also:['DM'], name:'Cover midfielder', blurb:'Reads the game from the middle: covers the space the others leave, and cuts it out.',   // (v144: a central midfielder, 20 -- a holding one in v143)
                 d:{speed:-0.5,acceleration:0.5,stamina:1,defIQ:1.5,interceptions:2,tackle:0.5,passAcc:0.5,composure:0.5,strength:-0.5,heading:-0.5,dribbling:-1,shotAcc:-1,longShots:-0.5,shotPower:-0.5}},
     mezzala:   {role:'MID',sub:'CM', w:10, plays:['CM'], also:['AM','WM'], name:'Mezzala',     blurb:'Drifts out of the middle into the half-space and runs the channel beyond the wide man: dribbles, and arrives to finish.',   // (v143; v144: 15)
                 d:{acceleration:0.5,stamina:1,dribbling:1.5,ballControl:0.5,offIQ:1,shotAcc:0.5,crossing:0.5,tackle:-1,defIQ:-0.5,interceptions:-0.5,heading:-0.5,strength:-0.5}},
-    metronome: {role:'MID',sub:'CM', w:11, plays:['CM'], also:['DM'], name:'Metronome',       blurb:'Short and simple, over and over: always shows for it, hardly ever gives it away, and sets the tempo.',   // (v355)
+    metronome: {role:'MID',sub:'CM', w:10, plays:['CM'], also:['DM'], name:'Metronome',       blurb:'Short and simple, over and over: always shows for it, hardly ever gives it away, and sets the tempo.',   // (v355)
                 d:{}},
-    boxcrasher:{role:'MID',sub:'CM', w:10, plays:['CM'], also:['AM'], name:'Box crasher',     blurb:'Bursts from the middle into their box: late runs to get on the end of things, and finishes.',   // (v355)
+    boxcrasher:{role:'MID',sub:'CM', w:9,  plays:['CM'], also:['AM'], name:'Box crasher',     blurb:'Bursts from the middle into their box: late runs to get on the end of things, and finishes.',   // (v355)
                 d:{}},
     carrier:   {role:'MID',sub:'CM', w:9,  plays:['CM'], also:['AM','WM'], name:'Ball carrier', blurb:'Picks it up in the middle and drives at them: quick over a few yards, and hard to knock off it.',   // (v355)
+                d:{}},
+    holdingmid:{role:'MID',sub:'CM', w:11, plays:['CM'], also:['DM'], name:'Holding midfielder', blurb:'A central midfielder who stays home: strong in the tackle, keeps his place in front of the back line and lets the others go.',   // (v356)
                 d:{}},
     playmaker: {role:'MID',sub:'AM', w:50, plays:['AM'], also:['CM'], name:'Playmaker',        blurb:'In the pocket between their lines: passing and vision, plays it through, keeps the ball; not quick.',   // (v143: an attacking midfielder -- a central one before; v144: 50)
                 d:{speed:-1,acceleration:-0.5,passAcc:1.5,offIQ:1.5,composure:1,ballControl:1,curve:1,longShots:0.5,strength:-1,tackle:-1,stamina:-0.5}},
@@ -5242,10 +5248,11 @@
     ballwinner:[9,11,11,14,9,9,9,10,7,9,7,6,8,13,14,11,8,12,9,6,7,6], deepcreator:[7,9,9,11,7,12,10,12,14,12,8,11,6,8,8,9,13,11,10,13,11,7],   // DM
     anchor:[7,9,8,12,11,9,8,11,9,8,5,6,12,12,12,15,8,13,9,5,6,6],
     halfback:[7,8,8,11,11,10,7,12,11,11,5,6,12,11,12,13,9,14,8,6,6,5], regista:[8,9,10,11,6,13,11,13,14,13,9,11,5,6,6,8,14,8,10,14,12,8],   // (v355)
+    completedm:[9,10,10,13,10,11,9,12,10,11,7,7,9,11,11,11,10,12,9,8,8,7], pivot:[8,9,9,14,9,11,8,13,11,12,6,7,8,10,11,13,10,13,8,8,7,6],   // (v356)
     completemid:[9,10,10,13,8,12,10,12,10,12,9,10,7,9,9,9,11,9,10,11,9,7], boxtobox:[9,10,9,15,8,10,9,11,8,9,11,9,9,9,9,10,10,10,11,9,7,10],   // CM
     covermid:[9,11,10,13,9,10,9,11,8,9,7,7,8,13,11,11,8,12,8,6,9,6], mezzala:[9,10,10,11,6,12,10,12,13,10,11,13,5,6,6,7,13,7,10,13,11,7],
     metronome:[8,10,12,12,6,14,10,15,10,14,8,8,5,7,8,10,13,10,7,10,7,6], boxcrasher:[10,11,10,14,9,10,9,10,7,9,13,7,10,7,7,8,12,8,12,8,9,12],   // (v355)
-    carrier:[10,12,11,12,11,13,13,11,8,11,9,8,7,7,8,8,11,8,10,8,8,8],
+    carrier:[10,12,11,12,11,13,13,11,8,11,9,8,7,7,8,8,11,8,10,8,8,8], holdingmid:[8,9,9,13,12,10,8,11,9,10,6,6,10,11,13,12,8,13,8,6,6,6],   // (v356)
     playmaker:[9,10,11,10,5,14,11,14,11,14,12,13,5,3,3,4,14,3,11,15,13,9], trequartista:[10,11,11,12,5,13,11,13,10,11,13,11,6,3,3,3,14,2,12,13,13,12],   // AM
     shadow:[11,9,10,12,8,12,10,11,7,10,13,8,10,5,2,4,13,3,12,11,10,12],
     widemid:[11,11,10,13,6,12,11,11,11,9,9,12,6,10,8,8,10,8,8,11,10,7], wideplaymaker:[10,11,11,11,5,13,12,11,12,10,11,14,4,5,4,4,12,4,10,14,11,9],   // WM
@@ -5289,8 +5296,10 @@
     fullback:[5,5,4,4,2,4,4,3,3,2,2,4,2,5,4,5,3,5,1,4,1,1], wingback:[5,5,4,4,2,4,5,4,4,2,3,5,2,3,3,3,4,3,1,4,3,1], deffb:[5,5,4,4,3,3,3,3,3,1,1,3,3,5,5,5,2,5,1,2,1,1], invfb:[4,5,4,4,2,4,4,5,4,4,2,3,2,4,4,5,4,4,1,3,3,1],
     ballwinner:[3,5,5,5,3,4,3,4,3,3,2,1,2,5,5,5,2,5,1,2,1,1], deepcreator:[2,3,3,4,2,5,4,5,5,4,2,4,2,2,2,3,5,3,2,5,3,1], anchor:[2,3,2,4,4,3,2,4,3,3,2,1,3,5,5,5,2,5,1,2,1,1],
     halfback:[2,3,2,4,4,3,2,4,4,3,1,1,4,5,5,5,2,5,1,2,1,1], regista:[2,3,3,4,2,5,4,5,5,5,2,4,1,2,2,3,5,3,2,5,3,1],   // (v355)
+    completedm:[3,4,3,5,3,4,3,5,4,4,2,2,2,4,4,5,3,5,2,2,2,1], pivot:[2,3,3,5,2,4,2,5,4,5,1,1,2,3,4,5,3,5,1,2,1,1],   // (v356)
     completemid:[3,3,3,5,2,5,4,5,4,4,3,3,2,3,3,4,4,3,2,3,2,2], boxtobox:[3,3,3,5,2,5,3,5,4,4,4,2,3,3,3,4,4,3,3,2,2,3], covermid:[3,4,4,5,3,4,3,5,4,3,2,2,2,4,5,5,3,4,2,1,2,2], mezzala:[3,3,3,5,2,5,4,5,5,4,4,3,2,3,3,4,4,3,3,4,3,2],
     metronome:[2,3,4,4,2,5,3,5,3,5,2,2,1,3,3,4,5,4,1,3,1,1], boxcrasher:[3,3,3,5,3,4,3,4,2,3,5,2,3,2,2,3,4,2,4,2,3,5], carrier:[3,4,4,4,4,5,5,4,3,4,3,2,2,2,3,3,4,3,3,2,2,2],   // (v355)
+    holdingmid:[2,3,3,4,5,3,2,4,3,3,1,1,3,4,5,5,2,5,1,1,1,1],   // (v356)
     playmaker:[3,4,4,2,1,5,5,5,4,4,4,3,2,1,1,1,5,1,4,5,5,4], trequartista:[4,4,4,2,1,5,5,5,4,4,5,3,2,1,1,1,5,1,4,4,5,4], shadow:[4,3,4,2,3,5,5,4,3,4,5,2,3,1,1,1,5,1,5,4,4,5],
     widemid:[4,4,4,4,2,5,5,4,4,3,3,4,1,2,2,2,3,3,2,3,2,2], wideplaymaker:[4,4,4,3,1,5,5,4,4,3,4,5,1,1,1,1,5,2,3,4,3,2],
     defwinger:[4,4,4,5,3,4,4,4,3,2,2,4,2,4,4,4,3,4,1,3,1,1], crosser:[3,3,3,4,1,4,3,4,4,3,3,5,1,2,2,2,4,2,2,5,3,2],   // (v355)
@@ -5404,8 +5413,8 @@
     stopper:['AM','WM','W','ST'], cover:['AM','W','ST'], ballplayer:['WM','W','ST'], widecb:['AM','W','ST'], libero:['W','ST'],
     fullback:['AM','ST'], wingback:['CB','ST'], deffb:['AM','W','ST'], invfb:['W','ST'],
     ballwinner:['W','ST'], deepcreator:['W','ST'], anchor:['AM','W','ST'],
-    halfback:['AM','W','ST'], regista:['W','ST'],
-    completemid:['CB'], boxtobox:['CB'], covermid:['W','ST'], mezzala:['CB'], metronome:['CB','W'], boxcrasher:['CB'], carrier:['CB'],
+    halfback:['AM','W','ST'], regista:['W','ST'], completedm:['W','ST'], pivot:['W','ST'],
+    completemid:['CB'], boxtobox:['CB'], covermid:['W','ST'], mezzala:['CB'], metronome:['CB','W'], boxcrasher:['CB'], carrier:['CB'], holdingmid:['W','ST'],
     playmaker:['CB','FB'], trequartista:['CB','FB'], shadow:['CB','FB'],
     widemid:['CB','ST'], wideplaymaker:['CB'], defwinger:['CB'], crosser:['CB','ST'],
     winger:['CB','DM'], paceywinger:['CB','DM'], invwinger:['CB','DM'], wideforward:['CB','DM','FB'], raumdeuter:['CB','FB','DM'], widetarget:['CB','DM'],
@@ -5415,24 +5424,31 @@
   // career man (a man in a match: his own line, natRole -- see fitOfP)
   const fitPos=e=>{ const k=e&&typeNow(e.style), S=k&&STYLES[k]; return S&&S.role===e.role?k:natPos(e); };
   const fitOfP=p=>fitPos({role:p.natRole||p.role, subRole:p.subRole, style:p.style});
-  const FIT_PEN={main:{offIQ:0,defIQ:0}, second:{offIQ:1.2,defIQ:0.6}, out:{offIQ:3,defIQ:3}, far:{offIQ:5,defIQ:5}};   // (points off his Off IQ and Def IQ)
+  const FIT_PEN={main:{offIQ:0,defIQ:0}, wide:{offIQ:0.6,defIQ:0.4}, second:{offIQ:1.2,defIQ:0.6}, out:{offIQ:3,defIQ:3}, far:{offIQ:5,defIQ:5}};   // (points off his Off IQ and Def IQ)
   // who defends where (see mapDefOrder): a spot in a second position of his counts as a little further off than it is,
   // and one he'd be out of position in as about a spot further on (v300: one far out of position, two or three)
-  const FIT_FAR={main:0, second:0.03, out:0.12, far:0.3};
+  const FIT_FAR={main:0, wide:0.01, second:0.03, out:0.12, far:0.3};
+  // (v356) THE WIDE SWAP: a wide midfielder on the wing, or a winger in a wide midfielder's spot, whatever his playstyle's
+  // positions say, is only a point off his rating (FIT_PEN.wide: a second position is 2) -- there aren't enough of either
+  // to go round, so a side dips into the other's. A wide man's archetype, or a man of no archetype in those positions;
+  // never a wing-back (a full-back)
+  const wideOf=nat=>{ const k=STYLES[nat]?STYLES[nat].sub:nat; return k==='WM'?'W':k==='WNG'||k==='W'?'WM':null; };
   // (spot: a spot's position, or its fit -- 'CB/FB', the outside of a back three, is his own position if either is: v127)
   function posFit(nat,spot){ if(!nat||!spot) return 'main'; const S=String(spot).split('/'), M=POS_MAIN[nat]||[nat];
-    if(S.some(x=>M.includes(x))) return 'main'; const S2=POS_SECOND[nat]||[]; if(S.some(x=>S2.includes(x))) return 'second';
+    if(S.some(x=>M.includes(x))) return 'main'; const wo=wideOf(nat); if(wo&&S.includes(wo)) return 'wide';
+    const S2=POS_SECOND[nat]||[]; if(S.some(x=>S2.includes(x))) return 'second';
     const F=POS_FAR[nat]||[]; return S.every(x=>F.includes(x))?'far':'out'; }   // (far only if every spot it could be is: 'CB/FB' for a full-back is his own)
   // his rating in a spot (its line's role, its position), as if he played it with the ball and without: his own in his
-  // own position; in a second one his own, less the IQ he's docked there (a point of rating for each point of IQ: 2);
+  // own position; in a second one his own, less the IQ he's docked there (a point of rating for each point of IQ: 2;
+  // a wide man in the other wide spot 1, v356);
   // out of position what his stats make him there, less the same (6); far out of position, less more still (10: v300)
   function rateAt(own,ovr,st,nat,role,pos){ if(!role) return ovr;
     if(role==='GK') return own==='GK'?ovr:cwOverall('GK',st);
     const fit=posFit(nat,pos); if(fit==='main') return ovr;
-    return Math.max(1,(fit==='second'||role===own?ovr:cwOverall(role,st))-Math.round(FIT_PEN[fit].offIQ+FIT_PEN[fit].defIQ)); }
+    return Math.max(1,(fit==='second'||fit==='wide'||role===own?ovr:cwOverall(role,st))-Math.round(FIT_PEN[fit].offIQ+FIT_PEN[fit].defIQ)); }
   // a token's or card's mark for how he fits a spot: nothing in his own position, ' sec' in a second, ' oop' out of it,
   // ' far' far out of it (v300: an outfield man in goal is)
-  const fitCls=(nat,role,pos)=>!role||role==='GK'?(role==='GK'&&posFit(nat||'-','GK')!=='main'?' far':''):{main:'',second:' sec',out:' oop',far:' far'}[posFit(nat,pos)];
+  const fitCls=(nat,role,pos)=>!role||role==='GK'?(role==='GK'&&posFit(nat||'-','GK')!=='main'?' far':''):{main:'',wide:' sec',second:' sec',out:' oop',far:' far'}[posFit(nat,pos)];
   const FIT_COL={' sec':'var(--good2)',' oop':'var(--warn)',' far':'var(--bad)'};
   // WHY HIS NUMBER ISN'T HIS RATING (v152), under it on his card in the tactics and in a match: his rating, then what
   // he's worth in this spot -- a second position 2 off, out of position more (FIT_PEN) -- and, in the career's tactics,
@@ -5648,6 +5664,7 @@
     libero:{cbSupport:1}, cover:{cbSupport:-1}, widecb:{cbWidth:'wide'},
     boxtobox:{cmSupport:1, cmCross:1}, shadow:{cmSupport:2, cmCross:2}, anchor:{cmSupport:-1}, deepcreator:{cmSupport:-1},   // (a holder stays the way back: not off to the edge of their box)
     halfback:{cmSupport:-1}, boxcrasher:{cmSupport:2, cmCross:2}, carrier:{cmSupport:1},   // (v355: a regista and a metronome as they're told)
+    pivot:{cmSupport:-1}, holdingmid:{cmSupport:-1},   // (v356: a complete DM as he's told)
     covermid:{cmSupport:-1}, mezzala:{cmSupport:1, cmCross:1},   // (v143: new -- as the Anchor and the Box-to-box, till their own habits come)
     paceywinger:{wSupport:1},   // (v144: on their last man and in behind, whatever the wide men are told -- for now)
     wideplaymaker:{wmWidth:-1, wmSupport:-1}, defwinger:{wmSupport:-1}, crosser:{wmWidth:1},
@@ -5741,12 +5758,12 @@
   // the playmaker an attacking midfielder's; the Cover midfielder and the Mezzala among them; no Inside forward. v144: a
   // holding midfielder's spot a ball-winner's or a deep creator's first, the middle a complete midfielder's or a cover
   // midfielder's first, the Pacey winger among the wingers, no Pressing forward. v355: the new ones among them, no Wide
-  // runner, Trickster or Speedster)
+  // runner, Trickster or Speedster. v356: the Complete DM, the Double pivot and the Holding midfielder)
   const SQ_CB=['stopper','stopper','stopper','cover','cover','cover','ballplayer','ballplayer','widecb','libero'],
-        SQ_WM=['widemid','widemid','defwinger','crosser','wideplaymaker'], SQ_CM1=['completemid','completemid','covermid','covermid','boxtobox','metronome'],
-        SQ_CM=['completemid','boxtobox','boxtobox','mezzala','metronome','boxcrasher','carrier'], SQ_W=['winger','winger','paceywinger','invwinger','wideforward','raumdeuter','widetarget'],
+        SQ_WM=['widemid','widemid','defwinger','crosser','wideplaymaker'], SQ_CM1=['completemid','completemid','covermid','covermid','boxtobox','metronome','holdingmid'],
+        SQ_CM=['completemid','boxtobox','boxtobox','mezzala','metronome','boxcrasher','carrier','holdingmid'], SQ_W=['winger','winger','paceywinger','invwinger','wideforward','raumdeuter','widetarget'],
         SQ_ST=['complete','complete','poacher','poacher','advanced','advanced','target','target','falsenine','power','second'],
-        SQ_DM=['ballwinner','ballwinner','deepcreator','deepcreator','anchor','halfback','regista'], SQ_AM=['playmaker','playmaker','trequartista','trequartista','shadow'];
+        SQ_DM=['ballwinner','ballwinner','deepcreator','deepcreator','anchor','halfback','regista','completedm','pivot'], SQ_AM=['playmaker','playmaker','trequartista','trequartista','shadow'];
   // the outside men of a back line: wing-backs with nobody wide ahead of them; with men wide ahead, a back three's are
   // centre-backs (wide CBs most), a back four's or five's full-backs (v124)
   const SQ_WB=['wingback','wingback','fullback'], SQ_CBW=['widecb','widecb','cover','stopper','ballplayer'], SQ_FB=['fullback','fullback','deffb','deffb','invfb','wingback'];
@@ -6412,15 +6429,15 @@
     whipped:    {n:'Whipped pass',    kind:'reg', who:PK_OUT, chance:4, favs:['playmaker','deepcreator','wideplaymaker','ballplayer','trequartista','regista','crosser'], p:{curve:1.5, over:false}},
     bendit:     {n:'Bend it like..',  kind:'reg', who:PK_OUT, chance:4, favs:['winger','wingback','fullback','widemid','crosser'], p:{curve:1.5, over:false}},
     finesse:    {n:'Finesse',         kind:'reg', who:PK_OUT, chance:4, favs:['completemid','boxtobox','invwinger','trequartista','complete','second'], p:{curve:1.5, over:false}},   // (v237: Screamer before)
-    touchpass:  {n:'Touch pass',      kind:'reg', who:PK_OUT, chance:4, favs:['playmaker','completemid','deepcreator','falsenine','mezzala','metronome','regista'], p:{acc:25}},
-    reliable:   {n:'Reliable',        kind:'reg', who:PK_OUT.concat('GK'), chance:5, favs:['boxtobox','fullback','wingback','widemid','ballwinner','defwinger','halfback'], p:{rec:50}},
+    touchpass:  {n:'Touch pass',      kind:'reg', who:PK_OUT, chance:4, favs:['playmaker','completemid','deepcreator','falsenine','mezzala','metronome','regista','pivot'], p:{acc:25}},
+    reliable:   {n:'Reliable',        kind:'reg', who:PK_OUT.concat('GK'), chance:5, favs:['boxtobox','fullback','wingback','widemid','ballwinner','defwinger','halfback','completedm','pivot'], p:{rec:50}},
     fox:        {n:'Fox in the box',  kind:'reg', who:['STK','AM','WNG'], chance:5, favs:['poacher','shadow','complete','raumdeuter','advanced'], p:{range:6, burst:15}},
     quickshot:  {n:'Quickshot',       kind:'reg', who:PK_OUT, chance:4, favs:['poacher','advanced','shadow','invwinger','complete','wideforward'], p:{charge:35}},
-    pressres:   {n:'Press resistant', kind:'reg', who:PK_OUT, chance:4, favs:['carrier','trequartista','playmaker','falsenine','mezzala','libero','metronome','regista'], p:{cut:25}},
+    pressres:   {n:'Press resistant', kind:'reg', who:PK_OUT, chance:4, favs:['carrier','trequartista','playmaker','falsenine','mezzala','libero','metronome','regista','completedm'], p:{cut:25}},
     shotblock:  {n:'Shot blocker',    kind:'reg', who:['CB'], chance:5, favs:['stopper','cover','widecb'], p:{reach:30}},                                       // (v235: the ten after)
-    interceptor:{n:'Interceptor',     kind:'reg', who:['CB','FB','DM','CM'], chance:4, favs:['cover','covermid','anchor','ballwinner','deffb','halfback'], p:{burst:20}},
-    clearhead:  {n:'Clear head',      kind:'reg', who:['CB','FB','DM'], chance:4, favs:['stopper','cover','anchor','deffb','halfback'], p:{acc:50}},
-    hookslide:  {n:'Hook slide',      kind:'reg', who:['CB','FB','DM','CM'], chance:4, favs:['ballwinner','stopper','deffb','widecb','halfback'], p:{}},
+    interceptor:{n:'Interceptor',     kind:'reg', who:['CB','FB','DM','CM'], chance:4, favs:['cover','covermid','anchor','ballwinner','deffb','halfback','pivot','holdingmid'], p:{burst:20}},
+    clearhead:  {n:'Clear head',      kind:'reg', who:['CB','FB','DM'], chance:4, favs:['stopper','cover','anchor','deffb','halfback','pivot'], p:{acc:50}},
+    hookslide:  {n:'Hook slide',      kind:'reg', who:['CB','FB','DM','CM'], chance:4, favs:['ballwinner','stopper','deffb','widecb','halfback','holdingmid'], p:{}},
     holdup:     {n:'Hold up',         kind:'reg', who:['STK'], chance:5, favs:['target','complete','falsenine','power'], p:{str:2, pass:2, secs:2}},
     engine:     {n:'Engine',          kind:'reg', who:PK_OUT, chance:4, favs:['boxtobox','wingback','widemid','ballwinner','defwinger'], p:{cost:20}},
     ibiza:      {n:'Doctor from Ibiza', kind:'reg', who:PK_OUT.concat('GK'), chance:3, favs:[], p:{heal:75}},
@@ -6432,7 +6449,7 @@
     screamer:   {n:'Screamer',        kind:'reg', who:PK_OUT, chance:4, favs:['boxtobox','completemid','invwinger','complete','power','wideforward','second'], p:{loss:35}},
     cushion:    {n:'Cushion',         kind:'reg', who:PK_OUT, chance:4, favs:['target','poacher','winger','complete','falsenine','widetarget'], p:{clean:30, len:25}},
     contest:    {n:'Contest',         kind:'reg', who:PK_OUT, chance:4, favs:['boxtobox','ballwinner','target','stopper','power','widetarget','carrier'], p:{str:1.5}},
-    pest:       {n:'Pest',            kind:'reg', who:PK_OUT, chance:4, favs:['ballwinner','anchor','covermid','boxtobox','defwinger'], p:{acc:2, agi:2}},
+    pest:       {n:'Pest',            kind:'reg', who:PK_OUT, chance:4, favs:['ballwinner','anchor','covermid','boxtobox','defwinger','holdingmid'], p:{acc:2, agi:2}},
     untouchable:{n:'Untouchable',     kind:'super', p:{angle:40, str:2, acc:3, overStr:true, overAcc:true}},
     apex:       {n:'Apex',            kind:'super', p:{head:20, jump:35, shot:2, over:true}},
     godspeed:   {n:'Godspeed',        kind:'super', p:{speed:12}},
@@ -12598,7 +12615,7 @@
   const RUN_MUL={advanced:1.35, paceywinger:1.35, shadow:1.3, raumdeuter:1.3, wideforward:1.25, winger:1.2, wingback:1.2, poacher:1.15,
     wideplaymaker:0.9, defwinger:0.9, second:0.85, widetarget:0.8, falsenine:0.7, target:0.35};   // (v238: a false nine 0.7, the Playstyle Tendencies sheet's -- 0.5 before)
   const holderCache={G:null,R:null};
-  const HOLD_PREF={anchor:-150, deepcreator:-150, covermid:-150, halfback:-150, ballwinner:-60, regista:-60, metronome:-60, playmaker:-20, boxtobox:40, mezzala:60, carrier:60, shadow:120, trequartista:120, boxcrasher:120};   // (by archetype: v118; v143: a cover midfielder a holder first, a mezzala hardly; v355: a half-back first, a box crasher hardly)
+  const HOLD_PREF={anchor:-150, deepcreator:-150, covermid:-150, halfback:-150, holdingmid:-120, pivot:-100, completedm:-90, ballwinner:-60, regista:-60, metronome:-60, playmaker:-20, boxtobox:40, mezzala:60, carrier:60, shadow:120, trequartista:120, boxcrasher:120};   // (by archetype: v118; v143: a cover midfielder a holder first, a mezzala hardly; v355: a half-back first, a box crasher hardly)
   function holderOf(team){
     const hc=holderCache[team]; if(hc&&hc.t===simNow) return hc.p;
     // the most central midfielder (an anchor first), never a wide man -- one always holds (GET FORWARD sends the others)
@@ -13292,6 +13309,9 @@
     metronome:{risk:1.2, range:0.85, carry:0.9, takeOn:0.7},           // (v355: short and safe)
     boxcrasher:{shoot:1.15},                                           // (v355: his runs are the thing: INS_LEAN)
     carrier:{carry:1.4, takeOn:1.3, range:0.9},                        // (v355: drives at them)
+    completedm:{risk:1.05, carry:1.05, range:1.05},                    // (v356: a bit of everything)
+    pivot:{risk:1.15, range:0.95, carry:0.85, takeOn:0.6},             // (v356: keeps it moving, short)
+    holdingmid:{risk:1.15, range:0.9, carry:0.8, takeOn:0.55},         // (v356: won it, gives it simply)
     shadow:{shoot:1.15, carry:1.05, risk:0.95},
     trequartista:{risk:0.85, range:1.1, fwd:1.08, takeOn:1.25, carry:1.1, longShot:1.1},   // (the Creator's, and he takes men on)
     widemid:{cross:1.1},
@@ -13582,7 +13602,7 @@
   // much better he is on the ball (Dribbling twice, Ball control, Agility) than that man is at stopping him (Tackle
   // twice, Def IQ, Agility) -- not how good either is overall -- and where: out on the touchline keenest, in their
   // third keener, never in his own half.
-  const SKILL_KEEN={trequartista:1.5, carrier:1.2, wideforward:1.2, winger:0.9, paceywinger:0.8, wingback:0.9, target:0.6, anchor:0.6, ballwinner:0.6, stopper:0.5, deffb:0.6, raumdeuter:0.7, widetarget:0.6, power:0.8, metronome:0.7, halfback:0.6};
+  const SKILL_KEEN={trequartista:1.5, carrier:1.2, wideforward:1.2, winger:0.9, paceywinger:0.8, wingback:0.9, target:0.6, anchor:0.6, ballwinner:0.6, stopper:0.5, deffb:0.6, raumdeuter:0.7, widetarget:0.6, power:0.8, metronome:0.7, halfback:0.6, pivot:0.6, holdingmid:0.5};
   function aiSkillKeen(p,d,C){
     if(!d) return 0;
     const pa=posOf(p,'atk'), u=C.atk>0?p.x:FW-p.x;
@@ -14198,7 +14218,13 @@
     // deepest of the others
     const holds=inside.filter(q=>insOf(q,'cmSupport')==='back'||posOf(q,'atk')==='DM');   // (v127: a second holding midfielder holds with him)
     if(SP.restMid && !holds.length){ const q=inside.filter(m=>insOf(m,'cmSupport')!=='run').sort((a,b)=>U(a.homeX)-U(b.homeX))[0]; if(q) holds.push(q); }
+    // (v356) ...and A DOUBLE PIVOT always has a partner: with nobody told to stay back, the deepest central midfielder not
+    // told to get forward sits with him (never an attacking midfielder)
+    if(!holds.length && pivot && typeNow(pivot.style)==='pivot'){ const q=inside.filter(m=>insOf(m,'cmSupport')!=='run'&&posOf(m,'atk')!=='AM').sort((a,b)=>U(a.homeX)-U(b.homeX))[0]; if(q) holds.push(q); }
     inside=inside.filter(q=>!holds.includes(q));
+    // (v356) A DOUBLE PIVOT: the holder and the first man holding with him stand level, side by side either side of the
+    // ball's line, when either of them is a Double pivot -- not one in front of the other
+    const dblPivot=!!pivot&&holds.length>0&&[pivot,holds[0]].some(q=>typeNow(q.style)==='pivot');
     // REST DEFENCE (or, on the keeper's ball, the back line at the corners of the box -- see distribute)
     // (bt: how far the build-up's got -- 0 with the ball in our first quarter, 1 once it's past halfway: the back line
     // splits wide and the pivot stands off it while we build from the back, closing up to the settled shape as we go up)
@@ -14246,8 +14272,11 @@
       if(boxPhase && pcr==='box') set(pivot, Math.min(FW-260,uOn), YC+sc*FH*0.04, 'LATE');                        // told to get in the box for the cross
       else if(boxPhase && pcr==='edge') set(pivot, Math.min(FW-470,uOn), YC+sc*FH*0.06, 'CUTBACK');            // ... or to wait at the edge of it
       else if(boxPhase && upN<=1.3 && U(c.x)>FW*0.70) set(pivot, Math.min(FW-340,uOn), YC+sc*FH*0.05, 'CUTBACK');     // arriving late, for the pull-back (never from further out: he's the way back)
-      else { uP=clamp(Math.max(uCB+PIVOT_GAP[0]+PIVOT_GAP[1]*(1-bt), uB-(upN<=1.3?200:280)*SP.pivotK), 380, FW-470); set(pivot, Math.min(uP,uOn), YC+(B.y-YC)*0.35, 'PIVOT'); } }
+      else { uP=clamp(Math.max(uCB+PIVOT_GAP[0]+PIVOT_GAP[1]*(1-bt), uB-(upN<=1.3?200:280)*SP.pivotK), 380, FW-470);
+        const ps=dblPivot?-(Math.sign(holds[0].homeY-YC)||1):0;                                                  // (v356: one of a double pivot, beside the other)
+        set(pivot, Math.min(uP,uOn), YC+(B.y-YC)*0.35+ps*FH*0.08*wf, 'PIVOT'); } }
     if(!kpPhase) holds.forEach((q,i)=>{ const side=Math.sign(q.homeY-YC)||(i%2?1:-1);
+      if(dblPivot&&i===0){ set(q, Math.min(uP,uOn), YC+(B.y-YC)*0.35+side*FH*0.08*wf, 'PIVOT'); return; }      // (v356: level with him, side by side)
       set(q, clamp(Math.min(uP,uOn)-30, uCB+220, uOn), YC+(B.y-YC)*0.3+side*FH*0.16*wf, 'PIVOT'); });   // (v132: a touch nearer him, and further off the back line: it was 40 behind him, 160 at least off it)
     // (the inverted full-back, in off his flank: beside the pivot on his own side, a touch behind him -- the extra man in
     // the middle, and still the first man back)
@@ -15675,7 +15704,7 @@
     return n?TK_SCALE[clamp(TK_SCALE.indexOf(v)+n,0,2)]:v; }
   // ...and his archetype's lean on it (v118): a stopper, a ball-winner and a pressing forward a step tighter; a cover CB
   // and a deep creator, who read it rather than win it, a step further off
-  const TK_SCALE=['front','bal','tackle'], TK_LEAN={stopper:1, ballwinner:1, cover:-1, deepcreator:-1, covermid:-1};   // (v143: a cover midfielder reads it too; v145: the pressing forward's +1 gone with him)
+  const TK_SCALE=['front','bal','tackle'], TK_LEAN={stopper:1, ballwinner:1, holdingmid:1, cover:-1, deepcreator:-1, covermid:-1};   // (v143: a cover midfielder reads it too; v145: the pressing forward's +1 gone with him)
   const TK_MUL={front:0.5, bal:1, tackle:1.5};                            // (his chance of going in, against BALANCED)
   // THE OFFSIDE TRAP (DEFENDERS: OFFSIDE TRAP): the man on the ball in front of our back line, facing it, free to pick a
   // pass, with one of theirs on our line -- the line steps up together, TRAP_STEP, and holds it a moment: a man left on
