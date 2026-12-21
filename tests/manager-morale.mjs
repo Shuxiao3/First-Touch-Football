@@ -45,6 +45,18 @@ ok(r.plain === '' && r.leader === 'Natural Leader' && r.charis === 'Charismatic'
    && r.quiet === 'Quiet Professional' && r.poor === 'Poor Trainer' && /Determined/.test(r.determ) && /Easily Frustrated/.test(r.frust) && r.team === 'Team Player' && /Inconsistent/.test(r.incon),
   'traits drawn from his hidden values: an ordinary man none; a leader, a hot-head, the calm, the ambitious, the quiet professional, the poor trainer, the determined, the easily frustrated, the team player, the inconsistent');
 ok(r.loyalNew === '' && r.loyalOld === 'Loyal Servant' && r.sides && r.short, 'a Loyal Servant only after three seasons at the club; each trait a good side and a cost, all in a few words');
+// --- RESTED (v362): left out while he's tired -- the yellow a tenth of what it'd cost him, the red nothing; a week he's
+// rested isn't held against a promise of games; the fresh mind it as they did
+r = await K(`(()=>{ const d=CAREER.data, R=d.roster, p=R.filter(q=>q.role!=='GK').sort((a,b)=>b.ovr-a.ovr)[0], keep=JSON.stringify([p.hv,p.mor,p.fm,p.cond,p.prom||null,d.tm,d.mgw]), o={}; p.hv=HV({});
+  const wk=(c,prom)=>{ p.mor=6.5; p.fm=FORM_BASE; d.tm=6.5; d.rf=[]; d.mgw=0; for(const q of R){ q.wmw=0; delete q.wrs; } if(c===1) delete p.cond; else p.cond=c; if(prom) p.prom={k:0,n:0}; else delete p.prom;
+    mgTireGame(d,d.clubId,R.filter(q=>q!==p).slice(0,9),false); const x=p.wrs||0; morWeek(d); return { d:+(p.mor-6.5).toFixed(2), x, left:p.wrs==null, k:p.prom?p.prom.k:null }; };
+  o.fresh=wk(1); o.green=wk(0.86); o.yellow=wk(0.84); o.yellow2=wk(0.66); o.red=wk(0.64); o.prom=wk(0.5,1); o.promF=wk(1,1); delete p.prom;
+  p.mor=6.5; d.mgw=0; p.fm=FORM_BASE; d.tm=6.5; morWeek(d); o.none=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; p.wrs=1; d.tm=6.5; morWeek(d); o.up=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; d.tm=6.5; morWeek(d); o.up0=+(p.mor-6.5).toFixed(2);
+  const K0=JSON.parse(keep); p.hv=K0[0]; p.mor=K0[1]; p.fm=K0[2]; if(K0[3]==null) delete p.cond; else p.cond=K0[3]; delete p.prom; d.tm=K0[5]; d.mgw=K0[6]; for(const q of R){ q.wmw=0; delete q.cond; } return o; })()`);
+info('left out for a week, by his fitness: ' + JSON.stringify(r));
+ok(r.fresh.d < -0.5 && r.green.d === r.fresh.d && r.yellow.d < 0 && r.yellow.d >= r.fresh.d * 0.2 && r.yellow2.d === r.yellow.d && r.red.d === r.none && r.red.x === 1 && r.red.left,
+  'left out for the week: fresh, his mood drops ' + -r.fresh.d + '; tired in the yellow only ' + -r.yellow.d + '; in the red not at all (' + r.red.d + ', the same as a week without a game)');
+ok(r.prom.k === 0 && r.promF.k === 1 && r.up === r.up0, 'a week he was rested in the red isn\'t counted against a promise of games (fresh, it is); rest never lifts a man who played');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster[1]; p.hv=HV({ch:8,te:7,am:8.5}); p.kt=0; p.kw=0; const n0=(p.kt||0); for(let i=0;i<4;i++){ d.wday='mon'; morWeek(d); } return { n0, n4:p.kt, of:traitsOf(p,d).length }; })()`);
 ok(r.n0 === 0 && r.n4 === 1 && r.of === 2, 'yours come out over his first weeks: none known at first, one after four weeks (of his ' + r.of + ')');
 

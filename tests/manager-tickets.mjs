@@ -45,7 +45,7 @@ ok(r.rates.join() === '25,30,40,60' && r.own === null && r.n === 1 && r.id === '
    && r.fans === 5000 && r.loy === 35 && r.pres === 5 && r.all > 1350 && r.all < 1650 && r.att > 900 && r.att < 1200,
   'a new career: 5,000 fans (v294: half the league\'s usual), loyalty 35 (v296: the normal; it was 55), presence 5 -- about 1,500 of them who\'d ever come (' + r.all + '; v354: three times the 500 it was, GATE_X); the bleachers\' 1,400 seats (v359; 1,500 in v354-v358, 900 before) at the going rate, $25 in Division 2 ($25, $30, $40, $60 up the leagues), about seven in ten of the 1,500 at a league game, most of the 1,400 seats (' + r.att + ')');
 r = await K(`(()=>{ const d=CAREER.data, F0=d.fans, a=F=>{ d.fans=F; return goingRate(d); }, o={ f5k:a(5000), f10k:a(10000), f40k:a(40000), f100k:a(100000), f1m:a(1000000) }; d.fans=F0; return o; })()`);
-ok(r.f5k === 25 && r.f10k > 25 && r.f40k >= r.f10k && r.f100k >= r.f40k && r.f1m === 38, 'the going rate rises when more want in than there are seats: $' + [r.f5k, r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 5K, 10K, 40K, 100K and 1M fans -- half as much again at the most');
+ok(r.f5k === 25 && r.f10k > 25 && r.f40k >= r.f10k && r.f100k >= r.f40k && r.f1m === 35, 'the going rate rises when more want in than there are seats: $' + [r.f5k, r.f10k, r.f40k, r.f100k, r.f1m].join(', $') + ' at 5K, 10K, 40K, 100K and 1M fans -- half as much again at the most');
 
 // --- dearer, emptier; THE MOST YOU CAN CHARGE; the loyal mind it least -----------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=p=>{ d.ticketPrice=p; const f=computeFinance(d); return [f.attendance, f.ticketGate, +seatPriceRatio(d).toFixed(2)]; }, o={ cheap:a(20), rate:a(25), dear:a(35), steep:a(50) }; d.ticketPrice=null; return o; })()`);
@@ -53,9 +53,22 @@ info('the bleachers at $20 / $25 / $35 / $50: ' + JSON.stringify(r));
 ok(r.cheap[0] >= r.rate[0] && r.rate[0] > r.dear[0] && r.dear[0] > r.steep[0] && r.rate[2] === 1 && r.dear[2] > 1 && r.cheap[2] < 1,
   'dearer, emptier: ' + r.cheap[0] + ' at $20, ' + r.rate[0] + ' at $25, ' + r.dear[0] + ' at $35, ' + r.steep[0] + ' at $50; against the going rate the fans see it (' + r.dear[2] + ' at $35)');
 r = await K(`(()=>{ const d=CAREER.data; d.ticketPrice=200; const a=seatPrice(d,'B'), ta=seatTop(d,'B'); d.loy=100; const b=seatPrice(d,'B'), gb=goingRate(d); d.loy=0; const c=seatPrice(d,'B'), gc=goingRate(d); d.loy=35; d.ticketPrice=null; return { a, ta, b, gb, c, gc }; })()`);
-ok(r.a === 51 && r.ta === 51 && r.b === Math.round(r.gb * 2.5) && r.c === Math.round(r.gc * 1.5), 'the most you can charge: $200 asked, $' + r.a + ' sold (2.05 times the $25 rate at loyalty 35, the normal); $' + r.b + ' at loyalty 100 (2.5 times its $' + r.gb + ' rate: more want in), $' + r.c + ' at 0 (1.5 times $' + r.gc + ')');
-r = await K(`(()=>{ const d=CAREER.data, w=(Y,p)=>{ d.loy=Y; d.ticketPrice=p; return computeFinance(d).seats[0].want; }, k=Y=>+(w(Y,40)/w(Y,25)).toFixed(2), o={ y20:k(10), y90:k(90) }; d.loy=35; d.ticketPrice=null; return o; })()`);
-ok(r.y20 < 0.5 && r.y90 > 0.7, 'the loyal mind it least: at $40 against the $25 rate, ' + Math.round(r.y20 * 100) + '% of the crowd still want in at loyalty 10, ' + Math.round(r.y90 * 100) + '% at 90');
+ok(r.a === 51 && r.ta === 51 && r.b === 56 && r.c === Math.round(r.gc * 1.5), 'the most you can charge: $200 asked, $' + r.a + ' sold (2.05 times the $25 rate at loyalty 35, the normal); $' + r.b + ' at loyalty 100 (2.5 times its $' + r.gb + ' rate: more want in), $' + r.c + ' at 0 (1.5 times $' + r.gc + ')');
+r = await K(`(()=>{ const d=CAREER.data, w=(Y,p)=>{ d.loy=Y; d.ticketPrice=p; return computeFinance(d).seats[0].want; }, k=Y=>+(w(Y,35)/w(Y,25)).toFixed(2), o={ y20:k(10), y90:k(90) }; d.loy=35; d.ticketPrice=null; return o; })()`);
+ok(r.y20 < 0.6 && r.y90 > 0.75, 'the loyal mind it least: at $35 against the $25 rate, ' + Math.round(r.y20 * 100) + '% of the crowd still want in at loyalty 10, ' + Math.round(r.y90 * 100) + '% at 90');
+
+// --- THE MOST A FAN PAYS (v362): a soft cap by division, however many want in ------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, o={}; __build(1); d.loy=55;
+  for(const [t,F] of [[1,40000],[2,120000],[3,500000],[4,3000000]]){ d.tier=t; d.fans=F; d.pres=10; const at=v=>{ d.ticketPrice=v; const x=computeFinance(d).seats[0]; return x.att/x.cap; }, m=seatMost(d,'B'); let full=0; for(let v=5;v<=seatTop(d,'B');v++) if(at(v)>=0.99) full=v;
+    o[t]={ most:m, full, top:seatTop(d,'B'), will:[1,1.25,1.5].map(k=>+payWill(m*k,m).toFixed(2)) }; }
+  d.tier=1; d.fans=40000; __build(4); d.ticketPrice=null; d.seats={}; o.secs=['N','S','E','vipN'].map(id=>Math.round(seatMost(d,id))).join();
+  const old=JSON.parse(JSON.stringify(d)); delete old.tk362; old.ticketPrice=70; old.seats={N:90,S:30}; mgMigrate(old); o.old=[old.ticketPrice,old.seats.N,old.seats.S].join();
+  d.fans=5000; d.loy=35; d.pres=5; __build(1); return o; })()`);
+info('the most a fan pays: ' + JSON.stringify(r));
+ok(r[1].most === 35 && r[2].most === 45 && r[3].most === 60 && r[4].most === 90 && r[1].will.join() === '1,0.26,0.09' && [1,2].every(t => r[t].full >= r[t].most * 0.95 && r[t].full < r[t].most * 1.35) && [1,2,3,4].every(t => r[t].top <= Math.round(r[t].most * 1.6)),
+  'the most a fan pays, by division: about $35, $45, $60 and $90 for an ordinary seat -- a small ground in Division 2 with ten times the fans it holds sells out to $' + r[1].full + ' (v361: $70), one in Division 1 to $' + r[2].full + '; a quarter over it one in four still pays, half as much again one in eleven');
+ok(r.secs === '42,35,28,140', 'each section\'s by its rate: the North $42, the South $35, the East $28, a VIP seat $140');
+ok(r.old === '35,42,30', 'a save from before, once: $70 for the ground comes down to $35, $90 in the North to $42; the South\'s $30 stays');
 
 // --- EACH LEVEL'S SECTIONS --------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, out={};
@@ -128,8 +141,8 @@ ok(t0.tab === 'Tickets' && t0.secs === 'N*,S,E,W,C,vipN' && t0.price === '$30' &
 ok(t0.barUp && t0.bar === '10K 35 5', 'the fans, loyalty and presence over the page, in the career bar (' + t0.bar + ')');
 const g1 = t1.guide, gv = g1.map(x => x.v).join();
 ok(gv === '22,28,34,40,46' && g1.map(x => x.shown).join() === '$22,$28,$34,$40,$46' && g1.filter(x => x.on).map(x => x.v).join() === '34' && g1.every((x, i) => !i || x.att <= g1[i - 1].att) && g1[0].att > g1[4].att
-   && g1.find(x => x.on).att === f1.att && g1.map(x => x.loy).join() === 'loyalty ▲,loyalty ▲,loyalty ▼,loyalty ▼,loyalty ▼',
-  'the price guide: five prices a fifth of the rate apart round the $34 (' + gv + '), the one set lit; dearer, emptier (' + g1.map(x => x.att).join(', ') + '); under the $30 rate the loyalty goes up, over it down');
+   && g1.find(x => x.on).att === f1.att && g1.map(x => x.loy).join() === 'loyalty ▲,loyalty ▲,loyalty ▼,loyalty ▼,too dear',
+  'the price guide: five prices a fifth of the rate apart round the $34 (' + gv + '), the one set lit; dearer, emptier (' + g1.map(x => x.att).join(', ') + '); under the $30 rate the loyalty goes up, over it down; and over the $42 a fan pays there, too dear (v362)');
 await clk('#bpBody .laGuide .laG[data-v="40"]');
 let t2 = await tk(), f2 = await fore();
 r = await K(`JSON.stringify(CAREER.data.seats)`);
@@ -142,7 +155,7 @@ const t4 = await tk();
 r = await K(`(()=>{ const d=CAREER.data; return { n:d.seats.N }; })()`);
 info('at the most: ' + JSON.stringify({ t3: { price: t3.price, plus: t3.plus, guide: t3.guide.map(x => x.v) }, t4: { price: t4.price, msg: t4.msg }, r }));
 ok(t3.price === '$61' && t3.plus && !t3.minus && t3.guide.map(x => x.v).join() === '49,55,61' && r.n === 61 && t4.price === '$61'
-   && t4.msg === '$61 is the most the fans will pay for it: 2.05 times its rate, by their loyalty (35).',
+   && t4.msg === '$61 is the most you can charge for it: few in Division 2 pay more than about $42.',
   'at the most the North can cost ($61: its rate times 2.05, by the loyalty): + greyed, the guide stops there (49, 55, 61); + asked anyway, it stays $61 and the toast says why ("' + t4.msg + '")');
 
 // --- WHAT THE TICKETS SAY OF A HOME GAME (v186; v353: layout A forecasts the next one) ----------------------------------------

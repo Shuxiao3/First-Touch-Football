@@ -3887,7 +3887,7 @@
   #bpBody .laG.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
   #bpBody .laGb{ flex:1 1 auto; min-height:0; width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; }
   #bpBody .laGb > i{ font-style:normal; font-size:11px; font-weight:700; } #bpBody .laGb > s{ display:block; width:70%; min-height:4px; border-radius:2px 2px 0 0; background:#6aa8f8; } #bpBody .laG.on .laGb > s{ background:var(--acc); }
-  #bpBody .laG > b{ font-size:14px; font-weight:700; } #bpBody .laG.on > b{ color:var(--acc); } #bpBody .laG > u{ text-decoration:none; font-size:10px; color:var(--dim); } #bpBody .laG > em{ font-style:normal; font-size:10px; font-weight:600; height:12px; } #bpBody .laG > em.good{ color:var(--good); } #bpBody .laG > em.warn{ color:var(--warn); }
+  #bpBody .laG > b{ font-size:14px; font-weight:700; } #bpBody .laG.on > b{ color:var(--acc); } #bpBody .laG > u{ text-decoration:none; font-size:10px; color:var(--dim); } #bpBody .laG > em{ font-style:normal; font-size:10px; font-weight:600; height:12px; } #bpBody .laG > em.good{ color:var(--good); } #bpBody .laG > em.warn{ color:var(--warn); } #bpBody .laG > em.bad{ color:var(--bad); }
   #bpBody .laHgs{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:4px; padding:4px 2px 2px; }
   #bpBody .laHg{ flex:none; display:grid; grid-template-columns:38px minmax(0,1fr) auto; align-items:center; gap:6px; min-height:38px; padding:0 8px; border-radius:var(--r); background:var(--row); font-family:'Roboto Condensed','FTC Dot',sans-serif; }
   #bpBody .laHg.next{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
@@ -16296,6 +16296,7 @@
     else if(held==='shield') shieldTurn(p,dt);
     const sp2=Math.hypot(p.vx,p.vy);
     if(sp2>MAX){p.vx=p.vx/sp2*MAX;p.vy=p.vy/sp2*MAX;}
+    lineBrake(p,ix,iy);                             // (v362: a ball just his by the line: he checks his run at it)
     if(!isFinite(p.vx))p.vx=0; if(!isFinite(p.vy))p.vy=0;
     if(!isFinite(p.x))p.x=FW/2; if(!isFinite(p.y))p.y=YC;
     if(!p.facing||!isFinite(p.facing.x)||!isFinite(p.facing.y)) p.facing={x:atkOf(p.team),y:0};
@@ -16318,6 +16319,43 @@
   // feet; anything less comes off him (trapTouch) -- a step away when it's clean, further the worse it is.
   // (The Trap Lab still practises the old timed press: trapping, trapTimingScore and aiTrapTiming are only its.)
   const DEAD_BALL=25;                        // a ball this slow (grounded, at your feet) is just picked up
+  // (v362) UNDER CONTROL, A LITTLE SOONER: a touch is dead at his feet from DEAD_TOUCH -- it was 0.8, PERFECT's mark --
+  // the best of the CLEAN ones with it. Any worse and it comes off him, as ever. And by a line (LINE_NEAR, 4 m) one
+  // rolling slowly (SLOW_BALL, 2.7 m/s) is picked up as a still one is, not knocked on in his stride (not when a pass or a
+  // flick's asked for off it).
+  const SLOW_BALL=60, DEAD_TOUCH=0.77, LINE_NEAR=90;
+  // (v362) THE LINE BY HIM: a man taking a ball by the touchline (or the goal line, clear of the goal) keeps it in. He
+  // can't step over the line himself, but the ball's carried in front of him: facing the line, he took a still ball and
+  // the carry pushed it out of play for him. From when it's his (gather) till LINE_T later, and on till he's sent at the
+  // line on purpose or the ball's in off it: his run at the line's checked (lineBrake) and the ball kept LINE_IN inside
+  // it (lineHold). A loose touch of his that's CLEAN or better, or off a ball coming slower than LINE_SOFT, is only
+  // knocked as hard at the line as it can be and still stop short of it (lineTouch); a poorer one off a harder ball can
+  // still run out.
+  const LINE_T=0.5, LINE_IN=3, LINE_SOFT=150;
+  const byGoal=y=>Math.abs(y-YC)<GOAL_W/2+30;
+  // how far (x,y) is inside each line he's to mind, and which way is out: [room, axis, way]
+  function linesOf(x,y){ const L=[[y,'y',-1],[FH-y,'y',1]]; if(!byGoal(y)) L.push([x,'x',-1],[FW-x,'x',1]); return L; }
+  const byLine=(x,y)=>outsOn()&&linesOf(x,y).some(l=>l[0]<LINE_NEAR);
+  function lineBrake(p,ix,iy){ if(p.lineAt==null) return;
+    if(ball.ownedBy!==p){ p.lineAt=null; return; }
+    const late=simNow-p.lineAt>LINE_T, il=Math.hypot(ix,iy)||1;
+    for(const [room,ax,w] of linesOf(p.x,p.y)){ const at=ax==='x'?ix:iy; if(late&&at*w/il>0.3) continue;   // (sent at it, and he's had it a while: on he goes)
+      const most=Math.max(0,room-p.r-ball.r-4)*9, k=ax==='x'?'vx':'vy'; if(p[k]*w>most) p[k]=most*w; }
+    p.lineIx=ix/il; p.lineIy=iy/il; }
+  function lineHold(p,cx,cy){ if(p.lineAt==null) return [cx,cy];
+    const late=simNow-p.lineAt>LINE_T; let near=false; const c={x:cx,y:cy};
+    for(const [room,ax,w] of linesOf(cx,cy)){ if(room>=LINE_IN) continue;
+      if(late&&(ax==='x'?p.lineIx||0:p.lineIy||0)*w>0.3) continue;
+      near=true; c[ax]+=(room-LINE_IN)*w; }
+    if(late&&!near) p.lineAt=null;
+    return [c.x,c.y]; }
+  function lineSlow(p){ if(p.lineAt==null) return;   // (the ball itself, no quicker at the line than it can be held at it)
+    const late=simNow-p.lineAt>LINE_T;
+    for(const [room,ax,w] of linesOf(ball.x,ball.y)){ if(late&&(ax==='x'?p.lineIx||0:p.lineIy||0)*w>0.3) continue;
+      const k=ax==='x'?'vx':'vy', most=Math.max(0,room-LINE_IN)*20; if(ball[k]*w>most) ball[k]=most*w; } }
+  function lineTouch(p,s,isp){ if(!outsOn()||!(s>0.55||isp<LINE_SOFT)) return;
+    const kf=3.2*Math.log(1/(1-P.friction.val))*0.8;                // (grass drag: a ball at v rolls v/kf -- a little short of it, for the hop)
+    for(const [room,ax,w] of linesOf(ball.x,ball.y)){ const k=ax==='x'?'vx':'vy', most=Math.max(0,room-LINE_IN)*kf; if(ball[k]*w>most) ball[k]=most*w; } }
   // the trap's numbers are dials: pace kept by the best / worst touch, bounce pop, gather radius; and the Trap Lab's
   // timing ones (sweet spot, window scale, late side, the lockout after a press that whiffs)
   const trapSweet=()=>P.trapSweet.val/1000;  // ideal press, in seconds from the ball's arrival (negative = early)
@@ -16560,15 +16598,16 @@
   // the touch as it's made, along the grass: PERFECT is dead at his feet; anything less comes off him (as does any
   // touch on their pass: see trapTouch) -- on the run, he knocks it on (v291: strideTouch)
   function receiveTouch(p,s,intercept){
-    if(strideOK(p,intercept)){ strideTouch(p,s,intercept); return; }
-    if(s>0.8&&!intercept){
+    const inSp=Math.hypot(ball.vx,ball.vy);
+    if(strideOK(p,intercept)){ strideTouch(p,s,intercept); lineTouch(p,s,inSp); return; }
+    if(s>DEAD_TOUCH&&!intercept){                                  // (v362: it was over 0.8)
       const isp=Math.hypot(ball.vx,ball.vy), idx=isp>1?ball.vx/isp:0, idy=isp>1?ball.vy/isp:0;   // (v212: for the Trap Lab -- how it came in)
       endCurve(); gather(p); ball.vx=p.vx; ball.vy=p.vy; p.touchOff=0; ball.z=0; ball.vz=0;   // (v208: dead, and the carry brings it in from where he met it -- it used to jump to his feet)
       if(p===controlled){ touchGraded(s); lastTouchDir=null; }
       if(LAB.on) labOnTouch(p,s,null,{sp:isp,keep:0,u:0,dx:idx,dy:idy,z:0});
       return;
     }
-    trapTouch(p,s,intercept?interceptDampOf(p):0,null);
+    trapTouch(p,s,intercept?interceptDampOf(p):0,null); lineTouch(p,s,inSp);
   }
   function trapTimingScore(p,e,wScale){      // e = press time minus arrival (negative = early); wScale: a turned touch's narrower window
     const W=trapWindowOf(p)*(wScale||1), d=e-trapSweet();
@@ -16755,7 +16794,8 @@
       // longer after a worse touch): a good touch is at your feet straight away, a heavy one has got away.
       const mine=ball.dribbler===p&&ball.dribbleGrace>0, ftOut=mine&&ftPushed(p);   // (v214: his directional touch, pushed into space: his again at his feet, FT_TAKE -- not anywhere in his reach)
       if(mine&&ball.popBy===p&&ball.z>SK_AIR_LO) continue;            // (v276: his ball pop or juggle, still up: his to juggle on, or to take once it's down by his feet)
-      if((mine||(ballSp<DEAD_BALL&&ball.z<6))&&gap<(ftOut?FT_TAKE:controlROf(p))+ball.r&&!(mine&&escaping(p))){   // (v208: his touch that's got away, still running on from him: not yet -- v215, only a directional one)
+      const slow=ballSp<DEAD_BALL||(ballSp<SLOW_BALL&&byLine(ball.x,ball.y)&&!(p===controlled&&(oneTouchOK()||ftAimOK())));   // (v362: one rolling slowly by a line too)
+      if((mine||(slow&&ball.z<6))&&gap<(ftOut?FT_TAKE:controlROf(p))+ball.r&&!(mine&&escaping(p))){   // (v208: his touch that's got away, still running on from him: not yet -- v215, only a directional one)
         if(checkOffsideTouch(p))return;
         endCurve(); gather(p);                     // (v208: taken where it is, and brought in -- it used to jump to his feet)
         return;
@@ -16978,6 +17018,7 @@
     own(p,gap,true);
     ball.vx+=(p.vx-ball.vx)*0.6; ball.vy+=(p.vy-ball.vy)*0.6;
     p.touchOff=Math.max(0,gap-(p.r+ball.r+5+(sp/300)*12));
+    if(outsOn()){ p.lineAt=simNow; p.lineIx=p.lineIy=0; lineSlow(p); } else p.lineAt=null;   // (v362: by a line, he keeps it in)
   }
   function carry(p,dt,moving){
     // PLANT TO SHOOT: while charging a shot, hold the ball in front toward goal so a trailing
@@ -17055,8 +17096,7 @@
       p.touchKnock=isFinite(p.touchKnock)?(p.touchKnock||0)+(tl-(p.touchKnock||0))*(1-Math.exp(-dt*LEAD_EASE)):0; if(p.touchKnock<0.05&&tl===0) p.touchKnock=0;
       if(speed>30&&isFinite(p.carryDrift)) p.carryAngle+=(p.carryDrift||0)*dt; }
     const carryDist=p.r+ball.r+Math.max(0,P.carryGap.val-(speed/300)*P.carryIn.val)+p.touchOff+p.touchKnock;   // (v303: carryGap off his feet, carryIn closer at pace -- v302's 5 and 12 px further out flat out had it a stride ahead)
-    const cx=p.x+Math.cos(p.carryAngle)*carryDist;
-    const cy=p.y+Math.sin(p.carryAngle)*carryDist;
+    const [cx,cy]=lineHold(p,p.x+Math.cos(p.carryAngle)*carryDist,p.y+Math.sin(p.carryAngle)*carryDist);   // (v362: just his, by the line: kept in)
     const k=280,c=2*Math.sqrt(k);
     if(isFinite(cx)&&isFinite(cy)){                                 // (v302, the Trap Lab sheet's G: its damping against his speed, not the ground's --
       ball.vx+=((cx-ball.x)*k-(ball.vx-p.vx)*c)*dt;                 //  so on the run it rides at his feet where it's meant to sit, not dragged back
@@ -17073,6 +17113,7 @@
 
     if(turning>0.25){ball.vx*=(1-0.12*turning);ball.vy*=(1-0.12*turning);}
     if(!moving&&speed<20){ball.vx*=0.55;ball.vy*=0.55;}
+    lineSlow(p);
     // gentle leash only for slow close control; fast touches have already released
     const g2=dist(p,ball);
     const maxLeash=carryDist+40;
@@ -17729,7 +17770,7 @@
     potNo:'POTENTIAL, not scouted: your scouts haven\'t seen him, so how good he could become is hidden. With a scouts\' house, SCOUT HIM on his card\'s RATINGS side.',
     sixNo:'Not scouted: his six are hidden, and his rating\'s a range, till your scouts have seen him. With a scouts\' house, SCOUT HIM here.',
     pop:'POPULARITY, 1 to 99, across the whole game: 99 the best-known men in it. It takes the top flight to be known at all, and what a man does counts far more in the Premier Division and the Continental Champions Cup than in Division 2. Your three most popular bring the crowds in, and the shirts sell by it.',
-    fit:'FITNESS: how fresh he is between games. Tired, he plays below his rating and gets hurt more easily; rest brings it back.',
+    fit:'FITNESS: how fresh he is between games. Tired, he plays below his rating and gets hurt more easily; rest brings it back. Leave him out while it’s yellow and he hardly minds; red, not at all.',
     stam:'STAMINA: his legs this game, spent sprinting. The red tick is as far as they\'ll come back now.'
   };
   let xplT=null;
@@ -18524,10 +18565,15 @@
   const RP_PRE=5, RP_POST=1.5, RP_SLOW=[1.0,0.35], RP={ring:[], clips:[], pend:null, on:null, eat:0, ft:null};
   function rpReset(){ if(RP.ft&&!RP.ft.done){ htOpen=false; const m=document.getElementById('htModal'); if(m) m.classList.remove('on'); }
     RP.ring.length=0; RP.clips=[]; RP.pend=null; RP.on=null; RP.ft=null; document.body.classList.remove('rpOn'); rpPauseList(false); }
+  // (v362) WHO HE WAS, kept apart from the man on the pitch: a sub is another man's name and look put on the same one
+  // (applyEntry), and a replay that asked him who he is drew the man who'd come on since. Made afresh only when he changes;
+  // from a goal till its clip's cut, whoever he was when it went in (a sub waiting comes on at once, in the celebration)
+  function rpAs(p){ const a=p._rpAs; if(a&&(RP.pend||(a.pname===p.pname&&a.lookKey===p.lookKey&&a.num===p.num))) return a;
+    return p._rpAs={team:p.team, side:p.side, r:p.r, pname:p.pname, lookKey:p.lookKey, num:p.num}; }
   function rpRec(){ if(practice||LAB.on||RP.on||matchOver) return;
     if(scoredT>0&&!RP.pend){ RP.ring.length=0; return; }   // (the celebration after the cut, then the kick-off: a fresh start)
-    const man=p=>({p, x:p.x, y:p.y, z:p.z||0, a:p._rp, fy:p.facing?p.facing.y:1});
-    RP.ring.push({t:simNow, cam:camX, m:players.map(man), k:keepers.filter(k=>!k.benched).map(k=>({p:k, gk:1, x:k.x, y:k.y, z:0, k:k._rp})),
+    const man=p=>({p:rpAs(p), x:p.x, y:p.y, z:p.z||0, a:p._rp, fy:p.facing?p.facing.y:1});
+    RP.ring.push({t:simNow, cam:camX, m:players.map(man), k:keepers.filter(k=>!k.benched).map(k=>({p:rpAs(k), gk:1, x:k.x, y:k.y, z:0, k:k._rp})),
       b:{x:ball.x, y:ball.y, z:ball.z||0, r:ball.r, roll:isFinite(ball.roll)?ball.roll:0, sp:(ball.curveSpinT>0)||(curveActive!==0), hid:!!(gkHold&&SPRITE.keeperShowsBall(gkHold)), a:newBallAlpha()}});
     while(RP.ring.length&&RP.ring[0].t<simNow-(RP_PRE+RP_POST+1)) RP.ring.shift();
     if(RP.pend&&simNow>=RP.pend.t+RP_POST) rpCut(); }
@@ -19680,7 +19726,7 @@
       im.onerror=()=>{ cfg.gk.ready=false; };
       im.src=url;
     }
-    // (v322) A GOAL'S REPLAY: a man as he was drawn then, from his record (rpRec) -- r.p him, r.a his frame (an animation's
+    // (v322) A GOAL'S REPLAY: a man as he was drawn then, from his record (rpRec) -- r.p who he was (rpAs), r.a his frame (an animation's
     // [name, frame, dir x, dir y], or a throw-in's ['throw', pose] with r.fy his way), a keeper's (r.gk) r.k [row, frame, bob]
     function drawRec(r,base){
       if(r.gk){ if(!(cfg.enabled&&cfg.gk.ready)||!r.k) return false; const [row,f,bob]=r.k, sc=base.scale*cfg.scale, sz=Math.round(CELL*sc), x=Math.round(base.x-AX*sc), y=Math.round(base.y-AY*sc)-bob*Math.max(1,Math.round(sc));
@@ -21844,11 +21890,11 @@
   const roomLevel=(d,men)=>clamp(MOR0+(men-MOR0)*0.4+roomForm(d)*ROOM_FORM_X+roomFit(d).v,1,10);
   function morWeek(d){ const R=d.roster; if(!R.length) return; const avg=R.reduce((a,p)=>a+p.ovr,0)/R.length, gw=d.mgw||0, rf=roomForm(d);
     for(const p of R){ const h=hvOf(p), m=p.mor??MOR0;
-      const expect=clamp(MOR_EXPECT+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect, gap=share-expect;
+      const expect=clamp(MOR_EXPECT+(p.ovr-avg)*0.05+(h.am-5.5)*0.05-(hasTrait(p,d,'team')?0.15:0),0.05,1), share=gw?Math.min(1,(p.wmw||0)/gw):expect, rest=gw?(p.wrs||0)/gw:0, gap=share<expect?Math.min(0,share+rest-expect):share-expect;   // (v362: what he missed while he was tired is excused -- RESTED)
       let dm=(gap<0?gap*(hasTrait(p,d,'frust')?MOR_FRUST:MOR_MIN):gap*0.25)+((p.fm??FORM_BASE)-FORM_BASE)*MOR_FORM+((d.tm??MOR0)-m)*0.08+rf*Math.max(0,h.am-4)/4*0.3-(p.inj?0.05:0)-(talkFret(d,p)?0.02:0);   // (v286: his contract's last season, unsettled till you talk about his future)
       dm*=dm>0?morHead(m):morFloor(m); dm*=morSwing(p,d);
       const back=(morBase(p,d)-m)*(m<MOR_LOW?0.03:0.06)*(0.6+h.rs/10)*(hasTrait(p,d,'determ')?1.6:1);   // (v170: half as quick back under MOR_LOW -- out of there it's minutes, results and a word that bring him round, not the calendar)
-      p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share); p.wmw=0; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
+      p.mor=clamp(Math.round((m+dm+back)*100)/100,1,10); talkWeek(d,p,gw,share,rest); p.wmw=0; delete p.wrs; p.kw=(p.kw||0)+1; if(p.kw%4===0) p.kt=(p.kt||0)+1;   // (a trait comes out every four weeks)
       if(p.mor<=MOR_OUT&&h.am>=7&&!p.wantsOut&&!p.loan&&!mgNoSale(p)&&Math.random()<MOR_OUT_P){ p.wantsOut=true; mgNews(d,p.name+' wants to leave '+d.clubName+'.'); }
       else if(p.wantsOut&&p.mor>=MOR_SETTLE){ delete p.wantsOut; mgNews(d,p.name+' has settled: he wants to stay.'); } }
     d.mgw=0;
@@ -21987,8 +22033,8 @@
     if(met){ morAdd(p,(t.dr?0.8:0.5)*t.k); p.fm=Math.min(10,Math.round(((p.fm??FORM_BASE)+0.2)*100)/100); mgNews(d,p.name+' hit the target you set him.'); }
     else { morAdd(p,t.dr?-0.8:-0.5); mgNews(d,p.name+' missed the target you set him, and he feels it.'); } }
   // each Monday (from morWeek): a promise kept or broken over four weeks with a game in them; a challenge's four weeks over
-  function talkWeek(d,p,gw,share){ const w=d.weeks||0;
-    if(p.prom&&gw){ p.prom.k++; if(share>=0.5) p.prom.n++;
+  function talkWeek(d,p,gw,share,rest){ const w=d.weeks||0;
+    if(p.prom&&gw&&!(share<0.5&&share+(rest||0)>=0.5)){ p.prom.k++; if(share>=0.5) p.prom.n++;   // (v362: a week he was rested because he was tired isn't held against your promise)
       if(p.prom.n>=2){ morAdd(p,0.3); delete p.prom; }
       else if(p.prom.k>=4){ morAdd(p,-1.5); delete p.prom; mgNews(d,p.name+' says '+d.clubName+' broke a promise to him.'); } }
     if(p.chal&&w-p.chal.w>4) delete p.chal;
@@ -22294,14 +22340,20 @@
   // it, one brought on 0.4), the side you played by its nine on the pitch
   // a game's cost to the men who played it -- and its minutes, for their development (each man his share of the game,
   // the side a game more; in a simulated game a couple of the computer's subs a third of one: see devSimSubs)
+  // RESTED (v362, Austin): one of yours left out of a game while he's tired hardly minds -- what he misses when his fitness
+  // is in the yellow (under REST_YEL) counts a tenth of what it would (REST_OK is excused), in the red (under REST_RED) not
+  // at all: p.wrs, the week's games excused, for MORALE (morWeek). The colours are his bar's (condBar)
+  const REST_YEL=0.85, REST_RED=0.65, REST_OK=0.9;
   function mgTireGame(d,id,xi,live){ devGame(d,id); if(id===d.clubId) d.mgw=(d.mgw||0)+1; const P=mgPlayersOf(d,id), played=new Set();
+    const was=id===d.clubId?d.roster.filter(p=>!p.inj&&condOf(p)<REST_YEL).map(p=>[p,condOf(p),p.wmw||0]):[];   // (the tired as it kicked off)
+    const rested=()=>{ for(const [p,c,w] of was){ const miss=1-((p.wmw||0)-w); if(miss>0) p.wrs=Math.round(((p.wrs||0)+miss*(c<REST_RED?1:REST_OK))*100)/100; } };
     if(live&&SQUAD.G&&SQUAD.R){ const t=id===d.clubId?'G':'R', L=LINEUP[t], on=new Set([L.gk,...L.atk]), S=SUBS[t]||{on:[],off:[]};
       SQUAD[t].forEach((e,si)=>{ const p=t==='G'?d.roster[e.ri]:P.find(x=>x.id===e.lookKey); if(!p) return;
         const sh=S.on.includes(si)?0.4:S.off.includes(si)?0.6:on.has(si)?1:0; condTire(p,sh); if(sh){ p.mw=(p.mw||0)+sh; played.add(p); } if(sh&&t==='G') p.wmw=(p.wmw||0)+sh;
         if(HURT[t].has(si)&&!p.inj){ const c=id===d.clubId?null:d.world.clubs[id]; injHurt(d,p,injKind(p,Math.random(),false,injDu(d,p,c)),c,'in the game'); } });
-      for(const p of P) if(!played.has(p)) wearOff(p); return; }   // (LINEUP is the nine at the end: a sub's in it; v305: the rest sat it out)
+      for(const p of P) if(!played.has(p)) wearOff(p); rested(); return; }   // (LINEUP is the nine at the end: a sub's in it; v305: the rest sat it out)
     for(const p of xi){ condTire(p,1); p.mw=(p.mw||0)+1; if(id===d.clubId) p.wmw=(p.wmw||0)+1; played.add(p); }
-    for(const p of P) if(!played.has(p)) wearOff(p);
+    for(const p of P) if(!played.has(p)) wearOff(p); rested();
     const subs=devSimSubs(d,id,xi); injAfterGame(d,id,[...xi.map(p=>[p,1]),...subs.map(p=>[p,0.35])]); }
 
   // ---- the season ----
@@ -24528,10 +24580,20 @@
   // sections fill six in ten, every seat for a cup tie, a playoff or a derby. Each section: {id, n, cap, price, fair, want, att, prem, away}.
   const SEAT_RATE={B:1, N:1.2, S:1, E:0.8, W:0.8, C:0.9, away:1}, TERR_RATE=0.75;
   const SEAT_VIP={vipN:{n:'North VIP', st:'N'}, vipS:{n:'South VIP', st:'S'}}, VIP_SEATS=600, VIP_X=4, AWAY_SEATS=300;
+  // THE MOST A FAN PAYS (v362, Austin: sold out at prices nobody would pay to watch Division 2): about $35 for an ordinary
+  // seat there, $45 in Division 1, $60 in the National and $90 in the Premier Division (SEAT_MOST) -- a section's by its
+  // rate (the North a fifth more, a VIP seat four times). A soft cap: up to it the crowd thins by its loyalty as before;
+  // past it far fewer will pay, however many want in (payWill: 45% of them at a seventh over, 26% at a quarter, 9% at half
+  // as much again). A full club's going rate stops there too, and nothing can be priced over MOST_TOP times it. (40,000
+  // fans and 3,800 seats in Division 2 sold out at $70: now at $39; in the Premier Division $184 is $121.)
+  const SEAT_MOST={1:35,2:45,3:60,4:90}, MOST_K=6, MOST_TOP=1.6;
+  const goingMost=d=>SEAT_MOST[d.tier]||SEAT_MOST[1], payWill=(price,most)=>price<=most?1:Math.pow(most/price,MOST_K);
   const goingBase=d=>(FIN_TIER[d.tier]||FIN_TIER[1]).price;
-  const goingRate=d=>Math.round(goingBase(d)*clamp(Math.pow(fansAll(d)*TURN_BASE*popDraw(d)/Math.max(1,stadHomeSeats(stadOf(d))),0.25),1,1.5));
-  function seatFair(d,id){ const g=goingRate(d); if(SEAT_VIP[id]) return g*VIP_X; return g*((id==='E'||id==='W')&&stTerr(stadOf(d),id)?TERR_RATE:(SEAT_RATE[id]||1)); }
-  const seatTop=(d,id)=>Math.max(2,Math.round(seatFair(d,id)*priceTop(loyOf(d))));
+  const goingRate=d=>Math.min(goingMost(d),Math.round(goingBase(d)*clamp(Math.pow(fansAll(d)*TURN_BASE*popDraw(d)/Math.max(1,stadHomeSeats(stadOf(d))),0.25),1,1.5)));
+  const seatRate=(d,id)=>SEAT_VIP[id]?VIP_X:(id==='E'||id==='W')&&stTerr(stadOf(d),id)?TERR_RATE:(SEAT_RATE[id]||1);   // (a section's price in going rates)
+  const seatFair=(d,id)=>goingRate(d)*seatRate(d,id), seatMost=(d,id)=>goingMost(d)*seatRate(d,id);
+  const seatTop=(d,id)=>Math.max(2,Math.round(Math.min(seatFair(d,id)*priceTop(loyOf(d)),seatMost(d,id)*MOST_TOP)));
+  const seatTopWhy=(d,id)=>'$'+seatTop(d,id)+' is the most you can charge for it: few in '+lgThe(d.tier)+' pay more than about $'+Math.round(seatMost(d,id))+'.';
   function seatPrice(d,id){ const fair=Math.max(1,Math.round(seatFair(d,id))); if(id==='away') return fair;
     const own=id==='B'?d.ticketPrice:(d.seats||{})[id]; return own!=null?clamp(own,1,seatTop(d,id)):fair; }
   // the ground's sections, to price and fill: one for the whole ground (levels 1-2), else each stand -- less its VIP and
@@ -24558,10 +24620,10 @@
     return clamp(t,0.3,1); }
   function seatPlan(d,m){ const all=fansAll(d), el=priceElas(loyOf(d)), W=all*turnout(d,m)*popDraw(d), sec=seatSecs(d), out=[];
     const home=sec.filter(x=>!x.prem&&!x.away), ht=home.reduce((a,x)=>a+x.cap,0)||1;
-    for(const x of home){ const sh=x.cap/ht, fair=seatFair(d,x.id), price=seatPrice(d,x.id), want=Math.min(all*sh, W*sh*Math.pow(fair/Math.max(1,price),el));   // (never more than its share of the fans)
+    for(const x of home){ const sh=x.cap/ht, fair=seatFair(d,x.id), price=seatPrice(d,x.id), want=Math.min(all*sh, W*sh*Math.pow(fair/Math.max(1,price),el))*payWill(price,seatMost(d,x.id));   // (never more than its share of the fans; v362: and of those, the ones who'd pay that)
       out.push({id:x.id, n:x.n, cap:x.cap, price, fair, want, att:Math.min(x.cap,Math.round(want)), prem:false}); }
     const app=clamp(0.2+0.2*((d.tier||1)-1)+0.25*clamp(all/ht,0,1.5),0.15,1.1);       // (how much of the VIP seats the town will take at the going rate)
-    for(const x of sec.filter(x=>x.prem)){ const fair=seatFair(d,x.id), price=seatPrice(d,x.id), want=x.cap*app*Math.pow(fair/Math.max(1,price),1.4);
+    for(const x of sec.filter(x=>x.prem)){ const fair=seatFair(d,x.id), price=seatPrice(d,x.id), want=x.cap*app*Math.pow(fair/Math.max(1,price),1.4)*payWill(price,seatMost(d,x.id));
       out.push({id:x.id, n:x.n, cap:x.cap, price, fair, want, att:Math.min(x.cap,Math.round(want)), prem:true}); }
     const aw=sec.find(x=>x.away); if(aw){ const big=!!(m&&(m.derby||(m.competition&&m.competition!=='league')||d.phase==='playoffs')), fair=seatFair(d,'away'), want=aw.cap*(big?1:0.6);
       out.push({id:'away', n:aw.n, cap:aw.cap, price:Math.max(1,Math.round(fair)), fair, want, att:Math.round(want), prem:false, away:true}); }
@@ -24587,7 +24649,7 @@
   function weekNetNow(d,f){ return f.netAvg-Math.round((f.homeGate+f.awayGate)/2)+(gateSoFar(d).half||0); }
   // the stadium's tickets: each section, its seats, its price (− / +), and what it sold at the last home game (v108; v186: not what it will)
   function seatTable(d,f){ const lv=stadOf(d).lvl, R=f.seats, Y=loyOf(d), say=(lv<3?'One price for the whole ground: the going rate in '+lgThe(d.tier)+' is $'+goingRate(d)+'. ':'Each stand priced on its own: the dearer against its rate, the emptier it is. ')
-      +'The most you can charge: '+(+priceTop(Y).toFixed(2))+' times a section’s rate, by the fans’ loyalty ('+loyTxt(Y)+'). '+seatNext(lv);
+      +'The most you can charge: '+(+priceTop(Y).toFixed(2))+' times a section’s rate, by the fans’ loyalty ('+loyTxt(Y)+'), but few in '+lgThe(d.tier)+' pay more than about $'+goingMost(d)+' for an ordinary seat. '+seatNext(lv);
     const G=d.lastGate;
     let h='<div class="bpSect" data-xpl="'+xq(say+' How many come you’ll see on the day, in the stands, and in THE GATE at full time.')+'">TICKETS · GOING RATE $'+goingRate(d)+(G?' · LAST HOME GAME '+money(G.gate):'')+'</div><div class="tkTbl">';   // (v175: what the prices do, a tap on the head; v281 the going rate)
     for(const x of R){ const L=lastSeat(d,x.id), pct=L&&L.cap?Math.round(L.att/L.cap*100):0;
@@ -26241,7 +26303,7 @@
     if(action==='stand'){ MGUI.stand=ds.id&&MGUI.stand!==ds.id?ds.id:null; paintBuilding(); return; }   // (v264: a stand's own panel; it again, the pitch or THE GROUND, back)
     if(action==='spview'){ MGUI.spView=ds.v==='offers'?'offers':'now'; paintBuilding(); return; }      // (v264: your sponsors, or the offers)
     if(action==='seat-'||action==='seat+'){ const id=ds.id; if(id==='away') return; const fair=seatFair(d,id), step=Math.max(1,Math.round(fair*0.05)), top=seatTop(d,id), was=seatPrice(d,id), np=clamp(was+(action==='seat+'?step:-step),1,top);
-      if(action==='seat+'&&np===was) stadNote='$'+top+' is the most the fans will pay for it: '+(+priceTop(loyOf(d)).toFixed(2))+' times its rate, by their loyalty ('+loyTxt(loyOf(d))+').';   // (v281: THE MOST YOU CAN CHARGE)
+      if(action==='seat+'&&np===was) stadNote=seatTopWhy(d,id);   // (v281: THE MOST YOU CAN CHARGE)
       if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } }
     else if(action==='seatrate'){ d.ticketPrice=null; d.seats={}; }
     else if(action==='seatset'){ const id=ds.id; if(id&&id!=='away'){ const np=clamp(Math.round(+ds.v)||1,1,seatTop(d,id)); if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } } }   // (v353: a price off TICKETS' guide)
@@ -27879,10 +27941,10 @@
   function laTickets(d){ const f=computeFinance(d), secs=f.seats.filter(x=>!x.away), id=secs.some(x=>x.id===MGUI.tkSec)?MGUI.tkSec:secs[0].id, x=secs.find(s=>s.id===id), nh=laNextHome(d), m=nh?laGameM(d,nh.opp):undefined;
     const fair=seatFair(d,id), top=seatTop(d,id), pr=x.price, now=laFore(d,id,pr,m), step=Math.max(1,Math.round(fair*0.2));
     const chips=secs.length>1?'<div class="laSecs">'+secs.map(s=>laCh('tkSec',s.id,mgEsc(s.n.replace(/ Stand$/,'').toUpperCase()),s.id===id)).join('')+'</div>':'';
-    const head='<div class="laTkHd">'+(chips||'<span class="laLbl">TICKET PRICE</span>')+'<span class="laStep"><button class="mgAdj" data-stad="seat-" data-id="'+id+'"'+(pr<=1?' disabled':'')+'>−</button><b>$'+pr+'</b><button class="mgAdj" data-stad="seat+" data-id="'+id+'"'+(pr>=top?' disabled data-xpl="'+xq('$'+top+' is the most the fans will pay for it: '+(+priceTop(loyOf(d)).toFixed(2))+' times its rate, by their loyalty ('+loyTxt(loyOf(d))+').')+'"':'')+'>+</button></span></div>';
-    const boxes=laBoxes(laBox('CROWD',now.att.toLocaleString()+' / '+now.cap.toLocaleString(),'','About how many '+(nh?'come to the next home game, v '+mgNameOf(d,nh.opp):'come to a league game')+' at these prices.'),laBox('GATE',money(now.gate),'var(--good)','About what the gate takes at these prices.'));
+    const head='<div class="laTkHd">'+(chips||'<span class="laLbl">TICKET PRICE</span>')+'<span class="laStep"><button class="mgAdj" data-stad="seat-" data-id="'+id+'"'+(pr<=1?' disabled':'')+'>−</button><b>$'+pr+'</b><button class="mgAdj" data-stad="seat+" data-id="'+id+'"'+(pr>=top?' disabled data-xpl="'+xq(seatTopWhy(d,id))+'"':'')+'>+</button></span></div>';
+    const boxes=laBoxes(laBox('CROWD',now.att.toLocaleString()+' / '+now.cap.toLocaleString(),'','About how many '+(nh?'come to the next home game, v '+mgNameOf(d,nh.opp):'come to a league game')+' at these prices. Few in '+lgThe(d.tier)+' pay more than about $'+Math.round(seatMost(d,id))+' for this seat.'),laBox('GATE',money(now.gate),'var(--good)','About what the gate takes at these prices.'));
     const P=[-2,-1,0,1,2].map(k=>clamp(pr+k*step,1,top)).filter((v,i,a)=>a.indexOf(v)===i), F=P.map(v=>[v,laFore(d,id,v,m)]), hi=Math.max(...F.map(z=>z[1].att),1);
-    const guide='<div class="laGuide">'+F.map(([v,r])=>{ const loy=v<fair*0.98?'<em class="good">loyalty ▲</em>':v>fair*1.02?'<em class="warn">loyalty ▼</em>':'<em></em>';
+    const most=Math.round(seatMost(d,id)), guide='<div class="laGuide">'+F.map(([v,r])=>{ const loy=v>most?'<em class="bad">too dear</em>':v<fair*0.98?'<em class="good">loyalty ▲</em>':v>fair*1.02?'<em class="warn">loyalty ▼</em>':'<em></em>';
       return '<button class="laG'+(v===pr?' on':'')+'" data-stad="seatset" data-id="'+id+'" data-v="'+v+'"><span class="laGb"><i>'+r.att.toLocaleString()+'</i><s style="height:'+(r.att/hi*100).toFixed(0)+'%"></s></span><b>$'+v+'</b><u>'+money(r.gate)+'</u>'+loy+'</button>'; }).join('')+'</div>';
     const left='<div class="laTk">'+head+boxes+guide+'</div>';
     const G=(d.gateLog||[]).slice(0,8), tvN=nh?tvAud(d,{opp:nh.opp,competition:'league',derby:isDerby(d,nh.opp)}):0;
@@ -28451,6 +28513,7 @@
     if(!d.fs358){ const fx=p=>{ const t=(d.tx||[]).find(x=>x.dir==='in'&&x.name===p.name); return t&&t.club==='free agent'; };   // (v358, once: the men you signed on a free -- marked (v178), or by the transfers' log -- are never sold: off the list, their bids gone, no asking out)
       for(const p of d.roster||[]) if(!p.loan&&!p.hometown&&(p.fa!=null||fx(p))){ p.fs=1; delete p.wantsOut; if(d.listed) delete d.listed[p.id]; d.offers=(d.offers||[]).filter(o=>o.pid!==p.id); }
       d.fs358=true; }
+    if(!d.tk362){ if(d.ticketPrice!=null) d.ticketPrice=Math.min(d.ticketPrice,Math.round(seatMost(d,'B'))); for(const id in d.seats) if(id!=='away') d.seats[id]=Math.min(d.seats[id],Math.round(seatMost(d,id))); d.tk362=true; }   // (v362, once: a price over the most a fan pays comes down to it, so the next home game isn't empty)
     if(!d.fa178){ for(const p of d.roster||[]) if(p.fa==null&&!p.loan){ const t=(d.tx||[]).find(x=>x.dir==='in'&&x.name===p.name); if(t&&t.club==='free agent') p.fa=t.ovr; } d.fa178=true; }   // (v178, once: the men you signed on a free, by the transfers' log -- his last arrival, and what he was then: see mgFaKept)
     { const v=d.story&&d.story.vetId!=null&&(d.roster||[]).find(p=>p.id===d.story.vetId); if(v&&!v.hometown){ v.hometown=true; delete v.cAsk; } }   // (v109: the hometown hero, from before)
     const W=d.world||{}, all=[...(d.roster||[]), ...(W.free||[]), ...(d.youth||[]), ...Object.values(W.clubs||{}).flatMap(c=>c.players||[])];
@@ -29049,7 +29112,7 @@
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
-      budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
+      budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, tk362:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, m359:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)

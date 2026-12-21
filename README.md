@@ -653,6 +653,24 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **REPLAYS, A BETTER TOUCH, TICKET PRICES AND RESTED MEN (v362).**
+  - **The men who were on for it.** A goal's replay shows the men who were on the pitch when it went in, their names and
+    their looks, whoever has come on since. A sub waiting to come on used to be on in the replay of the goal scored just
+    before he came on, and so did anyone you sent on later.
+  - **A slightly better touch.** The best of the CLEAN touches are now dead at his feet as a PERFECT one is: about 7 more
+    in every 100. The rest still come off him, as they did.
+  - **By the touchline, he keeps it in.** A still or slowly rolling ball beside the line is taken and kept in play,
+    however he runs at it. It used to be pushed out just by touching it. The same goes for the goal line, clear of the
+    goal. Run on at the line with it and you still take it out, and a bad touch off a hard ball can still run out.
+  - **A ticket is only worth so much.** Few fans pay more than about $35 for an ordinary seat in Division 2, $45 in
+    Division 1, $60 in the National Division and $90 in the Premier Division, however many want in. (A section goes by
+    its rate: the North a fifth more, a VIP seat four times.) A quarter over it, about one in four still pays; half as
+    much again, one in eleven. A full ground in Division 2 with ten times the fans it holds used to sell out at $70: now
+    at about $39. TICKETS says **too dear** under a price that's over it, and no price goes past 1.6 times it. If yours
+    was over it in a career you already have, it has come down to it, once.
+  - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
+    would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
+    either.
 - **YOUR FIGURE BACK, A NEW BID, NO TALKS (v361).**
   - **Countering a bid for one of your men.** On Sell, an offer in has ACCEPT, COUNTER and DECLINE. COUNTER puts YOUR
     FIGURE over his card: 15% on their bid to start, − and + (2.5% of their bid a step), and four quick figures (+10%,
@@ -5042,6 +5060,28 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v362: replays keep who was on, a slightly easier first touch, the ball kept in by the line, a soft cap on tickets, rested men.**
+  - REPLAYS: rpAs(p) is who a man was ({team, side, r, pname, lookKey, num}), kept on p._rpAs and made afresh only when he
+    changes (a sub overwrites the same object: applyEntry); held from a goal till its clip's cut (RP.pend), since a sub
+    waiting comes on at the dead ball the goal makes. rpRec records it in place of the man himself.
+  - DEAD_TOUCH=0.77 (receiveTouch: gather over it, not over 0.8; trapGrade's names unchanged, PERFECT still over 0.8).
+  - THE LINE BY HIM: linesOf(x,y) the lines he's to mind (the goal lines only clear of the goal: byGoal), byLine within
+    LINE_NEAR (90 px). SLOW_BALL (60 px/s): by a line, a ball under it is picked up like DEAD_BALL's 25, unless a one-touch
+    or a flick is asked for. gather sets p.lineAt; for LINE_T (0.5 s), and on till he's sent at the line (0.3 of the stick)
+    or the ball's in off it: lineBrake checks his run at it (stepOutfield), lineHold keeps carry's target LINE_IN (3 px)
+    inside, lineSlow the ball's own speed at it. lineTouch, after strideTouch or trapTouch in receiveTouch: a CLEAN touch
+    or one off a ball under LINE_SOFT (150 px/s) is trimmed to stop short of the line. All only with outsOn(); both sides'
+    men alike; a flicked touch isn't trimmed.
+  - Tests: classic-replaysubs (new, 5 checks), classic-linetouch (new, 7 checks: 216 balls by the lines, none out; the
+    version before put 98 out).
+  - TICKETS: SEAT_MOST (by tier, an ordinary seat), seatMost(d,id) = that x seatRate(d,id); payWill(price,most) = 1 to it,
+    (most/price)^MOST_K past it, on seatPlan's want after the min with the fans there are, home and VIP sections (never the
+    away's). goingRate stops at SEAT_MOST (only Division 2's moves: 38 -> 35); seatTop = min(rate x priceTop, seatMost x
+    MOST_TOP), seatTopWhy its words. d.tk362: saved prices down to seatMost, once (mgMigrate).
+  - RESTED: mgTireGame notes yours not hurt and under REST_YEL (0.85) as it kicks off; after it, p.wrs += what he missed x
+    REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
+    (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
+    part counts too. The colours are condBar's.
 - **v361: countering a bid for your man, a new bid while they think, no talks after a failed deal.**
   - NO TALKS: d.noTalk {'club:man': the week it ends}, NO_TALK_WK=12 (d.weeks, the career's Monday count). ntSet,
     ntLeft (weeks left, 0 when they'll talk), ntPrune (mgWeekStart), ntMsg. Set by mgWalk (every WALK AWAY / WITHDRAW /
