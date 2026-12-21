@@ -129,8 +129,8 @@ await page.click(`#bpBody .laRow[data-pid="${r.id}"]`); await page.waitForTimeou
 const bidCard = await page.innerText('#bpBody .laCard');
 const bar = await K(`(()=>{ const d=CAREER.data, b=document.getElementById('chBudget'); return { up:document.getElementById('careerHub').classList.contains('barUp'), shown:!!b&&b.getBoundingClientRect().height>0, txt:b&&b.textContent, want:money(d.budget) }; })()`);
 ok(short.includes(r.name) && /ASKING/.test(short) && /MAKE A BID/.test(short) && /ASKING/.test(before) && /YOUR BID/.test(after) && /answer on Monday/.test(after)
-   && /CURRENT/.test(offers) && offers.includes(r.name) && /THINKING/.test(hisRow) && /YOUR BID/.test(bidCard) && /ANSWER\s*MONDAY/.test(bidCard) && /WITHDRAW/.test(bidCard) && bar.up && bar.shown && bar.txt === bar.want,
-  'on his card: ASKING and MAKE A BID; on its deal side your bid in -- "they answer on Monday"; BIDS lists it (CURRENT, THINKING), his card there ANSWER MONDAY and WITHDRAW; the budget on the bar over the page (' + bar.txt + ')');
+   && /CURRENT/.test(offers) && offers.includes(r.name) && /THINKING/.test(hisRow) && /YOUR BID/.test(bidCard) && /NEW BID/.test(bidCard) && /WITHDRAW/.test(bidCard) && bar.up && bar.shown && bar.txt === bar.want,
+  'on his card: ASKING and MAKE A BID; on its deal side your bid in -- "they answer on Monday"; BIDS lists it (CURRENT, THINKING), his card there NEW BID and WITHDRAW (v361); the budget on the bar over the page (' + bar.txt + ')');
 // Monday's answer, a counter: THEY WANT on his card -- MEET it, SIGN HIM: AGREED on his deal side, and he's yours
 await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
 const meetTxt = await K(`(()=>{ const d=CAREER.data, B=mgBidOf(d,${r.id}); B.st='more'; B.ask=mgRound(B.fee*1.15); B.rival=null; mgRerender(); return 'MEET '+kPrice(B.ask); })()`); await page.waitForTimeout(60);

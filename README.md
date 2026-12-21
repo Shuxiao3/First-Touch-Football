@@ -653,6 +653,28 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **YOUR FIGURE BACK, A NEW BID, NO TALKS (v361).**
+  - **Countering a bid for one of your men.** On Sell, an offer in has ACCEPT, COUNTER and DECLINE. COUNTER puts YOUR
+    FIGURE over his card: 15% on their bid to start, − and + (2.5% of their bid a step), and four quick figures (+10%,
+    +25%, +50%, and HIS WORTH, or YOUR PRICE if he's listed at more). ASK sends it, and they answer at once:
+    - **They'll pay it:** he's sold, at your figure.
+    - **Too much:** they come up part of the way. Three times at most; the third is their last word, and so is
+      reaching the most they'd pay. Their box then says RAISED or THEIR LAST WORD, and COUNTER goes.
+    - **Far too much:** they pull out.
+    - The Monday papers' page for a bid has the same: YOUR FIGURE with − and +, then ACCEPT, COUNTER and REJECT.
+  - **A new bid while they think.** A bid waiting for Monday's answer now has NEW BID and WITHDRAW (on Bids and on Buy).
+    NEW BID opens his bid side at their price, or 5% over your bid if that's more. A new bid has to be more than the one
+    in; it replaces it, and they weigh it up afresh (they may take it there and then).
+  - **No talks after a deal falls through.** That club won't talk to you about that man for 12 weeks (about three
+    months), either way. It counts when:
+    - you walk away, withdraw your bid, or decline an agreed fee;
+    - they give up waiting for you to meet their figure;
+    - you turn their bid for your man down, or they pull out over your figure;
+    - your man won't go, or they can no longer pay.
+    - In that time they won't sell him to you or loan him to you, and won't bid for him if he's yours. Other clubs
+      will. His row on Buy says NO TALKS, and his card's button says how many weeks are left.
+    - A bid under 85% of their price that they turn down on the spot doesn't count: they've told you what it'd take.
+      Nor does a deal the window shuts on.
 - **TRANSFERS, AS THE A7 MOCKUPS HAVE THEM (v360).**
   - **Buy.** The list's columns are POS, PLAYER, STYLE, RATING, POTENTIAL and PRICE (WAGE for free agents). Tap a head
     to sort by it, tap it again to turn it round; the age sort is gone. A STYLE dropdown beside the positions shows one
@@ -5020,6 +5042,27 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v361: countering a bid for your man, a new bid while they think, no talks after a failed deal.**
+  - NO TALKS: d.noTalk {'club:man': the week it ends}, NO_TALK_WK=12 (d.weeks, the career's Monday count). ntSet,
+    ntLeft (weeks left, 0 when they'll talk), ntPrune (mgWeekStart), ntMsg. Set by mgWalk (every WALK AWAY / WITHDRAW /
+    DECLINE of your bid, papers' too; it logs 'walked'), mgBidReplies' 'gaveup', mgRejectOffer, mgAcceptOffer's
+    refusals (a loyal man, their money, a full squad) and mgOfferCounter's pull-out. Read by mgBid, mgLoanWhy,
+    mgAiBids' fits and ddDay's deadline bid; the Buy row (NO TALKS first in its line), laBuyParts (a dead button
+    'NO TALKS · N WKS', held: ntMsg) and mgBuyActions. Not set by a bid under 85% (the 'no' answer) or 'shut'.
+  - YOUR FIGURE BACK: mgOfferCounter(d,oid,fee) -> {ok,fee} (sold through mgAcceptOffer at your figure), {more,was,msg},
+    {off,msg}, or {msg}. o.top (ofTop, lazily): their bid ×1.08 to 1.30, or his worth ×0.9 to 1.0 if more, capped by
+    their money. Over it they come up 30% to 55% of the gap, firm at o.top or the third try (o.firm; o.up once raised);
+    from 15% over o.top a pull-out chance rising to certain at 65% over. The figure in hand: MGUI.ctr {oid, fee} (ofFee,
+    15% on their bid by default; ofCtrStep, a step of ofStep = 2.5%). laCounter draws it over laSellCard (the price
+    panel's classes); mgAct 'ctr', 'ctrstep', 'ctrset', 'ctrx', 'ctrgo'; 'sel' clears MGUI.ctr. Papers: 'ofee' and
+    'ocounter' (the paper closes if the offer's gone).
+  - NEW BID: mgBid takes a higher fee on a 'wait' bid and weighs it as new (returns raise:true when it waits again);
+    no higher, "a new bid has to be more". mgBidMin / mgBidFee0 give the figure in hand (their price, or 5% over your
+    bid); bidQuick(…, over) leaves out quick figures not over your bid. laBidParts and laBuyParts: NEW BID
+    (data-mside="deal") and WITHDRAW; mgBuyActions' wait branch: YOUR BID … WITHDRAW, and a NEW BID row.
+  - laShrink also fits .laActs buttons; a row of three buttons gets 6 px padding and less letter spacing.
+  - Tests: manager-counter (new, 11 checks); manager-transfers' bid card now expects NEW BID, and manager-later's
+    put-down offer paper ACCEPT, COUNTER and REJECT.
 - **v360: Transfers as the A7 mockups (BUY, BIDS, SELL, the card's faces, the full card).**
   - The TRANSFERS block's layout A code: laBuy/laBuyParts/laBuyCard, laBids/laBidParts/laBidCard, laSell/laSaleParts,
     laPricing/laSellCard, laFull. Helpers laRt (the number, or mgOvrTxt's range with .rng in orange; laPips(knOf) under

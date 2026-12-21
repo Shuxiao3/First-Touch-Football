@@ -91,7 +91,7 @@ await page.click('#bpBody .laDown >> nth=0 >> [data-mg="trayopen"]'); await page
 const paper = () => page.evaluate(() => ({ on: document.getElementById('pileModal').classList.contains('on'), stamp: (document.querySelector('#pileModal .plStamp') || {}).innerText || '',
   title: (document.querySelector('#pileModal .plTitle') || {}).textContent || '', btns: [...document.querySelectorAll('#pileModal .plBtns button')].map(b => b.dataset.pile).join(), note: !!document.querySelector('#pileModal .plNote') }));
 let P = await paper();
-ok(P.on && /A BID FOR ONE OF YOURS/.test(P.stamp) && /PUT DOWN/.test(P.stamp) && P.btns === 'accept,reject' && !P.note, 'READ IT: the paper over Transfers as it was, marked PUT DOWN, ACCEPT and REJECT -- no LATER, no count of papers to go (' + P.btns + ')');
+ok(P.on && /A BID FOR ONE OF YOURS/.test(P.stamp) && /PUT DOWN/.test(P.stamp) && P.btns === 'accept,ocounter,reject' && !P.note, 'READ IT: the paper over Transfers as it was, marked PUT DOWN, ACCEPT, COUNTER (v361) and REJECT -- no LATER, no count of papers to go (' + P.btns + ')');
 await press('close');
 r = await K(`(()=>({ on:document.getElementById('pileModal').classList.contains('on'), bldg:document.getElementById('bldgPanel').classList.contains('show'), later:laterLeft(CAREER.data).length }))()`);
 ok(!r.on && r.bldg && r.later === 2, 'BACK: put down again, Transfers still open');
