@@ -653,6 +653,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **DEFENSIVE MIDFIELD (v357).**
+  - The DM position is called defensive midfield now, not holding midfield. Nothing about how it plays changed.
+  - The central midfield style **Holding midfielder** keeps its name.
 - **THREE MORE MIDFIELD STYLES, AND WIDE MEN SWAP EASILY (v356).**
   - **Holding midfield:** the **Complete DM** (does it all from the base of midfield, no weak spot) and the **Double
     pivot** (one of two at the base of midfield: when he's the holder, the central midfielder beside him sits too, and
@@ -2591,7 +2594,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Formations.** There are sixteen shapes for eight outfielders: eleven (v127) -- 3-3-2, 3-2-3, 3-4-1, 3-1-3-1,
     3-2-1-2, 3-1-2-2, 3-2-2-1, 4-2-2, 4-3-1, 4-1-3 and 4-1-2-1, in that order on the menus -- and five copies of
     theirs, each right after the one it's a copy of (v213: see **Copies of a shape (v213)**). Five of the eleven are
-    in four lines, with a holding midfielder's spot (DM) and an attacking midfielder's (AM) where they have them:
+    in four lines, with a defensive midfielder's spot (DM) and an attacking midfielder's (AM) where they have them:
     3-1-3-1 is a DM, two wide midfielders either side of an AM, and a striker; 3-2-1-2 two central midfielders, an AM
     and two strikers; 3-1-2-2 a DM, two wide midfielders and two strikers; 3-2-2-1 two central midfielders, two wide
     midfielders and a striker (v213, as set on the sheet: 3-1-2-2's was a central midfielder, 3-2-2-1's two were DMs);
@@ -2801,11 +2804,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Anyone can play anywhere**, the keeper included. Swap any two men, or put an outfielder in goal (the keeper
     then takes his spots in both shapes). BEST 9 puts a keeper in goal and the best eight by their ratings in the
     spots they're in, a man in his own position ahead of an equal one out of it.
-  - **Positions: his own, his second ones, and the rest.** A spot in a shape is a CB, FB, DM (a holding midfielder's:
-    v127), CM, AM (an attacking midfielder's: v127), WM, W (a winger's) or ST. Since v118 it's a man's ARCHETYPE that
+  - **Positions: his own, his second ones, and the rest.** A spot in a shape is a CB, FB, DM (a defensive midfielder's:
+    v127; a holding midfielder's till v357), CM, AM (an attacking midfielder's: v127), WM, W (a winger's) or ST. Since v118 it's a man's ARCHETYPE that
     says where he can play, not his position: the spots it plays are his own, and the ones it covers his second
     positions -- a stopper is a centre-back and nothing else, a cover CB can go out to full-back, a libero is a
-    centre-back and a holding midfielder both, a false nine a striker who can drop into the hole (an AM's spot). Every
+    centre-back and a defensive midfielder both, a false nine a striker who can drop into the hole (an AM's spot). Every
     archetype's are in the table under [Playing styles](#playing-styles). The outside spots of a back three are a
     centre-back's and a full-back's alike (v127): a full-back there is in his own position, nothing off him, as a
     centre-back is. (A man without an archetype -- none in a career now -- goes by his position, as every man did
@@ -4954,6 +4957,10 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v357: the DM position named defensive midfield.**
+  - POS_NAME.DM is 'DEFENSIVE MIDFIELD' (was 'HOLDING MIDFIELD'). Screens show the position as DM, so nothing on them
+    changes; the README's position names and the playstyle table follow. The CM style holdingmid ('Holding midfielder')
+    keeps its name.
 - **v356: completedm, pivot and holdingmid; the wide swap (FIT_PEN.wide).**
   - STYLES: completedm (DM, also CM, w13), pivot (DM, CM, 12), holdingmid (CM, DM, 11); DM re-weighted to ballwinner 22,
     deepcreator 18, anchor 15, halfback 10, regista 10 and CM to completemid 24, boxtobox 15, covermid 12, metronome 10,
@@ -7974,7 +7981,7 @@ winger at wide midfield, is only a point off his rating, whatever ALSO says: a s
 | | Wing-back | FB, WM | W | 25% | 8.5 *(v182; 7)* | pace, crossing, dribbling, engine | a step further up than the full-backs are told to go; down the line, and the cross |
 | | Defensive full-back *(v118)* | FB | CB | 25% | 5.5 *(v182; 5)* | tackling, strength, heading | a step further back: overlaps rarely, tucks in as a third centre-back, keeps it simple |
 | | Inverted full-back *(v118)* | FB | DM, CM, WM *(v144; DM, WM in v127--v143)* | 10% | 6.5 *(v182; 5.5)* | passing, composure, control | with the ball (out of our first quarter) steps in off his flank, into midfield beside the pivot; passes, doesn't cross |
-| Holding midfield *(v127)* | Ball-winner *(v118; a holding midfielder since v144)* | DM | CM | 22% *(v356; 30%, 40% before v355)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
+| Defensive midfield *(v127; holding midfield till v357)* | Ball-winner *(v118; a DM since v144)* | DM | CM | 22% *(v356; 30%, 40% before v355)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
 | | Deep creator *(v116)* | DM | CM | 18% *(v356; 25%, 35% before v355)* | 5.5 *(v182; 4.5)* | long passing, composure, reading the game | holds with the pivot and runs the game from deep: the long ball forward, never the dribble |
 | | Anchor | DM | CB, CM | 15% *(v356; 20%, 25% before v355)* | 6 *(v182; 4.5)* | tackling, interceptions, strength | the holder first; a step back: screens the back line, keeps it simple |
 | | Half-back *(v355)* | DM | CB, CM | 10% *(v356; 13%)* | 4.5 | tackling, interceptions, reading the game, strength | a defender in midfield: with the ball in our half he drops in close to the centre-backs to take it off them, and starts the play from there; keeps it simple |

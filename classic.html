@@ -5682,7 +5682,7 @@
   // (gone: per-spot instructions, PI and its settings -- a saved career's or club's are dropped on load)
   // (v130: the training pitch's levels no longer lock shapes and styles -- every one is yours from the start, as the team
   // instructions have been since v106; the pitch's level trains your men: devTrainYours)
-  const POS_NAME={GK:'GOALKEEPER', CB:'CENTRE-BACK', FB:'FULL-BACK', DM:'HOLDING MIDFIELD', CM:'CENTRAL MIDFIELD', AM:'ATTACKING MIDFIELD', WM:'WIDE MIDFIELD', W:'WINGER', ST:'STRIKER'};
+  const POS_NAME={GK:'GOALKEEPER', CB:'CENTRE-BACK', FB:'FULL-BACK', DM:'DEFENSIVE MIDFIELD', CM:'CENTRAL MIDFIELD', AM:'ATTACKING MIDFIELD', WM:'WIDE MIDFIELD', W:'WINGER', ST:'STRIKER'};
   // a spot's name, on its side of the pitch (left: on the side's left)
   function posName(pos,left){ return pos==='FB'?(left?'LEFT-BACK':'RIGHT-BACK') : pos==='WM'?(left?'LEFT MIDFIELD':'RIGHT MIDFIELD') : pos==='W'?(left?'LEFT WING':'RIGHT WING') : (POS_NAME[pos]||pos||''); }
   function posOf(p,ph){ const sl=p&&(ph==='atk'?p.slotAtk:p.slotDef); return sl?sl.pos:null; }
