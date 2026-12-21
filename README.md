@@ -653,6 +653,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the central midfielder nearest, stands in his place in the line till he's within 8 m of it. Played in within 11 m of
     their goal line, he cuts it back rather than crosses.
   - Only one man a flank overlaps.
+- **MORE PLAYSTYLES (v355).** Thirteen new playstyles, and three gone.
+  - **Gone: the Wide runner, the Trickster and the Speedster.** A man who was one, in a career you have going, is now
+    the style of his position that his stats fit best, and rated by it (his stats are as they were). A trickster keeps
+    five skill stars as his ceiling. The signature stars who were one are now Advanced forwards (two), a Wide forward,
+    a Wide midfielder and a Power forward.
+  - **Holding midfield:** the **Half-back**, a defender in midfield, who drops in close to the centre-backs while the
+    ball's in our half to take it off them and start the play; the **Regista**, who runs the game from deep but carries
+    it on, switches play and shoots from range.
+  - **Central midfield:** the **Metronome** (short and safe, always showing for it), the **Box crasher** (late runs into
+    their box) and the **Ball carrier** (picks it up and drives at them).
+  - **Wide midfield:** the **Defensive winger** (tracks back for his full-back) and the **Crosser** (whips it in early).
+  - **Wingers:** the **Wide forward** (past his man toward goal to shoot, not to the byline), the **Raumdeuter** (drifts
+    into the gaps in the box and finishes) and the **Wide target man** (wins it in the air out wide, holds it up, attacks
+    the far post).
+  - **Strikers:** the **Advanced forward** (in behind all day, in the Speedster's place), the **Power forward** (strong
+    and quick, hits it hard) and the **Second striker** (plays off the front man, shoots from the edge of the box).
+  - Each of these positions now has four to seven styles; the old ones are a little rarer to make room. The wonderkid's
+    STYLE chips and the transfer list's filter show them, commonest first. Exhibition sides' men are each the style
+    their stats fit best, so a few take a new one.
 - **CHEAPER TO BUILD AND COACH, MORE AT THE GATE, PERKS EXPLAINED (v354).**
   - **Coaches cost half** what they did: $350 a week for a one-star coach, about $740 for a three-star, $1,550 for a
     five-star. Coaches you already have take new deals at half their wage.
@@ -4924,6 +4943,30 @@ test, and like the Trap Lab the values are the game's settings.
   the goal line. planSupport: OVERLAP/UNDERLAP/OUTLET (DEF) and SHORT 99, HOLDLINE +1.5. planRun: UNDERLAP runs as OVERLAP
   (kind 1.6, reach 600, own lane j.y, no overlapY swap), HOLDLINE kind 1.2 down the line. Tests: classic-wideins (the six
   snapshots as scenes; after the run: hold, back, swap, tuck, cover; OVERLAP or UNDERLAP in the old scenes).
+- **v355: thirteen styles in, mwinger, trickster and speedster out.**
+  - STYLES: halfback (DM, also CB CM, w13), regista (DM, CM, 12), metronome (CM, DM, 11), boxcrasher (CM, AM, 10),
+    carrier (CM, AM WM, 9), defwinger (WM, FB W, 20), crosser (WM, W FB, 18), wideforward (W, ST, 15), raumdeuter (W,
+    AM ST, 10), widetarget (W, ST WM, 10), advanced (ST, W, 16), power (ST, none, 12), second (ST, AM, 8); the rest
+    re-weighted so each sub's w adds to 100. Each has a STYLE_SHEET row (its make) and an OVR_W_SHEET row (its rating
+    weights, calibrated to STYLE_REF as the others are), and entries in POS_FAR, INS_LEAN, RUN_MUL, HOLD_PREF, OB_TYPE,
+    CARRY_WAY and SKILL_KEEN; the perk favs (presser, jumper, whipped, bendit, finesse and the rest) name them.
+    SUB_STYLES is sorted by w after it's built, so the chips and mkArchOpts list the commonest first.
+  - Squad lists: SQ_WM widemid twice, defwinger, crosser, wideplaymaker (pickSquadStyle's exception 'widemid'); SQ_CM1
+    and SQ_CM gain metronome (SQ_CM boxcrasher and carrier too); SQ_W the six wingers, winger twice; SQ_ST advanced twice
+    in the speedster's place, power and second; SQ_DM halfback and regista. BENCH_STYLES ATT advanced, poacher, target,
+    winger, wideforward, complete.
+  - holderSpot: a halfback with the ball in our half (U(B.x) under half the pitch) stands at deep+4% of the pitch (20%
+    with no deep line), between 12% and 50%, where the others stand 10% in front of deep and the ball's 240 back.
+  - TYPE_GONE mwinger 'WM', trickster 'WNG', speedster 'STK': typeKept picks by stat fit. mgMigrate re-rates a man whose
+    label changes (ovr and pot by cwOverall of p.at and p.cl on the new style, subRole from it) and gives a non-star
+    ex-trickster sp 5. isTrickster, the TRK star row and the trickster 5s in entryStars, careerStarPot and careerStars
+    are gone. Stars re-based: donnatello and hendrinks advanced, needemeyer wideforward, hyuk widemid, audi power.
+  - Tests: classic-roster (the lists, the three gone, a kept career's ex-styles relabelled, rated by the new style, sp 5
+    for an ex-trickster), classic-tactics (the WANT fit strings), classic-shape (the half-back nearer the centre-backs
+    than an anchor in our half, level with him in theirs), classic-pace (advanced and paceywinger; MID's gap 0.2),
+    classic-perks (the 44 styles' men roll the same perks every time), classic-clubs (41 outfield styles on their own
+    weights), classic-moves (no TRK row; a young Wide forward made with sp 5 shows three stars at most), classic-midfield
+    (the DM and CM lists; Tottenham's star, a Wide midfielder now, kept in 2-3-3 goes WM to CM).
 - **v354: coaches and the stadium at half, GATE_X, shirts monthly; perk hold tips and the encyclopedia; PERK_NEED; more
   skill stars.**
   - COACH_PAY 500 (staffWage = mgRound(COACH_PAY*PAY_K*1.45^(r-1)): $350, $740, $1,550, $9,900 at 1, 3, 5, 10);
@@ -7899,33 +7942,46 @@ are Inverted wingers. See **The types in each position (v143)** below.)
 | | Wing-back | FB, WM | W | 25% | 8.5 *(v182; 7)* | pace, crossing, dribbling, engine | a step further up than the full-backs are told to go; down the line, and the cross |
 | | Defensive full-back *(v118)* | FB | CB | 25% | 5.5 *(v182; 5)* | tackling, strength, heading | a step further back: overlaps rarely, tucks in as a third centre-back, keeps it simple |
 | | Inverted full-back *(v118)* | FB | DM, CM, WM *(v144; DM, WM in v127--v143)* | 10% | 6.5 *(v182; 5.5)* | passing, composure, control | with the ball (out of our first quarter) steps in off his flank, into midfield beside the pivot; passes, doesn't cross |
-| Holding midfield *(v127)* | Ball-winner *(v118; a holding midfielder since v144)* | DM | CM | 40% *(v144; a CM before, 30% of them)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
-| | Deep creator *(v116)* | DM | CM | 35% | 5.5 *(v182; 4.5)* | long passing, composure, reading the game | holds with the pivot and runs the game from deep: the long ball forward, never the dribble |
-| | Anchor | DM | CB, CM | 25% *(v144; 40% in v143, 55% before)* | 6 *(v182; 4.5)* | tackling, interceptions, strength | the holder first; a step back: screens the back line, keeps it simple |
-| Central midfield | Complete midfielder *(v144)* | CM | DM, AM | 40% | 5.5 | a bit of everything, no weak spot | for now he plays as his line's told, with nothing of his own -- till his own habits come |
-| | Box-to-box | CM | DM, AM, WM | 25% *(v144; 45% in v143, 40% before)* | 6.5 *(v182; 5.5)* | stamina, strength, tackling, shooting | a step further forward: arrives late in their box, gets back to ours -- his engine above all (v144: stamina 2.5 over the line's, it was 1.5) |
-| | Cover midfielder *(v143; a central midfielder since v144)* | CM | DM | 20% *(v144; a DM in v143, 25% of them)* | 6.5 *(v182; 5.5)* | reading the game, interceptions, stamina | reads it from the middle; for now he plays as the anchor does -- holds with the pivot, reads it rather than wins it, keeps it simple -- till his own habits come: covering the space the others leave |
-| | Mezzala *(v143)* | CM | AM, WM | 15% *(v144; 25%)* | 5.5 *(v182; 6)* | dribbling, runs, finishing | for now he plays as the box-to-box does -- a step further forward, into the box for a cross -- runs with it and takes his man on, till his own habits come: out of the middle into the half-space, and the channel beyond the wide man |
+| Holding midfield *(v127)* | Ball-winner *(v118; a holding midfielder since v144)* | DM | CM | 30% *(v355; 40%)* | 6.5 *(v182; 6)* | tackling, stamina, slide tackles | goes into the man on it tighter, and out to him higher up the pitch; won, he keeps it simple |
+| | Deep creator *(v116)* | DM | CM | 25% *(v355; 35%)* | 5.5 *(v182; 4.5)* | long passing, composure, reading the game | holds with the pivot and runs the game from deep: the long ball forward, never the dribble |
+| | Anchor | DM | CB, CM | 20% *(v355; 25%)* | 6 *(v182; 4.5)* | tackling, interceptions, strength | the holder first; a step back: screens the back line, keeps it simple |
+| | Half-back *(v355)* | DM | CB, CM | 13% | 4.5 | tackling, interceptions, reading the game, strength | a defender in midfield: with the ball in our half he drops in close to the centre-backs to take it off them, and starts the play from there; keeps it simple |
+| | Regista *(v355)* | DM | CM | 12% | 4.3 | long passing, vision, bend, composure | runs the game from deep but won't stay there: the long ball and the switch, carries it on, shoots from range |
+| Central midfield | Complete midfielder *(v144)* | CM | DM, AM | 28% *(v355; 40%)* | 5.5 | a bit of everything, no weak spot | for now he plays as his line's told, with nothing of his own -- till his own habits come |
+| | Box-to-box | CM | DM, AM, WM | 18% *(v355; 25%)* | 6.5 *(v182; 5.5)* | stamina, strength, tackling, shooting | a step further forward: arrives late in their box, gets back to ours -- his engine above all (v144: stamina 2.5 over the line's, it was 1.5) |
+| | Cover midfielder *(v143; a central midfielder since v144)* | CM | DM | 14% *(v355; 20%)* | 6.5 *(v182; 5.5)* | reading the game, interceptions, stamina | reads it from the middle; for now he plays as the anchor does -- holds with the pivot, reads it rather than wins it, keeps it simple -- till his own habits come: covering the space the others leave |
+| | Mezzala *(v143)* | CM | AM, WM | 10% *(v355; 15%)* | 5.5 *(v182; 6)* | dribbling, runs, finishing | for now he plays as the box-to-box does -- a step further forward, into the box for a cross -- runs with it and takes his man on, till his own habits come: out of the middle into the half-space, and the channel beyond the wide man |
+| | Metronome *(v355)* | CM | DM | 11% | 4.4 | short passing, composure, control, vision | short and simple, over and over: always shows for it, hardly ever gives it away, sets the tempo |
+| | Box crasher *(v355)* | CM | AM | 10% | 5.4 | stamina, finishing, runs | bursts from the middle into their box: further forward than his line's told, and in for the cross |
+| | Ball carrier *(v355)* | CM | AM, WM | 9% | 5 | dribbling, control, strength, acceleration | picks it up in the middle and drives at them: carries it and takes men on more than any midfielder bar a trequartista |
 | Attacking midfield *(v127)* | Playmaker *(v143: a central midfielder before, 33% of them)* | AM | CM | 50% *(v144; 40% in v143)* | 6 *(v182; 4.5)* | passing, vision, bend | plays it through, keeps the ball |
 | | Trequartista *(v118: was the Creator)* | AM | CM, W, ST | 35% *(v144; 25% in v143, 40% before)* | 6.5 | dribbling, flair, control | a free role between their lines, drifting over to where the ball is; takes men on, the killer ball |
 | | Shadow striker *(v118)* | AM | CM, ST | 15% *(v144; 35% in v143, 60% before)* | 7 *(v182; 5.5)* | finishing, composure, runs | runs beyond the striker into the box, always: a second forward from midfield |
-| Wide midfield | Wide midfielder | WM | CM, FB | 45% | 7.5 *(v182; 6.5)* | stamina, crossing, tackling | up and down the flank all game; crosses, tracks back |
-| | Wide runner | WM | FB, W | 30% | 8 *(v182; 7.5)* | pace, dribbling, crossing | flies down the line with it and takes his man on |
-| | Wide playmaker *(v118)* | WM | W, AM *(v144; W before)* | 25% | 6.5 *(v182; 5.5)* | passing, vision, control | inside off the flank, to the ball, to make the play |
-| Winger | Winger | W | WM | 40% *(v144; 37% in v143, 30% before)* | 7.5 *(v182; 8)* | pace, crossing, dribbling | takes it down the line to the byline and crosses |
-| | Trickster *(v118)* | W | WM | 25% *(v144; 37% in v143, 30% before)* | 6.5 *(v182; 7)* | dribbling, agility, skill moves | runs at his man with tricks, any way at all; the most skill stars of anyone |
-| | Pacey winger *(v144)* | W | WM, ST | 20% | 9 | pace, acceleration | on their last man out wide and in behind them, past his man on the run; for now: in behind whatever the wide men are told, the keenest runner of the wingers |
+| Wide midfield | Wide midfielder | WM | CM, FB | 40% *(v355; 45%)* | 7.5 *(v182; 6.5)* | stamina, crossing, tackling | up and down the flank all game; crosses, tracks back |
+| | Wide playmaker *(v118)* | WM | W, AM *(v144; W before)* | 22% *(v355; 25%)* | 6.5 *(v182; 5.5)* | passing, vision, control | inside off the flank, to the ball, to make the play |
+| | Defensive winger *(v355)* | WM | FB, W | 20% | 5.9 | stamina, tackling, reading the game | works the flank for his full-back: a step back, tracks his man all the way, gets forward when it's on |
+| | Crosser *(v355)* | WM | W, FB | 18% | 4.9 | crossing, bend, passing | gets it out wide and whips it in early: the best delivery on the pitch, not much of a dribbler |
+| Winger | Winger | W | WM | 32% *(v355; 40%)* | 7.5 *(v182; 8)* | pace, crossing, dribbling | takes it down the line to the byline and crosses |
+| | Pacey winger *(v144)* | W | WM, ST | 18% *(v355; 20%)* | 9 | pace, acceleration | on their last man out wide and in behind them, past his man on the run; for now: in behind whatever the wide men are told, the keenest runner of the wingers |
 | | Inverted winger *(v118)* | W | WM | 15% *(v144; 26% in v143, 22% before)* | 7 *(v182; 7.5)* | dribbling, bend, passing | narrower; cuts inside to curl it in or slide the pass through |
-| Striker | Complete forward | ST | W | 25% *(v144; 20%)* | 6.5 | link play, passing, shooting | drops in to link, then gets in the box |
-| | Poacher | ST | -- | 25% *(v144; 22%)* | 6 *(v182; 6.5)* | finishing, composure, movement | on the last man's shoulder: pins their line |
-| | Speedster | ST | W | 20% | 9 *(v182; 8.5)* | pace, acceleration | runs in behind all day |
-| | Target man | ST | -- | 20% *(v144; 18%)* | 5 *(v182; 4.5)* | strength, heading, holding it up | back to goal, up and central: holds it up; hardly ever runs |
-| | False nine *(v118)* | ST | AM *(v127; CM before)* | 10% | 7 *(v182; 6.5)* | passing, dribbling, vision | drops into midfield to make the play, always |
+| | Wide forward *(v355)* | W | ST | 15% | 6 | pace, dribbling, finishing | a striker out wide: goes past his man toward goal to shoot, not to the byline; a keen runner in behind |
+| | Raumdeuter *(v355)* | W | AM, ST | 10% | 5.8 | movement, finishing, composure | the space finder: drifts in off the flank into the gaps in the box and finishes; hardly dribbles |
+| | Wide target man *(v355)* | W | ST, WM | 10% | 4.7 | strength, heading, holding it up | big and strong on the flank: wins the long ball out wide, holds it up, attacks the far post |
+| Striker | Complete forward | ST | W | 20% *(v355; 25%)* | 6.5 | link play, passing, shooting | drops in to link, then gets in the box |
+| | Poacher | ST | -- | 20% *(v355; 25%)* | 6 *(v182; 6.5)* | finishing, composure, movement | on the last man's shoulder: pins their line |
+| | Advanced forward *(v355)* | ST | W | 16% | 6.8 | pace, acceleration, finishing | on the last man's shoulder and in behind all day: the keenest runner of anyone, and a good finisher |
+| | Target man | ST | -- | 15% *(v355; 20%)* | 5 *(v182; 4.5)* | strength, heading, holding it up | back to goal, up and central: holds it up; hardly ever runs |
+| | False nine *(v118)* | ST | AM *(v127; CM before)* | 9% *(v355; 10%)* | 7 *(v182; 6.5)* | passing, dribbling, vision | drops into midfield to make the play, always |
+| | Power forward *(v355)* | ST | -- | 12% | 5.1 | strength, shot power, finishing | strong and quick together: bullies centre-backs, drives through them and hits it hard |
+| | Second striker *(v355)* | ST | AM | 8% | 5 | link play, long shots, vision | plays off the front man, a step deeper: links the play, finds the pass, shoots from the edge of the box |
 | Keeper *(v118)* | All-rounder | GK | -- | 40% *(v144; 30%)* | 6 *(v182; 6.5)* | a bit of everything | as every keeper was before v118 |
 | | Shot-stopper | GK | -- | 35% | 4.5 *(v182; 5)* | reflexes, diving, handling | stays home: less far off his line at a man, sweeps less, comes for fewer crosses |
 | | Sweeper keeper | GK | -- | 25% *(v144; 20%)* | 7.5 *(v182; 7)* | speed off his line, kicking, composure | stands higher (up to 4 m off his line with the ball far up the pitch), sweeps further out and sooner |
 
-(Pace: the middle of a new career's men's speed stat, 1--10 -- a keeper's, his keeper speed. v182: measured again over three new careers, the men made from the master sheet's numbers (v183's) -- most a little under them, made to ratings in the 60s. v144: measured again, as men are made now -- see **Pace, the dearest of all**. The One-on-one keeper's gone: a keeper who was one is re-labelled as the keeper his keeping fits best, most of them sweeper keepers. v145: the Pressing forward too -- the striker his stats fit best, most of them complete forwards.)
+(Pace: the middle of a new career's men's speed stat, 1--10 -- a keeper's, his keeper speed. v182: measured again over three new careers, the men made from the master sheet's numbers (v183's) -- most a little under them, made to ratings in the 60s. v144: measured again, as men are made now -- see **Pace, the dearest of all**. The One-on-one keeper's gone: a keeper who was one is re-labelled as the keeper his keeping fits best, most of them sweeper keepers. v145: the Pressing forward too -- the striker his stats fit best, most of them complete forwards. v355: thirteen new styles, and the
+Wide runner, the Trickster and the Speedster gone -- a man who was one is the style of his position his stats fit best, rated
+by it, and a trickster keeps five skill stars as his ceiling. The new styles' pace is measured as men are made now, over three
+new careers, where the rest of the column is older and higher: now a Pacey winger is 7.1, a Winger 5.8, a Poacher 5.1.)
 
 **The habits.** Most lean the setting his line has a step one way or the other: a wing-back goes a step further up
 than the full-backs are told (SUPPORT is PUSH UP to him), a defensive full-back a step back, a libero a step closer

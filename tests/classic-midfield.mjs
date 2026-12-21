@@ -50,7 +50,7 @@ const po = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, w
   out.fit = ['ballwinner', 'deepcreator', 'anchor', 'completemid', 'boxtobox', 'covermid', 'mezzala', 'playmaker', 'trequartista', 'shadow'].map(k => k + ' ' + fit(k)).join(', ');
   return out; });
 info('archetypes: ' + po.lists.join(' | ') + ' -- at DM, CM, AM: ' + po.fit);
-ok(po.lists.join(' | ') === 'DM ballwinner,deepcreator,anchor (100) | CM completemid,boxtobox,covermid,mezzala (100) | AM playmaker,trequartista,shadow (100)', 'the central midfield archetypes (v144): DM the ball-winner, the deep creator and the anchor, CM the complete midfielder, the box-to-box, the cover midfielder and the mezzala, AM the playmaker, the trequartista and the shadow striker');
+ok(po.lists.join(' | ') === 'DM ballwinner,deepcreator,anchor,halfback,regista (100) | CM completemid,boxtobox,covermid,metronome,mezzala,boxcrasher,carrier (100) | AM playmaker,trequartista,shadow (100)', 'the central midfield archetypes (v144; v355 the half-back and the regista, the metronome, the box crasher and the ball carrier, the commonest first): DM the ball-winner, the deep creator, the anchor, the half-back and the regista, CM the complete midfielder, the box-to-box, the cover midfielder, the metronome, the mezzala, the box crasher and the ball carrier, AM the playmaker, the trequartista and the shadow striker');
 ok(po.nat === 'DM AM DM AM AM', 'a holding and an attacking midfielder are positions of their own again, and an archetype\'s is his -- the playmaker\'s an AM (v143: ' + po.nat + ')');
 ok(po.fit === 'ballwinner mso, deepcreator mso, anchor msf, completemid sms, boxtobox sms, covermid smo, mezzala oms, playmaker osm, trequartista osm, shadow osm', 'each covers the next one along as a second position, and none the far end (' + po.fit + ')');
 
@@ -192,7 +192,7 @@ const ex = await page.evaluate(() => { const M = window.__M;
   return { bha: kept('BHA'), tot: kept('TOT') }; });
 info('an exhibition side kept in 2-3-3: Brighton\'s read as ' + ex.bha.form + ', its men ' + ex.bha.moved + '; Tottenham\'s ' + ex.tot.moved);
 ok(ex.bha.form === '3-2-3' && /^CB>CB CB>CB /.test(ex.bha.moved) && / W>W ST>ST W>W$/.test(ex.bha.moved), 'an exhibition side kept in 2-3-3: it plays 3-2-3, its front three and centre-backs where they were (' + ex.bha.moved + ')');
-ok(ex.tot.star === 'Soo-min Hyuk WM>W', '...and a star in it to the spot nearest his old one that he can play: Tottenham\'s Soo-min Hyuk, a wide runner, from a wide midfielder\'s spot to a winger\'s, not into the middle (' + ex.tot.star + ')');
+ok(ex.tot.star === 'Soo-min Hyuk WM>CM', '...and a star in it to the spot nearest his old one that he can play: Tottenham\'s Soo-min Hyuk, a wide midfielder (v355; a wide runner, who went to a winger\'s spot, till then), from a wide midfielder\'s spot into the middle, which he plays too, not up to a winger\'s (' + ex.tot.star + ')');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

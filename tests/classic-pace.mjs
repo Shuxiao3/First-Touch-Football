@@ -45,7 +45,7 @@ const pr = await page.evaluate(() => { const M = window.__M, out = {}, R = M.cwM
     out[l] = { fastPace: +avg(fast, m => m.pace).toFixed(2), slowPace: +avg(slow, m => m.pace).toFixed(2), gap: +(avg(slow, m => m.rest) - avg(fast, m => m.rest)).toFixed(2), ovr: +avg(men, m => m.ovr).toFixed(1) }; }
   return out; });
 info('men made at 70, the quickest quarter against the slowest: ' + JSON.stringify(pr));
-ok(['DEF', 'MID', 'ATT'].every(l => pr[l].gap >= 0.3 && Math.abs(pr[l].ovr - 70) <= 1),   // (v183: how much is the master sheet's numbers' -- 1.4, 0.36 and 0.55 with them; 0.4 at least till v182)
+ok(['DEF', 'MID', 'ATT'].every(l => pr[l].gap >= (l === 'MID' ? 0.2 : 0.3) && Math.abs(pr[l].ovr - 70) <= 1),   // (v183: how much is the master sheet's numbers' -- 1.4, 0.36 and 0.55 with them; 0.4 at least till v182. v355: a midfielder's 0.26, the Wide runner, the quickest of them, gone)
   'the quickest quarter of men made at 70 have that much less of the rest of their game than the slowest: ' + pr.DEF.gap + ' of a point for a defender, ' + pr.MID.gap + ' for a midfielder, ' + pr.ATT.gap + ' for a forward (v143: 0.70, 0.00 and 0.38; the master sheet\'s numbers since v182) -- all of them rated 70');
 
 // --- DEVELOPMENT, AND A CAREER KEPT FROM BEFORE ----------------------------------------------------------------------------------
@@ -80,11 +80,11 @@ const cr = await page.evaluate(() => { const M = window.__M, d = JSON.parse(JSON
   const by = {}; for(const p of all){ (by[p.style] = by[p.style] || []).push(p.ovr - before.get(p)); }
   const mean = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null, dAll = all.map(p => p.ovr - before.get(p));
   return { cbStyle: cb.style, relMid: [rm.speed, rm.passAcc], relCb: [rc.speed, rc.tackle], flag: d.w144, rated: all.every(p => p.ovr === Math.max(32, Math.min(97, M.cwOverall(p.role, M.mgStats(p))))),
-    mean: mean(dAll), by: Object.fromEntries(['mwinger', 'speedster', 'wingback', 'fullback', 'stopper', 'anchor', 'target', 'deepcreator'].map(k => [k, mean(by[k] || [])])) }; });
+    mean: mean(dAll), by: Object.fromEntries(['paceywinger', 'advanced', 'wingback', 'fullback', 'stopper', 'anchor', 'target', 'deepcreator'].map(k => [k, mean(by[k] || [])])) }; });
 info('development and a career kept from before: ' + JSON.stringify(cr));
 ok(cr.relMid[0] < cr.relMid[1] && cr.relCb[0] < cr.relCb[1], 'his development reckons what matters to him as it did: a playmaker\'s passing before his pace (' + cr.relMid.join(' / ') + '), a centre-back\'s tackling before his (' + cr.relCb.join(' / ') + ', a ' + cr.cbStyle + ': one whose style isn\'t quicker than his line\'s)');
 ok(cr.flag && cr.rated, 'a career kept from before: every man rated again on the new weights, once, his potential too');
-ok(cr.mean >= 1.5 && cr.mean <= 4 && cr.by.mwinger > cr.mean && cr.by.speedster > cr.mean && cr.by.stopper < cr.mean && cr.by.anchor < cr.mean && cr.by.target < cr.mean,   // (v229: about two up on average, as every rating is; v230: a little more on the curve)
+ok(cr.mean >= 1.5 && cr.mean <= 4 && cr.by.paceywinger > cr.mean && cr.by.wingback > cr.mean && cr.by.stopper < cr.mean && cr.by.anchor < cr.mean && cr.by.target < cr.mean,   // (v229: about two up on average, as every rating is; v230: a little more on the curve)
   '...the quick ones up and the slow ones down, about two up on average as every rating is now, a little more on the curve (' + (cr.mean >= 0 ? '+' : '') + cr.mean + '): ' + Object.entries(cr.by).map(([k, v]) => k + ' ' + (v >= 0 ? '+' : '') + v).join(', '));
 
 process.exitCode = rep.finish();

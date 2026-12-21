@@ -30,16 +30,16 @@ const { ok, info } = rep;
 const ro = await page.evaluate(() => { const M = window.__M, S = M.SUB_STYLES, out = {};
   out.lists = ['DM', 'CM', 'AM', 'WNG', 'STK', 'GK'].map(k => k + ' ' + S[k].map(x => x + ' ' + M.STYLES[x].w).join(', ') + ' = ' + S[k].reduce((a, x) => a + M.STYLES[x].w, 0));
   out.sums = Object.keys(S).map(k => k + ' ' + S[k].reduce((a, x) => a + M.STYLES[x].w, 0)).join(' ');
-  out.gone = 'insidefwd' in M.STYLES || 'onevone' in M.STYLES || 'pressfwd' in M.STYLES;
+  out.gone = ['insidefwd', 'onevone', 'pressfwd', 'mwinger', 'trickster', 'speedster'].some(k => k in M.STYLES);
   const fit = k => ['CB', 'DM', 'CM', 'AM', 'WM', 'W', 'ST'].map(s => ({ main: 'M', second: 's', out: '.', far: 'x' })[M.posFit(k, s)]).join('');   // (at CB DM CM AM WM W ST; x: far out of position, v300)
   out.fit = ['ballwinner', 'completemid', 'covermid', 'mezzala', 'playmaker', 'wideplaymaker', 'paceywinger'].map(k => k + ' ' + fit(k)).join(', ');
   out.names = ['ballwinner', 'completemid', 'covermid', 'mezzala', 'playmaker', 'paceywinger'].map(k => M.STYLES[k].name).join(', ');
   out.invfb = M.posFit('invfb', 'CM');
   return out; });
 info('the types: ' + ro.lists.join(' | ') + ' -- fits at CB DM CM AM WM W ST: ' + ro.fit);
-ok(ro.lists.join(' | ') === 'DM ballwinner 40, deepcreator 35, anchor 25 = 100 | CM completemid 40, boxtobox 25, covermid 20, mezzala 15 = 100 | AM playmaker 50, trequartista 35, shadow 15 = 100 | WNG winger 40, trickster 25, paceywinger 20, invwinger 15 = 100 | STK complete 25, poacher 25, speedster 20, target 20, falsenine 10 = 100 | GK allround 40, shotstopper 35, sweeperkeeper 25 = 100',
-  'v144: DM the ball-winner 40, the deep creator 35, the anchor 25; CM the complete midfielder 40, the box-to-box 25, the cover midfielder 20, the mezzala 15; AM the playmaker 50, the trequartista 35, the shadow striker 15; the wingers 40, 25, 20 (the pacey winger) and 15; the strikers 25, 25, 20, 20, 10 -- no pressing forward (v145); the keepers 40, 35, 25');
-ok(!ro.gone && /^(\w+ 100 ?)+$/.test(ro.sums), 'no Inside forward, no One-on-one keeper and no Pressing forward any more, and every position\'s shares come to a hundred (' + ro.sums + ')');
+ok(ro.lists.join(' | ') === 'DM ballwinner 30, deepcreator 25, anchor 20, halfback 13, regista 12 = 100 | CM completemid 28, boxtobox 18, covermid 14, metronome 11, mezzala 10, boxcrasher 10, carrier 9 = 100 | AM playmaker 50, trequartista 35, shadow 15 = 100 | WNG winger 32, paceywinger 18, invwinger 15, wideforward 15, raumdeuter 10, widetarget 10 = 100 | STK complete 20, poacher 20, advanced 16, target 15, power 12, falsenine 9, second 8 = 100 | GK allround 40, shotstopper 35, sweeperkeeper 25 = 100',
+  'v355: DM the ball-winner 30, the deep creator 25, the anchor 20, the new half-back 13 and regista 12; CM the complete midfielder 28, the box-to-box 18, the cover midfielder 14, the new metronome 11, the mezzala 10, the new box crasher 10 and ball carrier 9; AM the playmaker 50, the trequartista 35, the shadow striker 15; the wingers 32, 18 (the pacey winger), 15 (inverted) and the new wide forward 15, raumdeuter 10 and wide target man 10; the strikers 20, 20, the new advanced forward 16, the target man 15, the new power forward 12, the false nine 9 and the new second striker 8; the keepers 40, 35, 25');
+ok(!ro.gone && /^(\w+ 100 ?)+$/.test(ro.sums), 'no Inside forward, One-on-one keeper, Pressing forward, Wide runner (v355), Trickster or Speedster any more, and every position\'s shares come to a hundred (' + ro.sums + ')');
 ok(ro.fit === 'ballwinner .Ms..xx, completemid xsMs..., covermid .sM..xx, mezzala x.Mss.., playmaker x.sM..., wideplaymaker x..sMs., paceywinger xx..sMs' && ro.invfb === 'second'
    && ro.names === 'Ball-winner, Complete midfielder, Cover midfielder, Mezzala, Playmaker, Pacey winger',
   'where they play: the ball-winner a DM (CM too), the complete midfielder a CM (DM and AM too), the cover midfielder a CM (DM too), the mezzala a CM (AM and WM), the playmaker an AM (CM), the wide playmaker AM too, the pacey winger a winger (WM and ST); an inverted full-back CM too (' + ro.fit + ')');
@@ -80,11 +80,11 @@ const sh = await page.evaluate(() => { const M = window.__M, out = { worst: 0, w
     for(let i = 0; i < 200; i++){ const s = M.mgDeriveStats({ role, ovr: T, style: k, seed: 5000 + i }); if(M.cwOverall(role, s, k) !== T) out.off++; out.n++; for(const x of keys) sum[x] = (sum[x] || 0) + s[x]; }   // (as a career makes him)
     let e = 0; for(const x of keys) e += Math.abs(sum[x] / 200 - (M.ARCH[role][x] + (S.d[x] || 0))) * 2; e /= keys.length;   // (on the sheet's 1 to 20)
     if(e > out.worst){ out.worst = +e.toFixed(3); out.worstK = k; } }
-  // the spread by how good his style is at it: 3000 Wide runners at his style's rating -- his pace, his best (and never
+  // the spread by how good his style is at it: 3000 Pacey wingers (v355: Wide runners, before) at his style's rating -- his pace, his best (and never
   // nudged to the rating), and his heading, his worst (a minor stat: never nudged either). (v229: it was the Pacey
   // winger's pace and Def IQ -- his Def IQ a 2 on the sheet now, the game's 1, and no man goes under that: there a stat
   // scatters only upwards)
-  const W = 'mwinger', role = 'MID', T = Math.round(M.STYLE_REF[W] * 10), made = [];
+  const W = 'paceywinger', role = 'ATT', T = Math.round(M.STYLE_REF[W] * 10), made = [];
   for(let i = 0; i < 3000; i++) made.push(M.cwStatsForOVR(role, T, M.cwMul(20000 + i), W));
   const sdOf = x => { const a = made.map(s => s[x]), m = a.reduce((p, q) => p + q, 0) / a.length; return +Math.sqrt(a.reduce((p, q) => p + (q - m) * (q - m), 0) / a.length).toFixed(3); };
   out.paceSd = sdOf('speed'); out.defSd = sdOf('heading');
@@ -100,15 +100,15 @@ ok(sh.worst <= 0.25 && sh.off === 0, 'every type made at the rating its numbers 
 ok(!sh.bad.length && sh.stopper.strength === 0.5 && sh.stopper.crossing === 0.7 && sh.stopper.speed > 0.5 && sh.stopper.speed < 0.7,
   'how widely a style\'s men scatter goes by how good it is at the stat: its best half a point a standard deviation (the sheet\'s 1), its worst 0.7 (1.4), the rest between in the sheet\'s order -- the Stopper\'s strength ' + sh.stopper.strength + ', his speed ' + sh.stopper.speed + ', his crossing ' + sh.stopper.crossing + (sh.bad.length ? ' (out: ' + sh.bad.slice(0, 4).join(', ') + ')' : ''));
 ok(sh.paceSd >= 0.47 && sh.paceSd <= 0.58 && sh.defSd >= 0.62 && sh.defSd <= 0.78,
-  'and so they do: 3000 Wide runners made at his rating, his pace (his best) ' + sh.paceSd + ' a standard deviation and his heading (his worst) ' + sh.defSd + ' (each rounded to the half point)');
+  'and so they do: 3000 Pacey wingers made at his rating, his pace (his best) ' + sh.paceSd + ' a standard deviation and his heading (his worst) ' + sh.defSd + ' (each rounded to the half point)');
 
 // --- THE EXHIBITION CLUBS' MEN --------------------------------------------------------------------------------------------
 const ex = await page.evaluate(() => { const M = window.__M, n = {}, at = { DM: {}, CM: {}, AM: {} };
   for(const c of M.CLUBS){ const sq = M.clubSquadGen(c); for(const e of sq) if(e && e.style){ n[e.style] = (n[e.style] || 0) + 1; const p = M.natPos(e); if(at[p]) at[p][e.style] = (at[p][e.style] || 0) + 1; } }
   const lists = ['3-1-3-1', '3-2-1-2'].map(f => M.slotStylesFor(f).filter(Boolean).flat());
-  return { n, at, inLists: ['insidefwd', 'onevone', 'pressfwd'].filter(k => lists.flat().includes(k)), clubs: M.CLUBS.length }; });
+  return { n, at, inLists: ['insidefwd', 'onevone', 'pressfwd', 'mwinger', 'trickster', 'speedster'].filter(k => lists.flat().includes(k)), clubs: M.CLUBS.length }; });
 info('the ' + ex.clubs + ' exhibition clubs\' men in the middle: ' + JSON.stringify(ex.at));
-ok(!ex.n.insidefwd && !ex.n.onevone && !ex.n.pressfwd && !ex.inLists.length, 'no Inside forward, One-on-one keeper or Pressing forward in any exhibition club, nor in any spot\'s list');
+ok(!ex.n.insidefwd && !ex.n.onevone && !ex.n.pressfwd && !ex.n.mwinger && !ex.n.trickster && !ex.n.speedster && !ex.inLists.length, 'no Inside forward, One-on-one keeper, Pressing forward, Wide runner, Trickster or Speedster in any exhibition club, nor in any spot\'s list');
 ok((ex.at.AM.playmaker || 0) > 0 && (ex.at.DM.ballwinner || 0) > 0 && (ex.at.CM.completemid || 0) > 0 && (ex.n.paceywinger || 0) > 0,
   'their attacking midfielders include playmakers (' + (ex.at.AM.playmaker || 0) + '), their holding ones ball-winners (' + (ex.at.DM.ballwinner || 0) + '), their central ones complete midfielders (' + (ex.at.CM.completemid || 0) + '); pacey wingers among their men (' + (ex.n.paceywinger || 0) + ')');
 
@@ -131,10 +131,10 @@ const rl = await page.evaluate(() => { const M = window.__M, was = { speed:1, ac
   const back = M.clubSide(c.id).squad[i]; localStorage.removeItem('ft_clubsq');
   return { tally, ktally, ptally, kept: { style: back.style, same: JSON.stringify(back.stats) === stats0 } }; });
 info('300 Inside forwards made as v142 made them, re-labelled: ' + JSON.stringify(rl.tally) + '; 300 One-on-one keepers made as v143 made them: ' + JSON.stringify(rl.ktally) + '; one in a kept side: ' + JSON.stringify(rl.kept));
-const WT = ['winger', 'trickster', 'paceywinger', 'invwinger'], tl = rl.tally, nW = WT.reduce((a, k) => a + (tl[k] || 0), 0), kt = rl.ktally, nK = ['allround', 'shotstopper', 'sweeperkeeper'].reduce((a, k) => a + (kt[k] || 0), 0);
+const WT = ['winger', 'paceywinger', 'invwinger', 'wideforward', 'raumdeuter', 'widetarget'], tl = rl.tally, nW = WT.reduce((a, k) => a + (tl[k] || 0), 0), kt = rl.ktally, nK = ['allround', 'shotstopper', 'sweeperkeeper'].reduce((a, k) => a + (kt[k] || 0), 0);
 ok(nW === 300, 'an Inside forward from before is the winger his stats fit best (' + JSON.stringify(tl) + ')');
-const ST = ['complete', 'poacher', 'speedster', 'target', 'falsenine'], pt = rl.ptally, nP = ST.reduce((a, k) => a + (pt[k] || 0), 0);
-ok(nP === 300 && (pt.complete || 0) > 120, 'a Pressing forward from before (v145) is the striker his stats fit best -- most of them Complete forwards, then Speedsters (' + JSON.stringify(pt) + ')');
+const ST = ['complete', 'poacher', 'advanced', 'target', 'power', 'falsenine', 'second'], pt = rl.ptally, nP = ST.reduce((a, k) => a + (pt[k] || 0), 0);
+ok(nP === 300 && (pt.complete || 0) > 120, 'a Pressing forward from before (v145) is the striker his stats fit best -- most of them Complete forwards (' + JSON.stringify(pt) + ')');
 ok(nK === 300 && (kt.sweeperkeeper || 0) > 150, 'a One-on-one keeper from before is the keeper his keeping fits best -- most of them Sweeper keepers, quick off their line as he was (' + JSON.stringify(kt) + ')');
 ok(WT.includes(rl.kept.style) && rl.kept.same, 'one in an exhibition side kept from before: re-labelled (' + rl.kept.style + '), his stats as they were');
 
@@ -152,15 +152,26 @@ const cr = await page.evaluate(() => { const M = window.__M, d = JSON.parse(JSON
   for(const p of wing) p.style = 'insidefwd';                      // (a career saved with Inside forwards in it)
   for(const p of gks) p.style = 'onevone';                         // (...and One-on-one keepers)
   for(const p of sts) p.style = 'pressfwd';                        // (...and Pressing forwards: v145)
+  const wms = all.filter(p => p.role === 'MID' && p.subRole === 'WM' && !p.star).slice(0, 8), trk = all.filter(p => p.role === 'ATT' && p.subRole === 'WNG' && !p.star && !wing.includes(p)).slice(0, 8);
+  const spd = all.filter(p => p.role === 'ATT' && p.subRole === 'STK' && !p.star && !sts.includes(p)).slice(0, 8), at355 = wms.concat(trk, spd).map(p => p.at);
+  for(const p of wms) p.style = 'mwinger'; for(const p of trk){ p.style = 'trickster'; delete p.sp; } for(const p of spd) p.style = 'speedster';   // (v355: a career saved with Wide runners, Tricksters and Speedsters in it)
   for(const p of mids) p.subRole = 'CM';                           // (...its playmakers central midfielders, as they were before v143)
   for(const p of bw) p.subRole = 'CM'; for(const p of cm) p.subRole = 'DM';   // (...its ball-winners CMs and its cover midfielders DMs, as in v143)
   M.mgMigrate(d);
-  return { wing: wing.map(p => p.style), gks: gks.map(p => p.style), sts: sts.map(p => p.style), same: wing.concat(gks, sts).every((p, i) => p.at === before[i].at && p.ovr === before[i].ovr), mids: mids.length, midsAM: mids.filter(p => p.subRole === 'AM').length,
+  const rated = p => p.ovr === Math.max(32, Math.min(97, M.cwOverall(p.role, M.mgStats(p), p.style)));
+  const moved = wing.concat(gks, sts).map((p, i) => p.ovr - before[i].ovr);
+  return { wing: wing.map(p => p.style), gks: gks.map(p => p.style), sts: sts.map(p => p.style), same: wing.concat(gks, sts).every((p, i) => p.at === before[i].at && rated(p)),
+    moved: Math.max(...moved.map(Math.abs)), wms: wms.map(p => p.style), trk: trk.map(p => p.style), spd: spd.map(p => p.style), trkSp: trk.map(p => p.sp),
+    same355: wms.concat(trk, spd).every((p, i) => p.at === at355[i] && rated(p)) && wms.every(p => p.subRole === 'WM') && trk.every(p => p.subRole === 'WNG') && spd.every(p => p.subRole === 'STK'), mids: mids.length, midsAM: mids.filter(p => p.subRole === 'AM').length,
     bw: bw.length, bwDM: bw.filter(p => p.subRole === 'DM').length, cm: cm.length, cmCM: cm.filter(p => p.subRole === 'CM').length,
-    leftover: all.filter(p => p.style === 'insidefwd' || p.style === 'onevone' || p.style === 'pressfwd').length }; });
+    leftover: all.filter(p => ['insidefwd', 'onevone', 'pressfwd', 'mwinger', 'trickster', 'speedster'].includes(p.style)).length }; });
 info('a career kept from before: its Inside forwards now ' + cr.wing.join(' ') + '; its Pressing forwards ' + cr.sts.join(' ') + '; its One-on-one keepers ' + cr.gks.join(' ') + '; ' + cr.midsAM + ' of its ' + cr.mids + ' playmakers AMs, ' + cr.bwDM + ' of ' + cr.bw + ' ball-winners DMs, ' + cr.cmCM + ' of ' + cr.cm + ' cover midfielders CMs');
 ok(cr.wing.length === 12 && cr.wing.every(s => WT.includes(s)) && cr.gks.every(s => ['allround', 'shotstopper', 'sweeperkeeper'].includes(s)) && cr.sts.length === 8 && cr.sts.every(s => ST.includes(s)) && cr.same && !cr.leftover,
-  'a career kept from before: every Inside forward the winger his stats fit best, every Pressing forward the striker, every One-on-one keeper the keeper -- yours, the clubs\', free, youth -- their attributes and ratings as they were');
+  'a career kept from before: every Inside forward the winger his stats fit best, every Pressing forward the striker, every One-on-one keeper the keeper -- yours, the clubs\', free, youth -- their attributes as they were, each rated by the style he\'s labelled (v355; the most any moved ' + cr.moved + ')');
+info('...its Wide runners now ' + cr.wms.join(' ') + '; its Tricksters ' + cr.trk.join(' ') + ' (ceilings ' + cr.trkSp.join(' ') + '); its Speedsters ' + cr.spd.join(' '));
+const WM4 = ['widemid', 'wideplaymaker', 'defwinger', 'crosser'];
+ok(cr.wms.length === 8 && cr.wms.every(s => WM4.includes(s)) && cr.trk.length === 8 && cr.trk.every(s => WT.includes(s)) && cr.spd.length === 8 && cr.spd.every(s => ST.includes(s)) && cr.same355 && cr.trkSp.every(v => v === 5),
+  'v355: a Wide runner kept from before is the wide midfielder his stats fit best, a Trickster the winger (his ceiling five stars, as it was), a Speedster the striker -- their attributes as they were, each rated by his new style');
 ok(cr.mids > 0 && cr.midsAM === cr.mids && cr.bwDM === cr.bw && cr.cmCM === cr.cm, 'and its playmakers attacking midfielders, its ball-winners holding ones, its cover midfielders central ones (' + cr.midsAM + '/' + cr.mids + ', ' + cr.bwDM + '/' + cr.bw + ', ' + cr.cmCM + '/' + cr.cm + ')');
 
 process.exitCode = rep.finish();

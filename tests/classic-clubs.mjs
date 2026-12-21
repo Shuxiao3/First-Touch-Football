@@ -33,10 +33,10 @@ const w = await K(`(()=>{ const bad=[]; let n=0;
     if(!W||!T||OUT_KEYS.some((x,i)=>W[x]!==T[i]||!(W[x]>=0&&W[x]<=5))) bad.push(k); }
   const pace=k=>OVR_STY[k].speed+'/'+OVR_STY[k].acceleration;
   const st={}; for(const x of ALL_STAT_KEYS) st[x]=clamp(ARCH.DEF[x]+(STYLES.stopper.d[x]||0),1,10); const at=v=>{ st.crossing=v; return cwOverallX('DEF',st,'stopper'); };
-  return { n, bad, wb:OVR_STY.wingback, st:OVR_STY.stopper, cv:OVR_STY.cover, dc:OVR_STY.deepcreator, gk:ovrStyleKey('GK','shotstopper'), pace:['stopper','speedster','target','paceywinger','anchor'].map(k=>k+' '+pace(k)).join(', '), cross:at(1)===at(10) }; })()`);
+  return { n, bad, wb:OVR_STY.wingback, st:OVR_STY.stopper, cv:OVR_STY.cover, dc:OVR_STY.deepcreator, gk:ovrStyleKey('GK','shotstopper'), pace:['stopper','advanced','target','paceywinger','anchor'].map(k=>k+' '+pace(k)).join(', '), cross:at(1)===at(10) }; })()`);
 info('a wing-back\'s weights: ' + JSON.stringify(w.wb));
-ok(w.n === 31 && !w.bad.length && w.gk === null, 'every outfield playstyle (' + w.n + ') rated on its own weights, as set on the sheet\'s Ratings page (v205), 0 to 5 a stat; a keeper by his line\'s' + (w.bad.length ? ': ' + w.bad.join(', ') : ''));
-ok(/stopper 2\/2/.test(w.pace) && /speedster 5\/5/.test(w.pace) && /target 3\/3/.test(w.pace), 'pace counts as the sheet has it: ' + w.pace + ' (speed/acceleration; v203 a stopper 3/2, a speedster 5/4, a target man 2/3; v202 6/5 for everyone)');
+ok(w.n === 41 && !w.bad.length && w.gk === null, 'every outfield playstyle (' + w.n + ') rated on its own weights, as set on the sheet\'s Ratings page (v205), 0 to 5 a stat; a keeper by his line\'s' + (w.bad.length ? ': ' + w.bad.join(', ') : ''));
+ok(/stopper 2\/2/.test(w.pace) && /advanced 5\/5/.test(w.pace) && /target 3\/3/.test(w.pace), 'pace counts as the sheet has it: ' + w.pace + ' (speed/acceleration; v355 an advanced forward 5/5; v203 a stopper 3/2, a speedster 5/4, a target man 2/3; v202 6/5 for everyone)');
 ok(w.wb.crossing === 5 && w.st.heading === 5 && w.st.tackle === 5 && w.dc.longPass === 5 && w.st.crossing === 0 && w.cv.crossing === 0 && w.cross === true,
   'what each is about counts most: a wing-back\'s crossing 5, a stopper\'s heading and tackling 5, a deep creator\'s long passing 5 -- and a stopper\'s and a cover centre-back\'s crossing not at all (0: a stopper crosses at 1 or 10 and rates the same)');
 const cal = await K(`(()=>{ let worst=0; for(const k in OVR_STY){ const S=STYLES[k], st={}; for(const x of ALL_STAT_KEYS) st[x]=clamp(ARCH[S.role][x]+(S.d[x]||0),1,10);

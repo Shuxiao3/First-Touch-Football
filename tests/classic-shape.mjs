@@ -19,7 +19,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, PA_HW, atkOf, posOf, own, holderOf, teamPlan, PLAN:()=>PLAN, mkPlanState, '
+patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, PA_HW, atkOf, posOf, own, holderOf, holderSpot, teamPlan, PLAN:()=>PLAN, mkPlanState, '
   + 'blockSpot, playEye:()=>playEye, ballEye:()=>ballEye, EXH, simNow:()=>simNow, gkHold:()=>gkHold, setStyle, get CPU_RUN(){ return CPU_RUN; }, '
   + 'reset:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; for(const t of ["G","R"]){ PLAN[t]=mkPlanState(); playEye[t].t=-9; ballEye[t].t=-9; } '
   + 'for(const c of [blockCache,endsCache,markCache,swarmCache]){ c.G=null; c.R=null; } for(const t of ["G","R"]){ Object.assign(pressSt[t],{until:-9,cd:-9,t:-1,on:false,swarm:-9,lastU:null}); transitionT[t]=0; } for(const q of players) q.runSeen=null; simNow+=0.5; }, '
@@ -216,6 +216,15 @@ const kw = await page.evaluate(() => new Promise(res => { const T = window.__T; 
     requestAnimationFrame(tick); })(); }));
 ok(kw.at18 === true && kw.t >= 1.8, `the computer's keeper gives his side a moment to set: still holding it at 1.8 s (he played it at ${kw.t} s)`);
 ok(kw.wu.length === 2 && kw.wu.every(u => u >= 40), `...and when he plays it both wingers are up past 40 m (${kw.wu.join(', ')} m out)`);
+
+// (v355) THE HALF-BACK: the holder, he drops in close to the centre-backs while the ball's in our half -- a step in front of
+// the deepest of them, not the gap an anchor leaves -- and plays as any holder once it's in theirs
+const hb = await page.evaluate(() => { const T = window.__T; T.reset(); window.__home('G', -20);
+  const atk = T.atkOf('G'), U = x => atk > 0 ? x : T.FW - x, h = T.holderOf('G'), was = h.style, deep = Math.min(...T.players().filter(q => q.team === 'G' && q.role === 'DEF').map(q => U(q.x)));
+  const at = (style, u) => { h.style = style; const B = { x: atk > 0 ? u : T.FW - u, y: T.YC }; return +((U(T.holderSpot(h, B, atk).x) - deep) / T.FW * 100).toFixed(1); };
+  const o = { ownHalf: [at('anchor', T.FW * 0.3), at('halfback', T.FW * 0.3)], theirHalf: [at('anchor', T.FW * 0.62), at('halfback', T.FW * 0.62)] }; h.style = was; return o; });
+ok(hb.ownHalf[1] < hb.ownHalf[0] - 3 && hb.ownHalf[1] >= 2 && hb.theirHalf[0] === hb.theirHalf[1],
+  `a half-back drops in close to the centre-backs while the ball's in our half (${hb.ownHalf[1]}% of the pitch in front of the deepest, an anchor ${hb.ownHalf[0]}%), and holds as any holder once it's in theirs (${hb.theirHalf.join(' / ')})`);
 
 process.exitCode = rep.finish();
 await browser.close();

@@ -40,7 +40,7 @@ const roll = await K(`(()=>{ const per={}, tally={}, fav={}; let men=0, over=0, 
   const share=s=>+(per[s].a/per[s].n).toFixed(2);
   return { men, over, wrong, same, CB:share('CB'), AM:share('AM'), STK:share('STK'), GK:share('GK'), presserWho:PERKS.presser.who.join(), foxWho:PERKS.fox.who.join(), rate, x:PERK_SET.x }; })()`);
 info('rolled: ' + JSON.stringify(roll));
-ok(roll.over === 0 && roll.wrong === 0 && roll.same === 34 * 50, 'a man rolls only perks his position can have, three at most, and the same ones every time (' + roll.men + ' men)');
+ok(roll.over === 0 && roll.wrong === 0 && roll.same === 44 * 50, 'a man rolls only perks his position can have, three at most, and the same ones every time (' + roll.men + ' men)');
 // (v354: rolled with no stats, so nothing he needs to meet; the odds are the sheet's times PERK_SET.x, 1.5, since most men miss some perks' needs)
 ok(roll.x === 1.5 && near(roll.CB, 0.82, 0.03) && near(roll.AM, 0.82, 0.03) && near(roll.STK, 0.85, 0.03) && roll.GK <= 0.2,
   'with twenty-six regular perks and no stats to meet, about eight in ten outfielders have one, keepers about one in six (Reliable, Doctor from Ibiza, Big game player): CB ' + roll.CB + ', AM ' + roll.AM + ', ST ' + roll.STK + ', GK ' + roll.GK + ' -- the sheet\'s odds times ' + roll.x);
