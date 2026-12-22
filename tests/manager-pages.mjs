@@ -4,7 +4,7 @@
 // the title. BUILDING its levels as rows, the next picked: what it'd open, UPGRADE and the bank against it, and no other
 // building's upgrade on it; CLUB four tiles (the bank, the fans, loyalty, global presence) with a line each, and what
 // moved the one picked; RECORDS the club's records and the season. GAMEPLAN: Team sheet and Tactics (v311; v285 Tactics
-// and Selection). TRAINING: its staff, no tabs (v285: the pitch's tab gone). SQUAD: Mood (a row a man, the unhappiest
+// and Selection). TRAINING: Coaches, Hire, Plan, One on one and Report (v367). SQUAD: Mood (a row a man, the unhappiest
 // first, the one picked in the card) and Contracts (the squad and their deals, RENEW in the card). The Stadium: Ground
 // (drawn from above, the level's parts), Tickets (the price, the crowd and the gate, five prices round it; no BACK TO
 // THE GOING RATE) and Sponsors (every place, who has it, the offers). NEWS, FIXTURES (and the League) and the Clubhouse's
@@ -81,7 +81,7 @@ ok(r.lv === 2 && r.budget === 600000 && u2.name === 'The cabin' && u2.done === '
   'UPGRADE with $1M: the cabin ($400K paid), its card BUILT, a tick on its row and the chip LEVEL 2; the next (The Clubhouse) $2M against $600K; the physio\'s plot open on the rail');
 await back();
 
-// --- GAMEPLAN (v274; v285 two tabs), TRAINING (v285: its staff, no tabs) AND THE SQUAD (v269) ---------------------------------
+// --- GAMEPLAN (v274; v285 two tabs), TRAINING (v367: five tabs) AND THE SQUAD (v269) ---------------------------------
 p = await rail('plan');
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { parts:['.shP .shPf .shField','.shP .shSdHd [data-mg="best8"]','.shP .shDock .shDockL'].map(q=>!!B.querySelector(q)).join(),
   seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), men:B.querySelectorAll('.shPf .shTile.pc').length }; })()`);
@@ -96,9 +96,9 @@ ok(r.head === 'INSTRUCTIONS' && r.seg === 'WITH BALL|WITHOUT' && r.tag === 'WITH
   'GAMEPLAN\'s TACTICS (v313 Instructions): the pitch with the nine as dots, whole (v322), INSTRUCTIONS down the right with which half it\'s for, no ✕ and no rail (v315-v321 a card over half the pitch, its lines\' rail in it); under the pitch WITH BALL or WITHOUT and SHAPE, WIDTH and STYLE (v315; QUICK SUBS there till v316) -- ' + JSON.stringify(r));
 await back();
 p = await rail('train');
-r = await K(`(()=>({ head:(document.querySelector('#bpBody .stfHead span')||{}).textContent||'', posts:document.querySelectorAll('#bpBody .coPost').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
-ok(/TRAINING/.test(p.title) && p.tabs === '' && /^YOUR STAFF · \d OF 5$/.test(r.head.trim()) && r.posts === 5 && !r.up,
-  'TRAINING (v285): its staff and no tabs (the pitch\'s tab gone; its level the clubhouse\'s) -- ' + r.head.trim() + ', a tile a post, no building to put up on it');
+r = await K(`(()=>({ rows:document.querySelectorAll('#bpBody .laRows .laRow').length, up:document.querySelectorAll('#bpBody [data-mg="up"]').length }))()`);
+ok(/TRAINING/.test(p.title) && p.tabs.toUpperCase() === 'COACHES,HIRE,PLAN,ONE ON ONE,REPORT' && r.rows === 5 && !r.up,
+  'TRAINING (v367): its five tabs, COACHES first, a row a post, no building to put up on it (its level the clubhouse\'s) -- ' + p.tabs);
 await back();
 p = await rail('squad');
 // (v366, the A7 page) MOOD: a row a man, the unhappiest first; nobody tapped, the dressing room beside them (what you can do
@@ -206,7 +206,7 @@ const bars = await K(`(()=>{ const out=[], la=[]; for(const id of ['club','train
   return { pages: out.join(','), la: la.join(','), after: document.getElementById('careerHub').classList.contains('barUp') }; })()`);
 ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,decor:bar,plan:-,news:-,fixtures:-' && !bars.after,
   'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting, Academy and Decorate, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
-ok(bars.la === 'club,squad,market,stadium', 'layout A\'s four pages (v353): the Clubhouse, the Squad, Transfers and the Stadium as wide as the career bar over them, 12 px in from each side (' + bars.la + ')');
+ok(bars.la === 'club,train,squad,market,stadium', 'layout A\'s five pages (v353; Training v367): the Clubhouse, Training, the Squad, Transfers and the Stadium as wide as the career bar over them, 12 px in from each side (' + bars.la + ')');
 const live = await K(`(()=>{ const d=CAREER.data, b0=d.budget; openBuilding('market'); d.budget=b0-123456; paintBuilding(); const t=document.getElementById('chBudget').textContent, want=money(Math.round(d.budget)); d.budget=b0; hideBldg(); renderHub(); return { t, want }; })()`);
 ok(live.t === live.want, 'the bar keeps up: money spent on a page is off the coin at once (' + live.t + ')');
 

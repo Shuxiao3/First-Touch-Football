@@ -76,14 +76,14 @@ ok(Object.entries(want).every(([k, v]) => r.N[k] === v) && !r.bad.length, 'what 
 // --- hiring and releasing ---------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.lv.train=1; d.lv.academy=1; d.staff=[]; d.budget=1e6; d.cand=null; staffCands(d);
   const mk=(k,rr)=>{ const c=coachSpec({id:(d.staffSeq=(d.staffSeq||0)+1),name:'Coach '+k+rr,k,r:rr,wage:staffWage(rr)}); d.cand.list.push(c); return c; };
-  const hires=STAFF_ORDER.map(k=>mgHireCoach(d,mk(k,4).id)), dup=mgHireCoach(d,mk('fin',3).id);
+  const hires=STAFF_ORDER.map(k=>mgHireCoach(d,mk(k,4).id)), old=coachOf(d,'fin'), b0=d.budget, nw=mk('fin',3), dup=mgHireCoach(d,nw.id), swap={ one:d.staff.filter(c=>c.k==='fin').length, his:coachOf(d,'fin').id===nw.id, paid:b0-d.budget, wage4:old.wage*4 };
   d.staff=d.staff.filter(c=>c.k!=='def'); const big=mgHireCoach(d,mk('def',7).id); d.budget=10; const poor=mgHireCoach(d,mk('def',4).id); d.budget=1e6;
   d.lv.academy=0; const y0=mgHireCoach(d,mk('youth',4).id); d.lv.academy=1; const y1=mgHireCoach(d,mk('youth',4).id);
-  return { hires, dup, big, poor, y0, y1, kinds:d.staff.map(c=>c.k).join(','), cap1:staffCap(d), news:d.news[0].t }; })()`);
+  return { hires, dup, swap, big, poor, y0, y1, kinds:d.staff.map(c=>c.k).join(','), cap1:staffCap(d), news:d.news[0].t }; })()`);
 info('hiring: ' + JSON.stringify(r));
-ok(r.hires.every(e => e === null) && /You have a finishing coach: release him first/.test(r.dup) && /won’t come to Division 2/.test(r.big) && /Not enough budget/.test(r.poor),
-  'all five posts from the start, a level-1 training pitch or not; one in each ("' + r.dup + '"); the best won\'t come to Division 2 (above ' + r.cap1 + '); four weeks\' wages in the budget');
-ok(/needs the academy/.test(r.y0) && r.y1 === null && r.kinds === 'fit,tec,fin,gk,youth' && /joins Coach Town as youth coach/.test(r.news), 'the youth coach with the academy; the hired man makes the news (' + r.news + ')');
+ok(r.hires.every(e => e === null) && r.dup === null && r.swap.one === 1 && r.swap.his && r.swap.paid === r.swap.wage4 && /won’t come to Division 2/.test(r.big) && /Not enough budget/.test(r.poor),
+  'all five posts from the start, a level-1 training pitch or not; one in each, and a new man takes the old one\'s place, four weeks\' wages paid to him (v367: ' + r.swap.paid + '; "release him first" before); the best won\'t come to Division 2 (above ' + r.cap1 + '); four weeks\' wages in the budget');
+ok(/needs the academy/.test(r.y0) && r.y1 === null && r.kinds === 'fit,tec,gk,fin,youth' && /joins Coach Town as youth coach/.test(r.news), 'the youth coach with the academy; the hired man makes the news (' + r.news + ')');
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d).wageWk, pw=d.roster.reduce((a,p)=>a+(p.wage||0),0), sw=d.staff.reduce((a,c)=>a+c.wage,0);
   const c=d.staff.find(x=>x.k==='fit'), b0=d.budget, e=mgReleaseCoach(d,c.id); return { bill:f===pw+sw, sw, e, paid:b0-d.budget, wage4:c.wage*4, left:d.staff.length, news:d.news[0].t }; })()`);
 ok(r.bill && r.sw > 0 && r.e === null && r.paid === r.wage4 && r.left === 4 && /leaves Coach Town/.test(r.news), 'their wages go on the bill (' + r.sw + ' a week); releasing one pays four weeks (' + r.paid + ')');
@@ -140,29 +140,26 @@ await K(`(()=>{ const d=CAREER.data; d.lv.train=2; d.lv.academy=1; d.staff=[]; d
   c.r=5; delete c.up; delete c.dn; coachSpec(c); c.name='Bartholomew Featherstonehaugh'; window.FIN=c.id; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="train"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
-// (v285: TRAINING is its staff, no tabs -- the Pitch tab gone; v274-v284 Staff its second tab, v269 its fourth, v263-v268 its own button on the rail)
-const stf = { title: await page.textContent('#bpTitle'), tabs: await page.$$eval('#bpTabs .bpTab', ns => ns.length) };
-const posts = () => page.evaluate(() => ({ hint: document.querySelector('#bpBody .stfHead span').textContent.trim(), vac: document.querySelectorAll('#bpBody .coPost.vac').length, tiles: [...document.querySelectorAll('#bpBody .coPost')].map(e => e.querySelector('.clLbl').textContent + ':' + e.querySelector('b').textContent).join(' '), rows: document.querySelectorAll('#bpBody .coRow').length }));   // (v174: the posts as tiles, the men to hire as rows)
-const s0 = await posts();
-const fin = await K('FIN');
-await page.evaluate(id => document.querySelector(`#bpBody .mgRow[data-cid="${id}"]`).click(), fin); await page.waitForTimeout(120);
-const cardTxt = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
-await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(150);
-r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k }; })()`);
-const s1 = await posts();
-info('the Staff tab: ' + JSON.stringify({ s0, card: cardTxt.split('\n').join(' / '), s1 }));
-ok(tabs.join() === '' && /TRAINING/.test(stf.title) && stf.tabs === 0 && s0.hint === 'YOUR STAFF · 0 OF 5' && s0.vac === 5 && s0.tiles === 'FIT:VACANT TEC:VACANT FIN:VACANT DEF:VACANT GK:VACANT' && s0.rows === 10 && /Finishing coach/.test(cardTxt) && /Rating\s+5\.0/.test(cardTxt) && /WHAT HE TRAINS/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE/.test(cardTxt)
-   && r.n === 1 && r.k === 'fin' && s1.hint === 'YOUR STAFF · 1 OF 5' && s1.vac === 4 && /FIN:FEATHERSTONEHAUGH/.test(s1.tiles) && s1.rows === 9,
-  'the staff (v285: TRAINING\'s page itself, no tabs; v274-v284 its second tab, after Pitch): ' + s0.hint + ', a tile a post (VACANT till filled), the ten men to hire a row each; a man\'s card says what he trains (v285: WHAT HE TRAINS, each of his six a word, POOR to GREAT; GOOD AT and POOR AT before); HIRE, and the post is his (' + s1.hint + ': ' + s1.tiles + ')');
-// (v265) NEW MEN NOW under the men to hire: its fee on it, when the next come over it; tapped, new men and the fee paid
-// (v270: REFRESH LIST its name, a circular arrow on it)
-const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .stfAnew[data-mg="canew"]'), n = document.querySelector('#bpBody .stfNext span'), r = b && b.getBoundingClientRect();
-  return { b: b ? b.textContent.trim() : '', ic: (b && b.querySelector('.hic') || {}).dataset?.ic || '', svg: !!(b && b.querySelector('.hic svg path')), off: !!(b && b.disabled), next: n ? n.textContent.trim() : '', on: !!r && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 28, ids: [...document.querySelectorAll('#bpBody .coRow')].map(e => e.dataset.cid).join() }; });
-const nb0 = await nb(), bud0 = await K('CAREER.data.budget'); await page.click('#bpBody .stfAnew[data-mg="canew"]'); await page.waitForTimeout(150); const nb1 = await nb(), bud1 = await K('CAREER.data.budget'), fee = await K('staffFee(CAREER.data)');
-info('REFRESH LIST on the Staff tab: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
-ok(/^REFRESH LIST · \$\d/.test(nb0.b) && nb0.ic === 'refresh' && nb0.svg && !nb0.off && nb0.on && /NEXT IN [1-6] WKS?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && /NEXT IN 6 WKS/.test(nb1.next),
-  'the Staff tab: REFRESH LIST with its fee and a circular arrow (' + nb0.b + '), the next men\'s week over the list (' + nb0.next + '); tapped, new men to hire, the fee paid, and six weeks to the next (' + nb1.next + ')');
-ok(nb1.b === 'REFRESH LIST · AGAIN IN 3 WKS' && nb1.off && nb1.on, 'and then it waits (v268): ' + nb1.b + ', not to be tapped till then');
+// (v367: TRAINING's five tabs, layout A -- COACHES, HIRE, PLAN, ONE ON ONE, REPORT; v285-v366 its staff alone, tiles and rows)
+const title = await page.textContent('#bpTitle'), txt = q => page.$$eval(q, ns => ns.map(n => n.innerText.replace(/\s*\n\s*/g, ' / ').trim()));
+const c0 = await txt('#bpBody .laRows .laRow');
+await page.click('#bpBody .laRow[data-a="hire"][data-v="fin"]'); await page.waitForTimeout(150);   // (an empty post: to HIRE, its men only)
+const onFin = await txt('#bpBody .laRows .laRow'); await page.click('#bpBody .laChip[data-a="hf"][data-v=""]'); await page.waitForTimeout(120); const all = await txt('#bpBody .laRows .laRow'), fin = await K('FIN');
+await page.evaluate(id => document.querySelector(`#bpBody .laRow[data-a="hi"][data-v="${id}"]`).click(), fin); await page.waitForTimeout(120);
+const cardTxt = await page.innerText('#bpBody .laCard.tr').catch(() => ''); await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(200);
+r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k, tab:curTab.train }; })()`); const c1 = await txt('#bpBody .laRows .laRow');
+info('TRAINING: ' + JSON.stringify({ tabs, c0, onFin, all: all.length, card: cardTxt.split('\n').join(' / '), c1 }));
+ok(tabs.join().toUpperCase() === 'COACHES,HIRE,PLAN,ONE ON ONE,REPORT' && /TRAINING/.test(title) && c0.length === 5 && c0.every(t => /Vacant/.test(t) && /HIRE$/.test(t)) && onFin.length === 2 && onFin.every(t => /^FIN/.test(t)) && all.length === 10
+   && /Finishing coach/.test(cardTxt) && /5\.0/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE · \$/.test(cardTxt) && r.n === 1 && r.k === 'fin' && r.tab === 'Coaches' && c1.filter(t => /Vacant/.test(t)).length === 4 && /Featherstonehaugh/.test(c1[2]),
+  'TRAINING (v367): five tabs; COACHES a row a post (Vacant and HIRE till filled), HIRE the ten men, by post too; a man\'s card says what he trains, a word each of his six; HIRE, and the post is his');
+// NEW MEN NOW (v265): its fee on it; tapped, new men and the fee paid, and then it waits (v268)
+await page.click('#bldgPanel .bpTab[data-tab="Hire"]'); await page.waitForTimeout(150);
+const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .trNew[data-mg="canew"]'), n = document.querySelector('#bpBody .laRightT'), r = b && b.getBoundingClientRect();
+  return { b: b ? b.textContent.trim() : '', ic: (b && b.querySelector('.hic') || {}).dataset?.ic || '', off: !!(b && b.disabled), next: n ? n.textContent.trim() : '', on: !!r && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 28, ids: [...document.querySelectorAll('#bpBody .laRow[data-a="hi"]')].map(e => e.dataset.v).join() }; });
+const nb0 = await nb(), bud0 = await K('CAREER.data.budget'); await page.click('#bpBody .trNew'); await page.waitForTimeout(150); const nb1 = await nb(), bud1 = await K('CAREER.data.budget'), fee = await K('staffFee(CAREER.data)');
+info('new men now: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
+ok(/^\$\d/.test(nb0.b) && nb0.ic === 'refresh' && !nb0.off && nb0.on && /^New in [1-6] weeks?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && nb1.next === 'New in 6 weeks' && nb1.b === '3 WKS' && nb1.off,
+  'HIRE\'s new men now: its fee and a circular arrow (' + nb0.b + '), beside when the next come (' + nb0.next + '); tapped, new men, the fee paid, six weeks to the next, and not again for three weeks');
 await K('(()=>{ delete CAREER.data.cpw; return 1; })()');   // (the agency free again for what follows)
 
 // ...and on a phone: the tab bar, a coach's card, a man's card with his FOCUS, all fit, nothing long on them
@@ -171,11 +168,12 @@ const fit = () => page.evaluate(() => { const P = document.querySelector('.mgPan
   return { fits: !!P && P.scrollHeight <= P.clientHeight + 1 && P.scrollWidth <= P.clientWidth + 1, tabs: !!T && T.scrollWidth <= T.clientWidth + 1,
     long: c ? [...c.querySelectorAll('.mgHint')].concat([...c.querySelectorAll('*')].filter(e => !e.closest('.mgCardHead') && !e.children.length && e.textContent.trim().length > 32)).map(e => e.textContent.trim().slice(0, 40)) : ['no card'],
     cut: c ? [...c.querySelectorAll('.mgFact b, .coChips b')].filter(b => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > c.getBoundingClientRect().right + 1).map(b => b.textContent) : [] }; });
-const sid = await K('(MGUI.csel=null, CAREER.data.staff[0].id)');
-await page.evaluate(id => document.querySelector(`#bpBody [data-mg="csel"][data-cid="${id}"]`).click(), sid); await page.waitForTimeout(150);   // (v174: his post's tile)
-const f1 = await fit(), rel = await page.textContent('#bpBody [data-mg="cfire"]').catch(() => '');
+await page.click('#bldgPanel .bpTab[data-tab="Coaches"]'); await page.waitForTimeout(150);
+const f1 = await page.evaluate(() => { const c = document.querySelector('#bpBody .laCard.tr'), T = document.getElementById('bpTabs'); return { fits: c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1, tabs: T.scrollWidth <= T.clientWidth + 1 }; }), rel = await page.textContent('#bpBody [data-mg="cfire"]').catch(() => '');
 info('640x360, a coach\'s card: ' + JSON.stringify(f1));
-ok(f1.fits && f1.tabs && !f1.long.length && !f1.cut.length && /RELEASE \(\$[\d,]+\)/.test(rel), '640x360: the tab bar fits (Training\'s four, v269), and a coach\'s card with what he\'s good and poor at, and RELEASE (' + rel + '), nothing long or cut on it');
+ok(f1.fits && f1.tabs && /^LET GO · \$[\d,]+$/.test(rel), '640x360: the five tabs fit, and a coach\'s card with what he trains, his kind, his perk and LET GO (' + rel + ')');
+await page.click('#bpBody [data-mg="cfire"]'); await page.waitForTimeout(120); const q1 = await page.textContent('#confirmModal .cfQ'); await page.click('#confirmModal [data-cf="yes"]'); await page.waitForTimeout(150);
+ok(/^Let Bartholomew Featherstonehaugh go\?$/.test(q1) && await K('CAREER.data.staff.length') === 0, 'LET GO asks first (' + q1 + '), and he\'s gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the academy's COACH tab: the youth coach's post and the two men for it, what each is good and poor at (fields)
 await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; mgSave(d); renderHub(); return 1; })()`);

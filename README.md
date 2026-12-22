@@ -671,6 +671,28 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **TRAINING, BUILT OUT (v367).** Five tabs: COACHES, HIRE, PLAN, ONE ON ONE and REPORT.
+  - **The week's plan.** Five days, Monday to Friday, the same every week till you change it. LIGHT, BALANCED, HARD and BIG
+    GAME set all five; tap a day to change just that one. Each day gives something and takes something:
+    - Technical, Finishing, Defending and Fitness bring that side of the game on, more so with a good coach. A side with
+      no day on it comes on a third slower. Fitness days cost the legs, bring moods down and hurt men now and then.
+    - A Day off or a Team day gives the legs back and lifts moods. A Team day costs money ($1,500 in Division 2).
+    - A Match plan day puts 2% on every stat in your next game, 4% for two days. It shows beside his stats like his mood.
+    - The chart is your nine's fitness each morning up to Saturday, on the plan as it stands. The card says how fast each
+      side comes on, injuries, moods, the cost, and who likes the week or doesn't. BALANCED is about how it was before.
+  - **Coaches with characters.** Eight kinds, each good for something and bad for something: Taskmaster, Father figure,
+    Youth man, Old hand, Perfectionist, Hothead, Club man, Climber. The coaches you already have get one too. Replacing a
+    coach or letting one go asks first.
+  - **One on ones.** A coach takes one man, two from a rating of 4.0, three from 7.0. The man works on one or two of the
+    coach's stats, and they come on about twice as fast. Or, if the coach has a perk to teach and the man's stats are up to
+    it, he learns the perk: twelve weeks, then he has it or he hasn't. The chance goes by the coach, how hard the man
+    works, his age and his mood. Skill moves can't be taught.
+  - **The report.** Every third week, how every man has come on: his rating, the change, his season as a line. Beside it,
+    where the squad's change came from: each coach, posts with no coach, games, low moods, age. Tap a man for the stats
+    that moved and why, or a coach for what he's added and to whom.
+  - **Decisions at training.** Now and then on a Monday, never two within three weeks, something happens: two men square up,
+    a man's late again, a coach and a man clash, a youngster's flying, another club wants your coach. Four answers, each
+    with who it lifts and who it hurts, the team's mood with them. It waits till you pick one.
 - **NEW STADIUM, SQUAD AND CLUBHOUSE PAGES (v366).** Laid out like Transfers: the list or the picture on the left, and
   beside it a summary until you tap something, then that thing with an arrow back.
   - **Stadium.** GROUND is the ground from above, each stand with its seats, what can be built dashed with its price, what
@@ -5133,6 +5155,28 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v367: Training.**
+  - Rules: TRAINING (v367), before INJURIES. The plan: d.plan (five keys of PLAN_DAY; null is PLAN_SET.bal), planPass spends
+    the days as mgForward passes them (legDay on every man's cond; d.pw, d.shp), planWeek adds the week up each Monday
+    (moods, d.pinj, d.pa the days a field had since the last devTick). planCast is the forecast, by legDay itself, so
+    it's what happens. A cup Wednesday takes that day's place. planMul(d,field): PLAN_BON by days, more with a better coach.
+  - The match plan: planLift(d) = 2% a day, two at most; planStats adds his own stat x that (never the mood's part of it,
+    so a match and the card agree: bstOf's "Match plan"), and it's gone after the game.
+  - Coaches: coachMind gives c.ty (CO_TYPES) and c.pk (CO_PERKS or null) by a hash of his id and name, so an old save's coach
+    is the same man every load. coGrow(c,p) his growth for a man; c.hp (-2 to 2) how he's getting on, fading; c.cw a Climber's
+    weeks. staffWeek is their Monday.
+  - One on ones: c.o1 = [{pid, ks, w, g, pk, pw}]; o1Gain picks a new man's two stats; o1Mul 1.7 + 0.2 x rating; o1Learn
+    needs perkWhy null (his field, room for it, PERK_NEED); o1Odds 20 to 90; learned perks are p.pkl, read by careerPerks.
+  - The report: devTick keeps where each point came from (L.k), devLog shares a man's change over games, coaches, mood and
+    age, repMan and repClose file it in d.rep (REP_N 8 a man; a coach's c.ad, c.at). repWk is the week as the top bar has it.
+  - Moments: MOM_CAN (one maker a kind), momWeek rolls on a Monday, d.mom waits in the save, momView builds the four answers,
+    momDo does one. #trainModal shows them, before the papers.
+  - Pages: "---- TRAINING ----" (trCoaches, trHire, trPlan, trO1..., trReport); buttons are data-mg="tr" data-a data-v, done by
+    trDo; MGUI.tr holds what's open. mgStaffTab still draws the academy's coach.
+  - A save is about 8 KB bigger (manager-dev's limit 670 KB).
+  - Tests: manager-training (new: the plan's trades and forecast, the match plan, the kinds, spots, a perk taught, the
+    report's sums, the five tabs tapped, every card at three sizes, all five moments); tests' open({moments}) and
+    pileAside hold the moments back unless asked for. manager-staff, manager-pages, manager-career and manager-dev to the new pages.
 - **v366: the A7 mockups of Stadium, Squad and Clubhouse in the game.**
   - Shared: .a7Pg (list, card), a7Card, a7Back(field), a7Sec, .a7Hd/.a7Nm/.a7Bg (a man's head), laShrink with laOver(e)
     (a name with a .hic mark is measured by its text, not scrollWidth). MGUI: gSt, tkSt, spSel, spO, sqSub, sqSay, sqMode,
