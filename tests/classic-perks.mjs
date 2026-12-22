@@ -246,8 +246,8 @@ ok(v7.screamer.with > v7.screamer.plain && near(v7.screamer.lossCut, 0.35, 0.02)
 ok(v7.finesse.name === 'Finesse' && v7.finesse.newName === 'Screamer' && v7.finesse.curve >= 1, 'Finesse is what Screamer was (a long shot\'s curl, Curve +1.5); Screamer is the new one');
 ok(v7.mig.mig === v7.mig.fresh && v7.mig.kept && v7.mig.star === 'finesse', 'a career man\'s perks from an older save are rolled again with his stats (' + (v7.mig.mig || 'none') + '), then kept; Le CutInside, given it on the sheet, Finesse');
 ok(v7.mig.low === 0 && v7.mig.high === v7.mig.free && v7.mig.pkAt, 'his stats all 1, no perk that needs one; all 9.5, every perk his seed gives (' + (v7.mig.high || 'none') + '): rolled again when his stats change');
-ok(v7.post.sideNear === 'near' && v7.post.sideFar === 'far' && v7.post.near === 0.8 && v7.post.farLow === 1.2 && v7.post.farHigh === 1 && v7.post.long === 1 && v7.post.middle === 1,
-  'near post 20% less spray, far post along the ground 20% more (a high one as it was); from outside the box or the middle, as it was');
+ok(v7.post.sideNear === 'near' && v7.post.sideFar === 'far' && v7.post.near === 1.1 && v7.post.farLow === 1.2 && v7.post.farHigh === 1 && v7.post.long === 1 && v7.post.middle === 1,
+  'near post 10% more spray (v369: it was a fifth less), far post along the ground 20% more (a high one as it was); from outside the box or the middle, as it was');
 // --- QUICKSHOT, RELIABLE, MAESTRO'S TOUCH, AND THE CARDS ----------------------------------------------------------------
 const qs = await K(`(()=>{ const c=controlled, keep=c.pk; const t0=0.57; c.pk=['quickshot'];
   const fill=hasPk(c,'quickshot')?t0/(1+PERKS.quickshot.p.charge/100):t0; c.pk=keep; return {fill:+fill.toFixed(3)}; })()`);

@@ -7254,12 +7254,16 @@
   //   the speed of the flick sets the power, and how far the path BOWS off that line sets the spin
   //   -- the ball bows out the same way and curls back onto the spot.
   // bow (sagitta / length): a quarter of the full-spin bow is a dead zone (a thumb's natural arc), full spin at the swipeBow dial
+  const SWIPE_OVER=1.15, SWIPE_WIDE=0.7;
   // where on their goal line a screen direction points from the shooter, undoing the camera's perspective
   // at the shooter's depth (the far side of the pitch is squashed: a corner 19 deg away is ~9 deg up the screen)
   function swipeAim(dx,dy){
     const p=controlled, atk=atkOf(p.team), u=screenDirToPitch(dx,dy,p.y);
     const ty=p.y+u.y/(atk*u.x)*Math.abs((atk>0?FW:0)-p.x);
-    return clamp((ty-YC)/(GOAL_W/2-14),-1,1);                       // past a post -> that corner
+    const a=(ty-YC)/(GOAL_W/2-14), near=Math.abs(p.y-YC)>=POST_SIDE&&a*(p.y-YC)>0, m=Math.abs(a);
+    // past a post -> that corner. (v369: but at the near post only SWIPE_OVER past it: from there on it goes where he
+    // swiped it, SWIPE_WIDE of the way, and onto the post or wide -- before, no swipe at the near post could be too wide)
+    return Math.sign(a)*(near&&m>SWIPE_OVER?Math.min(1.5,1+(m-SWIPE_OVER)*SWIPE_WIDE):Math.min(1,m));
   }
   // a direction on the screen as a direction on the pitch, at depth y
   // (given x too, it allows for the lines into the distance closing in: away from the middle of the screen, a way up the
@@ -11513,7 +11517,7 @@
       const T=dc/sp;                                                    // flight time to this corner
       let qK=1, cover=0, kpToC=0, react=0;
       if(kp){
-        react = Math.max(0, 0.40-0.34*reflexOf(kp));                    // reaction gap before he can move
+        react = gkReact(kp,sx,sy,tyc,gx);                               // reaction gap before he can move
         cover = reachOf(kp) + divingOf(kp) + keeperSpdOf(kp)*Math.max(0,T-react);  // distance he can get across in time
         kpToC = Math.hypot(gx-kp.x, tyc-kp.y);                          // his distance to the corner
         qK = clamp(0.5 + (kpToC-cover)/80, 0, 1);                       // >0 margin past his reach -> open
@@ -11542,6 +11546,7 @@
     if(!(manual&&aimed)){
       const ev=evalShotCorners(p, atkSide, charge);   // per-corner quality model (shared with the DBG overlay)
       ty = ev[ev.pick].ty;                            // aim the higher-quality corner (top on no keeper / tie)
+      if(!manual){ const G=goalGap(ball.x,ball.y,gx,ev.kp,ev.sp); if(G.w>=OPEN_W){ ty=clamp(G.y,YC-GOAL_W/2+14,YC+GOAL_W/2-14); aiCurl=0; } }   // (v369: AN OPEN GOAL -- see goalGap)
     }
     const postTy=ty;                                  // (v237: the post it's going for, before any curl's aim inside -- postK)
 
@@ -11634,11 +11639,17 @@
   const VOL_DEV=0.12, VOL_PACE=0.25, VOL_ACROSS=0.75, VOL_ROLL=[60,320], VOL_SNATCH=0.45, MISS_OVER=0.55, MISS_POW=4, MISS_UP=90, MISS_WIDE=70;   // (VOL_ROLL: px/s it comes across him at -- from a walking-pace roll to a firm 15 m/s ball, all of VOL_ACROSS)
   function volleyHard(p,ux,uy){ const o=oneTouchDifficulty(p), rx=ball.vx-p.vx, ry=ball.vy-p.vy, rl=Math.hypot(rx,ry)||1;
     return clamp(o.d+VOL_ACROSS*Math.abs(rx*uy-ry*ux)/rl*clamp((rl-VOL_ROLL[0])/(VOL_ROLL[1]-VOL_ROLL[0]),0,1),0,1); }
-  // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a fifth less,
-  // and a shot along the ground (its height never above a third of the goal's) at the far post a fifth more. From the
-  // middle, or from outside the box, as it was.
-  const POST_NEAR=0.8, POST_FAR=1.2, POST_SIDE=GOAL_W/2*0.25;
+  // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a tenth more
+  // (v369: before, a fifth less -- it hardly ever missed), and a shot along the ground (its height never above a third of
+  // the goal's) at the far post a fifth more. From the middle, or from outside the box, as it was.
+  const POST_NEAR=1.1, POST_FAR=1.2, POST_SIDE=GOAL_W/2*0.25;
   function postSide(ty){ const off=ball.y-YC; if(Math.abs(off)<POST_SIDE||Math.abs(ty-YC)<30) return null; return Math.sign(ty-YC)===Math.sign(off)?'near':'far'; }
+  // (v369) HIS NEAR POST'S HIS: a keeper's on the move sooner for a shot at the near post from in there (GK_NEAR of the
+  // time it takes him to react), since that's the one he's standing for.
+  const GK_NEAR=0.8;
+  const atNear=(x,y,ty,gx)=>Math.hypot(gx-x,YC-y)<=330&&Math.abs(y-YC)>=POST_SIDE&&Math.abs(ty-YC)>=30&&(ty-YC)*(y-YC)>0;
+  const gkReact=(kp,x,y,ty,gx)=>(0.40-0.34*reflexOf(kp))*(atNear(x,y,ty,gx)?GK_NEAR:1);
+  const shotY=gx=>ball.y+ball.vy*Math.max(0,(gx-ball.x)/(Math.abs(ball.vx)>1?ball.vx:1e9));   // (where the ball's line crosses theirs)
   function postK(ty,charge,distG,longShot){ if(longShot) return 1; const s=postSide(ty); if(!s) return 1; if(s==='near') return POST_NEAR;
     const vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600)); return vz*vz/(2*520)<=GOAL_H/3?POST_FAR:1; }
   const SWIPE_SPIN_T=1.1;               // how long a swiped shot keeps bending (s) -- as long as a held K+Up/Down can
@@ -12107,6 +12118,7 @@
     for(let i=0;i<solids.length;i++)for(let j=i+1;j<solids.length;j++){
       const a=solids[i],b=solids[j];
       let d=dist(a,b); const min=a.r+b.r+2;
+      if((a.isGK&&gkBeatNow(a,b))||(b.isGK&&gkBeatNow(b,a))) continue;   // (v369: round the keeper, who's down)
       if((a.slideBeatBy===b||b.slideBeatBy===a)&&((a.slideBeatBy===b?a:b).state==='slide'||(a.slideBeatBy===b?a:b).state==='getup')) continue;   // (v276: a slide his ball pop went over -- he skips over the man down)
       // A KEEPER COMING FOR A CROSS, AND ONE OF HIS OWN IN HIS WAY (v87): the man's shoved aside -- off the line of his run,
       // to whichever side of it he's on -- not on ahead of him; and a touch before the keeper's on him (he's calling)
@@ -13383,7 +13395,7 @@
   function obRoom(nd){ return 0.55+0.45*clamp((nd-35)/200,0,1); }
   // how soon opponent o can be within r of (x,y): a beat to react (still going the way he was), then flat out
   function obOppT(o,x,y,r){
-    const k=o.team&&keepers.includes(o), rt=k?0.2:0.16, ox=o.x+(o.vx||0)*rt, oy=o.y+(o.vy||0)*rt;
+    const k=o.team&&keepers.includes(o), rt=k?(o.rush?0.02:0.2):0.16, ox=o.x+(o.vx||0)*rt, oy=o.y+(o.vy||0)*rt;
     return rt+Math.max(0,Math.hypot(x-ox,y-oy)-r)/(k?keeperSpdOf(o)*1.6:sprintSpeedOf(o)*0.95);
   }
   // the nearest of `opps` to (x,y) once t seconds have gone (each closing on it after a beat; a second at most, or
@@ -13763,7 +13775,7 @@
     const H=230, a0=C.atk>0?0:Math.PI, drib=statLerp(statOf(p,'dribbling',P.dribbling.val),-0.06,0.06);
     // their keeper doesn't come out to a man on the ball beyond a few yards off his line (see keeperUpdate): only a
     // run right in on him meets him
-    const kR=C.kp?reachOf(C.kp)+20:0, kpIn=(x,y)=>C.kp&&Math.abs(x-C.gx)<140+kR&&Math.abs(y-YC)<GOAL_W/2+kR;
+    const kR=C.kp?reachOf(C.kp)+20:0, kpIn=(x,y)=>C.kp&&(C.kp.rush||Math.abs(x-C.gx)<140+kR&&Math.abs(y-YC)<GOAL_W/2+kR);   // (v369: or he's out at him)
     // ATTACKING THE SPACE: with room in front of him (nobody within ~6 m in the 120 degrees ahead, all of it at 14 m), a
     // run at them is worth more than the ground it gains -- it draws a man out to meet him and opens a ball for someone
     // else, which nothing here models -- so a run forward is credited for the room there is. Any run costs a little
@@ -14020,12 +14032,69 @@
   // round and back. (Before, the computer's shots came almost all from runs in behind; from the edge it hardly tried.)
   const LS_URGE=0.7, LS_MIN=0.02, LS_K=0.5;
   const lsKeen=(p,C)=>clamp((C.urge-LS_URGE)/(1-LS_URGE),0,1)*clamp((statOf(p,'longShots',P.longShots.val)-5.5)/4.5,0,1);
+  // AN OPEN GOAL (v369). OB_XG is a keeper's who's where he should be: from inside 8 m it's next to nothing, since he's out
+  // at your feet. With him beaten -- rounded, on the turf, stranded, or on the wrong side as the ball comes across -- it
+  // still said so, and a man with nothing in front of him but the net squared it. goalGap: the widest stretch of their
+  // goal the keeper can't get to from here, as he stands: for points along the line, could he be on the shot's way before
+  // it's by (his reaction, then his feet and his dive), or is he in it already? -> w, its share of the goal; y, the middle
+  // of it; a, half the angle it opens. OPEN_W of the goal or more and it's an open goal: how likely it is to go in is only
+  // whether he can hit that (his spray, shootAt's, against a) and whether anyone else is in the way.
+  const OPEN_W=0.55;
+  function goalGap(x,y,gx,kp,sp){
+    const n=15, H=GOAL_W/2-11, L=[]; let ok=[], best=null;
+    const down=!kp||kp.groundT>0||kp.diveT>0||gkHold===kp, gT=kp&&kp.groundT>0?kp.groundT:0, near=kp?Math.hypot(kp.x-x,kp.y-y)<SPREAD_RANGE:false;
+    const R=kp?(down?kp.r:reachOf(kp)+(near?SPREAD_DIVE*divingOf(kp)*0.7:0))+ball.r:0, vk=kp?keeperSpdOf(kp)*1.1+divingOf(kp)*0.9:0;
+    for(let i=0;i<n;i++){ const ty=YC-H+2*H*i/(n-1), dx=gx-x, dy=ty-y, D=Math.hypot(dx,dy)||1, ux=dx/D, uy=dy/D; let free=true;
+      if(kp){ const rt=gkReact(kp,x,y,ty,gx)+gT, al=clamp((kp.x-x)*ux+(kp.y-y)*uy,0,D);
+        for(let j=0;j<5&&free;j++){ const s=al+(D-al)*j/4, t=s/sp; if(Math.hypot(kp.x-x-ux*s,kp.y-y-uy*s)<R+vk*Math.max(0,t-rt)) free=false; } }
+      L.push(ty); ok.push(free); }
+    for(let i=0;i<n;i++) if(ok[i]){ let j=i; while(j+1<n&&ok[j+1]) j++; if(!best||j-i>best.j-best.i) best={i,j}; i=j; }
+    if(!best) return {w:0, y:YC, a:0};
+    const y0=L[best.i]-(best.i?0:3), y1=L[best.j]+(best.j<n-1?0:3), a0=Math.atan2(y0-y,Math.abs(gx-x)), a1=Math.atan2(y1-y,Math.abs(gx-x));
+    return {w:(best.j-best.i+1)/n, y:YC+(Math.abs(gx-x)*Math.tan((a0+a1)/2)+y-YC), a:(a1-a0)/2};
+  }
+  function gapOdds(p,G,ch){ const e=clamp(shotAccOf(p)*(1-poiseLoss(p,'final')*0.25)*cpu(p).shot,0,1), dv=(1-e)*(0.05+0.13*ch); return clamp(G.a/Math.max(0.01,dv),0,1); }
+  // ROUND THE KEEPER (v369): he's come out at him, a few strides off, nobody else about -- he runs at him, cuts past him to
+  // the side there's more room (toward the middle of the goal as it opens up, away from the line), and rolls it in. The
+  // odds are his Dribbling and Ball control against the keeper's (gkFeetOdds'), better with the keeper flying at him and
+  // his skill stars, worse from a standing start; what it's worth is the goal from there with nobody in it.
+  const ROUND={d:[1.8,6.5], fly:10, base:0.44, k:0.045, rush:0.1, star:0.015, still:0.25, v:0.88, start:4.6, cut:0.34};
+  function obRoundOpt(p,C){
+    const kp=C.kp; if(!kp||ball.ownedBy!==p||ball.z>10||p.role==='DEF'||kp.diveT>0||kp.groundT>0||kp.spreadT>0||kp.mode==='hold'||!kp.rush&&p.ob&&simNow<p.ob.look) return null;
+    const d=dist(p,kp)/MK, dG=C.atk*(C.gx-p.x)/MK, kOut=Math.abs(kp.x-C.gx)/MK; if(d<ROUND.d[0]||d>(kp.rush?ROUND.fly:ROUND.d[1])||dG<4||dG>24||kOut<4||C.atk*(kp.x-p.x)<0.8*MK) return null;
+    const S=(k,q)=>statOf(q,k,P[k].val), K=(S('gkDiveRange',kp)+S('gkReflex',kp)+S('gkReach',kp))/3, D=(S('dribbling',p)+S('ballControl',p))/2;
+    if(p.ob&&p.ob.gkFancy==null) p.ob.gkFancy=0.78+0.4*Math.random();   // (whether he fancies it this time: some go round him, some shoot past him)
+    let best=null;
+    for(const side of [-1,1]){
+      const ex=p.x+C.atk*(d*0.5+1.6)*MK, ey=p.y+side*2.6*MK; if(Math.abs(C.gx-ex)<2.2*MK||C.atk*(C.gx-ex)<0||Math.abs(ey-YC)>PA_HW) continue;
+      let room=1; for(const o of C.opps){ const g=Math.min(Math.hypot(o.x-ex,o.y-ey),Math.hypot(o.x-p.x-(ex-p.x)*0.5,o.y-p.y-(ey-p.y)*0.5))/MK; if(g<2){ room=0; break; } if(g<4) room=Math.min(room,0.5+0.25*(g-2)); }
+      if(!room) continue;
+      const an=shotAngleOf({x:ex,y:ey},C.gx), v=ROUND.v*clamp((an-0.12)/0.35,0,1), pb=clamp(ROUND.base+ROUND.k*(D-K)+(kp.rush?ROUND.rush:-0.06)+ROUND.star*((p.stars||1)-2)+((kp.y-p.y)*side<0?0.05:-0.05)-ROUND.still*(1-clamp(C.atk*p.vx/120,0,1)),0.08,0.85)*room;
+      const ev=(pb*v-(1-pb)*C.lossHere)*(p.ob?p.ob.gkFancy:1); if(!best||ev>best.ev) best={kind:'round', key:'g', side, P:pb, v, loss:C.lossHere, ev};
+    }
+    return best;
+  }
+  function obRoundStep(p,dt,C){
+    const T=p.rnd, kp=C.kp; T.at=simNow; T.t-=dt; const gone=()=>{ p.rnd=null; if(p.ob) p.ob.next=simNow; return null; };
+    if(T.t<=0||!kp||ball.ownedBy&&ball.ownedBy!==p||kp.mode==='hold') return gone();
+    if(kp.groundT>0||kp.diveT>0||C.atk*(kp.x-p.x)<-4) return gone();                // (he's by him, or the keeper's down: now finish it)
+    p.sprint=p.stamina>0.05; p.dbgTag='OB-ROUND';
+    const d=dist(p,kp)/MK;
+    if(T.phase==='run'){ if(d>ROUND.fly+2) return gone();
+      if(d<ROUND.start-(kp.rush?0:1.2)){ T.phase='cut'; T.c=ROUND.cut; } else return steer(p,kp.x,kp.y-T.side*8,1.0); }
+    if(T.phase==='cut'){ T.c-=dt; if(T.c<=0) T.phase='go'; p.facing={x:C.atk*0.42,y:T.side*0.91}; return steer(p,p.x+C.atk*0.42*140,p.y+T.side*0.91*140,1.0); }
+    return steer(p,p.x+C.atk*120,clamp(p.y+T.side*20,40,FH-40),1.0);
+  }
   function obShotOpt(p,C){
-    const d=Math.hypot(C.gx-p.x,YC-p.y); if(d>34*OBM||C.atk*(C.gx-p.x)<40) return null;
-    if(shotAngleOf(p,C.gx)<0.1) return null;
+    const d=Math.hypot(C.gx-p.x,YC-p.y); if(d>34*OBM||C.atk*(C.gx-p.x)<14) return null;
+    const ch=clamp(0.62+d/1100,0.62,1), kp=C.kp, kOut=kp?Math.abs(kp.x-C.gx):0, G=!kp||d<14*OBM||kOut>4*OBM?goalGap(p.x,p.y,C.gx,kp,shotPowerOf(p)*(0.68+0.32*ch)):null;   // (v369: AN OPEN GOAL)
+    if(G&&G.w>=OPEN_W&&G.a>0.05){ const q=gapOdds(p,G,ch)*0.97*(0.2+0.8*shotLaneClear(C.gx,G.y,p.team,p.x,p.y));
+      if(q>0.3) return {kind:'shot', key:'s', P:q, v:1, loss:0.003, ev:q-(1-q)*0.003, rel:true, open:G}; }
+    if(C.atk*(C.gx-p.x)<40||shotAngleOf(p,C.gx)<0.1) return null;
     const E=evalShotCorners(p,C.atk,clamp(0.62+d/1100,0.62,1),p.x,p.y), c=E[E.pick];
     let xg=obXg0(p.x,p.y,C.gx)*(0.3+0.7*c.qLane)*obFinish(C,p.x,p.y);   // anyone in the way of the corner he'd go for; his finishing
     if(C.prD<45) xg*=0.8;                                               // rushed
+    if(kp&&kOut>2.5*MK&&C.atk*(kp.x-p.x)>0) xg*=0.55+0.45*clamp((dist(kp,p)/MK-2.5)/4.5,0,1);   // (v369: the keeper out at him, making himself big)
     xg=clamp(xg,0,0.95);
     const ls=lsKeen(p,C);                                               // (v320: A GO FROM THE EDGE)
     if(xg<OB_SHOT_MIN-(OB_SHOT_MIN-LS_MIN)*ls) return null;             // (v180: no hopeless shot -- see OB_SHOT_MIN)
@@ -14067,7 +14136,7 @@
     const brk=onBreak(p.team)&&C.prD>70;   // (on the break, not back to him)
     if(k&&!gkHold&&!brk&&C.atk*(p.x-(C.atk>0?0:FW))<FW*0.5){ const o=obPassOpt(p,k,C); if(o) out.push(o); }   // back to the keeper, from our half
     obCarryOpts(p,C,out);
-    for(const o of [obTakeOnOpt(p,C),obKnockRunOpt(p,C),obShotOpt(p,C),obCrossOpt(p,C),obHoldOpt(p,C,ob),obClearOpt(p,C)]) if(o) out.push(o);
+    for(const o of [obTakeOnOpt(p,C),obKnockRunOpt(p,C),obRoundOpt(p,C),obShotOpt(p,C),obCrossOpt(p,C),obHoldOpt(p,C,ob),obClearOpt(p,C)]) if(o) out.push(o);
     return out;
   }
   function obGauss(){ return (Math.random()+Math.random()+Math.random()-1.5)*2; }
@@ -14092,6 +14161,7 @@
     let keep=-1e9; for(const o of opts) if(!o.rel&&o.ev>keep) keep=o.ev;
     const firstTime=ob.pressed?0:0.006+0.8*Math.max(0,keep);
     let best=null, bs=-1e9;
+    { const og=opts.find(o=>o.open&&o.P>=0.45); if(og){ og.score=og.ev; return og; } }   // (v369: an open goal: he puts it in, whatever else is on)
     const otMax=oneTouchMax();
     if(looking){ const sh=opts.find(o=>o.kind==='shot'&&o.rel&&ftBoxOf(p,C,o.P)); if(sh){ sh.score=sh.ev; return sh; } }   // (v169: in their box, a chance worth it: first time, whatever else he might weigh)
     for(const o of opts){
@@ -14215,6 +14285,8 @@
     ob.seen=simNow;
     if(p.takeOn&&simNow-p.takeOn.at>0.1) p.takeOn=null;                  // (he lost it since)
     if(p.takeOn&&p.takeOn.phase!=='go'){ const r=obTakeOnStep(p,dt,C); if(r) return r; }   // committed: past him first
+    if(p.rnd&&simNow-p.rnd.at>0.25) p.rnd=null;
+    if(p.rnd){ const r=obRoundStep(p,dt,C); if(r) return r; }            // (v369: going round the keeper)
     if(C.prD<70) ob.pressed=true;
     // SETTING HIMSELF for a pass he'd otherwise play across his body (see turnWorst): he turns to face it, and plays it
     // once he's lined up -- or at once if a man closes in
@@ -14224,7 +14296,8 @@
     const looking=simNow<ob.look||(ball.z>10&&!ob.pressed);             // (still up off his touch: he lets it drop first)
     // a man arriving: decide now -- once he's on his way in, not once he's on him, so the ball goes before he gets there
     const pr=C.presser, inbound=pr&&C.prD<130&&((pr.vx||0)*(p.x-pr.x)+(pr.vy||0)*(p.y-pr.y))/Math.max(1,C.prD)>40;
-    const closing=pr&&(C.prD<75||inbound)&&simNow-ob.scanT>0.08;
+    const kpOn=C.kp&&C.kp.rush&&C.kp.diveT<=0&&C.kp.groundT<=0&&dist(C.kp,p)<8*MK;   // (v369: the keeper out at him: now's the time)
+    const closing=(pr&&(C.prD<75||inbound)||kpOn)&&simNow-ob.scanT>0.08;
     if(simNow>=ob.next||closing){
       ob.scanT=simNow; ob.next=simNow+statLerp(statOf(p,'offIQ',P.offIQ.val),0.3,0.14)*C.M.tempo/(hasPk(p,'quickshot')&&Math.abs(goalX-p.x)<700?1+PK('quickshot').charge/100:1);   // (v234: Quickshot -- in range, he gets it away sooner)
       const opts=obOptions(p,C,ob), pick=obChoose(p,ob,opts,looking,C);
@@ -14234,7 +14307,8 @@
           ob.set={q:pick.q, tx:pick.tx, ty:pick.ty, until:simNow+0.3}; const l=pick.d||1;
           p.dbgTag='OB-SET'; return steer(p,p.x+(pick.tx-ball.x)/l*30,p.y+(pick.ty-ball.y)/l*30,0.25); }
         return obExec(p,pick,C,looking); }
-      if(pick&&pick.kind==='takeon'){ if(!p.takeOn) p.takeOn={who:pick.who, side:pick.side, keen:pick.keen, clear:pick.clear, phase:'approach', t:1.3, at:simNow}; }
+      if(pick&&pick.kind==='round'){ p.takeOn=null; p.rnd={side:pick.side, phase:'run', t:1.4, at:simNow}; const r=obRoundStep(p,dt,C); if(r) return r; }
+      else if(pick&&pick.kind==='takeon'){ if(!p.takeOn) p.takeOn={who:pick.who, side:pick.side, keen:pick.keen, clear:pick.clear, phase:'approach', t:1.3, at:simNow}; }
       else if(pick){ p.takeOn=null; ob.plan=pick; }
     }
     if(p.takeOn){ const r=obTakeOnStep(p,dt,C); if(r) return r; }
@@ -17258,6 +17332,79 @@
     const t0=Math.abs(bx)>1e-3?(kp.homeX-ball.x)/bx:0;
     return {bx, by, t0, y0:ball.y+by*t0};
   }
+  // COMING OUT (v369). He used to come a few metres off his line and stop there, in no man's land: neither on his line for
+  // the shot nor near enough to smother it (one on one, the shot went off with him 4 m out and 10 m from the ball). And
+  // with the ball a step off the man's foot, as he ran with it, he turned round and went back.
+  // THE MAN ON IT, whether it's at his feet or just knocked on in his own dribble:
+  function gkFoe(kp){ const c=ball.ownedBy||(ball.dribbleGrace>0?ball.dribbler:null); return c&&c.team!==kp.team?c:null; }
+  // THROUGH ON GOAL: nobody of ours between the ball and the goal who could step in, and nobody on him already
+  function gkAlone(kp,c){ const gl=kp.side<0?0:FW, ex=gl-ball.x, ey=(YC-ball.y)*0.6, L=Math.hypot(ex,ey)||1, ux=ex/L, uy=ey/L;
+    for(const q of players){ if(q.team!==kp.team||q.benched||q.state!=='normal') continue;
+      const rx=q.x-ball.x, ry=q.y-ball.y, al=rx*ux+ry*uy, off=Math.abs(rx*uy-ry*ux);
+      if(al>-0.6*MK&&al<L&&off<2.4*MK+al*0.35) return false;                       // (goal-side of it, in the way)
+      if(Math.hypot(rx,ry)<1.7*MK) return false; }                                 // (on him)
+    return true; }
+  // WHEN THE TIME'S RIGHT he goes, and once he's gone he's gone (kp.rush): at a man through on goal, once he's within
+  // RUSH.d m of the ball (somewhere in there, his own nerve that time: rushD; his archetype's charge), or from RUSH.touch m
+  // off when the ball gets away from the man's foot or he's still bringing it down -- if he'd be on it about as soon as
+  // the man. The nearer the man strikes it, the less set he is to go down big (RUSH.late s, from 9 m off down to 5: a third
+  // of it for his near post). Flat out (GK_BURST of his Speed), straight at it, and he can only turn so fast on the way (RUSH.turn rad/s,
+  // a little quicker with his Reflexes): a sharp touch to one side of him beats him.
+  const GK_BURST=1.5, RUSH={d:[11,18], from:8, touch:18, late:0.17, foot:1.5, turn:[1.6,2.7]};
+  function gkRushNow(kp,c,dKB){
+    if(kp.rushBy!==c||simNow-(kp.rushSeen??-9)>1){ kp.rushBy=c; kp.rushD=(RUSH.d[0]+(RUSH.d[1]-RUSH.d[0])*Math.random())*MK; }
+    kp.rushSeen=simNow;
+    const ch=gkType(kp).charge; if(dKB<kp.rushD*ch) return true;
+    if(dKB>RUSH.touch*MK*ch) return false;
+    const off=dist(c,ball), v=keeperSpdOf(kp)*GK_BURST, tK=Math.max(0,dKB-reachOf(kp)-ball.r)/v;
+    return (ball.z>14||off>RUSH.foot*MK)&&tK<Math.max(0,off-c.r-ball.r)/sprintSpeedOf(c)+0.45;
+  }
+  function gkRushStep(kp,c,dt){
+    const v=keeperSpdOf(kp)*GK_BURST, d=dist(kp,ball), la=Math.min(0.4,d/(v+160)), tx=ball.x+(ball.ownedBy===c?c.vx:ball.vx)*la*0.7, ty=ball.y+(ball.ownedBy===c?c.vy:ball.vy)*la*0.7;
+    const want=Math.atan2(ty-kp.y,tx-kp.x), mx=(RUSH.turn[0]+(RUSH.turn[1]-RUSH.turn[0])*reflexOf(kp)/0.6)*dt;
+    if(kp.rush.a==null) kp.rush.a=want; else kp.rush.a+=clamp(skillTurn(kp.rush.a,want),-mx,mx);
+    kp.x+=Math.cos(kp.rush.a)*v*dt; kp.y+=Math.sin(kp.rush.a)*v*dt;
+  }
+  // AT HIS FEET, having come for it: he gets down at the ball -- and has it, or the man's round him. FEET.p even money and
+  // a bit, more with it off the man's foot (loose); less the further to one side of his run it is by then (side); his
+  // Dive, Reflex and Reach against the man's Dribbling and Ball control (k a point). Beaten, he's on the turf, the man past.
+  const FEET={p:0.66, k:0.06, loose:0.2, side:0.7, down:0.8};
+  function gkFeetOdds(kp,c){
+    const a=kp.rush&&kp.rush.a!=null?kp.rush.a:Math.atan2(ball.y-kp.y,ball.x-kp.x), rx=ball.x-kp.x, ry=ball.y-kp.y, l=Math.hypot(rx,ry)||1;
+    const side=Math.abs(rx*Math.sin(a)-ry*Math.cos(a))/l, S=(k,q)=>statOf(q,k,P[k].val);
+    const K=(S('gkDiveRange',kp)+S('gkReflex',kp)+S('gkReach',kp))/3, D=(S('dribbling',c)+S('ballControl',c))/2;
+    return clamp(FEET.p+FEET.k*(K-D)+(dist(c,ball)>1.6*MK?FEET.loose:0)-FEET.side*side,0.12,0.95);
+  }
+  function gkBeaten(kp,c){
+    kp.rush=null; kp.charging=false; kp.mode='line'; kp.gkRoaming=false; kp.diveDir=ball.y>=kp.y?1:-1; kp.diveY0=kp.y; kp.diveY=kp.y; kp.diveT=0.22; kp.groundT=FEET.down-0.22;
+    kp.beatBy=c; kp.beatAt=simNow; kp.claimCd=Math.max(kp.claimCd,FEET.down); kp.closeT=-9;
+    if(c.ob) c.ob.next=Math.min(c.ob.next,simNow+0.1);
+    lastGrade='ROUND THE KEEPER!'; gradeColor=c.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.3;
+  }
+  const gkBeatNow=(kp,c)=>kp.beatBy===c&&simNow-(kp.beatAt??-9)<FEET.down+0.2;   // (down, and the man by him: he doesn't run into him -- separateBodies)
+  // A LOOSE BALL -- the ball through, a heavy touch -- HE CAN GET TO FIRST: where he'd meet it along its roll (ballAt), and
+  // when, against the soonest of theirs could be on it, and of ours. (He used to go by how far each of them was from the
+  // ball as it lay, and not for one rolling at any pace: a ball through that was his all the way, he stood and watched
+  // the striker on to it.) He reads the race once for each ball played, a little off (SWEEP.err s, less with his
+  // Reflexes): so now and then he comes for one he's second to, and is left out there, and now and then he stays when
+  // he'd have had it. He goes for one he makes level within SWEEP.risk s (his archetype's nerve), less outside his box.
+  const SWEEP={err:[0.2,0.05], risk:0.1, out:0.12, read:[0.24,0.1], late:0.4, far:2.2};
+  function gkRace(kp,on){
+    const gl=kp.side<0?0:FW, G=gkType(kp), zn=FW/3*G.zone, v=keeperSpdOf(kp)*GK_BURST, R=kp.r+ball.r+4, key=(ball.passT||0)+'|'+(ball.lastTouchP?(ball.lastTouchP.team||'')+(ball.lastTouchP.num||''):'');
+    if(!kp.read||kp.read.key!==key){ const q=reflexOf(kp)/0.6; kp.read={key, t:simNow, rt:SWEEP.read[0]-(SWEEP.read[0]-SWEEP.read[1])*q, err:clamp((Math.random()+Math.random()+Math.random()-1.5)*1.15,-1.5,0.7)*(SWEEP.err[0]-(SWEEP.err[0]-SWEEP.err[1])*q)*1.4}; }
+    const wait=on?0:Math.max(0,kp.read.rt-(simNow-kp.read.t));
+    let tK=9, tO=9, tM=9, x=0, y=0; const near=players.filter(q=>!q.benched&&q.state!=='slide'&&Math.hypot(q.x-ball.x,q.y-ball.y)<30*MK);
+    for(let t=0;t<=SWEEP.far;t+=0.07){ const B=ballAt(t);
+      if((B.x-gl)*-kp.side<-4||B.y<0||B.y>FH) break;                              // (over the line)
+      if(B.z>30) continue;
+      const dp=Math.abs(B.x-gl), inBox=dp<PA_D&&Math.abs(B.y-YC)<PA_HW;
+      if(tK>8&&(inBox||(dp<zn&&Math.abs(B.y-YC)<PA_HW+40))&&wait+Math.max(0,Math.hypot(B.x-kp.x,B.y-kp.y)-R)/v<=t){ tK=t; x=B.x; y=B.y; }
+      for(const q of near){ if(q.team===kp.team?tM<9:tO<9) continue; if(obChaseT(q,B.x,B.y,q.r+ball.r+6)<=t){ if(q.team===kp.team) tM=t; else tO=t; } }
+      if(tK<9&&tO<9) break; }
+    if(tK>8) return null;
+    const inB=Math.abs(x-gl)<PA_D&&Math.abs(y-YC)<PA_HW;
+    return {tK, tO, tM, x, y, go:tK+kp.read.err<=tO+(inB?SWEEP.risk*G.brave:SWEEP.risk*(G.brave-1)-SWEEP.out*0.5)&&!(tM<tK-0.2&&tM<tO-0.15)};
+  }
   function cageKeeper(kp,out){
     if(kp.diveT>0||kp.groundT>0) return;                 // mid-dive: let the lunge extend past the post
     const gl=kp.side<0?0:FW, maxOut=out?PA_D:120;        // never stray more than ~120px off the goal line (out closing a man down: his box)
@@ -17403,7 +17550,7 @@
        && kp.diveT<=0 && kp.groundT<=0 && simNow-(kp.closeT??-9)<0.25 && scoredT<=0){
       const sh=ball.lastTouchP&&ball.lastTouchP.team!==kp.team?ball.lastTouchP:null, sp=Math.hypot(ball.vx,ball.vy);
       if(sh && sp>120 && Math.hypot(sh.x-kp.x,sh.y-kp.y)<SPREAD_RANGE && (ball.vx*(kp.x-ball.x)+ball.vy*(kp.y-ball.y))>0){
-        kp.spreadT=SPREAD_T; kp.spreadAt=simNow+Math.random()*SPREAD_LATE*(1.3-reflexOf(kp)); kp.spreadN={x:-ball.vx/sp, y:-ball.vy/sp}; kp.closeT=-9;   // (v144: a one-on-one keeper read the strike sooner -- gone)
+        kp.spreadT=SPREAD_T; kp.spreadAt=simNow+Math.random()*SPREAD_LATE*(1.3-reflexOf(kp))+(kp.rush?RUSH.late*(0.4+Math.random())*clamp((9-dist(kp,sh)/MK)/4,0,1)*(atNear(ball.x,ball.y,shotY(kp.side<0?0:FW),kp.side<0?0:FW)?0.3:1):0); kp.rush=null; kp.spreadN={x:-ball.vx/sp, y:-ball.vy/sp}; kp.closeT=-9;   // (v144: a one-on-one keeper read the strike sooner -- gone)
         kp.mode='line'; kp.gkRoaming=false; kp.charging=false; return; } }
 
     // AT HIS FEET (gkToFeet): yours you move; the computer's plays it himself. (The carry and the tackles are the frame's,
@@ -17441,8 +17588,13 @@
     if(kp.mode==='claim'){
       const gl=kp.side<0?0:FW;
       // ABORT conditions differ: roaming allows ball anywhere in defensive third
-      if(ball.ownedBy||scoredT>0||offsideT>0||restartT>0){ kp.mode='return';kp.gkRoaming=false;return; }
-      if(kp.gkRoaming){
+      if(kp.sweep&&ball.ownedBy&&ball.ownedBy.team!==kp.team&&scoredT<=0&&offsideT<=0&&restartT<=0){   // (v369: beaten to it -- out at the man, if he's near enough)
+        kp.sweep=false; kp.gkRoaming=false; kp.mode='line'; if(dist(kp,ball)<6*MK) kp.rush={c:ball.ownedBy, a:Math.atan2(ball.y-kp.y,ball.x-kp.x)}; return; }
+      if(ball.ownedBy||scoredT>0||offsideT>0||restartT>0){ kp.mode='return';kp.gkRoaming=false;kp.sweep=false;return; }
+      let W=null;
+      if(kp.sweep){ W=gkRace(kp,true); if(!W||W.tK>W.tO+SWEEP.late&&dist(kp,ball)>4*MK){ kp.mode='line'; kp.sweep=false; kp.gkRoaming=false; kp.claimCd=Math.max(kp.claimCd,0.3); return; } }   // (v369: he's given it up: back, or the man next)
+      if(kp.sweep){}
+      else if(kp.gkRoaming){
         const zn=FW/3*gkType(kp).zone, stillInDef=kp.side<0?ball.x<zn+80:ball.x>FW-zn-80;   // (zn: how far out his archetype sweeps)
         if(!stillInDef){ kp.mode='return';kp.gkRoaming=false;return; }
         // bail if beaten to it by an outfield player
@@ -17456,13 +17608,14 @@
       // is, he ran in under it and it dropped behind him (v85)
       // (and one he can't get at his hands, where it lands)
       const air=ball.z>8&&!kp.gkRoaming; let tx=ball.x, ty=ball.y;
-      if(air){ const cs=crossClaim(kp,true,true), L=cs||ballAt((ball.vz+Math.sqrt(Math.max(0,ball.vz*ball.vz+1040*ball.z)))/520); tx=L.x; ty=L.y; }
-      const dx=tx-kp.x,dy=ty-kp.y,l=Math.hypot(dx,dy)||1, mvc=Math.min(l,spd*1.12*dt);
+      if(W){ tx=W.x; ty=W.y; }
+      else if(air){ const cs=crossClaim(kp,true,true), L=cs||ballAt((ball.vz+Math.sqrt(Math.max(0,ball.vz*ball.vz+1040*ball.z)))/520); tx=L.x; ty=L.y; }
+      const dx=tx-kp.x,dy=ty-kp.y,l=Math.hypot(dx,dy)||1, mvc=Math.min(l,spd*(W?GK_BURST:1.12)*dt);
       if(players.some(q=>q.team!==kp.team&&q.state==='normal'&&Math.hypot(q.x-ball.x,q.y-ball.y)<3*PX_M)) kp.closeT=simNow;   // (one of theirs at it: see spreadBlock)
       kp.x+=dx/l*mvc;
       kp.y+=dy/l*mvc;
       // Clamp movement to his zone: the whole of his penalty area, or out to his third when sweeping
-      if(kp.gkRoaming){
+      if(kp.gkRoaming||kp.sweep){
         const zn=FW/3*gkType(kp).zone; kp.x=kp.side<0?clamp(kp.x,gl,zn):clamp(kp.x,FW-zn,gl);
         kp.y=clamp(kp.y,YC-(PA_HW+100),YC+(PA_HW+100));
       } else {
@@ -17494,6 +17647,9 @@
     // (a shot on him as he gets back -- one of theirs heading it on after he's come for it: he's set for it where he is,
     // and saves what he can -- see the save, below. v85: on his way back he was a spectator)
     if(kp.mode==='return'&&ball.shotT>0&&ball.shotBy&&ball.shotBy!==kp.team&&!ball.ownedBy&&!gkHold&&scoredT<=0) kp.mode='line';
+    if(kp.mode==='return'){ const c=gkFoe(kp), gl=kp.side<0?0:FW;   // (v369: he paid a man on the ball no heed till he was home)
+      if(c&&!(LAB.on&&LAB.kind==='shoot')&&Math.abs(ball.x-gl)<PA_D+140&&Math.abs(ball.y-YC)<PA_HW+20){ kp.mode='line'; }
+    }
     if(kp.mode==='return'){
       kp.x+=clamp(kp.homeX-kp.x,-spd*dt,spd*dt);
       kp.y+=clamp(YC-kp.y,-spd*dt,spd*dt);
@@ -17530,13 +17686,19 @@
     // leaning to the near post, part way from the line that splits the angle between his posts (see kpBisector). Once
     // the man's close (7 m) with none of ours between them, he goes straight at the ball -- and at the man's feet he
     // takes it off him (his reach, and a dive at the feet: Diving).
-    const oppCarrier = ball.ownedBy && ball.ownedBy.team!==kp.team;
+    const foe=gkFoe(kp);                         // (v369: the ball a step off his foot, in his own dribble, is still his)
+    const oppCarrier = !!foe;
     const glX=kp.side<0?0:FW;                    // his goal line
     const carrierClose = oppCarrier && !(LAB.on&&LAB.kind==='shoot') &&   // (in the Shooting Lab he waits on his line for the shot)
       Math.abs(ball.x-glX)<PA_D+140 && Math.abs(ball.y-YC)<PA_HW+20;
+    if(!carrierClose||kp.rush&&kp.rush.c!==foe) kp.rush=null;
+    const race=!ball.ownedBy&&!gkHold&&ball.shotT<=0&&!(ball.crossT>0)&&kp.claimCd<=0&&kp.diveT<=0&&kp.groundT<=0&&scoredT<=0&&offsideT<=0&&restartT<=0&&!(LAB.on&&LAB.kind==='shoot')
+      &&ball.lastTouch!==kp.team&&(ball.x-glX)*-kp.side<FW/3+220&&Math.abs(ball.y-YC)<PA_HW+260?gkRace(kp):null;   // (v369: a loose ball he'd be first to)
+    if(race&&race.go){ kp.mode='claim'; kp.sweep=true; kp.gkRoaming=Math.abs(race.x-glX)>=PA_D; kp.rush=null; kp.charging=false; return; }
     if(carrierClose && scoredT<=0 && offsideT<=0){
+      if(kp.diveT>0||kp.groundT>0) return;                                       // (v369: down at his feet, and beaten)
       kp.closeT=simNow;   // (out at him: a shot from close now and he goes down big -- see spreadBlock)
-      const c=ball.ownedBy, lim=GOAL_W/2-kp.r;
+      const c=foe, lim=GOAL_W/2-kp.r;
       const ga=gkType(kp).adv, advance=clamp((PA_D+140-Math.hypot(glX-ball.x,YC-ball.y))*0.45*ga,0,200*ga);   // how far off his line (and his archetype's: ga)
       let tx=kp.homeX-kp.side*advance*0.7, shadeY=YC+clamp((ball.y-YC)*0.5,-GOAL_W*0.35,GOAL_W*0.35);
       { const B=kpBisector(kp), yMid=Math.abs(B.bx)>1e-3?ball.y+B.by*(tx-ball.x)/B.bx:YC; shadeY=yMid+KP_LEAN*(shadeY-yMid); }
@@ -17558,11 +17720,17 @@
         const t=((q.x-kp.x)*(ball.x-kp.x)+(q.y-kp.y)*(ball.y-kp.y))/(dKB*dKB);
         if(t>0.1&&t<0.9&&Math.hypot(q.x-(kp.x+(ball.x-kp.x)*t),q.y-(kp.y+(ball.y-kp.y)*t))<26){ charge=false; break; } }
       if(charge){ tx=ball.x+c.vx*0.12; shadeY=ball.y+c.vy*0.12; }
-      { const v=spd*(charge?1.35:1.15), mx=tx-kp.x, my=shadeY-kp.y, ml=Math.hypot(mx,my)||1, st=Math.min(ml,v*dt);
+      const past=dep(ball.x)<dep(kp.x)-6;                                        // (v369: it's by him, goal-side: he's to get back)
+      if(past) kp.rush=null;
+      else if(!kp.rush&&dep(ball.x)<PA_D+RUSH.from*MK&&gkAlone(kp,c)&&gkRushNow(kp,c,dKB)) kp.rush={c, a:null};
+      if(kp.rush) gkRushStep(kp,c,dt);
+      else { const v=spd*(past?GK_BURST:charge?1.35:1.15), mx=tx-kp.x, my=shadeY-kp.y, ml=Math.hypot(mx,my)||1, st=Math.min(ml,v*dt);
         kp.x+=mx/ml*st; kp.y+=my/ml*st; }
-      kp.charging=charge;
+      kp.charging=charge||!!kp.rush;
       // at his feet -> the keeper takes it off him (in his box with his hands; outside it, with his feet: THE RULES)
-      if(dist(kp,ball)<reachOf(kp)+ball.r+6+divingOf(kp)*0.1&&ball.z<34){
+      if(dist(kp,ball)<reachOf(kp)+ball.r+6+divingOf(kp)*0.1&&ball.z<34&&!past){
+        if(kp.rush&&Math.random()>gkFeetOdds(kp,c)){ gkBeaten(kp,c); return; }     // (v369: he's come for it, and the man's round him)
+        kp.rush=null;
         if(!gkInBox(kp,ball.x,ball.y)){ const c0=ball.ownedBy; if(c0){ ball.ownedBy=null; c0.noTouchT=0.4; } kp.charging=false; gkToFeet(kp); lastGrade='KEEPER OUT!';gradeColor='#ffb43c';gradeFade=1.3; return; }
         kp.mode='hold';kp.holdT=1.1;kp.heldT=0;gkHold=kp;
         ball.cushBy=null;offsidePass=null;ball.ownedBy=null;ball.lastTouch=kp.team;
@@ -17576,7 +17744,7 @@
 
     // REACTION: when a shot is struck the keeper can't adjust until its reaction delay passes.
     // High reflexes = a near-instant reaction; low = a slow start (beaten to the corners).
-    const reactDelay = 0.40 - 0.34*reflexOf(kp);              // reflex stat 1 -> 0.40s, 5.5 -> 0.30s, 10 -> 0.20s
+    const reactDelay = gkReact(kp,ball.x,ball.y,shotY(glX),glX);   // reflex stat 1 -> 0.40s, 5.5 -> 0.30s, 10 -> 0.20s (v369: a fifth less for his near post)
     const ballSpd0 = Math.hypot(ball.vx,ball.vy);
     const shotThreat = ball.vx*kp.side>120 && ball.z<GOAL_H*0.9 && ballSpd0>240 && !ball.ownedBy;
     if(shotThreat && !kp.threatActive){ kp.reactT=reactDelay; kp.threatActive=true; }
@@ -17603,6 +17771,7 @@
     if(!ball.ownedBy&&!gkHold&&kp.claimCd<=0&&scoredT<=0&&offsideT<=0&&restartT<=0&&ball.z<60){
       const ballSpd=Math.hypot(ball.vx,ball.vy);
       const inArea=Math.abs(ball.x-glX)<PA_D&&Math.abs(ball.y-YC)<PA_HW;      // a loose ball in his penalty area
+      kp.sweep=false;
       // (but not a cross of theirs still up at their heads: that one he came for, or he's set on his line for the header --
       // running out under it, he'd neither have it nor be there for the header: v85)
       const liveX=ball.crossT>0&&ball.crossBy&&ball.crossBy!==kp.team&&ball.z>=34;

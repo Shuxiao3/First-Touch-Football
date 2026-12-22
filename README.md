@@ -671,6 +671,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **KEEPERS COME OUT, AND THE NEAR POST'S HARDER (v369).**
+  - **Near post swipes.** They used to spray a fifth less than any other shot, so they hardly missed. Now they spray a
+    tenth more, the keeper is a fifth quicker to his near post, and a swipe well past the near post goes onto the post or
+    wide instead of being put in the corner for you. The far post and straight on still forgive a swipe that's too wide.
+  - **He comes at you.** With a man through on goal and nobody back, the keeper picks his moment (11 to 18 m from the ball)
+    and goes, flat out. Before, he came 4 m and stopped. Shoot early and he may not be set; wait and he's on you; go to one
+    side of him late and you're round him, since he can only turn so fast. Out there he goes down big at more shots.
+  - **Balls through.** He works out whether he'd be first to it and goes at once, in the box or just outside it. He reads it
+    a little wrong now and then, less with good Reflexes: he comes for one he loses, and he's stranded.
+  - **At the man's feet** it's his Diving, Reflexes and Reach against Dribbling and Ball control. If he loses he's on the
+    turf for most of a second and the goal's empty (ROUND THE KEEPER!).
+  - **The computer goes round him** too, when he's come out and there's room: a good dribbler more often than not, an
+    ordinary man about one time in six. And it shoots at an open goal. Before, it thought any shot from inside 8 m was
+    hopeless, even with the keeper beaten, so it passed.
 - **THREE COACHES A POST, AND PERKS AS A LONG SHOT (v368).**
   - **Up to three coaches in each post**, 15 in all: fitness, technical, finishing, defending, goalkeeping. Each has his own
     wage, character, one on one spots and perks. The best one counts in full, the second adds a fifth of his work and the
@@ -1970,6 +1984,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   long shot's curl, is Finesse now: a saved career's men and the stars who had it have Finesse. All regular: with
   twenty-six, about seven in ten outfielders have one. And from inside the box, off to one side, a shot at the near post
   sprays a fifth less and one along the ground at the far post a fifth more (a long shot, or one from the middle, as before).
+  (v369: the near post a tenth more, not a fifth less.)
 - **The stars' perks (v236).** Each star plays with the perks given him on the Signature Players sheet (three at
   most): 25 of the 33 have some, from Messiah Petita's Untouchable, Quickshot and Whipped to Van Veers' Aura Defense,
   Shot blocker and Clear head. Six have numbers changed there too (Luka Magic, Michaelangelo Donnatello, Messiah
@@ -5168,6 +5183,27 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v369: the keeper coming out, the open goal, the near post.**
+  - Near post: POST_NEAR 0.8 -> 1.1 (postK). swipeAim no longer clamps to 1 on the near side: past SWIPE_OVER (1.15) it goes
+    on by SWIPE_WIDE (0.7) of the way, 1.5 at most. gkReact(kp,x,y,ty,gx) is the reaction time everywhere (keeperUpdate,
+    evalShotCorners, goalGap): GK_NEAR (0.8) of it for the near post from inside the box (atNear).
+  - gkFoe(kp) is the man on the ball, or whose dribble it's in: before, a ball a step off his foot sent the keeper home.
+    kp.mode 'return' gives way to 'line' when one of theirs has it near goal.
+  - THE RUSH: gkAlone (through on goal), gkRushNow (RUSH.d, his nerve that time in kp.rushD, x his archetype's charge; or a
+    heavy touch he'd be level for), gkRushStep (GK_BURST 1.5 x his speed, RUSH.turn rad/s). kp.rush = {c, a}. A shot at him
+    in full flight: he goes down big up to RUSH.late late, by how near he is (all of it from 5 m, none from 9).
+  - AT HIS FEET: gkFeetOdds (FEET), gkBeaten (kp.groundT, kp.beatBy so separateBodies lets the man by).
+  - THE RACE: gkRace meets the ball along ballAt, against obChaseT for theirs and ours; one misread a pass (kp.read, SWEEP).
+    kp.sweep is the claim at that point; beaten to it within 6 m, it turns into a rush.
+  - THE OPEN GOAL: goalGap(x,y,gx,kp,sp) is the widest stretch he can't reach -> {w, y, a}. OPEN_W (0.55) or more and
+    obShotOpt returns a shot with open set, by gapOdds, not OB_XG; obChoose takes it at P 0.45 whatever else is on; shootAt
+    puts it in the middle of the gap. obRoundOpt / obRoundStep (ROUND, p.rnd, tag OB-ROUND): run, cut, go.
+  - Average men (5.5), swipes with nobody back, before -> after. Near post from 14 to 16 m: 48% -> 15% goals, 25% -> 65%
+    saved. Near post from 10 to 13 m: 35% -> 23%, 34% -> 53% saved. Down the middle from 14 to 16 m: 61% -> 49%, 8% -> 30%
+    saved. The computer's one on ones from 26 m: 60% -> 44% goals.
+  - Full matches, computer v computer (36 before, 38 after): 1.18 -> 0.96 goals a side, 5.1 -> 5.0 shots, 2.2 -> 2.5 saves.
+    So about a fifth fewer goals from the same shots.
+  - Tests: classic-comingout (new, 18 checks); classic-perks to the near post's new number.
 - **v368: three coaches a post, hidden lists of perks.**
   - Coaches: POST_MAX 3. coachesOf(d,k) best first, coachOf the best, trainers(d) all of them. coSum adds CO_SHARE (1, 0.2,
     0.1) of each; coMix is the same shares averaged, for what their characters do, so three Hotheads are one Hothead. A
