@@ -43,7 +43,7 @@ const shown = await page.$eval('#bpBody .mgStep b, #bpBody .mgStepV, #bpBody [da
 await page.click('#bpBody [data-mg="bid"]'); await page.waitForTimeout(100);
 const b1 = await K(`(()=>{ const d=CAREER.data, L=d.bids.filter(b=>b.pid===${b0.pid}); return { n:L.length, fee:L[0]&&L[0].fee, st:L[0]&&L[0].st, side:mgSide, news:d.news.slice(-3).join(' / ') }; })()`);
 info('new bid: ' + JSON.stringify({ a0, low, shown, b1 }));
-ok(a0.join(',') === 'NEW BID,WITHDRAW' && /has to be more/.test(low) && /NEW BID/.test(deal) && /they answer on Monday/i.test(deal) && b1.n === 1 && b1.fee > b0.fee && b1.fee >= b0.ask && (b1.st === 'wait' || b1.st === 'yes'),
+ok(a0.join(',') === 'NEW BID,WITHDRAW' && /has to be more/.test(low) && /NEW BID/.test(deal) && /answer Monday/i.test(deal) && b1.n === 1 && b1.fee > b0.fee && b1.fee >= b0.ask && (b1.st === 'wait' || b1.st === 'yes'),
   'a bid they\'re thinking about: NEW BID and WITHDRAW (not a dead ANSWER MONDAY); the same figure again is turned away (' + low + '); a new bid replaces it ($' + b0.fee.toLocaleString() + ' -> $' + (b1.fee || 0).toLocaleString() + ', ' + b1.st + ')');
 
 // --- WITHDRAW: NO TALKS ------------------------------------------------------------------------------------------------------------

@@ -36,7 +36,7 @@ const m = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d
   return { club:c.id, C:cc.C, VC:cc.VC, k0:L[0].id, k1:L[1].id, k2:L[2].id, k3:L[3].id, lead:[cc.C,cc.VC].map(id=>leadOf(c.players.find(p=>p.id===id),d)), most:Math.max(...L.map(p=>leadOf(p,d))) }; })()`);
 await page.waitForTimeout(100);
 const row = id => page.evaluate(id => { const r = document.querySelector(`#bpBody .laRow[data-pid="${id}"]`); if(!r) return null; const n = r.querySelector('.laNum.rt');
-  return { rt: n.querySelector('b').textContent, rng: n.classList.contains('rng'), pips: n.querySelectorAll('.laPips s.on').length, pot: r.querySelector('.laPot').textContent, cap: (r.querySelector('.laCap') || {}).textContent || '', vc: !!r.querySelector('.laCap.vc'), sty: (r.querySelector('.laSty') || {}).textContent || '' }; }, id);
+  return { rt: n.querySelector('b').textContent, rng: n.classList.contains('rng'), pips: n.querySelectorAll('.laPips s.on').length, pot: r.querySelector('.laPot').textContent, cap: (r.querySelector('.laCap') || {}).textContent || '', vc: !!r.querySelector('.laCap.vc'), sty: (r.querySelector('.laSty') || {}).textContent || '', sk: (r.querySelector('.laSk') || {}).textContent || '', skAt: [...r.children].findIndex(x => x.classList.contains('laSk')), styAt: [...r.children].findIndex(x => x.classList.contains('laSty')) }; }, id);
 const R0 = await row(m.k0), R1 = await row(m.k1), R2 = await row(m.k2), R3 = await row(m.k3), RC = await row(m.C), RV = await row(m.VC);
 info('rows: ' + JSON.stringify({ R0, R1, R2, R3, RC, RV }));
 ok(R0 && R0.rng && /^\d+–\d+$/.test(R0.rt) && R0.pips === 0 && R0.pot === '?' && R1.rng === false && /^\d+$/.test(R1.rt) && R1.pips === 1 && /^(PD STAR|PREM DIV|NAT DIV|DIV 1|DIV 2)$/.test(R1.pot)
@@ -44,6 +44,10 @@ ok(R0 && R0.rng && /^\d+–\d+$/.test(R0.rt) && R0.pips === 0 && R0.pot === '?' 
   'BUY\'s rows: unscouted, a range for his rating (' + R0.rt + ') and a ? for his potential; a report in, his rating and a word for what he could be (' + R1.pot + '); two or three, his potential\'s range (' + R2.pot + ', ' + R3.pot + '); the scouts\' reports as bars under the rating (0, 1, 2, 3 lit); his style in its column');
 ok(RC && RC.cap === 'C' && !RC.vc && RV && RV.cap === 'VC' && RV.vc && m.lead[0] >= m.lead[1] && m.lead[1] >= m.most,
   'every club\'s captain and vice wear their armband in the list (C, VC): its two strongest voices (' + m.lead.map(v => v.toFixed(1)).join(', ') + '; the rest at most ' + m.most.toFixed(1) + ')');
+// (v363) his skill stars, always there: between his name and his style, a ? till he's scouted; a head that sorts them
+const stars = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(m.club)}]; return [${m.k1},${m.k3}].map(id=>careerStars(c.players.find(p=>p.id===id))); })()`), heads = await page.$$eval('#bpBody .laCols > *', ns => ns.map(n => n.textContent.replace(/[▼▲ ]/g, '')));
+ok(R0.sk === '?★' && R1.sk === stars[0] + '★' && R3.sk === stars[1] + '★' && R0.skAt === 2 && R0.styAt === 3 && heads.slice(0, 4).join() === 'POS,PLAYER,SKILL,STYLE',
+  'his skill stars in the list, between his name and his style: ' + R1.sk + ' and ' + R3.sk + ' scouted, ' + R0.sk + ' till then');
 const prem = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(m.club)}], P=id=>c.players.find(p=>p.id===id), out={};
   for(const [t,id] of [['C',${m.C}],['VC',${m.VC}]]){ const p=P(id), a=mgAsk(d,p,c), cc=clubCaps(d,c), keep={C:cc.C,VC:cc.VC}; cc.C=null; cc.VC=null; const b=mgAsk(d,p,c); Object.assign(cc,keep); out[t]=[a,b,a/b]; }
   return out; })()`);
@@ -53,6 +57,7 @@ ok(Math.abs(prem.C[2] - 1.2) < 0.03 && Math.abs(prem.VC[2] - 1.1) < 0.03, 'they 
 // --- HIS CARD: the captain's, unscouted ------------------------------------------------------------------------------------------------
 await page.click(`#bpBody .laRow[data-pid="${m.C}"]`); await page.waitForTimeout(100);
 const cardC = await page.innerText('#bpBody .laCard'), bigC = await page.$eval('#bpBody .laCard .laBig', e => ({ t: e.querySelector('b').textContent, l: e.querySelector('i').textContent, rng: e.classList.contains('rng') }));
+const starC = await page.$eval('#bpBody .laCard .laWho .stars', e => e.textContent + (e.classList.contains('no') ? ' not known' : ''));
 await K(`(()=>{ MGUI.face=2; paintBuilding(); return 1; })()`); await page.waitForTimeout(60);
 const mindC = await page.$$eval('#bpBody .laMind > div', ns => ns.map(n => n.querySelector('i').textContent + ':' + n.querySelector('b').textContent + (n.querySelector('b.gs') ? '*' : '')));
 await K(`(()=>{ MGUI.face=0; paintBuilding(); return 1; })()`); await page.waitForTimeout(60);
@@ -83,17 +88,26 @@ ok(F1.f === 1 && M1 === 1 && F1.on === 1 && F1.hd === 'SKILLS' && F2.f === 2 && 
 ok(held.shown && /^PACE/.test(held.txt) && held.rows === 3 && held.lit >= 1 && gone && still.f === 0,
   'a skill held (PACE on the web): its parts in a box over the card, three rows, the skill lit; let go, gone, and the face as it was');
 
+// (v363) and it goes round: right from the first, the last; left from the last, the first; it rests where it should
+const sw = async dx => { await page.mouse.move(cx - dx / 2, cy); await page.mouse.down(); await page.mouse.move(cx + dx / 2, cy, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(450); return Object.assign(await faceOf(), { at: await page.$eval('#bpBody .laFace', e => { const w = e.querySelector('.laFaceW').getBoundingClientRect().left; return [...e.querySelectorAll('.laStrip > div')].map(x => Math.round((x.getBoundingClientRect().left - w) / e.querySelector('.laFaceW').clientWidth)).join(); }) }); };
+const W1 = await sw(90), W2 = await sw(-90), W3 = await sw(24);
+info('round: ' + JSON.stringify({ W1, W2, W3 }));
+ok(W1.f === 2 && W1.hd === 'PERSONALITY' && W1.at === '-2,-1,0' && W2.f === 0 && W2.hd === 'SKILLS' && W2.at === '0,1,2' && W3.f === 0 && W3.at === '0,1,2',
+  'the swipe goes round: right from the first face, the last; left from the last, the first; a short one, back where it was');
+
 // his name tapped: his card in full, BACK to him in short
 await page.click('#bpBody .laCard .laHd.go'); await page.waitForTimeout(100);
 const full = await page.evaluate(() => { const F = document.querySelector('#bpBody .laFull'); if(!F) return null;
   return { blks: [...F.querySelectorAll('.laBlkH i')].map(e => e.textContent), heads: [...F.querySelectorAll('.laFHb i')].map(e => e.textContent), pic: !!F.querySelector('.laFPic .cardBody'), txt: F.innerText,
     hist: F.querySelectorAll('.laHist tbody tr, .laHist tr').length, acts: [...F.querySelectorAll('.laActs .tplBtn')].map(b => b.textContent) }; });
+const starF = await page.$eval('#bpBody .laFN .stars', e => e.textContent + '|' + e.querySelector('i').textContent.length);
 await page.click('#bpBody .laFull .laBack'); await page.waitForTimeout(100);
 const back = { short: !!(await page.$('#bpBody .laCard .laFace')), full: !!(await page.$('#bpBody .laFull')), side: await K('mgSide') };
 info('his card in full: ' + JSON.stringify({ blks: full && full.blks, heads: full && full.heads, acts: full && full.acts, back }));
 ok(full && String(full.blks) === 'PACE,PHYSICAL,TECHNIQUE,PASSING,SHOOTING,DEFENDING' && String(full.heads) === 'RATING,POTENTIAL,SCOUTED' && full.pic && /3 OF 3/.test(full.txt) && /ASKING/.test(full.txt) && /WORTH/.test(full.txt)
    && /CONTRACT/.test(full.txt) && full.acts.includes('MAKE A BID') && back.short && !back.full && back.side === 'sum',
   'his name tapped: his card in full across the page -- his picture, RATING, POTENTIAL and SCOUTED (3 OF 3), six blocks of his stats, ASKING, WORTH, his wage and his contract, MAKE A BID; BACK, him in short again');
+ok(starC === '?★★★★★ not known' && starF === '★★★★★|' + (5 - stars[1]), 'his stars by his name on both cards: ' + starC + ' in short before a report, ' + stars[1] + ' of 5 lit on his card in full after');
 
 // --- BIDS: CURRENT and PAST, the answers as tags --------------------------------------------------------------------------------------
 const bids = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(m.club)}], L=c.players.filter(p=>!mgBidOf(d,p.id)).slice(5,8), a=L.map(p=>mgAsk(d,p,c));

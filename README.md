@@ -671,6 +671,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **SKILL STARS ON TRANSFERS (v363).**
+  - **His stars, always there.** On Transfers a man's skill stars show in the list (SKILL, between his name and his
+    style: 4★), under his name on the card beside it, and by his name on his full card. They used to come and go. A man
+    you haven't scouted has a ? where they'd be; one report on him shows them. Tap SKILL to sort by it.
+  - **The card swipes round.** Past the last face you're back at the first, and back from the first you're at the last.
 - **YOUR FIGURE BACK, A NEW BID, NO TALKS (v361).**
   - **Countering a bid for one of your men.** On Sell, an offer in has ACCEPT, COUNTER and DECLINE. COUNTER puts YOUR
     FIGURE over his card: 15% on their bid to start, − and + (2.5% of their bid a step), and four quick figures (+10%,
@@ -5082,6 +5087,14 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v363: skill stars on every Transfers list and card, the card's faces swipe round.**
+  - laStarN(d,p,mine) is how many he has, 0 when he's not known (mine, or knOf>=1 for a report); laStar the short one for a
+    list (.laSk, 4★ or ?★), laStarRow all five (starsHtml, or .stars.no with a ?), laStarCol the SKILL column (sorts, the
+    unknown last). laHead carries stars, laCard puts them under his line; laFull and mgCard use the same.
+  - The grids .gBuy, .gBids and .gSell have one column more. Under 760 px the style goes, the stars stay; under 660 px the
+    columns close up; under 700 px with a deal beside the list the stars go too.
+  - The swipe on the card (settle, turn(el,to)) goes from the last face to the first and back, the face coming in drawn on the
+    side it comes from.
 - **v361: countering a bid for your man, a new bid while they think, no talks after a failed deal.**
   - NO TALKS: d.noTalk {'club:man': the week it ends}, NO_TALK_WK=12 (d.weeks, the career's Monday count). ntSet,
     ntLeft (weeks left, 0 when they'll talk), ntPrune (mgWeekStart), ntMsg. Set by mgWalk (every WALK AWAY / WITHDRAW /

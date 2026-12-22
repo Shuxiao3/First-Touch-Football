@@ -3681,9 +3681,9 @@
   #bpBody .laMenu{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; }
   #bpBody .laL > .plFade{ left:4px; right:4px; bottom:4px; background:linear-gradient(to bottom, transparent, var(--win) 80%); }
   /* the columns of each list */
-  #bpBody .gBuy{ grid-template-columns:40px minmax(0,1fr) 92px 52px 66px 64px; }   /* (v360: a STYLE column, POTENTIAL its own) */
-  #bpBody .gBids{ grid-template-columns:40px minmax(0,1fr) 92px 70px 70px 80px; }
-  #bpBody .gSell{ grid-template-columns:40px minmax(0,1fr) 92px 50px 64px 96px; }
+  #bpBody .gBuy{ grid-template-columns:40px minmax(0,1fr) 34px 84px 52px 62px 60px; }   /* (v360: a STYLE column, POTENTIAL its own; v363: his skill stars before it) */
+  #bpBody .gBids{ grid-template-columns:40px minmax(0,1fr) 34px 78px 52px 52px 72px; }
+  #bpBody .gSell{ grid-template-columns:40px minmax(0,1fr) 34px 84px 48px 58px 92px; }
   #bpBody .gDown{ grid-template-columns:minmax(0,1fr) auto; }
   #bpBody .gMood{ grid-template-columns:40px minmax(0,1fr) 84px minmax(0,1fr); }
   #bpBody .gDeal{ grid-template-columns:40px minmax(0,1fr) 44px 52px 76px; }
@@ -3738,6 +3738,11 @@
   #bpBody .laCap{ display:inline-block; flex:none; margin-left:5px; padding:0 4px; height:15px; border-radius:3px; background:var(--warn); color:#0b0f1e; font:700 10px/15px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; vertical-align:2px; }
   #bpBody .laCap.vc{ background:var(--well); color:var(--warn); box-shadow:inset 0 0 0 1px var(--warn); }
   #bpBody .laWho > b .laCap, #bpBody .laFN > b .laCap{ margin-left:2px; vertical-align:0; }
+  /* (v363) his skill stars: 4★ in a list, all five by his name; a ? till he's scouted */
+  #bpBody .laSk{ min-width:0; text-align:center; font-size:11px; color:#ffd27a; white-space:nowrap; } #bpBody .laSk > b{ margin-right:1px; font-size:14px; font-weight:700; }
+  #bpBody .mgCardSub .laSk{ display:inline-block; font-size:inherit; } #bpBody .mgCardSub .laSk > b{ font-size:inherit; }
+  #bpBody .laSk.no{ color:#4a5f9c; } #bpBody .laSk.no > b{ color:var(--dim); }
+  #bpBody .laWho > .stars{ align-self:flex-start; margin-top:1px; font-size:11px; line-height:1.1; } #bpBody .stars.no > b{ margin-right:3px; color:var(--dim); font-weight:700; } #bpBody :is(.laWho, .laFN, .mgCardSub) .stars i{ color:#3a4f8c; }
   #bpBody .laNum.rt{ min-width:0; } #bpBody .laNum.rng > b{ font-size:15px; color:var(--acc); }
   #bpBody .laPips{ display:flex; justify-content:center; gap:2px; margin-top:3px; } #bpBody .laPips > s{ display:block; width:7px; height:3px; border-radius:1px; background:#3a4f8c; } #bpBody .laPips > s.on{ background:#6aa8f8; }
   #bpBody .laBig .laPips{ justify-content:flex-end; margin:2px 0 1px; } #bpBody .laBig.rng > b{ color:var(--acc); }
@@ -3820,7 +3825,7 @@
     #bpBody .laSide{ gap:4px; } #bpBody .laFHb > b{ font-size:15px; } #bpBody .laFH > .laBack{ height:28px; min-height:28px; } #bpBody .laBlkR{ font-size:11px; line-height:1.05; } #bpBody .laBlkR > b{ font-size:11px; } #bpBody .laFPic > .cardBody{ width:46px; } }
   /* a narrower screen: the lists keep their numbers, the style goes; the full card's columns narrower */
   @media (max-width:760px){
-    #bpBody .gBuy{ grid-template-columns:40px minmax(0,1fr) 58px 60px 58px; } #bpBody .gBids{ grid-template-columns:40px minmax(0,1fr) 58px 58px 76px; } #bpBody .gSell{ grid-template-columns:40px minmax(0,1fr) 44px 56px 86px; }
+    #bpBody .gBuy{ grid-template-columns:40px minmax(0,1fr) 30px 54px 56px 54px; } #bpBody .gBids{ grid-template-columns:40px minmax(0,1fr) 30px 48px 48px 70px; } #bpBody .gSell{ grid-template-columns:40px minmax(0,1fr) 30px 42px 54px 84px; }
     #bpBody :is(.gBuy, .gBids, .gSell) .laStyC, #bpBody :is(.gBuy, .gBids, .gSell) > .laStyC{ display:none; }
     #bpBody .laFB{ grid-template-columns:minmax(130px,1.1fr) minmax(90px,.8fr); gap:6px; } #bpBody .laSide > .laBox > b{ font-size:13px; } #bpBody .laSide{ gap:5px; } #bpBody .laSide > .laBox{ padding-left:7px; padding-right:5px; }
     #bpBody .laMind > div{ grid-template-columns:38px minmax(0,1fr); gap:3px; } #bpBody .laMind > div > i{ font-size:8.5px; letter-spacing:.02em; } #bpBody .laMind > div > b{ font-size:10px; } #bpBody .laMind{ padding:1px 6px 0; }
@@ -3830,6 +3835,11 @@
     #bpBody .laFMind > div{ grid-template-columns:44px minmax(0,1fr); } #bpBody .laFMind > div > b{ font-size:11px; white-space:normal; line-height:1.05; }
     #bpBody .laFR .laBox > i{ font-size:9px; letter-spacing:0; } #bpBody .laFPic > .cardBody{ width:40px; } #bpBody .laFHb{ min-width:60px; padding:3px 6px; }
     #bpBody .laBlk{ padding:3px 5px; } #bpBody .laBlkR{ font-size:10.5px; } #bpBody .laBlkR > b{ font-size:10.5px; } #bpBody .laBlkH > b{ font-size:13px; } #bpBody .laFN > b{ font-size:17px; }
+  }
+  @media (max-width:660px){   /* (v363: the smallest phones: every column closer, so his name keeps its room beside his stars) */
+    #bpBody :is(.laCols, .laRow):is(.gBuy, .gBids, .gSell), #bpBody :is(.gBuy, .gBids, .gSell) > .laRow{ column-gap:5px; }
+    #bpBody .gBuy{ grid-template-columns:32px minmax(0,1fr) 26px 48px 54px 46px; } #bpBody .gBids{ grid-template-columns:32px minmax(0,1fr) 26px 44px 44px 66px; } #bpBody .gSell{ grid-template-columns:32px minmax(0,1fr) 26px 36px 46px 78px; }
+    #bpBody .laCols:is(.gBuy, .gBids, .gSell) > .laHead{ font-size:10px; letter-spacing:0; }
   }
 
   /* the squad's mood: the last weeks as bars */
@@ -3934,7 +3944,8 @@
     #bpBody .laTop{ gap:4px; } #bpBody .laTop .laChip{ padding:0 6px; font-size:11px; } #bpBody .laLong{ display:none; }
     #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols, .laRows){ grid-template-columns:44px minmax(0,1fr) auto; }
     #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols, .laRows > .laRow) > :nth-child(n+4){ display:none; }
-    #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols.gBuy, .laCols.gBids, .laCols.gSell, .gBuy > .laRow, .gBids > .laRow, .gSell > .laRow) > :nth-child(4){ display:flex; }   /* (v360: the style's gone at this width -- the rating stays) */
+    #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols.gBuy, .laCols.gBids, .laCols.gSell, .gBuy > .laRow, .gBids > .laRow, .gSell > .laRow) > :nth-child(5){ display:flex; }   /* (v360: the style's gone at this width -- the rating stays; v363: his stars too, while the deal is beside the list) */
+    #bpBody .laPg.tplPanes:has(> .mgPaneR .mgCard[data-side]:not(.sqSum)) :is(.laCols.gBuy, .laCols.gBids, .laCols.gSell, .gBuy > .laRow, .gBids > .laRow, .gSell > .laRow) > :nth-child(3){ display:none; }
   }
 </style>
 </head>
@@ -27104,7 +27115,7 @@
     const kit=f.mine||f.youth?careerKit(d):f.club?f.club.home:null;
     let h='<div class="mgCard" data-side="'+mgSide+'"><div class="mgCardHead">'+bodyImg({lookKey:p.id},p.role==='GK'?keeperKit(kit):kit)
       +'<div><div class="mgCardName">'+(f.mine&&p.num?'#'+p.num+' ':'')+mgEsc(p.name)+(f.mine&&d.cap===p.id?' (C)':f.mine&&d.vice===p.id?' (VC)':'')+'</div>'
-      +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+(known&&p.role!=='GK'?' · '+starsHtml(careerStars(p)):'')+'</div>'
+      +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+' · '+(laStarN(d,p,known)?laStarRow(d,p,known):laStar(d,p))+'</div>'
       +posRowHtml(p)
       +(where?'<div class="mgCardSub">'+mgEsc(where)+'</div>':'')+(wont?'<div class="mgCardSub" style="color:var(--bad)">won’t drop to '+lgThe(d.tier)+'</div>':'')+'</div>'
       +'<div class="cardEnd"><div class="mgCardOvr">'+(known?ovrShownOf(p):mgOvrTxt(d,p))+(f.mine||f.youth?trendHtml(p):'')+'</div><div class="mgCardSub" style="text-align:right">'+potCardTxt(d,p,f)+'</div><div class="mgCardSub mgPop" style="text-align:right" data-xpl="'+mgEsc(popWord(pop).replace(/^./,c=>c.toUpperCase())+'. '+XPL.pop)+'">popularity <b>'+pop+'</b></div></div></div>';   // (POPULARITY: how the fans see him)
@@ -27188,7 +27199,7 @@
       mgYears()+'<button class="mgBtn go" data-mg="sign" data-pid="'+p.id+'">SIGN HIM</button>');
     if(!B&&ntLeft(d,c.id,p.id)) return h+'<div class="mgAct"><span class="mgActL" style="color:var(--bad)">NO TALKS FOR '+ntLeft(d,c.id,p.id)+' WEEK'+(ntLeft(d,c.id,p.id)>1?'S':'')+'</span></div>';   // (v361: NO TALKS)
     const fee=mgBidFee0(d,p,c);
-    if(B&&B.st==='wait') return h+mgActRow('YOUR BID <b>'+money(B.fee)+'</b> · they answer on Monday','<button class="mgBtn warn" data-mg="walk" data-pid="'+p.id+'">WITHDRAW</button>')   // (v361: NEW BID -- more, weighed up afresh)
+    if(B&&B.st==='wait') return h+mgActRow('YOUR BID <b>'+money(B.fee)+'</b> · answer Monday','<button class="mgBtn warn" data-mg="walk" data-pid="'+p.id+'">WITHDRAW</button>')   // (v361: NEW BID -- more, weighed up afresh)
       +mgActRow('NEW BID',mgStep('bidstep',money(fee))+'<button class="mgBtn go" data-mg="bid" data-pid="'+p.id+'">BID</button>')+bidQuick(d,p,ask,'bidset',B.fee);
     if(B&&B.st==='more'){ h+=mgActRow('<span style="color:var(--warn)">THEY WANT</span> <b>'+money(B.ask)+'</b>'+(B.firm?' · their last word':B.rival?' · another club’s in':''),
         '<button class="mgBtn go" data-mg="meet" data-pid="'+p.id+'">MEET IT</button><button class="mgBtn warn" data-mg="walk" data-pid="'+p.id+'">WALK AWAY</button>');
@@ -27533,7 +27544,7 @@
   const laCyc=(k,opts,cur)=>{ const i=Math.max(0,opts.findIndex(o=>o[0]===cur)), nx=opts[(i+1)%opts.length]; return '<button class="laDrop" data-mg="la" data-k="'+k+'" data-v="'+nx[0]+'">'+opts[i][1]+' ▾</button>'; };
   // the card: its head (a tap on it, with o.go, his card in full), its body, its buttons
   function laCard(o){ return '<div class="laCard'+(o.cls?' '+o.cls:'')+'"><div class="laHd'+(o.go?' go':'')+'"'+(o.go?' '+o.go:'')+'>'+(o.pos||'')
-      +'<span class="laWho"><b>'+o.name+'</b>'+(o.sub?'<i>'+o.sub+'</i>':'')+'</span>'
+      +'<span class="laWho"><b>'+o.name+'</b>'+(o.sub?'<i>'+o.sub+'</i>':'')+(o.stars||'')+'</span>'
       +(o.big!=null?'<span class="laBig'+(/[–-]\d/.test(String(o.big).replace(/<[^>]*>/g,''))?' rng':'')+'"><b'+(o.bigC?' style="color:'+o.bigC+'"':'')+'>'+o.big+'</b>'+(o.bigP||'')+(o.bigL?'<i>'+o.bigL+'</i>':'')+'</span>':'')+'</div>'
       +'<div class="laBody">'+(o.body||'')+'</div>'+(o.acts?'<div class="laActs">'+o.acts+'</div>':'')+'</div>'; }
   const laBox=(l,v,c,x)=>'<div class="laBox"'+(x?' data-xpl="'+xq(x)+'"':'')+'><i>'+l+'</i><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b></div>';
@@ -27567,6 +27578,12 @@
   const LA_ORD={GK:0,CB:1,FB:2,DM:3,CM:4,WM:5,AM:6,WNG:7,STK:8}, laOrd=p=>LA_ORD[p.subRole||p.role]??9;
   const laStyN=p=>{ const s=styleOf(p); return s?s.name:''; };
   const laSty=p=>'<span class="laSty laStyC">'+mgEsc(laStyN(p))+'</span>';
+  // (v363) HIS SKILL STARS, always there: in the lists between his name and his style, by his name on both his cards; a ? till
+  // you've a report on him. laStarN: how many (0: not known); laStar, short (4★); laStarRow, all five
+  const laStarN=(d,p,mine)=>mine||knOf(d,p)>=1?careerStars(p):0;
+  const laStar=(d,p,mine)=>{ const n=laStarN(d,p,mine); return '<span class="laSk'+(n?'':' no')+'"><b>'+(n||'?')+'</b>★</span>'; };
+  const laStarRow=(d,p,mine)=>{ const n=laStarN(d,p,mine); return n?starsHtml(n):'<span class="stars no" data-xpl="stars"><b>?</b><i>★★★★★</i></span>'; };
+  const laStarCol=(get)=>({k:'sk',l:'SKILL',al:'c',cls:'laSkC',num:1,get});
   const capBand=t=>t?'<span class="laCap'+(t==='VC'?' vc':'')+'">'+t+'</span>':'';
   const capSub=t=>t==='C'?'+20% AS CAPTAIN':t==='VC'?'+10% AS VC':'';
   // the scouts' bars: one lit for each report on him
@@ -27649,7 +27666,7 @@
   const laPotBox=po=>laVBox(po[3],po[4]||po[0],po[1]);
   // the card's head: his position, his name (his armband, a tap: his card in full), his style, age and club; his rating or its range
   const laHead=(d,p,mine,cap,where)=>{ const k=mine?9:knOf(d,p), kn=k>=1, sty=laStyN(p);
-    return {go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+capBand(cap)+'<i class="hic" data-ic="next"></i>',sub:(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+where,
+    return {go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+capBand(cap)+'<i class="hic" data-ic="next"></i>',sub:(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+where,stars:laStarRow(d,p,mine),
       big:kn?ovrShownOf(p)+(mine?trendHtml(p):''):mgOvrTxt(d,p),bigC:kn?'':'var(--acc)',bigP:mine?'':laPips(k),bigL:kn?'RATING':'RATING RANGE'}; };
 
   // BUY: everyone in a division (or the free agents), the best first
@@ -27669,12 +27686,12 @@
     const right=(free?'':laDrop('tier',laDivShort(t)))+laDrop('laSty',st==='ALL'?'ALL STYLES':STYLES[st].name.toUpperCase());
     const D={tier:free?null:[divs,t],laSty:[styOpts,st]}[MGUI.drop];
     const so=laSoOf('Buy',{k:'r',dir:-1});
-    const COLS=[{k:'pos',l:'POS',get:x=>laOrd(x[0])},{k:'name',l:'PLAYER',get:x=>x[0].name},{k:'sty',l:'STYLE',cls:'laStyC',get:x=>laStyN(x[0])},
+    const COLS=[{k:'pos',l:'POS',get:x=>laOrd(x[0])},{k:'name',l:'PLAYER',get:x=>x[0].name},laStarCol(x=>laStarN(d,x[0])),{k:'sty',l:'STYLE',cls:'laStyC',get:x=>laStyN(x[0])},
       {k:'r',l:'RATING',al:'c',num:1,get:x=>mgSortOvr(d,x[0])},{k:'pot',l:'POTENTIAL',al:'c',num:1,get:x=>laPot(d,x[0],x[1]?{club:x[1]}:{free:true})[2]},{k:'pr',l:free?'WAGE':'PRICE',al:'r',num:1,get:x=>x[2]}];
     laSortBy(L,COLS,so,(a,b)=>mgSortOvr(d,b[0])-mgSortOvr(d,a[0])||b[0].id-a[0].id); if(!D) laAuto(L.map(x=>x[0].id));
     const rows=L.map(([p,c,pr])=>{ const B=c?mgBidOf(d,p.id):null, po=laPot(d,p,c?{club:c}:{free:true});
       const bt=B?(B.st==='yes'?'<em class="good">AGREED</em> · ':B.st==='wait'?'<em>BID IN</em> · ':'<em class="warn">THEY WANT MORE</em> · '):c&&ntLeft(d,c.id,p.id)?'<em class="bad">NO TALKS</em> · ':'';   // (v361: NO TALKS; the word first, where a narrow screen can't cut it)
-      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+capBand(capTag(d,p,c)),bt+p.age+' · '+(c?mgEsc(c.name):'free agent'))+laSty(p)
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+capBand(capTag(d,p,c)),bt+p.age+' · '+(c?mgEsc(c.name):'free agent'))+laStar(d,p)+laSty(p)
         +laRt(d,p,false)+'<span class="laPot" style="color:'+po[1]+'">'+po[0]+'</span>'
         +'<span class="laAmt'+(c&&pr>bud?' bad':'')+(c?'':' wk')+'">'+kPrice(pr)+(c?'':'/wk')+'</span>'); }).join('');
     const n=L.length, foot=laFoot(free?n+' FREE AGENT'+(n===1?'':'S'):st!=='ALL'||role!=='ALL'?n+' PLAYER'+(n===1?'':'S'):'<span>ORANGE: A RANGE TILL HE’S SCOUTED</span> · <span>BARS: SCOUT REPORTS</span> · <span>'+n+' PLAYERS</span>');   // (three labels, a line or two)
@@ -27711,18 +27728,18 @@
     const so=laSoOf('Bids'+v,{k:'',dir:1});
     let rows='', COLS;
     if(v==='now'){ const ANS=b=>b.st==='yes'?0:b.st==='more'?1:2;
-      COLS=[{k:'pos',l:'POS',get:x=>laOrd(x.f.p)},{k:'name',l:'PLAYER',get:x=>x.f.p.name},{k:'sty',l:'STYLE',cls:'laStyC',get:x=>laStyN(x.f.p)},
+      COLS=[{k:'pos',l:'POS',get:x=>laOrd(x.f.p)},{k:'name',l:'PLAYER',get:x=>x.f.p.name},laStarCol(x=>laStarN(d,x.f.p)),{k:'sty',l:'STYLE',cls:'laStyC',get:x=>laStyN(x.f.p)},
         {k:'bid',l:'BID',al:'r',num:1,get:x=>x.b.fee},{k:'ask',l:'ASKING',al:'r',num:1,get:x=>mgAsk(d,x.f.p,x.f.club)},{k:'ans',l:'ANSWER',al:'r',get:x=>ANS(x.b)}];
       laSortBy(live,COLS,so,()=>0);
       rows=live.map(({b,f})=>{ const ans=b.st==='yes'?laTag('ACCEPTED','good'):b.st==='more'?laTag(kPrice(b.ask),'warn'):laTag('THINKING','dim');
-        return laRow(laSel(d,b.pid),'data-mg="sel" data-pid="'+b.pid+'"',laPos(f.p)+laNm(mgEsc(f.p.name)+capBand(capTag(d,f.p,f.club)),f.p.age+' · '+mgEsc(f.club.name))+laSty(f.p)
+        return laRow(laSel(d,b.pid),'data-mg="sel" data-pid="'+b.pid+'"',laPos(f.p)+laNm(mgEsc(f.p.name)+capBand(capTag(d,f.p,f.club)),f.p.age+' · '+mgEsc(f.club.name))+laStar(d,f.p)+laSty(f.p)
           +'<span class="laAmt">'+kPrice(b.fee)+'</span><span class="laAmt dim">'+kPrice(mgAsk(d,f.p,f.club))+'</span><span class="laEnd">'+ans+'</span>'); }).join(''); }
     else { const L=log.map(e=>({e,f:mgFind(d,e.pid)}));
-      COLS=[{k:'pos',l:'POS',get:x=>x.f?laOrd(x.f.p):9},{k:'name',l:'PLAYER',get:x=>x.e.name},{k:'sty',l:'STYLE',cls:'laStyC',get:x=>x.f?laStyN(x.f.p):''},
+      COLS=[{k:'pos',l:'POS',get:x=>x.f?laOrd(x.f.p):9},{k:'name',l:'PLAYER',get:x=>x.e.name},laStarCol(x=>x.f?laStarN(d,x.f.p,x.f.mine):0),{k:'sty',l:'STYLE',cls:'laStyC',get:x=>x.f?laStyN(x.f.p):''},
         {k:'bid',l:'BID',al:'r',num:1,get:x=>x.e.fee},{l:''},{k:'ans',l:'ANSWER',al:'r',get:x=>String(x.e.out)}];
       laSortBy(L,COLS,so,()=>0);
       rows=L.map(({e,f})=>{ const o=BID_OUT[e.out]||[String(e.out).toUpperCase(),'var(--dim)'];
-        return laRow(f&&laSel(d,e.pid),f?'data-mg="sel" data-pid="'+e.pid+'"':'disabled',(f?laPos(f.p):'<span></span>')+laNm(mgEsc(e.name),mgEsc(e.club))+(f?laSty(f.p):'<span class="laSty laStyC"></span>')
+        return laRow(f&&laSel(d,e.pid),f?'data-mg="sel" data-pid="'+e.pid+'"':'disabled',(f?laPos(f.p):'<span></span>')+laNm(mgEsc(e.name),mgEsc(e.club))+(f?laStar(d,f.p,f.mine)+laSty(f.p):'<span></span><span class="laSty laStyC"></span>')
           +'<span class="laAmt">'+kPrice(e.fee)+'</span><span></span><span class="laEnd">'+laTag(o[0],BID_TAG[e.out]||'dim')+'</span>'); }).join(''); }
     if(v==='now') laAuto(live.map(y=>y.b.pid));
     const x=MGUI.sel?live.find(y=>y.b.pid===MGUI.sel):null, f=MGUI.sel?mgFind(d,MGUI.sel):null, other=!x&&f&&f.club&&!f.mine;
@@ -27750,14 +27767,14 @@
       return laPanes(laList({chips,key:'market/Sell/later',grid:'gDown',rows,empty:'NOTHING PUT DOWN'}),laEmpty('PUT DOWN FOR LATER')); }
     let L=v==='off'?all.filter(p=>best(p)):v==='sale'?fs:all.slice();
     const STO=p=>best(p)?0:d.listed[p.id]?1:mgNoSale(p)?3:2, so=laSoOf('Sell',{k:'',dir:1});
-    const COLS=[{k:'pos',l:'POS',get:laOrd},{k:'name',l:'PLAYER',get:p=>p.name},{k:'sty',l:'STYLE',cls:'laStyC',get:laStyN},
+    const COLS=[{k:'pos',l:'POS',get:laOrd},{k:'name',l:'PLAYER',get:p=>p.name},laStarCol(p=>laStarN(d,p,true)),{k:'sty',l:'STYLE',cls:'laStyC',get:laStyN},
       {k:'r',l:'RATING',al:'c',num:1,get:p=>p.ovr},{k:'worth',l:'WORTH',al:'r',num:1,get:p=>mgValue(d,p)},{k:'st',l:'',al:'r',get:STO}];
     laSortBy(L,COLS,so,(a,b)=>STO(a)-STO(b)||((best(b)||{}).fee||0)-((best(a)||{}).fee||0)||mgValue(d,b)-mgValue(d,a));
     laAuto(L.map(p=>p.id));
     const rows=L.map(p=>{ const o=best(p), left=mgLeft(d,p), ends=(p.until||0)<=d.season;
       const st=p.hometown?laTag('HOME','dim',HOME_MSG):p.fs?laTag('CAN’T SELL','dim',FS_MSG):o?laTag('OFFER '+kPrice(o.fee),'good'):d.listed[p.id]?(lnpOf(d,p)?laTag('LISTED','warn'):laTag('PRICE '+kPrice(d.listed[p.id]),'warn')):'';
       return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+capBand(capTag(d,p,null)),p.age+' · '+(ends?'deal ends':left+(left>1?' yrs':' yr')),ends?'var(--warn)':'')
-        +laSty(p)+laRt(d,p,true)+'<span class="laAmt dim">'+kPrice(mgValue(d,p))+'</span><span class="laEnd">'+st+'</span>'); }).join('');
+        +laStar(d,p,true)+laSty(p)+laRt(d,p,true)+'<span class="laAmt dim">'+kPrice(mgValue(d,p))+'</span><span class="laEnd">'+st+'</span>'); }).join('');
     const away=mgAiClubs(d).flatMap(c=>c.players.filter(p=>p.loan&&p.loan.from===d.clubId).map(p=>surname(p.name)+' at '+mgEsc(c.code||c.name)));
     const foot=laFoot(L.length+' OF YOUR '+all.length)+(away.length?'<div class="laNote">On loan: '+away.join(', ')+'</div>':'');
     const sel=MGUI.sel&&d.roster.find(p=>p.id===MGUI.sel&&!p.loan);
@@ -27830,7 +27847,7 @@
     const H=[[d.season,code,tier,p.apps||0,p.goals||0,p.as||0,p.rn?Math.round(p.rs/p.rn*10):0]].concat((p.hist||[]).slice().reverse()).slice(0,3);
     const hist='<table class="laHist"><tr><th>SEASON</th><th>CLUB</th><th>GP</th><th>G</th><th>A</th><th>AVG</th></tr>'+H.map((r,i)=>'<tr'+(i?'':' class="now"')+'><td>S'+r[0]+(LG_SHORT[r[2]]?' '+LG_SHORT[r[2]]:'')+'</td><td>'+mgEsc(r[1])+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+(r[6]?(r[6]/10).toFixed(1):'—')+'</td></tr>').join('')+'</table>';
     return '<div class="mgPanes tplPage laPg laFullPg"><div class="tplBox laR laFull"><div class="laFH"><button class="tplBtn laBtn laBack" data-mg="sqback"><i class="hic" data-ic="back"></i>BACK</button>'+laPos(p)
-      +'<div class="laFN"><b>'+mgEsc(p.name)+capBand(cap)+(kn&&p.role!=='GK'?starsHtml(careerStars(p)):'')+'</b><i>'+(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+'age '+p.age+' · '+where+'</i></div><div class="laFHs">'+heads+'</div></div>'
+      +'<div class="laFN"><b>'+mgEsc(p.name)+capBand(cap)+laStarRow(d,p,mine)+'</b><i>'+(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+'age '+p.age+' · '+where+'</i></div><div class="laFHs">'+heads+'</div></div>'
       +'<div class="laF3"><div class="laFL"><div class="laFPic">'+bodyImg({lookKey:p.id},p.role==='GK'?keeperKit(kit):kit)+'<div class="laFPl">'+posRowHtml(p)+'<b class="laLbl">PERKS</b>'+(perkChips(careerPerks(p))||'<i class="laNone0">none</i>')+'</div></div>'+mind+'</div>'
       +'<div class="laBlks">'+blocks+'</div><div class="laFR"><div class="laBoxes n2">'+P.full.join('')+'</div>'+hist+'<div class="laActs">'+(P.facts||P.acts)+'</div></div></div></div></div>'; }
 
@@ -28895,24 +28912,29 @@
   });
 
   // (v360) THE CARD'S FACE BY HAND (Transfers): a swipe of 40px left or right turns it -- the web, the bars, his
-  // personality -- and a tap turns it on; a skill's name (or bar) held 0.4s shows its parts till the finger lifts. It's
+  // personality, and round again (v363) -- and a tap turns it on; a skill's name (or bar) held 0.4s shows its parts till the finger lifts. It's
   // drawn here and not by the page again, so it slides; MGUI.face keeps where it is for the next man
   (()=>{ let g=null, ht=0;
     const strip=(el,n,dx)=>{ const s=el.querySelector('.laStrip'); if(!s) return; const W=s.parentNode.clientWidth||164; s.style.transition=dx!=null?'none':''; s.style.transform='translateX('+(-W*n+(dx||0))+'px)'; };
-    const turn=(el,n)=>{ n=clamp(n,0,2); MGUI.face=n; el.dataset.f=n; strip(el,n); el.querySelectorAll('.laFaceHd s').forEach((x,i)=>x.classList.toggle('on',i===n));
+    // (v363) it goes round: past the last is the first, before the first the last. For that turn the face at the other end
+    // stands past this one (side: 1 the first after the last, -1 the last before the first), and once it has slid in the
+    // strip is put back where that face lives, unseen
+    const side=(el,w)=>{ const P=el.querySelectorAll('.laStrip > div'); if(P.length!==3) return; P[0].style.transform=w>0?'translateX(300%)':''; P[2].style.transform=w<0?'translateX(-300%)':''; };
+    let st=0, back=null; const settle=()=>{ clearTimeout(st); if(!back) return; const el=back; back=null; strip(el,+el.dataset.f||0,0); side(el,0); void el.offsetWidth; };
+    const turn=(el,to)=>{ const n=(to+3)%3; settle(); if(to!==n){ side(el,to>2?1:-1); void el.offsetWidth; } MGUI.face=n; el.dataset.f=n; strip(el,to); back=el; st=setTimeout(settle,260); el.querySelectorAll('.laFaceHd s').forEach((x,i)=>x.classList.toggle('on',i===n));
       const b=el.querySelector('.laFaceHd b'); if(b) b.textContent=n===2?'PERSONALITY':'SKILLS'; };
     const hold=(el,cat)=>{ const box=el.parentNode.querySelector('.laHold'), d=CAREER&&CAREER.data; if(!box||!d) return; box.innerHTML=laHoldHtml(d,+el.dataset.pid,+cat); box.hidden=false;
       el.querySelectorAll('[data-cat="'+cat+'"]').forEach(x=>x.classList.add('held')); };
     const unhold=el=>{ const box=el.parentNode.querySelector('.laHold'); if(box) box.hidden=true; el.querySelectorAll('.held').forEach(x=>x.classList.remove('held')); };
-    addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .laFace'); if(!el||e.button>0) return; const n=+el.dataset.f||0, t=n<2&&e.target.closest('[data-cat]');
+    addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .laFace'); if(!el||e.button>0) return; settle(); const n=+el.dataset.f||0, t=n<2&&e.target.closest('[data-cat]');
       g={el,id:e.pointerId,x:e.clientX,cat:t?t.getAttribute('data-cat'):null,held:false,moved:false}; try{ el.setPointerCapture(e.pointerId); }catch(x){}
       clearTimeout(ht); if(g.cat!=null){ const G=g; ht=setTimeout(()=>{ if(g===G&&!G.moved){ G.held=true; hold(el,G.cat); } },400); } });
     addEventListener('pointermove',e=>{ if(!g||g.held||e.pointerId!==g.id) return; const dx=e.clientX-g.x, n=+g.el.dataset.f||0;
       if(!g.moved&&Math.abs(dx)>8){ g.moved=true; clearTimeout(ht); }
-      if(g.moved){ const W=(g.el.querySelector('.laFaceW')||{}).clientWidth||164, lim=(n===0&&dx>0)||(n===2&&dx<0)?36:W; strip(g.el,n,clamp(dx,-lim,lim)); } });
+      if(g.moved){ const W=(g.el.querySelector('.laFaceW')||{}).clientWidth||164, w=n===0&&dx>0?-1:n===2&&dx<0?1:0; if(w!==g.w){ g.w=w; side(g.el,w); } strip(g.el,n,clamp(dx,-W,W)); } });
     const up=(e,cancel)=>{ if(!g||e.pointerId!==g.id) return; const G=g, n=+G.el.dataset.f||0, dx=e.clientX-G.x; g=null; clearTimeout(ht);
       if(G.held){ unhold(G.el); return; }
-      if(cancel||!document.body.contains(G.el)) turn(G.el,n); else if(G.moved&&dx<-40&&n<2) turn(G.el,n+1); else if(G.moved&&dx>40&&n>0) turn(G.el,n-1); else if(!G.moved) turn(G.el,(n+1)%3); else turn(G.el,n); };
+      if(cancel||!document.body.contains(G.el)) turn(G.el,n); else if(!G.moved||dx<-40) turn(G.el,n+1); else if(dx>40) turn(G.el,n-1); else turn(G.el,n); };
     addEventListener('pointerup',e=>up(e)); addEventListener('pointercancel',e=>up(e,true));
     addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('#bpBody .laFace')) e.preventDefault(); });
   })();
