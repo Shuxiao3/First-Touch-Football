@@ -671,6 +671,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **THE NEW PLAYSTYLES IN A CAREER YOU ALREADY HAVE (v365).** A man keeps the style he was made with, so a career begun
+  before the new styles came (v355, v356) had almost nobody who played them.
+  - **The first time you open it,** some of the men at other clubs and among the free agents take one up: about as many
+    Holding midfielders, Wide forwards, Complete DMs and the rest, in every division, as in a career begun now. The ones
+    whose game is nearest a style get it: a Cover midfielder turns Holding midfielder, a Pacey winger Wide forward.
+  - **As good as he was.** His stats move to suit his new style; his rating, potential and wage stay the same. His perks
+    may change with his stats.
+  - **Left alone:** your squad and academy, the star players, anyone on loan, and anyone you've scouted or have a bid in
+    for. A career that has the styles already isn't touched. It happens once, and the news says how many.
 - **WHAT'S ON TOP OF A MAN'S STATS (v364).** His mood, the team's mood and your home crowd have always moved your men's
   stats for a game; now you can see it.
   - **A plain +x or −x beside the number.** Green up, red down, on every card with your man's stats: Transfers (the web, the
@@ -5098,6 +5107,22 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v365: the v355 and v356 styles dealt into careers from before them.**
+  - mgMigrate, last of all, once (d.sty365; a new career has it set): mgStyDeal(d) -> how many were restyled, and the news
+    line. Nothing is done when the career has at least half of what there'd be of STY_V355 (advanced left out of the
+    count: speedsters became it in v355).
+  - Groups: each tier (the free agents with tier 1), the euro clubs apart; within one, by sub. Targets are STYLES' w of
+    the list by largest remainder. A man can be taken only from a style over its target and only to a new one under it.
+    lean() is how far his stats are from a style's make with his level taken out; the smallest lean(new)-lean(old) go
+    first, then pairs swap while that lowers the sum. No dice: the same men every time it's opened.
+  - Left out: d.roster, d.youth, p.star, p.loan, a pid in d.bids, knOf >= 1.
+  - mgRestyle(p,k): at, cl and bs move by STYLES[k].d less STYLES[p.style].d; at is nudged to the rating it had and cl to
+    the potential (ovrMainBut first, then every stat but pace, then pace, for a man with nothing left above 1), cl never
+    under at, bs between them, pace no lower than PACE_MIN. seed, hv, pg, sp and wage are kept; the perks roll again by
+    pkKey.
+  - Tests: manager-newstyles (new: a new career untouched with or without the flag; one with the styles taken out has all
+    sixteen, by tier and sub within a man of the share; rating, potential, wage and position kept; roster, stars, loans,
+    scouted and bid-for men the same; twice the same, once only; the Transfers STYLE filter lists them).
 - **v364: what's on top of a man's stats, shown beside them.**
   - bstOf(d,p,o) -> {st0, st, parts:[{l, dl:{stat: what it adds}, by:[[1|-1, why]], spot?}]} or null. The parts in the game's
     order: his mood (morDeltas), the team's (tmV on TM_ON, which morStats now reads too), the home crowd (crowdBand,

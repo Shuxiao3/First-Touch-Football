@@ -28582,6 +28582,44 @@
   function showHubScreen(){ SCREEN='hub'; document.getElementById('stageWrap').classList.add('menuMode'); document.getElementById('careerHub').classList.add('show'); renderHub(); cpFit(); }
   function openHub(key){ const d=readSave(key); if(!d||d.kind!=='manager') return; mgMigrate(d); CAREER={key,data:d}; MGUI.money=null;
     resumable=false; hideStartMenu(); hideBldg(); showHubScreen(); }
+  // (v365) THE NEW PLAYSTYLES IN A CAREER FROM BEFORE THEM. A man keeps the style he was made with, so a career begun
+  // before v355 and v356 hardly had one of their styles in it. Once, as it's opened, some of the men at other clubs and
+  // without one take one up: division by division (the free agents with League 2's, the clubs from abroad on their own)
+  // and position by position, till each style is about as common as in a career begun now (STYLES' w), the men whose
+  // stats lean that way the most first. Left as they are: your men and your academy, the stars, a man on loan, and
+  // anyone you've scouted or have a bid in for. A career that has them already isn't touched.
+  const STY_V355=['halfback','regista','completedm','pivot','metronome','boxcrasher','carrier','holdingmid','defwinger','crosser','wideforward','raumdeuter','widetarget','advanced','power','second'];
+  // his stats made over to another style of his position: each moved by what the two styles' makes differ by (so what's
+  // his own stays his own), then nudged, his pace only if nothing else is left to move, to the rating he had; his best and his ceiling the same way, his
+  // potential as it was. His perks are rolled again on them (careerPerks)
+  function mgRestyle(p,k){ const A=STYLES[p.style].d||{}, B=STYLES[k].d||{}, w=OVR_W[p.role], ks=ovrMainBut(p.role).sort((a,b)=>w[a]-w[b]);
+    const over=(str,min)=>{ const was=devUnpack(str), to=cwOverall(p.role,was,p.style), o=devUnpack(str), lo=x=>min?min[x]:STYLE_PACE_KEYS.includes(x)?PACE_MIN:1;
+      for(const x of OUT_KEYS) o[x]=Math.max(lo(x),clamp(statR(o[x]+(B[x]||0)-(A[x]||0)),1,10));
+      for(const L of [ks,OUT_KEYS.filter(x=>!STYLE_PACE_KEYS.includes(x)),STYLE_PACE_KEYS]) for(let i=0;i<L.length*90;i++){ const cur=cwOverall(p.role,o,k); if(cur===to) return o; const x=L[i%L.length]; o[x]=clamp(statR(o[x]+(cur<to?STAT_STEP:-STAT_STEP)),lo(x),10); }
+      return o; };
+    const at=over(p.at), cl=over(p.cl||p.at,at), bs=devUnpack(p.bs||p.at); for(const x of OUT_KEYS) bs[x]=clamp(statR(bs[x]+(B[x]||0)-(A[x]||0)),at[x],cl[x]);
+    p.style=k; p.subRole=STYLES[k].sub; p.at=devPack(at); p.cl=devPack(cl); p.bs=devPack(bs);
+    p.ovr=clamp(cwOverall(p.role,at,k),32,97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,k),32,99)); }
+  function mgStyDeal(d){ const W=d.world||{}, G={}, bid=new Set((d.bids||[]).map(b=>b.pid)), isNew=new Set(STY_V355);
+    const put=(g,p)=>{ const S=p&&p.at&&!p.star&&p.role!=='GK'&&STYLES[p.style]; if(S&&S.role===p.role) ((G[g]=G[g]||{})[S.sub]=G[g][S.sub]||[]).push(p); };
+    for(const c of Object.values(W.clubs||{})) if(c.id!==d.clubId) for(const p of c.players||[]) put(c.euro?'e':c.tier,p);
+    for(const p of W.free||[]) put(1,p);
+    const lists=Object.values(G).flatMap(g=>Object.entries(g)), share=k=>STYLES[k].w/100;
+    // from before them? the styles nobody could have come by (an Advanced forward's what a Speedster turned into): under half what there'd be
+    let have=0, want=0; for(const [sub,L] of lists) for(const k of SUB_STYLES[sub]) if(isNew.has(k)&&k!=='advanced'){ want+=L.length*share(k); have+=L.filter(p=>p.style===k).length; }
+    if(!want||have>=want/2) return 0;
+    const lean=(p,st,k)=>{ const e=OUT_KEYS.map(x=>st[x]-ARCH[p.role][x]-(STYLES[k].d[x]||0)), m=e.reduce((a,v)=>a+v,0)/e.length; return e.reduce((a,v)=>a+(v-m)*(v-m),0); };   // (how far his stats are from a style's make, his level aside)
+    let n=0;
+    for(const [sub,L] of lists){ const ks=SUB_STYLES[sub], c={}, t={}; for(const k of ks){ c[k]=L.filter(p=>p.style===k).length; t[k]=Math.floor(L.length*share(k)+1e-9); }
+      const left=L.length-ks.reduce((a,k)=>a+t[k],0); ks.slice().sort((a,b)=>(L.length*share(b)-t[b])-(L.length*share(a)-t[a])).slice(0,left).forEach(k=>t[k]++);   // (whole men: the odd ones to the styles nearest another)
+      const go=[]; for(const p of L){ if(p.loan||bid.has(p.id)||knOf(d,p)>=1||c[p.style]<=t[p.style]) continue; const st=mgStats(p), e0=lean(p,st,p.style); for(const k of ks) if(isNew.has(k)&&c[k]<t[k]) go.push([lean(p,st,k)-e0,p,k]); }
+      go.sort((a,b)=>a[0]-b[0]||a[1].id-b[1].id); const cost=new Map(go.map(([e,p,k])=>[p.id+k,e])), pick=new Map();
+      for(const [,p,k] of go){ if(pick.has(p)||c[k]>=t[k]||c[p.style]<=t[p.style]) continue; pick.set(p,k); c[p.style]--; c[k]++; }
+      // two men trade the styles they're down for while that suits the pair better: the last ones picked aren't left with a game nothing like theirs
+      const P=[...pick.keys()], C=(p,k)=>cost.get(p.id+k)??1e9; for(let r=0,on=true;on&&r<30;r++){ on=false;
+        for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const x=pick.get(P[i]), y=pick.get(P[j]); if(x!==y&&C(P[i],y)+C(P[j],x)<C(P[i],x)+C(P[j],y)-1e-6){ pick.set(P[i],y); pick.set(P[j],x); on=true; } } }
+      for(const [p,k] of pick){ mgRestyle(p,k); n++; } }
+    return n; }
   function mgMigrate(d){ careerTo7(d); careerTo8(d);   // (v124: a career saved with seven outfielders gets its eighth before anything reads its side)
     for(const c of Object.values((d.world&&d.world.clubs)||{})) if(c&&c.crest) crestNorm(c.crest);   // (v332: the crest's emblem in the list of six; v333: the crest a crest of the master sheet's)
     fanMigrate(d);   // (v281: the fans' three numbers)
@@ -28684,6 +28722,8 @@
         if(p.cl){ const cl=paceLiftSt(devUnpack(p.cl)); for(const k of STYLE_PACE_KEYS) cl[k]=Math.max(cl[k],at[k]); p.cl=devPack(cl); }
         p.ovr=clamp(cwOverall(p.role,at,p.style),32,97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
       d.pace267=true; }
+    if(!d.sty365&&d.world){ d.sty365=true; const n=mgStyDeal(d);   // (v365, once: the playstyles of v355 and v356 dealt into a career from before them)
+      if(n) mgNews(d,'New playstyles are in: '+n+' players at other clubs and among the free agents have one now.'); }
     return d; }
   let curBldg=null; const curTab={};
   // (v352) THE PAGES THAT KEEP THE TOP BAR: the ones that spend the club's money or show its fans -- the Clubhouse, Training
@@ -29224,7 +29264,7 @@
       budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, tk362:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
-      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, m359:true, w202:true, wr:OVR_RATE_V, pace267:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
+      lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, deco:[], store:{}, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m351:true, m354:true, m359:true, w202:true, wr:OVR_RATE_V, pace267:true, sty365:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
     mgBuildWorld(d,{clubName:o.clubName,colors:o.colors,code:o.code,crest:o.crest,form:d.formation});   // (v282: your squad dealt for it)
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);
