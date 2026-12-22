@@ -671,6 +671,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **WHAT'S ON TOP OF A MAN'S STATS (v364).** His mood, the team's mood and your home crowd have always moved your men's
+  stats for a game; now you can see it.
+  - **A plain +x or −x beside the number.** Green up, red down, on every card with your man's stats: Transfers (the web, the
+    bars, his full card), the Squad page's ratings, the Gameplan's card and his card during a match. His rating has one
+    too. A number with nothing on it has nothing beside it.
+  - **Hold a stat to see why.** His mood, the team's mood and the home crowd, each with what it adds, and the reasons
+    under them with an arrow each: good or poor results, happy or unhappy players, a good captain or one they don't
+    rate, good or difficult characters, his contract, wanting more games.
+  - **The number is his next game's.** The home crowd counts when the next game is at home. On the Gameplan and in a match
+    a man out of position has that in it too (his rating there already has it).
+  - Only your own men have them. Lists and the team sheet's small plates show his plain rating.
 - **SKILL STARS ON TRANSFERS (v363).**
   - **His stars, always there.** On Transfers a man's skill stars show in the list (SKILL, between his name and his
     style: 4★), under his name on the card beside it, and by his name on his full card. They used to come and go. A man
@@ -5087,6 +5098,24 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v364: what's on top of a man's stats, shown beside them.**
+  - bstOf(d,p,o) -> {st0, st, parts:[{l, dl:{stat: what it adds}, by:[[1|-1, why]], spot?}]} or null. The parts in the game's
+    order: his mood (morDeltas), the team's (tmV on TM_ON, which morStats now reads too), the home crowd (crowdBand,
+    CROWD_BOOST; o.g the game, mgNextGame if not said), and his spots' cost (bstSpot, FIT_PEN; o.at [with the ball,
+    without it]). bstMake walks them clamping 1 to 10 after each and keeps what each really added, so st is exactly
+    crowdStats(morStats(...)), the match's own.
+  - Why: bstHis (what morWeek moves him by) and bstRoom (roomLevel's four parts, the largest first; 'the last few weeks'
+    when none goes the way the mood does, since d.tm lags).
+  - Shown: bstV (tenths, a skill the average of its stats), bstEm (em.bst.up/.dn, beside the number's b, never in it),
+    bstCell (the em and the row's hold tip), bstRate (whole points on the rating as shown; the spot's cost left out).
+    Rows of numbers get .hasB and a .bstW column so they stay in line. laFace draws it into the web's SVG (.bstS).
+  - The hold tip lays a text with tabs out in rows (.hTip.rows: what, its number, then an arrow and why). On Transfers'
+    side card laHoldHtml lists the same under the skill's parts; .laHold is fixed now, kept on the screen by laHoldAt.
+  - mgPlay sets e.bst on your squad (and, away, the home side's crowd) before the crowd's boost goes on e.stats; mtCardHtml
+    shows e.bst.st0 with mtBst beside it.
+  - mgCard no longer offers SCOUT MORE on your own man when a six is open.
+  - Tests: manager-boosts (new: base plus parts is what morStats and crowdStats make, home and away; each card's numbers;
+    the hold's sums; a match's SQUAD.G plays with exactly those).
 - **v363: skill stars on every Transfers list and card, the card's faces swipe round.**
   - laStarN(d,p,mine) is how many he has, 0 when he's not known (mine, or knOf>=1 for a report); laStar the short one for a
     list (.laSk, 4★ or ?★), laStarRow all five (starsHtml, or .stars.no with a ?), laStarCol the SKILL column (sorts, the

@@ -3131,6 +3131,11 @@
     font:11px/14px 'Roboto Condensed','FTC Dot',sans-serif; text-align:left; white-space:normal; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .12s, transform .12s; }
   .hTip.on{ opacity:1; transform:none; }
   .hTip b{ display:block; margin-bottom:1px; font-weight:700; color:var(--warn); letter-spacing:.03em; }
+  .hTip.rows{ min-width:150px; font-size:12px; line-height:15px; } .hTip .hTr{ display:flex; justify-content:space-between; gap:14px; color:var(--ink); white-space:nowrap; } .hTip .hTw{ display:flex; gap:4px; padding-left:6px; font-size:11px; line-height:13px; color:var(--dim); white-space:nowrap; }
+  .hTip i{ font-style:normal; } .hTip .hTr i{ font-weight:700; } .hTip i.up{ color:var(--good); } .hTip i.dn{ color:var(--bad); } .hTip .hTw i{ font-size:8px; }
+  /* (v364) WHAT'S ON TOP OF A STAT: a small +x or -x beside the number, held for why */
+  .bst{ display:inline-block; box-sizing:border-box; padding:0 3px; border-radius:3px; font:700 10px/12px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:0; white-space:nowrap; text-align:center; text-shadow:none; vertical-align:middle; }
+  .bst.up{ background:var(--good); color:#06230f; } .bst.dn{ background:var(--bad); color:#fff; }
   .hTip::after{ content:''; position:absolute; left:var(--ax,50%); top:100%; margin-left:-5px; border:5px solid transparent; border-top-color:var(--rimLo); }
   .hTip.dn::after{ top:auto; bottom:100%; border-top-color:transparent; border-bottom-color:var(--rimLo); }
   [data-tip]{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
@@ -3774,7 +3779,7 @@
   #bpBody .laMind > div > b{ font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laMind b.gs{ color:#c9b462; } #bpBody .laMind b.no{ color:var(--dim2); }
   #bpBody .laMind > p{ margin:auto 0 0; padding-bottom:2px; font-size:10px; line-height:1.25; color:var(--dim2); }
   #bpBody .laTr{ align-self:flex-start; margin-top:2px; padding:1px 5px; border-radius:3px; background:#2b3a68; color:var(--good); font-size:11px; font-weight:700; white-space:nowrap; }
-  #bpBody .laHold{ position:absolute; left:min(118px, 45%); top:2px; z-index:6; width:150px; padding:6px 8px 7px; border-radius:6px; background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rim); font-family:'Roboto Condensed','FTC Dot',sans-serif; pointer-events:none; }
+  #bpBody .laHold{ position:fixed; left:0; top:0; z-index:60; box-sizing:border-box; width:max-content; min-width:166px; max-width:220px; padding:6px 8px 7px; border-radius:6px; background:var(--well); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 1px var(--rim); font-family:'Roboto Condensed','FTC Dot',sans-serif; pointer-events:none; }
   #bpBody .laHoldHd{ display:flex; justify-content:space-between; margin-bottom:3px; font-size:12px; } #bpBody .laHoldHd > b:first-child{ color:var(--acc); letter-spacing:.06em; }
   #bpBody .laHoldR{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:6px; font-size:12px; line-height:1.3; } #bpBody .laHoldR > span{ color:var(--ink2); white-space:nowrap; }
   #bpBody .laHoldR > s{ grid-column:1 / -1; display:block; height:3px; margin:1px 0 2px; border-radius:2px; background:#2b3a68; overflow:hidden; } #bpBody .laHoldR > s > u{ display:block; height:100%; }
@@ -3821,6 +3826,25 @@
   #bpBody .laHist th{ padding:0 2px; color:var(--dim); font-size:9px; font-weight:600; letter-spacing:.04em; text-align:right; } #bpBody .laHist :is(th,td):nth-child(-n+2){ text-align:left; }
   #bpBody .laHist td{ padding:1px 2px; text-align:right; white-space:nowrap; } #bpBody .laHist tr.now td{ color:var(--ink); font-weight:700; }
   #bpBody .laFR > .laActs{ margin-top:auto; }
+  /* (v364) what's on top of a stat, in its place on each card: a column of its own, so the numbers stay in line */
+  .bstW{ display:flex; justify-content:flex-end; min-width:0; } .hasB .bstW .bst{ width:100%; padding:0; }
+  .laBig b .bst, .laFHb b .bst, .mgCardOvr .bst{ margin-left:4px; padding:0 4px; font-size:12px; line-height:15px; vertical-align:.35em; }
+  .shKitR .bst{ margin-top:2px; padding:0 4px; font-size:11px; line-height:13px; }
+  #bpBody .laSkB.hasB .laBar{ grid-template-columns:58px minmax(0,1fr) 22px 26px; gap:4px; } #bpBody .laBar .bstW{ pointer-events:none; }
+  #bpBody .laWeb{ overflow:visible; } #bpBody .laWeb .bstS{ pointer-events:none; } #bpBody .laWeb .bstS text{ font:700 9.5px 'Roboto Condensed','FTC Dot',sans-serif; } #bpBody .laWeb .bstS.up rect{ fill:var(--good); } #bpBody .laWeb .bstS.up text{ fill:#06230f; } #bpBody .laWeb .bstS.dn rect{ fill:var(--bad); } #bpBody .laWeb .bstS.dn text{ fill:#fff; }
+  #bpBody .laBlkR u{ text-decoration:none; } #bpBody .laBlkR u.sm{ display:none; }
+  #bpBody .laBlk.hasB .laBlkH, #bpBody .laBlk.hasB .laBlkR{ display:grid; grid-template-columns:minmax(0,1fr) auto 24px; column-gap:3px; align-items:center; } #bpBody .laBlk.hasB{ padding-left:6px; padding-right:5px; } #bpBody .laBlk.hasB .laBlkR > span:first-child{ font-size:11.5px; }
+  @media (max-width:700px){ #bpBody .laF3:has(.hasB){ grid-template-columns:128px minmax(0,1fr) 166px; gap:6px; } #bpBody .laBlks:has(.hasB){ gap:5px; }   /* (a small phone: the numbers and what's on them first) */
+    #bpBody .laSkB.hasB .laBar{ grid-template-columns:49px minmax(0,1fr) 18px 23px; gap:3px; }
+    #bpBody .laBlk.hasB u.lg{ display:none; } #bpBody .laBlk.hasB u.sm{ display:inline; }
+    #bpBody .laBlk.hasB{ padding-left:5px; padding-right:4px; } #bpBody .laBlk.hasB .laBlkH, #bpBody .laBlk.hasB .laBlkR{ grid-template-columns:minmax(0,1fr) auto 22px; column-gap:2px; } #bpBody .laBlk.hasB .bst{ font-size:9px; line-height:11px; }
+    #bpBody .laBlk.hasB .laBlkR > span:first-child{ font-size:10.5px; letter-spacing:-.2px; } #bpBody .laBlk.hasB .laBlkR > b{ font-size:11px; } #bpBody .laBlk.hasB .laBlkH > i{ font-size:9px; letter-spacing:-.1px; } #bpBody .laBlk.hasB .laBlkH > b{ font-size:13px; } }
+  #bpBody .laHold .bst{ margin-left:4px; } #bpBody .laHoldB{ margin-top:4px; padding-top:4px; border-top:1px solid var(--rimLo); }
+  #bpBody .laHoldB .hTr{ display:flex; justify-content:space-between; gap:8px; font-size:12px; line-height:14px; color:var(--ink); white-space:nowrap; } #bpBody .laHoldB .hTw{ display:flex; gap:4px; padding-left:6px; font-size:11px; line-height:12px; color:var(--dim); white-space:nowrap; }
+  #bpBody .laHoldB i{ font-style:normal; } #bpBody .laHoldB .hTr i{ font-weight:700; } #bpBody .laHoldB i.up{ color:var(--good); } #bpBody .laHoldB i.dn{ color:var(--bad); } #bpBody .laHoldB .hTw i{ font-size:8px; }
+  :is(#bpBody,#mtacBody) .shSG.hasB .shSGP{ grid-template-columns:minmax(0,74px) minmax(0,1fr) 22px 26px; gap:4px; } :is(#bpBody,#mtacBody) .shSG.hasB .shSGP .bst{ font-size:9.5px; line-height:11px; }
+  :is(#bpBody,#mtacBody) .shSG .shSGH .bst{ width:26px; padding:0; } :is(#bpBody,#mtacBody) .shSG.hasB .shSGH b{ margin-left:auto; }
+  .sixC{ position:relative; } .sixC .bst{ position:absolute; top:-5px; right:-3px; z-index:1; } .statRow.hasB .bstW{ flex:none; width:26px; }
   @media (max-height:380px){ #bpBody .laMind > div{ line-height:11px; } #bpBody .laMind > div > b{ font-size:11px; } #bpBody .laSkB{ gap:2px; } #bpBody .laBar{ height:16px; }
     #bpBody .laSide{ gap:4px; } #bpBody .laFHb > b{ font-size:15px; } #bpBody .laFH > .laBack{ height:28px; min-height:28px; } #bpBody .laBlkR{ font-size:11px; line-height:1.05; } #bpBody .laBlkR > b{ font-size:11px; } #bpBody .laFPic > .cardBody{ width:46px; } }
   /* a narrower screen: the lists keep their numbers, the style goes; the full card's columns narrower */
@@ -20345,11 +20369,14 @@
       +'<div class="shDockW"><div class="shDockL" data-v="squad">'+lst+'</div></div><div class="shSdFt">'+mtGoBtn()+'</div></div>';
     const ph=MT.phase==='def'?'def':'atk', bar='<div class="shBar">'+shPhSeg(ph,'mtph')+mtPlanHtml(t,ph,mine)+'</div>';   // (v322: under the pitch, as on TACTICS)
     return '<div class="tacB1 tacMt tplPage shT shP mtGp'+(mine?'':' ro')+'"><div class="tbMain tplBox"><div class="shPf">'+shPitchSvg()+strip+men+'</div>'+bar+dock+'</div>'+(MT.card!=null?mtCardHtml(t,MT.card,S):'')+'</div>'; }
+  // (v364) what's on top of his stats in a career match -- his mood, the room's, the home crowd (e.bst: set as it kicks off, mgPlay) -- and
+  // what his spots cost him, as they are now
+  function mtBst(t,si,e,sp){ if(!careerFix) return null; const at=sp?[mtSpots(t,'atk').get(si),mtSpots(t,'def').get(si)]:null; return bstMake(e.bst?e.bst.st0:e.stats,(e.bst?e.bst.parts:[]).concat(bstSpot(fitPos(e),at))); }
   // a man's card, the Gameplan's (shCardOf), his STAMINA where the career has his fitness
   function mtCardHtml(t,si,S){ const e=SQUAD[t]&&SQUAD[t][si]; if(!e) return ''; const sp=S.get(si)||null, gone=SUBS[t].off.includes(si), hurt=HURT[t]&&HURT[t].has(si), sty=styleOf(e), c=gone?0:mtLegsOf(t,si,!!sp);
     const fw=hurt?'✚ Hurt: take him off':gone?'Off: he can’t come back on':!sp?(c>=FIT_OK?'On the bench, fresh':'On the bench, under '+Math.round(FIT_OK*100)+'%')
       :c>0.6?'Going strong':c>0.3?'Tiring: he’s slowing':'Spent: bring him off';
-    return shCardOf({p:e, sp, at:(role,pos)=>mtRating(e,role,pos), kit:teamKit(t), gkit:mtKeeperKit(t), look:mtWho(t,si), st:e.stats, c, fk:hurt?'inj':mtFitC(c), fw, fl:'STAMINA',
+    return shCardOf({p:e, sp, at:(role,pos)=>mtRating(e,role,pos), kit:teamKit(t), gkit:mtKeeperKit(t), look:mtWho(t,si), st:e.bst?e.bst.st0:e.stats, bst:mtBst(t,si,e,sp), c, fk:hurt?'inj':mtFitC(c), fw, fl:'STAMINA',
       sub:natPos(e)+(sty?' · '+nbsp(sty.name):''), stars:e.role!=='GK'?starsHtml(entryStars(e),true):'', perks:perkChips(perksOfEntry(e)), x:'data-mt="cardx"', stay:'data-mt="stay"'}); }
   // TACTICS: the Gameplan's instructions over the pitch (shInsHtml), the side's own; under the pitch SHAPE, WIDTH and
   // STYLE, each a menu, and BACK TO THE GAME (KICK OFF before it)
@@ -21249,7 +21276,11 @@
   function tipAt(t,h){ return t?' data-tip="'+mgEsc(t)+'"'+(h?' data-tiph="'+mgEsc(h)+'"':''):''; }
   const HTIP={t:0, el:null, x:0, y:0, on:false, eat:0, box:null, off:0};
   function holdTipShow(el){ let b=HTIP.box; if(!b||!b.isConnected){ b=HTIP.box=document.createElement('div'); b.className='hTip'; b.setAttribute('role','tooltip'); document.body.appendChild(b); }
-    const t=el.getAttribute('data-tip'), h=el.getAttribute('data-tiph'); b.textContent=''; if(h){ const e=document.createElement('b'); e.textContent=h; b.appendChild(e); } b.appendChild(document.createTextNode(t));
+    const t=el.getAttribute('data-tip'), h=el.getAttribute('data-tiph'); b.textContent=''; if(h){ const e=document.createElement('b'); e.textContent=h; b.appendChild(e); }
+    b.classList.toggle('rows',t.includes('\t'));
+    if(t.includes('\t')) for(const q of t.split('\n')){ const [l,v]=q.split('\t'), r=document.createElement('div'); r.className=v!=null?'hTr':'hTw'; const s=document.createElement('span'), sg=v!=null?v[0]==='+':l[0]==='▲';   // (v364: what makes a boost up: each part and its number at the right, under it why, an arrow each)
+      s.textContent=v!=null?l:l.slice(2); if(v==null){ const a=document.createElement('i'); a.className=sg?'up':'dn'; a.textContent=l[0]; r.appendChild(a); } r.appendChild(s); if(v!=null){ const n=document.createElement('i'); n.className=sg?'up':'dn'; n.textContent=v; r.appendChild(n); } b.appendChild(r); }
+    else b.appendChild(document.createTextNode(t));
     b.classList.remove('on','dn'); const r=el.getBoundingClientRect(), w=b.offsetWidth, hh=b.offsetHeight, W=innerWidth, H=innerHeight, cx=r.left+r.width/2;
     const x=Math.max(8,Math.min(W-w-8,cx-w/2)); let y=r.top-hh-8, dn=false; if(y<6){ y=Math.min(H-hh-6,r.bottom+8); dn=true; }
     b.style.left=x+'px'; b.style.top=y+'px'; b.style.setProperty('--ax',Math.max(8,Math.min(w-8,cx-x))+'px'); b.classList.toggle('dn',dn);
@@ -21807,15 +21838,62 @@
   // pitch: the side's spirit was only the shirts. In a game you play and one simulated alike; the matchday's paper says
   // what it's worth today
   const TM_DOWN=0.5;   // (v297; 0.6 before)
+  const TM_ON=['stamina','composure','compFinal','offIQ','defIQ'];
   const tmV=tm=>{ if(tm==null) return 0; const x=clamp(((tm??MOR0)-MOR0)/3.5,-1,1); return x>=0?x*0.25:x*TM_DOWN; };
   function morStats(p,st,tm){ const dl=morDeltas(p.mor), v=tmV(tm); if(!dl&&!v) return Object.assign({},st); const o=Object.assign({},st);
     if(dl&&dl.all!=null){ for(const k in o) if(typeof o[k]==='number') o[k]=clamp(o[k]+dl.all,1,10); }   // (v170: below settled, every attribute he has)
     else if(dl) for(const k in dl) o[k]=clamp(o[k]+dl[k],1,10);
-    if(v) for(const k of ['stamina','composure','compFinal','offIQ','defIQ']) o[k]=clamp(o[k]+v,1,10);
+    if(v) for(const k of TM_ON) o[k]=clamp(o[k]+v,1,10);
     return o; }
   const morOvr=(p,tm)=>{ if(!morDeltas(p.mor)&&!tmV(tm)) return 0; const st=mgStats(p); return cwOverall(p.role,morStats(p,st,tm),p.style)-cwOverall(p.role,st,p.style); };
   // what the side's mood is worth to a man today, on average over your nine: a rating's worth, to the tenth
   function tmOvr(d){ const xi=mgStarters(d); if(!xi.length) return 0; return Math.round(xi.reduce((a,p)=>{ const st=morStats(p,mgStats(p)); return a+cwOverallX(p.role,morStats(p,mgStats(p),d.tm),p.style)-cwOverallX(p.role,st,p.style); },0)/xi.length*10)/10; }
+  // (v364) WHAT'S ON TOP OF HIS STATS, SHOWN: his mood, the dressing room's (its captain, its results, its men) and the
+  // home crowd have long been added to a man's stats for his next game (morStats, crowdStats), and no card said so. Every
+  // card with your man's stats now has it beside the number, a plain +x or -x in green or red (bstCell), and nothing
+  // about why; a stat held a moment lists what makes it up (bstTip, a hold tip; laHoldHtml on Transfers). bstOf(d,p):
+  // {st0 his own stats, st with it all on, parts:[{l:what it is, dl:{stat: what it really adds -- after the 1 and the 10},
+  // by:[[1 or -1, why]...]}]}, or null: nothing on him. o.g the game (the next one, if not said), o.now it's being
+  // played, o.at where he plays with the ball and without it (his card on the Gameplan: a spot that isn't his costs him
+  // Off IQ and Def IQ -- posPenOf)
+  function bstMake(st0,L){ const st=Object.assign({},st0), parts=[];
+    for(const q of L){ const dl={}; let any=false; for(const k in q.dl){ if(typeof st[k]!=='number') continue; const v=clamp(st[k]+q.dl[k],1,10), x=v-st[k]; st[k]=v; if(Math.abs(x)>1e-6){ dl[k]=x; any=true; } }
+      if(any) parts.push(Object.assign({},q,{dl})); }
+    return parts.length?{st0,st,parts}:null; }
+  // why his own mood is where it is, what's known to move it (morWeek)
+  function bstHis(d,p){ const m=p.mor??MOR0, h=hvOf(p), L=[], f=(p.fm??FORM_BASE)-FORM_BASE, rf=roomForm(d)*Math.max(0,h.am-4)/4*0.3;
+    if(p.wantsOut) L.push([-1,'wants to leave']); if(p.inj) L.push([-1,'injured']);
+    if(f>=0.5) L.push([1,'good form']); else if(f<=-0.8) L.push([-1,'poor form']);
+    if(rf>=0.04) L.push([1,'good results']); else if(rf<=-0.04) L.push([-1,'poor results']);
+    if(talkFret(d,p)) L.push([-1,'his contract']); if(m<5.5&&h.am>=6&&!p.inj&&!mgStarters(d).includes(p)) L.push([-1,'wants more games']);
+    return L.slice(0,3); }
+  // ...and the dressing room's: its men's moods, the results, the captain and the characters in it (roomLevel's four), the most first
+  function bstRoom(d){ const R=d.roster, up=(d.tm??MOR0)>=MOR0?1:-1; if(!R.length) return []; const men=R.reduce((a,p)=>a+(p.mor??MOR0),0)/R.length, c=capOf(d), cv=c?FIT_CAP[capLiked(d,c)?0:1]:0;
+    const L=[[(men-MOR0)*0.4,'happy players','unhappy players'],[roomForm(d)*ROOM_FORM_X,'good results','poor results'],[cv,'good captain','a captain they don’t rate'],[roomFit(d).v-cv,'good characters','difficult characters']]
+      .filter(x=>Math.abs(x[0])>=0.05).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).map(([v,g,b])=>[v>0?1:-1,v>0?g:b]);
+    return L.some(x=>x[0]===up)?L:[[up,'the last few weeks']].concat(L); }   // (it moves a third of the way a week: still up, or down, from before)
+  // where he plays costs him: at -- [his spot with the ball, his spot without it]
+  function bstSpot(nat,at){ if(!at||!nat) return []; const [a,b]=at, L=[], pen=(s,k)=>s&&s.role!=='GK'?FIT_PEN[posFit(nat,s.pos)][k]:0, x=pen(a,'offIQ'), y=pen(b,'defIQ'), n=s=>'Playing at '+(SH_SLOT[s.pos]||s.pos);
+    if(x&&y&&a.pos===b.pos) L.push({l:n(a),spot:true,dl:{offIQ:-x,defIQ:-y}}); else { if(x) L.push({l:n(a)+' with the ball',spot:true,dl:{offIQ:-x}}); if(y) L.push({l:n(b)+' without the ball',spot:true,dl:{defIQ:-y}}); }
+    return L; }
+  function bstOf(d,p,o){ if(!d||!p) return null; o=o||{}; const st0=mgStats(p), m=p.mor??MOR0, md=morDeltas(p.mor), v=tmV(d.tm), g=o.g||mgNextGame(d), L=[];
+    if(md){ const dl={}; if(md.all!=null){ for(const k in st0) dl[k]=md.all; } else Object.assign(dl,md); L.push({l:'His mood: '+morWord(m).toLowerCase(),dl,by:bstHis(d,p)}); }
+    if(v){ const dl={}; for(const k of TM_ON) dl[k]=v; L.push({l:'Team mood: '+tmWord(d.tm),dl,by:bstRoom(d)}); }
+    const b=g&&g.home?crowdBand(d,d.clubId,g.opp,{kind:g.kind}):0; if(b&&CROWD_BOOST[b]) L.push({l:o.now?'Home crowd':'Home crowd, next game',dl:CROWD_BOOST[b]});
+    return bstMake(st0,L.concat(bstSpot(fitPos(p),o.at))); }
+  const bstN=(x,n)=>(x<0?'−':'+')+Math.abs(x).toFixed(n), bstAvg=(o,ks)=>ks.reduce((a,k)=>a+(+o[k]||0),0)/ks.length;
+  // what's on a stat, or on a skill (its stats' average), in tenths as the stats are shown: 0, nothing to see
+  const bstV=(B,ks)=>{ if(!B) return 0; const x=bstAvg(B.st,ks)-bstAvg(B.st0,ks), y=Math.round(Math.abs(x)*10+1e-6)/10; return x<0?-y||0:y; };
+  const bstEm=(x,n)=>x?'<em class="bst '+(x>0?'up':'dn')+'">'+bstN(x,n)+'</em>':'';
+  // what makes it up, a line each: [what, how much] and under it [1 or -1, why]
+  const bstWhy=(B,ks)=>B?B.parts.flatMap(q=>{ const x=bstAvg(q.dl,ks); return Math.abs(x)<0.005?[]:[[q.l,x]].concat((q.by||[]).map(y=>[y[1],y[0],1])); }):[];
+  const bstLines=(L,n)=>L.map(([l,x,sub])=>sub?(x>0?'▲ ':'▼ ')+l:l+'\t'+bstN(x,n)).join('\n');
+  // a stat as a card writes it: c the +x, t the hold tip for its row
+  function bstCell(B,ks,name){ const x=bstV(B,ks); return x?{c:bstEm(x,1),t:tipAt(bstLines(bstWhy(B,ks),2),name.toUpperCase()+' '+bstN(x,1)),x}:{c:'',t:'',x:0}; }
+  // ...and his rating (r: where he's playing, if it isn't his own): what the same does to it, in whole points as shown. His spot's cost is in r already
+  function bstRate(B,p,r){ if(!B) return ''; const Q=B.parts.filter(q=>!q.spot); if(!Q.length) return ''; const st=Object.assign({},B.st0), L=[], r0=r!=null?r:p.ovr, k=r0>OVR_SHOW_FROM?OVR_SHOW_K:1; let was=cwOverallX(p.role,st,p.style), all=0;
+    for(const q of Q){ for(const s in q.dl) st[s]+=q.dl[s]; const now=cwOverallX(p.role,st,p.style), x=now-was; was=now; all+=x; if(Math.abs(x*k)>=0.05) L.push([q.l,x*k],...(q.by||[]).map(y=>[y[1],y[0],1])); }
+    const f=r0+ovrFrac(p), x=ovrShown(f+all)-ovrShown(f); return x?bstEm(x,0).replace('<em ','<em'+tipAt(bstLines(L,1),'RATING '+bstN(x,0))+' '):''; }
   // how far a man's mood moves: his temperament (the calm least, the hot-headed most)
   function morSwing(p,d){ const h=hvOf(p); let s=1.3-0.08*h.te; if(hasTrait(p,d,'calm')) s*=0.6; if(hasTrait(p,d,'hot')) s*=1.5; return clamp(s,0.4,2.2); }
   // ...and the side's: its men's temperament, softened by its leaders -- the captain's character most, the vice's half
@@ -24725,7 +24803,7 @@
     else if(e.k==='loan') F.push(mgFact('ON LOAN FROM',mgEsc((e.from||'').replace(/ \(.*\)$/,''))), mgFact('LOAN FEE',money(e.fee||0),'var(--warn)'), mgFact('HIS WAGE',wk(p.wage)+(p.loan?' ('+Math.round(p.loan.share*100)+'% of it)':'')), mgFact('UNTIL','the end of the season'));
     else { F.push(mgFact('FROM',mgEsc(e.from||'')), mgFact(e.k==='free'?'TO SIGN':'FEE',e.fee?money(e.fee):'nothing',e.fee?'var(--warn)':''), mgFact('WAGE',wk(p.wage)), mgFact('CONTRACT','to season '+p.until));
       if(e.k==='bb'&&p.bb) F.push(mgFact('BUYBACK',money(p.bb.fee)+', to season '+p.bb.until,'var(--warn)',true)); }
-    const so=sixOpen; sixOpen=null; const six=sixHtml(mgStats(p),p.role).replace(/<button class="sixC([^"]*)" data-six="[A-Z]+">/g,'<div class="sixC$1">').replace(/<\/button>/g,'</div>'); sixOpen=so;   // (to look at: his card in the squad has the rest)
+    const so=sixOpen; sixOpen=null; const six=sixHtml(mgStats(p),p.role,bstOf(d,p)).replace(/<button class="sixC([^"]*)" data-six="[A-Z]+"/g,'<div class="sixC$1"').replace(/<\/button>/g,'</div>'); sixOpen=so;   // (to look at: his card in the squad has the rest)
     h+='<div class="signFacts">'+F.join('')+'</div></div>'+six
       +'<div class="cfBtns"><button class="pauseBtn sgSee" data-sg="see"><i class="hic" data-ic="squad"></i><span>SEE HIM IN THE SQUAD</span></button><button class="pauseBtn sgDone" data-sg="done"><span>'+(Q.length>1?'NEXT (1 OF '+Q.length+')':'DONE')+'</span>'+(Q.length>1?'<i class="hic" data-ic="next"></i>':'')+'</button></div>';
     const c=m.querySelector('.signCard'); c.innerHTML=h; tpIcons(c); m.classList.add('on'); }
@@ -25579,7 +25657,7 @@
       +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+(p.role!=='GK'?' · '+starsHtml(careerStars(p)):'')+'</div>'
       +posRowHtml(p)+legs+perkChips(careerPerks(p))+ratingWhy(p.ovr,at,fc,today,why.join(', '),p)+'</div>'   // (v265: why his number isn't his rating along the head's foot, not under the number, where it squeezed his name)
       +'<div class="cardEnd"><div class="mgCardOvr"'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,at)+trendHtml(p)+'</div>'+(noSwap?'':'<button class="mgMini tSwap" data-tarm="'+ri+'">'+(TARM===ri?'NOW THE OTHER MAN':'SWAP')+'</button>')+'</div></div>'
-      +sixHtml(st,p.role)+'</div>'; }
+      +sixHtml(st,p.role,bstOf(d,p))+'</div>'; }
   // TACTICS: the pitch first, on its side as in a match (your goal on the left) -- the shape, width and style in one row of
   // menus above it, the bench under it, the man you tapped on the right. Hold a man and drag him onto another to swap them
   // (or onto a sub to bring the sub on): while he's up, every spot shows what he'd be worth there. MOVE / SWAP on his card
@@ -25959,23 +26037,23 @@
     const ph=tacPhase==='def'?'def':'atk', sp=sheetSpots(d,ph).get(ri), sty=styleOf(p), c=condOf(p), worn=wearOf(p)>=WEAR_SHOW;
     const fw=p.inj?'✚ Injured · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+' to go'
       :(c>=FIT_OK?'Fresh: ready to start':c>=0.65?'Under 85%: he may tire early':'Under 65%: he’ll tire fast')+(worn?' · worn down':'');
-    return shCardOf({p, sp, at:(role,pos)=>ovrAt(p,role,pos), kit:careerKit(d), look:{lookKey:p.id}, st:mgStats(p), c, fk:p.inj?'inj':shFitC(c), fw, fl:'FITNESS',
+    return shCardOf({p, sp, at:(role,pos)=>ovrAt(p,role,pos), kit:careerKit(d), look:{lookKey:p.id}, st:mgStats(p), bst:bstOf(d,p,{at:sp?[sheetSpots(d,'atk').get(ri),sheetSpots(d,'def').get(ri)]:null}), c, fk:p.inj?'inj':shFitC(c), fw, fl:'FITNESS',
       sub:(sty?nbsp(sty.name)+' · ':natPos(p)+' · ')+'age '+p.age, stars:p.role!=='GK'?starsHtml(careerStars(p),true):'', perks:perkChips(careerPerks(p)), x:'data-mg="shcardx"', stay:'data-mg="qpstay"'}); }
   // (v318) A MAN'S CARD, the career's or the match's: m.p the man, m.sp his spot (or none), m.at(role,pos) his rating there,
   // m.kit and m.look his kit and his looks (m.gkit his keeper's, if not keeperKit's), m.st his stats, m.c his fitness (m.fl its name: in a match his STAMINA), m.fk and
   // m.fw its colour and its words, m.sub the line under his name, m.stars and m.perks; m.x what shuts it, m.stay what doesn't
   function shCardOf(m){ const p=m.p, sp=m.sp, gk=sp?sp.role==='GK':p.role==='GK', kit=m.kit, gkit=m.gkit||keeperKit(kit), top=gk?gkit[0]:(kit?kit[0]:'#2f6bd6');
     const r=sp?m.at(sp.role,sp.pos):p.ovr, fc=sp?fitCls(fitPos(p),sp.role,sp.pos):'', st=m.st, c=m.c;
-    const G=p.role==='GK'?SIX_GK:SIX, w=v=>((clamp(v,1,10)-1)/9*100).toFixed(0)+'%';
-    const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, col=sixCol(v), one=ks.length<2;   // (v312: every number showing, nothing to open)
-      return '<div class="shSG'+(one?' one':'')+'" data-grp="'+key+'"><span class="shSGH"><span>'+name.toUpperCase()+'</span><b style="color:'+col+'">'+v.toFixed(1)+'</b></span>'
+    const G=p.role==='GK'?SIX_GK:SIX, w=v=>((clamp(v,1,10)-1)/9*100).toFixed(0)+'%', B=m.bst||null;   // (v364: m.bst what's on top of his stats, a +x beside each)
+    const six=G.map(([key,name,ks])=>{ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, col=sixCol(v), one=ks.length<2, q=bstCell(B,ks,name);   // (v312: every number showing, nothing to open)
+      return '<div class="shSG'+(one?' one':'')+(B?' hasB':'')+'" data-grp="'+key+'"><span class="shSGH"'+q.t+'><span>'+name.toUpperCase()+'</span><b style="color:'+col+'">'+v.toFixed(1)+'</b>'+q.c+'</span>'
         +(one?'<span class="shSGB"><i style="width:'+w(v)+';background:'+col+'"></i></span>'
-          :ks.map(x=>{ const y=+st[x]||0, cy=sixCol(y); return '<span class="shSGP"><span>'+(STAT_LABEL[x]||x)+'</span><span class="shSGB"><i style="width:'+w(y)+';background:'+cy+'"></i></span><b style="color:'+cy+'">'+y.toFixed(1)+'</b></span>'; }).join(''))+'</div>'; }).join('');
+          :ks.map(x=>{ const y=+st[x]||0, cy=sixCol(y), z=bstCell(B,[x],STAT_LABEL[x]||x); return '<span class="shSGP"'+z.t+'><span>'+(STAT_LABEL[x]||x)+'</span><span class="shSGB"><i style="width:'+w(y)+';background:'+cy+'"></i></span><b style="color:'+cy+'">'+y.toFixed(1)+'</b>'+(B?'<span class="bstW">'+z.c+'</span>':'')+'</span>'; }).join(''))+'</div>'; }).join('');
     const FC={'':'f0',' sec':'f1',' oop':'f2',' far':'f3'}, now=sp&&sp.role!=='GK'?String(sp.pos).split('/')[0]:null;   // (a back three's outside spot fits CB/FB: he's ringed at CB)
     const where=(p.role==='GK'||gk?[['GK','GK',50,90]]:[]).concat(SH_WHERE).map(([pos,role,x,y])=>{ const q=m.at(role,pos);
       return '<span class="shSpot '+(FC[fitCls(fitPos(p),role,pos)]||'f3')+(pos===now||(pos==='GK'&&gk&&sp)?' now':'')+'" style="left:'+x+'%;top:'+y+'%"><b>'+ovrShownOf(p,q)+'</b><i>'+(SH_SLOT[pos]||pos)+'</i></span>'; }).join('');
     return '<div class="gpPop shPop" '+m.x+'><div class="shCard tplBox" '+m.stay+' role="dialog" aria-label="'+mgEsc(p.name)+'">'
-      +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b><i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
+      +'<div class="shKit'+(shLight(top)?' lt':'')+'" style="--kit:'+top+'"><div class="shKitUp"><div class="shKitTop"><span class="shKitR"><b'+(fc?' style="color:'+FIT_COL[fc]+'"':'')+'>'+ovrShownOf(p,r)+'</b>'+bstRate(B,p,r)+'<i>'+(sp?'AT '+sp.lbl:natPos(p))+'</i></span><span class="shKitNo">'+(p.num?'#'+p.num:'')+'</span></div>'
       +'<div class="shKitBody">'+bodyImg(m.look,gk||p.role==='GK'?gkit:kit)+'</div></div>'
       +'<div class="shKitDn"><div class="shKitNm"><b>'+mgEsc(p.name)+'</b><span>'+m.sub+'</span>'+m.stars+'</div>'+m.perks+'</div></div>'
       +'<div class="shCardM"><div class="shFitB '+m.fk+(m.fk!=='inj'&&Math.round(c*100)>=100?' full':'')+'"><div class="shFitT"><span class="shFitL">'+m.fl+'</span><span class="shFitW">'+m.fw+'</span><b class="shFitN">'+Math.round(c*100)+'%</b></div>'
@@ -26355,7 +26433,8 @@
     const oxi=mgPickEight(opp.players||[],mgCtxOf(g),d,opp); MG_LIVE_XI={id:opp.id,ids:oxi.map(p=>p.id)};   // (their nine for it: the same choice as a simulated game's)
     SQUAD.R=careerSquad(opp,rForm,oxi,aiBench(opp,oxi)); LINEUP.R=defaultLineup(); LINEUP.R.def=mapDefOrder('R',LINEUP.R.atk);
     { const b=crowdBand(d,g.home?d.clubId:g.opp,g.home?g.opp:d.clubId,{kind:g.kind}), Q=g.home?SQUAD.G:SQUAD.R;   // (v281: THE HOME CROWD BOOST, to the home side's men)
-      if(b) for(const e of Q) e.stats=crowdStats(e.stats,b); }
+      for(const e of SQUAD.G) e.bst=bstOf(d,d.roster[e.ri],{g,now:true});   // (v364: what's on them, for their cards in the match)
+      if(b){ if(!g.home) for(const e of Q) e.bst=bstMake(Object.assign({},e.stats),[{l:'Home crowd',dl:CROWD_BOOST[b]}]); for(const e of Q) e.stats=crowdStats(e.stats,b); } }
     careerFix={opp:g.opp, home:g.home, kind:g.kind, recorded:false, train:lvOf(d,'train'), physio:lvOf(d,'physio')};
     matchReturn='hub'; resumable=false;
     document.getElementById('stageWrap').classList.remove('menuMode'); hideHub(); hideStartMenu(); SCREEN='match'; newMatch(); }
@@ -27069,12 +27148,12 @@
   function sixCol(v){ v=clamp(+v||1,1,10);
     for(let i=1;i<STAT_STOPS.length;i++){ const [a,ca]=STAT_STOPS[i-1], [b,cb]=STAT_STOPS[i]; if(v<=b){ const f=(v-a)/(b-a); return 'rgb('+ca.map((c,j)=>Math.round(c+(cb[j]-c)*f)).join(' ')+')'; } }
     return 'rgb(77 163 255)'; }
-  function sixHtml(st,role){ const G=role==='GK'?SIX_GK:SIX; let h='<div class="six">';
-    for(const [k,,ks] of G){ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length;
-      h+='<button class="sixC'+(sixOpen===k?' on':'')+'" data-six="'+k+'"><b style="color:'+sixCol(v)+'">'+v.toFixed(1)+'</b><i>'+k+'</i></button>'; }
+  function sixHtml(st,role,B){ const G=role==='GK'?SIX_GK:SIX; let h='<div class="six">';   // (v364: B, what's on top of them -- bstOf)
+    for(const [k,nm,ks] of G){ const v=ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, q=bstCell(B,ks,nm);
+      h+='<button class="sixC'+(sixOpen===k?' on':'')+'" data-six="'+k+'"'+q.t+'>'+q.c+'<b style="color:'+sixCol(v)+'">'+v.toFixed(1)+'</b><i>'+k+'</i></button>'; }
     h+='</div>'; const g=G.find(x=>x[0]===sixOpen);
-    if(g) h+='<div class="sixOpen'+(g[2].length>3?' long':'')+'"><div class="sixHd">'+g[1].toUpperCase()+'</div>'+g[2].map(x=>{ const v=+st[x]||0;
-      return '<div class="statRow"><span class="sl">'+(STAT_LABEL[x]||x)+'</span><span class="statBar"><i style="width:'+((clamp(v,1,10)-1)/9*100).toFixed(0)+'%"></i></span><span class="sv" style="color:'+sixCol(v)+'">'+v.toFixed(1)+'</span></div>'; }).join('')+'</div>';
+    if(g) h+='<div class="sixOpen'+(g[2].length>3?' long':'')+'"><div class="sixHd">'+g[1].toUpperCase()+'</div>'+g[2].map(x=>{ const v=+st[x]||0, q=bstCell(B,[x],STAT_LABEL[x]||x);
+      return '<div class="statRow'+(B?' hasB':'')+'"'+q.t+'><span class="sl">'+(STAT_LABEL[x]||x)+'</span><span class="statBar"><i style="width:'+((clamp(v,1,10)-1)/9*100).toFixed(0)+'%"></i></span><span class="sv" style="color:'+sixCol(v)+'">'+v.toFixed(1)+'</span>'+(B?'<span class="bstW">'+q.c+'</span>':'')+'</div>'; }).join('')+'</div>';
     return h; }
   // A LIST AND ITS MAN: the list on the left, one that scrolls (v171: plHead's head fixed over it, plFoot's N MORE at
   // its foot -- it went over pages); the man picked on the right, his card, which never goes over pages: it fits
@@ -27118,15 +27197,15 @@
       +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+' · '+(laStarN(d,p,known)?laStarRow(d,p,known):laStar(d,p))+'</div>'
       +posRowHtml(p)
       +(where?'<div class="mgCardSub">'+mgEsc(where)+'</div>':'')+(wont?'<div class="mgCardSub" style="color:var(--bad)">won’t drop to '+lgThe(d.tier)+'</div>':'')+'</div>'
-      +'<div class="cardEnd"><div class="mgCardOvr">'+(known?ovrShownOf(p):mgOvrTxt(d,p))+(f.mine||f.youth?trendHtml(p):'')+'</div><div class="mgCardSub" style="text-align:right">'+potCardTxt(d,p,f)+'</div><div class="mgCardSub mgPop" style="text-align:right" data-xpl="'+mgEsc(popWord(pop).replace(/^./,c=>c.toUpperCase())+'. '+XPL.pop)+'">popularity <b>'+pop+'</b></div></div></div>';   // (POPULARITY: how the fans see him)
+      +'<div class="cardEnd"><div class="mgCardOvr">'+(known?ovrShownOf(p):mgOvrTxt(d,p))+(f.mine||f.youth?trendHtml(p):'')+(f.mine?bstRate(bstOf(d,p),p):'')+'</div><div class="mgCardSub" style="text-align:right">'+potCardTxt(d,p,f)+'</div><div class="mgCardSub mgPop" style="text-align:right" data-xpl="'+mgEsc(popWord(pop).replace(/^./,c=>c.toUpperCase())+'. '+XPL.pop)+'">popularity <b>'+pop+'</b></div></div></div>';   // (POPULARITY: how the fans see him)
     if(p.inj&&(f.mine||known)) h+='<div class="mgCardSub" style="color:var(--bad)">✚ INJURED · '+INJ_NAME[p.inj.k]+' · '+injWeeks(p.inj.d)+'</div>';
     if(f.mine&&mgSide==='rate'){ const tr=traitsOf(p,d).slice(0,p.kt||0); if(tr.length) h+='<div class="mgTraits">'+tr.slice(0,3).map(t=>'<span class="trTag" title="'+mgEsc(t.up+' · '+t.down)+'">'+t.n+'</span>').join('')+'</div>'; }
     if(mgSide==='rate') h+=perkChips(careerPerks(p));   // (v234: his perks, anyone's -- they're what he does on the pitch)
     if(mgSide==='career') h+=mgCareerSide(d,p,f);
     else if(mgSide==='mind') h+=mgMindSide(d,p,f);
-    else if(mgSide==='rate') h+=known?sixHtml(mgStats(p),p.role)+(f.mine&&!sixOpen?'<div class="mgFacts">'+mgFact('GAMES · GOALS',(p.apps||0)+' · '+(p.goals||0))+((p.role==='GK'||p.role==='DEF')?mgFact('ASSISTS · CS',(p.as||0)+' · '+(p.cs||0)):mgFact('ASSISTS',String(p.as||0)))   // (his season, in short facts: a card's text stays short)
+    else if(mgSide==='rate') h+=known?sixHtml(mgStats(p),p.role,f.mine?bstOf(d,p):null)+(f.mine&&!sixOpen?'<div class="mgFacts">'+mgFact('GAMES · GOALS',(p.apps||0)+' · '+(p.goals||0))+((p.role==='GK'||p.role==='DEF')?mgFact('ASSISTS · CS',(p.as||0)+' · '+(p.cs||0)):mgFact('ASSISTS',String(p.as||0)))   // (his season, in short facts: a card's text stays short)
         +mgFact('RATING · FORM',p.rn||p.fm!=null?(p.rn?(p.rs/p.rn).toFixed(1):'none')+' · '+(p.fm!=null?p.fm.toFixed(1):'none'):'none yet',p.fm!=null&&p.fm>=7.2?'var(--good)':p.fm!=null&&p.fm<5.8?'var(--bad)':'')
-        +mgFact('FOCUS','<button class="mgMini" data-mg="focus" data-pid="'+p.id+'">'+(p.fo&&DEV_FOCUS[p.fo]?DEV_FOCUS[p.fo]:'BALANCED')+'</button>')+'</div>':f.youth?'':mgScoutFacts(d,p,f))
+        +mgFact('FOCUS','<button class="mgMini" data-mg="focus" data-pid="'+p.id+'">'+(p.fo&&DEV_FOCUS[p.fo]?DEV_FOCUS[p.fo]:'BALANCED')+'</button>')+'</div>':f.mine||f.youth?'':mgScoutFacts(d,p,f))
       :mgSixUnknown(p)+mgScoutBtn(d,p,f.club||null);
     else if(f.mine) h+=ctx==='sale'?mgSaleActions(d,p):mgContractActions(d,p);
     else if(f.youth) h+='<div class="mgFacts">'+mgFact('HE’D EARN',money(Math.max(30,mgRound(mgWage(p.ovr)*0.8)))+'/wk','',true)+'</div>'
@@ -27634,7 +27713,7 @@
     if(k>=3) return 'All your scouts can tell.'; const L=lvOf(d,'scouting'); if(!L) return 'A scouts’ house would tell you more.';
     if(L<=k) return 'A better scouts’ house would tell more.'; return k>=2?'Scout him again for the rest.':'Scout him to learn his character.'; }
   const laSixV=(st,ks)=>ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, laPct=v=>((clamp(v,1,10)-1)/9*100).toFixed(0);
-  function laFace(d,p,mine,cap){ const k=mine?9:knOf(d,p), kn=k>=1, G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, fc=clamp(MGUI.face|0,0,2);
+  function laFace(d,p,mine,cap){ const k=mine?9:knOf(d,p), kn=k>=1, G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, fc=clamp(MGUI.face|0,0,2), B=mine?bstOf(d,p):null, BV=G.map(g=>bstV(B,g[2]));   // (v364: what's on top of each skill)
     const V=G.map(g=>st?laSixV(st,g[2]):0), col=v=>kn?sixCol(v):'var(--dim)';
     const PT=(i,v)=>{ const a=Math.PI*2*i/6; return [82+47*v/10*Math.sin(a),75-47*v/10*Math.cos(a)]; }, poly=A=>A.map((v,i)=>PT(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
     const LAB=[[82,'middle',10,22],[128,'start',47,59],[128,'start',95,107],[82,'middle',145,135],[36,'end',95,107],[36,'end',47,59]];
@@ -27642,9 +27721,12 @@
       +[0,1,2,3,4,5].map(i=>{ const q=PT(i,10); return '<line class="g" x1="82" y1="75" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'"/>'; }).join('');
     web+=kn?'<polygon class="s" points="'+poly(V)+'"/>'+V.map((v,i)=>{ const q=PT(i,v); return '<circle class="s2" cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.5"/>'; }).join('')
       :'<text class="q" x="82" y="85" text-anchor="middle">?</text>';
+    // a skill's number, and what's on top of it beside it: the two together where the number alone would stand
+    const num=(i,x,an,y)=>{ const s=kn?V[i].toFixed(1):'?', b=BV[i], t=(tx,a)=>'<text class="v" x="'+tx+'" y="'+y+'" text-anchor="'+a+'" style="fill:'+col(V[i])+'">'+s+'</text>'; if(!b) return t(x,an);
+      const w=s.length*6.2-3.1, cw=19, x0=an==='start'?x-2:an==='end'?x+1-w-cw-2:x-(w+cw+2)/2; return t(x0.toFixed(1),'start')+'<g class="bstS '+(b>0?'up':'dn')+'"><rect x="'+(x0+w+2).toFixed(1)+'" y="'+(y-9.5)+'" width="'+cw+'" height="11" rx="2.5"/><text x="'+(x0+w+2+cw/2).toFixed(1)+'" y="'+(y-.7)+'" text-anchor="middle">'+bstN(b,1)+'</text></g>'; };
     web+=LAB.map(([x,an,ny,vy],i)=>'<g data-cat="'+i+'"><rect class="h" x="'+({middle:x-22,start:x-4,end:x-36}[an])+'" y="'+(Math.min(ny,vy)-11)+'" width="40" height="'+(Math.abs(ny-vy)+15)+'" rx="4"/>'
-      +'<text class="n" x="'+x+'" y="'+ny+'" text-anchor="'+an+'">'+G[i][0]+'</text><text class="v" x="'+x+'" y="'+vy+'" text-anchor="'+an+'" style="fill:'+col(V[i])+'">'+(kn?V[i].toFixed(1):'?')+'</text></g>').join('')+'</svg>';
-    const bars='<div class="laSkB">'+G.map((g,i)=>'<div class="laBar" data-cat="'+i+'"><span>'+g[1]+'</span><s><u style="width:'+(kn?laPct(V[i]):0)+'%;background:'+col(V[i])+'"></u></s><b style="color:'+col(V[i])+'">'+(kn?V[i].toFixed(1):'?')+'</b></div>').join('')+'</div>';
+      +'<text class="n" x="'+x+'" y="'+ny+'" text-anchor="'+an+'">'+G[i][0]+'</text>'+num(i,x,an,vy)+'</g>').join('')+'</svg>';
+    const bars='<div class="laSkB'+(B?' hasB':'')+'">'+G.map((g,i)=>'<div class="laBar" data-cat="'+i+'"><span>'+g[1]+'</span><s><u style="width:'+(kn?laPct(V[i]):0)+'%;background:'+col(V[i])+'"></u></s><b style="color:'+col(V[i])+'">'+(kn?V[i].toFixed(1):'?')+'</b>'+(B?'<span class="bstW">'+bstEm(BV[i],1)+'</span>':'')+'</div>').join('')+'</div>';
     const K=laNineKnown(d,p,mine), tr=mine?traitsOf(p,d).slice(0,p.kt||0):[];
     const mind='<div class="laMind">'+LA_NINE.map(x=>{ const L=HV_WORDS[x][0]; if(K.has(x)){ const [w,c]=laWord(p,x); return '<div><i>'+L+'</i><b style="color:'+c+'">'+w+'</b></div>'; }
       return '<div><i>'+L+'</i>'+(cap&&CAP_GUESS[x]?'<b class="gs">'+CAP_GUESS[x]+'</b>':'<b class="no">?</b>')+'</div>'; }).join('')
@@ -27653,11 +27735,15 @@
       +'<div class="laFaceHd"><b>'+(fc===2?'PERSONALITY':'SKILLS')+'</b><span>'+[0,1,2].map(i=>'<s'+(i===fc?' class="on"':'')+'></s>').join('')+'</span></div>'
       +'<div class="laFaceW"><div class="laStrip" style="transform:translateX('+(-100/3*fc).toFixed(3)+'%)"><div class="laF0">'+web+'</div><div class="laF1">'+bars+'</div><div class="laF2">'+mind+'</div></div></div></div>'
       +'<div class="laHold" hidden></div></div>'; }
+  // (v364: over the page, not cut off by the card: a boost's reasons under the parts made it taller than its box)
+  function laHoldAt(box,by){ const S=box.style; S.left=S.top='0px'; const z=box.getBoundingClientRect(), r=by.getBoundingClientRect(), x=Math.min(r.left+Math.min(118,r.width*0.45),innerWidth-z.width-8), y=Math.min(r.top+2,innerHeight-z.height-8);
+    S.left=Math.round(Math.max(8,x)-z.left)+'px'; S.top=Math.round(Math.max(6,y)-z.top)+'px'; }
   // a skill held: its parts
   function laHoldHtml(d,pid,i){ const f=mgFind(d,pid); if(!f) return ''; const p=f.p, kn=!!f.mine||!!f.youth||knOf(d,p)>=1, g=(p.role==='GK'?SIX_GK:SIX)[i]; if(!g) return '';
-    const st=kn?mgStats(p):null, v=st?laSixV(st,g[2]):0, col=x=>kn?sixCol(x):'var(--dim)';
-    return '<div class="laHoldHd"><b>'+g[1].toUpperCase()+'</b><b style="color:'+col(v)+'">'+(kn?v.toFixed(1):'?')+'</b></div>'
-      +g[2].map(x=>{ const a=st?+st[x]||0:0; return '<div class="laHoldR"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+col(a)+'">'+(kn?a.toFixed(1):'?')+'</b><s><u style="width:'+(kn?laPct(a):0)+'%;background:'+col(a)+'"></u></s></div>'; }).join('')
+    const st=kn?mgStats(p):null, v=st?laSixV(st,g[2]):0, col=x=>kn?sixCol(x):'var(--dim)', B=f.mine?bstOf(d,p):null, bv=bstV(B,g[2]), why=bv?bstWhy(B,g[2]):[], c=ks=>bstEm(bstV(B,ks),1);   // (v364: what's on top of each, and under them what makes it)
+    return '<div class="laHoldHd"><b>'+g[1].toUpperCase()+'</b><b style="color:'+col(v)+'">'+(kn?v.toFixed(1):'?')+c(g[2])+'</b></div>'
+      +g[2].map(x=>{ const a=st?+st[x]||0:0; return '<div class="laHoldR"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+col(a)+'">'+(kn?a.toFixed(1):'?')+c([x])+'</b><s><u style="width:'+(kn?laPct(a):0)+'%;background:'+col(a)+'"></u></s></div>'; }).join('')
+      +(why.length?'<div class="laHoldB">'+why.map(([l,x,sub])=>{ const k=x>0?'up':'dn'; return sub?'<div class="hTw"><i class="'+k+'">'+(x>0?'▲':'▼')+'</i><span>'+l+'</span></div>':'<div class="hTr"><span>'+l+'</span><i class="'+k+'">'+bstN(x,2)+'</i></div>'; }).join('')+'</div>':'')
       +(kn?'':'<p>Scout him to see these.</p>'); }
   // a box of the card's side: its label, its figure, a line under it
   const laVBox=(l,v,c,sub,x)=>'<div class="laBox"'+(x?' data-xpl="'+xq(x)+'"':'')+'><i>'+l+'</i><b'+(c?' style="color:'+c+'"':'')+'>'+v+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>';
@@ -27667,7 +27753,7 @@
   // the card's head: his position, his name (his armband, a tap: his card in full), his style, age and club; his rating or its range
   const laHead=(d,p,mine,cap,where)=>{ const k=mine?9:knOf(d,p), kn=k>=1, sty=laStyN(p);
     return {go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+capBand(cap)+'<i class="hic" data-ic="next"></i>',sub:(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+where,stars:laStarRow(d,p,mine),
-      big:kn?ovrShownOf(p)+(mine?trendHtml(p):''):mgOvrTxt(d,p),bigC:kn?'':'var(--acc)',bigP:mine?'':laPips(k),bigL:kn?'RATING':'RATING RANGE'}; };
+      big:kn?ovrShownOf(p)+(mine?trendHtml(p)+bstRate(bstOf(d,p),p):''):mgOvrTxt(d,p),bigC:kn?'':'var(--acc)',bigP:mine?'':laPips(k),bigL:kn?'RATING':'RATING RANGE'}; };
 
   // BUY: everyone in a division (or the free agents), the best first
   function laBuy(d){ const fs=MGUI.sel!=null?mgFind(d,MGUI.sel):null;   // (a man picked from the papers or a bid: his list, whatever was showing)
@@ -27829,20 +27915,21 @@
   // HIS CARD IN FULL, his name tapped on BUY, BIDS or SELL: all a buyer wants across the page -- his picture, the spots he
   // plays and his perks, his personality as far as it's known; his six in their parts; what he costs, his last seasons and
   // the buttons. Nothing of this week (his fitness, mood and form are his club's business). BACK: him in short
-  function laFull(d,f,P){ const p=f.p, mine=!!f.mine, c=f.club, k=mine?9:knOf(d,p), kn=k>=1, cap=capTag(d,p,c), G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, col=v=>kn?sixCol(v):'var(--dim)';
+  const LA_SHORT={compFinal:'Final 3rd',composure:'Traffic',interceptions:'Intercept',gkDistribution:'Distrib.',gkHandling:'Handling',gkReflex:'Reflexes',gkDiveRange:'Diving',gkReach:'Reach'};   // (v364: a small phone's words, where the +x needs the room)
+  function laFull(d,f,P){ const p=f.p, mine=!!f.mine, c=f.club, k=mine?9:knOf(d,p), kn=k>=1, cap=capTag(d,p,c), G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, col=v=>kn?sixCol(v):'var(--dim)', B=mine?bstOf(d,p):null;
     const kit=mine?careerKit(d):c?c.home:null, sty=laStyN(p), po=laPot(d,p,mine?{mine:true}:c?{club:c}:{free:true});
     const where=mine?mgEsc(d.clubName):f.free?'free agent':mgEsc(c.name)+' · '+(c.euro?'abroad':MG_LEAGUE[c.tier]);
     const left=mgLeft(d,p), hd=(l,v,cl,x)=>'<div class="laFHb"><i>'+l+'</i><b'+(cl?' style="color:'+cl+'"':'')+'>'+v+'</b>'+(x||'')+'</div>';
-    const heads=hd(kn?'RATING':'RATING RANGE',kn?ovrShownOf(p)+(mine?trendHtml(p):''):mgOvrTxt(d,p),kn?'':'var(--acc)')+hd(po[3],po[4]||po[0],po[1])
+    const heads=hd(kn?'RATING':'RATING RANGE',kn?ovrShownOf(p)+(mine?trendHtml(p)+bstRate(B,p):''):mgOvrTxt(d,p),kn?'':'var(--acc)')+hd(po[3],po[4]||po[0],po[1])
       +(mine?hd('CONTRACT',(p.until||0)<=d.season?'ENDS':left+(left>1?' YRS':' YR')):hd('SCOUTED',k>=1?Math.floor(k)+' OF 3':'NOT YET',k>=1?'':'var(--dim)',laPips(k)));
     const K=laNineKnown(d,p,mine); let keys=LA_NINE.filter(x=>K.has(x)); if(mine) keys=keys.filter(x=>hvLvl(hvOf(p)[x])!==2).slice(0,4);   // (yours: what stands out, the rest on his SQUAD card)
     let words=keys.map(x=>[HV_WORDS[x][0]].concat(laWord(p,x)));
     if(!words.length&&cap&&!mine) words=[['VOICE',CAP_GUESS.ch,'#c9b462'],['TEMPER',CAP_GUESS.te,'#c9b462']];
     const Ls=lvOf(d,'scouting'), note=mine?'The rest is on his SQUAD card.':k<1?'Not scouted yet.':k>=3?'All your scouts can tell.':Ls>k?(9-K.size)+' more to learn with another report.':'A better scouts’ house would tell more.';
     const mind='<div class="laFMind"><b class="laLbl">PERSONALITY</b>'+words.map(w=>'<div><i>'+w[0]+'</i><b style="color:'+w[2]+'">'+w[1]+'</b></div>').join('')+'<p>'+note+'</p></div>';
-    const blocks=G.map(g=>{ const v=st?laSixV(st,g[2]):0;
-      return '<div class="laBlk"><div class="laBlkH"><i>'+g[1].toUpperCase()+'</i><b style="color:'+col(v)+'">'+(kn?v.toFixed(1):'?')+'</b></div>'+g[2].map(x=>{ const a=st?+st[x]||0:0;
-        return '<div class="laBlkR"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+col(a)+'">'+(kn?a.toFixed(1):'?')+'</b><s><u style="width:'+(kn?laPct(a):0)+'%;background:'+col(a)+'"></u></s></div>'; }).join('')+'</div>'; }).join('');
+    const blocks=G.map(g=>{ const v=st?laSixV(st,g[2]):0, q=bstCell(B,g[2],g[1]);
+      return '<div class="laBlk'+(B?' hasB':'')+'"><div class="laBlkH"'+q.t+'><i>'+g[1].toUpperCase()+'</i><b style="color:'+col(v)+'">'+(kn?v.toFixed(1):'?')+'</b>'+(B?'<span class="bstW">'+q.c+'</span>':'')+'</div>'+g[2].map(x=>{ const a=st?+st[x]||0:0, z=bstCell(B,[x],STAT_LABEL[x]||x);
+        return '<div class="laBlkR"'+z.t+'><span>'+(B&&LA_SHORT[x]?'<u class="lg">'+STAT_LABEL[x]+'</u><u class="sm">'+LA_SHORT[x]+'</u>':STAT_LABEL[x]||x)+'</span><b style="color:'+col(a)+'">'+(kn?a.toFixed(1):'?')+'</b>'+(B?'<span class="bstW">'+z.c+'</span>':'')+'<s><u style="width:'+(kn?laPct(a):0)+'%;background:'+col(a)+'"></u></s></div>'; }).join('')+'</div>'; }).join('');
     const code=mine?clubCode(d,d.clubId):c?c.code||'—':'FREE', tier=mine?d.tier:c?c.tier:0;
     const H=[[d.season,code,tier,p.apps||0,p.goals||0,p.as||0,p.rn?Math.round(p.rs/p.rn*10):0]].concat((p.hist||[]).slice().reverse()).slice(0,3);
     const hist='<table class="laHist"><tr><th>SEASON</th><th>CLUB</th><th>GP</th><th>G</th><th>A</th><th>AVG</th></tr>'+H.map((r,i)=>'<tr'+(i?'':' class="now"')+'><td>S'+r[0]+(LG_SHORT[r[2]]?' '+LG_SHORT[r[2]]:'')+'</td><td>'+mgEsc(r[1])+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+(r[6]?(r[6]/10).toFixed(1):'—')+'</td></tr>').join('')+'</table>';
@@ -27893,7 +27980,7 @@
     const card=p?(mgSide==='sum'?laDealCard(d,p):mgCard(d,MGUI.sel,'squad')):laEmpty('TAP A PLAYER');
     return laPanes(laList({chips,right:laCyc('laDealS',LA_DEALS,srt),key:'squad/Contracts/'+v,grid:'gDeal',cols:['POS','NAME','RATING','<b>WAGE</b>','<b>ENDS IN</b>'],rows,empty:'NO DEALS ENDING'}),card); }
   function laDealCard(d,p){ const left=mgLeft(d,p), ends=(p.until||0)<=d.season, y=MGUI.years||2;
-    const head={go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+(d.cap===p.id?' · captain':d.vice===p.id?' · vice-captain':''),big:ovrShownOf(p)+trendHtml(p),bigL:'RATING'};
+    const head={go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:p.age+(d.cap===p.id?' · captain':d.vice===p.id?' · vice-captain':''),big:ovrShownOf(p)+trendHtml(p)+bstRate(bstOf(d,p),p),bigL:'RATING'};
     if(p.loan) return laCard(Object.assign(head,{body:laBoxes(laBox('WAGE',money(p.wage)+'/wk'),laBox('ON LOAN',mgEsc(clubCode(d,p.loan.from)),'var(--warn)'))+laBoxes(laBox('BACK','SEASON’S END'))}));
     const ask=mgRenewWage(d,p), T=cTalkOf(d,p), ban=cTalkBan(d,p);
     const len='<span class="laYrs"><button class="mgAdj" data-mg="yrs" data-dir="-1"'+(y<=1?' disabled':'')+'>−</button><b>'+y+(y>1?' YRS':' YR')+'</b><button class="mgAdj" data-mg="yrs" data-dir="1"'+(y>=4?' disabled':'')+'>+</button></span>';
@@ -28923,7 +29010,7 @@
     let st=0, back=null; const settle=()=>{ clearTimeout(st); if(!back) return; const el=back; back=null; strip(el,+el.dataset.f||0,0); side(el,0); void el.offsetWidth; };
     const turn=(el,to)=>{ const n=(to+3)%3; settle(); if(to!==n){ side(el,to>2?1:-1); void el.offsetWidth; } MGUI.face=n; el.dataset.f=n; strip(el,to); back=el; st=setTimeout(settle,260); el.querySelectorAll('.laFaceHd s').forEach((x,i)=>x.classList.toggle('on',i===n));
       const b=el.querySelector('.laFaceHd b'); if(b) b.textContent=n===2?'PERSONALITY':'SKILLS'; };
-    const hold=(el,cat)=>{ const box=el.parentNode.querySelector('.laHold'), d=CAREER&&CAREER.data; if(!box||!d) return; box.innerHTML=laHoldHtml(d,+el.dataset.pid,+cat); box.hidden=false;
+    const hold=(el,cat)=>{ const box=el.parentNode.querySelector('.laHold'), d=CAREER&&CAREER.data; if(!box||!d) return; box.innerHTML=laHoldHtml(d,+el.dataset.pid,+cat); box.hidden=false; laHoldAt(box,el.parentNode);
       el.querySelectorAll('[data-cat="'+cat+'"]').forEach(x=>x.classList.add('held')); };
     const unhold=el=>{ const box=el.parentNode.querySelector('.laHold'); if(box) box.hidden=true; el.querySelectorAll('.held').forEach(x=>x.classList.remove('held')); };
     addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('#bpBody .laFace'); if(!el||e.button>0) return; settle(); const n=+el.dataset.f||0, t=n<2&&e.target.closest('[data-cat]');
