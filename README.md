@@ -671,6 +671,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **THREE COACHES A POST, AND PERKS AS A LONG SHOT (v368).**
+  - **Up to three coaches in each post**, 15 in all: fitness, technical, finishing, defending, goalkeeping. Each has his own
+    wage, character, one on one spots and perks. The best one counts in full, the second adds a fifth of his work and the
+    third a tenth, so three good ones are worth about 1.3 of one. COACHES has a row a post with its three places; tap a
+    plus to hire for that post. HIRE has three men looking for each post. When a post is full, let one go first.
+  - **Perks to teach.** A coach teaches one to three, the better coaches more. One is his best (the star), the others he's
+    not as good at. The coaches in a career you already have keep their jobs, and the perk they taught is now their best.
+  - **Every man has a hidden list of perks he can learn**, yours and everyone else's. It never changes and nothing in the
+    game shows it. A perk takes half a season of one on ones, 13 weeks. Then it's one roll: 20% if it's the coach's best
+    perk, 10% if it's one of his others, and nothing at all if it isn't on the man's list. When it doesn't take you aren't
+    told why: bad luck, or he was never going to. TRY AGAIN puts him straight back on it, as often as you like, and the
+    card counts his tries. He still needs the stats a perk asks for before he can start (shown in red when he hasn't).
+    Nothing else moves the chance: not the coach's rating, not how the man works, not his age or mood.
+  - Lessons already under way when you update carry on with the weeks they have.
 - **TRAINING, BUILT OUT (v367).** Five tabs: COACHES, HIRE, PLAN, ONE ON ONE and REPORT.
   - **The week's plan.** Five days, Monday to Friday, the same every week till you change it. LIGHT, BALANCED, HARD and BIG
     GAME set all five; tap a day to change just that one. Each day gives something and takes something:
@@ -681,12 +695,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     - The chart is your nine's fitness each morning up to Saturday, on the plan as it stands. The card says how fast each
       side comes on, injuries, moods, the cost, and who likes the week or doesn't. BALANCED is about how it was before.
   - **Coaches with characters.** Eight kinds, each good for something and bad for something: Taskmaster, Father figure,
-    Youth man, Old hand, Perfectionist, Hothead, Club man, Climber. The coaches you already have get one too. Replacing a
-    coach or letting one go asks first.
+    Youth man, Old hand, Perfectionist, Hothead, Club man, Climber. The coaches you already have get one too. Letting one
+    go asks first.
   - **One on ones.** A coach takes one man, two from a rating of 4.0, three from 7.0. The man works on one or two of the
     coach's stats, and they come on about twice as fast. Or, if the coach has a perk to teach and the man's stats are up to
-    it, he learns the perk: twelve weeks, then he has it or he hasn't. The chance goes by the coach, how hard the man
-    works, his age and his mood. Skill moves can't be taught.
+    it, he works on the perk (how long and how likely changed in v368, above). Skill moves can't be taught.
   - **The report.** Every third week, how every man has come on: his rating, the change, his season as a line. Beside it,
     where the squad's change came from: each coach, posts with no coach, games, low moods, age. Tap a man for the stats
     that moved and why, or a coach for what he's added and to whom.
@@ -5155,6 +5168,26 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v368: three coaches a post, hidden lists of perks.**
+  - Coaches: POST_MAX 3. coachesOf(d,k) best first, coachOf the best, trainers(d) all of them. coSum adds CO_SHARE (1, 0.2,
+    0.1) of each; coMix is the same shares averaged, for what their characters do, so three Hotheads are one Hothead. A
+    character's weekly mood is once a post. mgHireCoach refuses a fourth and never replaces; staffCands draws three a post.
+  - coachMind fills c.pks (one to three, his best first, by the same hash). An old c.pk goes first in it and is dropped.
+    CO_PERKS covers all 26 regular perks between the five posts.
+  - learnList(p) is the hidden list: a hash of his id, never saved, never sent to a page. Three or four, one more from 70
+    potential and another from 80 (a keeper one or two), off the perks open to his position, less any he has or could come
+    to have by himself (rollPerks with all=true). It leans to his playstyle's (3x) and away from perks his ceiling can't
+    meet (0.2x). Only staffWeek reads it, at the roll. Don't show it, hint at it or let a page call it.
+  - A lesson: PK_WKS 13, PK_ODDS [20, 10], pkOdds(c,k). p.pkt counts tries a perk, p.noc {k, c, w} is the last that didn't
+    take (for TRY AGAIN). perkWhy is asked only before he starts (position, room, PERK_NEED), never at the roll. His mood
+    +0.6 learned, -0.3 not, the same whatever the reason. An old save's lesson keeps its pw. o1Put takes a coach's id or a post.
+  - The report: repShare splits a post's part between its coaches by coSum's shares; R.cv is by coach, m.cv a man's.
+  - Pages: trCoaches (.trTl tiles), trHire (n/3 chips, 3 OF 3 TAKEN), trSess (a row a coach, chips a post once there are more
+    than five; U.spot is a coach's id), trO1Man, trRepCo (U.rcc the coach), trTeach the perk tiles.
+  - Worked out over the men of a new career: a perk a man is able to start is on his list 43% of the time, 68% when it suits
+    his playstyle. So a try works about 9% (best) or 4% (others) at random, 14% or 7% when it suits him.
+  - Tests: manager-training (4,000 rolls a case, the 13 weeks, the same words for both kinds of failure, no page ever asking for
+    the list, three a post worth 1.3, old saves, every card at three sizes with 1 a post and with 15); manager-staff to three a post.
 - **v367: Training.**
   - Rules: TRAINING (v367), before INJURIES. The plan: d.plan (five keys of PLAN_DAY; null is PLAN_SET.bal), planPass spends
     the days as mgForward passes them (legDay on every man's cond; d.pw, d.shp), planWeek adds the week up each Monday

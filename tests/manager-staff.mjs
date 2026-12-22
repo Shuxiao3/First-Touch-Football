@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE STAFF AND TRAINING FOCUS: five coaches -- fitness, technical, finishing, defending, goalkeeping --
-// a post each from the start (so only ever who's the best you can get for each), and the academy's youth coach (its
+// a post each from the start (v368: up to three to a post, the best counting in full), and the academy's youth coach (its
 // COACH tab: never the first team's; good and poor at whole fields of his lads' game). Rated
 // 1 to 10, dearer the better, the best won't come to a small club; each good at some of his field and poor at some of
-// it by his rating (the poor two weak spots, the best three strengths). Hiring needs the post empty and four weeks'
+// it by his rating (the poor two weak spots, the best three strengths). Hiring needs a place at the post and four weeks'
 // wages in the budget; releasing one pays four weeks; their wages go on the bill. Training, attribute by attribute, is
 // the pitch's and its coach's (a strength half as well again, a weak spot nothing); coaches develop players and nothing
 // else (injuries and stamina on the day are the physio's); the youth coach a better academy. A man's FOCUS (his card)
@@ -51,8 +51,8 @@ const an = await K(`(()=>{ const d=CAREER.data, w=d.weeks||0, fee=staffFee(d); d
   // weeks on, new men again, and the six weeks start from then
   const b4=d.budget, e4=staffAnew(d,false), L4=staffCands(d), b4b=d.budget; d.weeks=w+2; const e5=staffAnew(d,false), L5=staffCands(d), e5y=staffAnew(d,true);
   d.weeks=w+3; const e6=staffAnew(d,false), L6=staffCands(d), w6=d.cand.w, b6=d.budget; d.weeks=w; d.cand.w=w; delete d.cpw; delete d.ypw;   // (back to this week, its men this week's)
-  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===10, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===2, kept:L3===L1, name:LDG_NAME.staff,
-    e4, e5, e5y, e6, lock:L4===L1&&L5===L1&&b4b===b4, again:L6!==L1&&L6.length===10&&w6===w+3&&b4b-b6===fee }; })()`);
+  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===15, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===2, kept:L3===L1, name:LDG_NAME.staff,
+    e4, e5, e5y, e6, lock:L4===L1&&L5===L1&&b4b===b4, again:L6!==L1&&L6.length===15&&w6===w+3&&b4b-b6===fee }; })()`);
 info('NEW MEN NOW: ' + JSON.stringify(an));
 ok(an.e1 === null && an.fresh && an.w1 && an.paid === an.fee && an.led === -an.fee && an.fee >= 2000 && an.e2 === null && an.yfresh && /Not enough budget/.test(an.e3) && an.kept && an.name === 'Finding coaches',
   'NEW MEN NOW (v265): new men this week for an agency\'s fee (' + an.fee + '), in the week\'s money as ' + an.name + ', the six weeks from today; the academy\'s on its own; not with too little in the bank');
@@ -60,7 +60,7 @@ ok(/once every three weeks: again in 3 weeks/.test(an.e4) && /again in 1 week\.$
   'NEW MEN NOW once every three weeks (v268): the same week, no (' + an.e4 + '); two weeks on, a week to go, the academy\'s too (' + an.e5 + '); three weeks on, new men and the fee, the six weeks from then');
 ok(r.fields === 'fit:5 tec:7 fin:6 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
   'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure in traffic), finishing 6 (heading, Off IQ and Final third composure with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
-ok(r.n1 === 10 && r.per === '2,2,2,2,2' && r.youth1 === 0 && r.n2 === 10 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'two men to hire for each post, no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
+ok(r.n1 === 15 && r.per === '3,3,3,3,3' && r.youth1 === 0 && r.n2 === 15 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'three men to hire for each post (v368; two before), no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
 ok(r.halves && r.pay && r.w[0] < r.w[1] && r.w[1] < r.w[2], 'rated 1 to 10 in tenths (v340; halves before), the better the dearer (' + r.w.join(', ') + ' a week for a 1, a 5, a 10)');
 
 // --- what each is good and poor at, by his rating -----------------------------------------------------------------------------------
@@ -76,14 +76,14 @@ ok(Object.entries(want).every(([k, v]) => r.N[k] === v) && !r.bad.length, 'what 
 // --- hiring and releasing ---------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.lv.train=1; d.lv.academy=1; d.staff=[]; d.budget=1e6; d.cand=null; staffCands(d);
   const mk=(k,rr)=>{ const c=coachSpec({id:(d.staffSeq=(d.staffSeq||0)+1),name:'Coach '+k+rr,k,r:rr,wage:staffWage(rr)}); d.cand.list.push(c); return c; };
-  const hires=STAFF_ORDER.map(k=>mgHireCoach(d,mk(k,4).id)), old=coachOf(d,'fin'), b0=d.budget, nw=mk('fin',3), dup=mgHireCoach(d,nw.id), swap={ one:d.staff.filter(c=>c.k==='fin').length, his:coachOf(d,'fin').id===nw.id, paid:b0-d.budget, wage4:old.wage*4 };
+  const hires=STAFF_ORDER.map(k=>mgHireCoach(d,mk(k,4).id)), old=coachOf(d,'fin'), b0=d.budget, dup=[mk('fin',3),mk('fin',4)].map(c=>mgHireCoach(d,c.id)), four=mgHireCoach(d,mk('fin',2).id), swap={ n:coachesOf(d,'fin').length, best:coachOf(d,'fin').id===old.id, paid:b0-d.budget }; for(const c of coachesOf(d,'fin').slice(1)) mgReleaseCoach(d,c.id); swap.left=coachesOf(d,'fin').length;
   d.staff=d.staff.filter(c=>c.k!=='def'); const big=mgHireCoach(d,mk('def',7).id); d.budget=10; const poor=mgHireCoach(d,mk('def',4).id); d.budget=1e6;
   d.lv.academy=0; const y0=mgHireCoach(d,mk('youth',4).id); d.lv.academy=1; const y1=mgHireCoach(d,mk('youth',4).id);
-  return { hires, dup, swap, big, poor, y0, y1, kinds:d.staff.map(c=>c.k).join(','), cap1:staffCap(d), news:d.news[0].t }; })()`);
+  return { hires, dup, four, swap, big, poor, y0, y1, kinds:d.staff.map(c=>c.k).join(','), cap1:staffCap(d), news:d.news[0].t }; })()`);
 info('hiring: ' + JSON.stringify(r));
-ok(r.hires.every(e => e === null) && r.dup === null && r.swap.one === 1 && r.swap.his && r.swap.paid === r.swap.wage4 && /won’t come to Division 2/.test(r.big) && /Not enough budget/.test(r.poor),
-  'all five posts from the start, a level-1 training pitch or not; one in each, and a new man takes the old one\'s place, four weeks\' wages paid to him (v367: ' + r.swap.paid + '; "release him first" before); the best won\'t come to Division 2 (above ' + r.cap1 + '); four weeks\' wages in the budget');
-ok(/needs the academy/.test(r.y0) && r.y1 === null && r.kinds === 'fit,tec,gk,fin,youth' && /joins Coach Town as youth coach/.test(r.news), 'the youth coach with the academy; the hired man makes the news (' + r.news + ')');
+ok(r.hires.every(e => e === null) && r.dup.every(e => e === null) && /All three/.test(r.four) && r.swap.n === 3 && r.swap.best && r.swap.paid === 0 && r.swap.left === 1 && /won’t come to Division 2/.test(r.big) && /Not enough budget/.test(r.poor),
+  'all five posts from the start, a level-1 training pitch or not; up to three in each (v368; one before), the fourth turned away (' + r.four + '), let go one by one; the best won\'t come to Division 2 (above ' + r.cap1 + '); four weeks\' wages in the budget');
+ok(/needs the academy/.test(r.y0) && r.y1 === null && r.kinds === 'fit,tec,fin,gk,youth' && /joins Coach Town as youth coach/.test(r.news), 'the youth coach with the academy; the hired man makes the news (' + r.news + ')');
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d).wageWk, pw=d.roster.reduce((a,p)=>a+(p.wage||0),0), sw=d.staff.reduce((a,c)=>a+c.wage,0);
   const c=d.staff.find(x=>x.k==='fit'), b0=d.budget, e=mgReleaseCoach(d,c.id); return { bill:f===pw+sw, sw, e, paid:b0-d.budget, wage4:c.wage*4, left:d.staff.length, news:d.news[0].t }; })()`);
 ok(r.bill && r.sw > 0 && r.e === null && r.paid === r.wage4 && r.left === 4 && /leaves Coach Town/.test(r.news), 'their wages go on the bill (' + r.sw + ' a week); releasing one pays four weeks (' + r.paid + ')');
@@ -143,22 +143,22 @@ const tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent
 // (v367: TRAINING's five tabs, layout A -- COACHES, HIRE, PLAN, ONE ON ONE, REPORT; v285-v366 its staff alone, tiles and rows)
 const title = await page.textContent('#bpTitle'), txt = q => page.$$eval(q, ns => ns.map(n => n.innerText.replace(/\s*\n\s*/g, ' / ').trim()));
 const c0 = await txt('#bpBody .laRows .laRow');
-await page.click('#bpBody .laRow[data-a="hire"][data-v="fin"]'); await page.waitForTimeout(150);   // (an empty post: to HIRE, its men only)
+await page.click('#bpBody .trTl.add[data-v="fin"] >> nth=0'); await page.waitForTimeout(150);   // (an empty post: to HIRE, its men only)
 const onFin = await txt('#bpBody .laRows .laRow'); await page.click('#bpBody .laChip[data-a="hf"][data-v=""]'); await page.waitForTimeout(120); const all = await txt('#bpBody .laRows .laRow'), fin = await K('FIN');
 await page.evaluate(id => document.querySelector(`#bpBody .laRow[data-a="hi"][data-v="${id}"]`).click(), fin); await page.waitForTimeout(120);
 const cardTxt = await page.innerText('#bpBody .laCard.tr').catch(() => ''); await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(200);
 r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k, tab:curTab.train }; })()`); const c1 = await txt('#bpBody .laRows .laRow');
 info('TRAINING: ' + JSON.stringify({ tabs, c0, onFin, all: all.length, card: cardTxt.split('\n').join(' / '), c1 }));
-ok(tabs.join().toUpperCase() === 'COACHES,HIRE,PLAN,ONE ON ONE,REPORT' && /TRAINING/.test(title) && c0.length === 5 && c0.every(t => /Vacant/.test(t) && /HIRE$/.test(t)) && onFin.length === 2 && onFin.every(t => /^FIN/.test(t)) && all.length === 10
-   && /Finishing coach/.test(cardTxt) && /5\.0/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE · \$/.test(cardTxt) && r.n === 1 && r.k === 'fin' && r.tab === 'Coaches' && c1.filter(t => /Vacant/.test(t)).length === 4 && /Featherstonehaugh/.test(c1[2]),
-  'TRAINING (v367): five tabs; COACHES a row a post (Vacant and HIRE till filled), HIRE the ten men, by post too; a man\'s card says what he trains, a word each of his six; HIRE, and the post is his');
+ok(tabs.join().toUpperCase() === 'COACHES,HIRE,PLAN,ONE ON ONE,REPORT' && /TRAINING/.test(title) && c0.length === 5 && c0.join() === 'FIT,TEC,FIN,DEF,GK' && onFin.length === 3 && onFin.every(t => /^FIN/.test(t)) && all.length === 15
+   && /Finishing coach/.test(cardTxt) && /5\.0/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE · \$/.test(cardTxt) && r.n === 1 && r.k === 'fin' && r.tab === 'Coaches' && c1.filter(t => /^[A-Z]+$/.test(t)).length === 4 && /Featherstonehaugh/.test(c1[2]),
+  'TRAINING (v367): five tabs; COACHES a row a post and its three places (a plus till filled: v368), HIRE the fifteen men, by post too; a man\'s card says what he trains, a word each of his six; HIRE, and the post is his');
 // NEW MEN NOW (v265): its fee on it; tapped, new men and the fee paid, and then it waits (v268)
 await page.click('#bldgPanel .bpTab[data-tab="Hire"]'); await page.waitForTimeout(150);
 const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .trNew[data-mg="canew"]'), n = document.querySelector('#bpBody .laRightT'), r = b && b.getBoundingClientRect();
   return { b: b ? b.textContent.trim() : '', ic: (b && b.querySelector('.hic') || {}).dataset?.ic || '', off: !!(b && b.disabled), next: n ? n.textContent.trim() : '', on: !!r && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 28, ids: [...document.querySelectorAll('#bpBody .laRow[data-a="hi"]')].map(e => e.dataset.v).join() }; });
 const nb0 = await nb(), bud0 = await K('CAREER.data.budget'); await page.click('#bpBody .trNew'); await page.waitForTimeout(150); const nb1 = await nb(), bud1 = await K('CAREER.data.budget'), fee = await K('staffFee(CAREER.data)');
 info('new men now: ' + JSON.stringify({ nb0: { b: nb0.b, next: nb0.next }, nb1: { b: nb1.b, next: nb1.next }, paid: bud0 - bud1 }));
-ok(/^\$\d/.test(nb0.b) && nb0.ic === 'refresh' && !nb0.off && nb0.on && /^New in [1-6] weeks?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && nb1.next === 'New in 6 weeks' && nb1.b === '3 WKS' && nb1.off,
+ok(/^\$\d/.test(nb0.b) && nb0.ic === 'refresh' && !nb0.off && nb0.on && /^New in [1-6] wks?$/.test(nb0.next) && nb1.ids !== nb0.ids && bud0 - bud1 === fee && nb1.next === 'New in 6 wks' && nb1.b === '3 WKS' && nb1.off,
   'HIRE\'s new men now: its fee and a circular arrow (' + nb0.b + '), beside when the next come (' + nb0.next + '); tapped, new men, the fee paid, six weeks to the next, and not again for three weeks');
 await K('(()=>{ delete CAREER.data.cpw; return 1; })()');   // (the agency free again for what follows)
 

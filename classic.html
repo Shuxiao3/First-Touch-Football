@@ -3991,19 +3991,26 @@
   #bpBody .trA{ flex:none; font-style:normal; font-size:11px; font-weight:700; letter-spacing:1px; margin-right:-1px; color:var(--dim); white-space:nowrap; } #bpBody .laCard.tr .up, .momCard .up{ color:var(--good); } #bpBody .laCard.tr .dn, .momCard .dn{ color:var(--bad); }
   #bpBody .a7Pg > .laR > .mgPaneScroll > .laCard.tr{ gap:6px; } #bpBody .laCard.tr .a7Nm em.bad{ color:var(--bad); } #bpBody .laCard.tr .a7Nm em.good{ color:var(--good); } #bpBody .laCard.tr .laActs .laBtn{ height:34px; min-height:34px; }
   #bpBody .laRows.trEq{ flex:1 1 auto; min-height:0; gap:4px; padding:0 0 2px; } #bpBody .laRows.trEq > .laRow{ flex:1 1 0; height:auto; min-height:0; max-height:66px; }
-  #bpBody .gCoa{ grid-template-columns:34px minmax(0,1fr) 46px 48px 102px 58px; } #bpBody .gHire{ grid-template-columns:34px minmax(0,1fr) 44px 48px 92px 48px 76px; } #bpBody .gO1{ grid-template-columns:34px 96px minmax(0,1fr); } #bpBody .gRep{ grid-template-columns:34px minmax(0,1fr) 40px 42px 92px 92px; }
-  #bpBody :is(.laCols.gCoa, .gCoa > .laRow, .laCols.gHire, .gHire > .laRow, .laCols.gO1, .gO1 > .laRow, .laCols.gRep, .gRep > .laRow){ column-gap:7px; } #bpBody :is(.laCols.gCoa, .laCols.gHire) > :is(:nth-child(3), :nth-child(4)), #bpBody .laCols.gRep > :nth-child(3){ text-align:center; }
-  #bpBody .gCoa .laNm > b{ font-size:16px; } #bpBody .laRow.trV0 .laNm > b, #bpBody .laRow.no :is(.laNm > b, .trR, .laAmt){ color:var(--dim); } #bpBody .laRow.no .trT{ color:var(--dim); }
+  #bpBody .gCoa{ grid-template-columns:34px minmax(0,1fr) auto; } #bpBody .gCoa > .laRow{ grid-template-columns:34px minmax(0,1fr); } #bpBody .gHire{ grid-template-columns:34px minmax(0,1fr) 42px 44px 112px 44px 70px; } #bpBody .gO1{ grid-template-columns:34px 96px minmax(0,1fr); } #bpBody .gRep{ grid-template-columns:34px minmax(0,1fr) 40px 42px 92px 92px; }
+  #bpBody .laCols.gCoa b{ letter-spacing:.05em; }
+  #bpBody :is(.laCols.gCoa, .gCoa > .laRow, .laCols.gHire, .gHire > .laRow, .laCols.gO1, .gO1 > .laRow, .laCols.gRep, .gRep > .laRow){ column-gap:7px; } #bpBody .laCols.gHire > :is(:nth-child(3), :nth-child(4)), #bpBody .laCols.gRep > :nth-child(3){ text-align:center; }
+  #bpBody .laRow.no :is(.laNm > b, .trR, .laAmt){ color:var(--dim); } #bpBody .laRow.no .trT{ color:var(--dim); }
   #bpBody .trR{ font-size:20px; font-weight:700; text-align:center; } #bpBody .trR.dim{ color:var(--dim); } #bpBody .gRep .trR{ font-size:19px; } #bpBody .trV{ font-size:15px; font-weight:700; text-align:right; white-space:nowrap; }
   #bpBody .trSq{ display:flex; justify-content:center; gap:4px; } #bpBody .trSq > s{ display:block; width:11px; height:11px; box-sizing:border-box; border-radius:3px; border:2px solid var(--acc); } #bpBody .trSq > s.on{ border-color:#6aa8f8; background:#6aa8f8; }
-  #bpBody .trT{ min-width:0; display:flex; align-items:center; gap:5px; color:#ffbf80; font-size:13px; font-weight:600; white-space:nowrap; } #bpBody .laPg .trT > b{ min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:600; color:inherit; } #bpBody .laPg :is(.gCoa, .gHire) .trT > b{ white-space:normal; line-height:14px; } #bpBody .trT.no{ color:#8091bf; }
-  #bpBody .trH{ padding:6px 10px; border-radius:var(--rS); background:var(--acc); color:var(--accInk); font-size:12px; font-weight:700; line-height:12px; letter-spacing:.05em; }
+  #bpBody .trT{ min-width:0; display:flex; align-items:center; gap:5px; color:#ffbf80; font-size:13px; font-weight:600; white-space:nowrap; } #bpBody .laPg .trT > b{ min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:600; color:inherit; } #bpBody .laPg .gHire .trT > b{ white-space:normal; line-height:14px; } #bpBody .trT > u{ flex:none; padding:0 4px; border-radius:3px; background:var(--well); color:var(--ink2); font-size:11px; line-height:15px; text-decoration:none; }
+  /* (v368) COACHES: a post's three places, a tile each -- his face, his name and kind, his rating; an empty one a plus */
+  #bpBody .trTs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; height:min(44px,86%); } #bpBody .trTl{ min-width:0; height:100%; padding:0 9px 0 5px; box-sizing:border-box; border:0; display:flex; align-items:center; gap:6px; border-radius:var(--r); background:var(--well); box-shadow:inset 0 0 0 1px #3a4f8c; color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; }
+  #bpBody .trTl.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); } #bpBody .trTl > span{ flex:1; min-width:0; line-height:1.12; } #bpBody .trTl > span > :is(b, i){ display:block; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trTl > span > b{ font-size:14px; } #bpBody .trTl > span > i{ font-size:11px; color:var(--dim); } #bpBody .trTl > strong{ flex:none; font-size:17px; }
+  #bpBody .trTl.add{ justify-content:center; background:none; color:var(--acc); } #bpBody .trFc{ flex:none; width:32px; height:32px; image-rendering:pixelated; pointer-events:none; }
+  #bpBody .laChip.full:not(.on){ color:#8091bf; } #bpBody .trFull{ flex:none; height:34px; padding:0 10px; display:flex; align-items:center; gap:9px; border-radius:var(--r); background:var(--well); } #bpBody .trFull > span{ display:flex; align-items:center; gap:3px; font-size:13px; } #bpBody .trFull .trFc{ width:24px; height:24px; } #bpBody .trFull > i{ flex:1; text-align:right; white-space:nowrap; font-size:10px; font-weight:700; letter-spacing:.05em; color:var(--warn); }
+  /* ...a coach's perks side by side, his best starred, the chance under each */
+  #bpBody .trPs{ flex:none; display:flex; gap:5px; padding:1px; } #bpBody .trPs > *{ flex:1 1 0; min-width:0; min-height:44px; padding:4px 5px; box-sizing:border-box; border:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:var(--r); background:var(--well); color:var(--ink); font-family:inherit; line-height:1; text-align:center; }
+  #bpBody .trPs > button:not(:disabled){ cursor:pointer; background:var(--row); box-shadow:0 0 0 2px var(--ol); } #bpBody .trPs b{ max-width:100%; font-size:12px; font-weight:600; line-height:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laPg .trPs b.lg{ font-size:11px; letter-spacing:-.015em; } #bpBody .trPs i{ display:flex; align-items:center; gap:4px; color:var(--acc); } #bpBody .trPs > :not(.best) > i > .trI{ color:#8091bf; } #bpBody .trPs strong{ font-size:14px; color:var(--ink); white-space:nowrap; } #bpBody .trPs > .best strong{ color:#ffbf80; } #bpBody .trPs strong.bad{ font-size:11px; color:var(--bad); }
+  #bpBody .trPs > .off > b{ color:var(--dim); } #bpBody .trPs > .off > i > .trI{ color:#5d6c99; } #bpBody .trPs > .has strong{ font-size:12px; color:var(--good); } #bpBody .trPs u{ font-size:9px; font-weight:700; letter-spacing:.05em; color:var(--dim); text-decoration:none; } #bpBody .laPg .trPs > .no{ min-height:32px; } #bpBody .laPg .trPs > .no b{ color:var(--dim); }
   #bpBody .laTag.lime{ background:#d2ec86; color:#0b0f1e; } #bpBody .gHire .laTag{ padding:3px 6px; font-size:10px; letter-spacing:.02em; } #bpBody .trNew{ flex:none; height:28px; min-height:28px; padding:0 8px; display:flex; align-items:center; gap:4px; font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; } #bpBody .trNew .hic{ width:13px; height:13px; } #bpBody .trNew:disabled{ opacity:.55; }
   #bpBody .trTy{ flex:none; display:flex; align-items:center; gap:5px; height:27px; padding:0 5px 0 10px; border-radius:var(--r); background:#3a4f8c; white-space:nowrap; } #bpBody .trTy > b{ flex:1 1 auto; min-width:0; font-size:14px; overflow:hidden; text-overflow:ellipsis; } #bpBody .trTy > span{ flex:none; padding:1px 6px; border-radius:3px; background:var(--well); color:var(--ink2); font-size:11px; font-weight:700; line-height:16px; } #bpBody .trTy .trA{ letter-spacing:0; margin:0; }
   #bpBody .trG{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; } #bpBody .trG > span{ min-width:0; height:22px; padding:0 8px; display:flex; align-items:center; gap:6px; border-radius:4px; background:var(--well); font-size:12px; } #bpBody .trG i{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .laPg .trG b{ flex:none; font-size:10px; letter-spacing:.05em; color:var(--dim); } #bpBody .laPg .trG b.bad{ color:var(--bad); } #bpBody .laPg .trG b.good{ color:#d2ec86; } #bpBody .laPg .trG b.great{ color:var(--good); }
-  #bpBody .trP{ flex:none; width:100%; min-height:42px; padding:4px 10px; box-sizing:border-box; display:flex; align-items:center; gap:9px; border:0; border-radius:var(--r); background:var(--well); color:var(--ink); font-family:inherit; text-align:left; } #bpBody .trP.go:not(:disabled){ cursor:pointer; box-shadow:inset 0 0 0 2px var(--acc); } #bpBody .trP > .trI{ color:var(--acc); } #bpBody .trP.no > .trI{ color:#5d6c99; }
-  #bpBody .trP > span{ flex:1; min-width:0; line-height:1.17; } #bpBody .trP > span > b{ display:block; font-size:15px; } #bpBody .laPg .trP.no > span > b{ color:var(--dim); } #bpBody .trP > span > i{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:11px; color:var(--dim); overflow:hidden; } #bpBody .trP.go > span > i{ -webkit-line-clamp:1; } #bpBody .trP > em{ flex:none; max-width:92px; font-size:11px; font-weight:700; line-height:13px; text-align:right; color:#ffbf80; } #bpBody .trP > em u{ display:block; text-decoration:none; white-space:nowrap; } #bpBody .trP > em.good{ color:var(--good); } #bpBody .trP > em.bad{ color:var(--bad); }
   #bpBody .trW{ flex:none; display:flex; gap:5px; } #bpBody .trW > span{ flex:1; min-width:0; height:25px; padding:0 6px; display:flex; align-items:center; justify-content:center; gap:5px; border-radius:5px; background:var(--well); font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; }
   /* the plan */
   #bpBody .trDs{ flex:1 1 auto; min-height:0; max-height:190px; display:flex; gap:6px; padding:2px; } #bpBody .trD{ flex:1; min-width:0; padding:0; border:0; display:flex; flex-direction:column; align-items:stretch; border-radius:var(--r); background:var(--row); box-shadow:0 0 0 2px var(--ol); color:var(--ink); font-family:'Roboto Condensed','FTC Dot',sans-serif; overflow:hidden; cursor:pointer; } #bpBody .trD.g{ cursor:default; } #bpBody .trD.on{ background:var(--rowOn); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc); }
@@ -4017,19 +4024,19 @@
   #bpBody .trOh{ flex:none; display:flex; justify-content:flex-end; gap:6px; margin:-3px 0 -3px; padding-right:7px; } #bpBody .trOh > i{ width:46px; text-align:center; font-size:10px; letter-spacing:.05em; color:var(--dim); } #bpBody .trOs{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:4px; }
   #bpBody .trO{ flex:1 1 0; min-height:0; max-height:44px; padding:0 7px 0 4px; border:0; display:flex; align-items:center; gap:6px; border-radius:var(--r); background:var(--row); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; } #bpBody .trO.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); } #bpBody .trO > span{ flex:none; width:26px; height:min(22px,82%); display:flex; align-items:center; justify-content:center; border-radius:4px; color:#0b0f1e; } #bpBody .trO > b{ flex:1; min-width:0; margin-left:2px; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trO > i{ flex:none; width:46px; text-align:center; font-size:12px; font-weight:700; white-space:nowrap; }
   /* one on one */
-  #bpBody .laRows > .laRow.trOr{ cursor:default; } #bpBody .trSl{ display:flex; gap:6px; height:min(40px,84%); } #bpBody .gO1 .laNm > b{ font-size:15px; }
+  #bpBody .laRows > .laRow.trOr{ cursor:default; } #bpBody .laScroll > .gO1 > .laRow{ height:45px; min-height:45px; } #bpBody .trSl{ display:flex; gap:6px; height:min(40px,84%); } #bpBody .gO1 .laNm > b{ font-size:15px; }
   #bpBody .trS{ flex:1 1 0; min-width:0; height:100%; padding:0 8px; box-sizing:border-box; border:0; display:flex; flex-direction:column; align-items:stretch; justify-content:center; border-radius:var(--r); background:var(--well); box-shadow:inset 0 0 0 1px #3a4f8c; color:var(--ink); font-family:inherit; line-height:1.15; text-align:left; } #bpBody button.trS{ cursor:pointer; } #bpBody .trS.on{ background:var(--rowOn); box-shadow:inset 0 0 0 2px var(--acc); }
-  #bpBody .trS > b{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trS > i{ display:flex; align-items:center; gap:4px; font-style:normal; font-size:11px; color:var(--ink2); white-space:nowrap; } #bpBody .trS > i.pk{ color:#ffbf80; } #bpBody .trS > i > u{ min-width:0; text-decoration:none; overflow:hidden; text-overflow:ellipsis; }
+  #bpBody .trS > b{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trS > i{ display:flex; align-items:center; gap:4px; font-style:normal; font-size:11px; color:var(--ink2); white-space:nowrap; } #bpBody .trS > i.pk{ gap:3px; color:#ffbf80; } #bpBody .trS > s{ display:block; height:3px; margin-top:3px; border-radius:2px; background:#2b3a68; overflow:hidden; } #bpBody .trS > s > s{ display:block; height:100%; background:var(--acc); } #bpBody .trS > i > u{ min-width:0; text-decoration:none; overflow:hidden; text-overflow:ellipsis; }
   #bpBody .trS.add, #bpBody .trS.lock{ flex-direction:row; align-items:center; gap:5px; background:none; } #bpBody .trS.add{ color:#ffbf80; box-shadow:inset 0 0 0 2px var(--acc); font-size:12px; font-weight:700; letter-spacing:.05em; } #bpBody .trS.add.on{ background:var(--acc); color:var(--accInk); } #bpBody .trS.lock{ color:#8091bf; font-size:11px; white-space:nowrap; }
-  #bpBody .trLn{ flex:none; padding:7px 10px 9px; border:0; display:flex; flex-direction:column; gap:6px; border-radius:var(--r); background:var(--well); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; } #bpBody .trLn > span:first-child{ display:flex; align-items:center; gap:7px; } #bpBody .trLn .trI{ color:var(--acc); } #bpBody .trLn b{ font-size:14px; } #bpBody .trLn i{ font-size:12px; color:var(--dim); } #bpBody .trLn strong{ margin-left:auto; font-size:12px; }
+  #bpBody .trLn{ flex:none; padding:5px 8px 7px; border:0; display:flex; flex-direction:column; gap:5px; border-radius:var(--r); background:var(--well); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; } #bpBody .trLn > span:first-child{ display:flex; align-items:center; gap:7px; } #bpBody .trLn .laPos{ flex:none; width:32px; font-size:10px; } #bpBody .trLn b{ font-size:13px; font-weight:600; } #bpBody .trLn i{ min-width:0; font-size:12px; color:#ffbf80; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trLn strong{ margin-left:auto; font-size:12px; }
   #bpBody .trPp{ flex:none; display:flex; gap:3px; } #bpBody .trPp > s{ flex:1; height:8px; border-radius:2px; background:#2b3a68; box-shadow:0 0 0 1px var(--ol); } #bpBody .trPp > s.on{ background:var(--acc); }
   #bpBody .trC{ flex:none; height:35px; padding:0 9px; border:0; display:flex; align-items:center; gap:8px; border-radius:var(--r); background:var(--row); box-shadow:0 2px 0 0 var(--well); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; } #bpBody .trC > .laPos{ flex:none; width:32px; } #bpBody .trC > span:not(.laPos){ flex:1; min-width:0; line-height:1.12; } #bpBody .trC b{ display:block; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trC i{ display:block; font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .laCard.tr .trC > .trA{ font-size:12px; } #bpBody .laCard.tr .trC > .trA.up{ color:var(--good); } #bpBody .trC em.bad{ color:var(--bad); }
   #bpBody .trG2{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:1px; } #bpBody .trG2 > button{ min-width:0; height:26px; padding:0 9px; border:0; display:flex; align-items:center; gap:6px; border-radius:var(--r); background:var(--row); box-shadow:0 0 0 2px var(--ol); color:var(--ink2); font-family:inherit; cursor:pointer; } #bpBody .trG2 i{ flex:1; min-width:0; font-size:12px; font-weight:700; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trG2 b{ flex:none; font-size:13px; } #bpBody .trG2 > button.on{ background:var(--acc); color:var(--accInk); } #bpBody .laPg .trG2 > button.on b{ color:var(--accInk); }
-  #bpBody .trPk{ flex:none; display:flex; flex-direction:column; gap:7px; padding:6px 11px 9px; border-radius:var(--r); background:var(--well); } #bpBody .trPk > span:first-child{ display:flex; align-items:center; gap:9px; } #bpBody .trPk .trI{ color:var(--acc); } #bpBody .trPk > span > span{ min-width:0; line-height:1.15; } #bpBody .trPk b{ display:block; font-size:17px; } #bpBody .trPk i{ display:block; font-size:12px; color:var(--dim); } #bpBody .trOd{ flex:none; display:flex; align-items:center; gap:11px; } #bpBody .trOd > b{ flex:none; font-size:20px; line-height:22px; } #bpBody .trOd > .a7Bar{ flex:1; }
+  #bpBody .trPk{ flex:none; display:flex; flex-direction:column; gap:7px; padding:6px 11px 9px; border-radius:var(--r); background:var(--well); } #bpBody .trPk > span:first-child{ display:flex; align-items:center; gap:9px; } #bpBody .trPk .trI{ color:var(--acc); } #bpBody .trPk > span > span{ min-width:0; line-height:1.15; } #bpBody .trPk b{ display:block; font-size:17px; } #bpBody .trPk i{ display:block; font-size:12px; color:var(--dim); } #bpBody .trOd{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } #bpBody .trOd > div{ padding:9px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; border-radius:var(--r); background:var(--row); line-height:1; } #bpBody .trOd b{ font-size:26px; } #bpBody .trOd > :first-child b{ color:#ffbf80; } #bpBody .trOd i{ font-size:10px; font-weight:700; letter-spacing:.05em; color:var(--dim); }
   /* the report */
   #bpBody .trBa{ position:relative; display:block; height:10px; border-radius:2px; background:var(--well); } #bpBody .trBa > i{ position:absolute; left:32%; top:-2px; bottom:-2px; width:1px; background:#5d6c99; } #bpBody .trBa > s{ position:absolute; top:0; bottom:0; border-radius:2px; }
   #bpBody .trDi{ flex:none; height:19px; display:flex; gap:2px; border-radius:4px; overflow:hidden; } #bpBody .trDi > span{ padding:0 5px; background:var(--ink2); color:#0b0f1e !important; font-size:11px; font-weight:700; line-height:19px; text-align:center; white-space:nowrap; } #bpBody .trDi > .up{ background:var(--good); } #bpBody .trDi > .dn{ background:#ff6d5e; }
-  #bpBody .trFr{ flex:1 1 auto; min-height:0; max-height:220px; display:flex; flex-direction:column; justify-content:space-between; } #bpBody .trFr > *{ flex:0 1 21px; min-height:0; padding:0 2px 0 0; border:0; display:grid; grid-template-columns:30px 88px minmax(0,1fr) 32px; gap:7px; align-items:center; background:none; color:var(--ink); font-family:inherit; text-align:left; } #bpBody .trFr > button{ cursor:pointer; } #bpBody .trFr .laPos{ width:30px; padding:1px 0; font-size:10px; line-height:13px; } #bpBody .trFr i{ min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trFr i.dim{ color:var(--dim); } #bpBody .trFr .trBa{ height:9px; } #bpBody .trFr b{ font-size:13px; text-align:right; }
+  #bpBody .trFr{ flex:1 1 auto; min-height:0; max-height:220px; display:flex; flex-direction:column; justify-content:space-between; } #bpBody .trFr > *{ flex:0 1 21px; min-height:0; padding:0 2px 0 0; border:0; display:grid; grid-template-columns:30px 88px minmax(0,1fr) 32px; gap:7px; align-items:center; background:none; color:var(--ink); font-family:inherit; text-align:left; } #bpBody .trFr > button{ cursor:pointer; } #bpBody .trFr .laPos{ width:30px; padding:1px 0; font-size:10px; line-height:13px; } #bpBody .trFr i{ min-width:0; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trFr i.dim{ color:var(--dim); } #bpBody .trFr i:has(> u){ display:flex; align-items:center; } #bpBody .trFr i > u{ min-width:0; overflow:hidden; text-overflow:ellipsis; text-decoration:none; } #bpBody .laCard.tr .trFr i > em{ flex:none; margin-left:5px; padding:0 4px; border-radius:3px; background:var(--well); font-size:11px; font-weight:700; color:var(--ink2); } #bpBody .trRc{ flex:none; display:flex; gap:5px; padding:1px; } #bpBody .trRc > .laChip{ flex:1 1 0; min-width:0; height:24px; padding:0 4px; overflow:hidden; text-overflow:ellipsis; } #bpBody .trFr .trBa{ height:9px; } #bpBody .trFr b{ font-size:13px; text-align:right; }
   #bpBody .trGr{ flex:none; padding:4px 10px; border-radius:var(--r); background:var(--well); } #bpBody .trGr > svg{ display:block; width:100%; height:auto; max-height:60px; } #bpBody .trGr polygon{ opacity:.16; } #bpBody .trGr polyline{ fill:none; stroke-width:2.500; stroke-linecap:round; stroke-linejoin:round; } #bpBody .trGr text{ font:700 12px 'Roboto Condensed','FTC Dot',sans-serif; fill:var(--dim); } #bpBody .trGr text.b{ font-size:14px; fill:var(--ink); text-anchor:end; }
   #bpBody .trMv{ flex:none; height:23px; padding:0 9px; display:flex; align-items:center; gap:8px; border-radius:5px; background:var(--well); font-size:13px; } #bpBody .trMv > .laPos{ flex:none; width:28px; font-size:10px; } #bpBody .trMv > i{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .trMv > span:not(.laPos){ flex:none; color:var(--dim); } #bpBody .trMv > strong{ flex:none; min-width:30px; text-align:right; } #bpBody .trMv.no{ height:auto; padding:10px; justify-content:center; color:var(--dim); }
   #bpBody .trW4{ flex:none; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:2px; } #bpBody .trW4 > div{ min-width:0; height:36px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:var(--r); background:var(--well); line-height:1.15; } #bpBody .trW4 i{ font-size:9px; letter-spacing:.04em; color:var(--dim); }
@@ -4041,11 +4048,11 @@
   .momHd{ flex:none; display:flex; align-items:center; gap:12px; padding:0 3px; } .momHd > span{ flex:1; min-width:0; line-height:1.2; } .momHd > span > b{ display:block; font-size:20px; } .momHd i{ font-style:normal; } .momHd > span > i{ display:block; font-size:14px; color:var(--ink2); } .momHd > strong{ flex:none; display:flex; flex-direction:column; align-items:flex-end; line-height:1; } .momHd > strong > span{ display:flex; align-items:baseline; gap:6px; } .momHd > strong b{ font-size:26px; } .momHd > strong em{ font-style:normal; font-size:15px; } .momHd > strong > i{ margin-top:3px; font-size:9px; letter-spacing:.05em; color:var(--dim); }
   .momOs{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .momOs > .tplBtn{ min-width:0; height:52px; min-height:52px; padding:0 11px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; text-align:left; text-transform:none; letter-spacing:0; } .momOs > .tplBtn > b{ max-width:100%; font-size:15px; line-height:17px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .momOs > .tplBtn > span{ max-width:100%; display:flex; gap:5px; overflow:hidden; } .momOs > .tplBtn > span > span{ flex:none; padding:1px 6px; border-radius:3px; background:var(--well); color:var(--ink2); font:700 11px/15px 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; } .momCard em{ font-style:normal; } .momCard .wn{ color:var(--warn); } .momCard .trA{ letter-spacing:0; }
   .momOs > .tplBtn.off{ background:var(--row); box-shadow:0 0 0 2px var(--ol); opacity:.45; } .momOs > .tplBtn.on{ background:#3a4f8c; box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--acc); opacity:1; } .momGo{ flex:none; height:36px; min-height:36px; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; }
-  @media (max-height:410px){ #bpBody .a7Pg > .laR > .mgPaneScroll > .laCard.tr{ gap:5px; } #bpBody .trG{ gap:3px 4px; } #bpBody .trG > span{ height:20px; } #bpBody .trTy{ height:25px; } #bpBody .laCard.tr .trP{ min-height:38px; padding:2px 10px; } #bpBody .trW > span{ height:23px; } #bpBody .trB{ height:72px; padding:5px 10px; } #bpBody .trT4{ gap:4px 5px; } #bpBody .trT4 > div{ height:25px; } #bpBody .trM{ height:23px; } #bpBody .laCard.tr .laActs .laBtn{ height:32px; min-height:32px; } #bpBody .trG2{ gap:4px 5px; } #bpBody .trG2 > button{ height:24px; } #bpBody .trPk{ gap:5px; padding:4px 11px 8px; } #bpBody .laPg .trG.n7 > span{ height:17px; } #bpBody .trG.n7 + .trP > span > i{ -webkit-line-clamp:1; } #bpBody .trG.n7 + .trP > em{ font-size:10px; line-height:11px; } #bpBody .laPg .trG2.n7{ gap:3px 5px; } #bpBody .laPg .trG2.n7 > button{ height:20px; } }
+  @media (max-height:410px){ #bpBody .a7Pg > .laR > .mgPaneScroll > .laCard.tr{ gap:5px; } #bpBody .trG{ gap:3px 4px; } #bpBody .trG > span{ height:20px; } #bpBody .trTy{ height:25px; } #bpBody .trPs > *{ min-height:38px; padding:3px 5px; gap:2px; } #bpBody .trW > span{ height:23px; } #bpBody .trB{ height:72px; padding:5px 10px; } #bpBody .trT4{ gap:4px 5px; } #bpBody .trT4 > div{ height:25px; } #bpBody .trM{ height:23px; } #bpBody .laCard.tr .laActs .laBtn{ height:32px; min-height:32px; } #bpBody .trG2{ gap:4px 5px; } #bpBody .trG2 > button{ height:24px; } #bpBody .trPk{ gap:5px; padding:4px 11px 8px; } #bpBody .laPg .trG.n7 > span{ height:17px; } #bpBody .laPg .trG2.n7{ gap:3px 5px; } #bpBody .laPg .trG2.n7 ~ .trPs > *{ min-height:0; padding:2px 4px; gap:1px; } #bpBody .laPg .trG2.n7 ~ .trPs b{ line-height:12px; } #bpBody .laPg .trG2.n7 ~ .trPs strong{ font-size:13px; line-height:13px; } #bpBody .laPg .trG2.n7 ~ .trPs i > .trI{ width:11px; height:11px; } #bpBody .laPg .trG2.n7 ~ .trPs strong.bad{ font-size:11px; } #bpBody .laPg .trG2.n7 ~ .trPs u{ line-height:8px; } #bpBody .laPg .trG2.n7 > button{ height:20px; } }
   @media (max-height:380px){ .momOs > .tplBtn{ height:47px; min-height:47px; gap:2px; } .momCard{ gap:7px; padding:8px 10px; } .momGo{ height:33px; min-height:33px; } #bpBody .a7Pg > .laR > .mgPaneScroll > .laCard.tr{ gap:4px; } #bpBody .trG > span{ height:19px; font-size:11px; } #bpBody .laCard.tr .laActs .laBtn{ height:30px; min-height:30px; } #bpBody .trB{ height:66px; } #bpBody .trT4 > div{ height:23px; } #bpBody .trM{ height:22px; } #bpBody .trMv{ height:21px; } #bpBody .trW4 > div{ height:32px; } #bpBody .trC{ height:33px; } #bpBody .trB6{ height:56px; } }
-  @media (max-height:350px){ #bpBody .trW > span{ height:21px; } #bpBody .trG{ gap:2px 4px; } #bpBody .trG > span{ height:17px; } #bpBody .trTy{ height:23px; } #bpBody .laCard.tr .trP{ min-height:34px; } #bpBody .trB{ height:60px; padding:3px 10px; } #bpBody .trT4 > div{ height:21px; } #bpBody .trG2 > button{ height:21px; } #bpBody .trGr > svg{ max-height:34px; } #bpBody .trMv{ height:19px; } #bpBody .laPg .trG2.n7 > button{ height:18px; } }
-  @media (max-width:760px){ #bpBody .gCoa{ grid-template-columns:32px minmax(0,1fr) 38px 40px 82px 50px; } #bpBody .gHire{ grid-template-columns:32px minmax(0,1fr) 40px 38px 66px; } #bpBody .trPg .laCols{ font-size:10px; letter-spacing:.03em; } #bpBody :is(.laCols.gHire, .gHire > .laRow) > :is(:nth-child(5), :nth-child(6)){ display:none; } #bpBody .gHire .laTag{ font-size:9px; padding:3px 5px; } #bpBody .gO1{ grid-template-columns:32px 66px minmax(0,1fr); } #bpBody .gRep{ grid-template-columns:32px minmax(0,1fr) 38px 40px 56px; } #bpBody :is(.laCols.gRep, .gRep > .laRow) > :nth-child(5){ display:none; }
-    #bpBody .trPg .laRow > .laPos{ width:32px; } #bpBody .trPg :is(.laCols, .laRow){ column-gap:5px !important; } #bpBody .trPg .laTop .laRightT{ display:none; } #bpBody .trG.n6 + .trP > span > i, #bpBody .trG2 ~ .trP > span > i{ -webkit-line-clamp:1; } #bpBody .trTy{ gap:4px; padding:0 4px 0 7px; } #bpBody .trTy > span{ padding:1px 4px; } #bpBody .trT{ font-size:12px; gap:3px; } #bpBody .trR{ font-size:18px; } #bpBody .trD > b{ font-size:11px; } #bpBody .trL text{ font-size:15px; } #bpBody .trL text.z{ font-size:18px; } #bpBody .trS{ padding:0 5px; } #bpBody .trS > b{ font-size:13px; } #bpBody .trS > i{ font-size:10px; } #bpBody .trS.lock{ font-size:10px; gap:3px; } #bpBody .trSl{ gap:4px; } #bpBody .trTy{ padding-left:8px; gap:4px; } #bpBody .trTy > b{ font-size:13px; } #bpBody .trTy > span{ padding:1px 4px; font-size:10px; } #bpBody .trO, #bpBody .trOh{ gap:3px; } #bpBody .trO > span{ width:22px; } #bpBody .trO > i, #bpBody .trOh > i{ width:30px; } #bpBody .trO > :nth-child(3), #bpBody .trOh > :first-child{ width:43px; } #bpBody .trO > b{ font-size:13px; } #bpBody .trO > i{ font-size:11px; } #bpBody .trT4 > div{ padding:0 7px; gap:4px; font-size:11px; } #bpBody .trT4 b{ font-size:11px; } #bpBody .trFr > *{ grid-template-columns:30px 78px minmax(0,1fr) 30px; gap:6px; } #bpBody .gCoa .laNm > b{ font-size:14px; } }
+  @media (max-height:350px){ #bpBody .trW > span{ height:21px; } #bpBody .trG{ gap:2px 4px; } #bpBody .trG > span{ height:17px; } #bpBody .trTy{ height:23px; } #bpBody .trPs > *{ min-height:34px; padding:2px 4px; gap:1px; } #bpBody .trB{ height:60px; padding:3px 10px; } #bpBody .trT4 > div{ height:21px; } #bpBody .trG2 > button{ height:21px; } #bpBody .trGr > svg{ max-height:34px; } #bpBody .trMv{ height:19px; } #bpBody .laPg .trG2.n7{ gap:2px 5px; } #bpBody .laPg .trG2.n7 > button{ height:17px; } }
+  @media (max-width:760px){ #bpBody .gCoa{ grid-template-columns:32px minmax(0,1fr) auto; } #bpBody .gCoa > .laRow{ grid-template-columns:32px minmax(0,1fr); } #bpBody .gHire{ grid-template-columns:32px minmax(0,1fr) 40px 38px 66px; } #bpBody .trPg .laCols{ font-size:10px; letter-spacing:.03em; } #bpBody :is(.laCols.gHire, .gHire > .laRow) > :is(:nth-child(5), :nth-child(6)){ display:none; } #bpBody .gHire .laTag{ font-size:9px; padding:3px 5px; } #bpBody .gO1{ grid-template-columns:32px 66px minmax(0,1fr); } #bpBody .gRep{ grid-template-columns:32px minmax(0,1fr) 38px 40px 56px; } #bpBody :is(.laCols.gRep, .gRep > .laRow) > :nth-child(5){ display:none; }
+    #bpBody .trTs{ gap:4px; } #bpBody .trTl:not(.add){ padding:0 4px 0 3px; display:grid; grid-template-columns:32px minmax(0,1fr); align-content:center; column-gap:5px; row-gap:1px; } #bpBody .trTl > .trFc{ grid-row:span 2; } #bpBody .trTl > span > b{ font-size:13px; letter-spacing:-.01em; } #bpBody .trTl > span > i{ display:none; } #bpBody .trTl > strong{ font-size:14px; line-height:1; color:var(--ink2); } #bpBody .trPs{ gap:4px; } #bpBody .trPs > *{ padding:3px 2px; } #bpBody .trPs b{ font-size:11px; letter-spacing:-.01em; } #bpBody .laPg .trPs b.lg{ font-size:10px; line-height:10px; white-space:normal; } #bpBody .trFull{ padding:0 6px; gap:5px; } #bpBody .trFull > span{ gap:1px; } #bpBody .trFull > i{ font-size:9px; letter-spacing:0; } #bpBody .trPg .laRow > .laPos{ width:32px; } #bpBody .trPg :is(.laCols, .laRow){ column-gap:5px !important; } #bpBody .trPg .laTop .laRightT{ display:none; } #bpBody .trTy{ gap:4px; padding:0 4px 0 7px; } #bpBody .trTy > span{ padding:1px 4px; } #bpBody .trT{ font-size:12px; gap:3px; } #bpBody .trR{ font-size:18px; } #bpBody .trD > b{ font-size:11px; } #bpBody .trL text{ font-size:15px; } #bpBody .trL text.z{ font-size:18px; } #bpBody .trS{ padding:0 5px; } #bpBody .trS > b{ font-size:13px; } #bpBody .trS > i{ font-size:10px; } #bpBody .trS.lock{ font-size:10px; gap:3px; } #bpBody .trSl{ gap:4px; } #bpBody .trTy{ padding-left:8px; gap:4px; } #bpBody .trTy > b{ font-size:12px; letter-spacing:-.01em; } #bpBody .trTy > span{ padding:1px 3px; font-size:9.5px; } #bpBody .trO, #bpBody .trOh{ gap:3px; } #bpBody .trO > span{ width:22px; } #bpBody .trO > i, #bpBody .trOh > i{ width:30px; } #bpBody .trO > :nth-child(3), #bpBody .trOh > :first-child{ width:43px; } #bpBody .trO > b{ font-size:13px; } #bpBody .trO > i{ font-size:11px; } #bpBody .trT4 > div{ padding:0 7px; gap:4px; font-size:11px; } #bpBody .trT4 b{ font-size:11px; } #bpBody .trFr > *{ grid-template-columns:30px 78px minmax(0,1fr) 30px; gap:6px; } }
 </style>
 </head>
 <body>
@@ -6738,11 +6745,11 @@
     cushion:{ballControl:6.5}, contest:{strength:6}, pest:{tackle:6}};
   function perkMeets(k,st){ const n=PERK_NEED[k]; if(!n||!st) return true; for(const s in n) if(!((st[s]??0)>=n[s]-1e-9)) return false; return true; }
   const perkChance=(k,style)=>{ const d=PERKS[k]; return Math.min(0.95,d.chance*PERK_SET.x/100*(d.favs.indexOf(style)>=0?PERK_SET.favMul:1)); };
-  // (st: his stats -- none, and nothing's asked of them, as before v354)
-  function rollPerks(seed,sub,style,st){ const R=rng32(hashStr('perks|'+seed)), hits=[];
+  // (st: his stats -- none, and nothing's asked of them, as before v354; all: every one he could come to have, not the best three)
+  function rollPerks(seed,sub,style,st,all){ const R=rng32(hashStr('perks|'+seed)), hits=[];
     for(const k of PERK_REG){ const d=PERKS[k], r=R(); if(!sub||d.who.indexOf(sub)<0||!perkMeets(k,st)) continue;
       const c=perkChance(k,style); if(r<c) hits.push([k,c]); }
-    return hits.sort((a,b)=>b[1]-a[1]).slice(0,Math.min(PERK_SET.maxPer,PERK_MAX)).map(h=>h[0]); }
+    return hits.sort((a,b)=>b[1]-a[1]).slice(0,all?99:Math.min(PERK_SET.maxPer,PERK_MAX)).map(h=>h[0]); }
   function starPerks(key){ const s=STARS.find(x=>x.key===key); return s&&Array.isArray(s.pk)?s.pk.filter(k=>PERKS[k]).slice(0,PERK_MAX):[]; }
   // what a man in a squad has: a star what he's given; a career man his own (kept: careerPerks); anyone else rolled
   function perksOfEntry(e){ if(!e) return []; if(e.star) return starPerks(e.star); if(Array.isArray(e.pk)) return e.pk.filter(k=>PERKS[k]).slice(0,PERK_MAX);
@@ -6752,7 +6759,7 @@
   // and for every man kept from before; v237-v353: rolled once and kept, Screamer kept before v237 made Finesse)
   function pkKey(p){ const s=p&&p.at; if(!s) return null; let h=2166136261;
     for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36); }
-  function careerPerks(p){ if(!p) return []; if(p.star) return starPerks(p.star);
+  function careerPerks(p){ if(!p) return []; if(p.star){ const S=starPerks(p.star); return p.pkl&&p.pkl.length?S.concat(p.pkl.filter(k=>!S.includes(k))).slice(0,PERK_MAX):S; }   // (v368: a star learns too, after what he came with)
     if(!Array.isArray(p.pk)||p.pkv!==354||(p.at&&p.pkAt!==pkKey(p))){ p.pk=rollPerks('c'+p.id, p.subRole||pkSub(p), p.style, p.at?devUnpack(p.at):null); p.pkAt=pkKey(p); p.pkv=354; }
     return p.pkl&&p.pkl.length?p.pkl.concat(p.pk.filter(k=>!p.pkl.includes(k))).slice(0,PERK_MAX):p.pk; }   // (v367: what a coach has taught him is his for good: p.pkl -- see ONE ON ONE)
   // the chips on a card: his perks, a superstar's gold. (v354) Held, a chip says what its perk does (data-tip: a hold
@@ -21792,6 +21799,10 @@
   // trains as it always did, and a coach never makes it worse. New men to hire, two for each post (and a youth coach),
   // come round every four weeks. A man's FOCUS (his card) puts his training on one coach's field: a quarter more there,
   // a tenth less elsewhere.
+  // (v368) UP TO THREE COACHES A POST (POST_MAX), each hired and let go by himself, with his own wage, character, one on
+  // ones and perks. The best rated is the post's man: he counts in full, the second a fifth of what he'd be worth alone,
+  // the third a tenth (CO_SHARE), so three good ones are worth about 1.3 of one -- what they're for is more one on ones and
+  // more perks. coachesOf: a post's, best first; coachOf: its best; trainers: everyone's, post by post
   const COACH_AREA={fit:['speed','acceleration','agility','stamina','strength'],tec:['ballControl','dribbling','passAcc','longPass','crossing','curve','composure'],
     fin:['shotAcc','shotPower','longShots','heading','offIQ','compFinal'],def:['tackle','slideTackle','interceptions','defIQ'],gk:['gkReflex','gkReach','gkDiveRange','gkHandling','gkDistribution','keeperSpd']};
   const STAFF_ORDER=['fit','tec','fin','def','gk'], areaOf=k=>STAFF_ORDER.find(a=>COACH_AREA[a].includes(k))||'tec';
@@ -21802,7 +21813,8 @@
   // $1,500, $3,100 and $19,800: a 3 cost more than any man in a new club's squad but one). The men you have, the lists to
   // hire from and the agency's fee (staffFee) with them: see mgMigrate
   const COACH_PAY=500;
-  const coachOf=(d,k)=>(d.staff||[]).find(c=>c.k===k)||null;
+  const POST_MAX=3, CO_SHARE=[1,0.2,0.1], coSum=n=>CO_SHARE.slice(0,n).reduce((a,v)=>a+v,0);
+  const coachesOf=(d,k)=>(d.staff||[]).filter(c=>c.k===k).sort((a,b)=>b.r-a.r||a.id-b.id), coachOf=(d,k)=>coachesOf(d,k)[0]||null, trainers=d=>STAFF_ORDER.flatMap(k=>coachesOf(d,k));
   const youthPost=d=>lvOf(d,'academy')?1:0;
   const coachSpecN=r=>[clamp(Math.round((r-4)/2),0,3),clamp(Math.round((6-r)/2),0,2)];   // (his strengths, his weak spots)
   function coachSpec(c){ const pool=c.k==='youth'?STAFF_ORDER:COACH_AREA[c.k]; if(!pool||c.up) return c;   // (the youth coach's are fields)
@@ -21813,28 +21825,29 @@
   function youthTrain(d){ const base=0.6+0.1*lvOf(d,'academy'), c=coachOf(d,'youth'), o={};
     for(const k of DEV_KEYS){ const a=areaOf(k); o[k]=Math.min(1.3,base+(c?0.04*c.r*((c.up||[]).includes(a)?1.5:(c.dn||[]).includes(a)?0:1):0)); } return o; }
   function devTrainYours(d){ const L=Math.max(1,lvOf(d,'train')), base=0.58+0.07*L, o={};
-    for(const k of DEV_KEYS){ const c=coachOf(d,areaOf(k)); o[k]=Math.min(1.3,base+(c?coachHelp(c,k):0)); } return o; }
+    const P={}; for(const a of STAFF_ORDER) P[a]=coachesOf(d,a).slice(0,POST_MAX);
+    for(const k of DEV_KEYS) o[k]=Math.min(1.3,base+P[areaOf(k)].reduce((s,c,i)=>s+coachHelp(c,k)*CO_SHARE[i],0)); return o; }   // (v368: the second and third a share each)
   function staffMake(d,k){ const r=clamp(statR(1.6+d.tier*1.4+mgGauss()*1.6),1,10);   // (v340: to a tenth)
     return coachMind(coachSpec({id:(d.staffSeq=(d.staffSeq||0)+1),name:mgPick(MG_FIRST)+' '+mgPick(MG_LAST),k,r,wage:mgRound(staffWage(r)*(0.9+Math.random()*0.2))})); }
-  // THE MEN TO HIRE: two for each post, new every six weeks (STAFF_WKS; it was four till v265) -- or now, for an agency's
+  // THE MEN TO HIRE: three for each post (v368; two before), new every six weeks (STAFF_WKS; it was four till v265) -- or now, for an agency's
   // fee (staffFee: two weeks of what a coach your league would take is paid, to the thousand), and the six weeks start again
   // (v268: the agency once every three weeks, STAFF_PAID_WKS, each list on its own: d.cpw and d.ypw the week each was
   // last paid for; staffPaidIn the weeks till it can be again, 0 now)
   const STAFF_PAID_WKS=3, staffPaidIn=(d,youth)=>{ const w=youth?d.ypw:d.cpw; return typeof w!=='number'?0:Math.max(0,STAFF_PAID_WKS-((d.weeks||0)-w)); };
   const staffAgain=n=>'The list can be refreshed once every three weeks: again in '+n+' week'+(n>1?'s':'')+'.';
   const STAFF_WKS=6, staffFee=d=>Math.max(2000,Math.round(2*staffWage(1.6+1.4*(d.tier||1))/1000)*1000);
-  function staffCands(d){ if(!d.cand||(d.weeks||0)-(d.cand.w||0)>=STAFF_WKS){ const L=[]; for(const k of STAFF_ORDER) for(let i=0;i<2;i++) L.push(staffMake(d,k));
+  function staffCands(d){ if(!d.cand||(d.weeks||0)-(d.cand.w||0)>=STAFF_WKS){ const L=[]; for(const k of STAFF_ORDER) for(let i=0;i<POST_MAX;i++) L.push(staffMake(d,k));
       d.cand={w:d.weeks||0,list:L}; } return d.cand.list; }
   function youthCands(d){ if(!d.ycand||(d.weeks||0)-(d.ycand.w||0)>=STAFF_WKS) d.ycand={w:d.weeks||0,list:[staffMake(d,'youth'),staffMake(d,'youth')]}; return d.ycand.list; }   // (the academy's: two every six weeks)
   function staffAnew(d,youth){ if(debtOver(d)) return BOARD_NO; const n=staffPaidIn(d,youth); if(n>0) return staffAgain(n);
     const c=staffFee(d); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.';
     d.budget-=c; ledg(d,'staff',-c); if(youth){ d.ycand=null; d.ypw=d.weeks||0; } else { d.cand=null; d.cpw=d.weeks||0; } if(youth) youthCands(d); else staffCands(d); return null; }
   function mgHireCoach(d,cid){ const c=staffCands(d).concat(youthCands(d)).find(x=>x.id===cid); if(!c) return 'He has gone.'; d.staff=d.staff||[];
-    const old=coachOf(d,c.k), off=old?old.wage*4:0; if(old&&c.k==='youth') return 'You have a youth coach: release him first.';   // (v367: the first team's are replaced: the one you have is let go, four weeks' wage, as he comes in)
+    if(c.k==='youth'&&coachOf(d,'youth')) return 'You have a youth coach: release him first.'; if(c.k!=='youth'&&coachesOf(d,c.k).length>=POST_MAX) return 'All three '+STAFF_KIND[c.k].n+' places are taken: let one go first.';   // (v368: three a post, hired and let go one by one)
     if(c.k==='youth'&&!youthPost(d)) return 'That needs the academy.';
     if(c.r>staffCap(d)) return 'He won’t come to '+lgThe(d.tier)+'.';
-    if(d.budget<c.wage*4+off) return 'Not enough budget.';
-    if(old) mgReleaseCoach(d,old.id); d.staff.push(c); d.cand.list=d.cand.list.filter(x=>x!==c); d.ycand.list=d.ycand.list.filter(x=>x!==c); mgNews(d,c.name+' joins '+d.clubName+' as '+STAFF_KIND[c.k].n+' coach.'); return null; }
+    if(d.budget<c.wage*4) return 'Not enough budget.';
+    d.staff.push(c); d.cand.list=d.cand.list.filter(x=>x!==c); d.ycand.list=d.ycand.list.filter(x=>x!==c); mgNews(d,c.name+' joins '+d.clubName+' as '+STAFF_KIND[c.k].n+' coach.'); return null; }
   function mgReleaseCoach(d,cid){ const c=(d.staff||[]).find(x=>x.id===cid); if(!c) return 'He has gone.'; d.budget-=c.wage*4; d.staff=d.staff.filter(x=>x!==c); mgNews(d,c.name+' leaves '+d.clubName+'.'); return null; }
   // THE STAFF TAB (the training pitch): the five posts and who's in each, then the men to hire -- and the academy's COACH
   // tab (youth), the same for its youth coach; the one picked on the right, with what he's good and poor at
@@ -22379,10 +22392,10 @@
   // how much faster (or slower) a field comes on for the days spent on it: K a plan to try, else what these three weeks
   // came to (d.pa), else 1
   const planDays=(d,a,K)=>{ const n=K?1:(d.pa&&d.pa.w)||0; if(!n) return null; const c=k=>K?K.filter(x=>x===k).length:((d.pa[k]||0)/n); return a==='gk'?c('fit')+c('tec')+c('fin')+c('def'):c(a); };
-  function planMul(d,a,K){ const n=planDays(d,a,K); if(n==null) return 1; const i=Math.min(4,Math.floor(n)), b=a==='gk'?-0.4+0.15*n:PLAN_BON[i]+(PLAN_BON[i+1]-PLAN_BON[i])*Math.min(1,n-i), c=coachOf(d,a);
-    return 1+b*(b>0?(c?0.6+0.1*c.r:0.5):1); }
-  // ...and what a plan makes of a field in all: its days, its coach and his character, for a man of no special kind (1: as it was with nobody)
-  function planGrow(d,a,K){ const c=coachOf(d,a), T=devTrainYours(d), L=COACH_AREA[a], t=L.reduce((s,k)=>s+T[k],0)/L.length; return planMul(d,a,K)*(0.375*t+0.353)/(0.375*0.65+0.353)*(c?coGrow(c,null):1); }
+  function planMul(d,a,K){ const n=planDays(d,a,K); if(n==null) return 1; const i=Math.min(4,Math.floor(n)), b=a==='gk'?-0.4+0.15*n:PLAN_BON[i]+(PLAN_BON[i+1]-PLAN_BON[i])*Math.min(1,n-i);
+    return 1+b*(b>0?0.5+coachesOf(d,a).slice(0,POST_MAX).reduce((s,c,j)=>s+(0.1+0.1*c.r)*CO_SHARE[j],0):1); }
+  // ...and what a plan makes of a field in all: its days, its coaches and their characters, for a man of no special kind (1: as it was with nobody)
+  function planGrow(d,a,K){ const T=devTrainYours(d), L=COACH_AREA[a], t=L.reduce((s,k)=>s+T[k],0)/L.length; return planMul(d,a,K)*(0.375*t+0.353)/(0.375*0.65+0.353)*coMix(coachesOf(d,a),null); }
   // the men who feel a week: a hard one the idle and the old, a soft one the workers -> [what it does to his mood, why]
   function planFeel(p,W){ const n=k=>W.filter(x=>x===k).length, hard=n('fit')*2+n('def')+n('tec')+n('fin'), soft=n('rest')+n('out'), lazy=talkLazy(p), works=hvLvl(hvOf(p).pro)>=3, old=(p.age||25)>=30; let v=0, w=null;
     const add=(x,y)=>{ v+=x; if(!w||Math.abs(x)>w[1]) w=[y,Math.abs(x)]; };
@@ -22398,34 +22411,41 @@
   // little each week; a Taskmaster drags the idle; a Hothead falls out with a man now and then; a Climber gets better the
   // longer he's here (CO_CLIMB a point every CO_CLIMB_WKS weeks) and sooner or later someone comes for him (THE MOMENTS); a
   // Club man never goes. How he's getting on with you (c.hp, 0 as he comes, -2 to 2) moves what he gives, and fades
+  // (v368: with two or three at a post their characters are averaged, each by how much of the work he does -- coMix --
+  // so three Hotheads are no faster than one, and what a kind does to the moods each week is done once a post)
   const CO_TYPES={task:{n:'Taskmaster',fx:[['GROWTH',2],['LAZY MEN',-2]],x:'His field comes on faster. Men who cut corners hate it, and get little from him.'},
     father:{n:'Father figure',fx:[['MOODS',2],['GROWTH',-1]],x:'Everyone’s mood goes up a little every week. His field comes on slower.'},
     young:{n:'Youth man',fx:[['UNDER 22',2],['OVER 28',-1]],x:'Men under 22 come on faster with him, men over 28 slower.'},
     old:{n:'Old hand',fx:[['OVER 28',2],['UNDER 22',-1]],x:'Men over 28 come on faster and fade slower with him. Men under 22 come on slower.'},
-    perf:{n:'Perfectionist',fx:[['PERKS',2],['SLOW MEN',-2]],x:'More likely to teach a man his perk. Slow learners get little from him.'},
+    perf:{n:'Perfectionist',fx:[['1 ON 1',2],['SLOW MEN',-2]],x:'The stats he works on one on one come on much faster. Slow learners get little from him.'},
     hot:{n:'Hothead',fx:[['GROWTH',3],['FALLS OUT',-2]],x:'Nobody brings his field on faster. He falls out with your men.'},
     club:{n:'Club man',fx:[['NEVER LEAVES',9],['GROWTH',-1]],x:'No other club can have him. His field comes on slower.'},
     climb:{n:'Climber',fx:[['IMPROVES',2],['MAY LEAVE',8]],x:'His rating goes up the longer he’s here. Other clubs will come for him.'}};
-  // ...and what he can teach a man (c.pk): one of the regular perks of his field, or none -- the better he is the likelier.
-  // Never a skill move. (By his id and his name, so the same man's the same every time, one kept from before v367 too)
-  const CO_PERKS={fit:['engine','presser','contest','reliable'], tec:['touchpass','pressres','whipped','bendit','widevision','cushion'], fin:['quickshot','finesse','screamer','fox','clutch','phantom'],
-    def:['interceptor','shotblock','lastditch','hookslide','clearhead','pest'], gk:['reliable','biggame']};
+  // ...and what he can teach a man (c.pks, v368): one to three of the regular perks of his field, his best first -- the
+  // better he is the likelier three. Never a skill move. (By his id and his name, so the same man's the same every time;
+  // a coach from v367 had one, or none: it's his best now, and he has the rest) Between them the five fields teach every
+  // regular perk there is
+  const CO_PERKS={fit:['engine','presser','contest','reliable','jumper','ibiza'], tec:['touchpass','pressres','whipped','bendit','widevision','cushion'], fin:['quickshot','finesse','screamer','fox','clutch','phantom','holdup','biggame'],
+    def:['interceptor','shotblock','lastditch','hookslide','clearhead','pest'], gk:['reliable','biggame','ibiza']};
   const CO_CLIMB=0.1, CO_CLIMB_WKS=4;
-  function coachMind(c){ if(!c||c.k==='youth'||(c.ty&&CO_TYPES[c.ty])) return c; const r=cwMul(cwHash(2166136261,'coach'+c.k+c.id+(c.name||''))), T=Object.keys(CO_TYPES), P=CO_PERKS[c.k]||[]; r();
-    c.ty=T[Math.floor(r()*T.length)]; const has=r()<0.3+0.07*c.r; c.pk=has&&P.length?P[Math.floor(r()*P.length)]:null; return c; }
+  function coachMind(c){ if(!c||c.k==='youth') return c; const S=c.k+c.id+(c.name||'');
+    if(!CO_TYPES[c.ty]){ const r=cwMul(cwHash(2166136261,'coach'+S)), T=Object.keys(CO_TYPES); r(); c.ty=T[Math.floor(r()*T.length)]; }
+    if(!Array.isArray(c.pks)){ const r=cwMul(cwHash(2166136261,'perks'+S)), P=CO_PERKS[c.k]||[], L=PERKS[c.pk]?[c.pk]:[]; r(); const n=Math.min(P.length,1+(r()<0.5+0.07*c.r?1:0)+(r()<0.25+0.09*c.r?1:0));
+      while(L.length<n){ const k=P[Math.floor(r()*P.length)]; if(!L.includes(k)) L.push(k); } c.pks=L; delete c.pk; } return c; }
   function coGrow(c,p){ if(!c) return 1; const t=c.ty, a=p?p.age||25:25; let m=t==='task'?1.2:t==='hot'?1.3:t==='father'||t==='club'?0.92:1;
     if(p){ if(t==='task'&&talkLazy(p)) m=0.75; else if(t==='young') m=a<22?1.25:a>28?0.85:1; else if(t==='old') m=a>28?1.25:a<22?0.85:1; else if(t==='perf'&&hvLvl(hvOf(p).lr)<=1) m=0.7; }
     return m*(1+0.08*clamp(c.hp||0,-2,2)); }
+  const coMix=(L,p)=>{ L=L.slice(0,POST_MAX); return L.length?L.reduce((a,c,i)=>a+coGrow(c,p)*CO_SHARE[i],0)/coSum(L.length):1; };   // (a post's coaches together: each by his share)
 
   // ONE ON ONE (c.o1): a man's own hour with a coach, every week. How many he can take goes by his rating: one, two from
   // 4.0, three from 7.0 (coSpots). A keeper's with the goalkeeping coach, everyone else's with the other four, one coach a
   // man. He works on one or two of the coach's stats, which come on o1Mul as fast (a 5's more than twice) -- as far as his
-  // ceiling, so a youngster gains most and an old man little -- or he learns the coach's perk instead: O1_WKS weeks, his
-  // stats up to what it asks, and then he has it or he hasn't (o1Odds). An entry: {pid, ks: the stats, w: weeks so far,
-  // g: what they've come on, in points, pk and pw: the perk and the weeks at it}
-  const O1_WKS=12, coSpots=c=>!c||c.k==='youth'?0:c.r>=7?3:c.r>=4?2:1, o1Mul=c=>1.7+0.2*c.r;
+  // ceiling, so a youngster gains most and an old man little -- or he learns one of the coach's perks instead (LEARNING A
+  // PERK, below). An entry: {pid, ks: the stats, w: weeks so far, g: what they've come on, in points, pk and pw: the perk
+  // and the weeks at it, fk: the perk that didn't take the last time}
+  const coSpots=c=>!c||c.k==='youth'?0:c.r>=7?3:c.r>=4?2:1, o1Mul=c=>1.7+0.2*c.r+(c.ty==='perf'?0.8:0);
   function o1Of(d,c){ if(!c||!c.o1) return []; const L=c.o1.filter(e=>d.roster.some(p=>p.id===e.pid)); if(L.length!==c.o1.length) c.o1=L; return L; }
-  const o1All=d=>STAFF_ORDER.flatMap(k=>{ const c=coachOf(d,k); return o1Of(d,c).map(e=>({c,e,p:d.roster.find(p=>p.id===e.pid)})); });
+  const o1All=d=>trainers(d).flatMap(c=>o1Of(d,c).map(e=>({c,e,p:d.roster.find(p=>p.id===e.pid)})));
   const o1For=(d,pid)=>o1All(d).find(x=>x.p.id===pid)||null;
   const o1Can=(c,p)=>c.k==='gk'?p.role==='GK':p.role!=='GK';
   // what a stat of his would come on in three weeks, in tenths, before anyone helps (devTick's own sum, an ordinary week of it)
@@ -22434,37 +22454,59 @@
   // ...and by how much his rating would, with this coach -> [the gain, the two stats that would do him most good]
   function o1Gain(d,c,p){ const L=COACH_AREA[c.k], P=devPace(p,L), st=devUnpack(p.at), x0=cwOverallX(p.role,st,p.style), m=(o1Mul(c)-1)*coGrow(c,p);
     const V=L.map(k=>{ const s=Object.assign({},st); s[k]=Math.min(10,s[k]+0.5); return [k,(cwOverallX(p.role,s,p.style)-x0)/5*P[k]*m]; }).sort((a,b)=>b[1]-a[1]); return [V[0][1]+(V[1]?V[1][1]:0),V.slice(0,2).map(x=>x[0])]; }
-  const o1Arrows=v=>v>=0.18?3:v>=0.1?2:v>=0.035?1:0;
-  function o1Put(d,k,pid){ const c=coachOf(d,k), p=d.roster.find(q=>q.id===pid); if(!c||!p) return 'He has gone.'; if(o1For(d,pid)) return surname(p.name)+' has a one on one already.'; if(!o1Can(c,p)) return 'That’s not a coach for him.';
+  const o1Arrows=v=>v>=0.18?3:v>=0.1?2:v>=0.035?1:0, o1Open=(d,p)=>trainers(d).filter(c=>o1Can(c,p)&&o1Of(d,c).length<coSpots(c)).map(c=>[c,o1Gain(d,c,p)[0]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);   // (o1Open, v368: who has a place for him, the one he'd gain most from first)
+  // (k: the coach's id, or a post: its best with a spot open)
+  function o1Put(d,k,pid){ const c=typeof k==='number'?momCo(d,k):coachesOf(d,k).find(c=>o1Of(d,c).length<coSpots(c))||coachOf(d,k), p=d.roster.find(q=>q.id===pid); if(!c||!p) return 'He has gone.'; if(o1For(d,pid)) return surname(p.name)+' has a one on one already.'; if(!o1Can(c,p)) return 'That’s not a coach for him.';
     if(o1Of(d,c).length>=coSpots(c)) return surname(c.name)+' has no spot open.'; c.o1=o1Of(d,c).concat({pid,ks:o1Gain(d,c,p)[1],w:0,g:0}); return null; }
   function o1Off(d,pid){ const x=o1For(d,pid); if(x) x.c.o1=x.c.o1.filter(e=>e!==x.e); }
   function o1Stat(d,pid,k){ const x=o1For(d,pid); if(!x||x.e.pk||!COACH_AREA[x.c.k].includes(k)) return; const L=x.e.ks; x.e.ks=L.includes(k)?(L.length>1?L.filter(z=>z!==k):L):L.slice(-1).concat(k); }
-  // why he can't learn it: {t} in a word or two, need the stat he's short of
-  function perkWhy(c,p){ const k=c.pk; if(!k) return {t:'No perk'}; const H=careerPerks(p); if(H.includes(k)) return {t:'HAS IT',has:true}; if(PERKS[k].who.indexOf(p.subRole||pkSub(p))<0) return {t:'NOT HIS GAME'}; if(H.length>=PERK_MAX) return {t:'HAS '+PERK_MAX+' PERKS'};
+  // LEARNING A PERK (v368). Every man has a list of the perks he could ever learn, his own (learnList), and NOBODY'S EVER
+  // TOLD: it isn't on a page, in a paper, in the save or in a word from anyone. Half a season with a coach (PK_WKS weeks,
+  // counted as every one on one's are), then one roll: PK_ODDS in a hundred, the first for a coach's best perk, the second
+  // for his other two -- and nought if it's not on the man's list. Nothing else moves it. When it doesn't take, it's said
+  // the same whichever it was, and he can go straight back on it, as often as you like (p.pkt: his tries, perk by perk).
+  // What a perk asks of his stats (PERK_NEED) is asked before he starts, where you can see it, and never at the roll
+  const PK_WKS=13, PK_ODDS=[20,10], pkOdds=(c,k)=>{ const i=(c&&c.pks||[]).indexOf(k); return i<0?0:PK_ODDS[i?1:0]; }, pkTries=(p,k)=>p.pkt&&p.pkt[k]||0;
+  // The list: three or four of the perks his position can have, a longer one the further he could go (LEARN_POT: one more
+  // for each), a keeper's one or two of his three. It leans towards what suits his playstyle, as a perk he's born with does,
+  // and away from what his stats will never be up to at his best. Not one he has, or will grow into. It's a sum on who he
+  // is -- his id, his seed -- so it's the same at any club, on any day, and for a man saved before there were any
+  const LEARN_POT=[70,80];
+  function learnList(p){ const sub=p.subRole||pkSub(p), R=rng32(hashStr('learn|'+p.id+'|'+(p.seed>>>0))), own=p.star?starPerks(p.star):rollPerks('c'+p.id,sub,p.style,null,true), cl=p.cl?devUnpack(p.cl):null, L=[];
+    const n=3+(R()<0.5?1:0)+LEARN_POT.filter(v=>(p.pot||p.ovr||0)>=v).length, h=R();
+    for(const k of PERK_REG){ const D=PERKS[k], u=R(); if(D.who.indexOf(sub)<0||own.includes(k)) continue; L.push([k,-Math.log(u+1e-9)/((D.favs.indexOf(p.style)>=0?PERK_SET.favMul:1)*(perkMeets(k,cl)?1:0.2))]); }
+    return L.sort((a,b)=>a[1]-b[1]).slice(0,Math.max(1,Math.min(n,Math.floor(L.length/2+h)))).map(x=>x[0]); }
+  // why he can't start on it: {t} in a word or two, no: never his (his position), need: the stat he's short of
+  function perkWhy(k,p){ const H=careerPerks(p); if(H.includes(k)) return {t:'HAS IT',has:true}; if(PERKS[k].who.indexOf(p.subRole||pkSub(p))<0) return {t:'NOT HIS GAME',no:true}; if(H.length>=PERK_MAX) return {t:'HAS '+PERK_MAX+' PERKS'};
     const st=mgStats(p), n=PERK_NEED[k]||{}; for(const s in n) if(!((st[s]??0)>=n[s]-1e-9)) return {t:(STAT_LABEL[s]||s)+' '+n[s].toFixed(1),need:s}; return null; }
-  function o1Learn(d,pid){ const x=o1For(d,pid); if(!x) return; if(perkWhy(x.c,x.p)) return; x.e.pk=x.c.pk; x.e.pw=0; }
+  function o1Learn(d,pid,k){ const x=o1For(d,pid); if(!x||x.e.pk||!(x.c.pks||[]).includes(k)||perkWhy(k,x.p)) return; x.e.pk=k; x.e.pw=0; delete x.e.fk; }
   function o1Stop(d,pid){ const x=o1For(d,pid); if(!x) return; delete x.e.pk; delete x.e.pw; x.e.w=0; x.e.g=0; }
-  // the chance the perk sticks: the coach, how he works, his age and his mood -> {o: 20 to 90, why: [word, -3 to 3]}
-  function o1Odds(c,p){ const W=hvLvl(hvOf(p).pro)-2, cr=clamp(Math.round((c.r-3.5)/1.5),-2,3), a=p.age||25, ag=a<=22?1:a>=28?-1:0, m=p.mor??MOR0, md=m>=7?1:m<5.5?-1:0;
-    return {o:clamp(52+W*9+cr*9+ag*8+md*8+(c.ty==='perf'?14:0),20,90), why:[['Coach '+c.r.toFixed(1),cr],[W>0?'Works hard':W<0?'Cuts corners':'Work',W],['Age '+a,ag],['Mood '+m.toFixed(1),md]]}; }
+  // the perk he can go straight back on: the last one that didn't take, with the coach he's still with
+  const o1Again=x=>x&&!x.e.pk&&x.e.fk&&(x.c.pks||[]).includes(x.e.fk)&&!perkWhy(x.e.fk,x.p)?x.e.fk:null;
   // what all of it makes of a man's growth, a stat at a time (g), and of what age takes (d: an Old hand's field, a man past 28) -- for devTick
-  function o1Grow(d,p){ const A={}, E={}, O={}; for(const a of STAFF_ORDER){ const c=coachOf(d,a), e=o1Of(d,c).find(e=>e.pid===p.id); A[a]=planMul(d,a)*coGrow(c,p)*(p.noc&&p.noc.k===a?0.4:1); E[a]=e&&!e.pk?[e.ks,o1Mul(c)]:null; O[a]=c&&c.ty==='old'&&(p.age||25)>28?0.7:1; }
-    return {g:k=>{ const a=areaOf(k), e=E[a]; return A[a]*(e&&e[0].includes(k)?e[1]:1); }, d:k=>O[areaOf(k)]}; }
-  // each Monday: a week more for every man in a one on one -- a perk's twelve up, he has it or he hasn't -- and the coaches' own week
-  function staffWeek(d){ const wk=d.weeks||0, S=(d.staff||[]).filter(c=>c.k!=='youth');
-    for(const {c,e,p} of o1All(d)){ if(p.inj) continue; e.w=(e.w||0)+1; morAdd(p,talkLazy(p)?-0.03:talkDriven(p)?0.03:0.01); if(!e.pk) continue; e.pw=(e.pw||0)+1; if(e.pw<O1_WKS) continue;
-      const k=e.pk, ok=!perkWhy(c,p)&&Math.random()*100<o1Odds(c,p).o; if(ok) p.pkl=(p.pkl||[]).concat(k); morAdd(p,ok?0.6:-0.3); delete e.pk; delete e.pw; e.w=0; e.g=0; e.ks=o1Gain(d,c,p)[1];
-      wkLog(d).perk.push({pid:p.id,pk:k,ok:ok?1:0,cn:c.name}); mgNews(d,ok?p.name+' has learned '+PERKS[k].n+' from '+c.name+'.':p.name+' couldn’t get the hang of '+PERKS[k].n+'.'); }
-    for(const c of S){ if(c.hp){ c.hp=Math.round(c.hp*0.93*100)/100; if(Math.abs(c.hp)<0.05) delete c.hp; }
-      if(c.ty==='climb'){ c.cw=(c.cw||0)+1; if(c.cw%CO_CLIMB_WKS===0) c.r=Math.round(Math.min(10,staffCap(d)+1,c.r+CO_CLIMB)*10)/10; }
-      if(c.ty==='father') for(const p of d.roster) morAdd(p,o1Of(d,c).some(e=>e.pid===p.id)?0.06:0.03);
+  function o1Grow(d,p){ const x=o1For(d,p.id), A={}, O={}, P={}; for(const a of STAFF_ORDER){ const L=coachesOf(d,a).slice(0,POST_MAX), no=p.noc&&p.noc.k===a?L.filter(c=>p.noc.c==null||p.noc.c===c.id):[], M=L.filter(c=>!no.includes(c)), old=L.reduce((s,c,i)=>s+(c.ty==='old'?CO_SHARE[i]:0),0);
+      P[a]=planMul(d,a); A[a]=P[a]*(!no.length?coMix(L,p):M.length?coMix(M,p)*(0.4+0.6*coSum(M.length)/coSum(L.length)):coMix(L,p)*0.4); O[a]=old&&(p.age||25)>28?1-0.3*old/coSum(L.length):1; }   // (kept apart from one of them: the others have him)
+    const E=x&&!x.e.pk?x.e.ks:[], own=E.length?o1Mul(x.c)*coGrow(x.c,p):1; return {g:k=>{ const a=areaOf(k); return E.includes(k)?P[a]*own:A[a]; }, d:k=>O[areaOf(k)]}; }   // (an hour of his own: that coach's character, not the post's)
+  // each Monday: a week more for every man in a one on one -- a perk's half season up, he has it or he hasn't -- and the coaches' own week
+  function staffWeek(d){ const S=trainers(d);
+    for(const {c,e,p} of o1All(d)){ if(p.inj) continue; e.w=(e.w||0)+1; morAdd(p,talkLazy(p)?-0.03:talkDriven(p)?0.03:0.01); if(!e.pk) continue;
+      const k=e.pk; if(careerPerks(p).includes(k)){ o1Stop(d,p.id); mgNews(d,p.name+' has '+PERKS[k].n+': no more lessons.'); continue; }   // (he's grown into it by himself)
+      e.pw=(e.pw||0)+1; if(e.pw<PK_WKS) continue;
+      const ok=learnList(p).includes(k)&&Math.random()*100<pkOdds(c,k), n=pkTries(p,k)+1; if(ok) p.pkl=(p.pkl||[]).concat(k); morAdd(p,ok?0.6:-0.3); p.pkt=Object.assign({},p.pkt,{[k]:n}); if(ok) delete p.pkt[k]; o1Stop(d,p.id); if(ok) delete e.fk; else e.fk=k; e.ks=o1Gain(d,c,p)[1];
+      wkLog(d).perk.push({pid:p.id,pk:k,ok:ok?1:0,cn:c.name,n}); mgNews(d,ok?p.name+' has learned '+PERKS[k].n+' from '+c.name+'.':PERKS[k].n+' didn’t take with '+p.name+'.'); }
+    const did={}, once=c=>{ const q=c.k+c.ty; if(did[q]) return false; return did[q]=true; };   // (v368: a kind's week on the men once a post, however many of it there are)
+    for(const c of mgShuffle(S.slice())){ if(c.hp){ c.hp=Math.round(c.hp*0.93*100)/100; if(Math.abs(c.hp)<0.05) delete c.hp; }
+      if(c.ty==='climb'){ c.cw=(c.cw||0)+1; if(c.cw%CO_CLIMB_WKS===0) c.r=Math.round(Math.min(10,staffCap(d)+1,c.r+CO_CLIMB)*10)/10; continue; }
+      if(!['father','task','hot'].includes(c.ty)||!once(c)) continue; const his=S.filter(x=>x.k===c.k&&x.ty===c.ty).flatMap(x=>o1Of(d,x)).map(e=>e.pid);
+      if(c.ty==='father') for(const p of d.roster) morAdd(p,his.includes(p.id)?0.06:0.03);
       if(c.ty==='task') for(const p of d.roster) if(talkLazy(p)&&!p.inj&&o1Can(c,p)) morAdd(p,-0.05);
       if(c.ty==='hot'&&Math.random()<0.07){ const L=o1Of(d,c).map(e=>e.pid), M=d.roster.filter(p=>!p.inj&&o1Can(c,p)), p=M.find(q=>L.includes(q.id))||mgPick(M); if(p){ morAdd(p,-0.5); mgNews(d,c.name+' and '+p.name+' had words at training.'); } } } }
 
   // WHAT IT CAME TO (d.rep): every third week's development, kept for REPORT. A man's (m[id]): his rating at each of the last
   // eight (h, the first of them where he started, as shown, to the hundredth), what this one came from (l: games, coaches,
   // mood, age), which of his stats moved (mv: [stat, from, to]) and the season's (t: x where he began it, v the same four).
-  // The squad's: by, and sby the season's, a field at a time -- the coach who has it. A coach's own: c.ad, the last six.
+  // The squad's: by, and sby the season's, a field at a time. A coach's own: c.ad, the last six -- with more than one at the
+  // post (v368) his part of it (repShare: his share of the work, more for the men he has one on one), a man at a time: cv.
   // Where a man's change came from is devTick's sum shared out (devLog): his minutes, his form and his goals; the
   // training, a coach's days and an hour with him; a mood that lifts his training or lets it go; and the years
   const REP_N=8, repR=v=>Math.round(v*100)/100, repX=x=>x<=OVR_SHOW_FROM?x:OVR_SHOW_FROM+(x-OVR_SHOW_FROM)*OVR_SHOW_K;
@@ -22474,12 +22516,13 @@
     L.mv.sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])); L.x0=x0; L.x1=x1; const all=Object.values(by).reduce((a,v)=>a+v,0); by.g+=x1-x0-all; L.by=by; }   // (what's over in the rounding: his games')
   const repWk=d=>d.phase==='summer'?0:d.phase==='winter'?MG_HALF:Math.min((d.md||0)+1,MG_MD);   // (the week as the top bar says it; 0: pre-season)
   function repOpen(d){ const R=d.rep=d.rep&&d.rep.m?d.rep:{s:d.season,wk:[],m:{},by:{},sby:{}}; if(R.s!==d.season||!R.wk.length){ R.s=d.season; R.sby={}; R.w0=Math.max(0,repWk(d)-DEV_EVERY); for(const id in R.m) delete R.m[id].t; for(const c of d.staff||[]) delete c.at; }
-    if(!R.wk.length) R.wk=[R.w0]; R.by={}; return R; }
+    if(!R.wk.length) R.wk=[R.w0]; R.by={}; R.cv={}; return R; }
+  function repShare(d,p,f){ const x=o1For(d,p.id), L=coachesOf(d,f).slice(0,POST_MAX), W=L.map((c,i)=>CO_SHARE[i]+(x&&x.c===c&&!x.e.pk?0.5*(o1Mul(c)-1):0)), s=W.reduce((a,v)=>a+v,0); return L.map((c,i)=>[c.id,W[i]/s]); }
   function repMan(d,p,L){ if(!L.by) return; const R=d.rep, k=p.ovr>OVR_SHOW_FROM?OVR_SHOW_K:1, m=R.m[p.id]||(R.m[p.id]={h:[repR(repX(L.x0))]}), B=L.by, co=STAFF_ORDER.reduce((a,f)=>a+(B[f]||0),0), v=[B.g,co,B.m,B.a].map(x=>repR(x*k)); if(!m.t) m.t={x:m.h[m.h.length-1],v:[0,0,0,0]};
-    m.h=m.h.concat(repR(repX(L.x1))).slice(-REP_N); m.l=v; m.mv=L.mv.slice(0,3).map(([s,a,b])=>[s,Math.round(a*10)/10,Math.round(b*10)/10]); m.t.v=m.t.v.map((x,i)=>repR(x+v[i])); m.ca=STAFF_ORDER.map(f=>repR((B[f]||0)*k));
+    m.h=m.h.concat(repR(repX(L.x1))).slice(-REP_N); m.l=v; m.mv=L.mv.slice(0,3).map(([s,a,b])=>[s,Math.round(a*10)/10,Math.round(b*10)/10]); m.t.v=m.t.v.map((x,i)=>repR(x+v[i])); delete m.ca; m.cv={}; for(const f of STAFF_ORDER) if(B[f]) for(const [id,w] of repShare(d,p,f)){ const z=B[f]*k*w; R.cv[id]=(R.cv[id]||0)+z; if(Math.abs(z)>=0.005) m.cv[id]=repR(z); }
     for(const f in B){ R.by[f]=(R.by[f]||0)+B[f]*k; } const x=o1For(d,p.id); if(x&&!x.e.pk) x.e.g=repR((x.e.g||0)+x.e.ks.reduce((a,s)=>a+(L.dk[s]||0),0)); }
   function repClose(d){ const R=d.rep; R.wk=R.wk.concat(repWk(d)).slice(-REP_N); for(const f in R.by){ R.by[f]=repR(R.by[f]); R.sby[f]=repR((R.sby[f]||0)+R.by[f]); }
-    for(const id in R.m) if(!d.roster.some(p=>String(p.id)===id)) delete R.m[id]; for(const c of d.staff||[]) if(c.k!=='youth'){ const v=R.by[c.k]||0; c.ad=(c.ad||[]).concat([[repWk(d),v]]).slice(-6); c.at=repR((c.at||0)+v); } }
+    for(const id in R.m) if(!d.roster.some(p=>String(p.id)===id)) delete R.m[id]; for(const c of d.staff||[]) if(c.k!=='youth'){ const v=repR((R.cv||{})[c.id]||0); c.ad=(c.ad||[]).concat([[repWk(d),v]]).slice(-6); c.at=repR((c.at||0)+v); } for(const id in R.cv) R.cv[id]=repR(R.cv[id]); }
 
   // THE MOMENTS (d.mom): now and then something happens at training, and it waits for you: two men square up, one's late
   // again, another club wants your Climber, a coach and a man clash, a man on the bench is flying. Four answers each, and
@@ -22493,8 +22536,8 @@
   const MOM_CAN={
     bust:d=>{ const F=momFit(d), H=mgShuffle(F.filter(p=>hvOf(p).te<4.5||hasTrait(p,d,'hot')||(p.mor??MOR0)<4.5)); for(const a of H){ const L=F.filter(q=>q!==a), b=mgShuffle(L.filter(q=>relOf(d,a,q)<0))[0]||mgPick(L); if(b&&momCap(d,[a.id,b.id])) return {a:a.id,b:b.id,c:momCap(d,[a.id,b.id]).id}; } return null; },
     late:d=>{ const S=mgStarters(d).filter(p=>!p.inj&&p.role!=='GK'&&talkLazy(p)); const p=mgPick(S); return p?{a:p.id}:null; },
-    climb:d=>{ const c=(d.staff||[]).find(c=>c.ty==='climb'&&c.k!=='youth'&&(c.cw||0)>=5&&!((c.hold||0)>=d.season)); if(!c) return null; const K=mgAiClubs(d).filter(x=>!x.euro&&(x.tier||1)>=Math.min(4,d.tier)), k=mgPick(K); return k?{co:c.id,cid:k.id,w:mgRound(c.wage*1.45)}:null; },
-    row:d=>{ const S=(d.staff||[]).filter(c=>c.k!=='youth'); for(const c of mgShuffle(S).sort((a,b)=>(b.ty==='hot'?1:0)-(a.ty==='hot'?1:0))){ const L=o1Of(d,c).map(e=>momMan(d,e.pid)).concat(momFit(d).filter(p=>o1Can(c,p)&&(c.k!=='def'||p.role!=='ATT')&&(c.k!=='fin'||p.role!=='DEF'))).filter(p=>p&&!p.inj&&(c.ty==='hot'||hvOf(p).te<5.5||(c.ty==='task'&&talkLazy(p))));
+    climb:d=>{ const c=mgPick(trainers(d).filter(c=>c.ty==='climb'&&(c.cw||0)>=5&&!((c.hold||0)>=d.season))); if(!c) return null; const K=mgAiClubs(d).filter(x=>!x.euro&&(x.tier||1)>=Math.min(4,d.tier)), k=mgPick(K); return k?{co:c.id,cid:k.id,w:mgRound(c.wage*1.45)}:null; },
+    row:d=>{ const S=trainers(d); for(const c of mgShuffle(S).sort((a,b)=>(b.ty==='hot'?1:0)-(a.ty==='hot'?1:0))){ const L=o1Of(d,c).map(e=>momMan(d,e.pid)).concat(momFit(d).filter(p=>o1Can(c,p)&&(c.k!=='def'||p.role!=='ATT')&&(c.k!=='fin'||p.role!=='DEF'))).filter(p=>p&&!p.inj&&(c.ty==='hot'||hvOf(p).te<5.5||(c.ty==='task'&&talkLazy(p))));
         if(L.length) return {co:c.id,a:L[0].id}; } return null; },
     fly:d=>{ const S=mgStarters(d), L=momFit(d).filter(p=>!S.includes(p)&&p.role!=='GK'&&(p.age||25)<=24&&!p.prom&&(p.pot||p.ovr)>p.ovr).sort((a,b)=>(b.pot-b.ovr)-(a.pot-a.ovr)).slice(0,3), p=mgPick(L); if(!p) return null; const r=S.filter(q=>q.role===p.role&&!q.inj).sort((a,b)=>a.ovr-b.ovr)[0], c=momCap(d,[p.id,r?r.id:-1]); return r&&c?{a:p.id,b:r.id,c:c.id}:null; } };
   function momWeek(d){ if(d.mom){ if(momView(d)&&d.mom.w>=(d.weeks||0)-1) return; delete d.mom; } const w=d.weeks||0; if(w<MOM_FIRST||w-(d.momW??0)<MOM_GAP||!['league','summer','winter'].includes(d.phase)||Math.random()>=MOM_P) return;
@@ -22512,21 +22555,21 @@
       {n:'Drop him on Saturday',fx:[['T',0.2],['P',p.id,-1.1]],r:'The room noticed. So did he.',done:()=>{ momBench(d,p); p.drp=d.weeks||0; }},
       {n:'Have a quiet word',fx:[['P',p.id,0.2],['T',-0.1]],r:'He says it will not happen again.'},
       {n:'Say nothing',fx:[['T',-0.2]],r:'Now two more are late.'}]}; },
-    climb:(d,m)=>{ const c=momCo(d,m.co), k=d.world.clubs[m.cid]; if(!c||!k) return null; const cl=mgEsc(k.name), fee=c.wage*4; return {t:cl+' want '+momN(c),s:'They’d pay him '+money(m.w)+' a week. He’d like to go.',men:[],co:c,o:[
+    climb:(d,m)=>{ const c=momCo(d,m.co), k=d.world.clubs[m.cid]; if(!c||!k) return null; const nl=coachesOf(d,c.k).length-1, gone=['X',FIELD_LBL[c.k].toUpperCase(),nl>0?nl+' LEFT':'NO COACH',-1], cl=mgEsc(k.name), fee=c.wage*4; return {t:cl+' want '+momN(c),s:'They’d pay him '+money(m.w)+' a week. He’d like to go.',men:[],co:c,o:[
       {n:'Match it, '+money(m.w)+' a week',fx:[['C',c.id,0.8],['X','WAGES','+'+money(m.w-c.wage),-1]],r:'He signs. He stays two more years.',done:()=>{ c.wage=m.w; c.hold=d.season+1; }},
-      {n:'Ask '+cl+' for '+money(fee),fx:[['X','BUDGET','+'+money(fee),1],['X',FIELD_LBL[c.k].toUpperCase(),'NO COACH',-1]],r:'They paid. His post is empty.',done:()=>{ d.budget+=fee; ledg(d,'staff',fee); d.staff=d.staff.filter(x=>x!==c); mgNews(d,c.name+' leaves '+d.clubName+' for '+k.name+', who paid '+money(fee)+'.'); }},
-      {n:'Talk him into staying',risk:0.55,fx:[['C',c.id,0.3]],r:'He’ll give it until the summer.',done:()=>{ c.hold=d.season; },no:{fx:[['X',FIELD_LBL[c.k].toUpperCase(),'NO COACH',-1]],r:'He’d made his mind up. He’s gone.',done:()=>{ d.staff=d.staff.filter(x=>x!==c); mgNews(d,c.name+' leaves '+d.clubName+' for '+k.name+'.'); }}},
+      {n:'Ask '+cl+' for '+money(fee),fx:[['X','BUDGET','+'+money(fee),1],gone],r:nl>0?'They paid. He’s gone.':'They paid. His post is empty.',done:()=>{ d.budget+=fee; ledg(d,'staff',fee); d.staff=d.staff.filter(x=>x!==c); mgNews(d,c.name+' leaves '+d.clubName+' for '+k.name+', who paid '+money(fee)+'.'); }},
+      {n:'Talk him into staying',risk:0.55,fx:[['C',c.id,0.3]],r:'He’ll give it until the summer.',done:()=>{ c.hold=d.season; },no:{fx:[gone],r:'He’d made his mind up. He’s gone.',done:()=>{ d.staff=d.staff.filter(x=>x!==c); mgNews(d,c.name+' leaves '+d.clubName+' for '+k.name+'.'); }}},
       {n:'Tell him no',fx:[['C',c.id,-1.2],['X','GROWTH','−10%',-1]],r:'He’s here, but his heart isn’t.',done:()=>{ c.cw=0; }}]}; },
     row:(d,m)=>{ const c=momCo(d,m.co), p=momMan(d,m.a); if(!c||!p) return null; const fld=FIELD_LBL[c.k].toUpperCase(); return {t:momN(c)+' and '+momN(p)+' clash',s:momN(p)+' walked out of his session.',men:[p],co:c,o:[
       {n:'Back '+momN(c),fx:[['C',c.id,0.4],['P',p.id,-0.8],['T',0.1]],r:momN(p)+' trained alone on Thursday.'},
       {n:'Back '+momN(p),fx:[['P',p.id,0.5],['C',c.id,-0.9]],r:momN(c)+' says nothing. For now.'},
       {n:'Sit them down',risk:c.ty==='hot'?0.45:0.65,fx:[['C',c.id,0.3],['P',p.id,0.3]],r:'They talked for an hour. It helped.',no:{fx:[['C',c.id,-0.4],['P',p.id,-0.5]],r:'They talked for an hour. It didn’t help.'}},
-      {n:'Keep them apart',fx:[['X',momN(p).toUpperCase(),'NO '+fld,-1]],r:'Quiet. But he isn’t learning from him.',done:()=>{ p.noc={k:c.k,w:(d.weeks||0)+6}; const x=o1For(d,p.id); if(x&&x.c===c) o1Off(d,p.id); }}]}; },
-    fly:(d,m)=>{ const p=momMan(d,m.a), q=momMan(d,m.b), c=momMan(d,m.c); if(!p||!q||!c) return null; const co=o1For(d,p.id)?null:STAFF_ORDER.map(k=>coachOf(d,k)).filter(x=>x&&o1Can(x,p)&&o1Of(d,x).length<coSpots(x)).sort((a,b)=>o1Gain(d,b,p)[0]-o1Gain(d,a,p)[0])[0], left=STAFF_ORDER.reduce((a,k)=>{ const x=coachOf(d,k); return a+coSpots(x)-o1Of(d,x).length; },0);
+      {n:'Keep them apart',fx:[['X',momN(p).toUpperCase(),'NO '+fld,-1]],r:'Quiet. But he isn’t learning from him.',done:()=>{ p.noc={k:c.k,c:c.id,w:(d.weeks||0)+6}; const x=o1For(d,p.id); if(x&&x.c===c) o1Off(d,p.id); }}]}; },
+    fly:(d,m)=>{ const p=momMan(d,m.a), q=momMan(d,m.b), c=momMan(d,m.c); if(!p||!q||!c) return null; const co=o1For(d,p.id)?null:o1Open(d,p)[0], left=trainers(d).reduce((a,x)=>a+coSpots(x)-o1Of(d,x).length,0);
       return {t:momN(p)+' is flying',s:'Nobody got near him all week.',men:[p],o:[
       {n:'Promise him Saturday',fx:[['P',p.id,0.7],['P',q.id,-0.4]],r:'He starts. '+momN(q)+' is not happy.',done:()=>{ p.prom={w:d.weeks||0,k:0,n:0}; }},
       {n:'Praise him in front of everyone',fx:[['T',0.1],['P',p.id,0.4],['P',q.id,-0.6]],r:'They clapped. '+momN(q)+' did not.'},
-      co?{n:'Give him '+(left===1?'your last':'a')+' one on one',fx:[['P',p.id,0.6],['X','SPOTS','−1',0]],r:'He stays behind with '+momN(co)+'.',done:()=>{ o1Put(d,co.k,p.id); }}
+      co?{n:'Give him '+(left===1?'your last':'a')+' one on one',fx:[['P',p.id,0.6],['X','SPOTS','−1',0]],r:'He stays behind with '+momN(co)+'.',done:()=>{ o1Put(d,co.id,p.id); }}
         :{n:'Let him train with the nine',fx:[['P',p.id,0.4],['P',q.id,-0.2]],r:'He didn’t look out of place.'},
       {n:'Tell him to calm down',fx:[['P',p.id,-0.3],['P',c.id,0.2]],r:'The older men nodded.'}]}; } };
   const momView=d=>d.mom&&MOM_TX[d.mom.k]?MOM_TX[d.mom.k](d,d.mom):null;
@@ -23072,7 +23115,7 @@
       for(const p of R.filter(p=>!busy.has(p.id)&&wordDue(d,p)).sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0)).slice(0,wordWeek(d)?1:0)){
         p.wordWk=d.weeks||0; p.wordMor=p.mor??MOR0; d.wordWk=d.weeks||0; add('word',{pid:p.id, why:mgWhy(d,p)}); } }
     // to read
-    for(const t of lg.bidoff) add('bidoff',{txt:t}); for(const x of lg.perk) add('perk',x);   // (v367: a man's twelve weeks learning a perk are up)
+    for(const t of lg.bidoff) add('bidoff',{txt:t}); for(const x of lg.perk) add('perk',x);   // (v367: a man's half season learning a perk is up)
     if(lg.potm) add('potm',lg.potm); if(lg.poty) add('poty',lg.poty); if(lg.gold) add('gold',lg.gold); if(ev&&ev.wind) add('windfall',ev.wind);
     for(const c of lg.cup) add('cup',c); for(const x of lg.loanback) add('loanback',x);
     for(const g of d.spGone||[]) add('spend',{name:g.name, place:g.k});
@@ -23730,7 +23773,7 @@
     word:'A WORD', bidoff:'YOUR BID', spend:'SPONSORS', phys:'THE PHYSIO', dev:'THE COACHES', perk:'THE COACHES', scout:'THE SCOUTS', next:'NEXT UP', money:'THE WEEK’S MONEY',
     potm:'THE LEAGUE', poty:'THE LEAGUE', windfall:'GOOD NEWS', comm:'THE COMMUNITY', cup:'THE CUP DRAW', derby:'DERBY WEEK', loanout:'A LOAN', loanin:'A LOAN', loanback:'BACK FROM LOAN',
     deadline:'DEADLINE DAY', bboffer:'A BUYBACK DEAL', bbback:'THE BUYBACK CLAUSE', bbend:'THE BUYBACK CLAUSE', shirts:'THE CLUB SHOP', table:'MATCHDAY', fit:'THE FITNESS REPORT'};
-  const pileStamp=(d,x)=>x.k==='offer'&&((d.offers||[]).find(o=>o.id===x.oid)||{}).dd?'A DEADLINE-DAY BID':x.k==='table'&&x.kind==='cup'?'CUP DAY':x.k==='table'&&x.kind==='playoff'?'PLAYOFF DAY':PILE_STAMP[x.k];
+  const pileStamp=(d,x)=>x.k==='perk'?(x.ok?'LEARNED':'DIDN’T TAKE'):x.k==='offer'&&((d.offers||[]).find(o=>o.id===x.oid)||{}).dd?'A DEADLINE-DAY BID':x.k==='table'&&x.kind==='cup'?'CUP DAY':x.k==='table'&&x.kind==='playoff'?'PLAYOFF DAY':PILE_STAMP[x.k];
   // the table, for the matchday paper: two columns, the places that go up (green), to the playoffs (gold) and down
   // (red) marked down the side; who's moved since the last round; yours shaded, today's opponents in red
   function pileTable(d,x){ const R=x.rows, n=R.length, t=x.tier, half=Math.ceil(n/2), none=R.every(r=>!r.p);   // (none: the season's first day)
@@ -23755,7 +23798,7 @@
   // (v241) THE PAPERS LEFT UNREAD: on with papers still on the desk, a word first -- what's still there, a row each, the ones
   // that need an answer marked. READ THEM opens the pile; CONTINUE WITHOUT READING (v272; GO ON ANYWAY before) goes on (a decision left waits in next Monday's
   // papers while it stands, as before); a tap off it leaves things as they were. -> whether it's shown
-  const PW_ROWS=4, PILE_READ=new Set(['next','fsel','frest']);   // (v308: the fitness report's REST ALL and TO SELECTION answer nothing)
+  const PW_ROWS=4, PILE_READ=new Set(['next','fsel','frest','pkagain']);   // (v308: the fitness report's REST ALL and TO SELECTION answer nothing)
   function paperWarnShow(d){ const m=document.getElementById('paperWarn'), left=pileLeft(d); if(!m||!left.length) return false;
     const rows=left.map(x=>{ const [title,,B]=pileBody(d,x); return { st:pileStamp(d,x), t:String(title).replace(/<[^>]*>/g,''), dec:B.some(([,a])=>!PILE_READ.has(a)) }; }), nd=rows.filter(r=>r.dec).length;
     const shown=rows.filter(r=>r.dec).concat(rows.filter(r=>!r.dec)).slice(0,PW_ROWS), more=rows.length-shown.length, moreDec=nd-shown.filter(r=>r.dec).length;   // (those that need an answer first; four at most, so it fits a phone held sideways)
@@ -23937,8 +23980,9 @@
         if(x.up.length>6) L.push('<span class="dim">…and '+(x.up.length-6)+' more coming on.</span>');
         if(!x.up.length&&!x.down.length) L.push('<span class="dim">Nobody’s moved a point.</span>');
         next(); return ['Three weeks on: who’s coming on',L,B]; }
-      case 'perk': { L.push(x.ok?'Twelve weeks with '+mgEsc(x.cn)+', and he has it. '+perkLine(x.pk):'Twelve weeks with '+mgEsc(x.cn)+', and it hasn’t stuck. He’s back on his stats.');   // (v367: ONE ON ONE)
-        next(); return [mgEsc(P.name)+(x.ok?' has learned '+mgEsc(PERKS[x.pk].n):' couldn’t get '+mgEsc(PERKS[x.pk].n)),L,B]; }
+      case 'perk': { const nm=mgEsc(PERKS[x.pk].n), o=o1For(d,P.id), n=x.n||1; L.push(plF([['COACH',mgEsc(x.cn)],[n>1?'TRIES':'TRY',String(n)]]));   // (v367, ONE ON ONE; v368: half a season, and why it didn't take is never said)
+        L.push(x.ok?perkLine(x.pk):'Half a season, and it hasn’t stuck.'); if(!x.ok&&o&&o1Again(o)===x.pk) B.push(['TRY AGAIN','pkagain']);
+        next(); return [mgEsc(P.name)+(x.ok?' has learned '+nm:': '+nm+' didn’t take'),L,B]; }
       case 'scout': { for(const id of x.pids){ const f=mgFind(d,id); if(!f||!f.club||f.mine) continue; const p=f.p;
           L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · '+p.age+' · '+mgEsc(f.club.name)+' · '+(mgKnown(d,p)?'rated '+ovrShownOf(p):'rated '+rangeShownOf(p,mgRange(d,p)))+' · asking '+money(mgAsk(d,p,f.club))+'</span><button data-pile="look" data-pid="'+p.id+'">LOOK</button></div>'); }
         if(!L.length) L.push('<span class="dim">The men they had in mind have gone.</span>');
@@ -24033,6 +24077,7 @@
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
     switch(a){
       case 'next': x.done=true; break;
+      case 'pkagain': { const o=P&&o1For(d,P.id); if(o&&o1Again(o)===x.pk){ o1Learn(d,P.id,x.pk); showNote(surname(P.name)+' starts again on '+PERKS[x.pk].n+'.','var(--good)'); } x.done=true; break; }   // (v368)
       case 'frest1': { const o=+b.dataset.pid, n=+b.dataset.in, nO=d.roster.find(q=>q.id===o), nI=d.roster.find(q=>q.id===n); err=fitSwap(d,o,n);   // (v308: THE FITNESS REPORT)
         if(!err){ (x.sw||(x.sw=[])).push([o,n]); showNote(nI.name+' in for '+nO.name+'.','var(--good)'); } break; }
       case 'fback': { const n=+b.dataset.pid, o=+b.dataset.in; err=fitSwap(d,n,o); if(!err) x.sw=(x.sw||[]).filter(([a0,b0])=>!(a0===o&&b0===n)); break; }
@@ -28016,7 +28061,7 @@
     if(id==='market'){ if(!lvOf(d,'market')) return null; const w=mgWindowWeeks(d); return mgWindowOpen(d)?['WINDOW · '+(w>1?w+' WKS':'LAST WEEK'),'good']:['WINDOW SHUT','warn']; }
     if(id==='stadium'){ const S=stadOf(d); return ['LEVEL '+S.lvl+' · '+stadCap(d).toLocaleString()+' SEATS','']; }
     if(id==='squad'){ const w=d.roster.reduce((a,p)=>a+(p.wage||0),0); return [money(w)+'/WK','']; }
-    if(id==='train') return [STAFF_ORDER.filter(k=>coachOf(d,k)).length+'/5 COACHES',''];
+    if(id==='train') return [trainers(d).length+'/'+STAFF_ORDER.length*POST_MAX+' COACHES',''];
     if(id==='club'){ const L=Math.max(1,lvOf(d,'club')); return ['LEVEL '+L+' · '+CLUB_LV[L].n.toUpperCase(),'']; }
     return null; }
   // a tab's badge: what's waiting on you there
@@ -28451,14 +28496,14 @@
   const laPotBox2=(d,p)=>{ const po=laPot(d,p,{mine:true}); return laBox('POTENTIAL',po[0],po[1]); };
 
   // ---- TRAINING ----
-  // (v367: the A7 mockups; the rules are at TRAINING, above INJURIES) COACHES: the five posts, a tap for his card -- his kind,
-  // what he trains, the perk he can teach, who he gets on with. HIRE: two men a post. PLAN: the week, a tile a day, and how
+  // (v367: the A7 mockups; the rules are at TRAINING, above INJURIES) COACHES: a row a post and its three places (v368), a
+  // tap for his card -- his kind, what he trains, the perks he can teach, who he gets on with. HIRE: three men a post. PLAN: the week, a tile a day, and how
   // fit it leaves your nine; the card what the week brings, or, a day tapped, what it could be. ONE ON ONE: who has the
   // coaches' own time; an empty place tapped, who'd gain; a man, what he works on or the perk he's learning. REPORT: every
   // third week's development, who grew and what it came from; a man, a coach. MGUI.tr: what's tapped, all of it:
-  // {co, hf, hi, day, spot, sure, sea, rc}
+  // {co, hf, hi, day, of, spot, sure, sea, rc, rcc}: co, hi, spot and rcc a coach's id, hf, of and rc a post
   const TR_COL={fit:'#7fe08c',tec:'#6aa8f8',fin:'#ff6d5e',def:'#a497f5',gk:'#ffd84a'}, TR_UP='var(--good)', TR_DN='var(--bad)', trU=()=>MGUI.tr=MGUI.tr||{};
-  const TR_CAP='M12 4 1 9.5l11 5.5 8-4v5.5h2V10zM5 13.5V17c0 1.6 3.2 3 7 3s7-1.4 7-3v-3.5l-7 3.500z', TR_LOCK='M7 10V8a5 5 0 0 1 10 0v2h1.500v10h-13V10zm2.300 0h5.400V8a2.700 2.700 0 0 0-5.400 0z', TR_PLUS='M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z', TR_BALL='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.200-4.300 3.100 1.600 5.100h5.400l1.600-5.100z';
+  const TR_CAP='M12 4 1 9.5l11 5.5 8-4v5.5h2V10zM5 13.5V17c0 1.6 3.2 3 7 3s7-1.4 7-3v-3.5l-7 3.500z', TR_LOCK='M7 10V8a5 5 0 0 1 10 0v2h1.500v10h-13V10zm2.300 0h5.400V8a2.700 2.700 0 0 0-5.400 0z', TR_PLUS='M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z', TR_BALL='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.200-4.300 3.100 1.600 5.100h5.400l1.600-5.100z', TR_STAR='M12 1.800l3.100 6.600 7.200.9-5.300 5 1.400 7.200-6.400-3.600-6.400 3.600L7 14.300l-5.300-5 7.200-.9z';
   const TR_DAY={rest:['#8fa2cf','M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z','A day off: the legs come back, moods go up. Nobody gets better at anything.'], out:['#5fd0c5','M12 21s-8-4.900-8-10.800A4.600 4.600 0 0 1 12 7.300a4.600 4.600 0 0 1 8 2.900C20 16.100 12 21 12 21z','A day out together: moods up and tired legs back, for a price.'],
     shape:['#d2dbf2','M3 4h18v16H3zm2 2v12h14V6zm2.500 2 1.500 1.500L10.500 8l1 1L10 10.500l1.500 1.500-1 1L9 11.500 7.500 13l-1-1L8 10.500 6.500 9zM15.500 11a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z','Walking through Saturday’s game: every stat +2% in it. Two days of it at most count.'], tec:['#6aa8f8',TR_BALL,'The ball: control, dribbling, passing, crossing.'],
     fin:['#ff6d5e','M2 5h20v14h-2.500V7.500h-15V19H2zm9 6h2v3h3v2h-3v3h-2v-3H8v-2h3z','Shooting, heading and what to do near goal. They like it.'], def:['#a497f5','M12 2l8.500 3v6.500c0 5-3.500 8.700-8.500 10.500-5-1.800-8.500-5.500-8.500-10.500V5z','Tackling, reading the game. Hard on the body.'], fit:['#7fe08c','M2 9h2.500V6H8v5h8V6h3.500v3H22v6h-2.500v3H16v-5H8v5H4.500v-3H2z','Running and weights: hard on the legs, more injuries, and nobody’s favourite.']};
@@ -28467,32 +28512,40 @@
   const trA=f=>!f?'<em class="trA">–</em>':'<em class="trA '+(f>0?'up':'dn')+'">'+(f>0?'▲':'▼').repeat(Math.min(3,Math.abs(f)))+'</em>', trD=(a,x)=>'data-mg="tr" data-a="'+a+'"'+(x!=null?' data-v="'+x+'"':''), trSt=k=>(STAT_LABEL[k]||k).replace(/^GK (.)/,(m,a)=>a.toUpperCase());
   const trHead=(c,o)=>a7Head(Object.assign({pos:trPost(c.k),name:mgEsc(c.name),sub:FIELD_LBL[c.k].replace('Keeping','Goalkeeping')+' coach'+(o&&o.s||''),big:c.r.toFixed(1),bigL:'RATING'},o));
   const trMini=(tag,n,w,v,c,at)=>'<'+(at?'button '+at:'div')+' class="trM">'+tag+'<b>'+n+'</b><i>'+w+'</i><strong style="color:'+c+'">'+v+'</strong></'+(at?'button':'div')+'>';
-  const trPips=(n,m)=>'<span class="trPp">'+Array.from({length:m||O1_WKS},(_,i)=>'<s'+(i<n?' class="on"':'')+'></s>').join('')+'</span>';
-  const trSpots=(n,used)=>'<span class="trSq">'+Array.from({length:n},(_,i)=>'<s'+(i<used?' class="on"':'')+'></s>').join('')+'</span>', trTch=k=>k?'<span class="trT">'+trSvg(TR_CAP,15)+'<b>'+PERKS[k].n+'</b></span>':'<span class="trT no">–</span>';
-  const trDoes=k=>perkLine(k).split(/\.(\s|$)/)[0]+'.';
+  const trPips=(n,m)=>'<span class="trPp">'+Array.from({length:m||PK_WKS},(_,i)=>'<s'+(i<n?' class="on"':'')+'></s>').join('')+'</span>';
+  const trSpots=(n,used)=>'<span class="trSq">'+Array.from({length:n},(_,i)=>'<s'+(i<used?' class="on"':'')+'></s>').join('')+'</span>', trTch=L=>'<span class="trT">'+trSvg(TR_CAP,15)+'<b>'+PERKS[L[0]].n+'</b>'+(L.length>1?'<u>+'+(L.length-1)+'</u>':'')+'</span>';
+  const trDoes=k=>perkLine(k).split(/\.(\s|$)/)[0]+'.', trNeed=k=>{ const n=PERK_NEED[k]||{}, L=Object.keys(n).map(s=>trSt(s)+' '+n[s].toFixed(1)); return L.length?' Needs '+L.join(' and ')+'.':''; };
+  const trFace=c=>faceImg({lookKey:'coach'+c.id},[TR_COL[c.k],'#1c2440','#d2dbf2'],'trFc');
+  const TR_NOPE='Some men can’t learn some perks, and nobody knows which.';
   function trType(c){ const T=CO_TYPES[c.ty]; if(!T) return ''; return '<div class="trTy" data-xpl="'+xq(T.x)+'"><b>'+T.n+'</b>'+T.fx.map(([n,a])=>'<span'+(a===9?' class="up"':a===8?' class="dn"':'')+'>'+n+(a>=8?'':' '+trA(a))+'</span>').join('')+'</div>'; }
   const trTrains=c=>'<div class="trG'+(COACH_AREA[c.k].length>6?' n7':COACH_AREA[c.k].length>5?' n6':'')+'">'+COACH_AREA[c.k].map(k=>{ const w=coWordOf(coachHelp(c,k)); return '<span data-xpl="'+xq(trSt(k)+': '+w[1].toLowerCase().replace('avg','average')+((c.up||[]).includes(k)?' (his strength)':(c.dn||[]).includes(k)?' (his weak spot: he adds nothing to it)':'')+'.')+'"><i>'+trSt(k)+'</i><b class="'+w[2]+'">'+w[1]+'</b></span>'; }).join('')+'</div>';
-  function trTeach(c){ const k=c.pk; if(!k) return '<div class="trP no">'+trSvg(TR_CAP,22)+'<span><b>No perk</b><i>He trains, but has nothing to teach</i></span></div>';
-    const n=PERK_NEED[k]||{}; return '<div class="trP" data-xpl="'+xq(PERKS[k].n+': '+perkLine(k)+' Taught in a one on one, '+O1_WKS+' weeks.')+'">'+trSvg(TR_CAP,22)+'<span><b>'+PERKS[k].n+'</b><i>'+trDoes(k)+'</i></span><em>'+Object.keys(n).map(s=>'<u>'+trSt(s)+' '+n[s].toFixed(1)+'</u>').join('')+'</em></div>'; }
+  // (v368) his perks, side by side: his best starred, and the chance each has of taking at the end of half a season. For a
+  // man (p, on his one on one) only the ones his position can have, a tap to start: what he's short of in the chance's
+  // place, and how often he's tried it. What nobody can tell you is only on a hold: TR_NOPE
+  function trTeach(c,p){ const L=(c.pks||[]).filter(k=>PERKS[k]&&!(p&&(perkWhy(k,p)||{}).no)), T=p?'button':'span'; if(!L.length) return '<div class="trPs"><span class="no"><b>No perk for his position</b></span></div>';
+    return '<div class="trPs">'+L.map(k=>{ const best=c.pks[0]===k, o=pkOdds(c,k), y=p&&perkWhy(k,p), n=p?pkTries(p,k):0, m=y?(y.need?trShort(trSt(y.need))+' '+PERK_NEED[k][y.need].toFixed(1):y.t):o+'%';
+      return '<'+T+' class="'+(best?'best':'')+(y?' off':'')+(y&&y.has?' has':'')+'"'+(p?(y?' disabled':' '+trD('learn',k)):'')+' data-xpl="'+xq(PERKS[k].n+': '+perkLine(k)+trNeed(k)+(y&&y.has?'':' Half a season of one on ones with him ('+PK_WKS+' weeks), then a '+o+'% chance it takes'+(best?', his best perk':'')+'. '+TR_NOPE))+'"><b'+(PERKS[k].n.length>14?' class="lg"':'')+'>'+PERKS[k].n+'</b><i>'+(y&&!y.has?'':trSvg(best?TR_STAR:TR_CAP,13))+'<strong'+(y&&!y.has?' class="bad"':'')+'>'+m+'</strong></i>'+(n&&!(y&&y.has)?'<u>'+n+(n>1?' TRIES':' TRY')+'</u>':'')+'</'+T+'>'; }).join('')+'</div>'; }
   // who gets on with a coach, and who doesn't: two for, one against, by the man each is and the kind he is
-  function trWith(d,c){ const L=d.roster.filter(p=>o1Can(c,p)).map(p=>{ const a=p.age||25, W=hvLvl(hvOf(p).pro)-2; let v=o1Of(d,c).some(e=>e.pid===p.id)?0.8:0; v+=W*(c.ty==='task'?0.9:0.35)+(hvOf(p).te-5.5)*(c.ty==='hot'?0.3:0.08); if(c.ty==='young') v+=a<22?1.2:a>28?-1:0; if(c.ty==='old') v+=a>28?1.2:a<22?-1:0; if(c.ty==='father') v+=0.4; if(c.ty==='perf') v+=(hvLvl(hvOf(p).lr)-2)*0.8; if(p.noc&&p.noc.k===c.k) v-=3; return [p,v]; }).sort((x,y)=>y[1]-x[1]);
+  function trWith(d,c){ const L=d.roster.filter(p=>o1Can(c,p)).map(p=>{ const a=p.age||25, W=hvLvl(hvOf(p).pro)-2; let v=o1Of(d,c).some(e=>e.pid===p.id)?0.8:0; v+=W*(c.ty==='task'?0.9:0.35)+(hvOf(p).te-5.5)*(c.ty==='hot'?0.3:0.08); if(c.ty==='young') v+=a<22?1.2:a>28?-1:0; if(c.ty==='old') v+=a>28?1.2:a<22?-1:0; if(c.ty==='father') v+=0.4; if(c.ty==='perf') v+=(hvLvl(hvOf(p).lr)-2)*0.8; if(p.noc&&p.noc.k===c.k&&(p.noc.c==null||p.noc.c===c.id)) v-=3; return [p,v]; }).sort((x,y)=>y[1]-x[1]);
     const up=L.filter(x=>x[1]>0.5).slice(0,2), dn=L.filter(x=>x[1]<-0.6).slice(-1), R=up.concat(dn); return R.length?'<div class="trW">'+R.map(([p,v])=>'<span data-xpl="'+xq(mgEsc(p.name)+(v>0?' gets on with him.':' doesn’t get on with him.'))+'">'+mgEsc((R.some(y=>y[0]!==p&&surname(y[0].name)===surname(p.name))?p.name[0]+'. ':'')+surname(p.name))+' '+trA(v>1.4?2:v>0?1:v<-1.4?-2:-1)+'</span>').join('')+'</div>':''; }
   const trRows=(grid,heads,rows,cls)=>'<div class="laCols '+grid+'">'+heads.map(c=>'<span>'+c+'</span>').join('')+'</div><div class="laRows trEq '+grid+(cls?' '+cls:'')+'">'+rows+'</div>';
   const trTop=(chips,right)=>'<div class="laTop fitKeep">'+chips+(right?'<span class="laRight">'+right+'</span>':'')+'</div>', trCh=(t,at,on,cls)=>'<button class="laChip'+(on?' on':'')+(cls?' '+cls:'')+'" '+at+'>'+t+'</button>';
 
-  function trCoaches(d){ const U=trU(), S=STAFF_ORDER.map(k=>coachOf(d,k)), c=S.find(x=>x&&x.k===U.co)||S.find(x=>x)||null;
-    const rows=STAFF_ORDER.map((k,i)=>{ const x=S[i]; if(!x) return laRow(false,trD('hire',k),trPost(k)+laNm('Vacant',FIELD_LBL[k])+'<b class="trR dim">–</b><span></span><span class="trT no">–</span><span class="laEnd"><span class="trH">HIRE</span></span>','trV0');
-      return laRow(x===c,trD('co',k),trPost(k)+laNm(mgEsc(x.name),CO_TYPES[x.ty].n)+'<b class="trR">'+x.r.toFixed(1)+'</b>'+trSpots(coSpots(x),o1Of(d,x).length)+trTch(x.pk)+'<span class="laAmt dim">'+money(x.wage)+'</span>'); }).join('');
+  function trCoaches(d){ const U=trU(), S=trainers(d), c=S.find(x=>x.id===U.co)||S[0]||null, bill=S.reduce((a,x)=>a+x.wage,0);
+    const rows=STAFF_ORDER.map(k=>{ const L=coachesOf(d,k); return '<div class="laRow trOr"><span data-xpl="'+xq(FIELD_LBL[k]+': three places. The best coach’s work counts in full, a second adds a fifth of his, a third a tenth of his. Each takes his own one on ones and teaches his own perks.')+'">'+trPost(k)+'</span><span class="trTs">'
+      +Array.from({length:Math.max(POST_MAX,L.length)},(_,i)=>{ const x=L[i]; return x?'<button class="trTl'+(x===c?' on':'')+'" '+trD('co',x.id)+'>'+trFace(x)+'<span><b>'+mgEsc(surname(x.name))+'</b><i>'+CO_TYPES[x.ty].n+'</i></span><strong>'+x.r.toFixed(1)+'</strong></button>'
+        :'<button class="trTl add" '+trD('hire',k)+' aria-label="Hire a '+STAFF_KIND[k].n+' coach">'+trSvg(TR_PLUS,14)+'</button>'; }).join('')+'</span></div>'; }).join('');
     const card=c?a7Card(trHead(c,{s:(c.hp||0)<=-0.5?' · <em class="bad">unhappy</em>':(c.hp||0)>=0.5?' · <em class="good">happy</em>':''})+trType(c)+trTrains(c)+trTeach(c)+trWith(d,c)+'<div class="laActs">'+laBtn('LET GO · '+money(c.wage*4),'data-mg="cfire" data-cid="'+c.id+'"','',d.budget<c.wage*4&&d.budget<0?'Not enough budget.':null)+'</div>','tr'):laEmpty('NO COACHES YET');
-    return laPanes(trRows('gCoa',['POST','COACH','RATING','SPOTS','TEACHES','<b>WAGE</b>'],rows),card,'a7Pg trPg'); }
+    return laPanes(trRows('gCoa',['POST','COACHES','<b>WAGES '+money(bill)+'/WK</b>'],rows),card,'a7Pg trPg'); }
 
-  function trHire(d){ const U=trU(), C=staffCands(d), cap=staffCap(d), f=STAFF_ORDER.includes(U.hf)?U.hf:null, L=C.filter(c=>!f||c.k===f).sort((a,b)=>STAFF_ORDER.indexOf(a.k)-STAFF_ORDER.indexOf(b.k)||b.r-a.r), c=L.find(x=>x.id===U.hi)||L.find(x=>x.r<=cap&&!coachOf(d,x.k))||L.find(x=>x.r<=cap)||L[0];
+  function trHire(d){ const U=trU(), C=staffCands(d), cap=staffCap(d), f=STAFF_ORDER.includes(U.hf)?U.hf:null, N={}; for(const k of STAFF_ORDER) N[k]=coachesOf(d,k); const full=k=>N[k].length>=POST_MAX;
+    const L=C.filter(c=>!f||c.k===f).sort((a,b)=>STAFF_ORDER.indexOf(a.k)-STAFF_ORDER.indexOf(b.k)||b.r-a.r), c=L.find(x=>x.id===U.hi)||L.find(x=>x.r<=cap&&!N[x.k].length)||L.find(x=>x.r<=cap&&!full(x.k))||L[0];
     const nx=Math.max(1,STAFF_WKS-((d.weeks||0)-(d.cand.w||0))), fee=staffFee(d), lock=staffPaidIn(d), why=debtOver(d)?BOARD_NO:lock?staffAgain(lock):(d.budget||0)<fee?'Not enough budget: it costs '+money(fee)+'.':null;
-    const chips=trCh('ALL <b>'+C.length+'</b>',trD('hf',''),!f)+STAFF_ORDER.map(k=>trCh(k.toUpperCase(),trD('hf',k),f===k)).join('');
-    const right='<span class="laRightT">New in '+nx+' week'+(nx>1?'s':'')+'</span><button class="tplBtn trNew" data-mg="canew"'+(why?' disabled':'')+' data-xpl="'+xq(why||'New men now, for an agency’s fee of '+money(fee)+'. Once every three weeks.')+'"><i class="hic" data-ic="refresh"></i>'+(lock?lock+' WK'+(lock>1?'S':''):kPrice(fee))+'</button>';
-    const rows=L.map(x=>{ const o=coachOf(d,x.k), no=x.r>cap; return laRow(x===c,trD('hi',x.id),trPost(x.k)+laNm(mgEsc(x.name),CO_TYPES[x.ty].n)+'<b class="trR">'+x.r.toFixed(1)+'</b>'+trSpots(coSpots(x),9)+trTch(x.pk)+'<span class="laAmt dim">'+money(x.wage)+'</span><span class="laEnd">'+(no?laTag('WON’T COME','bad'):!o?laTag('EMPTY POST','lime'):x.r>o.r?laTag('BETTER','good'):'')+'</span>',no?'no':''); }).join('');
-    let card=laEmpty('NOBODY TO HIRE'); if(c){ const o=coachOf(d,c.k), no=c.r>cap, need=c.wage*4+(o?o.wage*4:0);
-      card=a7Card(trHead(c)+trType(c)+trTrains(c)+trTeach(c)+'<div class="laActs">'+laBtn(no?'WON’T COME TO '+(lgThe(d.tier).replace(/^the /i,'')).toUpperCase():o?'REPLACE '+mgEsc(surname(o.name)).toUpperCase()+' · '+money(c.wage)+'/WK':'HIRE · '+money(c.wage)+'/WK','data-mg="chire" data-cid="'+c.id+'"','pri',no?'He’s too good for your division.':d.budget<need?'Not enough budget: four weeks’ wages'+(o?', his and '+mgEsc(surname(o.name))+'’s':'')+', '+money(need)+'.':null)+'</div>','tr'); }
+    const chips=trCh('ALL <b>'+C.length+'</b>',trD('hf',''),!f)+STAFF_ORDER.map(k=>trCh(k.toUpperCase()+' <b>'+N[k].length+'/'+POST_MAX+'</b>',trD('hf',k),f===k,full(k)?'full':'')).join('');
+    const right='<span class="laRightT">New in '+nx+' wk'+(nx>1?'s':'')+'</span><button class="tplBtn trNew" data-mg="canew"'+(why?' disabled':'')+' data-xpl="'+xq(why||'New men now, for an agency’s fee of '+money(fee)+'. Once every three weeks.')+'"><i class="hic" data-ic="refresh"></i>'+(lock?lock+' WK'+(lock>1?'S':''):kPrice(fee))+'</button>';
+    const rows=L.map(x=>{ const o=N[x.k][0], no=x.r>cap; return laRow(x===c,trD('hi',x.id),trPost(x.k)+laNm(mgEsc(x.name),CO_TYPES[x.ty].n)+'<b class="trR">'+x.r.toFixed(1)+'</b>'+trSpots(coSpots(x),9)+trTch(x.pks)+'<span class="laAmt dim">'+money(x.wage)+'</span><span class="laEnd">'+(no?laTag('WON’T COME','bad'):full(x.k)?laTag('FULL',''):!o?laTag('NONE YET','lime'):x.r>o.r?laTag('BETTER','good'):'')+'</span>',no?'no':''); }).join('');
+    let card=laEmpty('NOBODY TO HIRE'); if(c){ const no=c.r>cap, need=c.wage*4, all=full(c.k);
+      card=a7Card(trHead(c)+trType(c)+trTrains(c)+trTeach(c)+(all&&!no?'<div class="trFull">'+N[c.k].map(x=>'<span>'+trFace(x)+'<b>'+x.r.toFixed(1)+'</b></span>').join('')+'<i>'+POST_MAX+' OF '+POST_MAX+' TAKEN</i></div>':'')+'<div class="laActs">'+(all&&!no?laBtn('LET ONE GO FIRST',trD('full',c.k)):laBtn(no?'WON’T COME TO '+(lgThe(d.tier).replace(/^the /i,'')).toUpperCase():'HIRE · '+money(c.wage)+'/WK','data-mg="chire" data-cid="'+c.id+'"','pri',no?'He’s too good for your division.':d.budget<need?'Not enough budget: four weeks’ wages, '+money(need)+'.':null))+'</div>','tr'); }
     return laPanes(laList({chips,right,key:'train/Hire/'+(f||'all'),grid:'gHire',cols:['POST','NAME','RATING','SPOTS','TEACHES','<b>WAGE</b>',''],rows}),card,'a7Pg trPg'); }
 
   const trFit=v=>v>=REST_YEL?'var(--good)':v>=0.72?'var(--warn)':'var(--bad)';
@@ -28516,28 +28569,34 @@
       +(minds?'<div class="a7Foot trF">'+a7Sec('WHO FEELS IT')+minds+'</div>':''),'tr'),'a7Pg trPg'); }
 
   const trLearns=p=>{ const h=hvOf(p), l=hvLvl(h.lr), w=hvLvl(h.pro); return l>=3?'learns quickly':l<=1?'learns slowly':w>=3?'works hard':w<=1?'cuts corners':laStyN(p); };
-  const trOn=e=>e.ks.map(trSt).join(', ');
-  function trSess(d){ const U=trU(), A=o1All(d), one=MGUI.sel!=null?A.find(x=>x.p.id===MGUI.sel):null, sp=!one&&coachOf(d,U.spot)&&o1Of(d,coachOf(d,U.spot)).length<coSpots(coachOf(d,U.spot))?U.spot:null; if(!one) MGUI.sel=null;
+  const trOn=e=>e.ks.map(trSt).join(', '), trShort=t=>t.replace(/(Final 3rd|Traffic) comp\./g,'Composure').replace('Interceptions','Intercept'), trOnS=e=>trShort(trOn(e));   // (trOnS: on a place, where there's less room)
+  // (v368: a row a coach, of however many there are; past five, a chip a post on top and the list scrolls)
+  function trSess(d){ const U=trU(), T=trainers(d), A=o1All(d), one=MGUI.sel!=null?A.find(x=>x.p.id===MGUI.sel):null, open=c=>o1Of(d,c).length<coSpots(c), sp=one?null:T.find(c=>c.id===U.spot&&open(c))||null, many=T.length>5, f=many&&STAFF_ORDER.includes(U.of)&&T.some(c=>c.k===U.of)?U.of:null; if(!one) MGUI.sel=null;
     if(one&&mgSide==='rate') return laFull(d,{p:one.p,mine:true},m7Parts(d,one.p,1));
-    let total=0; const rows=STAFF_ORDER.map(k=>{ const c=coachOf(d,k), n=coSpots(c), L=o1Of(d,c); total+=n;
-      const s=[0,1,2].map(i=>{ const e=L[i], p=e&&d.roster.find(q=>q.id===e.pid); if(p) return '<button class="trS'+(one&&one.e===e?' on':'')+'" '+trD('man',p.id)+'><b>'+mgEsc(surname(p.name))+'</b><i'+(e.pk?' class="pk"':'')+'>'+(e.pk?trSvg(TR_CAP,13)+'<u>'+PERKS[e.pk].n+'</u><span>'+(e.pw||0)+'/'+O1_WKS+'</span>':'<u>'+trOn(e)+'</u>')+'</i></button>';
-        if(i<n) return '<button class="trS add'+(sp===k?' on':'')+'" '+trD('spot',k)+' aria-label="Add a man">'+trSvg(TR_PLUS,13)+'ADD</button>'; return '<span class="trS lock"'+(c?' data-xpl="'+xq(i===1?'A coach of 4.0 takes two men.':'A coach of 7.0 takes three men.')+'"':'')+'>'+trSvg(TR_LOCK,13)+(c?(i===1?'AT 4.0':'AT 7.0'):'')+'</span>'; }).join('');
-      return '<div class="laRow trOr">'+trPost(k)+laNm(c?mgEsc(surname(c.name)):'Vacant',c?c.r.toFixed(1):'No spots')+'<span class="trSl">'+s+'</span></div>'; }).join('');
-    const list=trRows('gO1',['POST','COACH','ONE ON ONE'],rows); let card;
-    if(one) card=trO1Man(d,one); else if(sp){ const c=coachOf(d,sp), L=d.roster.filter(p=>o1Can(c,p)&&!o1For(d,p.id)).map(p=>{ const [g,ks]=o1Gain(d,c,p); return [p,g,ks]; }).sort((a,b)=>b[1]-a[1]);
+    const S=L=>L.reduce((a,c)=>a+coSpots(c),0), used=L=>L.reduce((a,c)=>a+o1Of(d,c).length,0), total=S(T);
+    const rows=T.filter(c=>!f||c.k===f).map(c=>{ const n=coSpots(c), L=o1Of(d,c);
+      const s=[0,1,2].map(i=>{ const e=L[i], p=e&&d.roster.find(q=>q.id===e.pid); if(p) return '<button class="trS'+(one&&one.e===e?' on':'')+'" '+trD('man',p.id)+'><b>'+mgEsc(surname(p.name))+'</b><i'+(e.pk?' class="pk"':'')+'>'+(e.pk?trSvg(TR_CAP,11)+'<u>'+PERKS[e.pk].n+'</u>':'<u>'+trOnS(e)+'</u>')+'</i>'+(e.pk?'<s><s style="width:'+((e.pw||0)/PK_WKS*100).toFixed(0)+'%"></s></s>':'')+'</button>';
+        if(i<n) return '<button class="trS add'+(sp===c?' on':'')+'" '+trD('spot',c.id)+' aria-label="Add a man">'+trSvg(TR_PLUS,13)+'ADD</button>'; return '<span class="trS lock" data-xpl="'+xq(i===1?'A coach of 4.0 takes two men.':'A coach of 7.0 takes three men.')+'">'+trSvg(TR_LOCK,13)+(i===1?'AT 4.0':'AT 7.0')+'</span>'; }).join('');
+      return '<div class="mgRow laRow trOr">'+trPost(c.k)+laNm(mgEsc(surname(c.name)),c.r.toFixed(1))+'<span class="trSl">'+s+'</span></div>'; }).join('');
+    const cols=['POST','COACH','ONE ON ONE'], chips=many?trCh('ALL <b>'+used(T)+'/'+total+'</b>',trD('of',''),!f)+STAFF_ORDER.filter(k=>T.some(c=>c.k===k)).map(k=>{ const L=coachesOf(d,k); return trCh(k.toUpperCase()+' <b>'+used(L)+'/'+S(L)+'</b>',trD('of',k),f===k); }).join(''):'';
+    const list=!T.length?'<div class="laNone trNo">NO COACHES YET</div>':f?trTop(chips)+trRows('gO1',cols,rows):many?laList({chips,key:'train/One/all',grid:'gO1',cols,rows}):trRows('gO1',cols,rows); let card;
+    if(one) card=trO1Man(d,one); else if(sp){ const c=sp, L=d.roster.filter(p=>o1Can(c,p)&&!o1For(d,p.id)).map(p=>{ const [g,ks]=o1Gain(d,c,p); return [p,g,ks]; }).sort((a,b)=>b[1]-a[1]);
       card=a7Card(trHead(c,{back:'<button class="tplBtn a7Back" '+trD('spot','')+' aria-label="back"><i class="hic" data-ic="back"></i></button>'})+a7Sec('WHO GETS THE SPOT?','GAINS')+'<div class="a7Scr trCs">'+(L.length?L.map(([p,g,ks])=>{ const a=o1Arrows(g); return '<button class="trC" '+trD('put',p.id)+(p.inj?' data-xpl="'+xq('He’s out. He starts when he’s back.')+'"':'')+'>'+laPos(p)+'<span><b>'+mgEsc(p.name)+'</b><i>'+p.age+' · '+trLearns(p)+(p.inj?' · <em class="bad">out</em>':'')+'</i></span>'+(a?trA(a):'<em class="trA">LITTLE</em>')+'</button>'; }).join(''):'<div class="laNone">EVERYONE HAS ONE</div>')+'</div>','tr'); }
-    else { const G=A.filter(x=>!x.e.pk).sort((a,b)=>(b.e.g||0)-(a.e.g||0)), T=A.filter(x=>x.e.pk), op=total-A.length;
-      card=a7Card(a7Head({name:'One on one',sub:!total?'Hire a coach first':op?op+' spot'+(op>1?'s':'')+' open':'Every spot filled',big:A.length+'/'+total,bigL:'SPOTS FILLED'})+(G.length?a7Sec('SINCE THEY STARTED'):'')+'<div class="a7Scr trGs">'+G.map(x=>trMini(laPos(x.p),mgEsc(surname(x.p.name)),trOn(x.e),x.e.g||x.e.w>=DEV_EVERY?trS(x.e.g||0):'NEW',x.e.g||x.e.w>=DEV_EVERY?trC(x.e.g||0):'var(--warn)',trD('man',x.p.id))).join('')
-        +(A.length?'':'<div class="laNone">'+(total?'TAP ADD TO GIVE A MAN A COACH’S TIME':'NO COACHES YET')+'</div>')+'</div>'+T.map(x=>'<button class="trLn" '+trD('man',x.p.id)+'><span>'+trSvg(TR_CAP,17)+'<b>'+mgEsc(surname(x.p.name))+'</b><i>'+PERKS[x.e.pk].n+'</i><strong>'+(x.e.pw||0)+' of '+O1_WKS+' wks</strong></span>'+trPips(x.e.pw||0)+'</button>').join(''),'tr'); }
+    else { const G=A.filter(x=>!x.e.pk).sort((a,b)=>(b.e.g||0)-(a.e.g||0)), P=A.filter(x=>x.e.pk).sort((a,b)=>(b.e.pw||0)-(a.e.pw||0)), op=total-A.length;
+      card=a7Card(a7Head({name:'One on one',sub:!total?'Hire a coach first':op?op+' spot'+(op>1?'s':'')+' open':'Every spot filled',big:A.length+'/'+total,bigL:'SPOTS FILLED'})+'<div class="a7Scr trGs">'+(P.length?a7Sec('LEARNING A PERK','WEEKS'):'')
+        +P.map(x=>'<button class="trLn" '+trD('man',x.p.id)+'><span>'+laPos(x.p)+'<b>'+mgEsc(surname(x.p.name))+'</b><i>'+PERKS[x.e.pk].n+'</i><strong>'+(x.e.pw||0)+'/'+PK_WKS+'</strong></span>'+trPips(x.e.pw||0)+'</button>').join('')
+        +(G.length?a7Sec('SINCE THEY STARTED'):'')+G.map(x=>trMini(laPos(x.p),mgEsc(surname(x.p.name)),trOn(x.e),x.e.g||x.e.w>=DEV_EVERY?trS(x.e.g||0):'NEW',x.e.g||x.e.w>=DEV_EVERY?trC(x.e.g||0):'var(--warn)',trD('man',x.p.id))).join('')
+        +(A.length?'':'<div class="laNone">'+(total?'TAP ADD TO GIVE A MAN A COACH’S TIME':'NO COACHES YET')+'</div>')+'</div>','tr'); }
     return laPanes(list,card,'a7Pg trPg'); }
   function trO1Man(d,x){ const {c,e,p}=x, st=mgStats(p), U=trU(), head=(big,cl,l)=>a7Head({back:a7Back('sel'),pos:laPos(p),go:'data-mside="rate"',name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:'with '+mgEsc(c.name),big,bigC:cl,bigL:l});
-    if(e.pk){ const O=o1Odds(c,p), w=e.pw||0, t=O.o>=70?['GOOD','var(--good)']:O.o>=45?['FAIR','#d2ec86']:['SLIM','var(--bad)'];
-      return a7Card(head(w+'/'+O1_WKS,'','WEEKS')+'<div class="trPk"><span>'+trSvg(TR_CAP,22)+'<span><b>'+PERKS[e.pk].n+'</b><i>'+trDoes(e.pk)+'</i></span></span>'+trPips(w)+'</div>'+a7Sec('CHANCE HE GETS IT')+'<div class="trOd"><b style="color:'+t[1]+'">'+t[0]+'</b>'+a7Bar(O.o/100,t[1])+'</div><div class="trT4">'+O.why.map(([n,v])=>'<div><i>'+n+'</i>'+trA(v)+'</div>').join('')+'</div>'
+    if(e.pk){ const w=e.pw||0, k=e.pk, best=c.pks[0]===k, n=pkTries(p,k);
+      return a7Card(head(w+'/'+PK_WKS,'','WEEKS')+'<div class="trPk"><span>'+trSvg(best?TR_STAR:TR_CAP,22)+'<span><b>'+PERKS[k].n+'</b><i>'+trDoes(k)+'</i></span></span>'+trPips(w)+'</div>'
+        +'<div class="trOd"><div data-xpl="'+xq('The chance it takes when his '+PK_WKS+' weeks are up: '+PK_ODDS[0]+'% for a coach’s best perk, '+PK_ODDS[1]+'% for his others. '+TR_NOPE)+'"><b>'+pkOdds(c,k)+'%</b><i>CHANCE AT THE END</i></div><div data-xpl="'+xq('How often he’s tried it. He can try again as many times as you like.')+'"><b>'+n+'</b><i>'+(n===1?'TRY':'TRIES')+' SO FAR</i></div></div>'
         +'<div class="laActs">'+laBtn(U.sure===p.id?'SURE? HE LOSES '+w+' WK'+(w===1?'':'S'):'STOP THE LESSONS',trD('stop',p.id))+'</div>','tr'); }
-    const L=COACH_AREA[c.k], k=c.pk, y=k&&perkWhy(c,p), old=e.g||e.w>=DEV_EVERY;
+    const L=COACH_AREA[c.k], old=e.g||e.w>=DEV_EVERY, ag=o1Again(x);
     return a7Card(head(old?trS(e.g||0):'NEW',old?trC(e.g||0):'var(--warn)',old?'IN '+e.w+' WKS':e.w?e.w+' WK'+(e.w>1?'S':'')+' SO FAR':'STARTS NOW')+a7Sec('WORKS ON',e.ks.length+' OF 2')+'<div class="trG2'+(L.length>6?' n7':'')+'">'+L.map(s=>'<button class="'+(e.ks.includes(s)?'on':'')+'" '+trD('stat',s)+'><i>'+trSt(s)+'</i><b'+(e.ks.includes(s)?'':' style="color:'+sixCol(st[s])+'"')+'>'+(+st[s]).toFixed(1)+'</b></button>').join('')+'</div>'
-      +(k?a7Sec('OR LEARNS A PERK')+'<button class="trP go'+(y?' no':'')+'" '+(y?'disabled':trD('learn',p.id))+' data-xpl="'+xq(PERKS[k].n+': '+perkLine(k)+(y?'':' '+O1_WKS+' weeks of lessons, and his stats wait.'))+'">'+trSvg(TR_CAP,20)+'<span><b>'+PERKS[k].n+'</b><i>'+trDoes(k)+'</i></span><em class="'+(!y?'':y.has?'good':'bad')+'">'+(y?y.need?trSt(y.need)+' '+PERK_NEED[k][y.need].toFixed(1):y.t:O1_WKS+' WKS')+'</em></button>':'')
-      +'<div class="laActs">'+laBtn('TAKE HIM OFF',trD('off',p.id))+'</div>','tr'); }
+      +a7Sec('OR LEARNS A PERK',PK_WKS+' WEEKS')+trTeach(c,p)
+      +'<div class="laActs">'+(ag?laBtn('TRY AGAIN',trD('learn',ag),'pri'):'')+laBtn('TAKE HIM OFF',trD('off',p.id))+'</div>','tr'); }
 
   const trPts=(H,w,h,pad,l,r)=>{ const lo=Math.min(...H), hi=Math.max(...H), m=Math.max(1.2,hi-lo), c=(lo+hi)/2; return H.map((v,i)=>[H.length>1?l+i*(w-l-r)/(H.length-1):w-r,h/2-(v-c)/m*(h-2*pad)]); };
   function trReport(d){ const U=trU(), R=d.rep&&d.rep.m&&d.rep.wk.length>1?d.rep:null, sea=!!U.sea, nx=DEV_EVERY-((d.weeks||0)%DEV_EVERY), S=p=>R&&R.m[p.id]&&R.m[p.id].h.length>1?R.m[p.id]:null;
@@ -28546,12 +28605,12 @@
     const mx=sea?3.5:1.2, rows=d.roster.slice().sort((a,b)=>(chg(b)??-99)-(chg(a)??-99)||b.ovr-a.ovr).map(q=>{ const m=S(q), c=chg(q), v=c||0, b=Math.min(1,Math.abs(v)/mx)*(v<0?32:66); let sp='';
       if(m){ const P=trPts(m.h,96,26,5,5,5), e=P[P.length-1], cl=trC(m.h[m.h.length-1]-m.h[0]); sp='<svg class="m7Sp" viewBox="0 0 96 26" aria-hidden="true"><polyline points="'+m7S(P)+'" style="stroke:'+cl+'"></polyline><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="2.800" style="fill:'+cl+'"></circle></svg>'; }
       return laRow(MGUI.sel===q.id,trD('man',q.id),laPos(q)+laNm(mgEsc(q.name)+capBand(capTag(d,q,null)),q.age+' · '+mgEsc(laStyN(q)))+'<b class="trR">'+ovrShownOf(q)+'</b><b class="trV" style="color:'+trC(v)+'">'+(c==null?'–':trS(v))+'</b><span class="trBa"><i></i>'+(Math.abs(v)<0.05?'':'<s style="left:'+(v<0?32-b:32.5).toFixed(1)+'%;width:'+b.toFixed(1)+'%;background:'+trC(v)+'"></s>')+'</span>'+sp); }).join('');
-    const chips=trCh('THIS REPORT',trD('sea',''),!sea)+trCh('SEASON',trD('sea','1'),sea), rc=!p&&R&&coachOf(d,U.rc);
+    const chips=trCh('THIS REPORT',trD('sea',''),!sea)+trCh('SEASON',trD('sea','1'),sea), rL=!p&&R&&STAFF_ORDER.includes(U.rc)?coachesOf(d,U.rc):[], rc=rL.find(c=>c.id===U.rcc)||rL[0];
     const list=laList({chips,right:'<span class="laRightT">Next in '+nx+' week'+(nx>1?'s':'')+'</span>',key:'train/Report/'+(sea?'s':'r'),grid:'gRep',cols:['POS','NAME','RATING','<b>CHANGE</b>','','SEASON'],rows}); let card;
     if(p) card=trRepMan(d,p,S(p)); else if(rc) card=trRepCo(d,rc,R);
     else if(!R) card=a7Card(a7Head({name:'First report',sub:'In '+nx+' week'+(nx>1?'s':'')})+'<div class="laNone trNo">EVERY THREE WEEKS: WHO GOT BETTER, AND WHY</div>','tr');
     else { const B=sea?R.sby:R.by, tot=Object.values(B).reduce((a,v)=>a+v,0), C=d.roster.map(chg).filter(v=>v!=null), up=C.filter(v=>v>=0.05).length, dn=C.filter(v=>v<=-0.05).length, sm=C.length-up-dn, w=R.wk[R.wk.length-1], since=n=>n?'week '+n:'pre-season';
-      const L=[['Games',B.g||0,null]].concat(STAFF_ORDER.map(k=>{ const c=coachOf(d,k); return [c?mgEsc(surname(c.name)):'No coach',B[k]||0,k,c]; }),[[(B.m||0)<0?'Low moods':'Moods',B.m||0,null],['Age',B.a||0,null]]).sort((a,b)=>b[1]-a[1]), hi=Math.max(0.1,L[0][1]), lo=Math.min(0,L[L.length-1][1]), Z=-lo/(hi-lo)*100, z=v=>Math.abs(v)/(hi-lo)*100;
+      const L=[['Games',B.g||0,null]].concat(STAFF_ORDER.map(k=>{ const L=coachesOf(d,k), c=L[0]; return [c?'<u>'+mgEsc(surname(c.name))+'</u>'+(L.length>1?'<em>+'+(L.length-1)+'</em>':''):'No coach',B[k]||0,k,c]; }),[[(B.m||0)<0?'Low moods':'Moods',B.m||0,null],['Age',B.a||0,null]]).sort((a,b)=>b[1]-a[1]), hi=Math.max(0.1,L[0][1]), lo=Math.min(0,L[L.length-1][1]), Z=-lo/(hi-lo)*100, z=v=>Math.abs(v)/(hi-lo)*100;
       card=a7Card(a7Head({name:sea?'This season':(w?'Week '+w:'Pre-season')+' report',sub:'Since '+since(sea?R.w0:R.wk[R.wk.length-2]),big:trS(tot),bigC:trC(tot),bigL:'WHOLE SQUAD'})+'<div class="trDi">'+[[up,'up','up'],[sm,'same','sm'],[dn,'down','dn']].filter(x=>x[0]).map(([n,t,c])=>'<span class="'+c+'" style="flex:'+n+' 0 auto">'+n+' '+t+'</span>').join('')+'</div>'+a7Sec('WHERE IT CAME FROM')
         +'<div class="trFr">'+L.map(([n,v,k,c])=>{ const t=k&&c?'button':'div'; return '<'+t+(k&&c?' '+trD('rc',k):'')+'>'+(k?trPost(k):'<span></span>')+'<i'+(k&&!c?' class="dim"':'')+'>'+n+'</i><span class="trBa"><s style="left:'+(v<0?Z-z(v):Z).toFixed(1)+'%;width:'+Math.max(1,z(v)).toFixed(1)+'%;background:'+trC(v)+'"></s></span><b style="color:'+trC(v)+'">'+trS(v)+'</b></'+t+'>'; }).join('')+'</div>','tr'); }
     return laPanes(list,card,'a7Pg trPg'); }
@@ -28562,23 +28621,24 @@
     return a7Card(head+'<div class="trGr"><svg viewBox="0 0 254 42" role="img" aria-label="His rating, report by report"><polygon points="'+m7S(P)+' '+e[0].toFixed(1)+',42 '+P[0][0].toFixed(1)+',42" style="fill:'+gi+'"></polygon><polyline points="'+m7S(P)+'" style="stroke:'+gi+'"></polyline>'+P.map((q,i)=>'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(i===n-1?4:2.4)+'" style="fill:'+(i===n-1?'var(--acc)':gi)+'"></circle>').join('')+'<text x="0" y="'+(P[0][1]+4).toFixed(1)+'" class="a">'+m.h[0].toFixed(1)+'</text><text x="254" y="'+(e[1]+5).toFixed(1)+'" class="b">'+m.h[n-1].toFixed(1)+'</text></svg></div>'
       +(m.mv.length?m.mv.map(([k,a,b])=>'<div class="trMv">'+trPost(areaOf(k))+'<i>'+trSt(k)+'</i><span>'+a.toFixed(1)+' → <b style="color:'+sixCol(b)+'">'+b.toFixed(1)+'</b></span><strong style="color:'+trC(b-a)+'">'+trS(b-a)+'</strong></div>').join(''):'<div class="trMv no">Nothing moved this time</div>')
       +'<div class="a7Foot trF"><div class="trW4">'+why.map(([n,v,x])=>'<div data-xpl="'+xq(x)+'"><i>'+n+'</i>'+trA(v)+'</div>').join('')+'</div>'+go+'</div>','tr'); }
-  function trRepCo(d,c,R){ const H=(c.ad||[]).slice(-6), last=R.by[c.k]||0, mx=Math.max(0.2,...H.map(x=>Math.abs(x[1]))), i=STAFF_ORDER.indexOf(c.k), Z=o1Of(d,c);
-    const men=d.roster.map(p=>{ const m=R.m[p.id], e=Z.find(z=>z.pid===p.id), v=m&&m.ca?m.ca[i]:0; return {p,e,v,t:e?(e.pk?PERKS[e.pk].n+' '+(e.pw||0)+'/'+O1_WKS:trOn(e)):(m&&m.mv||[]).filter(z=>areaOf(z[0])===c.k&&z[2]>z[1]).map(z=>trSt(z[0])).join(', ')}; }).filter(z=>z.e||z.v>=0.05).sort((a,b)=>b.v-a.v);
-    return a7Card(trHead(c,{back:'<button class="tplBtn a7Back" '+trD('rc','')+' aria-label="back"><i class="hic" data-ic="back"></i></button>',s:' · '+c.r.toFixed(1),big:trS(last),bigC:trC(last),bigL:'THIS REPORT'})+a7Sec('WHAT HE’S ADDED',trS(c.at||0)+' THIS SEASON')+'<div class="trB6">'+(H.length?H.map(([w,v],j)=>'<span'+(j===H.length-1?' class="on"':'')+'><b>'+trS(v,'–')+'</b><s style="height:'+Math.max(2,Math.max(0,v)/mx*25).toFixed(0)+'px"></s><i>'+(w?'WK '+w:'PRE')+'</i></span>').join(''):'<em>His first report’s to come</em>')+'</div>'+a7Sec('HIS MEN')
+  function trRepCo(d,c,R){ const H=(c.ad||[]).slice(-6), S=coachesOf(d,c.k), last=R.cv?R.cv[c.id]||0:S[0]===c?R.by[c.k]||0:0, mx=Math.max(0.2,...H.map(x=>Math.abs(x[1]))), i=STAFF_ORDER.indexOf(c.k), Z=o1Of(d,c);
+    const men=d.roster.map(p=>{ const m=R.m[p.id], e=Z.find(z=>z.pid===p.id), v=!m?0:m.cv?m.cv[c.id]||0:m.ca&&S[0]===c?m.ca[i]:0; return {p,e,v,t:e?(e.pk?PERKS[e.pk].n+' '+(e.pw||0)+'/'+PK_WKS:trOn(e)):(m&&m.mv||[]).filter(z=>areaOf(z[0])===c.k&&z[2]>z[1]).map(z=>trSt(z[0])).join(', ')}; }).filter(z=>z.e||z.v>=0.05).sort((a,b)=>b.v-a.v);
+    return a7Card(trHead(c,{back:'<button class="tplBtn a7Back" '+trD('rc','')+' aria-label="back"><i class="hic" data-ic="back"></i></button>',s:' · '+c.r.toFixed(1),big:trS(last),bigC:trC(last),bigL:'THIS REPORT'})+(S.length>1?'<div class="trRc">'+S.map(y=>trCh(mgEsc(surname(y.name)),trD('rcc',y.id),y===c)).join('')+'</div>':'')+a7Sec('WHAT HE’S ADDED',trS(c.at||0)+' THIS SEASON')+'<div class="trB6">'+(H.length?H.map(([w,v],j)=>'<span'+(j===H.length-1?' class="on"':'')+'><b>'+trS(v,'–')+'</b><s style="height:'+Math.max(2,Math.max(0,v)/mx*25).toFixed(0)+'px"></s><i>'+(w?'WK '+w:'PRE')+'</i></span>').join(''):'<em>His first report’s to come</em>')+'</div>'+a7Sec('HIS MEN')
       +'<div class="a7Scr trGs">'+(men.length?men.map(z=>trMini(laPos(z.p),mgEsc(surname(z.p.name)),z.t,trS(z.v),trC(z.v),trD('man',z.p.id))).join(''):'<div class="laNone">NOBODY MOVED MUCH</div>')+'</div>','tr'); }
   const TR_TAB={Coaches:trCoaches,Hire:trHire,Plan:trPlan,'One on one':trSess,Report:trReport};
   // what a tap on it does (data-mg="tr": a, v)
   function trDo(d,a,v,say){ const U=trU(), n=v===''||v==null?null:+v;
-    if(a==='co'||a==='hf'||a==='rc'||a==='sea') U[a]=v||null; else if(a==='hi') U.hi=n; else if(a==='hire'){ curTab.train='Hire'; U.hf=v; U.hi=null; }
-    if(a==='hf'){ U.hi=null; fitForget('LA:train/'); } if(a==='sea') fitForget('LA:train/'); if(a==='rc') MGUI.sel=null;
+    if(a==='hf'||a==='rc'||a==='sea'||a==='of') U[a]=v||null; else if(a==='hi'||a==='co'||a==='rcc') U[a]=n; else if(a==='hire'){ curTab.train='Hire'; U.hf=v; U.hi=null; }
+    if(a==='full'){ curTab.train='Coaches'; const L=coachesOf(d,v); if(L.length) U.co=L[L.length-1].id; }   // (three already: to them, the lowest rated first)
+    if(a==='hf'){ U.hi=null; fitForget('LA:train/'); } if(a==='sea') fitForget('LA:train/'); if(a==='rc'){ MGUI.sel=null; U.rcc=null; } if(a==='of'){ U.spot=null; MGUI.sel=null; fitForget('LA:train/'); }
     if(a==='pre'&&PLAN_SET[v]){ d.plan=PLAN_SET[v].slice(); U.day=null; } if(a==='day') U.day=U.day===n?null:n;
     if(a==='set'&&PLAN_DAY[v]&&U.day!=null){ const K=planOf(d).slice(); K[U.day]=v; d.plan=K; }
-    if(a==='spot'){ U.spot=U.spot===v||!v?null:v; MGUI.sel=null; } if(a==='man'){ MGUI.sel=MGUI.sel===n?null:n; mgSide='sum'; U.spot=null; U.sure=null; }
+    if(a==='spot'){ U.spot=U.spot===n?null:n; MGUI.sel=null; } if(a==='man'){ MGUI.sel=MGUI.sel===n?null:n; mgSide='sum'; U.spot=null; U.sure=null; }
     if(a==='put'){ const err=o1Put(d,U.spot,n); if(err) say(err); else { U.spot=null; MGUI.sel=n; mgSide='sum'; } }
-    if(a==='off'){ o1Off(d,n); MGUI.sel=null; } if(a==='stat') o1Stat(d,MGUI.sel,v); if(a==='learn'){ o1Learn(d,n); U.sure=null; }
-    if(a==='stop'){ if(U.sure===n){ o1Stop(d,n); U.sure=null; } else U.sure=n; }
-    if(a==='give'){ const p=d.roster.find(q=>q.id===n); if(!o1For(d,n)){ const L=STAFF_ORDER.map(k=>coachOf(d,k)).filter(c=>c&&o1Can(c,p)&&o1Of(d,c).length<coSpots(c)).sort((x,y)=>o1Gain(d,y,p)[0]-o1Gain(d,x,p)[0]); if(!L.length){ MGUI.sel=null; curTab.train='One on one'; say('No spot open for him: take a man off, or find a better coach.'); return; } o1Put(d,L[0].k,n); }
-      curTab.train='One on one'; MGUI.sel=n; mgSide='sum'; U.spot=null; } }
+    if(a==='off'){ o1Off(d,n); MGUI.sel=null; } if(a==='stat') o1Stat(d,MGUI.sel,v); if(a==='learn'){ o1Learn(d,MGUI.sel,v); U.sure=null; }
+    if(a==='stop'){ const x=o1For(d,n); if(U.sure===n||!(x&&x.e.pw)){ o1Stop(d,n); U.sure=null; } else U.sure=n; }
+    if(a==='give'){ const p=d.roster.find(q=>q.id===n); if(!o1For(d,n)){ const L=o1Open(d,p); if(!L.length){ MGUI.sel=null; curTab.train='One on one'; say('No spot open for him: take a man off, or find a better coach.'); return; } o1Put(d,L[0].id,n); }
+      curTab.train='One on one'; MGUI.sel=n; mgSide='sum'; U.spot=null; U.of=null; } }
 
   // THE MOMENTS, over the club on a Monday: the training pitch, who's in it, the room's mood and four answers, each with
   // who it moves and which way; answered, how it went and by how much, then CONTINUE. (window.__momOff: none, for the tests)
@@ -29352,7 +29412,7 @@
     d.listed=d.listed||{}; d.offers=d.offers||[]; d.kn=d.kn||{}; for(const id in d.scouted||{}) d.kn[id]=Math.max(d.kn[id]||0,1); delete d.scouted; d.rec=d.rec||{};
     for(const c of d.staff||[]){ if(c.k==='tac') c.k='def'; coachMind(coachSpec(c)); }   // (the coaches as they are now: see THE STAFF)
     if(d.cand&&d.cand.list.some(c=>!COACH_AREA[c.k]||!c.up)) d.cand=null;   // (the first team's men to hire: no youth coach among them)
-    if(d.cand) d.cand.list.forEach(coachMind);   // (v367: a character each, and maybe a perk to teach)
+    if(d.cand) d.cand.list.forEach(coachMind);   // (v367: a character each; v368: and up to three perks to teach)
     d.story=d.story||{vet:2,kid:2}; if(lvOf(d,'market')) d.story.phone=2;   // (on the phone already: no call to come)
     for(const p of d.roster||[]){ if(p.fo==='phy') p.fo='fit'; else if(p.fo==='men') p.fo=null; } d.youth=d.youth||[]; d.news=d.news||[]; d.tx=d.tx||[]; d.ledger=d.ledger||[];
     if(!MG_DAY[d.wday]) d.wday='mon'; d.wkN=d.wkN||0; d.weeks=d.weeks||0; d.tm=d.tm??MOR0; mgCaptains(d);
@@ -29563,8 +29623,7 @@
         say(err||['Scouted.','Scouted: his rating, and the league he could reach.','A closer look: his potential, roughly, and his character.','A full report: his potential within six, and more of him.'][k]||'Scouted.',err?'var(--bad)':'var(--good)'); break; }
       case 'csel': MGUI.csel=MGUI.csel===+ds.cid?null:+ds.cid; break;
       case 'canew': { const err=staffAnew(d,!!ds.y); say(err||'New men to see.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.csel=null; break; }   // (v265: new men now, for a fee)
-      case 'chire': { const c=staffCands(d).find(x=>x.id===+ds.cid), old=c&&coachOf(d,c.k), go=()=>{ const err=mgHireCoach(d,+ds.cid); say(err||'He starts on Monday.',err?'var(--bad)':'var(--good)'); if(!err&&curBldg==='train'){ curTab.train='Coaches'; trU().co=c.k; } };
-        if(old&&!ds.sure){ showConfirm('Replace '+old.name+' with '+c.name+'? Letting him go costs '+money(old.wage*4)+'.'+(o1Of(d,old).length?' His one on ones end.':''),()=>{ go(); mgSave(d); mgRerender(); },{yes:'Replace him'}); break; } go(); break; }   // (v367: a post that's held asks first)
+      case 'chire': { const c=staffCands(d).find(x=>x.id===+ds.cid), err=mgHireCoach(d,+ds.cid); say(err||'He starts on Monday.',err?'var(--bad)':'var(--good)'); if(!err&&c&&curBldg==='train'){ curTab.train='Coaches'; trU().co=c.id; } break; }   // (v368: beside the ones you have, up to three; v367 replaced)
       case 'cfire': { const c=(d.staff||[]).find(x=>x.id===+ds.cid), go=()=>{ const err=mgReleaseCoach(d,+ds.cid); say(err||'He has gone.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.csel=null; };
         if(c&&c.k!=='youth'&&!ds.sure){ showConfirm('Let '+c.name+' go? It costs '+money(c.wage*4)+', four weeks of his wage.'+(o1Of(d,c).length?' His one on ones end.':''),()=>{ go(); mgSave(d); mgRerender(); },{yes:'Let him go'}); break; } go(); break; }
       case 'tr': trDo(d,ds.a,ds.v,say); break;   // (v367: TRAINING's pages)
