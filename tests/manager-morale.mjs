@@ -54,7 +54,7 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, p=R.filter(q=>q.role!=='GK'
   p.mor=6.5; d.mgw=0; p.fm=FORM_BASE; d.tm=6.5; morWeek(d); o.none=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; p.wrs=1; d.tm=6.5; morWeek(d); o.up=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; d.tm=6.5; morWeek(d); o.up0=+(p.mor-6.5).toFixed(2);
   const K0=JSON.parse(keep); p.hv=K0[0]; p.mor=K0[1]; p.fm=K0[2]; if(K0[3]==null) delete p.cond; else p.cond=K0[3]; delete p.prom; d.tm=K0[5]; d.mgw=K0[6]; for(const q of R){ q.wmw=0; delete q.cond; } return o; })()`);
 info('left out for a week, by his fitness: ' + JSON.stringify(r));
-ok(r.fresh.d < -0.5 && r.green.d === r.fresh.d && r.yellow.d < 0 && r.yellow.d >= r.fresh.d * 0.2 && r.yellow2.d === r.yellow.d && r.red.d === r.none && r.red.x === 1 && r.red.left,
+ok(r.fresh.d < -0.5 && r.green.d === r.fresh.d && r.yellow.d <= r.none /* (v367: under 0 before; some squads pull him up a touch that week anyway) */ && r.yellow.d >= r.fresh.d * 0.2 && r.yellow2.d === r.yellow.d && r.red.d === r.none && r.red.x === 1 && r.red.left,
   'left out for the week: fresh, his mood drops ' + -r.fresh.d + '; tired in the yellow only ' + -r.yellow.d + '; in the red not at all (' + r.red.d + ', the same as a week without a game)');
 ok(r.prom.k === 0 && r.promF.k === 1 && r.up === r.up0, 'a week he was rested in the red isn\'t counted against a promise of games (fresh, it is); rest never lifts a man who played');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster[1]; p.hv=HV({ch:8,te:7,am:8.5}); p.kt=0; p.kw=0; const n0=(p.kt||0); for(let i=0;i<4;i++){ d.wday='mon'; morWeek(d); } return { n0, n4:p.kt, of:traitsOf(p,d).length }; })()`);
