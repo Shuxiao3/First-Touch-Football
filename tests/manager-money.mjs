@@ -100,19 +100,20 @@ await page.click('#chCampus [data-bldg="stadium"]'); await page.waitForSelector(
 await page.waitForTimeout(150);
 // (v353, layout A: a place a row -- the boards, the shirt, the stands, the ground's name -- its deal or offers in the card beside)
 const spCard = async key => { const row = await page.$(`#bpBody .laRow[data-k="spSel"][data-v="${key}"]`); if(!row) return null; await row.click(); await page.waitForTimeout(120);
-  return page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? { terms: [...C.querySelectorAll('.laBox.terms b')].map(e => e.textContent), offs: C.querySelectorAll('.laOff').length, acts: [...C.querySelectorAll('.laActs .laBtn')].map(e => e.textContent).join(' / ') } : null; }); };
+  return page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? { terms: [...C.querySelectorAll('.spNow,.spOf')].map(e => e.dataset.xpl), said: [...C.querySelectorAll('.spNow .spL,.spOf .spL')].map(e => e.textContent), offs: C.querySelectorAll('.spOf').length,   // (v366: the terms in full on a hold)
+    acts: [...C.querySelectorAll('.laActs .laBtn')].map(e => e.textContent).join(' / ') } : null; }); };
 const kitC = await spCard('kit'), grC = await spCard('ground');
 const deals = [kitC && kitC.terms[0] || '', grC && grC.terms[0] || ''];
-const boards = await page.$$eval('#bpBody .laRow[data-k="spSel"][data-v^="free"] .laSp', ns => ns.map(n => n.textContent));   /* (v349: the places on them, two to a board) */   // (v264: the bare boards among what's OPEN)
+const boards = await page.$$eval('#bpBody .laRow[data-k="spSel"][data-v^="free"] .spN', ns => ns.map(n => n.textContent));   /* (v349: the places on them, two to a board) */   // (v264: the bare boards among what's OPEN)
 const putUp = await page.$('#bpBody [data-stad="board"]');
 await K(`(()=>{ const d=CAREER.data, S=stadOf(d); delete S.deals.N; d.tier=2; const bonused=k=>{ for(let i=0;i<200;i++){ const o=spOfferFor(d,k,new Set()); if(o&&o.m) return o; } }; d.spOff=[bonused('N'), bonused('kit')]; d.tier=1; mgSave(d); return 1; })()`);   // (two from town firms: a smaller one, now and then, has no bonus)
 await page.click('#bldgPanel .bpTab:text-is("Sponsors")'); await page.waitForTimeout(150);
 const offC = [await spCard('N'), await spCard('kit')];   // (v353: an open place's offers on its card; a taken one's rival under its deal)
 const offers = offC.map(c => c && c.offs === 1 ? c.terms[c.terms.length - 1] + ' | ' + c.acts : '');
 info('the Sponsors tab: ' + JSON.stringify({ deals, boards, offers }));
-ok(/ · bonus top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)$/.test(deals[0]) && / · bonus 75% full \+\$2\.4K · now 70% full$/.test(deals[1]) && boards.length > 0 && boards.every(t => t === 'FREE' || /OFFER/.test(t)) && !putUp,
-  'the Sponsors tab (v353: a place a row, its deal on its card): each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards a row each (' + boards.length + ', FREE) with no buying');
-ok(offers.length === 2 && offers.every(t => /^\$[\d.]+K a week, and a bonus at the season’s end · bonus .+ \| TAKE .+ \/ NOT NOW$/.test(t)), 'the offers on the places they\'re for, each with its terms (v304) and its bonus, TAKE or NOT NOW ("' + offers[0] + '")');
+ok(/At the season’s end: .*top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\.8K · now \d+(st|nd|rd|th)\.$/.test(deals[0]) && /At the season’s end: .*75% full \+\$2\.4K · now 70% full\.$/.test(deals[1]) && kitC.said.length === 1 && boards.length > 0 && boards.every(t => t === 'Empty') && !putUp,
+  'the Sponsors tab (v366: a place a row, its deal on its card, NOW): what it pays (' + kitC.said[0] + '), on a hold each deal\'s bonus and where you stand ("' + deals[0] + '"), the bare boards a row each (' + boards.length + ', Empty) with no buying');
+ok(offers.length === 2 && offers.every(t => /At the season’s end: .+\. \| .*(TAKE|SWITCH).+ \/ NOT NOW$/.test(t)), 'the offers on the places they\'re for, each with its terms (v304) and its bonus on a hold, TAKE (or SWITCH, a taken one) or NOT NOW ("' + offers[0] + '")');
 // --- (v305) a deal's length, its end, a rival for a taken place, ending one early ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), out={}, ph=d.phase, md=d.md, se=d.season, wk0=d.weeks, lvc=d.lv.club, bud=d.budget, deals=S.deals, ads=S.ads.slice();
   const o=spOfferFor(d,'kit',new Set()), w1=o.n1.wk; spLenSet(o,0.5); const a=[o.yrs,o.wk,o.t.k]; spLenSet(o,4); const b=[o.yrs,o.wk]; spLenSet(o,9); const c=o.yrs; spLenSet(o,1); out.len={w1, a, b, c, one:o.wk};
@@ -154,14 +155,14 @@ ok(r.half.kit && r.half.ground && r.half.paid === 2000 && r.half.news.some(t => 
 await K(`(()=>{ const d=CAREER.data; d.spOff=[]; for(let i=0;i<7;i++){ const o=spOfferFor(d,['kit','board'][i%2],new Set()); o.id=500+i; d.spOff.push(o); } mgSave(d); mgRerender(); return 1; })()`);
 await page.waitForTimeout(200);
 await page.click('#bpBody .laRow[data-k="spSel"][data-v="kit"]'); await page.waitForTimeout(150);
-const kitOffs = await page.$$eval('#bpBody .laR .laOff', ns => ns.map(n => n.dataset.v).join());
-await page.click('#bpBody .laR .laOff[data-v="500"]'); await page.waitForTimeout(120);
-const len0 = await page.$eval('#bpBody .laR .laLen b', n => n.textContent);
-await page.click('#bpBody .laR .laLen [data-stad="splen"][data-id="500"][data-dir="1"]'); await page.waitForTimeout(150);
-const len1 = await page.$eval('#bpBody .laR .laLen', n => n.textContent);
+const kitOffs = await page.$$eval('#bpBody .laR .spOf', ns => ns.map(n => n.dataset.v).join());
+await page.evaluate(() => document.querySelector('#bpBody .laR .spOf[data-v="500"] .spH').click()); await page.waitForTimeout(120);
+const lenOf = () => page.$eval('#bpBody .laR .spOf.on', n => n.dataset.v + ' ' + n.querySelector('.spLn > b').textContent + ' | ' + n.querySelector('.spL').textContent), len0 = await lenOf();
+await page.evaluate(() => document.querySelector('#bpBody .laR .spLn [data-stad="splen"][data-id="500"][data-dir="1"]').click()); await page.waitForTimeout(150);
+const len1 = await lenOf(), wksOf = s => +s.match(/(\d+) wks?$/)[1];
 info('the offers: ' + JSON.stringify({ kitOffs, len0, len1 }));
-ok(kitOffs === '500,502,504,506' && len1.indexOf(len0) < 0 && /^LENGTH−.+\+TO \S+/.test(len1),
-  'the shirt\'s card: its four offers a row each (' + kitOffs + '); an offer\'s LENGTH − + (' + len0 + ' to "' + len1 + '")');
+ok(kitOffs === '500,502,504,506' && len0.startsWith('500 ') && len1.startsWith('500 ') && len1 !== len0 && wksOf(len1) > wksOf(len0),
+  'the shirt\'s card: its four offers a row each (' + kitOffs + '), the one tapped with its LENGTH − + (' + len0 + ' to ' + len1 + ')');
 await page.click('#bpBody .laRow[data-k="spSel"][data-v="ground"]'); await page.waitForTimeout(150);
 const endB = await page.$eval('#bpBody .laR .laActs [data-stad="spend"]', n => [n.textContent, n.dataset.xpl || '']);
 await page.click('#bpBody .laR .laActs [data-stad="spend"]'); await page.waitForTimeout(150);
@@ -169,8 +170,8 @@ const pay = await page.$eval('#bpBody .laR .laActs [data-stad="spendgo"]', n => 
 await page.click('#bpBody .laR .laActs [data-stad="spendgo"]'); await page.waitForTimeout(150);
 const gone = await K('!stadOf(CAREER.data).deals.ground'), endNow = await page.$('#bpBody .laR .laActs [data-stad="spend"]');
 info('END: ' + JSON.stringify({ endB, pay, gone }));
-ok(/^END EARLY · \$[\d.]+K?$/.test(endB[0]) && /^Ending it early costs \$[\d,]+: 40% of its \$[\d.]+K? fee for each of the \d+ league weeks? left\.$/.test(endB[1]) && pay === endB[0].replace('END EARLY · ', 'PAY ') && gone && !endNow,
-  'a deal\'s card: END EARLY, and why a hold on it ("' + endB[1] + '"); then PAY to be sure (' + pay + '), and the deal is gone');
+ok(/^END IT · PAY \$[\d.]+K?$/.test(endB[0]) && /^Ending .+’s deal early costs \$[\d,]+: 40% of its \$[\d.]+K? fee for each of the \d+ league weeks? left\.$/.test(endB[1]) && pay === endB[0].replace('END IT · ', '') && gone && !endNow,
+  'a deal\'s card: END IT and its price, and why a hold on it ("' + endB[1] + '"); then PAY to be sure (' + pay + '), and the deal is gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books
 r = await K(`(()=>{ const d=CAREER.data; d.review={season:d.season,tier:d.tier,pos:4,result:'STAYED UP',prize:1000,grew:[],expired:[],retired:[],youthOut:[],moves:{1:{table:d.div[1],up:[],down:[]},2:{table:d.div[2],up:[],down:[]},3:{table:d.div[3],up:[],down:[]},4:{table:d.div[4],up:[],down:[]}},

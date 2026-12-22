@@ -63,8 +63,8 @@ ok(/^STAMINA \+/.test(tip.h) && tip.r.length >= 2 && Math.abs(sum - parseFloat(t
 await K('holdTipHide()');
 
 await K(`(()=>{ curTab.squad='Mood'; openBuilding('squad'); MGUI.sel=${JSON.stringify(pid)}; mgSide='rate'; paintBuilding(); return 1; })()`); await page.waitForTimeout(120); await shot('5-squad');
-const sq = await page.$$eval('#bpBody .sixC', L => L.map(e => (e.querySelector('.bst') || {}).textContent || ''));
-ok(sq.length === 6 && sq.every((t, i) => t === webWant[i]), 'the Squad page\'s ratings: on the same six ' + JSON.stringify(sq));
+const sq = await page.$$eval('#bpBody .laFull .laBlkH', L => L.map(e => (e.querySelector('.bst') || {}).textContent || ''));
+ok(sq.length === 6 && sq.every((t, i) => t === webWant[i]), 'the Squad page\'s card in full: on the same six ' + JSON.stringify(sq));
 
 // --- down as well as up, and where he plays --------------------------------------------------------------------------------------------------
 await mood(4, 3.4, [-.5, -.4, -.5, 0]);

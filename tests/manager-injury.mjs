@@ -170,14 +170,15 @@ const sel = await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.len
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v353, layout A: MOOD first, OUT 2W under his name; v171-v352 the Contracts' rows, which have no mark in layout A)
 const hp = await K('CAREER.data.roster.find(p=>p.name===HURTNAME).id');
-const row = await page.$$eval('#bpBody .laRows .laRow .laNm em.bad', ns => ns.map(n => n.textContent)), rowHis = await page.$$eval(`#bpBody .laRows .laRow[data-pid="${hp}"] .laNm em.bad`, ns => ns.map(n => n.textContent).join());
-await page.click(`#bpBody .laRows .laRow[data-pid="${hp}"]`); await page.waitForTimeout(150);   // (him in short: START HIM greyed, why a tap on it)
-const start = await page.evaluate(() => { const b = document.querySelector('#bpBody .laR .laCard .laActs [data-mg="lastart"]'); return b ? (b.disabled ? 'off:' : 'on:') + (b.dataset.xpl || '') : ''; });
-await page.click('#bpBody .laR .laHd[data-mside="mind"]'); await page.waitForTimeout(150);   // (a tap on its head: his card in full -- v252-v352 his well, .sqMan)
-const card = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
-info('marked: ' + JSON.stringify({ warn, tok, sel, row, rowHis, start, card: card.split('\n').find(l => /INJURED/.test(l)) }));
-ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis === row[0] && start === 'off:He’s injured.' && /INJURED · a strain · 2 weeks/.test(card),
-  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), him in short (START HIM greyed: "' + start.replace(/^off:/, '') + '"), his card in full');
+const row = await page.$$eval('#bpBody .laRows .laRow .laNm em.bad', ns => ns.map(n => n.textContent).filter(t => /^OUT/.test(t))), rowHis = await page.$$eval(`#bpBody .laRows .laRow[data-pid="${hp}"] .laNm em.bad`, ns => ns.map(n => n.textContent).join());
+await page.click(`#bpBody .laRows .laRow[data-pid="${hp}"]`); await page.waitForTimeout(150);   // (v366: him in short, his time off: a week at home not for a man who's hurt)
+await page.click('#bpBody .laR [data-k="sqSub"][data-v="off"]'); await page.waitForTimeout(100);
+const start = await page.evaluate(() => { const b = document.querySelector('#bpBody .m7O[data-v="home"]'); return b ? (b.disabled ? 'off:' : 'on:') + (b.dataset.xpl || '') : ''; });
+await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);   // (his name: his card in full)
+const hurtBox = await page.$$eval('#bpBody .laFull .laBox', L => { const e = L.find(x => /INJURED/.test(x.textContent)); return e ? e.textContent + '|' + (e.dataset.xpl || '') : ''; });
+info('marked: ' + JSON.stringify({ warn, tok, sel, row, rowHis, start, card: hurtBox }));
+ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis === row[0] && start === 'off:He’s injured: he’s off already.' && /^INJURED2 weeks\|A strain\.$/.test(hurtBox),
+  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), a week at home not for him ("' + start.replace(/^off:/, '') + '"), and on his card in full how long, and what it is held (' + hurtBox + ')');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

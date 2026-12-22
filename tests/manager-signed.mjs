@@ -97,9 +97,9 @@ await outside();
 ok(!(await isOn()), 'a tap outside the card closes it too');
 
 // --- A NEW DEAL, FROM HIS CARD ------------------------------------------------------------------------------------------------------
-const rn = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan&&q.role!=='GK'&&q.id!==${fa.id}&&q.id!==${tr.id}); p.cAsk=true; const w0=p.wage, u0=p.until; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; mgSide='deal'; paintBuilding(); return { id:p.id, name:p.name, w0:money(w0)+'/wk, to season '+(u0||d.season) }; })()`);
+const rn = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan&&q.role!=='GK'&&q.id!==${fa.id}&&q.id!==${tr.id}); p.cAsk=true; const w0=p.wage, u0=p.until; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; MGUI.sqMode='deal'; paintBuilding(); return { id:p.id, name:p.name, w0:money(w0)+'/wk, to season '+(u0||d.season) }; })()`);
 await page.waitForTimeout(200);
-await page.tap('#bpBody [data-mg="renew"]'); await page.waitForTimeout(300);
+await page.tap('#bpBody .laActs [data-mg="renew"]'); await page.waitForTimeout(300);
 v = await view();
 const now = await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${rn.id}); return money(p.wage)+'/wk, to season '+p.until; })()`);
 ok(v.on && v.title === 'A NEW DEAL' && v.name.endsWith(rn.name) && v.facts.WAS === rn.w0 && v.facts.NOW === now, 'a new deal from his card: A NEW DEAL, his wage before and after ("' + v.facts.WAS + '" to "' + v.facts.NOW + '")');
@@ -134,7 +134,7 @@ const fb = await K(`(()=>{ const d=CAREER.data, p=d.world.free.find(q=>!mgWontCo
 await page.waitForTimeout(200);
 await page.tap('#bpBody [data-mg="signfree"]'); await page.waitForTimeout(300);
 await page.tap('#signModal [data-sg="see"]'); await page.waitForTimeout(300);
-const see = await K(`({ on:document.getElementById('signModal').classList.contains('on'), bld:curBldg, tab:curTab.squad, sel:MGUI.sel, panel:document.getElementById('bldgPanel').classList.contains('show'), card:(document.querySelector('#bpBody .mgCardName')||{}).textContent||'' })`);
+const see = await K(`({ on:document.getElementById('signModal').classList.contains('on'), bld:curBldg, tab:curTab.squad, sel:MGUI.sel, panel:document.getElementById('bldgPanel').classList.contains('show'), card:(document.querySelector('#bpBody .laFN b')||{}).textContent||'' })`);
 ok(!see.on && see.panel && see.bld === 'squad' && see.tab === 'Contracts' && see.sel === fb.id && see.card.includes(fb.name), 'SEE HIM IN THE SQUAD: the Squad\'s Contracts (v274; Finances\' v263-v273), his card ("' + see.card + '")');
 
 process.exitCode = rep.finish();

@@ -61,10 +61,10 @@ ok(/^Division 2 plays only the league: the Coco Cup comes with Division 1\. · N
 const pNo = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'); window.KEEP=[p.rn,p.rs,p.fm]; delete p.rn; delete p.fm; curTab.squad='Contracts'; openBuilding('squad'); return p.id; })()`);
 await page.waitForTimeout(150);
 await page.click(`#bpBody .laRow[data-pid="${pNo}"]`); await page.waitForTimeout(120);
-await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(120);
-r = await page.evaluate(() => ({ side: (document.querySelector('#bpBody .mgCard .mgSideT.on') || {}).textContent || '', t: [...document.querySelectorAll('#bpBody .mgCard .mgFact')].map(e => e.textContent).find(x => /RATING/.test(x)) }));
+await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(120);
+r = await page.evaluate(() => ({ t: [...document.querySelectorAll('#bpBody .laFull .laHist tr.now td')].map(e => e.textContent).join(' ') }));
 await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${pNo}); hideBldg(); [p.rn,p.rs,p.fm]=KEEP; return 1; })()`);
-ok(r.side === 'RATINGS' && /RATING · FORM\s*none yet$/.test(r.t), 'a man with no games, his card from the Squad\'s Contracts: "' + r.t + '"');
+ok(/ —$/.test(r.t), 'a man with no games, his card from the Squad\'s Contracts: "' + r.t + '"');
 
 // --- EVERY MATCH BUTTON SAYS WHAT IT IS ---------------------------------------------------------------------------------------
 await K(`(()=>{ hubToMenu(); return 1; })()`); await page.waitForTimeout(200);

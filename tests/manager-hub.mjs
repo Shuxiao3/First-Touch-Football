@@ -56,17 +56,17 @@ ok(r.lv === 2 && r.s.chips === 'LEVEL 2 OF 4 · NEEDS CLUBHOUSE' && r.s.nodes.jo
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.s.nodes.join(', ') + ', the clubhouse on the way (' + r.s.go + ')');
 R = await rail();
 ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === '', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse\'s button still plain (v262)');
-r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v353, layout A: the Clubhouse's BUILDING tab, its levels a row each, the next one picked: what it opens, and UPGRADE)
+r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v366, the A7 page: the Clubhouse's BUILDING tab, its levels down a line, the next one picked: its cost against what you have, what it opens, UPGRADE)
   const card=()=>B.querySelector('.laR .laCard'), btn=()=>{ const e=card()&&card().querySelector('.laActs [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; }, tx=s=>((card()&&card().querySelector(s))||{}).textContent||'';
-  const rows=[...card().querySelectorAll('.laOpens .laOpen')].map(e=>e.querySelector('span').textContent+(e.querySelector('em')?' NEW':'')+':'+e.querySelector('b').textContent).join(' / ');
-  const head=tx('.laWho > b')+' · '+tx('.laWho > i')+' · '+tx('.laOpens .laLbl'), lit=[...B.querySelectorAll('.laRows .laRow.on')].map(e=>e.dataset.mg+':'+e.dataset.k).join(), mx=CLUB_LV.length-1;
-  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=btn(); d.budget=100000; paintBuilding(); const short=btn(), why=((card()&&card().querySelector('[data-mg="up"]'))||{dataset:{}}).dataset.xpl||'', big=tx('.laBig > b')+' · '+tx('.laBig > i');
+  const rows=[...card().querySelectorAll('.bdO > div')].map(e=>e.querySelector('b').textContent+(e.querySelector('span > i')?':'+e.querySelector('span > i').textContent:'')).join(' / ');
+  const head=tx('.bdH'), lit=[...B.querySelectorAll('.bdL .bdR.on')].map(e=>e.dataset.mg+':'+e.dataset.k).join(), box=()=>[...card().querySelectorAll('.laBox')].map(e=>e.querySelector('i').textContent+' '+e.querySelector('b').textContent).join(' | ');
+  const b0=d.budget; d.budget=1e7; paintBuilding(); const up=btn(); d.budget=100000; paintBuilding(); const short=btn(), why=((card()&&card().querySelector('[data-mg="up"]'))||{dataset:{}}).dataset.xpl||'', big=box();
   const others=[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"]')].filter(e=>e.dataset.b!=='club').length, tab=(document.querySelector('#bldgPanel .bpTab.on')||{}).textContent||''; d.budget=b0; hideBldg();
-  return { tab, lit, head, mx, up, short, why, big, rows, others }; })()`);   // (v263-v352: the clubhouse a town hall, its well LEVEL 3 WOULD UNLOCK -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
+  return { tab, lit, head, up, short, why, big, rows, others }; })()`);   // (v263-v352: the clubhouse a town hall, its well LEVEL 3 WOULD UNLOCK -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
 info('the clubhouse: ' + JSON.stringify(r));
-ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'THE CLUBHOUSE · level 3 of ' + r.mx + ' · OPENS' && /ACADEMY NEW:LEVEL 1/.test(r.rows) && /DECORATIONS NEW/.test(r.rows)
-   && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && /^\$2M · BANK \$/.test(r.big) && !r.others,
-  'the clubhouse at the cabin, its BUILDING tab (v353, layout A): level 3 picked, what it opens on its card (' + r.rows + '), UPGRADE and its price ($2M, the bank under it: ' + r.big + '), not to be tapped while it\'s more than you have; no other building\'s upgrade on it');
+ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'The clubhouse' && /Academy/.test(r.rows) && /Decorations/.test(r.rows)
+   && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.big === 'COST $2M | YOU HAVE $100K' && !r.others,
+  'the clubhouse at the cabin, its BUILDING tab (v366): level 3 picked, what it opens on its card (' + r.rows + '), what it costs against what you have (' + r.big + '), UPGRADE not to be tapped while it\'s more than that; no other building\'s upgrade on it');
 
 // --- WHAT'S WAITING ON YOU -----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).find(k=>k.tier===d.tier), xi=mgStarters(d);

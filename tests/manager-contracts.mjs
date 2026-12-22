@@ -89,48 +89,47 @@ ok(r.insult.sulk && r.insult.mor === -1 && !r.insult.asking && r.insult.cNot ===
   'far under (70% of his ask, while he was asking): an insult -- he stops asking (for eight weeks), no talk of terms for four (' + r.insult.again + '); his ask in full still signs him');
 
 // --- ON HIS CARD: OR OFFER − / +, OFFER, MEET IT ------------------------------------------------------------------------------
-// (v353, layout A: the Squad's Contracts, his row tapped -- him in short: NOW, WANTS, RENEW, OFFER LESS, CUT; OFFER LESS his
-// card's deal side, the wage in its NEW DEAL row to step down; its back, him in short again)
-const short = () => page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? { boxes: [...C.querySelectorAll('.laBox')].map(e => (e.querySelector('i') || {}).textContent + '=' + ((e.querySelector('b') || e.querySelector('.laYrs b') || {}).textContent || '')).join(','),
-  btns: [...C.querySelectorAll('.laActs .laBtn')].map(e => e.textContent + (e.disabled ? '#' : '')).join(','), tag: (C.querySelector('.laLine .laTag') || {}).textContent || '', less: (C.querySelector('.laActs [data-mside="deal"]') || { dataset: {} }).dataset.xpl || '' } : null; });
+// (v366: the Squad's Contracts, his row tapped -- him in short: NOW, WANTS, TIME LEFT, VALUE, POTENTIAL, MOOD; RENEW, CUT, LIST;
+// RENEW, on the same card a wage and a length to step, and OFFER; his answer there too; CANCEL, him in short again)
+const short = () => page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return C ? { boxes: [...C.querySelectorAll('.laBox')].map(e => (e.querySelector('i') || {}).textContent + '=' + (e.querySelector('b') || {}).textContent).join(','),
+  steps: [...C.querySelectorAll('.m7St')].map(e => e.querySelector('b').textContent + '=' + e.querySelector('strong').textContent + [...e.querySelectorAll('button')].map(b => b.disabled ? '#' : '.').join('')).join(','),
+  btns: [...C.querySelectorAll('.laActs .laBtn')].map(e => e.textContent + (e.disabled ? '#' : '')).join(','), tag: (C.querySelector('.laLine .laTag') || {}).textContent || '', no: (C.querySelector('.laActs .laBtn[disabled]') || { dataset: {} }).dataset.xpl || '' } : null; });
 const card = async pid => { await K(`(()=>{ pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.offer=null; MGUI.msg=''; paintBuilding(); return 1; })()`); await page.waitForTimeout(150);
-  await click(`#bpBody .laRow[data-pid="${pid}"]`); const s = await short(); await click('#bpBody .laR .laActs [data-mside="deal"]'); return s; };   // (his row, then OFFER LESS: his card's deal side)
-const cardTxt = () => page.textContent('#bpBody .mgPaneR');
+  await click(`#bpBody .laRow[data-pid="${pid}"]`); const s = await short(); await click('#bpBody .laR .laActs [data-k="sqMode"][data-v="deal"]'); return s; };   // (his row, then RENEW)
 const ids = await K(`(()=>{ const d=CAREER.data, R=d.roster.filter(q=>q.role!=='GK'&&!q.loan); PLAIN(R[4],{age:20}); PLAIN(R[5],{age:27,goals:19}); PLAIN(R[6],{age:27}); return [R[4].id,R[5].id,R[6].id]; })()`);
-const dealBtn = () => page.$eval('#bpBody .mgCard [data-mg="renew"], #bpBody .mgCard [data-mg="offer"], #bpBody .mgCard [data-mg="meetc"]', b => b.textContent.trim()).catch(() => '');
-const s0 = await card(ids[0]);
-let t0 = await cardTxt(); const b0 = await dealBtn();
-const askY = await K(`mgRenewWage(CAREER.data, CAREER.data.roster.find(p=>p.id===${ids[0]}))`), askYs = '$' + askY.toLocaleString('en-US'), leftY = await K(`mgLeft(CAREER.data, CAREER.data.roster.find(p=>p.id===${ids[0]}))`);
-info('him in short: ' + JSON.stringify(s0));
-ok(s0 && s0.boxes === 'NOW=$100/wk,WANTS=' + askYs + '/wk,LENGTH=2 YRS,ENDS IN=' + leftY + (leftY > 1 ? ' YRS' : ' YR') && s0.btns === 'RENEW · ' + askYs + ',OFFER LESS,CUT',
-  'his row tapped, him in short (v353): NOW $100/wk, WANTS ' + askYs + '/wk, the length and when his deal ends; RENEW · ' + askYs + ', OFFER LESS, CUT');
+const us = n => '$' + n.toLocaleString('en-US');
+const s0 = await card(ids[0]), a0 = await short();
+const askY = await K(`mgRenewWage(CAREER.data, CAREER.data.roster.find(p=>p.id===${ids[0]}))`), leftY = await K(`m7Left(CAREER.data, CAREER.data.roster.find(p=>p.id===${ids[0]}))[0]`), valY = await K(`money(mgValue(CAREER.data, CAREER.data.roster.find(p=>p.id===${ids[0]})))`);
+info('him in short: ' + JSON.stringify(s0) + ', renewing: ' + JSON.stringify(a0));
+ok(s0 && s0.boxes.startsWith('NOW=$100/wk,WANTS=' + us(askY) + '/wk,TIME LEFT=' + leftY + ',VALUE=' + valY + ',POTENTIAL=') && /^RENEW,CUT,LIST#?$/.test(s0.btns) && !s0.steps,
+  'his row tapped, him in short (v366): NOW $100/wk, WANTS ' + us(askY) + '/wk, ' + leftY + ' left, his value, potential and mood; ' + s0.btns);
 await click('#bpBody [data-mg="ofr"][data-dir="-1"]');
-const stepped = await K(`MGUI.offer&&MGUI.offer.w`), b1 = await dealBtn();
-await click('#bpBody [data-mg="offer"]');
+const stepped = await K(`MGUI.offer&&MGUI.offer.w`), a1 = await short();
+await click('#bpBody [data-mg="yrs"][data-dir="1"]'); const yrs = (await short()).steps.split(',LENGTH')[1]; await click('#bpBody [data-mg="yrs"][data-dir="-1"]');
+await click('#bpBody .laActs [data-mg="offer"]');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===${ids[0]}); return { wage:p.wage, msg:MGUI.msg, until:p.until-d.season }; })()`);
-ok(/NEW DEAL/.test(t0) && t0.includes(askYs + '/wk') && b0 === 'AGREE' && b1 === 'OFFER' && stepped < askY && r.wage === stepped && /signs for/.test(r.msg),
-  'OFFER LESS, his card\'s deal side: the wage in his NEW DEAL row at his ask (' + askYs + ', AGREE); − takes it down ($' + stepped + ') and it\'s OFFER; a lad of 20 signs for it ("' + r.msg + '")');
+ok(a0.steps.startsWith('WAGE A WEEK=' + us(askY) + '.#,LENGTH=2 years') && a0.btns === 'OFFER,CANCEL' && a1.steps.startsWith('WAGE A WEEK=' + us(stepped) + '..') && yrs.startsWith('=3 years') && stepped < askY && r.wage === stepped && /signs for/.test(r.msg),
+  'RENEW: the wage at his ask (' + us(askY) + ', no more than that) and two years; − takes it down (' + us(stepped) + '), + a year on it; OFFER, and a lad of 20 signs for it ("' + r.msg + '")');
 await card(ids[1]);
-await click('#bpBody [data-mg="ofr"][data-dir="-1"]'); await click('#bpBody [data-mg="offer"]');
-const t1 = await cardTxt(); const msg1 = await K('MGUI.msg');
-const hasMeet = !!(await page.$('#bpBody .mgCard [data-mg="meetc"]'));
-await click('#bpBody .mgPaneR [data-mg="sqback"]');
-const s1 = await short(), cnt = await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${ids[1]}); return p.cTalk?p.cTalk.cnt:0; })()`);
+await click('#bpBody [data-mg="ofr"][data-dir="-1"]'); await click('#bpBody .laActs [data-mg="offer"]');
+const msg1 = await K('MGUI.msg'), cnt = await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${ids[1]}); return p.cTalk?p.cTalk.cnt:0; })()`);
+const s1 = await short();
 await click('#bpBody .laR .laActs [data-mg="meetc"]');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===${ids[1]}); return { wage:p.wage, ask:mgRenewWage(d,p), msg:MGUI.msg, talk:!!p.cTalk }; })()`);
-info('his figure, in short: ' + JSON.stringify(s1));
-ok(/comes back: he’ll sign for/.test(msg1) && /HE’LL SIGN FOR/.test(t1) && hasMeet && s1 && s1.boxes.includes('HE’LL SIGN FOR=$' + cnt.toLocaleString('en-US') + '/wk') && /^MEET \$/.test(s1.btns)
+info('his figure: ' + JSON.stringify(s1));
+ok(/comes back: he’ll sign for/.test(msg1) && s1 && s1.boxes.includes('HE’LL SIGN FOR=' + us(cnt) + '/wk') && /^MEET \$/.test(s1.btns)
    && r.wage === cnt && r.wage < r.ask && r.wage > 100 && !r.talk && /signed a new deal/.test(r.msg),
-  'after a fine season, 5% under his ask: he comes back with a figure (HE’LL SIGN FOR on his card, and in short with MEET in RENEW\'s place), and MEET signs him for it ($' + r.wage + ' of $' + r.ask + ')');
+  'after a fine season, 5% under his ask: he comes back with a figure (HE’LL SIGN FOR, and MEET in OFFER\'s place), and MEET signs him for it ($' + r.wage + ' of $' + r.ask + ')');
 await card(ids[2]);
 for(let i = 0; i < 7; i++) await click('#bpBody [data-mg="ofr"][data-dir="-1"]');
-await click('#bpBody [data-mg="offer"]');
-const t2 = await cardTxt(), noOffer = !(await page.$('#bpBody [data-mg="offer"]')) && !(await page.$('#bpBody [data-mg="ofr"]')), msg2 = await K('MGUI.msg'), b2 = await dealBtn();
-await click('#bpBody .mgPaneR [data-mg="sqback"]');
-const s2 = await short();
-info('an insult, in short: ' + JSON.stringify(s2));
-ok(/insult/.test(msg2) && /NO TALKS 4 WK/.test(t2) && noOffer && b2 === 'AGREE' && s2 && s2.tag === 'NO TALKS · 4 WK' && /^RENEW · \$[\d,]+,OFFER LESS#,CUT$/.test(s2.btns) && s2.less === 'No talks for 4 weeks.',
-  'seven steps down (65% of his ask): an insult -- NO TALKS 4 WK on his card, his ask fixed (AGREE still there), no − / + or OFFER till then; in short NO TALKS · 4 WK, OFFER LESS greyed ("' + (s2 && s2.less) + '")');
+await click('#bpBody .laActs [data-mg="offer"]');
+const s2 = await short(), msg2 = await K('MGUI.msg'); if(/OFFER|CANCEL/.test(s2.btns)) await click('#bpBody .laActs [data-k="sqMode"][data-v=""]');
+const s3 = await short();
+info('an insult: ' + JSON.stringify({ s2, s3 }));
+ok(/insult/.test(msg2) && s3 && s3.tag === 'NO TALKS · 4 WK' && /^RENEW,CUT,/.test(s3.btns),
+  'seven steps down (65% of his ask): an insult -- NO TALKS · 4 WK on his card');
+await click('#bpBody .laActs [data-k="sqMode"][data-v="deal"]'); const s4 = await short(); await click('#bpBody [data-mg="ofr"][data-dir="-1"]'); const s5 = await short();
+ok(s4.btns === 'OFFER,CANCEL' && s5.btns === 'OFFER#,CANCEL' && s5.no === 'He won’t talk terms for 4 weeks.', 'RENEW till then: his ask still signs him; a penny under it, OFFER greyed ("' + s5.no + '")');
 await K(`(()=>{ hideBldg(); return 1; })()`).catch(() => {});
 
 // --- ON HIS PAPER: a man asking, OR OFFER on the paper; a figure, MEET IT ----------------------------------------------------
@@ -175,19 +174,19 @@ ok(r.renewed === 2 && r.wage === r.ask && r.gone && r.news.some(t => /will leave
 await click('#pileModal .plBtns [data-pile="eterms"]');
 await page.waitForSelector('#bldgPanel.show', { timeout: 2000 });
 r = await K(`(()=>{ const d=CAREER.data; return { sel:MGUI.sel, bld:curBldg, tab:curTab.squad, card:document.getElementById('bpBody').textContent, ofr:!!document.querySelector('#bpBody [data-mg="ofr"]'), live:pileLeft(d).some(x=>x.k==='ending') }; })()`);
-ok(r.sel === ends[2] && r.bld === 'squad' && r.tab === 'Contracts' && r.ofr && /NEW DEAL/.test(r.card) && /ends now/.test(r.card) && r.live,
-  'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), its deal side (his deal "ends now", the wage in his NEW DEAL row to step down); the paper waits for him');
+ok(r.sel === ends[2] && r.bld === 'squad' && r.tab === 'Contracts' && r.ofr && /WAGE A WEEK/.test(r.card) && /LENGTH/.test(r.card) && r.live,
+  'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), a wage and a length to offer (v366); the paper waits for him');
 // CUT on the Contracts tab (v314; v353 on him in short, beside RENEW and OFFER LESS): a word first, then he goes, half his deal paid off
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&!q.loan&&q.id!==ENDS[2]&&!q.cTalk); d.budget=Math.max(d.budget,1e6); return { pid:p.id, name:p.name, cost:mgReleaseCost(d,p), ask:money(mgRenewWage(d,p)), b0:d.budget, n0:d.roster.length }; })()`);
-await click(`#bpBody .laRow[data-pid="${r.pid}"]`);
+await click('#bpBody .laActs [data-k="sqMode"][data-v=""]'); await click(`#bpBody .laRow[data-pid="${r.pid}"]`);
 const cutBtns = await page.$$eval('#bpBody .laR .laCard .laActs .laBtn', ns => ns.map(n => n.textContent.trim()).join(' / '));
+await click('#bpBody .laR .laCard .laActs [data-v="cut"]');
+const cutQ = (await page.textContent('#bpBody .laR .laCard')).replace(/\s+/g, ' ').trim();
 await click('#bpBody .laR .laCard .laActs [data-mg="release"]');
-const cutQ = await page.isVisible('#confirmModal.on') ? (await page.textContent('#confirmModal')).replace(/\s+/g, ' ').trim() : '';
-await click('#confirmModal [data-cf="yes"]');
 const rc = await K(`(()=>{ const d=CAREER.data; return { here:d.roster.some(p=>p.id===${r.pid}), paid:${r.b0}-d.budget, n:d.roster.length, news:d.news.slice(0,3).map(n=>n.t), sel:MGUI.sel, row:!!document.querySelector('#bpBody .laRow[data-pid="${r.pid}"]') }; })()`);
 info('CUT: ' + JSON.stringify({ cutBtns, cutQ, cost: r.cost, rc }));
-ok(r.n0 > 13 && cutBtns === 'RENEW · ' + r.ask + ' / OFFER LESS / CUT' && cutQ.includes('Cut ' + r.name + '?') && cutQ.includes('$' + r.cost.toLocaleString('en-US')) && !rc.here && rc.paid === r.cost && rc.n === r.n0 - 1 && rc.news.some(t => t.includes('release ' + r.name)) && rc.sel !== r.pid && !rc.row,
-  'CUT on the Contracts tab (v314; v353 beside RENEW and OFFER LESS): a word first ("Cut ' + r.name + '? Paying off his contract costs $' + r.cost + '."), then he\'s gone from the list, half what\'s left on his deal paid off');
+ok(r.n0 > 13 && /^RENEW \/ CUT \/ LIST$/.test(cutBtns) && cutQ.includes('Cut ' + r.name + '?') && cutQ.includes('$' + r.cost.toLocaleString('en-US')) && !rc.here && rc.paid === r.cost && rc.n === r.n0 - 1 && rc.news.some(t => t.includes('release ' + r.name)) && rc.sel !== r.pid && !rc.row,
+  'CUT on the Contracts tab (v314; v366 asked on his card): a word first (what paying him off costs, $' + r.cost + '), then he\'s gone from the list, half what\'s left on his deal paid off');
 await K(`(()=>{ hideBldg(); return 1; })()`).catch(() => {});
 
 // --- THE GOLDEN BOOT, one of yours: the league's prize, and on the summer's first paper ----------------------------------------

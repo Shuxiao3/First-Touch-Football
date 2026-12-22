@@ -125,10 +125,10 @@ ok(r.auto && !r.err && r.cap && r.pUp === 7.5 && r.senDown === 5.5 && /new capta
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const capName = await K('CAREER.data.roster.find(p=>p.id===CAREER.data.cap).name');
 await page.click(`#bpBody .laRow:has-text("${capName}")`); await page.waitForTimeout(150);   // (v353, layout A: him in short, then a tap on its head his card in full)
-const short = await page.textContent('#bpBody .laR .laCard .laWho > i');
-await page.click('#bpBody .laR .laCard .laHd'); await page.waitForTimeout(150);
-const head = await page.textContent('#bpBody .mgCardName');
-ok(/ · captain$/.test(short.trim()) && /\(C\)$/.test(head.trim()), 'his card says so: in short "' + short.trim() + '", in full ' + head.trim());
+const short = await page.textContent('#bpBody .laR .laCard .a7Nm i:not(.hic)');
+await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);
+const head = await page.textContent('#bpBody .laFN b');
+ok(/ · captain$/.test(short.trim()) && /C★*$/.test(head.trim()), 'his card says so: in short "' + short.trim() + '", in full ' + head.trim());
 
 // --- a word with him: the Monday papers, the unhappiest now and then (v348; the two unhappiest a week v103-v347) ---------------
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);

@@ -142,53 +142,19 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200);
   await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
   await page.evaluate(id => document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`).click(), kid); await page.waitForTimeout(150);
-  await page.click('.mgPaneR .laHd.go'); await page.waitForTimeout(80);   // (v252: him in short first; v353: the card's head, his name, a tap, his card's ratings)
-  // HIS CARD'S SIDES (v116): a tab each along its foot -- in the Squad tab ◀ first (v252: back to him in short; ◀ TEAM before) -- the one showing lit
-  const tabsOf = () => page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), S = P.querySelector('.mgSides'), b = S ? [...S.querySelectorAll('button')] : [];
-    return { tabs: b.map(n => (n.querySelector('.hic[data-ic="back"]') ? '◀' : '') + n.textContent.trim() + (n.classList.contains('on') ? '*' : '')), foot: !!S && Math.abs(S.getBoundingClientRect().bottom - (P.getBoundingClientRect().bottom - parseFloat(getComputedStyle(P).paddingBottom))) <= 1,
-      h: b.length ? Math.round(Math.min(...b.map(n => n.getBoundingClientRect().height))) : 0 }; });
-  const T0 = await tabsOf(), flips = [];
-  for(const k of ['rate', 'deal', 'career', 'mind']){ await page.click(`.mgPaneR .mgSides [data-mside="${k}"]`); await page.waitForTimeout(100); flips.push(await page.$eval('.mgPaneR .mgCard', c => c.dataset.side)); }
-  info(w + 'x' + h + ' his card\'s tabs: ' + JSON.stringify({ T0, flips }));
-  ok(T0.tabs.join('|') === '◀|RATINGS*|DEAL|CAREER|PERSONALITY' && T0.foot && T0.h >= 28 && flips.join() === 'rate,deal,career,mind',
-    w + 'x' + h + ': his card\'s sides a tab each along its foot (' + T0.tabs.join(' ') + ', ' + T0.h + ' px tall), each a tap away');
-  await page.click('.mgPaneR .mgSides [data-mside="career"]'); await page.waitForTimeout(100);
-  // ...and one more: HIS PERSONALITY (v116) -- his mood, his character in words two to a line, his traits as they've come out
-  // (v269: and the ARMBAND, a tenth fact, for one of your own)
-  const mindOf = () => page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
-    return { side: c.dataset.side, lit: (c.querySelector('.mgSideT.on') || {}).textContent, facts: [...c.querySelectorAll('.mgFact')].map(e => e.querySelector('span').textContent + ':' + e.querySelector('b').textContent),
-      tr: [...c.querySelectorAll('.mindT')].map(e => e.textContent), ev: [...c.querySelectorAll('.cvEv')].map(e => e.textContent), tags: c.querySelectorAll('.mgTraits').length,
-      mood: (c.querySelector('.mindTalk .mgActL') || {}).textContent || '', talk: !!c.querySelector('.mindTalk [data-mg="talkopen"]'),
-      pos: (c.querySelector('.posRow') || {}).textContent || '', fits: P.scrollHeight <= P.clientHeight + 1 && P.scrollWidth <= P.clientWidth + 1,
-      cut: [...c.querySelectorAll('.mgFact b, .mindT span, .cvEv')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }; });
-  await page.click('.mgPaneR .mgSides [data-mside="mind"]'); await page.waitForTimeout(100); const mind = await mindOf();
-  info(w + 'x' + h + ' his personality: ' + JSON.stringify(mind));
-  ok(mind.side === 'mind' && mind.lit === 'PERSONALITY' && mind.facts.length === 10 && mind.facts.some(f => /^ARMBAND:/.test(f)) && /^(DELIGHTED|CONTENT|SETTLED|UNSETTLED|UNHAPPY) · ./.test(mind.mood) && mind.talk && ['TEMPER', 'WORK', 'LEARNS', 'DRIVE', 'LOYALTY', 'VOICE', 'GRIT', 'BODY', 'SETTLES'].every(k => mind.facts.some(f => f.startsWith(k + ':')))
-     && !mind.facts.some(f => /\d/.test(f.split(':')[1])) && (mind.tr.length > 0 || mind.ev.length === 1) && !mind.tags && /^PLAYS/.test(mind.pos) && mind.fits && !mind.cut.length,
-    w + 'x' + h + ': PERSONALITY: his mood and why with TALK TO HIM (v152: "' + mind.mood + '"), his character in words, never numbers (' + mind.facts.slice(0, 4).join(', ') + '...), the ARMBAND (v269), his traits (' + (mind.tr.join(' / ') || mind.ev[0]) + '), all on the card');
-  // (v285) TALK TO HIM opens HOW TO PUT IT on the card (v286: ten, in a list that scrolls), and it fits as the card does; CANCEL and he's as he was
-  await page.click('.mgPaneR [data-mg="talkopen"]'); await page.waitForTimeout(120);
-  const tk = await page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
-    return { n: c.querySelectorAll('.tkPanel .tkOpt').length, x: !!c.querySelector('[data-mg="talkx"]'), fits: P.scrollHeight <= P.clientHeight + 1 && P.scrollWidth <= P.clientWidth + 1,
-      cut: [...c.querySelectorAll('.tkOpt b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }; });
-  await page.click('.mgPaneR [data-mg="talkx"]'); await page.waitForTimeout(100); const tk2 = await mindOf();
-  ok(tk.n === 10 && tk.x && tk.fits && !tk.cut.length && tk2.talk && tk2.facts.length === 10,
-    w + 'x' + h + ': TALK TO HIM (v285): HOW TO PUT IT, the ten ways (v286) in a list on the card, nothing past its foot, CANCEL (' + JSON.stringify(tk) + '); CANCEL: his character back');
-  await page.click('.mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(100); const back = await page.$eval('.mgPaneR .mgCard', c => c.dataset.side);
-  ok(back === 'rate', '...and RATINGS turns it back to his ratings');
-  await page.click('.mgPaneR .mgSides [data-mside="career"]'); await page.waitForTimeout(80);   // (back to his career, for the checks below)
-  const cv = await page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
-    return { fits: P.scrollHeight <= P.clientHeight + 1 && P.scrollWidth <= P.clientWidth + 1, rows: [...c.querySelectorAll('.cvTab tr')].map(t => t.textContent.trim()), now: !!c.querySelector('.cvTab tr.now'),
-      ev: [...c.querySelectorAll('.cvEv')].map(e => e.textContent), fact: [...c.querySelectorAll('.mgFact')].map(e => e.textContent),
-      long: [...c.querySelectorAll('*')].filter(e => !e.closest('.mgCardHead') && !e.children.length && e.textContent.trim().length > 32).map(e => e.textContent.trim()),
-      cut: [...c.querySelectorAll('.mgFact b, .cvEv')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent), pot: (c.querySelector('.cardEnd .mgCardSub') || {}).textContent }; });
-  info(w + 'x' + h + ' his career: ' + JSON.stringify(Object.assign({ flips }, cv)));
-  ok(cv.rows.length === 5 && cv.now && cv.rows[1].replace(/\s/g, '') === 'S6D2STO7216.9' && cv.rows[2].replace(/\s/g, '') === 'S5PDSTO251556.9'
-     && cv.ev.join('|') === 'S5D2 best young player|S4Won the Continental Champions Cup' && /^FOR STO/.test(cv.fact[0]) && /^potential \d+–\d+$/.test(cv.pot),
-    w + 'x' + h + ': his career: this season and his last three (' + cv.rows.slice(1, 3).join(' / ') + '), his last two moments, his games and goals for you; his potential a range (' + cv.pot + ')');
-  ok(cv.fits && !cv.long.length && !cv.cut.length, w + 'x' + h + ': his career fits the card, nothing long or cut on it' + (cv.fits && !cv.long.length && !cv.cut.length ? '' : ' ' + JSON.stringify(cv)));
-  const rows = await page.$$eval('.mgPaneL .laRows .laRow', ns => ns.map(n => ({ ovr: (n.querySelector('.laNum b') || {}).textContent, pot: !!n.querySelector('.laNum i') })));   // (v171: the list's rows as J3 has them; v353: layout A's CONTRACTS, his rating a number and nothing under it)
-  ok(rows.length >= 12 && rows.every(r => /^\d+$/.test(r.ovr) && !r.pot), w + 'x' + h + ': the squad list: his rating on every row, a number (' + rows.slice(0, 3).map(r => r.ovr).join(', ') + '...) -- his potential a range on his card, as above');
+  await page.click('.mgPaneR .a7Nm'); await page.waitForTimeout(100);   // (v366: him in short, then his name: his card in full, all of it on one page -- v116-v365 four sides, a tab each)
+  const cv = await page.evaluate(() => { const c = document.querySelector('#bpBody .laFull'), B = document.getElementById('bpBody').getBoundingClientRect(), q = s => [...c.querySelectorAll(s)], over = e => e.scrollWidth > e.clientWidth + 1;
+    return { name: c.querySelector('.laFN b').textContent, rows: q('.laHist tr').map(t => t.textContent.trim()), now: !!c.querySelector('.laHist tr.now'), pot: q('.laFHb').map(e => e.textContent).find(x => /^POTENTIAL/.test(x)) || '',
+      stats: q('.laBlkR').length, mind: q('.laFMind div').map(e => e.textContent), boxes: q('.laBox i').map(e => e.textContent).join(), acts: q('.laActs .laBtn').map(e => e.textContent).join(),
+      fits: c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1 && c.getBoundingClientRect().bottom <= B.bottom + 1, cut: q('.laBox b, .laActs .laBtn, .laFMind b, .laHist td, .laFHb b').filter(over).map(e => e.textContent) }; });
+  info(w + 'x' + h + ' his card: ' + JSON.stringify(cv));
+  ok(/Kit Young/.test(cv.name) && cv.rows.length === 4 && cv.now && cv.rows[1].replace(/\s/g, '') === 'S6D2STO7216.9' && cv.rows[2].replace(/\s/g, '') === 'S5PDSTO251556.9' && /^POTENTIAL\d+–\d+$/.test(cv.pot),
+    w + 'x' + h + ': his card in full: this season and his last two (' + cv.rows.slice(1, 3).join(' / ') + '), his potential a range (' + cv.pot + ')');
+  ok(cv.stats === 22 && cv.boxes === 'WAGE,VALUE,MOOD,FITNESS' && /^CAPTAIN( HIM)?,VICE,FOCUS: /.test(cv.acts) && cv.mind.length <= 5 && !cv.mind.some(x => /\d/.test(x)), w + 'x' + h + ': every one of his attributes, his personality in words (' + cv.mind.join(', ') + '), ' + cv.boxes + ', and ' + cv.acts);
+  ok(cv.fits && !cv.cut.length, w + 'x' + h + ': it fits, nothing cut' + (cv.fits && !cv.cut.length ? '' : ' ' + JSON.stringify(cv.cut)));
+  await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(100);
+  const rows = await page.$$eval('.mgPaneL .laRows .laRow', ns => ns.map(n => ({ ovr: (n.querySelector('.m7R') || {}).textContent, pot: (n.querySelector('.m7Po') || {}).textContent })));   // (v366: his rating a number and what he could be a range on every row)
+  ok(rows.length >= 12 && rows.every(r => /^\d+$/.test(r.ovr) && /^\d+(–\d+)?$/.test(r.pot)), w + 'x' + h + ': the squad list: his rating a number and his potential a range on every row (' + rows.slice(0, 3).map(r => r.ovr + '/' + r.pot).join(', ') + '...)');
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 }
 // another club's man, well scouted: his character on his card, SCOUT MORE while the house can tell more

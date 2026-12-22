@@ -89,10 +89,11 @@ await K(`(()=>{ const d=CAREER.data; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(120);
 const pid = await K(`CAREER.data.roster.find(p=>p.rn>0&&p.role!=='GK').id`);
 await page.click(`#bpBody .laRows .laRow[data-pid="${pid}"]`); await page.waitForTimeout(150);   // (v353, layout A: CONTRACTS' row, him in short)
-await page.click('#bpBody .laR .laHd.go[data-mside="rate"]'); await page.waitForTimeout(150);   // (a tap on its head: his card in full, on its RATINGS side -- v252-v352 his well, .sqMan)
-const card = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
+await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);   // (a tap on his name: his card in full -- v366; v353-v365 its RATINGS side)
+const card = await page.innerText('#bpBody .laFull').catch(() => '');
 info('his card: ' + card.split('\n').filter(l => /GAMES|ASSISTS|RATING|CLEAN|\d/.test(l)).slice(-8).join(' | '));
-ok(/GAMES · GOALS\s*\d+ · \d+/.test(card) && /ASSISTS( · CS)?\s*\d+/.test(card) && /RATING · FORM/.test(card) && /\d\.\d · \d\.\d/.test(card), 'his card: this season\'s games, goals and assists, his average rating and his form');
+const now = await page.$$eval('#bpBody .laFull .laHist tr.now td', L => L.map(e => e.textContent)), wantN = await K(`(()=>{ const p=CAREER.data.roster.find(q=>q.id===${pid}); return [p.apps||0,p.goals||0,p.as||0,(Math.round(p.rs/p.rn*10)/10).toFixed(1)].map(String); })()`);
+ok(now.length === 6 && now.slice(2).join() === wantN.join(), 'his card in full: this season\'s row, games, goals, assists and his average rating (' + now.join(' ') + ')');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(x=>x.rn>0); const R={grew:[],retired:[],expired:[],youthOut:[]}; mgAgeWorld(d,R); return { rn:p.rn, rs:p.rs, as:p.as, apps:p.apps, fm:p.fm!=null }; })()`);
 ok(r.rn === 0 && r.rs === 0 && r.as === 0 && r.apps === 0 && r.fm, 'a new season: the numbers start again (his form carries on)');
 

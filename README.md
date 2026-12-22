@@ -671,6 +671,32 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **NEW STADIUM, SQUAD AND CLUBHOUSE PAGES (v366).** Laid out like Transfers: the list or the picture on the left, and
+  beside it a summary until you tap something, then that thing with an arrow back.
+  - **Stadium.** GROUND is the ground from above, each stand with its seats, what can be built dashed with its price, what
+    can't yet with a padlock. Beside it, how full the level is, every upgrade left at this level, and LEVEL UP. Tap a stand
+    for its own parts and BUILD. A stand with a sponsor carries the name. TICKETS puts the price on each stand and shows
+    your last home games: what you charged, the crowd against the seats, and the gate. It no longer guesses the next crowd.
+    From level 3 each stand can have its own price. SPONSORS lists every place, board by board: who's there, what they pay,
+    how long is left and the bonus, or how many offers are waiting. Beside it, what the sponsors paid at your last games.
+  - **Squad.** The wage bill is by the title on both tabs. MOOD has a row a man with his mood and a line of his last six
+    weeks; beside it the dressing room: the team's mood over time, how many are happy, who's lifting it and who's dragging
+    it. Tap a man for why he feels that way, what he's like, who he gets on with and who he clashes with. Tap his name for
+    his card in full. CONTRACTS has rating, potential, mood, value, wage and time left on one row, and RENEW, CUT and LIST.
+  - **Looking after them.** Six things to do for a man, each taken his own way (▲ for how much he'd like it, ▼ if he
+    wouldn't): TALK, HIS ROLE, a BONUS, TIME OFF, PAIR UP and TRAINING. Each has to wait a few weeks before you can do it
+    again, and the more you've done for him this month the less the next one lifts him.
+    - His role is what he expects to play. A back-up told so doesn't sulk on the bench. A key man or a regular who isn't
+      played like one over four weeks takes it badly.
+    - Pairing two men brings them closer, so a clash can be worked off.
+    - For everyone: a TEAM TALK, a MEAL (it eases clashes), a DAY OFF, or a WIN BONUS, paid only if the next game's won.
+  - **Listing a man** costs his mood a point once a game's been played with him still listed. List him and take him off the
+    same day and nothing happens. The button says DELIST while he's on the list.
+  - **Clubhouse.** CLUB has four tiles: club value, fans, loyalty and global presence. Tap one and it opens out over the
+    others: its line over a month, 6 months, the season or 5 seasons, and what moved it. The club's value takes the bank's
+    place: what all your players are worth, and a season of what the club brings in. One good or bad result doesn't swing it.
+    BUILDING has the four clubhouses down a line, ticked when built, the price at the right, and what each opens in green.
+  - **The arrow by the fans up top** follows the fans now. It followed loyalty, so it could point down while fans grew.
 - **THE NEW PLAYSTYLES IN A CAREER YOU ALREADY HAVE (v365).** A man keeps the style he was made with, so a career begun
   before the new styles came (v355, v356) had almost nobody who played them.
   - **The first time you open it,** some of the men at other clubs and among the free agents take one up: about as many
@@ -5107,6 +5133,27 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v366: the A7 mockups of Stadium, Squad and Clubhouse in the game.**
+  - Shared: .a7Pg (list, card), a7Card, a7Back(field), a7Sec, .a7Hd/.a7Nm/.a7Bg (a man's head), laShrink with laOver(e)
+    (a name with a .hic mark is measured by its text, not scrollWidth). MGUI: gSt, tkSt, spSel, spO, sqSub, sqSay, sqMode,
+    clK, clAn, thLv; openBuilding clears them. Short phones: the max-height:350px block.
+  - Stadium: .gdGr draws the stands (gdSt, atN..atSW); gdFit sizes a sponsor's name (n7 for seven letters). d.gateLog and
+    the weeks' sponsor money are read back, never guessed: laGuess and the five prices are gone.
+  - Squad care: LOOKING AFTER THEM (v366) has the rules. careOpts(d,p,kind) -> the lines, careDo does one, teamDo the four
+    for everyone, careWeek (from morWeek) keeps or breaks a place, careAfterGame pays d.winb and bites the list (d.lsNew).
+    p.care [[kind, week]], p.sqr the role, p.trx/p.tsh what the next devTick reads, d.rel the pairs moved, relOf the rest.
+  - Club value: cvNow (the men's mgValue plus computeFinance's week times MG_MD), the gate, TV and shirts eased a fifth a
+    week (CV_EASE), more seats at once. cvNote after every game, week and look: d.cv.p [t, s, value, men, income, gate, tv,
+    sponsors, shirts], d.cv.e the men, seats and sponsors noted, d.cv.b0 where the record begins. cvMoved(d,N,E,b,all) makes
+    the lists: men and sponsors as noted, the gate, TV and shirts net since row b, and the remainder, so they add up.
+    cvPack thins what's older than half a year. A save from before starts its record when it's next looked at.
+  - The open tile counts from t0 (the record's row at the stretch's start) for all four; v323 to v365 took the row on the
+    edge as the start and still listed what had made it.
+  - #chFansT: the fans' week (clPts 'f'), not d.loyD.
+  - Tests: manager-care (new: every kind of care, waits, fading, roles kept and broken, pairs, the list, the win bonus);
+    manager-squad, manager-stands and manager-tickets rewritten; manager-pages (the value's lists add up over two seasons;
+    no press or papers over the page), manager-hub, manager-career, manager-explain, classic-ui (the new lists at each
+    size), classic-stats and the squad ones to the new names.
 - **v365: the v355 and v356 styles dealt into careers from before them.**
   - mgMigrate, last of all, once (d.sty365; a new career has it set): mgStyDeal(d) -> how many were restyled, and the news
     line. Nothing is done when the career has at least half of what there'd be of STY_V355 (advanced left out of the

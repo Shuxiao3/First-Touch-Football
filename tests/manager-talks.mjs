@@ -131,33 +131,30 @@ await K(`(()=>{ const d=CAREER.data; FRESH(); delete d.capWk; for(const p of d.r
 const pid = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===d.cap); p.age=Math.max(24,p.age||24); return p.id; })()`);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 await page.evaluate(id => document.querySelector(`#bpBody .laRows .laRow[data-pid="${id}"]`).click(), pid); await page.waitForTimeout(150);   // (v353, layout A: MOOD's row, him in short)
-await page.click('#bpBody .laR .laCard .laActs [data-mg="talkopen"]'); await page.waitForTimeout(200);   // (his short card's TALK: HOW TO PUT IT on his full card)
-const panel = () => page.evaluate(() => { const B = document.getElementById('bpBody'), g = B.querySelector('.tkGrid'), c = B.querySelector('.mgPaneR .mgCard'), box = B.querySelector('.mgPaneR');
-  const tabs = c && c.querySelector('.mgSideT.back'), bb = box.getBoundingClientRect(), tb = tabs && tabs.getBoundingClientRect();
-  return g ? { opts: [...g.querySelectorAll('.tkOpt')].map(b => (b.disabled ? '-' : '') + b.querySelector('b').textContent + (b.disabled ? '=' + b.querySelector('span').textContent : '')),
-    scrolls: g.scrollHeight > g.clientHeight + 4, seen: [...g.querySelectorAll('.tkOpt')].every(b => b.getBoundingClientRect().top <= g.getBoundingClientRect().bottom - 18), more: (B.querySelector('.tkWrap .plMore') || {}).textContent || '', tabsIn: tb ? tb.bottom <= bb.bottom : false } : null; });
+await page.click('#bpBody .laR [data-k="sqSub"][data-v="talk"]'); await page.waitForTimeout(150);   // (v366: his card's TALK, the ways in its place)
+const panel = () => page.evaluate(() => { const g = document.querySelector('#bpBody .laR .m7Os'), c = document.querySelector('#bpBody .laR .laCard'), bb = document.querySelector('#bpBody .laR').getBoundingClientRect();
+  return g ? { hd: (c.querySelector('.m7Sh b') || {}).textContent, opts: [...g.querySelectorAll('.m7O')].map(b => (b.disabled ? '-' : '') + b.querySelector('b').textContent + (b.disabled ? '=' + b.dataset.xpl : '')),
+    scrolls: g.scrollHeight > g.clientHeight + 4, x: !!c.querySelector('.m7X'), inBox: g.getBoundingClientRect().bottom <= bb.bottom + 1, cut: [...g.querySelectorAll('.m7O b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) } : null; });
 let p = await panel();
-info('his card, HOW TO PUT IT: ' + JSON.stringify(p));
-ok(p && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/-/g, '') === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST'
-  && p.opts.includes('-CAPTAIN’S WORD=He’s the captain himself.') && p.opts.filter(o => o.startsWith('-')).length <= 2 && p.tabsIn,
-  'ten ways on his card, the captain\'s own greyed with why (' + p.opts.filter(o => o.startsWith('-')).join('; ') + '); the card\'s tabs on it');
+info('his card, TALK TO HIM: ' + JSON.stringify(p));
+ok(p && p.hd === 'TALK TO HIM' && p.x && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/(^|,)-/g, '$1').toUpperCase().split(',').sort().join() === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST'.split(',').sort().join()
+  && p.opts.some(o => /^-CAPTAIN’S WORD=/i.test(o)) && p.opts.filter(o => o.startsWith('-')).length <= 2,
+  'ten ways on his card, the ones he\'d take best first (v366), the captain\'s own greyed with why (' + p.opts.filter(o => o.startsWith('-')).join('; ') + ')');
 for(const [w, h] of [[844, 340], [640, 360]]){
   await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250); p = await panel();
-  ok(p && (p.more ? p.scrolls && /^\d+ MORE$/.test(p.more) : p.seen) && p.tabsIn, w + 'x' + h + ': the list scrolls (' + (p.more || 'every way at least in sight, the ways a name each since v322') + ' on its fade); the card\'s tabs stay on it (' + JSON.stringify(p && { scrolls: p.scrolls, more: p.more, seen: p.seen, tabsIn: p.tabsIn }) + ')');
+  ok(p && p.scrolls && p.inBox && !p.cut.length, w + 'x' + h + ': the list scrolls inside his card, no name cut (' + JSON.stringify(p && { scrolls: p.scrolls, inBox: p.inBox, cut: p.cut }) + ')');
 }
 await page.setViewportSize({ width: 852, height: 393 }); await page.waitForTimeout(200);
-// no talks left: the row offers the captain's word; in the list only it, the rest greyed under NO TALKS LEFT
-const other = await K(`(()=>{ const d=CAREER.data; d.tk={m:talkMonth(d),n:2}; MGUI.talkOpen=null; const p=d.roster.find(q=>q.id!==d.cap&&q.role!=='GK'); MGUI.sel=p.id; mgSide='mind'; paintBuilding(); return p.id; })()`);
+// no talks left: only the captain's word to tap, the rest greyed with when the next is
+await K(`(()=>{ const d=CAREER.data; d.tk={m:talkMonth(d),n:2}; MGUI.sqSub=null; const p=d.roster.find(q=>q.id!==d.cap&&q.role!=='GK'); MGUI.sel=p.id; paintBuilding(); return p.id; })()`);
 await page.waitForTimeout(150);
-const btn = await page.evaluate(() => (document.querySelector('#bpBody .mindTalk [data-mg="talkopen"]') || {}).textContent || '');
-await page.click('#bpBody .mindTalk [data-mg="talkopen"]'); await page.waitForTimeout(200);
-p = await panel(); const hd = await page.evaluate(() => (document.querySelector('#bpBody .tkHd em') || {}).textContent || '');
-ok(btn === 'CAPTAIN’S WORD' && hd === 'NO TALKS LEFT' && p.opts.filter(o => !o.startsWith('-')).join() === 'CAPTAIN’S WORD',
-  'no talks left: CAPTAIN\'S WORD on his row (' + btn + '); in the list, ' + hd + ', only the captain\'s word to tap');
-await page.click('#bpBody .tkOpt[data-k="captain"]'); await page.waitForTimeout(250);
-const after = await page.evaluate(() => ({ said: (document.querySelector('#bpBody .mindSaid') || {}).textContent || '', done: (document.querySelector('#bpBody .mindDone') || {}).textContent || '' }));
-ok(/had a word/.test(after.said) && after.done === 'NO TALKS LEFT' && (await K('talksLeft(CAREER.data)')) === 0,
-  'the captain had his word (' + after.said + '); then NO TALKS LEFT till next month');
+await page.click('#bpBody .laR [data-k="sqSub"][data-v="talk"]'); await page.waitForTimeout(150); p = await panel();
+ok(p.opts.filter(o => !o.startsWith('-')).join().toUpperCase() === 'CAPTAIN’S WORD' && p.opts.filter(o => o.startsWith('-')).length === 9,
+  'no talks left: in the list only the captain\'s word to tap (' + p.opts[0] + ')');
+await page.click('#bpBody .m7O[data-v="captain"]'); await page.waitForTimeout(150);
+const after = await page.evaluate(() => ({ said: (document.querySelector('#bpBody .m7Say') || { dataset: {} }).dataset.xpl || '', off: document.querySelector('#bpBody .m7T[data-v="talk"]').disabled, why: document.querySelector('#bpBody .m7T[data-v="talk"]').dataset.xpl }));
+ok(/had a word/.test(after.said) && after.off && /^No talks left this month: the next in \d weeks?\.$/.test(after.why) && (await K('talksLeft(CAREER.data)')) === 0,
+  'the captain had his word (' + after.said + '); then TALK greyed till next month ("' + after.why + '")');
 
 process.exitCode = rep.finish();
 await browser.close();
