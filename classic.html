@@ -14034,10 +14034,10 @@
   const OPEN_W=0.55;
   function goalGap(x,y,gx,kp,sp){
     const n=15, H=GOAL_W/2-11, L=[]; let ok=[], best=null;
-    const down=!kp||kp.groundT>0||kp.diveT>0||gkHold===kp, gT=kp&&kp.groundT>0?kp.groundT:0, near=kp?Math.hypot(kp.x-x,kp.y-y)<SPREAD_RANGE:false;
-    const R=kp?(down?kp.r:reachOf(kp)+(near?SPREAD_DIVE*divingOf(kp)*0.7:0))+ball.r:0, vk=kp?keeperSpdOf(kp)*1.1+divingOf(kp)*0.9:0;
+    const down=!kp||kp.groundT>0||kp.diveT>0||gkHold===kp, gT=kp&&kp.groundT>0?kp.groundT:0, far=kp?Math.hypot(kp.x-x,kp.y-y):1e9, near=!down&&gkGoesBig(kp,x,y,far);
+    const R=kp?(down?kp.r:reachOf(kp)+(near?SPREAD_DIVE*divingOf(kp)*0.7:0))+ball.r:0, set=!!kp&&!near&&!down&&far<SET_RANGE, vk=kp?(keeperSpdOf(kp)*1.1+divingOf(kp)*0.9)*(set?gkSetMix(far,SET_DIVE,1):1):0;
     for(let i=0;i<n;i++){ const ty=YC-H+2*H*i/(n-1), dx=gx-x, dy=ty-y, D=Math.hypot(dx,dy)||1, ux=dx/D, uy=dy/D; let free=true;
-      if(kp){ const rt=gkReact(kp,x,y,ty,gx)+gT, al=clamp((kp.x-x)*ux+(kp.y-y)*uy,0,D);
+      if(kp){ const r0=gkReact(kp,x,y,ty,gx), rt=(set?gkSetMix(far,Math.min(SPREAD_LATE*0.5*(1.3-reflexOf(kp)),SET_OFF*far/sp),r0):r0)+gT, al=clamp((kp.x-x)*ux+(kp.y-y)*uy,0,D);
         for(let j=0;j<5&&free;j++){ const s=al+(D-al)*j/4, t=s/sp; if(Math.hypot(kp.x-x-ux*s,kp.y-y-uy*s)<R+vk*Math.max(0,t-rt)) free=false; } }
       L.push(ty); ok.push(free); }
     for(let i=0;i<n;i++) if(ok[i]){ let j=i; while(j+1<n&&ok[j+1]) j++; if(!best||j-i>best.j-best.i) best={i,j}; i=j; }
@@ -17541,9 +17541,13 @@
     if((kp.mode==='line'||kp.mode==='claim') && ball.shotT>0 && ball.shotBy && ball.shotBy!==kp.team && !ball.ownedBy && !gkHold
        && kp.diveT<=0 && kp.groundT<=0 && simNow-(kp.closeT??-9)<0.25 && scoredT<=0){
       const sh=ball.lastTouchP&&ball.lastTouchP.team!==kp.team?ball.lastTouchP:null, sp=Math.hypot(ball.vx,ball.vy);
-      if(sh && sp>120 && Math.hypot(sh.x-kp.x,sh.y-kp.y)<SPREAD_RANGE && (ball.vx*(kp.x-ball.x)+ball.vy*(kp.y-ball.y))>0){
-        kp.spreadT=SPREAD_T; kp.spreadAt=simNow+Math.random()*SPREAD_LATE*(1.3-reflexOf(kp))+(kp.rush?RUSH.late*(0.4+Math.random())*clamp((9-dist(kp,sh)/MK)/4,0,1)*(atNear(ball.x,ball.y,shotY(kp.side<0?0:FW),kp.side<0?0:FW)?0.3:1):0); kp.rush=null; kp.spreadN={x:-ball.vx/sp, y:-ball.vy/sp}; kp.closeT=-9;   // (v144: a one-on-one keeper read the strike sooner -- gone)
-        kp.mode='line'; kp.gkRoaming=false; kp.charging=false; return; } }
+      const far=sh?dist(kp,sh):1e9;
+      if(sh && sp>120 && far<SET_RANGE && (ball.vx*(kp.x-ball.x)+ball.vy*(kp.y-ball.y))>0){
+        const late=Math.random()*SPREAD_LATE*(1.3-reflexOf(kp))+(kp.rush?RUSH.late*(0.4+Math.random())*clamp((9-far/MK)/4,0,1)*(atNear(ball.x,ball.y,shotY(kp.side<0?0:FW),kp.side<0?0:FW)?0.3:1):0);   // (v144: a one-on-one keeper read the strike sooner -- gone)
+        const big=gkGoesBig(kp,ball.x,ball.y,far);
+        kp.rush=null; kp.closeT=-9; kp.mode='line'; kp.gkRoaming=false; kp.sweep=false; kp.charging=false;
+        if(big){ kp.spreadT=SPREAD_T; kp.spreadAt=simNow+late; kp.spreadN={x:-ball.vx/sp, y:-ball.vy/sp}; return; }
+        kp.setAt=simNow; kp.setLate=Math.min(late,SET_OFF*Math.hypot(kp.x-ball.x,kp.y-ball.y)/sp); kp.setFar=far; } }   // (v371: too much of the goal open round him -- he stays up where he is, set, and dives)
 
     // AT HIS FEET (gkToFeet): yours you move; the computer's plays it himself. (The carry and the tackles are the frame's,
     // as for anyone on the ball.) Gone from him -- played, or lost -- and he goes back to his line.
@@ -17739,7 +17743,8 @@
     const reactDelay = gkReact(kp,ball.x,ball.y,shotY(glX),glX);   // reflex stat 1 -> 0.40s, 5.5 -> 0.30s, 10 -> 0.20s (v369: a fifth less for his near post)
     const ballSpd0 = Math.hypot(ball.vx,ball.vy);
     const shotThreat = ball.vx*kp.side>120 && ball.z<GOAL_H*0.9 && ballSpd0>240 && !ball.ownedBy;
-    if(shotThreat && !kp.threatActive){ kp.reactT=reactDelay; kp.threatActive=true; }
+    const set=ball.shotT>0&&simNow-(kp.setAt??-9)<1.2;         // (v371: he was out at the man as he struck it)
+    if(shotThreat && !kp.threatActive){ kp.reactT=set?gkSetMix(kp.setFar,kp.setLate,reactDelay):reactDelay; kp.threatActive=true; }
     if(!shotThreat) kp.threatActive=false;
     if(kp.reactT>0) kp.reactT-=dt;
     const frozen = shotThreat && kp.reactT>0;               // still in the reaction gap
@@ -17748,7 +17753,7 @@
     if(kp.diveT<=0 && kp.groundT<=0 && !frozen){
       kp.y+=clamp(ty-kp.y,-spd*dt,spd*dt);
       const hx=kp.homeX-kp.side*gkHigh(kp);   // (his line -- a sweeper keeper's, higher with the ball far off)
-      if(Math.abs(kp.x-hx)>2) kp.x+=clamp(hx-kp.x,-spd*dt,spd*dt);
+      if(Math.abs(kp.x-hx)>2&&!(set&&shotThreat)) kp.x+=clamp(hx-kp.x,-spd*dt,spd*dt);   // (v371: out at a man, he doesn't back off as it comes)
     }
     cageKeeper(kp);
 
@@ -17800,7 +17805,9 @@
       const tX = (ball.vx!==0) ? (kp.x-ball.x)/ball.vx : -1;
       const yAt = ball.y + ball.vy*tX;
       const halfBody = 18;                                    // also commit for a ball ~half a body off the post
-      const onTargetish = incoming && tX>0 && tX<0.9 && Math.abs(yAt-YC) < GOAL_W/2 + halfBody;
+      // (v371: out at a man, by where it crosses the goal line -- one for the near post from out wide goes by him outside the posts)
+      const yOn = set&&ball.vx!==0 ? ball.y+ball.vy*(glX-ball.x)/ball.vx : yAt;
+      const onTargetish = incoming && tX>0 && tX<0.9 && Math.abs(yOn-YC) < GOAL_W/2 + halfBody;
 
       // DIVE when stepping can't reach in time but a dive might: if it gets him to the ball he gets a hand to it, and what
       // comes of that is the save (keeperSave). Can't be launched during the reaction gap.
@@ -17809,14 +17816,15 @@
         const canStep = spd*Math.max(tX,0);                   // ground it can cover by stepping in time
         if(need > canStep + reach){                            // can't get there by stepping -> dive
           kp.diveDir = (yAt>=kp.y?1:-1);
-          kp.diveY   = clamp(yAt, YC-GOAL_W/2-40, YC+GOAL_W/2+40);   // fling toward where the ball will cross
+          kp.diveY   = set?yAt:clamp(yAt, YC-GOAL_W/2-40, YC+GOAL_W/2+40);   // fling toward where the ball will cross
           kp.diveY0  = kp.y;                                   // (from where: how far he's flung himself -- saveStretch)
           kp.diveT   = Math.max(tX+0.06, 0.18);               // runs until ~the ball arrives
+          kp.diveK   = set?gkSetMix(kp.setFar,SET_DIVE,1):1;  // (v371: out at a man it's a dive off the wrong foot, not his full spring)
         }
       }
       // spring along the line during the dive
       if(kp.diveT>0){
-        const diveSpd = spd*1.1 + diveRange*0.9;   // an explosive lunge (~10 m/s), bigger dive range = further
+        const diveSpd = (spd*1.1 + diveRange*0.9)*(kp.diveK||1);   // an explosive lunge (~10 m/s), bigger dive range = further
         kp.y+=clamp(kp.diveY-kp.y,-diveSpd*dt,diveSpd*dt);
       }
 
@@ -17842,7 +17850,8 @@
   //    at GK_DIVE_S, up to 60% at his fingertips to one at 800 px/s; less the better his Handling).
   const GK_HOLD_V=[430,760], GK_HOLD_S=[0.35,0.7], GK_DIVE_S=0.6, GK_WIDE=[0.15,0.9], GK_BEAT={s0:0.6,v0:450,v1:800,p:0.6};
   // GOING DOWN BIG. Out at one of theirs -- closing down the man on the ball, or running at a loose ball he's getting to --
-  // and that man shoots from within 10 m of him (SPREAD_RANGE): the keeper goes down low and makes himself as big as he
+  // and that man shoots from close enough that he'd shut the goal out down there (gkGoesBig: below; v78 to v370, from
+  // anywhere within 10 m of him, however much of it was open): the keeper goes down low and makes himself as big as he
   // can, one knee down and the other leg out, arms spread (the spread frames), and stays down (SPREAD_T, then SPREAD_DOWN
   // getting up). Down there he's a low wall across the shot's way, as high as he stands (SPREAD_H): just his body as he
   // starts (coming out at a man he isn't set), his reach and SPREAD_DIVE of his dive (spreadHalf) once he's all the way
@@ -17852,9 +17861,22 @@
   // past the end of him. Whatever hits him comes back off him, never held however soft: back out the way it came,
   // slower, up off the turf, and off to one side -- out wide the likelier the better his Handling (GK_WIDE, as a save
   // he can't hold). One past the end of him goes on, or over him; and down there he's done till he's up.
-  const SPREAD_RANGE=10*MK, SPREAD_T=0.7, SPREAD_DOWN=0.45, SPREAD_H=PLAYER_H, SPREAD_DIVE=0.25, SPREAD_LATE=0.14;
+  const SPREAD_RANGE=7*MK, SPREAD_T=0.7, SPREAD_DOWN=0.45, SPREAD_H=PLAYER_H, SPREAD_DIVE=0.25, SPREAD_LATE=0.14;
   const spreadHalf=kp=>reachOf(kp)+SPREAD_DIVE*divingOf(kp);   // (v144: a One-on-one keeper went down bigger -- gone)
   const spreadGrow=kp=>0.24-0.2*reflexOf(kp);
+  // ONLY WHEN IT SHUTS THE GOAL OUT (v371). Going down he's given up his dive, so he does it only where it hides nearly all
+  // of the goal from the shot: within SPREAD_RANGE of the man, and across SPREAD_COVER of the angle between the posts as
+  // the ball sees it (spreadCover) -- or right on top of him (SPREAD_NEAR), where there's no time to dive. Any further off,
+  // or off to one side with a corner showing, he stays on his feet where he is and dives. He's out there watching the
+  // man's foot, so he's off sooner than from his line (gkReact): a moment late like when he goes down, but always by the
+  // time it's SET_OFF of the way to him -- he never just watches it by. It's a dive on the move, SET_DIVE as quick as his
+  // full spring off his line. From 10 m to SET_RANGE both run out into how he is on his line (gkSetMix).
+  const SPREAD_COVER=0.9, SPREAD_NEAR=4*MK, SET_RANGE=13*MK, SET_OFF=0.5, SET_DIVE=0.35;
+  function spreadCover(kp,x,y){ const gx=Math.max(1,((kp.side<0?0:FW)-x)*kp.side), a0=Math.atan2(YC-GOAL_W/2-y,gx), a1=Math.atan2(YC+GOAL_W/2-y,gx);
+    const dx=(kp.x-x)*kp.side, dy=kp.y-y, c=Math.atan2(dy,dx), w=Math.atan2(spreadHalf(kp)+ball.r,Math.hypot(dx,dy));
+    return clamp((Math.min(a1,c+w)-Math.max(a0,c-w))/(a1-a0),0,1); }
+  const gkGoesBig=(kp,x,y,far)=>far<SPREAD_NEAR||far<SPREAD_RANGE&&spreadCover(kp,x,y)>=SPREAD_COVER;
+  const gkSetMix=(far,out,line)=>{ const v=out+(line-out)*clamp((far/MK-10)/3,0,1); return Math.min(line,v); };
   function spreadWidth(kp){ const g=clamp((simNow-(kp.spreadAt??-9))/spreadGrow(kp),0,1); return kp.r+(spreadHalf(kp)-kp.r)*g; }
   function spreadBlock(x0,y0){
     if(!(ball.shotT>0)||!ball.shotBy||ball.ownedBy||gkHold||scoredT>0||ball.z>=SPREAD_H) return;

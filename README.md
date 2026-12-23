@@ -667,6 +667,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **THE KEEPER GOES BIG ONLY UP CLOSE (v371).**
+  - Out at a man who shoots, he used to throw himself down at anything from within 10 m of him, corners and all. Now he
+    makes himself big only when doing it hides the goal: right on top of the man (within 4 m), or within 7 m and covering
+    at least nine tenths of what the man can see of it.
+  - Any further off, or with the ball out to one side of him, he stays on his feet and dives where he is. He's off quickly,
+    since he was set for it, but caught out there his dive isn't as long as one off his line.
+  - A shot from wide into the near post that he used to take for a miss, he dives at now.
+  - Measured, 1,816 one on ones from 12 and 15 m, average sides: he goes big for 38 in 100 (74 before) and 26 in 100 go in
+    (30 before).
 - **ONE COMPOSURE (v370).**
   - Final third composure is gone. **Composure** is one stat again and covers everything under pressure: first touches,
     passes and crosses, running with it, headers at goal and every shot.
@@ -2048,7 +2057,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   between them, he goes straight at the ball, and at the man's feet he takes it off him. His reach and a dive at the
   feet (Diving) decide how close that is. Out closing a man down he can leave his posts, anywhere in his box.
 - **Going down big (v78).** Out at one of theirs -- closing down the man on the ball, or running at a loose ball one
-  of theirs is getting to -- and that man shoots from within 10 m of him, the keeper goes down low and makes himself as
+  of theirs is getting to -- and that man shoots from close enough that he'd hide the goal down there (v371: within 4 m
+  of him, or within 7 m with nine tenths of it covered; v78 to v370, from anywhere within 10 m), the keeper goes down low and makes himself as
   big as he can: one knee down, the other leg out, arms spread. Down there he's a wall across the shot's way, as high
   as he stands: just his body as he starts going down (coming out at a man, he isn't set), and once he's all the way
   down his reach and a quarter of his dive (1.9 m either side for an average side's keeper; 1 m at Reach and Diving
@@ -2061,11 +2071,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     save he can't hold: 95% of them at Handling 10, a little over half at 1). The shot's over and it's anyone's ball,
     the shooter's as likely as anyone's.
   - **One past the end of him, or over him, goes on**, and he's no help with it: he's down 0.7 s and takes 0.45 s more to
-    get up. A man shooting from further away than 10 m he stays up for and dives at, as before.
+    get up. Anyone else he stays up for and dives at.
   - Drawn with two new rows of the keepers' sheet (below): going down, then spread, and half up again as he gets up.
   - Before, he stayed up and his reach was looked at frame by frame, which a hard shot from close can step past. His
     wall is looked at all along the ball's way.
-  - **One on one**, measured: a forward (an average side's) running at goal from 24 m with you on the stick, the keeper
+  - **One on one**, measured at v78: a forward (an average side's) running at goal from 24 m with you on the stick, the keeper
     (an average side's) doing what he does -- coming out, closing him down -- and from the spot the forward shoots as
     you would, low into a corner, full power, either side in turn:
 
@@ -5180,6 +5190,14 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v371: when the keeper goes down big.**
+  - gkGoesBig(kp,x,y,far): far < SPREAD_NEAR (4 m), or far < SPREAD_RANGE (7 m, 10 before) with spreadCover(kp,x,y) >=
+    SPREAD_COVER (0.9): the share of the goal, seen from the ball, that his wall is in the way of.
+  - Not that near but within SET_RANGE (13 m): he's set where he is. kp.setAt, setLate (his moment late, never past SET_OFF,
+    half, of the ball's way to him) and setFar. gkSetMix(far,out,line) eases both his reaction and his dive (SET_DIVE,
+    0.35 of the pace) from that to what they are off his line, between 10 and 13 m. He doesn't drift home while it's on.
+  - Set, he judges whether it's on target by where it crosses the goal line (yOn), not where it passes him, and dives at
+    where it passes him. goalGap reckons the same, so the computer's shooters know it.
 - **v370: one Composure.**
   - compFinal is out of ARCH, STYLES' offsets, STYLE_SHEET, OVR_W_SHEET, STARS and DEV_KEYS (27 now, a man's strings 28
     long with the ! first). NEW_STAT_KEYS is longPass alone, so STAT_KEYS_V162 and every seeded draw are as they were.
