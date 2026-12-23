@@ -4642,7 +4642,7 @@
     crossing:{val:5.5,min:1,max:10,step:0.1,label:'Crossing (stat 1–10)',hint:'Accuracy of balls whipped into the box (pace auto-set to reach the target; loft is fixed at 1.6). 1 = sprays wide (~0.2 accuracy); 10 = tight and true (~0.9).'},
     curve:     {val:5.5, min:1,   max:10,  step:0.1, label:'Curve (stat 1–10)',hint:'How much a ball bends, as a 1–10 stat: a shot (1 = 0.05, 10 = 0.3; the swipe bent to curl it), a cross, a through ball or a long pass.'},
     shotPower: {val:5.5, min:1,   max:10,  step:0.1, label:'Shot power (stat 1–10)',hint:'Shot pace as a 1–10 stat. 1 = 600, 10 = 900, on a full-charge strike at goal.'},
-    shotAcc:   {val:5.5, min:1,   max:10,  step:0.1, label:'Shot accuracy (stat 1–10)',hint:'How true a shot flies, as a 1–10 stat. 1 = 0.21, 4 = 0.44, 7 = 0.68, 10 = 0.86. High = on target; low = sprays, especially at power.'},
+    shotAcc:   {val:5.5, min:1,   max:10,  step:0.1, label:'Shot accuracy (stat 1–10)',hint:'How true a shot flies, as a 1–10 stat. 1 = 0.24, 4 = 0.47, 7 = 0.69, 10 = 0.88. High = on target; low = sprays, especially at power.'},
     longShots: {val:5.5, min:1,   max:10,  step:0.1, label:'Long shots (stat 1–10)',hint:'How well shots hold up from distance, as a 1–10 stat. 1 = 0.1, 4 = 0.34, 7 = 0.52, 10 = 0.66. Low = long shots lose pace and spray; high = they hold up. Scales with true distance to the goal centre, so wide shots are penalised more. No effect inside the box.'},
     heading:{val:5.5,min:1,max:10,step:0.1,label:'Heading (stat 1–10)',hint:'Attacking headers: power (1≈200 → 10≈500 px/s), aerial-duel win rate vs the opponent (1≈0.1 → 10≈1.0), and accuracy (1≈0.2 → 10≈0.8).'},
     passLoft:{val:2.1,min:0.3,max:2.5,step:0.05,label:'Pass loft',hint:'Universal multiplier on pass arc (a normal pass, yours and the AI\'s). 1.0 = calibrated to land at the receiver. Higher = floatier; lower = flatter and faster through the air. A double-tapped lofted pass has its own hang-time dial.'},
@@ -7278,20 +7278,38 @@
     if((!swipeTrail||swipeTrail.pts!==s.pts)&&Math.hypot(q.x-o.x,q.y-o.y)>8) swipeTrail={pts:s.pts,w:s.w,h:s.h,endT:0,shot:false,kind:s.kind||'shot'};
   }
   // Read a finished swipe as a shot, or null if it wasn't one:
-  //   the line from start to end, cast from the ball, picks the spot on their goal line it points at,
-  //   the speed of the flick sets the power, and how far the path BOWS off that line sets the spin
-  //   -- the ball bows out the same way and curls back onto the spot.
+  //   the line it sets off on, cast from the man, picks the spot on their goal line it points at (swipeLead: a straight one,
+  //   from its start to its end), the speed of the flick sets the power, and how far the path BOWS off the line from its
+  //   start to its end sets the spin -- the ball bows out the same way and curls back onto the spot.
   // bow (sagitta / length): a quarter of the full-spin bow is a dead zone (a thumb's natural arc), full spin at the swipeBow dial
-  const SWIPE_OVER=1.15, SWIPE_WIDE=0.7;
-  // where on their goal line a screen direction points from the shooter, undoing the camera's perspective
-  // at the shooter's depth (the far side of the pitch is squashed: a corner 19 deg away is ~9 deg up the screen)
-  function swipeAim(dx,dy){
-    const p=controlled, atk=atkOf(p.team), u=screenDirToPitch(dx,dy,p.y);
-    const ty=p.y+u.y/(atk*u.x)*Math.abs((atk>0?FW:0)-p.x);
-    const a=(ty-YC)/(GOAL_W/2-14), near=Math.abs(p.y-YC)>=POST_SIDE&&a*(p.y-YC)>0, m=Math.abs(a);
+  const SWIPE_OVER=1.18, SWIPE_WIDE=0.65;   // (v374: 1.15 and 0.7 before, a bit too harsh)
+  // where on their goal line a direction on the screen points from the shooter: 0 the middle, -1 and 1 just inside each post,
+  // more past it. The goal line as it's drawn, so one lined up with a post on the screen is at that post. (v374: before, it
+  // left out that things close in on the middle of the screen into the distance: from the far side of the pitch, straight at
+  // the near post read as a fifth past it, and at the far post as a shot down the middle)
+  function swipeCast(dx,dy){
+    const p=controlled, gx=atkOf(p.team)>0?FW:0, o=proj(p.x,p.y), a=proj(gx,0), b=proj(gx,VIEW_D), ex=b.x-a.x, ey=b.y-a.y, ox=o.x-a.x, oy=o.y-a.y, k=ex*dy-ey*dx;
+    if((ex*oy-ey*ox)*k>=0) return Math.sign(dy)*99;                   // never gets there: past that post
+    const q=(ox*dy-oy*dx)/k, y=VIEW_D*Math.sign(q)*Math.pow(Math.abs(q),1/PERSP);
+    return (y-YC)/(GOAL_W/2-14);
+  }
+  // the spot it's shot at, -1 to 1 inside the posts. (ex,ey: from its start to its end, for a bent one)
+  function swipeAim(dx,dy,ex,ey){
+    const p=controlled, a=swipeCast(dx,dy), g=Math.sign(a), near=Math.abs(p.y-YC)>=POST_SIDE&&a*(p.y-YC)>0;
+    let m=Math.abs(a); if(m>1&&ex!==undefined) m=Math.max(1,Math.min(m,g*swipeCast(ex,ey)));   // (bent back in from outside a post: at the post, not past it)
     // past a post -> that corner. (v369: but at the near post only SWIPE_OVER past it: from there on it goes where he
     // swiped it, SWIPE_WIDE of the way, and onto the post or wide -- before, no swipe at the near post could be too wide)
-    return Math.sign(a)*(near&&m>SWIPE_OVER?Math.min(1.5,1+(m-SWIPE_OVER)*SWIPE_WIDE):Math.min(1,m));
+    return g*(near&&m>SWIPE_OVER?Math.min(1.5,1+(m-SWIPE_OVER)*SWIPE_WIDE):Math.min(1,m));
+  }
+  // (v374) THE LINE IT SET OFF ON: which way a swipe was going at its start, as an angle, whatever it did after. Off its first
+  // SWIPE_LEAD of the way and the same again, so one that's bending from the start is read back to its very first bit.
+  // (Before, a bent one went for where it ended: set off at one post and hooked, it was a shot at the other.)
+  const SWIPE_LEAD=0.22, SWIPE_BENT=[0.015,0.03];   // (SWIPE_BENT: the bow it starts to count as bent at, and all of it from)
+  function swipeLead(pts,bow){
+    const D=[0]; for(let i=1;i<pts.length;i++) D.push(D[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+    const at=f=>{ const d=f*D[D.length-1]; let i=1; while(i<D.length-1&&D[i]<d) i++; const k=clamp((d-D[i-1])/Math.max(1e-6,D[i]-D[i-1]),0,1), p=pts[i-1], q=pts[i]; return {x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}; };
+    const a=pts[0], m=at(SWIPE_LEAD), n=at(2*SWIPE_LEAD), h=Math.atan2(m.y-a.y,m.x-a.x), w=Math.atan2(n.y-m.y,n.x-m.x)-h, t=Math.atan2(Math.sin(w),Math.cos(w));
+    return t*bow>0?h-clamp(t,-0.6,0.6)*0.6:Math.atan2(n.y-a.y,n.x-a.x);
   }
   // a direction on the screen as a direction on the pitch, at depth y
   // (given x too, it allows for the lines into the distance closing in: away from the middle of the screen, a way up the
@@ -7309,7 +7327,14 @@
     const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy);
     if(L<Math.max(30,s.w*0.06)) return null;                          // a tap, not a swipe
     const atk=atkOf(controlled.team);
-    if(atk*dx/L<0.25) return null;                                    // not toward their goal
+    let A=0;                                                          // twice the signed area between path and line
+    for(let i=1;i<s.pts.length;i++){ const p0=s.pts[i-1], p1=s.pts[i];
+      A+=(p0.x-a.x)*(p1.y-a.y)-(p0.y-a.y)*(p1.x-a.x); }
+    const bow=0.75*A/(L*L);                                           // ~ sagitta / length for an arc (+ = bowed to the left of travel)
+    let ux=dx/L, uy=dy/L, bent=0;                                     // the way it's shot: from start to end, or, bent, the way it set off
+    if(Math.abs(bow)>SWIPE_BENT[0]){ const h0=Math.atan2(dy,dx), w=swipeLead(s.pts,bow)-h0, k=clamp((Math.abs(bow)-SWIPE_BENT[0])/(SWIPE_BENT[1]-SWIPE_BENT[0]),0,1), h=h0+Math.atan2(Math.sin(w),Math.cos(w))*k;
+      if(atk*Math.cos(h)>=0.25&&atk*dx>=0){ ux=Math.cos(h); uy=Math.sin(h); bent=1; } }
+    if(!bent&&atk*dx/L<0.25) return null;                             // not toward their goal
     let vmax=0;                                                       // the flick: fastest ~70 ms of it
     for(let i=1,j=0;i<s.pts.length;i++){
       while(j+1<i && s.pts[i].t-s.pts[j+1].t>=70) j++;
@@ -7318,13 +7343,9 @@
     }
     const v=vmax*1000/s.w;                                            // screen widths per second
     const charge=clamp((v-0.6)/Math.max(0.3,P.swipePow.val-0.6),0,1);
-    const aim=swipeAim(dx,dy);
-    let A=0;                                                          // twice the signed area between path and line
-    for(let i=1;i<s.pts.length;i++){ const p0=s.pts[i-1], p1=s.pts[i];
-      A+=(p0.x-a.x)*(p1.y-a.y)-(p0.y-a.y)*(p1.x-a.x); }
-    const bow=0.75*A/(L*L);                                           // ~ sagitta / length for an arc (+ = bowed to the left of travel)
+    const kx=W/s.w, ky=H/s.h, aim=bent?swipeAim(ux*kx,uy*ky,dx*kx,dy*ky):swipeAim(dx*kx,dy*ky);
     const b1=P.swipeBow.val, b0=b1*0.27, k=clamp((Math.abs(bow)-b0)/(b1-b0),0,1);
-    return {aim,charge,spin:-Math.sign(bow)*k,bow,v,dir:screenDirToPitch(dx,dy,controlled.y)};   // bowed left -> it curls back right (spin -1), and vice versa
+    return {aim,charge,spin:-Math.sign(bow)*k,bow,v,dir:screenDirToPitch(ux*kx,uy*ky,controlled.y,controlled.x)};   // bowed left -> it curls back right (spin -1), and vice versa
   }
   function swipeRelease(s){
     const tr=(swipeTrail&&swipeTrail.pts===s.pts)?swipeTrail:null;
@@ -9997,8 +10018,8 @@
   // straight between, and on past 10 as it was going (a perk's: see statLerp). Picked in the shot lab. shotAcc and
   // longShots as shotAccOf and longShotsOf give them; react and spread the keeper's seconds to move and to get down big,
   // by his Reflexes; dive his Diving. Till v372, even all the way: shotAcc 0.1 to 0.9, longShots 0.1 to 0.6, react 0.4
-  // to 0.196, spread 0.24 to 0.12, dive 33 to 110.
-  const MARKS={shotAcc:[0.2129,0.4444,0.6759,0.8611], longShots:[0.1,0.34,0.52,0.66], react:[0.36,0.28,0.2,0.13], spread:[0.22,0.18,0.14,0.1], dive:[51.75,65.25,90,110]};
+  // to 0.196, spread 0.24 to 0.12, dive 33 to 110. (v374: shotAcc a touch truer -- 0.2129, 0.4444, 0.6759, 0.8611 as picked)
+  const MARKS={shotAcc:[0.24,0.465,0.69,0.875], longShots:[0.1,0.34,0.52,0.66], react:[0.36,0.28,0.2,0.13], spread:[0.22,0.18,0.14,0.1], dive:[51.75,65.25,90,110]};
   function statMark(s,k){ const m=MARKS[k]; s=clamp(isFinite(s)?s:5.5,1,15); const i=Math.min(2,Math.floor((s-1)/3)), f=(s-1)/3-i; return m[i]+(m[i+1]-m[i])*f; }
   // read a player's stat; undefined per-player => use the global stat dial as the baseline.
   function statOf(p,key,dialVal){ let s=p&&p.stats&&p.stats[key];
@@ -11674,10 +11695,10 @@
   const VOL_DEV=0.12, VOL_PACE=0.25, VOL_ACROSS=0.75, VOL_ROLL=[60,320], VOL_SNATCH=0.45, MISS_OVER=0.55, MISS_POW=4, MISS_UP=90, MISS_WIDE=70;   // (VOL_ROLL: px/s it comes across him at -- from a walking-pace roll to a firm 15 m/s ball, all of VOL_ACROSS)
   function volleyHard(p,ux,uy){ const o=oneTouchDifficulty(p), rx=ball.vx-p.vx, ry=ball.vy-p.vy, rl=Math.hypot(rx,ry)||1;
     return clamp(o.d+VOL_ACROSS*Math.abs(rx*uy-ry*ux)/rl*clamp((rl-VOL_ROLL[0])/(VOL_ROLL[1]-VOL_ROLL[0]),0,1),0,1); }
-  // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a tenth more
-  // (v369: before, a fifth less -- it hardly ever missed), and a shot along the ground (its height never above a third of
+  // (v237) NEAR POST AND FAR POST: from inside the box and off to one side, a shot at the near post sprays a twentieth more
+  // (till v369 a fifth less -- it hardly ever missed; v369 to v373 a tenth more), and a shot along the ground (its height never above a third of
   // the goal's) at the far post a fifth more. From the middle, or from outside the box, as it was.
-  const POST_NEAR=1.1, POST_FAR=1.2, POST_SIDE=GOAL_W/2*0.25;
+  const POST_NEAR=1.05, POST_FAR=1.2, POST_SIDE=GOAL_W/2*0.25;
   function postSide(ty){ const off=ball.y-YC; if(Math.abs(off)<POST_SIDE||Math.abs(ty-YC)<30) return null; return Math.sign(ty-YC)===Math.sign(off)?'near':'far'; }
   // (v369) HIS NEAR POST'S HIS: a keeper's on the move sooner for a shot at the near post from in there (GK_NEAR of the
   // time it takes him to react), since that's the one he's standing for.

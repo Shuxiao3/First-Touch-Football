@@ -667,6 +667,24 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **SWIPES GO WHERE YOU START THEM, AND SHOTS MISS A TAD LESS (v374).**
+  - **Curling a swipe.** Line a swipe up with a post and bend it on the way, and it's still a shot at that post: it goes
+    along the line you set off on, and the bend only curls it, out past the post and back in. Before, it went for where the
+    swipe ended, so one that set off at the right post and was hooked 45 degrees was a shot at the left one.
+  - **From the far side of the pitch.** A straight swipe is at the post it's lined up with on the screen, wherever you shoot
+    from. Before, from out on the far side, one straight at the near post counted as a fifth past it (and could go wide for
+    it), and one at the far post went down the middle.
+  - **A tad less error**, part of the way back to how it was before v369. Struck clean from 12 m at the near post,
+    how many in 100 miss the frame:
+
+    | Shot accuracy | 3 | 5.5 | 7 | 8.5 | 10 |
+    | --- | --- | --- | --- | --- | --- |
+    | Before v369 | 18 | 9 | 4 | 1 | 0 |
+    | v372 | 24 | 14 | 7 | 3 | 0 |
+    | Now | 21 | 11 | 6 | 2 | 0 |
+
+    Every shot is a little truer, the best most of all. A swipe has to be a bit further past the near post before it goes
+    wide, and goes a bit less wide.
 - **THE PHYSIO (v373).** The building has four tabs, as the other club pages have: TREATMENT, AT RISK, STAFF, BUILDING.
   About as many men get hurt as before; what's new is what you can do about it. A man you say nothing about just rests.
   - **What he's done, and his weak spot.** An injury is somewhere now: a hamstring strain, a knee ligament, bruised
@@ -712,7 +730,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 
   | | Level 1 | 4 | 7 | 10 |
   | --- | --- | --- | --- | --- |
-  | Shot accuracy, how true | 21% (10%) | 44% (37%) | 68% (63%) | 86% (90%) |
+  | Shot accuracy, how true (v374: 24%, 47%, 69%, 88%) | 21% (10%) | 44% (37%) | 68% (63%) | 86% (90%) |
   | Long shots, how well one holds up | 10% (10%) | 34% (27%) | 52% (43%) | 66% (60%) |
   | Reflexes, the keeper moves after | 0.36 s (0.40) | 0.28 s (0.33) | 0.20 s (0.26) | 0.13 s (0.20) |
   | Reflexes, down big in | 0.22 s (0.24) | 0.18 s (0.20) | 0.14 s (0.16) | 0.10 s (0.12) |
@@ -745,7 +763,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     A man of yours who'd have lost a perk by it keeps it.
 - **KEEPERS COME OUT, AND THE NEAR POST'S HARDER (v369).**
   - **Near post swipes.** They used to spray a fifth less than any other shot, so they hardly missed. Now they spray a
-    tenth more, the keeper is a fifth quicker to his near post, and a swipe well past the near post goes onto the post or
+    tenth more (v374: a twentieth), the keeper is a fifth quicker to his near post, and a swipe well past the near post goes onto the post or
     wide instead of being put in the corner for you. The far post and straight on still forgive a swipe that's too wide.
   - **He comes at you.** With a man through on goal and nobody back, the keeper picks his moment (11 to 18 m from the ball; v372: to 22)
     and goes, flat out. Before, he came 4 m and stopped. Shoot early and he may not be set; wait and he's on you; go to one
@@ -2056,7 +2074,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   long shot's curl, is Finesse now: a saved career's men and the stars who had it have Finesse. All regular: with
   twenty-six, about seven in ten outfielders have one. And from inside the box, off to one side, a shot at the near post
   sprays a fifth less and one along the ground at the far post a fifth more (a long shot, or one from the middle, as before).
-  (v369: the near post a tenth more, not a fifth less.)
+  (v369: the near post a tenth more, not a fifth less. v374: a twentieth more.)
 - **The stars' perks (v236).** Each star plays with the perks given him on the Signature Players sheet (three at
   most): 25 of the 33 have some, from Messiah Petita's Untouchable, Quickshot and Whipped to Van Veers' Aura Defense,
   Shot blocker and Clear head. Six have numbers changed there too (Luka Magic, Michaelangelo Donnatello, Messiah
@@ -4849,11 +4867,11 @@ a held pass, a drag and a double-tap go at once. Football Classic, v167: a tap g
 round, the shot is struck across his body, slower and wilder. At 150° or more it loses 45% of its pace and most of
 his accuracy, and it grows evenly in between: the Swipe shot: off his line dials, in the Shooting Lab's TUNE.)
 With the ball, swipe toward goal on the right half of the screen (off the
-buttons). The swipe's line, cast from your player, picks the spot on the goal line (point past a
+buttons). The line the swipe sets off on, cast from your player, picks the spot on the goal line (point past a
 post and it goes for that corner; straight at the middle lets your player pick the better corner,
 as a shot off the SHOOT button does). How fast you flick it sets the power. **Bend the swipe to curl the
-shot**: the ball bows out the same way your swipe did and bends back onto the spot, so a curled
-shot still finds its target while starting out away from the keeper. The bigger the bow, the more
+shot**: it still goes for the spot you set off at (v374), the ball bows out the same way your swipe did and bends back
+onto it, so a curled shot still finds its target while starting out away from the keeper. The bigger the bow, the more
 spin, and your Curve stat sets how hard it bends. A tap, or a swipe back toward your own goal,
 doesn't shoot.
 
@@ -5271,6 +5289,17 @@ test, and like the Trap Lab the values are the game's settings.
     man, post and candidate picked. mgPhysioBody is gone. A greyed button here is aria-disabled, not disabled: a tap on
     it says why. MOM_CAN.fine, scene 'clinic'.
   - Tests: manager-physio (new). manager-injury, -hub, -pages, -papers follow the tabs and the names.
+- **v374: a swipe's line, and a tad less error.**
+  - readSwipe: ux,uy, the way it's shot. |bow| up to SWIPE_BENT[0] (0.015): start to end, as before. From SWIPE_BENT[1]
+    (0.03): swipeLead(pts,bow), the angle it set off at, off its first SWIPE_LEAD (0.22) of the way and the next, read back
+    to the very start (0.6 of the turn between them) when that turn is the way it bows. Between the two, some of each. Spin
+    is off the bow, as it was. Not toward their goal: that way under 0.25, or a bent one ending up behind where it began.
+  - swipeCast(dx,dy): where that line meets their goal line as proj draws it, in posts (1 = just inside one, 99 = never).
+    swipeAim(dx,dy,ex,ey) clamps it; ex,ey (start to end, a bent one) hold one bent back in from outside a post at the post.
+    screenDirToPitch(dx,dy,y) alone was right only at the middle of the screen. sw.dir (swipeAcross) is given x now too.
+  - MARKS.shotAcc 0.24, 0.465, 0.69, 0.875 (0.2129, 0.4444, 0.6759, 0.8611). POST_NEAR 1.05 (1.1), SWIPE_OVER 1.18 (1.15),
+    SWIPE_WIDE 0.65 (0.7). Long shots, the keeper and volleys are as they were.
+  - Tests: classic-swipecurl (new, by touch too). classic-saves and classic-perks to the new numbers.
 - **v372: four marks for a stat.**
   - RUSH.d [11, 22] (18), GK_TYPE.sweeperkeeper.charge 1.15 (1), ROUND.rush -0.06 (0.1: now what it is with him not rushing).
   - MARKS (by statLerp) holds what shotAcc, longShots, react, spread and dive come to at 1, 4, 7 and 10; statMark(s,k)

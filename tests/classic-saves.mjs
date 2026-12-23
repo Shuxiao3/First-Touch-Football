@@ -113,7 +113,7 @@ ok(r.d1 === 51.75 && r.d10 === 110, 'Diving 1 to 10 is 52 to 110 (v372; 33 to 11
   const m = await page.evaluate(() => { const T = window.__T, W = (k, s) => +T.statMark(s, k).toFixed(4), kp = { team: 'R', stats: {} }, p = { team: 'G', stats: {} }, at = s => { kp.stats = { gkReflex: s, gkDiveRange: s }; p.stats = { shotAcc: s, longShots: s };
       return [T.shotAccOf(p), T.longShotsOf(p), T.gkReact(kp, 0, 0, 0, 0), T.spreadGrow(kp), T.divingOf(kp)].map(v => +v.toFixed(4)); };
     return { four: [1, 4, 7, 10].map(at), mid: at(5.5), half: ['shotAcc', 'longShots', 'react', 'spread', 'dive'].map(k => +((W(k, 4) + W(k, 7)) / 2).toFixed(4)), perk: at(15) }; });
-  ok(JSON.stringify(m.four) === '[[0.2129,0.1,0.36,0.22,51.75],[0.4444,0.34,0.28,0.18,65.25],[0.6759,0.52,0.2,0.14,90],[0.8611,0.66,0.13,0.1,110]]' && m.mid.every((v, i) => Math.abs(v - m.half[i]) < 1e-3),
+  ok(JSON.stringify(m.four) === '[[0.24,0.1,0.36,0.22,51.75],[0.465,0.34,0.28,0.18,65.25],[0.69,0.52,0.2,0.14,90],[0.875,0.66,0.13,0.1,110]]' && m.mid.every((v, i) => Math.abs(v - m.half[i]) < 1e-3),
     'v372, the five picked in the shot lab, at 1, 4, 7 and 10 (accuracy, long shots, his reaction, how soon he is down big, his dive): ' + JSON.stringify(m.four) + '; halfway between at 5.5');
   const h = await page.evaluate(() => { const T = window.__T, kp = { team: 'R', stats: {} }; return [1, 5.5, 10].map(s => { kp.stats = { gkReflex: s }; return [T.gkReact(kp, 0, 0, 0, 0, true), T.gkReact(kp, 0, 0, 0, 0)].map(v => +v.toFixed(3)); }); });
   ok(JSON.stringify(h) === '[[0.4,0.36],[0.298,0.24],[0.196,0.13]]', 'a header he reacts to as he did before the marks (at Reflexes 1, 5.5 and 10, a header and a shot): ' + JSON.stringify(h));
