@@ -33,7 +33,7 @@ await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(10
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Hurt Town');
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); window.XP=(age,role)=>{ const p=mgNewPlayer(d,role||'MID',60,age||25,{sub:role==='GK'?'GK':'CM'}); p.hv='jjjjjjjjj'; return p; }; mgSave(d); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); window.XP=(age,role)=>{ const p=mgNewPlayer(d,role||'MID',60,age||25,{sub:role==='GK'?'GK':'CM'}); p.hv='jjjjjjjjj'; p.ws=''; return p; }; mgSave(d); return 1; })()`);
 
 // --- the risk ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=(f)=>{ const p=XP(); f(p); return injRisk(d,p,1,null); };
@@ -61,12 +61,12 @@ r = await K(`(()=>{ const d=CAREER.data, p=XP(); delete p.injB; delete p.cond; c
   const N=6000, bad=L=>{ d.lv.physio=L; const du=injDu(d,p,null); let n=0; for(let i=0;i<N;i++){ const k=injKind(p,Math.random(),false,du); if(k==='tear'||k==='serious') n++; } return +(n/N*100).toFixed(1); };
   const s0=bad(0), s4=bad(4), back=L=>{ d.lv.physio=L; const q=XP(); q.inj={k:'strain',d:1}; d.roster.push(q); injHeal(d,1); d.roster.pop(); return +condOf(q).toFixed(2); };
   const b0=back(0), b4=back(4), hardy=XP(); hardy.hv='jjjjsjjjj'; d.lv.physio=4; const cap=injDu(d,hardy,null);
-  d.lv.physio=2; const screen=mgPhysioBody(d).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); d.lv.physio=0;
+  d.lv.physio=2; MGUI.thLv=2; const screen=phBuild(d).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); MGUI.thLv=null; d.lv.physio=0;
   return { R:R.map(x=>+(x*100).toFixed(2)), ratio:+(R[4]/R[0]).toFixed(2), s0, s4, b0, b4, cap, screen }; })()`);
 info('the physio: ' + JSON.stringify(r));
 ok(r.R.every((v, i) => !i || v < r.R[i - 1]) && Math.abs(r.ratio - 0.49) < 0.02, 'each physio level is a point more durability for everyone: an ordinary man\'s risk a game ' + r.R.join('%, ') + '% at levels 0 to 4 (half at the best)');
 ok(r.s4 < r.s0 * 0.8 && r.b0 === 0.8 && r.b4 === 0.96 && r.cap === 10, 'lighter too (a tear or worse ' + r.s0 + '% of the time with none, ' + r.s4 + '% with the best), and back fitter (' + r.b0 + ', ' + r.b4 + ' with the best); nobody past 10');
-ok(/TIRING −16%/.test(r.screen) && /INJURIES −\d+%/.test(r.screen) && /BACK SOONER 20%/.test(r.screen) && /BACK FIT 88%/.test(r.screen), 'the physio\'s screen says what it does, in the numbers it changes (v173): ' + r.screen.slice(r.screen.indexOf('PHYSIO'), r.screen.indexOf('PHYSIO') + 190));
+ok(/Tiring in a game −8% −16%/.test(r.screen) && /Injuries −13% −26%/.test(r.screen) && /Healing \+10% \+20%/.test(r.screen) && /Fit on his return 84% 88%/.test(r.screen), 'the physio\'s BUILDING tab says what a level does, in the numbers it changes, against the level before (v373; v173): ' + r.screen.slice(r.screen.indexOf('Level 2 BEFORE'), r.screen.indexOf('Level 2 BEFORE') + 210));
 
 // --- late in a career: a bad one takes something off his legs, and they go sooner ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=XP(30), b=XCL(a), a0=devUnpack(a.at), K4=['speed','acceleration','agility','stamina'];
@@ -79,10 +79,10 @@ ok(r.lost === 0.5 && r.decl > 0 && r.fallA > r.fallB + 0.5 && r.young === 0,
   'a torn muscle at 30: half a point off his legs at once, and in the season after they fall ' + r.fallA + ' half points against his uninjured twin\'s ' + r.fallB + '; at 24 it heals clean');
 
 // --- healing -----------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster[3]; injHurt(d,p,'strain',null,'in training'); const days=p.inj.d;
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster[3]; p.ws=''; injHurt(d,p,'strain',null,'in training'); const days=p.inj.d;
   const news=(d.news.slice(0,3).map(n=>n.t).find(t=>/is out for/.test(t)))||d.news[0].t;
   mgDays(d,days-1); const still=!!p.inj; mgDays(d,1); const healed=!p.inj, back=p.injB, cond=condOf(p); mgDays(d,INJ_BACK); return { days, news, still, healed, back, cond, clear:!p.injB }; })()`);
-ok(r.still && r.healed && r.back === 21 && r.cond <= 0.8 && r.clear && /is out for \d+ weeks? \(a strain, in training\)/.test(r.news),
+ok(r.still && r.healed && r.back === 21 && r.cond <= 0.8 && r.clear && /is out for \d+ weeks? \(an? [a-z]+ (strain|sprain), in training\)/.test(r.news),
   'hurt (the news: "' + r.news + '"), he heals by the day: out ' + r.days + ' days, back a short of fitness (' + Math.round(r.cond * 100) + '%), three risky weeks after it');
 // (v116) one of your nine hurt between games: out of the side there and then
 r = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), ri=lu.atk[2], p=d.roster[ri]; d.news=[]; injHurt(d,p,'knock',null,'in training');
@@ -103,9 +103,9 @@ ok(r.swapped && r.sameRole && r.notInj && r.def && r.benchOk, 'one of your nine 
 
 // --- a season of them -----------------------------------------------------------------------------------------------------------
 // (each of yours in the news as it happens: the news keeps its last 90 lines, and a season of many can push the first off)
-r = await K(`(()=>{ const d=CAREER.data; d.news.length=0; let n=0, mine=0, told=0; const orig=injHurt; injHurt=function(a,p,k,c,h){ orig(a,p,k,c,h); n++; if(!c){ mine++; if(a.news.slice(0,3).some(x=>x.t.startsWith(p.name+' is out for'))) told++; } };
+r = await K(`(()=>{ const d=CAREER.data; d.news.length=0; let n=0, mine=0, told=0; const orig=injHurt; injHurt=function(a,p,k,c,h){ orig(a,p,k,c,h); n++; if(!c){ mine++; if(a.news.slice(0,3).some(x=>x.t.startsWith(p.name+' is out for')||x.t.startsWith(p.name+' has broken down: out for'))) told++; } };
   let s=0; while(d.phase!=='review'&&s++<500){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); } injHurt=orig;
-  return { n, mine, told, news:d.news.filter(x=>/is out for/.test(x.t)).length, lines:d.news.length, nowHurt:[...mgAiClubs(d).flatMap(c=>c.players)].filter(p=>p.inj).length }; })()`);
+  return { n, mine, told, news:d.news.filter(x=>/is out for|has broken down: out for/.test(x.t)).length, lines:d.news.length, nowHurt:[...mgAiClubs(d).flatMap(c=>c.players)].filter(p=>p.inj).length }; })()`);
 info('a season: ' + JSON.stringify(r));
 ok(r.n >= 150 && r.n <= 500 && r.told === r.mine && r.news <= r.mine, 'a season: ' + r.n + ' injuries across the four leagues (about ' + (r.n / 56).toFixed(1) + ' a club), ' + r.mine + ' of yours, each in the news');
 
@@ -114,7 +114,7 @@ ok(r.n >= 150 && r.n <= 500 && r.told === r.mine && r.news <= r.mine, 'a season:
 // fit: v127, a back three's outside spot takes a full-back too); tapped, he goes at the next break in play (v179: here the
 // ball's sent out for a throw-in). A break with nothing asked and he's still on. With no subs left he plays on, slowed.
 // (v116-v179 he came off by himself.) ------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data; mgNewSeason(d); d.story={vet:2,kid:2,phone:2}; for(const p of d.roster){ delete p.inj; delete p.injB; } d.qsubs=[]; INJ_OFF=true; while(!mgNextGame(d)) mgForward(d); mgSave(d); renderHub(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; mgNewSeason(d); d.story={vet:2,kid:2,phone:2}; for(const p of d.roster){ delete p.inj; delete p.injB; } while(d.roster.length<14) d.roster.push(XP(24)); ensureLineup(d); d.qsubs=[]; INJ_OFF=true; while(!mgNextGame(d)) mgForward(d); mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
 await page.click('#chBottom [data-mg="play"]'); await page.waitForTimeout(1500);
 await K(`(()=>{ window.__hm={n:0}; const o=drawHurtMark; drawHurtMark=function(x,y){ window.__hm.n++; return o(x,y); }; return 1; })()`);   // (the cross over his head, counted as it's drawn)
@@ -177,7 +177,7 @@ const start = await page.evaluate(() => { const b = document.querySelector('#bpB
 await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);   // (his name: his card in full)
 const hurtBox = await page.$$eval('#bpBody .laFull .laBox', L => { const e = L.find(x => /INJURED/.test(x.textContent)); return e ? e.textContent + '|' + (e.dataset.xpl || '') : ''; });
 info('marked: ' + JSON.stringify({ warn, tok, sel, row, rowHis, start, card: hurtBox }));
-ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis === row[0] && start === 'off:He’s injured: he’s off already.' && /^INJURED2 weeks\|A strain\.$/.test(hurtBox),
+ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis.split(',')[0] === row[0] && start === 'off:He’s injured: he’s off already.' && /^INJURED2 weeks\|A strain\.$/.test(hurtBox),
   'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), a week at home not for him ("' + start.replace(/^off:/, '') + '"), and on his card in full how long, and what it is held (' + hurtBox + ')');
 
 process.exitCode = rep.finish() ? 1 : 0;

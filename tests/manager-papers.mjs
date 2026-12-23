@@ -176,7 +176,7 @@ for(let i = 0; i < 20 && Object.keys(reports).length < want.length; i++){ const 
   for(let w = 0; w < 30 && (await top()) === t; w++) await page.waitForTimeout(50); }
 info('the reports: ' + JSON.stringify(reports));
 const n2 = await K('CAREER.data.roster[2].name'), n4 = await K('CAREER.data.roster[4].name');
-ok(reports.phys && reports.phys.includes(n2 + ': a strain, in training') && reports.phys.includes(n4 + ' is fit again'), 'the physio: who\'s hurt, how and for how long, who\'s fit again');
+ok(reports.phys && new RegExp(n2 + ': an? [a-z]+ (strain|sprain), in training').test(reports.phys) && reports.phys.includes(n4 + ' is fit again'), 'the physio: who\'s hurt, how and for how long, who\'s fit again');
 ok(reports.dev && /[A-Z]+ \/ \+2 → \d+/.test(reports.dev) && /[A-Z]+ \/ -1 → \d+/.test(reports.dev),   /* (v176: a chip a man, his change and his rating now) */ 'the coaches, every third week: who\'s coming on and who\'s going back');
 ok(reports.next && /^(Derby week: )?(At home to|Away at|at home to|away at) /.test(reports.next) && /Matchday 1/.test(reports.next), 'the next game: who, where (' + (reports.next || '').split(' / ')[0] + ')');
 ok(reports.money && /Up \$2,900 on the week/.test(reports.money) && /IN \/ \$4,000/.test(reports.money) && /WAGES \/ \$1,100/.test(reports.money) && /IN THE BANK \/ \$[\d,]+/.test(reports.money),   /* (v176: the numbers first) */ 'the week\'s money: in, out, and in the bank');

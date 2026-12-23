@@ -69,7 +69,7 @@ const CUTJS = { content: 'window.__laCut = ' + CUT.toString() + ';' };   // (in 
 const LAFIT = () => { const CUT = window.__laCut; const P = document.getElementById('bldgPanel'), B = document.getElementById('bpBody'), bad = []; if(!P.classList.contains('laOn')) return bad;
   const SC = '.plPane, .a7Scr, .gdRs, .bdO, .laMenu, .laFaceW, .clSp, .clG', nm = e => (typeof e.className === 'string' && e.className ? e.className.split(' ').pop() : e.tagName.toLowerCase());
   for(const box of B.querySelectorAll('.laPg > .tplBox, .laR2 > .tplBox, .clTl, .gdBox, .laCard')){ const R = box.getBoundingClientRect();
-    for(const e of box.querySelectorAll('*')){ if(!e.getClientRects().length) continue; const s = e.parentElement.closest(SC); if(s && box.contains(s)) continue;
+    for(const e of box.querySelectorAll('*')){ if(!e.getClientRects().length) continue; const s = e.parentElement.closest(SC); if(s && box.contains(s) || e.closest('.phBeds > svg')) continue;   // (v373: the treatment room is a picture cut to its strip; the beds on it are checked)
       const r = e.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
       const by = Math.max(R.left - r.left, r.right - R.right, R.top - r.top, r.bottom - R.bottom); if(by > 1) bad.push(nm(e) + ' out of ' + nm(box) + ' by ' + Math.round(by) + ' px'); } }
   for(const e of [document.getElementById('bpTitle'), document.getElementById('bpChip'), ...P.querySelectorAll('#bpTabs .bpTab, #bpBody *')]){ if(!e || !e.getClientRects().length) continue;

@@ -206,7 +206,7 @@ const bars = await K(`(()=>{ const out=[], la=[]; for(const id of ['club','train
   return { pages: out.join(','), la: la.join(','), after: document.getElementById('careerHub').classList.contains('barUp') }; })()`);
 ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,decor:bar,plan:-,news:-,fixtures:-' && !bars.after,
   'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting, Academy and Decorate, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
-ok(bars.la === 'club,train,squad,market,stadium', 'layout A\'s five pages (v353; Training v367): the Clubhouse, Training, the Squad, Transfers and the Stadium as wide as the career bar over them, 12 px in from each side (' + bars.la + ')');
+ok(bars.la === 'club,train,squad,market,stadium,physio', 'layout A\'s six pages (v353; Training v367, Physio v373): the Clubhouse, Training, the Squad, Transfers, the Stadium and the Physio as wide as the career bar over them, 12 px in from each side (' + bars.la + ')');
 const live = await K(`(()=>{ const d=CAREER.data, b0=d.budget; openBuilding('market'); d.budget=b0-123456; paintBuilding(); const t=document.getElementById('chBudget').textContent, want=money(Math.round(d.budget)); d.budget=b0; hideBldg(); renderHub(); return { t, want }; })()`);
 ok(live.t === live.want, 'the bar keeps up: money spent on a page is off the coin at once (' + live.t + ')');
 

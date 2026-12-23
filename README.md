@@ -667,6 +667,47 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **THE PHYSIO (v373).** The building has four tabs, as the other club pages have: TREATMENT, AT RISK, STAFF, BUILDING.
+  About as many men get hurt as before; what's new is what you can do about it. A man you say nothing about just rests.
+  - **What he's done, and his weak spot.** An injury is somewhere now: a hamstring strain, a knee ligament, bruised
+    ribs (eight parts, four grades). About a man in four has a weak spot, the less durable more often: he's 1.75 times
+    as likely to be hurt, there most of the time. The same place twice running becomes one, and a torn muscle or worse
+    does half the time.
+  - **TREATMENT.** Your beds along the top, then HURT and EASING BACK. It opens on the first man you haven't decided
+    about; the tab counts them. His card has the one thing that's wrong, lit on a body, and four ways back, each with
+    how long and what his injury risk is in his first full game back:
+
+    | | How long | His injury risk when he's back |
+    | --- | --- | --- |
+    | Rest | as it says | x2.5 for three weeks, as it always was |
+    | A bed (one a level of the building) | a quarter off | x3.3 |
+    | A specialist ($1,500, $3,500, $8,000 or $20,000 for each week he has left, by division; a second tap pays) | half | x1.7 |
+    | Play him (inside five weeks, nothing serious) | he's in the side now, and heals slower | 8% a game, and 9% more for each week he's short |
+
+    Change your mind when you like; his comeback goes by how he spent the days. A man who's played on it is short of
+    fitness (about 80% at most with a few days left, 68% with five weeks), and if it goes it's the same place, no lighter, and longer.
+  - **EASING BACK.** For three weeks after, tap 0, 30, 60 or 90 minutes of the next game. It's your real side and one of
+    your three planned subs, by itself on the hour. Half an hour or an hour of a game takes five days off the risky ones.
+  - **AT RISK.** The whole team, worst first, the hurt at the foot: FITNESS on the day of the next game, DOING, INJURY
+    RISK. A man's card adds it up: a full game, his fitness, just back, his age, his weak spot (yellow on the body: hold
+    the picture for "Bad hamstring"). Four things to do about it, each with what it takes off:
+
+    | | |
+    | --- | --- |
+    | STRAP HIM | two fifths off his risk, 3% off his pace, till you take it off |
+    | LIGHT WEEK | from Monday: a day off's rest every day, hardly a risk in training, no growth this week |
+    | MASSAGE | some fitness there and then (6% from a masseur rated 5), so worth most on the morning of a game; he has 1 to 5 of them a week, by his rating |
+    | REST HIM | out of the side for the next game, then back in it by himself |
+
+    Most men are at 1 to 3% a game; tired, old and just back, 5 to 7%.
+  - **STAFF.** One man a post, a wage each, rated 1 to 10 like the coaches, great at some things and poor at others:
+    a **physio** (they heal quicker, fewer get hurt), a **masseur** (their legs back sooner, the massages), a **fitness
+    scientist** (a game wears them less, training hurts fewer) and, from level 3, a **doctor** (the long ones shorter,
+    comebacks safer). Careful, in a hurry, a talker or old school, each worth something and costing something. Three to
+    pick from for a post, new ones every six weeks; four weeks' wages to let one go. All four posts start empty.
+  - **HE SAYS HE'S FINE.** One of your best, hurt, one to three and a half weeks from right, wants to play on Saturday.
+    Let him; the last half hour, strapped; leave it to your physio (who's right more often the better he is: he's back
+    now, or a week longer); or not this week. It comes up on a Monday, as Training's decisions do.
 - **SHOTS, SAVES AND COMING OUT, FROM THE LABS (v372).** Picked in the shot lab, for everyone, yours and theirs:
 
   | | Level 1 | 4 | 7 | 10 |
@@ -4632,8 +4673,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
         up to 7.5% at 4; in a simulated game nothing more (v155: it was 0.4 a level on your side's rating, hidden, and no
         computer club's physio did the same -- its help is in the fitness and the injuries, as theirs is). Injuries: each level is a
         point more durability for every man (fewer and lighter: half as many with the best), 10% sooner back, and 4%
-        fitter on his return (see **Injuries**). Its screen says all of it, in the numbers it changes (see **A
-        building's screen (v173)**).
+        fitter on his return (see **Injuries**), and a bed (v373: see **The Physio**). Its BUILDING tab says all of it,
+        each level against the one before; TREATMENT, AT RISK and STAFF are what you do with it.
       - **The scouts' house** is scouting (see **Scouting**): its level is the network's.
       - **The youth academy**: its first intake the day it opens, then one every summer; its level is its facilities'.
     - **Decorations** come with the clubhouse (level 3): DECORATE, at the campus's top, sells thirty -- thirteen
@@ -5206,6 +5247,30 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v373: the treatment room.**
+  - WHERE: p.inj = {k, d, z}; INJ_Z names a place at each of the four grades, injSay / injNm say it (an old save's, without
+    z, by its grade alone; injAt gives it one, always the same). p.ws a weak spot once one's been made ('' none), else
+    weakOf's by his seed and durability; p.lz the last place, p.bz where he's just back from.
+  - THE RISK: injRisk = injBase (INJ_GAME, 0.0145, by durability and staff) x fitness x comeback (p.bx, INJ_BX 2.5) x age x
+    weak spot (INJ_WEAK 1.75), + plRisk if he's playing on one, x STRAP_R (0.6). INJ_GAME was 0.017 and INJ_TRAIN 0.002
+    (0.0017): a quarter of them have a weak spot now, and a season hurts as many: 352 computer men and 10 of yours over
+    the same seasons before, 350 and 9 after.
+    riskSteps gives the same sum a step at a time, rounded so the steps add up, for the next game's morning (condAt runs
+    legDay over the days till it: the same as mgRest will).
+  - WAYS: x.way on the injury, x.d always the days it takes resting; wayRate takes them off quicker; wayPass keeps the
+    days so far and their risk (x.h, x.hb), so p.bx is what they come to. x.sp: a specialist's paid for. p.pl is the
+    injury of a man who's playing, in place of p.inj, so all that asks "is he hurt" leaves him alone; plCap holds his legs.
+  - EASING: ezNow reads the side and qpPlans; ezSet writes them (a planned sub with ez:1, auto at 60). A simulated game
+    shares it by ezShare. physGame takes EZ_OFF days off p.injB, and what he misses goes to p.wrs, so it isn't held
+    against you. p.rst is a man you rested, put back by physAfter; p.oq who took a hurt man's place.
+  - THE STAFF: d.med, d.mcand; medRisk, medHeal, medBx, medTrain, condDay, medWear are where they count, yours only.
+    Wages with the coaches' in the ledger.
+  - THE WEEK: mgWeekStart runs physWeek after planWeek; p.lw 1 this week, 2 the week just done (injTraining), p.lwn light
+    weeks since devTick last looked (o1Grow: a third of his three weeks' growth each).
+  - PAGES: PH_TAB in renderBuildingBody (phTreat, phRisk, phStaff, phBuild), phDo for every tap (data-mg="ph"), MGUI.ph the
+    man, post and candidate picked. mgPhysioBody is gone. A greyed button here is aria-disabled, not disabled: a tap on
+    it says why. MOM_CAN.fine, scene 'clinic'.
+  - Tests: manager-physio (new). manager-injury, -hub, -pages, -papers follow the tabs and the names.
 - **v372: four marks for a stat.**
   - RUSH.d [11, 22] (18), GK_TYPE.sweeperkeeper.charge 1.15 (1), ROUND.rush -0.06 (0.1: now what it is with him not rushing).
   - MARKS (by statLerp) holds what shotAcc, longShots, react, spread and dive come to at 1, 4, 7 and 10; statMark(s,k)
