@@ -8,7 +8,7 @@
 // whose goal it is, either half -- no corners. GOING DOWN BIG (v78): out at a man who shoots from close, the keeper goes
 // down low and wide -- a wall across the shot's way, wider than his reach once he's all the way down, as high as he stands
 // -- and what hits it comes back off him, never held: out wide the better his Handling. And he dives a tenth further (Diving
-// 33 to 110). On a copy of the game that lets the test set the scene.
+// 52 to 110 by its marks since v372, 33 to 110 before). On a copy of the game that lets the test set the scene.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -19,7 +19,7 @@ let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, controlled:()=>controlled, P, FW, FH, YC, MK, GOAL_W, ARCH, OVR_W, OVR_W_V121, atkOf, simNow:()=>simNow, gkHold:()=>gkHold, '
   + 'keeperSave, holdOdds, beatOdds, handlingOf, saveStretch, reachOf, readRun, runLeadT, legsOf, readLegs, RR:()=>RUN_READ, CR:()=>CPU_RUN, checkOutOfPlay, rs:()=>lastRestart, switchEnds, setControlled, shootAt, '
-  + 'overallOf, gkHandlingFor, sixHtml, genStyledStats, rng32, divingOf, reflexOf, spreadWidth, spreadBlock, spreadHalf:k=>spreadHalf(k), spreadGrow:k=>spreadGrow(k), spreadCover:(k,x,y)=>spreadCover(k,x,y), gkReact:(k,x,y,ty,gx)=>gkReact(k,x,y,ty,gx), '
+  + 'overallOf, gkHandlingFor, sixHtml, genStyledStats, rng32, divingOf, reflexOf, statMark:(s,k)=>statMark(s,k), shotAccOf, longShotsOf, spreadWidth, spreadBlock, spreadHalf:k=>spreadHalf(k), spreadGrow:k=>spreadGrow(k), spreadCover:(k,x,y)=>spreadCover(k,x,y), gkReact:(k,x,y,ty,gx)=>gkReact(k,x,y,ty,gx), '
   + 'SP:()=>({H:SPREAD_H, R:SPREAD_RANGE, DIVE:SPREAD_DIVE, LATE:SPREAD_LATE, T:SPREAD_T, DOWN:SPREAD_DOWN}), pal:()=>KEEPER_SHEET_PAL, PX_M, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; }};\n  const LAB_TITLE=');
 patch('    const h=handlingOf(kp), S=saveStretch(kp,dx,dy), shot=ball.shotT>0, by=ball.lastTouchP, dived=kp.diveT>0;\n',
@@ -108,9 +108,16 @@ r = await page.evaluate(() => { const T = window.__T, kp = window.__kp(5.5), S =
   kp.spreadAt = T.simNow() + 0.05; const w0 = T.spreadWidth(kp); kp.spreadAt = T.simNow() - 5; const w1 = T.spreadWidth(kp);
   return { d1, d10, body: kp.r, reach: +reach.toFixed(1), half: +half.toFixed(1), g1: +g1.toFixed(3), g10: +g10.toFixed(3), w0: +w0.toFixed(1), w1: +w1.toFixed(1), S, m: +(S.R / T.MK).toFixed(1) }; });
 info('down big, the numbers: ' + JSON.stringify(r));
-ok(r.d1 === 33 && r.d10 === 110, 'he dives a tenth further than he did: Diving 1 to 10 is 33 to 110 (it was 30 to 100)');
-ok(r.w0 === r.body && r.w1 === r.half && r.half > r.reach * 1.8 && r.g1 === 0.24 && r.g10 === 0.12 && r.S.H === 34 && r.m === 7,
-  'going down he\'s just his body either side (' + r.body + ' px: out at a man he isn\'t set), then his reach (' + r.reach + ') and a quarter of his dive (' + r.half + ' px all the way down, an average side\'s keeper): all the way down in 0.24 s at Reflexes 1, 0.12 at 10; as high as he stands; for a man within ' + r.m + ' m');
+ok(r.d1 === 51.75 && r.d10 === 110, 'Diving 1 to 10 is 52 to 110 (v372; 33 to 110 before, 30 to 100 till v78)');
+{ // THE SHOT LAB'S MARKS (v372): what each of the five is at 1, 4, 7 and 10, straight between
+  const m = await page.evaluate(() => { const T = window.__T, W = (k, s) => +T.statMark(s, k).toFixed(4), kp = { team: 'R', stats: {} }, p = { team: 'G', stats: {} }, at = s => { kp.stats = { gkReflex: s, gkDiveRange: s }; p.stats = { shotAcc: s, longShots: s };
+      return [T.shotAccOf(p), T.longShotsOf(p), T.gkReact(kp, 0, 0, 0, 0), T.spreadGrow(kp), T.divingOf(kp)].map(v => +v.toFixed(4)); };
+    return { four: [1, 4, 7, 10].map(at), mid: at(5.5), half: ['shotAcc', 'longShots', 'react', 'spread', 'dive'].map(k => +((W(k, 4) + W(k, 7)) / 2).toFixed(4)), perk: at(15) }; });
+  ok(JSON.stringify(m.four) === '[[0.2129,0.1,0.36,0.22,51.75],[0.4444,0.34,0.28,0.18,65.25],[0.6759,0.52,0.2,0.14,90],[0.8611,0.66,0.13,0.1,110]]' && m.mid.every((v, i) => Math.abs(v - m.half[i]) < 1e-3),
+    'v372, the five picked in the shot lab, at 1, 4, 7 and 10 (accuracy, long shots, his reaction, how soon he is down big, his dive): ' + JSON.stringify(m.four) + '; halfway between at 5.5');
+  ok(m.perk[0] === 1 && m.perk[1] <= 1 && m.perk[2] >= 0.05 && m.perk[3] >= 0.02, '...and a stat a perk takes past 10 never makes a shot truer than true or a keeper move before it is struck (at 15: ' + JSON.stringify(m.perk) + ')'); }
+ok(r.w0 === r.body && r.w1 === r.half && r.half > r.reach * 1.8 && r.g1 === 0.22 && r.g10 === 0.1 && r.S.H === 34 && r.m === 7,
+  'going down he\'s just his body either side (' + r.body + ' px: out at a man he isn\'t set), then his reach (' + r.reach + ') and a quarter of his dive (' + r.half + ' px all the way down, an average side\'s keeper): all the way down in 0.22 s at Reflexes 1, 0.1 at 10; as high as he stands; for a man within ' + r.m + ' m');
 
 const downBig = (kind, n) => page.evaluate(async ({ kind, n }) => {
   const T = window.__T, out = { n: 0, down: 0, blocked: 0, held: 0, back: 0, slower: 0, past: 0, frames: {} }, rows = T.pal().rows;
@@ -158,7 +165,7 @@ const outAt = (out, off, side, n, w = 0) => page.evaluate(async ({ out, off, sid
 const near4 = await outAt(11, 4.5, 0, 6), far8 = await outAt(15, 8, 0, 6), beside = await outAt(13, 5.5, 2, 6);
 info('out at him, close, further off, and to one side: ' + JSON.stringify({ near4, far8, beside }));
 ok(near4.big === 6 && near4.cover > 0.95, 'v371: 4.5 m from a man 11 m out he hides the goal (' + near4.cover + ' of it): down big, every time');
-ok(far8.big === 0 && beside.big === 0 && far8.cover < 0.9 && beside.cover < 0.9, 'v371: 8 m off him (' + far8.cover + ' of the goal hidden), or 5.5 m but off to one side (' + beside.cover + '): never down big');
+ok(far8.big === 0 && beside.big === 0 && far8.cover < near4.cover - 0.05 && beside.cover < 0.9, 'v371: 8 m off him (' + far8.cover + ' of the goal hidden), or 5.5 m but off to one side (' + beside.cover + '): never down big');
 const wide9 = await outAt(12, 7, 0, 6, 9);
 info('and from out wide, at the near post: ' + JSON.stringify(wide9));
 ok(far8.dived === 6 && beside.dived === 6 && Math.max(...far8.when) < far8.line && far8.back < 6, 'v371: he stays where he is and dives, every time, off ' + Math.min(...far8.when) + ' to ' + Math.max(...far8.when) + ' s after the strike (from his line: ' + far8.line + ' s)');

@@ -4612,17 +4612,17 @@
     crossing:{val:5.5,min:1,max:10,step:0.1,label:'Crossing (stat 1–10)',hint:'Accuracy of balls whipped into the box (pace auto-set to reach the target; loft is fixed at 1.6). 1 = sprays wide (~0.2 accuracy); 10 = tight and true (~0.9).'},
     curve:     {val:5.5, min:1,   max:10,  step:0.1, label:'Curve (stat 1–10)',hint:'How much a ball bends, as a 1–10 stat: a shot (1 = 0.05, 10 = 0.3; the swipe bent to curl it), a cross, a through ball or a long pass.'},
     shotPower: {val:5.5, min:1,   max:10,  step:0.1, label:'Shot power (stat 1–10)',hint:'Shot pace as a 1–10 stat. 1 = 600, 10 = 900, on a full-charge strike at goal.'},
-    shotAcc:   {val:5.5, min:1,   max:10,  step:0.1, label:'Shot accuracy (stat 1–10)',hint:'How true a shot flies, as a 1–10 stat. 1 = 0.1, 10 = 0.9. High = on target; low = sprays, especially at power.'},
-    longShots: {val:5.5, min:1,   max:10,  step:0.1, label:'Long shots (stat 1–10)',hint:'How well shots hold up from distance, as a 1–10 stat. 1 = 0.1, 10 = 0.6. Low = long shots lose pace and spray; high = they hold up. Scales with true distance to the goal centre, so wide shots are penalised more. No effect inside the box.'},
+    shotAcc:   {val:5.5, min:1,   max:10,  step:0.1, label:'Shot accuracy (stat 1–10)',hint:'How true a shot flies, as a 1–10 stat. 1 = 0.21, 4 = 0.44, 7 = 0.68, 10 = 0.86. High = on target; low = sprays, especially at power.'},
+    longShots: {val:5.5, min:1,   max:10,  step:0.1, label:'Long shots (stat 1–10)',hint:'How well shots hold up from distance, as a 1–10 stat. 1 = 0.1, 4 = 0.34, 7 = 0.52, 10 = 0.66. Low = long shots lose pace and spray; high = they hold up. Scales with true distance to the goal centre, so wide shots are penalised more. No effect inside the box.'},
     heading:{val:5.5,min:1,max:10,step:0.1,label:'Heading (stat 1–10)',hint:'Attacking headers: power (1≈200 → 10≈500 px/s), aerial-duel win rate vs the opponent (1≈0.1 → 10≈1.0), and accuracy (1≈0.2 → 10≈0.8).'},
     passLoft:{val:2.1,min:0.3,max:2.5,step:0.05,label:'Pass loft',hint:'Universal multiplier on pass arc (a normal pass, yours and the AI\'s). 1.0 = calibrated to land at the receiver. Higher = floatier; lower = flatter and faster through the air. A double-tapped lofted pass has its own hang-time dial.'},
     passPace:{val:1,min:0.7,max:1.4,step:0.02,label:'Pass pace ×',hint:'How firmly a normal pass is struck, yours and the AI\'s. 1 = solved to reach the receiver with some zip left. Higher = it gets there sooner but arrives harder to control; lower = softer and slower.'},
     headClear:{val:470,min:200,max:800,step:10,label:'Heading: clearance dist',hint:'How far a DEFENSIVE header goes, by the Heading stat (470 = as it plays: from 8 m out, stopping ~13 m away at Heading 3, ~17 m at 5.5, ~21 m at 9). A header is not a boot: never as far as a kick.'},
     keeperSpd: {val:5.5, min:1,   max:10,  step:0.1, label:'Keeper speed (stat 1–10)',hint:'Keeper movement as a 1–10 stat. 1 = 80, 10 = 140. How fast they shuffle on the line and come out.'},
     gkReach:   {val:5.5, min:1,   max:10,  step:0.1, label:'Keeper reach (stat 1–10)',hint:'Save radius — how far the keeper grabs or parries a shot WITHOUT diving, as a 1–10 stat. 1 = 14, 10 = 24.'},
-    gkReflex:  {val:5.5, min:1,   max:10,  step:0.1, label:'Keeper reflexes (stat 1–10)',hint:'How fast the keeper reacts when a shot is struck — a shorter delay before it can move or dive. 1 = 0.00 (sluggish), 10 = 0.60 (sharp). '},
+    gkReflex:  {val:5.5, min:1,   max:10,  step:0.1, label:'Keeper reflexes (stat 1–10)',hint:'How fast the keeper reacts when a shot is struck — a shorter delay before it can move or dive. 1 = 0.36 s, 4 = 0.28 s, 7 = 0.2 s, 10 = 0.13 s. '},
     gkDistribution:{val:5.5, min:1, max:10, step:0.1, label:'Keeper distribution (stat 1–10)',hint:'Keeper throwing & kicking as a 1–10 stat. Higher = more pace, sharper accuracy, flatter short balls and bigger lofted long balls. 1 = 0.9 power / 0.5 accuracy; 10 = 1.4 power / 0.9 accuracy.'},
-    gkDiveRange:{val:5.5, min:1,   max:10,  step:0.1, label:'Keeper diving (stat 1–10)',hint:'How explosively far the keeper springs when diving, as a 1–10 stat. 1 = 33, 10 = 110. High = flings right across the goal to tip corners wide.'},
+    gkDiveRange:{val:5.5, min:1,   max:10,  step:0.1, label:'Keeper diving (stat 1–10)',hint:'How explosively far the keeper springs when diving, as a 1–10 stat. 1 = 52, 4 = 65, 7 = 90, 10 = 110. High = flings right across the goal to tip corners wide.'},
     gkHandling:{val:5.5, min:1,   max:10,  step:0.1, label:'Keeper handling (stat 1–10)',hint:'How well the keeper holds on to what he gets to, as a 1–10 stat. He holds a shot only if it is slow enough as it gets to him and close enough to his body: 1 = up to 430 px/s right at him, 10 = up to 760 and further out (a dive is a stretch). One he can’t hold he pushes away: wide of his post the better his handling, out in front of him the worse.'},
     strengthG: {val:5.5, min:1,   max:10,  step:0.1,label:'Strength — your team (1–10)',hint:'Your team strength stat (baseline). 1 = 0.1 (weak, easily shoved); 10 = 1.0 (dominant). Compare against the opponent.'},
     strengthR: {val:5.5, min:1,   max:10,  step:0.1,label:'Strength — opponent (1–10)',hint:'Opponent strength stat, for comparison. 1 = 0.1, 10 = 1.0. Higher = they win more duels against you.'},
@@ -9963,6 +9963,13 @@
   // ===== PER-PLAYER STAT MAPPING =====
   // A stat is 1..10. statLerp maps it linearly onto a [lo(=stat 1) .. hi(=stat 10)] value range.
   function statLerp(s,lo,hi){ s=clamp(isFinite(s)?s:5.5,1,15); return lo+(s-1)/9*(hi-lo); }   // (v234: up to 15 -- only a perk takes a stat over 10, where it may: see perkTick)
+  // (v372) FOUR MARKS: some stats aren't worth the same every point of the way. What they come to at 1, 4, 7 and 10,
+  // straight between, and on past 10 as it was going (a perk's: see statLerp). Picked in the shot lab. shotAcc and
+  // longShots as shotAccOf and longShotsOf give them; react and spread the keeper's seconds to move and to get down big,
+  // by his Reflexes; dive his Diving. Till v372, even all the way: shotAcc 0.1 to 0.9, longShots 0.1 to 0.6, react 0.4
+  // to 0.196, spread 0.24 to 0.12, dive 33 to 110.
+  const MARKS={shotAcc:[0.2129,0.4444,0.6759,0.8611], longShots:[0.1,0.34,0.52,0.66], react:[0.36,0.28,0.2,0.13], spread:[0.22,0.18,0.14,0.1], dive:[51.75,65.25,90,110]};
+  function statMark(s,k){ const m=MARKS[k]; s=clamp(isFinite(s)?s:5.5,1,15); const i=Math.min(2,Math.floor((s-1)/3)), f=(s-1)/3-i; return m[i]+(m[i+1]-m[i])*f; }
   // read a player's stat; undefined per-player => use the global stat dial as the baseline.
   function statOf(p,key,dialVal){ let s=p&&p.stats&&p.stats[key];
     if(!isFinite(s)&&key==='longPass') s=p&&p.stats&&p.stats.passAcc;   // (v163: missing -- the one it came from; neither -- its own dial)
@@ -11488,7 +11495,7 @@
   }
   function shotPowerOf(p,b,ov){ const s=statOf(p,'shotPower',P.shotPower.val); return statLerp(b?clamp(s+b,1,ov?15:10):s, 600, 900); }   // (v234: b, Apex's from outside the box)   // shot power stat -> px/s
   function curveOf(p,long){ return SHOT_CURL*curvePot(p,long?pkCurve(p,'finesse'):0,!!long&&pkCurveOv(p,'finesse')); }   // (v234: long, a shot from outside the box -- Screamer's)           // Curve stat -> a shot's bend strength, by the table (curvePot -- v169: none at Curve 1, 0.285 at 10; it was 0.05 to 0.3, evenly). Crosses, passes: CROSS_BEND, PASS_BEND
-  function longShotsOf(p){ return statLerp(statOf(p,'longShots',P.longShots.val), 0.1, 0.6); }     // long-shots stat -> distance hold-up
+  function longShotsOf(p){ return Math.min(1,statMark(statOf(p,'longShots',P.longShots.val),'longShots')); }     // long-shots stat -> distance hold-up (v372: by its marks)
   // Angle (radians) the goal mouth subtends at p's position. Bigger = more open net.
   // Naturally folds in BOTH distance (farther = smaller) and lateral position (wider = smaller),
   // so it is a far better "is this a shot?" signal than raw distance.
@@ -11497,7 +11504,7 @@
     const a2=Math.atan2((YC+GOAL_W/2)-p.y, goalX-p.x);
     let d=Math.abs(a1-a2); if(d>Math.PI)d=2*Math.PI-d; return d;
   }
-  function shotAccOf(p){ return statLerp(statOf(p,'shotAcc',P.shotAcc.val), 0.1, 0.9); }         // shot-accuracy stat -> how true it flies
+  function shotAccOf(p){ return Math.min(1,statMark(statOf(p,'shotAcc',P.shotAcc.val),'shotAcc')); }         // shot-accuracy stat -> how true it flies (v372: by its marks)
   // Per-corner shot-quality model, shared by the AI aim (shootAt) and the DBG overlay so the two can never
   // drift. Quality of aiming at a corner = can the keeper physically reach it before the ball (reaction gap +
   // footwork at keeper speed + dive range + grab radius, vs his distance to that corner) AND is the lane to it
@@ -11646,7 +11653,7 @@
   // time it takes him to react), since that's the one he's standing for.
   const GK_NEAR=0.8;
   const atNear=(x,y,ty,gx)=>Math.hypot(gx-x,YC-y)<=330&&Math.abs(y-YC)>=POST_SIDE&&Math.abs(ty-YC)>=30&&(ty-YC)*(y-YC)>0;
-  const gkReact=(kp,x,y,ty,gx)=>(0.40-0.34*reflexOf(kp))*(atNear(x,y,ty,gx)?GK_NEAR:1);
+  const gkReact=(kp,x,y,ty,gx)=>Math.max(0.05,statMark(statOf(kp,'gkReflex',P.gkReflex.val),'react'))*(atNear(x,y,ty,gx)?GK_NEAR:1);
   const shotY=gx=>ball.y+ball.vy*Math.max(0,(gx-ball.x)/(Math.abs(ball.vx)>1?ball.vx:1e9));   // (where the ball's line crosses theirs)
   function postK(ty,charge,distG,longShot){ if(longShot) return 1; const s=postSide(ty); if(!s) return 1; if(s==='near') return POST_NEAR;
     const vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600)); return vz*vz/(2*520)<=GOAL_H/3?POST_FAR:1; }
@@ -14048,9 +14055,9 @@
   function gapOdds(p,G,ch){ const e=clamp(shotAccOf(p)*(1-poiseLoss(p)*0.25)*cpu(p).shot,0,1), dv=(1-e)*(0.05+0.13*ch); return clamp(G.a/Math.max(0.01,dv),0,1); }
   // ROUND THE KEEPER (v369): he's come out at him, a few strides off, nobody else about -- he runs at him, cuts past him to
   // the side there's more room (toward the middle of the goal as it opens up, away from the line), and rolls it in. The
-  // odds are his Dribbling and Ball control against the keeper's (gkFeetOdds'), better with the keeper flying at him and
-  // his skill stars, worse from a standing start; what it's worth is the goal from there with nobody in it.
-  const ROUND={d:[1.8,6.5], fly:10, base:0.44, k:0.045, rush:0.1, star:0.015, still:0.25, v:0.88, start:4.6, cut:0.34};
+  // odds are his Dribbling and Ball control against the keeper's (gkFeetOdds'), better with his skill stars (and, till v372,
+  // with the keeper flying at him), worse from a standing start; what it's worth is the goal from there with nobody in it.
+  const ROUND={d:[1.8,6.5], fly:10, base:0.44, k:0.045, rush:-0.06, star:0.015, still:0.25, v:0.88, start:4.6, cut:0.34};
   function obRoundOpt(p,C){
     const kp=C.kp; if(!kp||ball.ownedBy!==p||ball.z>10||p.role==='DEF'||kp.diveT>0||kp.groundT>0||kp.spreadT>0||kp.mode==='hold'||!kp.rush&&p.ob&&simNow<p.ob.look) return null;
     const d=dist(p,kp)/MK, dG=C.atk*(C.gx-p.x)/MK, kOut=Math.abs(kp.x-C.gx)/MK; if(d<ROUND.d[0]||d>(kp.rush?ROUND.fly:ROUND.d[1])||dG<4||dG>24||kOut<4||C.atk*(kp.x-p.x)<0.8*MK) return null;
@@ -17313,7 +17320,7 @@
   function keeperSpdOf(p){ return statLerp(statOf(p,'keeperSpd',P.keeperSpd.val), 80, 140); }   // keeper speed stat -> px/s
   function reachOf(p){   return statLerp(statOf(p,'gkReach',P.gkReach.val),    14, 24); }      // keeper reach stat  -> save radius (u)
   function reflexOf(p){  return statLerp(statOf(p,'gkReflex',P.gkReflex.val), 0.00, 0.6); }     // keeper reflex stat -> reaction quality (0..0.6)
-  function divingOf(p){  return statLerp(statOf(p,'gkDiveRange',P.gkDiveRange.val), 33, 110); }    // keeper diving stat -> dive explosiveness (v77's 30-100, a tenth more)
+  function divingOf(p){  return statMark(statOf(p,'gkDiveRange',P.gkDiveRange.val),'dive'); }    // keeper diving stat -> dive explosiveness (v372: by its marks; v77's 30-100, a tenth more)
   // The line that splits the angle between his posts as the man on the ball sees them: which way it runs (from the ball
   // toward goal), how far it is along it from the ball to his line, and where it crosses his line. Facing a man on the
   // ball, the keeper stands KP_LEAN of the way from that line to where he used to stand, toward his near post.
@@ -17342,7 +17349,9 @@
   // the man. The nearer the man strikes it, the less set he is to go down big (RUSH.late s, from 9 m off down to 5: a third
   // of it for his near post). Flat out (GK_BURST of his Speed), straight at it, and he can only turn so fast on the way (RUSH.turn rad/s,
   // a little quicker with his Reflexes): a sharp touch to one side of him beats him.
-  const GK_BURST=1.5, RUSH={d:[11,18], from:8, touch:18, late:0.17, foot:1.5, turn:[1.6,2.7]};
+  // (v372, picked in the sweeper keeper lab: d up to 22 m, 18 before; a sweeper keeper's charge 1.15, 1 before; and the man
+  // rates his chances of going round one flying at him no better than round one who isn't -- ROUND.rush -0.06, 0.1 before)
+  const GK_BURST=1.5, RUSH={d:[11,22], from:8, touch:18, late:0.17, foot:1.5, turn:[1.6,2.7]};
   function gkRushNow(kp,c,dKB){
     if(kp.rushBy!==c||simNow-(kp.rushSeen??-9)>1){ kp.rushBy=c; kp.rushD=(RUSH.d[0]+(RUSH.d[1]-RUSH.d[0])*Math.random())*MK; }
     kp.rushSeen=simNow;
@@ -17444,7 +17453,7 @@
   // goal, and goes down bigger (see spreadHalf). An all-rounder -- and a keeper without one, an exhibition club's -- as
   // every keeper was before.
   const GK_TYPE={shotstopper:{zone:0.85,brave:0.5,reach:1,adv:0.75,charge:0.85,claim:0.85,high:0},
-    sweeperkeeper:{zone:1.2,brave:1.8,reach:1.6,adv:1.1,charge:1,claim:1,high:1},
+    sweeperkeeper:{zone:1.2,brave:1.8,reach:1.6,adv:1.1,charge:1.15,claim:1,high:1},
     };   // (v144: the One-on-one keeper gone -- he rushed the man through on goal, and went down bigger and sooner)
   const GK_ALL={zone:1,brave:1,reach:1,adv:1,charge:1,claim:1,high:0}, gkType=kp=>GK_TYPE[kp&&kp.style]||GK_ALL;
   // how far off his line a sweeper keeper stands: not at all with the ball within 40 m of his goal, up to 4 m off it
@@ -17856,14 +17865,14 @@
   // getting up). Down there he's a low wall across the shot's way, as high as he stands (SPREAD_H): just his body as he
   // starts (coming out at a man he isn't set), his reach and SPREAD_DIVE of his dive (spreadHalf) once he's all the way
   // down. How soon that is is his timing -- he reads the man's strike, and as often as not he's a moment late (up to
-  // SPREAD_LATE, less the better his Reflexes) -- and his Reflexes again (spreadGrow: 0.24 s at 1, 0.12 s at 10 to get
+  // SPREAD_LATE, less the better his Reflexes) -- and his Reflexes again (spreadGrow: 0.22 s at 1, 0.1 s at 10 to get
   // all the way down). From close in a shot can be past him before he's down; from further out one into the corner is
   // past the end of him. Whatever hits him comes back off him, never held however soft: back out the way it came,
   // slower, up off the turf, and off to one side -- out wide the likelier the better his Handling (GK_WIDE, as a save
   // he can't hold). One past the end of him goes on, or over him; and down there he's done till he's up.
   const SPREAD_RANGE=7*MK, SPREAD_T=0.7, SPREAD_DOWN=0.45, SPREAD_H=PLAYER_H, SPREAD_DIVE=0.25, SPREAD_LATE=0.14;
   const spreadHalf=kp=>reachOf(kp)+SPREAD_DIVE*divingOf(kp);   // (v144: a One-on-one keeper went down bigger -- gone)
-  const spreadGrow=kp=>0.24-0.2*reflexOf(kp);
+  const spreadGrow=kp=>Math.max(0.02,statMark(statOf(kp,'gkReflex',P.gkReflex.val),'spread'));
   // ONLY WHEN IT SHUTS THE GOAL OUT (v371). Going down he's given up his dive, so he does it only where it hides nearly all
   // of the goal from the shot: within SPREAD_RANGE of the man, and across SPREAD_COVER of the angle between the posts as
   // the ball sees it (spreadCover) -- or right on top of him (SPREAD_NEAR), where there's no time to dive. Any further off,

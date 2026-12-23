@@ -667,6 +667,22 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **SHOTS, SAVES AND COMING OUT, FROM THE LABS (v372).** Picked in the shot lab, for everyone, yours and theirs:
+
+  | | Level 1 | 4 | 7 | 10 |
+  | --- | --- | --- | --- | --- |
+  | Shot accuracy, how true | 21% (10%) | 44% (37%) | 68% (63%) | 86% (90%) |
+  | Long shots, how well one holds up | 10% (10%) | 34% (27%) | 52% (43%) | 66% (60%) |
+  | Reflexes, the keeper moves after | 0.36 s (0.40) | 0.28 s (0.33) | 0.20 s (0.26) | 0.13 s (0.20) |
+  | Reflexes, down big in | 0.22 s (0.24) | 0.18 s (0.20) | 0.14 s (0.16) | 0.10 s (0.12) |
+  | Diving, how far he flings himself | 52 (33) | 65 (59) | 90 (84) | 110 (110) |
+
+  In brackets, before. Straight between the marks. A weak shooter sprays it less, a weak keeper gets further, a good one
+  is off sooner. In front of goal it comes to much the same: from 13 m, both sides average, 30 in 100 go in (31 before);
+  both at 3, 31 (25); both at 8, 20 (27).
+
+  And in the sweeper keeper lab: with a man through on goal a keeper can go at him from as far as 22 m (18 before), and a
+  sweeper keeper sooner again, by 15 in 100. The computer's man goes round a keeper flying at him less than he did.
 - **THE KEEPER GOES BIG ONLY UP CLOSE (v371).**
   - Out at a man who shoots, he used to throw himself down at anything from within 10 m of him, corners and all. Now he
     makes himself big only when doing it hides the goal: right on top of the man (within 4 m), or within 7 m and covering
@@ -690,7 +706,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Near post swipes.** They used to spray a fifth less than any other shot, so they hardly missed. Now they spray a
     tenth more, the keeper is a fifth quicker to his near post, and a swipe well past the near post goes onto the post or
     wide instead of being put in the corner for you. The far post and straight on still forgive a swipe that's too wide.
-  - **He comes at you.** With a man through on goal and nobody back, the keeper picks his moment (11 to 18 m from the ball)
+  - **He comes at you.** With a man through on goal and nobody back, the keeper picks his moment (11 to 18 m from the ball; v372: to 22)
     and goes, flat out. Before, he came 4 m and stopped. Shoot early and he may not be set; wait and he's on you; go to one
     side of him late and you're round him, since he can only turn so fast. Out there he goes down big at more shots.
   - **Balls through.** He works out whether he'd be first to it and goes at once, in the box or just outside it. He reads it
@@ -2063,7 +2079,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   as he stands: just his body as he starts going down (coming out at a man, he isn't set), and once he's all the way
   down his reach and a quarter of his dive (1.9 m either side for an average side's keeper; 1 m at Reach and Diving
   1, 2.3 m at 10). Getting down is his timing and his Reflexes: he reads the strike, and as often as not he's a moment
-  late (up to 0.14 s, less the better his Reflexes), then he takes 0.24 s (Reflexes 1) to 0.12 s (10) to get all the
+  late (up to 0.14 s, less the better his Reflexes), then he takes 0.22 s (Reflexes 1) to 0.1 s (10; v372: 0.24 and 0.12 before) to get all the
   way down. So from close in a shot can be past him before he's down, and from further out one into the corner is
   past the end of him.
   - **It comes back off him, never held**, however soft: back out the way it came at a third to a half of its pace, up
@@ -2137,7 +2153,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Long shots keep their pace.** The Long Shots stat still decides how true a shot from distance flies, but it
     takes off only half the pace it used to, so one on target from 20 m is hit hard enough to beat a keeper at full
     stretch.
-- **He dives a tenth further (v78).** Diving 1 to 10 flings him 33 to 110 (it was 30 to 100): a little quicker across
+- **He dives a tenth further (v78).** Diving 1 to 10 flings him 33 to 110 (it was 30 to 100; v372: 52 to 110): a little quicker across
   his goal, and the same dive is less of a stretch, so a little less often beaten at his fingertips (see above) and a
   little more often held by very safe hands. It's a tad, as asked: shots he has to dive for go in a little less often
   (below).
@@ -5190,6 +5206,11 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v372: four marks for a stat.**
+  - RUSH.d [11, 22] (18), GK_TYPE.sweeperkeeper.charge 1.15 (1), ROUND.rush -0.06 (0.1: now what it is with him not rushing).
+  - MARKS (by statLerp) holds what shotAcc, longShots, react, spread and dive come to at 1, 4, 7 and 10; statMark(s,k)
+    goes straight between them, and on past 10 for a perk's stat. shotAccOf, longShotsOf, gkReact, spreadGrow and divingOf
+    read it; the first two stop at 1, react at 0.05 s, spread at 0.02 s. reflexOf (0 to 0.6) is as it was for all else.
 - **v371: when the keeper goes down big.**
   - gkGoesBig(kp,x,y,far): far < SPREAD_NEAR (4 m), or far < SPREAD_RANGE (7 m, 10 before) with spreadCover(kp,x,y) >=
     SPREAD_COVER (0.9): the share of the goal, seen from the ball, that his wall is in the way of.

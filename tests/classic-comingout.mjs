@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (a, b) => { if(src.split(a).length !== 2) throw new Error('instrumenting: anchor not found once: ' + a.slice(0, 90)); src = src.replace(a, b); };
-patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, GOAL_W, atkOf, now:()=>simNow, gkHold:()=>gkHold, scored:()=>scoredT, grade:()=>lastGrade, P, '
+patch('  const LAB_TITLE=', '  window.__T={picked:()=>({d:RUSH.d,sk:gkType({style:"sweeperkeeper"}).charge,all:gkType({}).charge,rush:ROUND.rush}), players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, GOAL_W, atkOf, now:()=>simNow, gkHold:()=>gkHold, scored:()=>scoredT, grade:()=>lastGrade, P, '
   + 'setControlled, swipeAim, gkReact:(...a)=>gkReact(...a), gkFeetOdds, gkBeaten, goalGap, pass:(p)=>{ recordPassTeam(p.team,p); offsidePass=null; }, dead:()=>restartT>0||offsideT>0, '
   + 'freeze:()=>{ restartT=0; restartInfo=null; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; matchOver=false; matchClock=5; breakT=0; offsidePass=null; obPoss.G.t=simNow; obPoss.G.u=0; }};\n  const LAB_TITLE=');
 patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }', '      if(p===controlled&&!window.__aiAll){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }');
@@ -79,6 +79,8 @@ const share = (R, f) => R.filter(f).length / R.length, pct = v => Math.round(100
 const star = await one(8, 5.5, 4, 24), plain = await one(5.5, 5.5, 2, 24);
 info('a good dribbler: ' + JSON.stringify(star.reduce((a, q) => (a[q.r] = (a[q.r] || 0) + 1, a), {})) + ', an ordinary one: ' + JSON.stringify(plain.reduce((a, q) => (a[q.r] = (a[q.r] || 0) + 1, a), {})));
 ok(share(star.concat(plain), q => q.rushed) > 0.6, `the keeper goes at a man through on goal (${pct(share(star.concat(plain), q => q.rushed))} of the time)`);
+{ const v = await page.evaluate(() => window.__T.picked());
+  ok(v.d[0] === 11 && v.d[1] === 22 && v.sk === 1.15 && v.all === 1 && v.rush === -0.06, 'v372, as picked in the sweeper keeper lab: he goes from 11 to 22 m, a sweeper keeper 1.15 times that, and a keeper flying at a man makes going round him no easier ' + JSON.stringify(v)); }
 ok(share(star, q => q.dec.includes('round')) > 0.25, `a good dribbler goes round him (${pct(share(star, q => q.dec.includes('round')))} of the time)`);
 ok(share(star, q => q.dec.includes('round')) > share(plain, q => q.dec.includes('round')), `an ordinary one less often (${pct(share(plain, q => q.dec.includes('round')))})`);
 ok(star.some(q => q.beaten) && star.some(q => q.r === 'gkball' || q.r === 'saved'), 'sometimes the man gets by him, sometimes the keeper has it');
