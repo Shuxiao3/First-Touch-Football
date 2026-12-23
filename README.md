@@ -20,7 +20,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   man, his touch is judged from his Ball control and Composure, the ball's pace, and the moment. Even with nobody near
   it's only as good as his Ball control (v214): a defender rated 3 for both takes about three in four clean or better
   and one in five PERFECT; one rated 8, nearly every one clean and more than half PERFECT. A soft ball is easier, a
-  firm one harder. Pressure is every man of theirs near him (v209: see **Pressure, and composure by the action**; it
+  firm one harder. Pressure is every man of theirs near him (v209: see **Pressure and composure (v209, v370)**; it
   was the nearest alone, closer still if he was closing in, full inside 1.6 m and none beyond 5.6 m). Under pressure
   or in the final third the touch drops from there, the less the better his Ball control and Composure.
   With everyone given the same stats, a ball at 18 m/s, he facing it (v214):
@@ -164,7 +164,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     cone at 1, 5 and 10, its clean middle, less sure at the edge, the reach at 1 and 10; and Touch at the cone's edge.
     Knock-on variance is how uneven the touches are (less so the better he dribbles). Knock-on touch is now only the
     drill's demo ball.
-- **Pressure, and composure by the action (v209).** How hemmed in a man on the ball is, and how well he copes with it.
+- **Pressure and composure (v209, v370).** How hemmed in a man on the ball is, and how well he copes with it.
   - **Pressure** is one number, read by every touch, pass, cross, dribble and shot. (There were two: the nearest man
     alone for a pass or a shot, out to 8.8 m; the nearest, closer still if he was closing, for a touch, out to 5.6 m.)
     Every man of theirs near him counts. One right on him, 1.6 m or nearer, is full pressure; 3 m off 0.77, 5 m 0.40,
@@ -173,19 +173,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     he's no more than one stood there. The nearest counts in full, the next half of what he would alone, the one after
     a quarter, and so on: one man at 3 m is 0.77, two 0.86, three 0.89, four 0.90, never more than full. A man on the
     ground is none.
-  - **Composure in traffic** is the ordinary things, wherever he is: his first touch, a pass, his touches running with it.
-    Under full pressure, at 1, how far each touch goes is half as uneven again; at 10 next to no different.
-  - **Final third composure** is the big moments, wherever he is: the final ball into a scoring position (a pass or a
-    cross into their box, or anywhere central a shot would be worth 0.05 or more, out to about 18 m) and every shot,
-    a header at goal too. (From v163 to v208 it was by where he was: traffic in his own half and the middle, the
-    final third's from 62% of the way up.)
+  - **Composure** is one stat for all of it (v370), wherever he is: his first touch, a pass or a cross, his touches running
+    with it, a header at goal and every shot. Under full pressure, at 1, how far each touch goes is half as uneven again;
+    at 10 next to no different. (From v163 to v369 it was two, Composure in traffic for the ordinary things and Final
+    third composure for the final ball into a scoring position and every shot.)
   - **A cross feels pressure now,** half as much as a pass does. It never did before.
-  - Measured with a man right on him, mean degrees off line: an ordinary 15 m pass 1.65° at Composure in traffic 1,
-    1.37° at 5, 0.96° at 10 (0.87° with nobody near, at any composure); a ball into their box 1.68°, 1.35°, 0.95° by
-    Final third composure; a cross into it 2.64°, 2.24°, 1.80° (1.74° with nobody near). Your shot at a corner from
-    20 m with a man on you spreads 4.8° either side of its line at Final third composure 1 and 4.1° at 10; your
-    Composure in traffic makes no difference.
-  - **Composure doesn't decide.** The computer no longer weighs a man's Final third composure in how keen he is to
+  - Measured with a man right on him, mean degrees off line: a 15 m pass 1.65° at Composure 1, 1.37° at 5, 0.96° at 10
+    (0.87° with nobody near, at any composure); a cross 2.64°, 2.24°, 1.80° (1.74° with nobody near). Your shot at a
+    corner from 20 m with a man on you spreads 4.8° either side of its line at Composure 1 and 4.1° at 10.
+  - **Composure doesn't decide.** The computer no longer weighs a man's composure in how keen he is to
     shoot (it was 0.94 to 1.06 of his appetite): composure is how well he does a thing, never what he does.
   - Over 90 minutes of computer against computer at 60 frames a second, the matches play as they did: 28.0 passes a
     minute before and 28.4 after, 2.3 tackles both, 5.8 and 6.3 turnovers, 0.80 shots a minute both (and 0.16 and
@@ -671,6 +667,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **ONE COMPOSURE (v370).**
+  - Final third composure is gone. **Composure** is one stat again and covers everything under pressure: first touches,
+    passes and crosses, running with it, headers at goal and every shot.
+  - Everyone's Composure is the number they had (it was called Traffic comp. on the cards). In a rating it counts for what
+    the two of them did: a defender's 2, a midfielder's 4, a forward's 4.
+  - Clutch, Fox in the box and Glorious Leader go by Composure. So does the lift from a loyal home crowd, a good mood and
+    big games.
+  - A saved career is carried over the first time it's loaded: every other stat, ceiling and meter as it was, each man
+    rated again (over 1,071 men two in three rate the same, nearly all the rest a point either way, nobody more than two).
+    A man of yours who'd have lost a perk by it keeps it.
 - **KEEPERS COME OUT, AND THE NEAR POST'S HARDER (v369).**
   - **Near post swipes.** They used to spray a fifth less than any other shot, so they hardly missed. Now they spray a
     tenth more, the keeper is a fifth quicker to his near post, and a swipe well past the near post goes onto the post or
@@ -1631,8 +1637,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   the Golden Boot and Glove 2%, the Player of the Month 1%; the press conference and the community move loyalty. The
   going rate rises up to half as much again when more want in than there are seats.
   THE HOME CROWD: a loyal crowd lifts the side at home. Loyalty 30 to 45 (v296; 40 to 60 before): +0.5 stamina and
-  final third composure; 45 to 70: +1 to both, +0.5 composure in traffic and defensive IQ; 70 to 100: +1 to all four and +0.5 to tackling, slide
-  tackling and interceptions. The computer's clubs get the same by how full their ground is (40%, 60%, 80%), the
+  composure; 45 to 70: +1 to both, +0.5 defensive IQ; 70 to 100: the same and +0.5 to tackling, slide tackling and
+  interceptions (v370). The computer's clubs get the same by how full their ground is (40%, 60%, 80%), the
   Premier Division's no higher than the middle band, a club abroad the middle band.
   The Ticket tab's tiles are FANS, LOYALTY, PRESENCE and LAST CROWD (the gate a tap on it), its head the going rate, and
   each section its rate and the most it can cost. A save from before has its fans worked out from its old count.
@@ -1993,7 +1999,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   onto a pass he's cutting out), Clear head (headed clearances find a team-mate 50% more surely), Hook slide (a slide
   tackle pops the ball up behind him), Hold up (strikers: Strength +2 holding it up, Short passing +2 on the pass after),
   Engine (sprinting costs 20% less), Doctor from Ibiza (back from injury 75% faster), Big game player (composure +1 in
-  cup ties and derbies), Clutch (Final third composure and Shot accuracy +1.5 in the last 15 minutes) and Phantom
+  cup ties and derbies), Clutch (Composure and Shot accuracy +1.5 in the last 15 minutes) and Phantom
   (defenders read his runs as if their Def IQ were 2 lower). All regular: with twenty, about six in ten outfielders have
   one. Tune how common each is on the Perks Master Sheet.
 - **Perks (v234).** What a man does on the pitch beyond his numbers, a chip each on his card (a superstar's in gold; a
@@ -3269,18 +3275,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   | --- | --- |
   | PAC Pace | Speed, Accel, Agility |
   | PHY Physical | Strength, Stamina, Heading |
-  | TEC Technique | Ball ctrl, Dribbling, Composure in traffic, Curve |
+  | TEC Technique | Ball ctrl, Dribbling, Composure, Curve |
   | PAS Passing | Short passing, Long passing *(v163)*, Crossing, Off IQ |
-  | SHO Shooting | Shot acc, Shot power, Long shots, Final third composure *(v163)* |
+  | SHO Shooting | Shot acc, Shot power, Long shots |
   | DEF Defending | Tackle, Slide tackle, Interceptions, Def IQ |
 
   Agility went from Physical to Pace (it's how he turns on the run), Heading from Defending to Physical (it's a duel
   at both ends) and Curve from Shooting to Technique (it bends his crosses and passes as well as his shots).
   A keeper's six: DIV Diving, REF Reflexes, REA Reach, SPD Speed, KIC Kicking (distribution, long passing, ball control,
   composure) and HAN Handling (v77; composure and ball control were a CMP of their own).
-- **Passing and composure in two (v163).** Passing is **Short passing** and **Long passing**, and Composure is
-  **Composure in traffic** and **Final third composure** (on the cards: Short pass, Long pass, Traffic comp., Final 3rd
-  comp.).
+- **Passing in two (v163), one composure (v370).** Passing is **Short passing** and **Long passing** (on the cards: Short
+  pass, Long pass). Composure was split in two as well from v163 to v369; it's one stat again.
   - **The pass's stat, by its length.** A pass up to 12 m goes by Short passing alone, one of 32 m or more by Long
     passing alone, and between them by a blend that moves along the way: a quarter Long passing at 17 m, half at
     22 m, three-quarters at 27 m. Everything that went by Passing goes by that: how true it goes (the short drift and
@@ -3290,22 +3295,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     one-touch pass and a throw-in by Short. Composure and Curve come in as they always did. Measured on the pitch, nobody
     near: a man of Short 10 and Long 1 is 0.05° off on average at 8 m and 10.6° at 40 m; one of Short 1 and Long 10,
     0.14° and 1.35°.
-  - **Composure, by what he does (v209).** Composure in traffic is for the ordinary things wherever he is, Final third
-    composure for the final ball into a scoring position and every shot (see **Pressure, and composure by the action
-    (v209)**). From v163 to v208 it went by where he was: his Composure in traffic in his own half and the middle, his
-    Final third composure going into theirs (from 62% of the way up the pitch, all of it at 74%), and the computer
-    weighed a man's Final third composure in how keen he was to shoot. A mood high or low, the dressing room and the
-    big games move both.
-  - **Every man has both.** A role's usual make: a keeper's Long passing 5 (Short 5.5), a defender's 5.5 (6), a
-    midfielder's 6.5 (7.5), a forward's 5 (6); Final third composure 3, 4.5, 6 and 7 (Composure in traffic 6.5, 6, 6.5,
-    7). Each archetype has its own on top: a deep creator 2.5 more Long passing, a ball-playing centre-back, a playmaker
-    and a wide playmaker 1.5; a poacher 2 more Final third composure, a shadow striker 1.5, a mezzala, a trequartista,
-    an inverted winger and a complete forward 1. An exhibition side's men keep every stat they had (the new two are
-    made after the old ones are drawn, as Handling was); a career's men are made with them. A career from before gets
-    them once, as it's loaded: each man's from his own Short passing and Composure, moved as his role and archetype
-    move them -- his best and his ceiling the same way. They develop like the rest: Long passing with the technical
-    coach, as Short passing and Composure in traffic now do; Final third composure with the finishing coach, and with
-    a man's reading of the game it keeps growing into his thirties.
+  - **One composure (v370).** A man's Composure is what he keeps of his game under pressure, whatever he's doing and
+    wherever he is (see **Pressure and composure (v209, v370)**). A mood high or low, the dressing room, a loyal
+    crowd and the big games move it.
+  - **Every man has both passings.** A role's usual make: a keeper's Long passing 5 (Short 5.5), a defender's 5.5 (6), a
+    midfielder's 6.5 (7.5), a forward's 5 (6). Each archetype has its own on top: a deep creator 2.5 more Long passing,
+    a ball-playing centre-back, a playmaker and a wide playmaker 1.5. An exhibition side's men keep every stat they had
+    (Long passing is made after the old ones are drawn, as Handling was); a career's men are made with it. A career from
+    before gets it once, as it's loaded: each man's from his own Short passing, moved as his role and archetype move it
+    -- his best and his ceiling the same way. It develops like the rest, with the technical coach, as Short passing and
+    Composure do.
 - **No lofted passes (v167); no backspin (v169).**
   - **No lofted passes.** There's no double-tap of PASS to put it in the air any more: two taps are a pass, struck
     as low as any pass that long, so a tap of PASS goes at once (it waited 0.15 s in case a second tap was coming).
@@ -3338,8 +3337,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   | Acceleration | **5** *(v144; 2)* | **5** *(v144; 1)* | **5** *(v144; 4)* |
   | Agility | 2 | 4 | 4 |
   | Stamina | 2 | 4 | 1 |
-  | Composure in traffic | 2 | 3 | 2 |
-  | Final third composure *(v163)* | 1 | 1 | 2 |
+  | Composure *(v370)* | 2 | 4 | 4 |
   | Short passing | 1 | 3 | 1 |
   | Long passing *(v163)* | 1 | 2 | 1 |
   | Off IQ | 1 | 5 | 4 |
@@ -3351,11 +3349,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   | Shot power | 1 | 1 | 4 |
   | Long shots | 1 | 2 | 2 |
 
-  (v163: Short and Long passing share what Passing weighed -- 2, 5 and 1 -- and the two composures what Composure did,
-  2, 4 and 4, a defender's and an attacker's with 1 more for the stat that's new to them; a man whose two match rates
-  as he did. A career's 990 men, measured: four in five rated the same after, the rest a point either way.)
+  (v163: Short and Long passing share what Passing weighed -- 2, 5 and 1 -- a defender's and an attacker's with 1 more for
+  the stat that's new to them. v370: Composure weighs what it did before it was split in two, 2, 4 and 4.)
   Keepers: Reflexes 5, Reach 5, Diving 4, Handling 4, Distribution 4, Keeper speed 2; Composure, Passing and Ball
-  control 1 each (Short passing and Composure in traffic: a keeper's as they were). The scale is kept where it was: a man of his line's usual make rates what he did before at any
+  control 1 each (Short passing: a keeper's as it was). The scale is kept where it was: a man of his line's usual make rates what he did before at any
   level, so a Division 2 man is still rated as one and prices and wages don't move with the change; what moves a man is
   how his lesser stats compare with a usual one's. A career from before v122 has every man rated again on these, once
   (a new world made on v121 and read on v122: about half the men the same, most of the rest a point either way, a
@@ -3972,8 +3969,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **The staff and training focus.**
     - **Five coaches, a post for each from the start**, so it's never a choice of which -- only who's the best you
       can get for each. Each develops one field: **fitness** (speed, acceleration, agility, stamina, strength),
-      **technical** (ball control, dribbling, short and long passing, crossing, curve, composure in traffic -- v163),
-      **finishing** (shot accuracy and power, long shots, heading, Off IQ, final third composure), **defending** (tackling, sliding, interceptions, Def IQ) and
+      **technical** (ball control, dribbling, short and long passing, crossing, curve, composure),
+      **finishing** (shot accuracy and power, long shots, heading, Off IQ), **defending** (tackling, sliding, interceptions, Def IQ) and
       **goalkeeping** (reflexes, reach, diving, handling, distribution, a keeper's speed). The Training building's **Staff**
       tab (v174) has the five posts as tiles across the top -- FIT, TEC, FIN, DEF, GK, each with its coach's name (or
       VACANT) and his rating as five pips, half a pip a point, and NEW on them in the week new men come -- and under
@@ -5183,6 +5180,14 @@ test, and like the Trap Lab the values are the game's settings.
     REST_OK (0.9), or all of it under REST_RED (0.65); morWeek adds it to his share when he's short of what he expects
     (never over it) and clears it; talkWeek skips a week short of half only by rest. A sub's or a man taken off's missing
     part counts too. The colours are condBar's.
+- **v370: one Composure.**
+  - compFinal is out of ARCH, STYLES' offsets, STYLE_SHEET, OVR_W_SHEET, STARS and DEV_KEYS (27 now, a man's strings 28
+    long with the ! first). NEW_STAT_KEYS is longPass alone, so STAT_KEYS_V162 and every seeded draw are as they were.
+  - composureStat(p), composureOf(p) and poiseLoss(p) take no kind; finalBall, passPoise and the finalXg dial are gone.
+  - OVR_W: Composure 2, 4, 4; a style's own weight in OVR_W_SHEET is the more of what its two were. OVR_RATE_V 370.
+  - composureOne(d), in mgMigrate after devTenths: any man whose strings are longer than DEV_KEYS is packed again. His old
+    perks are read first; one a man of yours would lose goes to p.pkl, for good. STAR_V369 has the stars' marks with
+    compFinal in them, so mgStarSync doesn't put a star back to his sheet.
 - **v369: the keeper coming out, the open goal, the near post.**
   - Near post: POST_NEAR 0.8 -> 1.1 (postK). swipeAim no longer clamps to 1 on the near side: past SWIPE_OVER (1.15) it goes
     on by SWIPE_WIDE (0.7) of the way, 1.5 at most. gkReact(kp,x,y,ty,gx) is the reaction time everywhere (keeperUpdate,
@@ -6955,10 +6960,10 @@ test, and like the Trap Lab the values are the game's settings.
   them more pressure, less and less for each one more, never past full. It was the nearest man alone. Composure goes by
   what he does, not where he is: Composure in traffic for his first touch, a pass and his touches running with it,
   anywhere; Final third composure for the final ball into a scoring position (into their box, or central and worth 0.05
-  xG) and every shot. A cross feels pressure now, half as much as a pass. Composure no longer makes the computer keener
+  xG) and every shot (v370: one Composure for all of it). A cross feels pressure now, half as much as a pass. Composure no longer makes the computer keener
   to shoot. Over 90 minutes of computer against computer the matches play as they did (0.80 shots a minute both, 37
-  goals and 40). New dials, and a new test: `tests/classic-pressure.mjs`. See **Pressure, and composure by the action
-  (v209)**.
+  goals and 40). New dials, and a new test: `tests/classic-pressure.mjs`. See **Pressure and composure
+  (v209, v370)**.
 - **v208: Dribbling and Ball control, each with its own job.** Ball control is the cone in front of a man that he takes
   a ball in, round the way he faces (not the way he's moving): 120° in all at 1, 180° at 5, 210° at 10, a smooth curve
   between, the touch harder a bit at a time toward its edge and less sure there, and past his Back to it angle (80°,
@@ -7264,7 +7269,8 @@ test, and like the Trap Lab the values are the game's settings.
   to 12 m, by Long passing from 32 m, a blend that moves between (half and half at 22 m). Composure is Composure in
   traffic and Final third composure: the one a man plays with goes from the first to the second as he goes into the
   final third. Every man has all four, by his role and archetype; a career from before gets the new two once, from
-  each man's own; an exhibition side's men keep every stat they had. See **Passing and composure in two (v163)**.
+  each man's own; an exhibition side's men keep every stat they had. (v370: one Composure again.) See
+  **Passing in two (v163), one composure (v370)**.
 - **v162: no YOUR NINE on a transfer.** A man to buy or sign no longer shows what he'd do for your nine (its average
   now and with him in it): it told you which men were better without a rating to go on. Scout a man to know him. See
   **What he'd do for your nine (v156; gone in v162)**.

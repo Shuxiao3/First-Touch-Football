@@ -177,7 +177,7 @@ r = await page.evaluate(() => { const T = window.__T, out = {}, b = T.ball(); T.
   T.players().filter(q => q.team === 'R' && !q.isGK && q !== p).forEach((q, i) => { q.vx = q.vy = 0; q.x = T.FW / 2 - atk * 25 * T.MK; q.y = T.YC + (i - 4) * 5 * T.MK; });
   const kp = T.keeperOf('G'); if(kp){ kp.x = gx - atk * 1 * T.MK; kp.y = T.YC; }
   for(const ls of [1, 3, 5.5, 10]){ const row = [];
-    p.stats = Object.assign({}, keep, { longShots: ls, shotAcc: 5.5, compFinal: 5.5 });
+    p.stats = Object.assign({}, keep, { longShots: ls, shotAcc: 5.5 });
     for(let m = 12; m <= 30; m += 0.5){ p.x = gx - atk * m * T.OBM; p.y = T.YC; p.vx = p.vy = 0; b.ownedBy = p; b.x = p.x + atk * 10; b.y = p.y;
       const o = T.obShotOpt(p, T.obCtx(p)); row.push({ m, P: o ? +o.P.toFixed(3) : 0 }); }
     out[ls] = { far: Math.max(0, ...row.filter(x => x.P > 0).map(x => x.m)), low: Math.min(1, ...row.filter(x => x.P > 0).map(x => x.P)), at: Object.fromEntries(row.filter(x => [16, 18, 19, 20, 23].includes(x.m)).map(x => [x.m, x.P])) }; }

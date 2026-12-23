@@ -24,7 +24,7 @@ await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector
 const N = 300;
 const R = await page.evaluate((n) => { const T = window.__T, B = T.ball(), aG = T.atkOf('G'), M = T.MK, gx = aG > 0 ? T.FW : 0; T.freeze();
   const P = T.players(), st = P.find(q => q.team === 'G' && (q.slotAtk || q).role === 'ATT'), d = P.find(q => q.team === 'R' && q.role === 'DEF');
-  st.stats = Object.assign({}, st.stats, { shotAcc: 6, compFinal: 6, composure: 6, shotPower: 6 }); T.setC(st);
+  st.stats = Object.assign({}, st.stats, { shotAcc: 6, composure: 6, shotPower: 6 }); T.setC(st);
   for(const q of P) if(q !== st && q !== d && !q.isGK){ q.x = T.FW / 2; q.y = 30 + 10 * P.indexOf(q); q.vx = q.vy = 0; }
   const by = [];   // (v318: how far over the bar each volley that went over did, in m)
   const cross = (g, vol) => { const t = (gx - B.x) / B.vx, y = B.y + B.vy * t, z = B.z + B.vz * t - 260 * t * t;

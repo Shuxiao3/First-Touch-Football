@@ -58,8 +58,8 @@ ok(an.e1 === null && an.fresh && an.w1 && an.paid === an.fee && an.led === -an.f
   'NEW MEN NOW (v265): new men this week for an agency\'s fee (' + an.fee + '), in the week\'s money as ' + an.name + ', the six weeks from today; the academy\'s on its own; not with too little in the bank');
 ok(/once every three weeks: again in 3 weeks/.test(an.e4) && /again in 1 week\.$/.test(an.e5) && /again in 1 week/.test(an.e5y) && an.e6 === null && an.lock && an.again,
   'NEW MEN NOW once every three weeks (v268): the same week, no (' + an.e4 + '); two weeks on, a week to go, the academy\'s too (' + an.e5 + '); three weeks on, new men and the fee, the six weeks from then');
-ok(r.fields === 'fit:5 tec:7 fin:6 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
-  'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure in traffic), finishing 6 (heading, Off IQ and Final third composure with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
+ok(r.fields === 'fit:5 tec:7 fin:5 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
+  'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure), finishing 5 (heading and Off IQ with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
 ok(r.n1 === 15 && r.per === '3,3,3,3,3' && r.youth1 === 0 && r.n2 === 15 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'three men to hire for each post (v368; two before), no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
 ok(r.halves && r.pay && r.w[0] < r.w[1] && r.w[1] < r.w[2], 'rated 1 to 10 in tenths (v340; halves before), the better the dearer (' + r.w.join(', ') + ' a week for a 1, a 5, a 10)');
 
@@ -150,8 +150,8 @@ const cardTxt = await page.innerText('#bpBody .laCard.tr').catch(() => ''); awai
 r = await K(`(()=>{ const d=CAREER.data; return { n:d.staff.length, k:d.staff[0]&&d.staff[0].k, tab:curTab.train }; })()`); const c1 = await txt('#bpBody .laRows .laRow');
 info('TRAINING: ' + JSON.stringify({ tabs, c0, onFin, all: all.length, card: cardTxt.split('\n').join(' / '), c1 }));
 ok(tabs.join().toUpperCase() === 'COACHES,HIRE,PLAN,ONE ON ONE,REPORT' && /TRAINING/.test(title) && c0.length === 5 && c0.join() === 'FIT,TEC,FIN,DEF,GK' && onFin.length === 3 && onFin.every(t => /^FIN/.test(t)) && all.length === 15
-   && /Finishing coach/.test(cardTxt) && /5\.0/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 6 && /HIRE · \$/.test(cardTxt) && r.n === 1 && r.k === 'fin' && r.tab === 'Coaches' && c1.filter(t => /^[A-Z]+$/.test(t)).length === 4 && /Featherstonehaugh/.test(c1[2]),
-  'TRAINING (v367): five tabs; COACHES a row a post and its three places (a plus till filled: v368), HIRE the fifteen men, by post too; a man\'s card says what he trains, a word each of his six; HIRE, and the post is his');
+   && /Finishing coach/.test(cardTxt) && /5\.0/.test(cardTxt) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(cardTxt) === 5 && /HIRE · \$/.test(cardTxt) && r.n === 1 && r.k === 'fin' && r.tab === 'Coaches' && c1.filter(t => /^[A-Z]+$/.test(t)).length === 4 && /Featherstonehaugh/.test(c1[2]),
+  'TRAINING (v367): five tabs; COACHES a row a post and its three places (a plus till filled: v368), HIRE the fifteen men, by post too; a man\'s card says what he trains, a word each of his five (v370; six till then); HIRE, and the post is his');
 // NEW MEN NOW (v265): its fee on it; tapped, new men and the fee paid, and then it waits (v268)
 await page.click('#bldgPanel .bpTab[data-tab="Hire"]'); await page.waitForTimeout(150);
 const nb = () => page.evaluate(() => { const b = document.querySelector('#bpBody .trNew[data-mg="canew"]'), n = document.querySelector('#bpBody .laRightT'), r = b && b.getBoundingClientRect();

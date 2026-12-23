@@ -174,7 +174,7 @@ ok(edge && !edge.caught, 'one to the edge of the box, he leaves');
 // it goes slower and wilder
 const sw = await page.evaluate(() => {
   const T = window.__T, c = T.controlled(), atk = T.atkOf(c.team); T.freeze(); c.facing = { x: atk, y: 0 };
-  const keep = c.stats; c.stats = Object.assign({}, keep, { shotAcc: 7, shotPower: 7, composure: 7, compFinal: 7, curve: 5.5 });   // (v229: his shooting set, as the other scenes set theirs -- the swipe's what's measured, not this season's numbers)
+  const keep = c.stats; c.stats = Object.assign({}, keep, { shotAcc: 7, shotPower: 7, composure: 7, curve: 5.5 });   // (v229: his shooting set, as the other scenes set theirs -- the swipe's what's measured, not this season's numbers)
   const across = [0, 30, 60, 90, 120, 150, 180].map(a => +T.swipeAcross(c, { x: atk * Math.cos(a * Math.PI / 180), y: Math.sin(a * Math.PI / 180) }).toFixed(2));
   const shots = x => { let sp = 0, s1 = 0, s2 = 0; const n = 300; const b = T.ball();
     for(let i = 0; i < n; i++){ b.ownedBy = c; b.x = c.x + atk * 20; b.y = c.y; b.z = 0; b.vx = b.vy = 0; c.vx = c.vy = 0;

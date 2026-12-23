@@ -40,7 +40,7 @@ const run = o => page.evaluate(o => { const K = window.__K, FH = K('FH'), FW = K
   for(let i = 0; i < o.n; i++){
     K('restartT=0; restartInfo=null; offsideT=0; scoredT=0; kickT=0; breakT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; matchClock=10; matchOver=false; advOn=false;');
     const P = K('players'), c = K('controlled'), B = K('ball');
-    c.stats = Object.assign({}, c.stats, { ballControl: o.bc, dribbling: o.bc, composure: o.bc, compFinal: o.bc }); c.stamina = c.staminaCap = 1; c.state = 'normal'; c.noTouchT = 0; c.skillCd = 0;
+    c.stats = Object.assign({}, c.stats, { ballControl: o.bc, dribbling: o.bc, composure: o.bc }); c.stamina = c.staminaCap = 1; c.state = 'normal'; c.noTouchT = 0; c.skillCd = 0;
     const a = o.ang * Math.PI / 180, V = K(o.sprint ? 'sprintSpeedOf' : 'runSpeedOf')(c);
     let ux = Math.sin(a), uy = -Math.cos(a), bx = FW * 0.5, by = o.gap, ax = 1, ay = 0;   // (the far touchline, y 0)
     if(o.end){ [ux, uy] = [-Math.cos(a), Math.sin(a)]; bx = o.gap; by = 200; ax = 0; ay = 1; }
@@ -68,7 +68,7 @@ ok(on.got === 4 && on.out === 4, 'the stick kept at the line (straight at it, ha
 
 // the touch: off a ball at sp px/s coming to him, standing, nobody near; dead at his feet, or off him
 const touch = o => page.evaluate(o => { const K = window.__K, c = K('controlled'), B = K('ball'), P = K('players'), FW = K('FW'), YC = K('YC'); let dead = 0, off = 0, perf = 0, far = 0;
-  c.stats = Object.assign({}, c.stats, { ballControl: o.bc, composure: o.bc, compFinal: o.bc }); const slow = K('typeof SLOW_BALL==="number"');
+  c.stats = Object.assign({}, c.stats, { ballControl: o.bc, composure: o.bc }); const slow = K('typeof SLOW_BALL==="number"');
   for(let i = 0; i < o.n; i++){ for(const q of P) if(q !== c){ q.x = FW - 60; q.y = 60; }
     c.x = FW * 0.3; c.y = o.y != null ? o.y : YC; c.vx = c.vy = 0; c.state = 'normal'; c.facing = { x: 1, y: 0 }; c.touchLagT = 0;
     B.ownedBy = null; B.dribbler = null; B.dribbleGrace = 0; B.x = c.x + 22; B.y = c.y + (o.dy || 0); B.z = 0; B.vz = 0; B.vx = -o.sp; B.vy = 0; B.lastTouch = 'G'; B.passFrom = null; B.intendedRcv = c; B.thru = null; B.dribEsc = null;

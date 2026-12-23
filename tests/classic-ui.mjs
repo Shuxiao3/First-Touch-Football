@@ -629,7 +629,7 @@ for(const [w, h] of SIZES){
   info('the card: ' + JSON.stringify({ s1 }));
   ok(!!s1 && !!s1.body && s1.body[1] > s1.body[0] && s1.ovr && s1.stars && !!s1.name && s1.fitTop && s1.six === 6 && s1.inBox && s1.fits && s1.inSix && !s1.paged && !s1.long.length,
     'his card (v312: F2, over the pitch): all of him, head to toe (' + (s1 && s1.body || []).join('x') + '), his rating, name and stars, FITNESS above the rest, the six two by two, all of it in its box, no long text');
-  ok(!!s1 && s1.parts === 22 && s1.bars === 22 && !s1.open && !s1.cut.length, '...every stat of the six showing, its name and a coloured bar for each (' + (s1 && s1.parts) + '), nothing to open, no name cut short' + (s1 && s1.cut.length ? ' -- ' + s1.cut.join(', ') : ''));
+  ok(!!s1 && s1.parts === 21 && s1.bars === 21 && !s1.open && !s1.cut.length, '...every stat of the six showing, its name and a coloured bar for each (' + (s1 && s1.parts) + '), nothing to open, no name cut short' + (s1 && s1.cut.length ? ' -- ' + s1.cut.join(', ') : ''));
   // ...WITHOUT picked (v315 on TACTICS' card; v312-v314 the SHOWING chip), the Team sheet shows the shape without the ball (another shape: the men elsewhere)
   const phase = async v => { await page.tap('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(120); await page.click(`#bpBody .shPh [data-ctphase="${v}"]`); await page.waitForTimeout(150);
     await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(150); };

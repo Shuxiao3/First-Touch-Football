@@ -4562,8 +4562,7 @@
   const P={
     friction:  {val:0.5, min:0.10,max:0.95,step:0.005,label:'Ball friction / carry',hint:'LOW = the ball keeps rolling and carries far (slower kicks reach further). HIGH = it drags to a stop quickly.'},
     ballControl:{val:5.5,min:1,  max:10,  step:0.1, label:'Ball control (stat 1–10)',hint:'The first touch as a 1–10 stat, with Composure. There is no timing to it, but even with nobody near it is only as good as his Ball control and the ball let it be (v214): a soft ball easier, a firm one harder; pressed, or in the final third, it drops, the less the better his Ball control and Composure. Also the reach: 1 = 18, 10 = 32 (where you first meet the ball, and take it back after a touch), and the fastest ball you can strike first-time cleanly: 400 to 700. (v208) And the cone in front of him that he takes it in: 120° in all at 1, 180° at 5, 210° at 10, round the way he faces (the Ball control dials below). Baseline for all players.'},
-    compFinal:{val:5.5,min:1,  max:10,  step:0.1, label:'Final third composure (stat 1–10)',hint:'(v209) How well he plays the big moments under pressure: the final pass into a scoring position, a cross into one, and every shot, wherever he is. 1 = pressure bites in full; 10 = he shrugs off 90% of it. (v163-v208 it was his composure anywhere from 62% of the way up the pitch, and it made him keener to shoot: it no longer changes what he decides.)'},
-    composure:{val:5.5,min:1,  max:10,  step:0.1, label:'Composure in traffic (stat 1–10)',hint:'(v209) How well a player does the ordinary things under pressure, anywhere on the pitch: his first touch, his passing (all but the final ball into a scoring position: Final third composure), his touches running with it. In space it changes next to nothing. 1 = pressure bites in full (heavy touches, sprayed passes, loose touches); 10 = shrugs off ~90% of pressure and plays almost as cleanly as if unmarked.'},
+    composure:{val:5.5,min:1,  max:10,  step:0.1, label:'Composure (stat 1–10)',hint:'(v370) How well a player does everything under pressure, anywhere on the pitch: his first touch, his passes and crosses, his touches running with it, his headers at goal and every shot. In space it changes next to nothing. 1 = pressure bites in full (heavy touches, sprayed passes, loose touches); 10 = shrugs off ~90% of pressure and plays almost as cleanly as if unmarked. (v163-v369 it was two stats, Composure in traffic and Final third composure.)'},
     // (v209) PRESSURE: how hemmed in a man on the ball is, from every man of theirs near him -- how near, how fast he's
     // closing, and how many of them -- one number, 0 to 1, that every touch, pass, cross, dribble and shot reads
     // (v210) AGILITY, RECEIVING: a ball he's just received beside or behind him -- he has to get round it before he can go
@@ -4585,8 +4584,7 @@
     pressLook:{val:0.25,min:0,max:0.8,step:0.05,label:'Pressure: closing (s)',hint:'(v209) A man running at him counts as if he were where he will be this long from now: sprinting at him he is more pressure than one stood there, or going away.'},
     pressClose:{val:40,min:0,max:120,step:5,label:'Pressure: closing, at most (px)',hint:'(v209) ...but never more than this much nearer than he is, however fast he comes: one man, counted once.'},
     pressMore:{val:0.5,min:0,max:1,step:0.05,label:'Pressure: each man more',hint:'(v209) The nearest man of theirs counts in full; the next this much of what he would alone, the one after this much of that again, and so on -- more of them is more pressure, but less and less, and never more than full.'},
-    pressDrib:{val:0.6,min:0,max:2,step:0.05,label:'Pressure: on his dribbling',hint:'(v209) How much less even, and less sure of its line, a man\'s touch running with it is under full pressure, less his Composure in traffic.'},
-    finalXg:{val:0.05,min:0.01,max:0.3,step:0.01,label:'Final ball: a scoring position (xG)',hint:'(v209) A pass or a cross into their box, or to anywhere else a shot would be worth this much or more (central, up to about 18 m out), is a final ball: it goes by Final third composure.'},
+    pressDrib:{val:0.6,min:0,max:2,step:0.05,label:'Pressure: on his dribbling',hint:'(v209) How much less even, and less sure of its line, a man\'s touch running with it is under full pressure, less his Composure.'},
     knockOn:   {val:120,min:120, max:1600,step:5,  label:'Knock-on touch (drill demo)',hint:'The Dribble drill\'s demo ball only (v208: a match\'s touches are the Dribbling dials): forward nudge per stride. Bigger = the ball rolls much further out ahead.'},
     knockVar:  {val:0.8, min:0,   max:0.8, step:0.02,label:'Knock-on variance',hint:'Random spread on each touch: how far it goes and which way. Higher = looser, less predictable dribbling (v208: less so for a good dribbler).'},
     speed:     {val:5.5, min:1,   max:10,  step:0.1, label:'Speed (stat 1–10)',hint:'Outfielder speed as a 1–10 stat. 1 = 100 run / 140 sprint; 10 = 160 run / 220 sprint. Baseline for all players (per-player ratings override this later).'},
@@ -4709,9 +4707,9 @@
   };
   const DIAL_DEFAULT={}; for(const k in P) DIAL_DEFAULT[k]=P[k].val;   // factory values (before saved settings load)
   const PRESETS={
-    arcade:  {friction:0.78,ballControl:9,knockOn:340,knockVar:0.25,speed:10,accel:6.8,agility:7,aiThink:0.35,mateThink:0.35,pressTight:0.35,shotPower:3, passAcc:7,longPass:7,curve:8,shotAcc:10, longShots:9, keeperSpd:3,strengthG:5.5,strengthR:5.5,firstTouchAcc:0.7,stamina:8,dribbling:8,composure:8,compFinal:8,tackle:6,interceptions:6,crossing:7,heading:7,offIQ:8,defIQ:7},
-    balanced:{friction:0.55,ballControl:6,knockOn:480,knockVar:0.35,speed:7,accel:3,agility:5,aiThink:0.45,mateThink:0.45,pressTight:0.45,shotPower:4, passAcc:6,longPass:6,curve:7,shotAcc:8, longShots:7,keeperSpd:4,strengthG:5.5,strengthR:5.5,firstTouchAcc:0.6,stamina:5.5,dribbling:5.5,composure:5.5,compFinal:5.5,tackle:5.5,interceptions:5.5,crossing:5.5,heading:5.5,offIQ:5.5,defIQ:5.5},
-    sim:     {friction:0.32,ballControl:4,knockOn:600,knockVar:0.5, speed:5.5,accel:2,agility:2,aiThink:0.8, mateThink:0.8, pressTight:0.6, shotPower:6,passAcc:5,longPass:5,curve:7,shotAcc:5.5, longShots:5,keeperSpd:8,strengthG:6,strengthR:6,firstTouchAcc:0.5,stamina:4,dribbling:4,composure:6,compFinal:6,tackle:6,interceptions:6,crossing:6,heading:6,offIQ:5,defIQ:6},
+    arcade:  {friction:0.78,ballControl:9,knockOn:340,knockVar:0.25,speed:10,accel:6.8,agility:7,aiThink:0.35,mateThink:0.35,pressTight:0.35,shotPower:3, passAcc:7,longPass:7,curve:8,shotAcc:10, longShots:9, keeperSpd:3,strengthG:5.5,strengthR:5.5,firstTouchAcc:0.7,stamina:8,dribbling:8,composure:8,tackle:6,interceptions:6,crossing:7,heading:7,offIQ:8,defIQ:7},
+    balanced:{friction:0.55,ballControl:6,knockOn:480,knockVar:0.35,speed:7,accel:3,agility:5,aiThink:0.45,mateThink:0.45,pressTight:0.45,shotPower:4, passAcc:6,longPass:6,curve:7,shotAcc:8, longShots:7,keeperSpd:4,strengthG:5.5,strengthR:5.5,firstTouchAcc:0.6,stamina:5.5,dribbling:5.5,composure:5.5,tackle:5.5,interceptions:5.5,crossing:5.5,heading:5.5,offIQ:5.5,defIQ:5.5},
+    sim:     {friction:0.32,ballControl:4,knockOn:600,knockVar:0.5, speed:5.5,accel:2,agility:2,aiThink:0.8, mateThink:0.8, pressTight:0.6, shotPower:6,passAcc:5,longPass:5,curve:7,shotAcc:5.5, longShots:5,keeperSpd:8,strengthG:6,strengthR:6,firstTouchAcc:0.5,stamina:4,dribbling:4,composure:6,tackle:6,interceptions:6,crossing:6,heading:6,offIQ:5,defIQ:6},
   };
   // NINE A SIDE (v124): eight outfielders and a keeper -- every formation's lines add up to 8. Each shape was one of the
   // seven-outfielder ones with a man more at the back (2-3-2 is 3-3-2 now, 3-1-3 is 4-1-3).
@@ -5171,7 +5169,7 @@
       // PER-PLAYER STATS (1..10). undefined => fall back to the matching global stat dial.
       // Speed -> run & sprint top speed; Acceleration -> how fast they reach top speed;
       // Dribbling -> reduces the ball-carry penalties. (More wired as we define them.)
-      stats:{speed:undefined, acceleration:undefined, agility:undefined, stamina:undefined, ballControl:undefined, dribbling:undefined, strength:undefined, passAcc:undefined, longPass:undefined, composure:undefined, compFinal:undefined, slideTackle:undefined, tackle:undefined, interceptions:undefined, crossing:undefined, heading:undefined, offIQ:undefined, defIQ:undefined, shotPower:undefined, curve:undefined, longShots:undefined, shotAcc:undefined, keeperSpd:undefined, gkReflex:undefined, gkReach:undefined, gkDiveRange:undefined, gkDistribution:undefined},
+      stats:{speed:undefined, acceleration:undefined, agility:undefined, stamina:undefined, ballControl:undefined, dribbling:undefined, strength:undefined, passAcc:undefined, longPass:undefined, composure:undefined, slideTackle:undefined, tackle:undefined, interceptions:undefined, crossing:undefined, heading:undefined, offIQ:undefined, defIQ:undefined, shotPower:undefined, curve:undefined, longShots:undefined, shotAcc:undefined, keeperSpd:undefined, gkReflex:undefined, gkReach:undefined, gkDiveRange:undefined, gkDistribution:undefined},
       defPers:(['passive','default','default','aggressive'][Math.floor(Math.random()*4)]),  // baked-in defending temperament
       dblT:0,dblDirX:0,dblDirY:0};                     // double-tap sprint detection (human)
   }
@@ -5245,25 +5243,26 @@
   const SQUAD_V=2;   // (v229: 1 before -- a side kept from then has every stat a point lower, once: STAT_DROP)
   const statsDrop229=st=>{ if(st) for(const k in st) if(typeof st[k]==='number') st[k]=Math.max(1,Math.min(10,st[k]-STAT_DROP)); };
   let menuOpen=false, pauseOpen=false, settingsOpen=false, skillsOpen=false, ctlOpen=false, htOpen=false;   // (v148: the controls card, half-time)
-  // (v163) TWO STATS SPLIT IN TWO: Passing is SHORT PASSING now (passAcc, as it was kept) beside LONG PASSING (longPass),
-  // and Composure is COMPOSURE IN TRAFFIC (composure) beside FINAL THIRD COMPOSURE (compFinal) -- see THE PASS'S STAT and
-  // COMPOSURE, WHERE HE IS. Each new one sits after the one it came from; the random draws that make a man still go by
-  // the old list (STAT_KEYS_V162), so every club's men keep the stats they had, and the new two come after (newStatsFill)
-  const NEW_STAT_KEYS=['longPass','compFinal'];
-  const OUT_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','longPass','composure','compFinal','crossing','heading','slideTackle','tackle','interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc'];
+  // (v163) PASSING SPLIT IN TWO: SHORT PASSING (passAcc, as it was kept) beside LONG PASSING (longPass) -- see THE PASS'S
+  // STAT. The new one sits after the one it came from; the random draws that make a man still go by the old list
+  // (STAT_KEYS_V162), so every club's men keep the stats they had, and the new one comes after (newStatsFill)
+  // (v370) ONE COMPOSURE AGAIN: v163 split it as well, into Composure in traffic (composure) and Final third composure
+  // (compFinal: his shots, headers and final balls under pressure). The second is gone: his Composure does for all of it,
+  // as it was kept, and counts for what the two of them did in his rating
+  const NEW_STAT_KEYS=['longPass'];   // (v370: Final third composure too, till then)
+  const OUT_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','longPass','composure','crossing','heading','slideTackle','tackle','interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc'];
   const GK_KEYS=['keeperSpd','gkReflex','gkReach','gkDiveRange','gkDistribution','gkHandling'];
   const ALL_STAT_KEYS=[...OUT_KEYS,...GK_KEYS];
   const STAT_KEYS_V162=ALL_STAT_KEYS.filter(k=>!NEW_STAT_KEYS.includes(k));   // (the draws' order, and Handling's hash)
-  const STAT_LABEL={speed:'Speed',acceleration:'Accel',agility:'Agility',stamina:'Stamina',strength:'Strength',ballControl:'Ball ctrl',dribbling:'Dribbling',passAcc:'Short pass',longPass:'Long pass',composure:'Traffic comp.',compFinal:'Final 3rd comp.',crossing:'Crossing',heading:'Heading',slideTackle:'Slide tackle',tackle:'Tackle',interceptions:'Interceptions',offIQ:'Off IQ',defIQ:'Def IQ',shotPower:'Shot power',curve:'Curve',longShots:'Long shots',shotAcc:'Shot acc',keeperSpd:'GK speed',gkReflex:'GK reflexes',gkReach:'GK reach',gkDiveRange:'GK diving',gkDistribution:'GK distribution',gkHandling:'GK handling'};
+  const STAT_LABEL={speed:'Speed',acceleration:'Accel',agility:'Agility',stamina:'Stamina',strength:'Strength',ballControl:'Ball ctrl',dribbling:'Dribbling',passAcc:'Short pass',longPass:'Long pass',composure:'Composure',crossing:'Crossing',heading:'Heading',slideTackle:'Slide tackle',tackle:'Tackle',interceptions:'Interceptions',offIQ:'Off IQ',defIQ:'Def IQ',shotPower:'Shot power',curve:'Curve',longShots:'Long shots',shotAcc:'Shot acc',keeperSpd:'GK speed',gkReflex:'GK reflexes',gkReach:'GK reach',gkDiveRange:'GK diving',gkDistribution:'GK distribution',gkHandling:'GK handling'};
   const ARCH={
-    GK:{keeperSpd:6.5,gkReflex:7,gkReach:7,gkDiveRange:7,gkDistribution:6.5,gkHandling:7,speed:5,acceleration:5,agility:5.5,stamina:6,strength:6,ballControl:5,dribbling:3.5,passAcc:5.5,composure:6.5,crossing:3,heading:5,slideTackle:3,tackle:4,interceptions:5,offIQ:5,defIQ:5.5,shotPower:4,curve:3,longShots:3,shotAcc:3,longPass:5,compFinal:3},
-    DEF:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:6,acceleration:6,agility:5.5,stamina:6.5,strength:7,ballControl:5.5,dribbling:4.5,passAcc:6,composure:6,crossing:4.5,heading:7,slideTackle:7,tackle:7.5,interceptions:7.5,offIQ:5,defIQ:7.5,shotPower:4.5,curve:4,longShots:4,shotAcc:4.5,longPass:5.5,compFinal:4.5},
-    MID:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:6,acceleration:6,agility:6.5,stamina:7.5,strength:5.5,ballControl:7,dribbling:6.5,passAcc:7.5,composure:6.5,crossing:6,heading:5,slideTackle:5,tackle:5.5,interceptions:6,offIQ:7,defIQ:6,shotPower:6,curve:6,longShots:6,shotAcc:6,longPass:6.5,compFinal:6},
-    ATT:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:7.5,acceleration:7.5,agility:7.5,stamina:6,strength:5.5,ballControl:7,dribbling:7.5,passAcc:6,composure:7,crossing:6,heading:6.5,slideTackle:3,tackle:3.5,interceptions:4,offIQ:7,defIQ:4.5,shotPower:7,curve:6,longShots:6.5,shotAcc:7.5,longPass:5,compFinal:7}
+    GK:{keeperSpd:6.5,gkReflex:7,gkReach:7,gkDiveRange:7,gkDistribution:6.5,gkHandling:7,speed:5,acceleration:5,agility:5.5,stamina:6,strength:6,ballControl:5,dribbling:3.5,passAcc:5.5,composure:6.5,crossing:3,heading:5,slideTackle:3,tackle:4,interceptions:5,offIQ:5,defIQ:5.5,shotPower:4,curve:3,longShots:3,shotAcc:3,longPass:5},
+    DEF:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:6,acceleration:6,agility:5.5,stamina:6.5,strength:7,ballControl:5.5,dribbling:4.5,passAcc:6,composure:6,crossing:4.5,heading:7,slideTackle:7,tackle:7.5,interceptions:7.5,offIQ:5,defIQ:7.5,shotPower:4.5,curve:4,longShots:4,shotAcc:4.5,longPass:5.5},
+    MID:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:6,acceleration:6,agility:6.5,stamina:7.5,strength:5.5,ballControl:7,dribbling:6.5,passAcc:7.5,composure:6.5,crossing:6,heading:5,slideTackle:5,tackle:5.5,interceptions:6,offIQ:7,defIQ:6,shotPower:6,curve:6,longShots:6,shotAcc:6,longPass:6.5},
+    ATT:{keeperSpd:2,gkReflex:2,gkReach:2,gkDiveRange:2,gkDistribution:3,gkHandling:2,speed:7.5,acceleration:7.5,agility:7.5,stamina:6,strength:5.5,ballControl:7,dribbling:7.5,passAcc:6,composure:7,crossing:6,heading:6.5,slideTackle:3,tackle:3.5,interceptions:4,offIQ:7,defIQ:4.5,shotPower:7,curve:6,longShots:6.5,shotAcc:7.5,longPass:5}
   };
   // (v163: Short and Long passing share what Passing weighed -- a defender's 1 and 1, a midfielder's 3 and 2, a forward's 1
-  // and 1 -- and Composure in traffic and in the final third what Composure did: a defender's 2 and 1, a midfielder's 3 and
-  // 1, a forward's 2 and 2. A keeper's as they were.)
+  // and 1. v370: Composure weighs what it did before it was split -- a defender's 2, a midfielder's 4, a forward's 4.)
   // A MAN'S RATING (v122): a weighted average of his stats, the weights out of 5 -- what his line's game is made of 5,
   // then 4 and 2, and everything else 1, so every stat counts for something (before v122 they were 1 to 3, and a good
   // many counted for nothing: a defender's shooting, anyone's crossing or curve). A keeper's: his keeping, and a little
@@ -5278,10 +5277,10 @@
   const OVR_W={
     GK:{gkReflex:5,gkReach:5,gkDiveRange:4,gkHandling:4,gkDistribution:4,keeperSpd:2,composure:1,passAcc:1,ballControl:1},
     DEF:{speed:6,defIQ:5,tackle:5,interceptions:5,acceleration:5,slideTackle:4,strength:4,heading:4,composure:2,passAcc:1,longPass:1,stamina:2,agility:2,
-         ballControl:1,dribbling:1,crossing:1,offIQ:1,shotPower:1,curve:1,longShots:1,shotAcc:1,compFinal:1},
-    MID:{speed:6,passAcc:3,longPass:2,offIQ:5,acceleration:5,stamina:4,ballControl:4,dribbling:4,agility:4,composure:3,compFinal:1,defIQ:2,interceptions:2,shotAcc:2,longShots:2,
+         ballControl:1,dribbling:1,crossing:1,offIQ:1,shotPower:1,curve:1,longShots:1,shotAcc:1},
+    MID:{speed:6,passAcc:3,longPass:2,offIQ:5,acceleration:5,stamina:4,ballControl:4,dribbling:4,agility:4,composure:4,defIQ:2,interceptions:2,shotAcc:2,longShots:2,
          strength:1,crossing:1,heading:1,slideTackle:1,tackle:1,shotPower:1,curve:1},
-    ATT:{speed:6,shotAcc:5,dribbling:5,acceleration:5,shotPower:4,agility:4,composure:2,compFinal:2,offIQ:4,ballControl:4,longShots:2,heading:2,
+    ATT:{speed:6,shotAcc:5,dribbling:5,acceleration:5,shotPower:4,agility:4,composure:4,offIQ:4,ballControl:4,longShots:2,heading:2,
          stamina:1,strength:1,passAcc:1,longPass:1,crossing:1,slideTackle:1,tackle:1,interceptions:1,defIQ:1,curve:1}
   };
   // what a man's development reckons matters to him (devRel): the weights as they were before v144
@@ -5444,16 +5443,15 @@
     sweeperkeeper:{role:'GK',sub:'GK', w:25, plays:['GK'], also:[], name:'Sweeper keeper', blurb:'Stands higher, comes out sooner and further for the ball through, and plays it out well.',   // (v144: 25 -- 20 before; the One-on-one keeper's gone)
                 d:{keeperSpd:1.5,gkDistribution:1,passAcc:1,composure:1,ballControl:0.5,gkReflex:-0.5,gkReach:-0.5}}
   };
-  // (v163) EACH ARCHETYPE'S NEW TWO: what it has in Long passing and Final third composure over its role's -- a deep
-  // creator, a ball-playing centre-back or a playmaker pings it long; a poacher, a shadow striker or a mezzala keeps his
-  // head in front of goal; a ball-winner or a stopper neither
-  const STYLE_NEW_D={stopper:{longPass:-0.5,compFinal:-0.5}, cover:{}, ballplayer:{longPass:1.5}, widecb:{longPass:0.5}, libero:{longPass:1,compFinal:0.5},
-    fullback:{}, wingback:{compFinal:0.5}, deffb:{longPass:-0.5,compFinal:-0.5}, invfb:{longPass:1},
-    ballwinner:{longPass:-1,compFinal:-0.5}, deepcreator:{longPass:2.5}, anchor:{compFinal:-0.5}, completemid:{longPass:0.5,compFinal:0.5}, boxtobox:{compFinal:0.5},
-    covermid:{longPass:0.5,compFinal:-0.5}, mezzala:{compFinal:1}, playmaker:{longPass:1.5,compFinal:0.5}, trequartista:{compFinal:1}, shadow:{longPass:-1,compFinal:1.5},
-    widemid:{longPass:0.5}, wideplaymaker:{longPass:1.5,compFinal:0.5},
-    winger:{}, paceywinger:{longPass:-0.5,compFinal:-0.5}, invwinger:{longPass:0.5,compFinal:1},
-    complete:{longPass:1,compFinal:1}, poacher:{longPass:-1.5,compFinal:2}, target:{compFinal:0.5}, falsenine:{longPass:1,compFinal:0.5},
+  // (v163) EACH ARCHETYPE'S LONG PASSING over its role's -- a deep creator, a ball-playing centre-back or a playmaker
+  // pings it long; a ball-winner or a stopper doesn't
+  const STYLE_NEW_D={stopper:{longPass:-0.5}, cover:{}, ballplayer:{longPass:1.5}, widecb:{longPass:0.5}, libero:{longPass:1},
+    fullback:{}, wingback:{}, deffb:{longPass:-0.5}, invfb:{longPass:1},
+    ballwinner:{longPass:-1}, deepcreator:{longPass:2.5}, anchor:{}, completemid:{longPass:0.5}, boxtobox:{},
+    covermid:{longPass:0.5}, mezzala:{}, playmaker:{longPass:1.5}, trequartista:{}, shadow:{longPass:-1},
+    widemid:{longPass:0.5}, wideplaymaker:{longPass:1.5},
+    winger:{}, paceywinger:{longPass:-0.5}, invwinger:{longPass:0.5},
+    complete:{longPass:1}, poacher:{longPass:-1.5}, target:{}, falsenine:{longPass:1},
     allround:{}, shotstopper:{longPass:-0.5}, sweeperkeeper:{longPass:1}};
   for(const k in STYLE_NEW_D) if(STYLES[k]) Object.assign(STYLES[k].d||(STYLES[k].d={}), STYLE_NEW_D[k]);
   // (v182) EVERY PLAYSTYLE'S USUAL MAKE, FROM THE MASTER SHEET: what a man of each style has in every stat at his style's
@@ -5461,7 +5459,7 @@
   // points -- set by hand on the master sheet and tuned stat by stat across the styles: the outfield ones on the Stats
   // by Playstyle sheet (v192: brought down across the board there, about a point and a quarter on its scale, a little
   // more off a style's weaker stats), the keepers on the master sheet. In OUT_KEYS' order (speed, acceleration, agility, stamina,
-  // strength, ball control, dribbling, short passing, long passing, composure in traffic, final third composure,
+  // strength, ball control, dribbling, short passing, long passing, composure,
   // crossing, heading, slide tackle, tackle, interceptions, Off IQ, Def IQ, shot power, curve, long shots, shot accuracy),
   // a keeper's then GK_KEYS' (keeper speed, reflexes, reach, diving, distribution, handling). A style's offsets (d) are
   // these less his line's averages (ARCH), so his line's average plus his style is the sheet; a man's made from them
@@ -5470,34 +5468,34 @@
   // so every rating, are as they were. (Till v182 a style was a handful of offsets on its line's averages: the ones
   // above and STYLE_NEW_D.) (v229: every number two lower than v228's, and every rating two higher -- STAT_DROP)
   const STYLE_SHEET={
-    stopper:[8,6,6,9,14,6,4,7,9,5,3,3,14,12,14,13,6,14,7,4,4,5], cover:[8,9,7,9,12,6,5,7,9,5,3,4,11,13,13,14,6,15,7,4,4,5],   // CB
-    ballplayer:[7,7,7,10,10,8,7,10,13,7,4,6,10,11,10,11,8,12,7,11,6,5], widecb:[9,7,9,10,11,7,7,8,9,4,4,8,10,14,12,13,7,11,6,5,5,5],
-    libero:[8,7,8,10,9,10,9,11,10,10,6,6,10,10,10,10,9,12,8,7,6,6],
-    fullback:[11,11,10,13,8,11,9,10,10,7,6,12,7,12,9,11,9,11,6,10,7,6], wingback:[13,12,12,14,5,11,10,10,10,5,9,14,3,11,7,7,10,10,8,11,10,8],   // FB
-    deffb:[9,10,10,11,9,8,8,9,9,5,4,9,10,14,11,12,7,11,6,6,5,5], invfb:[9,8,11,11,6,11,10,12,10,10,7,9,5,12,9,11,10,10,8,10,9,6],
-    ballwinner:[9,11,11,14,9,9,9,10,7,9,7,6,8,13,14,11,8,12,9,6,7,6], deepcreator:[7,9,9,11,7,12,10,12,14,12,8,11,6,8,8,9,13,11,10,13,11,7],   // DM
-    anchor:[7,9,8,12,11,9,8,11,9,8,5,6,12,12,12,15,8,13,9,5,6,6],
-    halfback:[7,8,8,11,11,10,7,12,11,11,5,6,12,11,12,13,9,14,8,6,6,5], regista:[8,9,10,11,6,13,11,13,14,13,9,11,5,6,6,8,14,8,10,14,12,8],   // (v355)
-    completedm:[9,10,10,13,10,11,9,12,10,11,7,7,9,11,11,11,10,12,9,8,8,7], pivot:[8,9,9,14,9,11,8,13,11,12,6,7,8,10,11,13,10,13,8,8,7,6],   // (v356)
-    completemid:[9,10,10,13,8,12,10,12,10,12,9,10,7,9,9,9,11,9,10,11,9,7], boxtobox:[9,10,9,15,8,10,9,11,8,9,11,9,9,9,9,10,10,10,11,9,7,10],   // CM
-    covermid:[9,11,10,13,9,10,9,11,8,9,7,7,8,13,11,11,8,12,8,6,9,6], mezzala:[9,10,10,11,6,12,10,12,13,10,11,13,5,6,6,7,13,7,10,13,11,7],
-    metronome:[8,10,12,12,6,14,10,15,10,14,8,8,5,7,8,10,13,10,7,10,7,6], boxcrasher:[10,11,10,14,9,10,9,10,7,9,13,7,10,7,7,8,12,8,12,8,9,12],   // (v355)
-    carrier:[10,12,11,12,11,13,13,11,8,11,9,8,7,7,8,8,11,8,10,8,8,8], holdingmid:[8,9,9,13,12,10,8,11,9,10,6,6,10,11,13,12,8,13,8,6,6,6],   // (v356)
-    playmaker:[9,10,11,10,5,14,11,14,11,14,12,13,5,3,3,4,14,3,11,15,13,9], trequartista:[10,11,11,12,5,13,11,13,10,11,13,11,6,3,3,3,14,2,12,13,13,12],   // AM
-    shadow:[11,9,10,12,8,12,10,11,7,10,13,8,10,5,2,4,13,3,12,11,10,12],
-    widemid:[11,11,10,13,6,12,11,11,11,9,9,12,6,10,8,8,10,8,8,11,10,7], wideplaymaker:[10,11,11,11,5,13,12,11,12,10,11,14,4,5,4,4,12,4,10,14,11,9],   // WM
-    defwinger:[11,11,10,15,8,10,9,10,9,8,7,10,7,11,11,11,9,12,8,8,7,6], crosser:[9,9,9,12,6,11,8,12,13,10,9,16,5,7,6,7,11,7,9,15,10,7],   // (v355)
-    winger:[12,13,13,11,5,11,11,11,9,9,11,15,5,5,4,6,11,5,10,12,11,9],   // WNG
-    paceywinger:[14,14,12,10,4,11,11,10,6,8,10,11,4,4,4,3,10,3,11,10,9,8], invwinger:[11,13,14,10,5,12,12,11,9,11,12,12,5,3,4,6,12,3,11,13,14,10],
-    wideforward:[12,13,12,10,7,11,12,9,6,10,13,8,6,3,4,4,12,3,13,10,12,13], raumdeuter:[10,11,10,12,7,11,9,11,7,11,14,9,9,4,5,5,15,5,10,9,10,13],   // (v355)
-    widetarget:[9,10,8,11,13,11,9,11,8,10,12,11,15,4,5,4,11,5,11,9,9,11],
-    complete:[11,11,11,10,9,11,10,11,8,11,13,10,9,5,4,5,12,5,12,11,11,11], poacher:[10,13,10,10,11,10,8,10,4,11,14,5,11,3,4,3,14,4,14,9,12,14],   // STK
-    target:[7,10,9,11,13,12,10,12,8,12,14,9,13,4,5,4,11,6,13,7,13,13],
-    falsenine:[11,12,12,11,6,13,12,13,7,13,11,11,6,4,5,4,13,4,11,12,12,11],
-    advanced:[13,13,11,11,8,10,10,9,5,10,13,7,8,4,4,4,13,4,12,9,10,13], power:[11,12,9,11,14,10,10,9,6,10,12,6,12,4,5,4,11,5,15,7,12,12],   // (v355)
-    second:[10,11,11,11,7,12,11,12,9,11,12,9,7,4,5,5,13,5,11,11,13,11],
-    allround:[8,8,9,10,10,8,5,9,8,11,4,4,8,4,6,8,8,9,6,4,4,4,11,13,13,13,11,12], shotstopper:[8,8,9,10,10,8,5,8,7,11,4,4,8,4,6,8,8,9,6,4,4,4,8,15,14,14,9,10],   // GK
-    sweeperkeeper:[8,8,9,10,10,9,5,11,10,13,4,4,8,4,6,8,8,9,6,4,4,4,14,11,11,12,14,13]
+    stopper:[8,6,6,9,14,6,4,7,9,5,3,14,12,14,13,6,14,7,4,4,5], cover:[8,9,7,9,12,6,5,7,9,5,4,11,13,13,14,6,15,7,4,4,5],   // CB
+    ballplayer:[7,7,7,10,10,8,7,10,13,7,6,10,11,10,11,8,12,7,11,6,5], widecb:[9,7,9,10,11,7,7,8,9,4,8,10,14,12,13,7,11,6,5,5,5],
+    libero:[8,7,8,10,9,10,9,11,10,10,6,10,10,10,10,9,12,8,7,6,6],
+    fullback:[11,11,10,13,8,11,9,10,10,7,12,7,12,9,11,9,11,6,10,7,6], wingback:[13,12,12,14,5,11,10,10,10,5,14,3,11,7,7,10,10,8,11,10,8],   // FB
+    deffb:[9,10,10,11,9,8,8,9,9,5,9,10,14,11,12,7,11,6,6,5,5], invfb:[9,8,11,11,6,11,10,12,10,10,9,5,12,9,11,10,10,8,10,9,6],
+    ballwinner:[9,11,11,14,9,9,9,10,7,9,6,8,13,14,11,8,12,9,6,7,6], deepcreator:[7,9,9,11,7,12,10,12,14,12,11,6,8,8,9,13,11,10,13,11,7],   // DM
+    anchor:[7,9,8,12,11,9,8,11,9,8,6,12,12,12,15,8,13,9,5,6,6],
+    halfback:[7,8,8,11,11,10,7,12,11,11,6,12,11,12,13,9,14,8,6,6,5], regista:[8,9,10,11,6,13,11,13,14,13,11,5,6,6,8,14,8,10,14,12,8],   // (v355)
+    completedm:[9,10,10,13,10,11,9,12,10,11,7,9,11,11,11,10,12,9,8,8,7], pivot:[8,9,9,14,9,11,8,13,11,12,7,8,10,11,13,10,13,8,8,7,6],   // (v356)
+    completemid:[9,10,10,13,8,12,10,12,10,12,10,7,9,9,9,11,9,10,11,9,7], boxtobox:[9,10,9,15,8,10,9,11,8,9,9,9,9,9,10,10,10,11,9,7,10],   // CM
+    covermid:[9,11,10,13,9,10,9,11,8,9,7,8,13,11,11,8,12,8,6,9,6], mezzala:[9,10,10,11,6,12,10,12,13,10,13,5,6,6,7,13,7,10,13,11,7],
+    metronome:[8,10,12,12,6,14,10,15,10,14,8,5,7,8,10,13,10,7,10,7,6], boxcrasher:[10,11,10,14,9,10,9,10,7,9,7,10,7,7,8,12,8,12,8,9,12],   // (v355)
+    carrier:[10,12,11,12,11,13,13,11,8,11,8,7,7,8,8,11,8,10,8,8,8], holdingmid:[8,9,9,13,12,10,8,11,9,10,6,10,11,13,12,8,13,8,6,6,6],   // (v356)
+    playmaker:[9,10,11,10,5,14,11,14,11,14,13,5,3,3,4,14,3,11,15,13,9], trequartista:[10,11,11,12,5,13,11,13,10,11,11,6,3,3,3,14,2,12,13,13,12],   // AM
+    shadow:[11,9,10,12,8,12,10,11,7,10,8,10,5,2,4,13,3,12,11,10,12],
+    widemid:[11,11,10,13,6,12,11,11,11,9,12,6,10,8,8,10,8,8,11,10,7], wideplaymaker:[10,11,11,11,5,13,12,11,12,10,14,4,5,4,4,12,4,10,14,11,9],   // WM
+    defwinger:[11,11,10,15,8,10,9,10,9,8,10,7,11,11,11,9,12,8,8,7,6], crosser:[9,9,9,12,6,11,8,12,13,10,16,5,7,6,7,11,7,9,15,10,7],   // (v355)
+    winger:[12,13,13,11,5,11,11,11,9,9,15,5,5,4,6,11,5,10,12,11,9],   // WNG
+    paceywinger:[14,14,12,10,4,11,11,10,6,8,11,4,4,4,3,10,3,11,10,9,8], invwinger:[11,13,14,10,5,12,12,11,9,11,12,5,3,4,6,12,3,11,13,14,10],
+    wideforward:[12,13,12,10,7,11,12,9,6,10,8,6,3,4,4,12,3,13,10,12,13], raumdeuter:[10,11,10,12,7,11,9,11,7,11,9,9,4,5,5,15,5,10,9,10,13],   // (v355)
+    widetarget:[9,10,8,11,13,11,9,11,8,10,11,15,4,5,4,11,5,11,9,9,11],
+    complete:[11,11,11,10,9,11,10,11,8,11,10,9,5,4,5,12,5,12,11,11,11], poacher:[10,13,10,10,11,10,8,10,4,11,5,11,3,4,3,14,4,14,9,12,14],   // STK
+    target:[7,10,9,11,13,12,10,12,8,12,9,13,4,5,4,11,6,13,7,13,13],
+    falsenine:[11,12,12,11,6,13,12,13,7,13,11,6,4,5,4,13,4,11,12,12,11],
+    advanced:[13,13,11,11,8,10,10,9,5,10,7,8,4,4,4,13,4,12,9,10,13], power:[11,12,9,11,14,10,10,9,6,10,6,12,4,5,4,11,5,15,7,12,12],   // (v355)
+    second:[10,11,11,11,7,12,11,12,9,11,9,7,4,5,5,13,5,11,11,13,11],
+    allround:[8,8,9,10,10,8,5,9,8,11,4,8,4,6,8,8,9,6,4,4,4,11,13,13,13,11,12], shotstopper:[8,8,9,10,10,8,5,8,7,11,4,8,4,6,8,8,9,6,4,4,4,8,15,14,14,9,10],   // GK
+    sweeperkeeper:[8,8,9,10,10,9,5,11,10,13,4,8,4,6,8,8,9,6,4,4,4,14,11,11,12,14,13]
   };
   for(const k in STYLE_SHEET){ const S=STYLES[k]; if(!S) continue; const A=ARCH[S.role], keys=S.role==='GK'?[...OUT_KEYS,...GK_KEYS]:OUT_KEYS, d={};
     keys.forEach((x,i)=>{ const v=STYLE_SHEET[k][i]; if(v!=null&&v/2!==A[x]) d[x]=v/2-A[x]; }); S.d181=S.d; S.d=d; }   // (d181: the offsets till v182, for a career kept from before -- see the tests)
@@ -5519,26 +5517,27 @@
   // page -- 0 to 5, and 0 doesn't count at all (a stopper's and a cover centre-back's crossing) -- in place of the line
   // v202 and v203 drew from the master sheet (still worked out first, for a playstyle the sheet has nothing for). In
   // OUT_KEYS' order: speed, acceleration, agility, stamina, strength, ball control, dribbling, passing, long passing,
-  // composure, final third composure, crossing, heading, sliding, tackling, interceptions, Off IQ, Def IQ, shot power,
+  // composure, crossing, heading, sliding, tackling, interceptions, Off IQ, Def IQ, shot power,
   // curve, long shots, shot accuracy. Calibrated as before (OVR_STY_CAL): each playstyle's usual man rates what he did.
+  // (v370: a style's Composure weighs the more of what its two did)
   const OVR_W_SHEET={
-    stopper:[2,2,2,2,5,2,2,2,3,2,1,0,5,5,5,5,2,5,1,1,1,1], cover:[2,2,2,2,5,2,2,2,3,2,1,0,5,5,5,5,2,5,1,1,1,1], ballplayer:[2,2,2,2,5,3,2,3,3,2,1,1,5,5,5,5,3,5,1,3,1,1], widecb:[3,3,3,2,5,2,2,2,3,1,1,2,5,5,5,5,2,5,1,2,1,1], libero:[2,2,2,2,5,4,3,3,3,3,1,1,5,5,5,5,3,5,1,3,1,1],
-    fullback:[5,5,4,4,2,4,4,3,3,2,2,4,2,5,4,5,3,5,1,4,1,1], wingback:[5,5,4,4,2,4,5,4,4,2,3,5,2,3,3,3,4,3,1,4,3,1], deffb:[5,5,4,4,3,3,3,3,3,1,1,3,3,5,5,5,2,5,1,2,1,1], invfb:[4,5,4,4,2,4,4,5,4,4,2,3,2,4,4,5,4,4,1,3,3,1],
-    ballwinner:[3,5,5,5,3,4,3,4,3,3,2,1,2,5,5,5,2,5,1,2,1,1], deepcreator:[2,3,3,4,2,5,4,5,5,4,2,4,2,2,2,3,5,3,2,5,3,1], anchor:[2,3,2,4,4,3,2,4,3,3,2,1,3,5,5,5,2,5,1,2,1,1],
-    halfback:[2,3,2,4,4,3,2,4,4,3,1,1,4,5,5,5,2,5,1,2,1,1], regista:[2,3,3,4,2,5,4,5,5,5,2,4,1,2,2,3,5,3,2,5,3,1],   // (v355)
-    completedm:[3,4,3,5,3,4,3,5,4,4,2,2,2,4,4,5,3,5,2,2,2,1], pivot:[2,3,3,5,2,4,2,5,4,5,1,1,2,3,4,5,3,5,1,2,1,1],   // (v356)
-    completemid:[3,3,3,5,2,5,4,5,4,4,3,3,2,3,3,4,4,3,2,3,2,2], boxtobox:[3,3,3,5,2,5,3,5,4,4,4,2,3,3,3,4,4,3,3,2,2,3], covermid:[3,4,4,5,3,4,3,5,4,3,2,2,2,4,5,5,3,4,2,1,2,2], mezzala:[3,3,3,5,2,5,4,5,5,4,4,3,2,3,3,4,4,3,3,4,3,2],
-    metronome:[2,3,4,4,2,5,3,5,3,5,2,2,1,3,3,4,5,4,1,3,1,1], boxcrasher:[3,3,3,5,3,4,3,4,2,3,5,2,3,2,2,3,4,2,4,2,3,5], carrier:[3,4,4,4,4,5,5,4,3,4,3,2,2,2,3,3,4,3,3,2,2,2],   // (v355)
-    holdingmid:[2,3,3,4,5,3,2,4,3,3,1,1,3,4,5,5,2,5,1,1,1,1],   // (v356)
-    playmaker:[3,4,4,2,1,5,5,5,4,4,4,3,2,1,1,1,5,1,4,5,5,4], trequartista:[4,4,4,2,1,5,5,5,4,4,5,3,2,1,1,1,5,1,4,4,5,4], shadow:[4,3,4,2,3,5,5,4,3,4,5,2,3,1,1,1,5,1,5,4,4,5],
-    widemid:[4,4,4,4,2,5,5,4,4,3,3,4,1,2,2,2,3,3,2,3,2,2], wideplaymaker:[4,4,4,3,1,5,5,4,4,3,4,5,1,1,1,1,5,2,3,4,3,2],
-    defwinger:[4,4,4,5,3,4,4,4,3,2,2,4,2,4,4,4,3,4,1,3,1,1], crosser:[3,3,3,4,1,4,3,4,4,3,3,5,1,2,2,2,4,2,2,5,3,2],   // (v355)
-    winger:[5,5,4,2,1,5,5,4,3,3,4,5,1,1,1,1,4,1,3,4,3,3], paceywinger:[5,5,5,2,1,5,5,4,3,3,4,5,1,1,1,1,4,1,3,4,3,3], invwinger:[4,5,5,2,1,5,5,4,3,4,4,4,2,1,1,1,4,1,4,5,4,4],
-    wideforward:[5,5,4,2,2,5,5,3,2,3,5,3,2,1,1,1,4,1,4,3,4,5], raumdeuter:[4,4,4,3,2,4,3,4,2,4,5,3,3,1,1,1,5,1,3,3,3,5], widetarget:[3,3,3,3,5,5,3,4,3,3,4,4,5,1,1,1,4,1,3,3,3,4],   // (v355)
-    complete:[4,4,4,3,4,5,3,3,2,3,5,2,4,1,1,1,5,1,5,3,4,5], poacher:[4,5,4,3,5,5,3,3,2,3,5,1,5,1,1,1,5,1,5,3,4,5], target:[3,3,3,3,5,5,3,4,2,3,5,2,5,1,1,1,5,1,5,3,4,5], falsenine:[4,5,5,3,2,5,4,4,2,3,5,3,3,1,1,1,5,1,5,3,4,5],
-    advanced:[5,5,4,3,3,5,4,3,2,3,5,2,3,1,1,1,5,1,4,3,3,5], power:[4,4,3,3,5,5,4,3,2,3,5,1,4,1,1,1,4,1,5,2,4,5], second:[4,4,4,3,2,5,4,4,3,3,5,3,2,1,1,1,5,1,4,4,5,4]};   // (v355)
+    stopper:[2,2,2,2,5,2,2,2,3,2,0,5,5,5,5,2,5,1,1,1,1], cover:[2,2,2,2,5,2,2,2,3,2,0,5,5,5,5,2,5,1,1,1,1], ballplayer:[2,2,2,2,5,3,2,3,3,2,1,5,5,5,5,3,5,1,3,1,1], widecb:[3,3,3,2,5,2,2,2,3,1,2,5,5,5,5,2,5,1,2,1,1], libero:[2,2,2,2,5,4,3,3,3,3,1,5,5,5,5,3,5,1,3,1,1],
+    fullback:[5,5,4,4,2,4,4,3,3,2,4,2,5,4,5,3,5,1,4,1,1], wingback:[5,5,4,4,2,4,5,4,4,3,5,2,3,3,3,4,3,1,4,3,1], deffb:[5,5,4,4,3,3,3,3,3,1,3,3,5,5,5,2,5,1,2,1,1], invfb:[4,5,4,4,2,4,4,5,4,4,3,2,4,4,5,4,4,1,3,3,1],
+    ballwinner:[3,5,5,5,3,4,3,4,3,3,1,2,5,5,5,2,5,1,2,1,1], deepcreator:[2,3,3,4,2,5,4,5,5,4,4,2,2,2,3,5,3,2,5,3,1], anchor:[2,3,2,4,4,3,2,4,3,3,1,3,5,5,5,2,5,1,2,1,1],
+    halfback:[2,3,2,4,4,3,2,4,4,3,1,4,5,5,5,2,5,1,2,1,1], regista:[2,3,3,4,2,5,4,5,5,5,4,1,2,2,3,5,3,2,5,3,1],   // (v355)
+    completedm:[3,4,3,5,3,4,3,5,4,4,2,2,4,4,5,3,5,2,2,2,1], pivot:[2,3,3,5,2,4,2,5,4,5,1,2,3,4,5,3,5,1,2,1,1],   // (v356)
+    completemid:[3,3,3,5,2,5,4,5,4,4,3,2,3,3,4,4,3,2,3,2,2], boxtobox:[3,3,3,5,2,5,3,5,4,4,2,3,3,3,4,4,3,3,2,2,3], covermid:[3,4,4,5,3,4,3,5,4,3,2,2,4,5,5,3,4,2,1,2,2], mezzala:[3,3,3,5,2,5,4,5,5,4,3,2,3,3,4,4,3,3,4,3,2],
+    metronome:[2,3,4,4,2,5,3,5,3,5,2,1,3,3,4,5,4,1,3,1,1], boxcrasher:[3,3,3,5,3,4,3,4,2,5,2,3,2,2,3,4,2,4,2,3,5], carrier:[3,4,4,4,4,5,5,4,3,4,2,2,2,3,3,4,3,3,2,2,2],   // (v355)
+    holdingmid:[2,3,3,4,5,3,2,4,3,3,1,3,4,5,5,2,5,1,1,1,1],   // (v356)
+    playmaker:[3,4,4,2,1,5,5,5,4,4,3,2,1,1,1,5,1,4,5,5,4], trequartista:[4,4,4,2,1,5,5,5,4,5,3,2,1,1,1,5,1,4,4,5,4], shadow:[4,3,4,2,3,5,5,4,3,5,2,3,1,1,1,5,1,5,4,4,5],
+    widemid:[4,4,4,4,2,5,5,4,4,3,4,1,2,2,2,3,3,2,3,2,2], wideplaymaker:[4,4,4,3,1,5,5,4,4,4,5,1,1,1,1,5,2,3,4,3,2],
+    defwinger:[4,4,4,5,3,4,4,4,3,2,4,2,4,4,4,3,4,1,3,1,1], crosser:[3,3,3,4,1,4,3,4,4,3,5,1,2,2,2,4,2,2,5,3,2],   // (v355)
+    winger:[5,5,4,2,1,5,5,4,3,4,5,1,1,1,1,4,1,3,4,3,3], paceywinger:[5,5,5,2,1,5,5,4,3,4,5,1,1,1,1,4,1,3,4,3,3], invwinger:[4,5,5,2,1,5,5,4,3,4,4,2,1,1,1,4,1,4,5,4,4],
+    wideforward:[5,5,4,2,2,5,5,3,2,5,3,2,1,1,1,4,1,4,3,4,5], raumdeuter:[4,4,4,3,2,4,3,4,2,5,3,3,1,1,1,5,1,3,3,3,5], widetarget:[3,3,3,3,5,5,3,4,3,4,4,5,1,1,1,4,1,3,3,3,4],   // (v355)
+    complete:[4,4,4,3,4,5,3,3,2,5,2,4,1,1,1,5,1,5,3,4,5], poacher:[4,5,4,3,5,5,3,3,2,5,1,5,1,1,1,5,1,5,3,4,5], target:[3,3,3,3,5,5,3,4,2,5,2,5,1,1,1,5,1,5,3,4,5], falsenine:[4,5,5,3,2,5,4,4,2,5,3,3,1,1,1,5,1,5,3,4,5],
+    advanced:[5,5,4,3,3,5,4,3,2,5,2,3,1,1,1,5,1,4,3,3,5], power:[4,4,3,3,5,5,4,3,2,5,1,4,1,1,1,4,1,5,2,4,5], second:[4,4,4,3,2,5,4,4,3,5,3,2,1,1,1,5,1,4,4,5,4]};   // (v355)
   const OVR_PACE_W={speed:6, acceleration:5}, OVR_STY={}, OVR_STY_CAL={}, OVR_STY_LIN={};   // (v230: OVR_STY_LIN the straight line's, OVR_STY_CAL the curve's)
-  const OVR_RATE_V=230;   // (the weights' version: a saved career's men rated again when it moves -- see mgMigrate. v205: the sheet's; v229: every rating two higher; v230: the curve)
+  const OVR_RATE_V=370;   // (the weights' version: a saved career's men rated again when it moves -- see mgMigrate. v205: the sheet's; v229: every rating two higher; v230: the curve; v370: one Composure)
   for(const k in STYLE_SHEET){ const S=STYLES[k]; if(!S||S.role==='GK') continue; const P=STYLE_SHEET[k], v=x=>P[OUT_KEYS.indexOf(x)], ks=OUT_KEYS.filter(x=>!OVR_PACE_W[x]);
     const lo=Math.min(...ks.map(v)), hi=Math.max(...ks.map(v)), w=Object.assign({},OVR_PACE_W); for(const x of ks) w[x]=Math.round(1+4*(v(x)-lo)/Math.max(1,hi-lo));
     const lo2=Math.min(...OUT_KEYS.map(v)), hi2=Math.max(...OUT_KEYS.map(v)); for(const x in OVR_PACE_W) w[x]=Math.round(1+4*(v(x)-lo2)/Math.max(1,hi2-lo2));   // (v203: his pace among all his numbers)
@@ -5582,8 +5581,8 @@
   for(const k in STYLES){ const S=STYLES[k], keys=S.role==='GK'?ALL_STAT_KEYS:OUT_KEYS, v={}; for(const x of keys) v[x]=ARCH[S.role][x]+(S.d[x]||0); MAKE_SD_OF[k]=makeSdFrom(v); }
   for(const r in ARCH){ const keys=r==='GK'?ALL_STAT_KEYS:OUT_KEYS, v={}; for(const x of keys) v[x]=ARCH[r][x]; MAKE_SD_OF['@'+r]=makeSdFrom(v); }
   function makeSdOf(style,role,k){ const t=(style&&MAKE_SD_OF[style])||MAKE_SD_OF['@'+role]; return t&&t[k]!=null?t[k]:MAKE_SD_HI; }
-  // a man's new two from his old ones (newStatsFill): his Short passing and Composure, moved by how his role's and
-  // archetype's Long passing and Final third composure differ from them -- and (made, not carried over) a little of his own
+  // a man's Long passing from his Short passing (newStatsFill): moved by how his role's and
+  // archetype's Long passing differs from it -- and (made, not carried over) a little of his own
   // either way, from a hash of the rest, so his long game isn't simply his short one
   // (v340) STATS IN TENTHS: every stat, 1 to 10, to a tenth of a point (91 steps; to v339 half points, 19). statR
   // rounds a stat to its tenth; STAT_STEP is the step training, ageing and the nudges to a rating take
@@ -5592,10 +5591,9 @@
   function newStatsFor(st,role,style,own){ const A=ARCH[role]||ARCH.MID, d=(STYLES[style]&&STYLES[style].d)||{}, o={};
     const h=k=>own?bellDev(hashStr(STAT_KEYS_V162.map(x=>st[x]).join(',')+'|'+k)/4294967296,0.46):0;   // (v182: a bell curve -- it was even, 0.8 either way)
     o.longPass=clamp(statR((+st.passAcc||5.5)+(A.longPass+(d.longPass||0))-(A.passAcc+(d.passAcc||0))+h('lp')),1,10);
-    o.compFinal=clamp(statR((+st.composure||5.5)+(A.compFinal+(d.compFinal||0))-(A.composure+(d.composure||0))+h('cf')),1,10);
     return o; }
-  function newStatsFill(e){ const st=e&&e.stats; if(!st||(st.longPass!=null&&st.compFinal!=null)) return e; const o=newStatsFor(st,e.role,e.style,false);
-    if(st.longPass==null) st.longPass=o.longPass; if(st.compFinal==null) st.compFinal=o.compFinal; return e; }
+  function newStatsFill(e){ const st=e&&e.stats; if(!st||st.longPass!=null) return e; const o=newStatsFor(st,e.role,e.style,false);
+    st.longPass=o.longPass; return e; }
   // an archetype kept under an older name (a save's, a kept side's): what it is now
   const TYPE_WAS={creator:'trequartista', insidefwd:'invwinger', onevone:'allround', pressfwd:'complete'};   // (v143: an Inside forward read anywhere before he's re-labelled: typeKept; v144: a One-on-one keeper)
   const typeNow=s=>TYPE_WAS[s]||s;
@@ -5976,7 +5974,7 @@
     // keep the stats they had)
     const hj=hashStr(STAT_KEYS_V162.map(k=>st[k]).join(','))/4294967296;
     st.gkHandling=Math.max(1,Math.min(10,statR(ARCH[role].gkHandling+(role==='GK'?(shift||0)-STAT_DROP:0)+bellDev(hj,EXH_SD))));   // (v229: a keeper's a point down, as his other stats are)
-    Object.assign(st,newStatsFor(st,role,style,true));   // (v163: Long passing and Final third composure, after: nobody's old stats move)
+    Object.assign(st,newStatsFor(st,role,style,true));   // (v163: Long passing, after: nobody's old stats move)
     if(role!=='GK') paceLiftSt(st);   // (v267: an outfielder's pace off its floor, after the rest)
     return st;
   }
@@ -6162,42 +6160,42 @@
   // words capitalised.) (v229: every number two lower than the sheet had them -- STAT_DROP -- each rating two higher) (v231:
   // thirty of them as the sheet has them now) (v236: pk, his perks as given on the sheet, three at most;
   // six of them with numbers changed there)
-  const STAR_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','longPass','composure','compFinal','crossing','heading',
+  const STAR_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','longPass','composure','crossing','heading',
     'slideTackle','tackle','interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc','keeperSpd','gkReflex','gkReach','gkDiveRange','gkDistribution','gkHandling'];
   const STARS=[
-    {key:'petita',     name:'Messiah Petita',           ex:'CAT', career:'Catalunya Garnet',   pos:'ST', base:'falsenine',     age:24, sk:3, v:[15,19,18,12,9,19,20,19,17,18,17,15,4,2,4,2,18,4,14,17,16,19,5,5,5,5,7,5], pk:['untouchable','quickshot','widevision'], sheet:'pmwbapqn91ra'},
-    {key:'star',       name:'Christian Star',           ex:'ROY', career:'Madrid Royale',      pos:'ST', base:'complete',      age:26, sk:4, v:[17,16,13,15,14,17,16,14,13,14,18,10,17,2,3,2,20,3,19,14,17,17,5,5,5,5,7,5], pk:['apex','fox','clutch'], sheet:'pmwbatyor6e'},
-    {key:'magic',      name:'Luka Magic',               ex:'ROY', career:'Madrid Royale',      pos:'CM', base:'completemid',   age:27, sk:3, v:[12,14,14,17,11,17,16,17,16,16,14,15,9,10,11,12,15,13,11,15,11,12,5,5,5,5,7,5], pk:['whipped','widevision','pressres'], sheet:'pmwbbscej38i'},
-    {key:'donnatello', name:'Michaelangelo Donnatello', ex:'PAR', career:'Paris Eiffel',       pos:'ST', base:'advanced',      age:27, sk:4, v:[20,17,16,12,8,15,16,12,9,14,16,8,8,1,2,2,16,2,15,13,15,16,5,5,5,5,7,5], pk:['godspeed','biggame','quickshot'], sheet:'pmwbb3wfr3ws'},
-    {key:'cutinside',  name:'Le CutInside',             ex:'BOH', career:'Bohemia Munich',     pos:'W',  base:'invwinger',     age:28, sk:3, v:[15,17,16,14,8,14,17,14,11,14,15,8,9,3,3,4,15,6,13,17,19,14,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbc37wo6rr'},
-    {key:'madreen',    name:'Paul Madreen',             ex:'RED', career:'Milan Red',          pos:'CB', base:'widecb',        age:27, sk:2, v:[14,14,13,15,16,12,9,14,11,13,6,13,16,17,19,18,11,19,12,8,5,8,5,5,5,5,7,5], pk:['leader','interceptor','shotblock'], sheet:'pmwbba9bz1um'},
-    {key:'mancala',    name:'Mancala',                  ex:'ROY', career:'Madrid Royale',      pos:'FB', base:'wingback',      age:25, sk:5, v:[16,15,14,16,8,18,19,13,13,11,15,15,5,9,8,9,15,12,11,15,12,10,5,5,5,5,7,5], pk:['bendit','widevision'], sheet:'pmancala199'},
-    {key:'yemen',      name:'Yemen',                    ex:'CAT', career:'Catalunya Garnet',   pos:'W',  base:'invwinger',     age:26, sk:5, v:[16,18,15,12,8,16,17,15,14,14,15,14,11,1,2,2,14,8,13,15,16,15,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbccd1z5qg'},
-    {key:'nesta',      name:'Anders Nesta',             ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:28, sk:3, v:[11,13,15,18,11,16,17,19,17,19,17,14,5,8,9,9,17,11,10,14,11,12,5,5,5,5,7,5], pk:['tikitaka','touchpass','pressres'], sheet:'pmwbc5jz53sh'},
-    {key:'vander',     name:'Van Veers',                ex:'LIV', career:'Livermoore',         pos:'CB', base:'ballplayer',    age:27, sk:1, v:[14,9,6,14,18,12,8,12,14,12,7,5,18,15,18,16,9,19,12,10,8,8,5,5,5,5,7,5], pk:['aura','shotblock','clearhead'], sheet:'pmwbc92b44jf'},
-    {key:'viking',     name:'Igor Hollinger',           ex:'MCI', career:'Mancunian City',     pos:'ST', base:'poacher',       age:22, sk:1, v:[19,13,7,12,18,13,10,12,8,10,19,10,16,3,5,3,19,8,20,11,13,16,5,5,5,5,7,5], pk:['predator','fox','phantom'], sheet:'pmwbaytbv6af'},
-    {key:'bastion',    name:'Kyle da Bastion',          ex:'MCI', career:'Mancunian City',     pos:'CM', base:'mezzala',       age:27, sk:3, v:[14,12,11,16,12,16,14,16,17,14,16,17,10,6,10,9,16,10,15,18,15,13,5,5,5,5,7,5], pk:['whipped','bendit','widevision'], sheet:'pmwbbob961ry'},
-    {key:'needemeyer', name:'Needemeyer',               ex:'PAR', career:'Paris Eiffel',       pos:'W',  base:'wideforward',   age:25, sk:5, v:[15,16,16,11,7,18,20,16,13,16,16,13,5,2,1,2,15,3,14,15,15,14,5,5,5,5,7,5], pk:['pressres'], sheet:'pmwbbf9q71st'},
-    {key:'bowling',    name:'Jobe Bowling',             ex:'DOR', career:'Dortmund Yellow',    pos:'CM', base:'boxtobox',      age:27, sk:3, v:[14,12,13,18,11,16,14,15,13,13,16,11,13,12,14,14,16,12,15,12,11,14,5,5,5,5,7,5], pk:['fox','phantom','biggame'], sheet:'pmwbbzsvib2'},
-    {key:'kone',       name:'Nagala Kone',              ex:'CHE', career:'Chaelsae',           pos:'DM', base:'ballwinner',    age:25, sk:1, v:[12,17,16,20,14,9,8,11,9,11,6,8,10,17,20,19,11,18,6,6,5,5,6,6,6,6,8,6], pk:['engine','interceptor','pest'], sheet:'pmwbbu6fn5a7'},
-    {key:'lebowski',   name:'Bobby Lebowski',           ex:'BOH', career:'Bohemia Munich',     pos:'ST', base:'complete',      age:27, sk:3, v:[12,11,11,15,14,15,13,14,11,14,18,9,16,7,7,8,17,6,17,14,15,17,5,5,5,5,7,5], pk:['holdup','fox','screamer'], sheet:'pmwbizk7q5t3'},
-    {key:'hendrinks',  name:'Torrent Hendrinks',        ex:'ARS', career:'Arsenio',            pos:'ST', base:'advanced',      age:28, sk:4, v:[18,17,15,14,10,15,16,14,8,12,17,12,12,3,2,3,15,6,15,12,14,16,5,5,5,5,7,5], pk:['quickshot','widevision'], sheet:'pmwbj5l8q114'},
-    {key:'kane',       name:'Ryan Kane',                ex:'MUN', career:'Mancunian United',   pos:'CM', base:'covermid',      age:27, sk:2, v:[13,12,11,18,15,15,12,15,14,14,11,11,11,14,18,17,12,17,10,9,12,8,5,5,5,5,7,5], pk:['pest','interceptor','shotblock'], sheet:'pmwbja5a31n6'},
-    {key:'celeste',    name:'Mo Celeste',               ex:'LIV', career:'Livermoore',         pos:'W',  base:'invwinger',     age:27, sk:3, v:[16,18,18,14,12,16,17,15,12,15,17,10,9,4,4,5,16,6,13,14,17,15,5,5,5,5,7,5], pk:['finesse','quickshot','biggame'], sheet:'pmwbjf8kg3vj'},
-    {key:'haggerd',    name:'Alan Haggerd',             ex:'CHE', career:'Chaelsae',           pos:'WM', base:'wideplaymaker', age:25, sk:4, v:[16,17,18,13,11,17,18,14,10,17,16,13,7,1,2,2,14,3,13,13,15,15,5,5,5,5,7,5], sheet:'pmwbjk77q62q'},
-    {key:'hyuk',       name:'Soo-min Hyuk',             ex:'TOT', career:'Tot in Haem Spurns', pos:'WM', base:'widemid',       age:27, sk:3, v:[16,13,12,16,11,13,14,15,10,13,15,13,9,8,9,7,14,8,14,14,15,14,5,5,5,5,7,5], pk:['quickshot','finesse'], sheet:'pmwbk7m2756k'},
-    {key:'sole',       name:'Peter Sole',               ex:'MUN', career:'Mancunian United',   pos:'DM', base:'deepcreator',   age:28, sk:3, v:[11,9,11,16,10,17,15,17,20,16,12,16,7,6,9,13,16,12,13,14,15,10,6,6,6,6,8,6], pk:['pressres','whipped','widevision'], sheet:'pmwbkcuq66zg'},
-    {key:'worra',      name:'Paul Worra',               ex:'ARS', career:'Arsenio',            pos:'DM', base:'anchor',        age:27, sk:2, v:[12,13,10,18,17,14,11,15,14,12,9,9,14,16,18,18,12,17,15,8,12,9,6,6,6,6,8,6], pk:['interceptor','shotblock','jumper'], sheet:'pmwbkrvhs1qp'},
-    {key:'greasy',     name:'Greasy Man',               ex:'ATH', career:'Madrid Athletics',   pos:'AM', base:'trequartista',  age:27, sk:3, v:[13,16,16,16,8,15,15,15,12,14,15,10,13,8,7,6,14,8,13,14,15,14,5,5,5,5,7,5], pk:['widevision','pressres'], sheet:'pmwbkwn1h4cw'},
-    {key:'zeevata',    name:'Paolo Zeevata',            ex:'JUV', career:'Bergamont Juvenile', pos:'FB', base:'wingback',      age:26, sk:2, v:[15,14,15,19,12,17,11,16,13,12,10,18,12,13,14,15,13,14,11,13,7,5,5,5,5,5,7,5], sheet:'pmwblak0555k'},
-    {key:'audi',       name:'Yanet Audi',               ex:'DOR', career:'Dortmund Yellow',    pos:'ST', base:'power',         age:22, sk:3, v:[19,15,11,14,11,14,12,11,9,11,14,8,13,2,1,1,13,3,17,12,11,14,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblgi8e36y'},
-    {key:'jolla',      name:'Paul Jolla',               ex:'JUV', career:'Bergamont Juvenile', pos:'ST', base:'falsenine',     age:21, sk:3, v:[13,16,15,12,7,16,14,14,12,14,13,10,9,2,2,3,13,4,13,13,15,11,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbljwtbxc'},
-    {key:'lamb',       name:'Tomas Lamb',               ex:'BOH', career:'Bohemia Munich',     pos:'FB', base:'invfb',         age:27, sk:2, v:[13,15,17,17,7,15,13,13,13,13,7,15,5,17,15,17,13,18,9,12,6,4,5,5,5,5,7,5], pk:['interceptor','pressres','hookslide'], sheet:'pmwbln68c3g7'},
-    {key:'ganga',      name:'Ruby Ganga',               ex:'RED', career:'Milan Red',          pos:'CM', base:'completemid',   age:29, sk:3, v:[14,14,13,16,14,16,14,16,15,14,14,15,15,13,13,12,15,12,16,14,14,13,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblwdv16ff'},
-    {key:'maddsen',    name:'Lorry Maddsen',            ex:'CEN', career:'Milan Centrale',     pos:'CB', base:'libero',        age:24, sk:3, v:[13,16,13,16,13,15,12,16,16,13,9,11,12,14,15,16,14,15,16,10,15,11,5,5,5,5,7,5], sheet:'pmwbm1waz3b8'},
-    {key:'parlor',     name:'Lorena Parlor',            ex:'JUV', career:'Bergamont Juvenile', pos:'DM', base:'deepcreator',   age:29, sk:3, v:[10,12,12,15,7,16,15,17,18,16,13,15,8,5,7,11,15,6,12,16,13,9,5,5,5,5,7,5], pk:['pressres','whipped'], sheet:'pmwbmhh552y1'},
-    {key:'zayn',       name:'Zacary Zayn',              ex:'ROY', career:'Madrid Royale',      pos:'AM', base:'playmaker',     age:26, sk:4, v:[13,17,15,13,11,20,16,16,17,18,16,16,11,3,4,8,19,6,14,18,15,11,5,5,5,5,7,5], pk:['maestro','pressres','whipped'], sheet:'pmwbmmu2027w'},
-    {key:'javier',     name:'Hernan Javier',            ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:29, sk:3, v:[12,13,16,17,9,19,16,19,16,19,13,15,8,6,8,10,19,8,10,14,11,13,5,5,5,5,7,5], pk:['tikitaka','touchpass','whipped'], sheet:'pmwbmri214y4'}];
+    {key:'petita',     name:'Messiah Petita',           ex:'CAT', career:'Catalunya Garnet',   pos:'ST', base:'falsenine',     age:24, sk:3, v:[15,19,18,12,9,19,20,19,17,18,15,4,2,4,2,18,4,14,17,16,19,5,5,5,5,7,5], pk:['untouchable','quickshot','widevision'], sheet:'pmwbapqn91ra'},
+    {key:'star',       name:'Christian Star',           ex:'ROY', career:'Madrid Royale',      pos:'ST', base:'complete',      age:26, sk:4, v:[17,16,13,15,14,17,16,14,13,14,10,17,2,3,2,20,3,19,14,17,17,5,5,5,5,7,5], pk:['apex','fox','clutch'], sheet:'pmwbatyor6e'},
+    {key:'magic',      name:'Luka Magic',               ex:'ROY', career:'Madrid Royale',      pos:'CM', base:'completemid',   age:27, sk:3, v:[12,14,14,17,11,17,16,17,16,16,15,9,10,11,12,15,13,11,15,11,12,5,5,5,5,7,5], pk:['whipped','widevision','pressres'], sheet:'pmwbbscej38i'},
+    {key:'donnatello', name:'Michaelangelo Donnatello', ex:'PAR', career:'Paris Eiffel',       pos:'ST', base:'advanced',      age:27, sk:4, v:[20,17,16,12,8,15,16,12,9,14,8,8,1,2,2,16,2,15,13,15,16,5,5,5,5,7,5], pk:['godspeed','biggame','quickshot'], sheet:'pmwbb3wfr3ws'},
+    {key:'cutinside',  name:'Le CutInside',             ex:'BOH', career:'Bohemia Munich',     pos:'W',  base:'invwinger',     age:28, sk:3, v:[15,17,16,14,8,14,17,14,11,14,8,9,3,3,4,15,6,13,17,19,14,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbc37wo6rr'},
+    {key:'madreen',    name:'Paul Madreen',             ex:'RED', career:'Milan Red',          pos:'CB', base:'widecb',        age:27, sk:2, v:[14,14,13,15,16,12,9,14,11,13,13,16,17,19,18,11,19,12,8,5,8,5,5,5,5,7,5], pk:['leader','interceptor','shotblock'], sheet:'pmwbba9bz1um'},
+    {key:'mancala',    name:'Mancala',                  ex:'ROY', career:'Madrid Royale',      pos:'FB', base:'wingback',      age:25, sk:5, v:[16,15,14,16,8,18,19,13,13,11,15,5,9,8,9,15,12,11,15,12,10,5,5,5,5,7,5], pk:['bendit','widevision'], sheet:'pmancala199'},
+    {key:'yemen',      name:'Yemen',                    ex:'CAT', career:'Catalunya Garnet',   pos:'W',  base:'invwinger',     age:26, sk:5, v:[16,18,15,12,8,16,17,15,14,14,14,11,1,2,2,14,8,13,15,16,15,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbccd1z5qg'},
+    {key:'nesta',      name:'Anders Nesta',             ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:28, sk:3, v:[11,13,15,18,11,16,17,19,17,19,14,5,8,9,9,17,11,10,14,11,12,5,5,5,5,7,5], pk:['tikitaka','touchpass','pressres'], sheet:'pmwbc5jz53sh'},
+    {key:'vander',     name:'Van Veers',                ex:'LIV', career:'Livermoore',         pos:'CB', base:'ballplayer',    age:27, sk:1, v:[14,9,6,14,18,12,8,12,14,12,5,18,15,18,16,9,19,12,10,8,8,5,5,5,5,7,5], pk:['aura','shotblock','clearhead'], sheet:'pmwbc92b44jf'},
+    {key:'viking',     name:'Igor Hollinger',           ex:'MCI', career:'Mancunian City',     pos:'ST', base:'poacher',       age:22, sk:1, v:[19,13,7,12,18,13,10,12,8,10,10,16,3,5,3,19,8,20,11,13,16,5,5,5,5,7,5], pk:['predator','fox','phantom'], sheet:'pmwbaytbv6af'},
+    {key:'bastion',    name:'Kyle da Bastion',          ex:'MCI', career:'Mancunian City',     pos:'CM', base:'mezzala',       age:27, sk:3, v:[14,12,11,16,12,16,14,16,17,14,17,10,6,10,9,16,10,15,18,15,13,5,5,5,5,7,5], pk:['whipped','bendit','widevision'], sheet:'pmwbbob961ry'},
+    {key:'needemeyer', name:'Needemeyer',               ex:'PAR', career:'Paris Eiffel',       pos:'W',  base:'wideforward',   age:25, sk:5, v:[15,16,16,11,7,18,20,16,13,16,13,5,2,1,2,15,3,14,15,15,14,5,5,5,5,7,5], pk:['pressres'], sheet:'pmwbbf9q71st'},
+    {key:'bowling',    name:'Jobe Bowling',             ex:'DOR', career:'Dortmund Yellow',    pos:'CM', base:'boxtobox',      age:27, sk:3, v:[14,12,13,18,11,16,14,15,13,13,11,13,12,14,14,16,12,15,12,11,14,5,5,5,5,7,5], pk:['fox','phantom','biggame'], sheet:'pmwbbzsvib2'},
+    {key:'kone',       name:'Nagala Kone',              ex:'CHE', career:'Chaelsae',           pos:'DM', base:'ballwinner',    age:25, sk:1, v:[12,17,16,20,14,9,8,11,9,11,8,10,17,20,19,11,18,6,6,5,5,6,6,6,6,8,6], pk:['engine','interceptor','pest'], sheet:'pmwbbu6fn5a7'},
+    {key:'lebowski',   name:'Bobby Lebowski',           ex:'BOH', career:'Bohemia Munich',     pos:'ST', base:'complete',      age:27, sk:3, v:[12,11,11,15,14,15,13,14,11,14,9,16,7,7,8,17,6,17,14,15,17,5,5,5,5,7,5], pk:['holdup','fox','screamer'], sheet:'pmwbizk7q5t3'},
+    {key:'hendrinks',  name:'Torrent Hendrinks',        ex:'ARS', career:'Arsenio',            pos:'ST', base:'advanced',      age:28, sk:4, v:[18,17,15,14,10,15,16,14,8,12,12,12,3,2,3,15,6,15,12,14,16,5,5,5,5,7,5], pk:['quickshot','widevision'], sheet:'pmwbj5l8q114'},
+    {key:'kane',       name:'Ryan Kane',                ex:'MUN', career:'Mancunian United',   pos:'CM', base:'covermid',      age:27, sk:2, v:[13,12,11,18,15,15,12,15,14,14,11,11,14,18,17,12,17,10,9,12,8,5,5,5,5,7,5], pk:['pest','interceptor','shotblock'], sheet:'pmwbja5a31n6'},
+    {key:'celeste',    name:'Mo Celeste',               ex:'LIV', career:'Livermoore',         pos:'W',  base:'invwinger',     age:27, sk:3, v:[16,18,18,14,12,16,17,15,12,15,10,9,4,4,5,16,6,13,14,17,15,5,5,5,5,7,5], pk:['finesse','quickshot','biggame'], sheet:'pmwbjf8kg3vj'},
+    {key:'haggerd',    name:'Alan Haggerd',             ex:'CHE', career:'Chaelsae',           pos:'WM', base:'wideplaymaker', age:25, sk:4, v:[16,17,18,13,11,17,18,14,10,17,13,7,1,2,2,14,3,13,13,15,15,5,5,5,5,7,5], sheet:'pmwbjk77q62q'},
+    {key:'hyuk',       name:'Soo-min Hyuk',             ex:'TOT', career:'Tot in Haem Spurns', pos:'WM', base:'widemid',       age:27, sk:3, v:[16,13,12,16,11,13,14,15,10,13,13,9,8,9,7,14,8,14,14,15,14,5,5,5,5,7,5], pk:['quickshot','finesse'], sheet:'pmwbk7m2756k'},
+    {key:'sole',       name:'Peter Sole',               ex:'MUN', career:'Mancunian United',   pos:'DM', base:'deepcreator',   age:28, sk:3, v:[11,9,11,16,10,17,15,17,20,16,16,7,6,9,13,16,12,13,14,15,10,6,6,6,6,8,6], pk:['pressres','whipped','widevision'], sheet:'pmwbkcuq66zg'},
+    {key:'worra',      name:'Paul Worra',               ex:'ARS', career:'Arsenio',            pos:'DM', base:'anchor',        age:27, sk:2, v:[12,13,10,18,17,14,11,15,14,12,9,14,16,18,18,12,17,15,8,12,9,6,6,6,6,8,6], pk:['interceptor','shotblock','jumper'], sheet:'pmwbkrvhs1qp'},
+    {key:'greasy',     name:'Greasy Man',               ex:'ATH', career:'Madrid Athletics',   pos:'AM', base:'trequartista',  age:27, sk:3, v:[13,16,16,16,8,15,15,15,12,14,10,13,8,7,6,14,8,13,14,15,14,5,5,5,5,7,5], pk:['widevision','pressres'], sheet:'pmwbkwn1h4cw'},
+    {key:'zeevata',    name:'Paolo Zeevata',            ex:'JUV', career:'Bergamont Juvenile', pos:'FB', base:'wingback',      age:26, sk:2, v:[15,14,15,19,12,17,11,16,13,12,18,12,13,14,15,13,14,11,13,7,5,5,5,5,5,7,5], sheet:'pmwblak0555k'},
+    {key:'audi',       name:'Yanet Audi',               ex:'DOR', career:'Dortmund Yellow',    pos:'ST', base:'power',         age:22, sk:3, v:[19,15,11,14,11,14,12,11,9,11,8,13,2,1,1,13,3,17,12,11,14,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblgi8e36y'},
+    {key:'jolla',      name:'Paul Jolla',               ex:'JUV', career:'Bergamont Juvenile', pos:'ST', base:'falsenine',     age:21, sk:3, v:[13,16,15,12,7,16,14,14,12,14,10,9,2,2,3,13,4,13,13,15,11,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbljwtbxc'},
+    {key:'lamb',       name:'Tomas Lamb',               ex:'BOH', career:'Bohemia Munich',     pos:'FB', base:'invfb',         age:27, sk:2, v:[13,15,17,17,7,15,13,13,13,13,15,5,17,15,17,13,18,9,12,6,4,5,5,5,5,7,5], pk:['interceptor','pressres','hookslide'], sheet:'pmwbln68c3g7'},
+    {key:'ganga',      name:'Ruby Ganga',               ex:'RED', career:'Milan Red',          pos:'CM', base:'completemid',   age:29, sk:3, v:[14,14,13,16,14,16,14,16,15,14,15,15,13,13,12,15,12,16,14,14,13,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblwdv16ff'},
+    {key:'maddsen',    name:'Lorry Maddsen',            ex:'CEN', career:'Milan Centrale',     pos:'CB', base:'libero',        age:24, sk:3, v:[13,16,13,16,13,15,12,16,16,13,11,12,14,15,16,14,15,16,10,15,11,5,5,5,5,7,5], sheet:'pmwbm1waz3b8'},
+    {key:'parlor',     name:'Lorena Parlor',            ex:'JUV', career:'Bergamont Juvenile', pos:'DM', base:'deepcreator',   age:29, sk:3, v:[10,12,12,15,7,16,15,17,18,16,15,8,5,7,11,15,6,12,16,13,9,5,5,5,5,7,5], pk:['pressres','whipped'], sheet:'pmwbmhh552y1'},
+    {key:'zayn',       name:'Zacary Zayn',              ex:'ROY', career:'Madrid Royale',      pos:'AM', base:'playmaker',     age:26, sk:4, v:[13,17,15,13,11,20,16,16,17,18,16,11,3,4,8,19,6,14,18,15,11,5,5,5,5,7,5], pk:['maestro','pressres','whipped'], sheet:'pmwbmmu2027w'},
+    {key:'javier',     name:'Hernan Javier',            ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:29, sk:3, v:[12,13,16,17,9,19,16,19,16,19,15,8,6,8,10,19,8,10,14,11,13,5,5,5,5,7,5], pk:['tikitaka','touchpass','whipped'], sheet:'pmwbmri214y4'}];
   const starStats=s=>{ const o={}; STAR_KEYS.forEach((k,i)=>{ o[k]=clamp(s.v[i]/2,1,10); }); return o; };   // (v231: a 1 on the sheet is the game's 1, as a 2 is -- the game's numbers run 1 to 10, as his career keeps them)
   const CLUB_SURNAMES=['Abbott','Acosta','Adair','Ahlberg','Aiken','Albu','Alder','Amadi','Ambrose','Anand','Arden','Arnaud','Ashby',
     'Avila','Bailey','Baird','Banda','Barros','Bastian','Beaumont','Bekele','Belov','Bergen','Bishop','Blake','Bonnet','Booth','Borg',
@@ -6719,16 +6717,16 @@
       case 'engine': return 'Sprinting costs him '+u.cost+'% less stamina.';
       case 'ibiza': return 'Comes back from an injury '+u.heal+'% faster.';
       case 'biggame': return 'Composure '+pkSign(u.comp)+' in cup ties and derbies.';
-      case 'clutch': return 'In the last '+u.mins+' minutes, Final third composure and Shot accuracy '+pkSign(u.up)+'.';
+      case 'clutch': return 'In the last '+u.mins+' minutes, Composure and Shot accuracy '+pkSign(u.up)+'.';
       case 'phantom': return 'Off the ball, defenders read his runs as if their Def IQ were '+u.iq+' lower.';
       case 'untouchable': return 'Dribbling, the angle a man can take it from is '+u.angle+'% smaller; Strength '+pkSign(u.str)+' and with the ball Acceleration '+pkSign(u.acc)+'.';
       case 'apex': return 'Heads it '+u.head+'% harder, jumps '+u.jump+'% higher for a header at their goal, Shot power '+pkSign(u.shot)+' from outside the box.';
       case 'godspeed': return 'Runs as if his Speed were '+u.speed+'.';
       case 'predator': return 'Onto a team-mate’s through ball: Speed, Acceleration and Strength '+pkSign(u.speed)+' till he has it.';
-      case 'tikitaka': return 'Every pass his side completes in a row: '+pkSign(u.per)+' to everyone’s Short passing and Composure in traffic, up to '+pkSign(u.cap)+'.';
+      case 'tikitaka': return 'Every pass his side completes in a row: '+pkSign(u.per)+' to everyone’s Short passing and Composure, up to '+pkSign(u.cap)+'.';
       case 'maestro': return 'His directional first touch '+u.aim+'% truer'+(u.ground?', kept on the ground':'')+'; then '+u.secs+' s of Speed, Acceleration and Agility '+pkSign(u.boost)+'.';
       case 'aura': return 'Opponents within '+u.range+' m of him: Off IQ '+pkSign(-u.offiq)+', Ball control '+pkSign(-u.ctrl)+'. One a side.';
-      case 'leader': return 'Every team-mate’s composure '+pkSign(u.comp)+'. One a side.';
+      case 'leader': return 'Every team-mate’s Composure '+pkSign(u.comp)+'. One a side.';
     } return ''; }
   // his position for his perks: his sub-role, else his playstyle's
   function pkSub(e){ return (e&&(e.subRole||(e.role==='GK'?'GK':STYLES[e.style]&&STYLES[e.style].sub)))||null; }
@@ -6739,9 +6737,9 @@
   // being lower. A career man's are rolled again whenever his stats change (careerPerks): a perk comes as he grows into
   // it, and goes if he falls below it -- the same draws every time, so it's always the same perks for the same stats
   const PERK_NEED={presser:{stamina:6}, jumper:{heading:6}, whipped:{passAcc:6,curve:5.5}, bendit:{crossing:6,curve:5.5}, finesse:{longShots:6,curve:6},
-    touchpass:{passAcc:6.5}, fox:{offIQ:6,compFinal:5.5}, quickshot:{shotAcc:6}, pressres:{ballControl:6,composure:6}, shotblock:{defIQ:6},
+    touchpass:{passAcc:6.5}, fox:{offIQ:6,composure:5.5}, quickshot:{shotAcc:6}, pressres:{ballControl:6,composure:6}, shotblock:{defIQ:6},
     interceptor:{interceptions:6.5}, clearhead:{heading:6}, hookslide:{slideTackle:6.5}, holdup:{strength:6.5}, engine:{stamina:6.5},
-    clutch:{compFinal:6}, phantom:{offIQ:6.5}, widevision:{passAcc:6,longPass:6}, lastditch:{slideTackle:6,defIQ:6}, screamer:{longShots:6.5,shotPower:6},
+    clutch:{composure:6}, phantom:{offIQ:6.5}, widevision:{passAcc:6,longPass:6}, lastditch:{slideTackle:6,defIQ:6}, screamer:{longShots:6.5,shotPower:6},
     cushion:{ballControl:6.5}, contest:{strength:6}, pest:{tackle:6}};
   function perkMeets(k,st){ const n=PERK_NEED[k]; if(!n||!st) return true; for(const s in n) if(!((st[s]??0)>=n[s]-1e-9)) return false; return true; }
   const perkChance=(k,style)=>{ const d=PERKS[k]; return Math.min(0.95,d.chance*PERK_SET.x/100*(d.favs.indexOf(style)>=0?PERK_SET.favMul:1)); };
@@ -8221,8 +8219,8 @@
   function trapLabSetup(){
     const mates=grnList().filter(q=>q!==controlled), S=mates[0], A=mates[1];
     // both receivers read the Ball control dial, so the lab can try any skill level
-    controlled.stats=Object.assign({},controlled.stats,{ballControl:undefined,composure:undefined,compFinal:undefined});
-    if(A){ A.pRole='labRecv'; A.stats=Object.assign({},A.stats,{ballControl:undefined,composure:undefined,compFinal:undefined}); }
+    controlled.stats=Object.assign({},controlled.stats,{ballControl:undefined,composure:undefined});
+    if(A){ A.pRole='labRecv'; A.stats=Object.assign({},A.stats,{ballControl:undefined,composure:undefined}); }
     if(S){ S.pRole='labServer'; S.x=LAB.spot.x-LAB.dist; S.y=LAB.spot.y; S.facing={x:1,y:0}; }
     let n=0; for(const q of mates){ if(q!==S&&q!==A){ q.x=70; q.y=70+(n++)*36; } }   // everyone else well out of shot
     redList().forEach((q,i)=>{ q.x=FW-70; q.y=70+i*36; });
@@ -8690,7 +8688,7 @@
   function passLabSetup(){
     const mates=grnList().filter(q=>q!==controlled), R=mates[0], reds=redList(), D=reds[0];
     controlled.stats=Object.assign({},controlled.stats,{passAcc:undefined,longPass:undefined});                // you pass off the passing dials...
-    if(R){ R.pRole='labPassRcv'; R.stats=Object.assign({},R.stats,{ballControl:undefined,composure:undefined,compFinal:undefined}); }   // ...he traps off Ball control
+    if(R){ R.pRole='labPassRcv'; R.stats=Object.assign({},R.stats,{ballControl:undefined,composure:undefined}); }   // ...he traps off Ball control
     if(D) D.pRole='labPassDef';
     let n=0; for(const q of mates){ if(q!==R){ q.x=60; q.y=60+(n++)*36; } }                  // everyone else well out of it
     reds.forEach((q,i)=>{ if(q!==D){ q.x=FW-60; q.y=FH-60-i*36; } });
@@ -8873,7 +8871,7 @@
   function slKeeper(){ return keepers.find(k=>k.team!==controlled.team); }
   function shootLabSetup(){
     // you shoot off the shot dials, their keeper saves off the keeper dials
-    controlled.stats=Object.assign({},controlled.stats,{shotPower:undefined,shotAcc:undefined,curve:undefined,longShots:undefined,composure:undefined,compFinal:undefined});
+    controlled.stats=Object.assign({},controlled.stats,{shotPower:undefined,shotAcc:undefined,curve:undefined,longShots:undefined,composure:undefined});
     const kp=slKeeper(); if(kp) kp.stats=Object.assign({},kp.stats,{gkReflex:undefined,gkReach:undefined,gkDiveRange:undefined,gkHandling:undefined});
     let n=0; for(const q of players){ if(q===controlled) continue; q.x=q.team==='G'?60:260; q.y=60+(n++)*36; }   // everyone well out of it
     shootLabServe();
@@ -9851,7 +9849,7 @@
   function crossFar(team,x){ return crossFarOf(crossOut(team,x)); }
   function crossOK(p){ return crossOut(p.team,ball.x)<=CROSS_MAX; }                    // the ball near enough their byline for p to cross it
   const CROSS_POISE=0.5;   // (v209: how much pressure, less his composure, widens a cross -- half what it does a pass: a cross never felt it before)
-  function crossSpray(p,f,dest){ f=f||0; return ((1-crossAccOf(p))*0.20*(1+f)+0.05*f)*(1+passPoise(p,dest)*CROSS_POISE)*cpu(p).spray*(Math.random()-Math.random()); }   // (v209: and pressure, less his composure -- Final third composure into a scoring position, as a pass)
+  function crossSpray(p,f){ f=f||0; return ((1-crossAccOf(p))*0.20*(1+f)+0.05*f)*(1+poiseLoss(p)*CROSS_POISE)*cpu(p).spray*(Math.random()-Math.random()); }   // (v209: and pressure, less his Composure, as a pass)
   const CROSS_SHORT=0.22, CROSS_LONG=0.08;
   function crossOver(p,f){ f=f||0; const a=crossAccOf(p), w=clamp((0.9-a)/0.7,0,1), far=f*(0.10+(1-a)*0.12), tri=()=>Math.abs(Math.random()-Math.random());
     const short=Math.random()<0.5+0.25*w;                                                // (a poor crosser: mostly short)
@@ -9867,12 +9865,12 @@
   // PASS spray: a signed angular error (radians). Base drift from the passer's short-pass accuracy,
   // PLUS a distance term that grows sharply as their long-pass accuracy drops. shortOverride lets a
   // caller (AI context risk, first-time) substitute an already-adjusted short accuracy.
-  function passSpray(d, p, shortOverride, dest){   // (dest: where it's going -- v209, a final ball goes by Final third composure)
+  function passSpray(d, p, shortOverride){
     const sa = (shortOverride!=null) ? clamp(shortOverride,0,1) : kickAccOf(p,d);
     const la = longAccOf(p,d);
     const base   = (1-sa)*0.06;
     const longErr= (1-la)*clamp((d-250)/650,0,1)*0.45;   // big spread: up to ~25° at the worst
-    return (base+longErr)*(1+passPoise(p,dest)*0.9)*cpu(p).spray*(Math.random()*2-1);   // composure: pressure widens the spray (and DIFFICULTY, the computer's)
+    return (base+longErr)*(1+poiseLoss(p)*0.9)*cpu(p).spray*(Math.random()*2-1);   // composure: pressure widens the spray (and DIFFICULTY, the computer's)
   }
   // TURNING AND PASSING: a pass played the moment he's turned to face it goes less true than one he's been lined up for.
   // His facing, read over the last ~0.3 s (faceAvg: midway through a turn it's short, about square), against the way the
@@ -9967,7 +9965,7 @@
   function statLerp(s,lo,hi){ s=clamp(isFinite(s)?s:5.5,1,15); return lo+(s-1)/9*(hi-lo); }   // (v234: up to 15 -- only a perk takes a stat over 10, where it may: see perkTick)
   // read a player's stat; undefined per-player => use the global stat dial as the baseline.
   function statOf(p,key,dialVal){ let s=p&&p.stats&&p.stats[key];
-    if(!isFinite(s)&&(key==='longPass'||key==='compFinal')) s=p&&p.stats&&p.stats[key==='longPass'?'passAcc':'composure'];   // (v163: a new one missing -- the one it came from; neither -- its own dial)
+    if(!isFinite(s)&&key==='longPass') s=p&&p.stats&&p.stats.passAcc;   // (v163: missing -- the one it came from; neither -- its own dial)
     if(!isFinite(s)) return dialVal;
     if((key==='offIQ'||key==='defIQ')&&p.slotAtk) s=Math.max(1,s-posPenOf(p)[key]);   // (his IQ, less what his spots cost him)
     const m=p.pkm&&p.pkm[key]; return m?clamp(s+m,1,p.pko&&p.pko[key]?15:Math.max(10,s)):s; }   // (v234: what his perks add just now -- see perkTick)
@@ -10007,14 +10005,14 @@
         if(hasPk(p,'untouchable')&&(ball.ownedBy===p||(ball.dribbler===p&&ball.dribbleGrace>0))){ const u=PK('untouchable'); add(p,'strength',u.str,u.overStr); add(p,'acceleration',u.acc,u.overAcc); }
         if(hasPk(p,'predator')&&predatorRun(p)){ const u=PK('predator'); add(p,'speed',u.speed,u.over); add(p,'acceleration',u.acc,u.over); add(p,'strength',u.str,u.over); }
         if(hasPk(p,'holdup')&&ball.ownedBy===p){ const u=PK('holdup'); if(shieldingNow(p)){ p.holdUpT=simNow+u.secs; add(p,'strength',u.str); } else if(p.holdUpT>simNow) add(p,'passAcc',u.pass); }   // (v235: Hold up)
-        if(hasPk(p,'biggame')&&bigGameNow()){ const c=PK('biggame').comp; add(p,'composure',c); add(p,'compFinal',c); }
-        if(hasPk(p,'clutch')&&clutchNow()){ const u=PK('clutch').up; add(p,'compFinal',u); add(p,'shotAcc',u); }
+        if(hasPk(p,'biggame')&&bigGameNow()){ const c=PK('biggame').comp; add(p,'composure',c); }
+        if(hasPk(p,'clutch')&&clutchNow()){ const u=PK('clutch').up; add(p,'composure',u); add(p,'shotAcc',u); }
         if(hasPk(p,'contest')&&ballLooseNow()) add(p,'strength',PK('contest').str);   // (v237: Contest, Pest)
         if(hasPk(p,'pest')&&pestNow(p)){ const u=PK('pest'); add(p,'acceleration',u.acc); add(p,'agility',u.agi); }
         if(hasPk(p,'maestro')&&p.maestroT>simNow){ const u=PK('maestro'); add(p,'speed',u.boost,u.over); add(p,'acceleration',u.boost,u.over); add(p,'agility',u.boost,u.over); }
       }
       const t=p.team, L=lead[t];
-      if(L&&L!==p){ const c=PK('leader').comp; add(p,'composure',c); add(p,'compFinal',c); }
+      if(L&&L!==p){ const c=PK('leader').comp; add(p,'composure',c); }
       if(tiki[t]&&tikiRun[t]>0){ const u=PK('tikitaka'), b=Math.min(u.cap,tikiRun[t]*u.per*tiki[t]); add(p,'passAcc',b); add(p,'composure',b); }
       const A=aura[t==='G'?'R':'G'];
       if(A&&Math.hypot(p.x-A.x,p.y-A.y)<PK('aura').range*MK){ add(p,'offIQ',-PK('aura').offiq); add(p,'ballControl',-PK('aura').ctrl); }
@@ -10129,7 +10127,7 @@
     const target={x:mate.x+mate.vx*0.3, y:mate.y+mate.vy*0.3};
     let dx=target.x-ball.x, dy=target.y-ball.y;
     const d0=Math.hypot(dx,dy)||1;dx/=d0;dy/=d0;
-    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f,target), d=d0*(1+crossOver(p,f));   // (out wider, and over or short, the further out)
+    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f), d=d0*(1+crossOver(p,f));   // (out wider, and over or short, the further out)
     const ca=Math.cos(aerr),sa=Math.sin(aerr);
     const ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     const G=520, T=clamp(0.6+d/2400,0.6,1.15);
@@ -10156,7 +10154,7 @@
     const lead={x:mate.x+mate.vx*0.5+(curIx*60),y:mate.y+mate.vy*0.5+(curIy*60)};
     let dx=lead.x-ball.x,dy=lead.y-ball.y;
     const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-    const aerr=passSpray(d, p, undefined, lead)+turnSpray(p,dx,dy);
+    const aerr=passSpray(d, p)+turnSpray(p,dx,dy);
     const ca=Math.cos(aerr),sa=Math.sin(aerr);
     const ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     const frPerSec=Math.pow(1-P.friction.val,3.2);
@@ -10514,7 +10512,7 @@
     if(low) lowCross(p,tq,tx,ty);
     else {
       let dx=tx-ball.x, dy=ty-ball.y; const d0=Math.hypot(dx,dy)||1; dx/=d0; dy/=d0;
-      const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f,{x:tx,y:ty}), ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca, d=d0*(1+crossOver(p,f));
+      const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f), ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca, d=d0*(1+crossOver(p,f));
       const G=520, T=clamp(0.7+0.0008*d,0.6,1.2), zH=PLAYER_H*1.15;
       curlCross(p,ax,ay,d,T,(zH+G*0.5*T*T)/T,tx,ty,tq);   // (swinging: crossSwing)
       ball.ownedBy=null; p.noTouchT=0.3; ball.lastTouch=p.team;
@@ -10534,7 +10532,7 @@
   const LOWX_V=680, LOWX_Z=9;
   function lowCross(p,q,tx,ty){
     let dx=tx-ball.x, dy=ty-ball.y; const d0=Math.hypot(dx,dy)||1; dx/=d0; dy/=d0;
-    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f,{x:tx,y:ty})*0.8, ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca, d=d0*(1+0.8*crossOver(p,f));
+    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f)*0.8, ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca, d=d0*(1+0.8*crossOver(p,f));
     const T=Math.max(0.38+0.0006*d, d/LOWX_V), vz=(LOWX_Z+260*T*T)/T, vh=d/T/takeoffKeep(vz);   // (struck that bit harder for the grass at its take-off: takeoffKeep)
     ball.vx=ax*vh; ball.vy=ay*vh; ball.vz=vz; ball.curveSpin=0; ball.curveSpinT=0; ball.curveK=0; ball.crossCurl=0;
     ball.ownedBy=null; p.noTouchT=0.3; ball.lastTouch=p.team; ball.crossBy=null; ball.crossT=0;
@@ -10737,7 +10735,7 @@
     const target = cs ? {x:cs.x, y:cs.y} : {x:atk>0?FW-BX*0.66:BX*0.66, y:YC};
     let dx=target.x-ball.x, dy=target.y-ball.y;
     const d0=Math.hypot(dx,dy)||1;dx/=d0;dy/=d0;
-    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f,target), d=d0*(1+crossOver(p,f));   // (out wider, and over or short, the further out: see CROSS_MAX)
+    const f=crossFar(p.team,ball.x), aerr=crossSpray(p,f), d=d0*(1+crossOver(p,f));   // (out wider, and over or short, the further out: see CROSS_MAX)
     const ca=Math.cos(aerr),sa=Math.sin(aerr);
     const ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     // It gets to the spot in T, coming down through head height there -- where the man attacking it meets it (see
@@ -10870,7 +10868,7 @@
       let dx=lead.x-ball.x,dy=lead.y-ball.y;
       const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
       // pass accuracy: angular drift that grows with distance and missing accuracy, and with a quick turn to play it
-      const aerr=passSpray(d, p, undefined, lead)+turnSpray(p,dx,dy);
+      const aerr=passSpray(d, p)+turnSpray(p,dx,dy);
       const ca=Math.cos(aerr),sa=Math.sin(aerr);
       const ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
       { const sol=passSolve(d);
@@ -10928,7 +10926,7 @@
     const lead=clamp(120+dist(p,mate)*0.15,130,230)*P.thruLead.val;
     const L={x:clamp(mate.x+u.x*lead,30,FW-30), y:clamp(mate.y+u.y*lead,30,FH-30)};
     let dx=L.x-ball.x, dy=L.y-ball.y; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
-    const aerr=passSpray(d,p,undefined,L)+turnSpray(p,dx,dy);
+    const aerr=passSpray(d,p)+turnSpray(p,dx,dy);
     const ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     const tRun=dist(mate,L)/sprintSpeedOf(mate);           // when they can be there
     let tA;
@@ -11140,7 +11138,7 @@
     if(best){
       const lead={x:best.x+best.vx*0.35+atk*40, y:best.y+best.vy*0.35};
       let dx=lead.x-ball.x,dy=lead.y-ball.y; const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
-      const aerr=passSpray(d,p,undefined,lead)+err+turnSpray(p,dx,dy);
+      const aerr=passSpray(d,p)+err+turnSpray(p,dx,dy);
       const ca=Math.cos(aerr),sa=Math.sin(aerr);
       const ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
       const sol=passSolve(d);
@@ -11334,7 +11332,7 @@
     let dx=gx-ball.x, dy=ty-ball.y, dG=Math.hypot(dx,dy);
     if(!isFinite(dG)||dG<0.001){ dx=atkOf(p.team); dy=0; dG=1; }
     dx/=dG; dy/=dG;
-    const dev=((1-clamp(headAccOf(p),0,1))*0.25+0.03)*(1+0.5*poiseLoss(p,'final'))*(Math.random()*2-1);   // header accuracy (Heading stat; v209: a header at goal is a shot -- pressure, less his Final third composure)
+    const dev=((1-clamp(headAccOf(p),0,1))*0.25+0.03)*(1+0.5*poiseLoss(p))*(Math.random()*2-1);   // header accuracy (Heading stat; v209: a header at goal is a shot -- pressure, less his Composure)
     const ca=Math.cos(dev), sa=Math.sin(dev), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
     const speed=headPowerOf(p)+Math.hypot(ball.vx,ball.vy)*0.15;         // header power (Heading stat) + redirected pace
     ball.vx=ax*speed; ball.vy=ay*speed; ball.vz=30;                     // (headers go down)
@@ -11576,7 +11574,7 @@
     dx/=distG;dy/=distG;
     const ftMul = (accMul!==undefined)?accMul:1;             // first-touch strikes are less accurate
     const xb=clamp(across||0,0,1.5);                          // struck across his body (a swipe off his line: swipeAcross)
-    const effAcc = clamp(shotAccOf(p)*ftMul*(1-poiseLoss(p,'final')*0.25)*(1-0.8*Math.min(1,xb))*cpu(p).shot,0,1);   // composure: pressure saps shot accuracy -- every shot by his Final third composure (v209) -- (and DIFFICULTY, the computer's)
+    const effAcc = clamp(shotAccOf(p)*ftMul*(1-poiseLoss(p)*0.25)*(1-0.8*Math.min(1,xb))*cpu(p).shot,0,1);   // composure: pressure saps shot accuracy -- every shot by his Composure -- (and DIFFICULTY, the computer's)
     // LONG SHOTS: shots from beyond the box edge lose pace and accuracy unless the dial is high.
     const dGoalAbs2 = Math.hypot(gx-ball.x, YC-ball.y);      // true distance to goal centre (wide shots travel further)
     const longRange = clamp((dGoalAbs2-330)/370, 0, 1);      // 0 at the box edge, full penalty by 700 out
@@ -11963,7 +11961,7 @@
     acc -= (0.10*fwd + 0.10*lenRisk + 0.16*(1-lane));         // forward/long/threaded -> worse
     acc=clamp(acc,0.6,1);
     // gentle angular error, scaled down so even risky passes mostly find a teammate
-    let aerr=passSpray(d, p, acc, mate);
+    let aerr=passSpray(d, p, acc);
     if(p.role==='DEF' && mate.role==='DEF') aerr*=0.45;      // defenders keep it tidy between themselves
     aerr+=turnSpray(p,dx,dy);                                 // (turned and played it at once: less true)
     const ca=Math.cos(aerr),sa=Math.sin(aerr);
@@ -12660,21 +12658,15 @@
     for(let i=1;i<cs.length;i++){ free*=1-w*cs[i]; w*=P.pressMore.val; }
     return clamp(1-free,0,1);
   }
-  // COMPOSURE BY THE ACTION (v209): Composure in traffic for the ordinary things, anywhere on the pitch -- his first touch,
-  // a pass, his touches running with it -- and Final third composure for the big moments: the final pass into a scoring
-  // position, a cross into one (finalBall), and every shot. (v163-v208 it was by where he was: traffic in his own half
-  // and the middle, the final third's from 62% of the way up.) Both read the same pressure, and neither changes what a
-  // man decides. kind: 'final' or (anything else) traffic.
-  function composureStat(p,kind){ return kind==='final'?statOf(p,'compFinal',P.compFinal.val):statOf(p,'composure',P.composure.val); }
+  // ONE COMPOSURE FOR ALL OF IT (v370): his first touch, his passes and crosses, his touches running with it, his headers at
+  // goal and his shots, anywhere on the pitch -- as it was before v163. It doesn't change what a man decides, only how well
+  // he does it. (v163-v208 Final third composure did for it from 62% of the way up the pitch; v209-v369 for the final ball
+  // into a scoring position and every shot, wherever he was.)
+  function composureStat(p){ return statOf(p,'composure',P.composure.val); }
   // composureOf: the FRACTION of pressure a player shrugs off. stat 1 => 0.0 (full penalty), stat 10 => 0.9.
-  function composureOf(p,kind){ return statLerp(composureStat(p,kind), 0.0, 0.9); }
+  function composureOf(p){ return statLerp(composureStat(p), 0.0, 0.9); }
   // poiseLoss: net wobble under pressure, 0 (unaffected / in space / ice-cold) .. 1 (max). drives touch/pass/shot.
-  function poiseLoss(p,kind){ return pressureOn(p)*(1-composureOf(p,kind)); }
-  // a FINAL BALL (v209): a pass or a cross from p into a scoring position, going the way his side attacks -- into their
-  // box, or anywhere a shot would be worth finalXg or more (central, up to about 18 m out)
-  function finalBall(p,dest){ if(!(p&&p.team&&dest&&isFinite(dest.x)&&isFinite(dest.y))) return false; const gx=atkOf(p.team)>0?FW:0;
-    return (Math.abs(dest.x-gx)<PA_D&&Math.abs(dest.y-YC)<PA_HW)||obXg0(dest.x,dest.y,gx)>=P.finalXg.val; }
-  function passPoise(p,dest){ return poiseLoss(p,finalBall(p,dest)?'final':'traffic'); }
+  function poiseLoss(p){ return pressureOn(p)*(1-composureOf(p)); }
   // WHOSE BALL IT IS, for everyone off it: the man on it; else a dribbler whose touch is running on ahead of him (his
   // again in a stride or two); else a pass on its way to a team-mate -- the man it's for, while it's still coming to
   // him (a ball into space for him to run onto, until it should have reached the spot). Null when it's nobody's: a
@@ -13485,7 +13477,7 @@
     let dx=tx-ball.x, dy=ty-ball.y; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
     const lane=laneClearance(p,q), fwd=clamp(atk*(q.x-p.x)/500,0,1), lenRisk=clamp((d-260)/600,0,1);
     let acc=kickAccOf(p,d); acc+=(1-acc)*(1-fwd)*lane*0.9; acc-=0.10*fwd+0.10*lenRisk+0.16*(1-lane); acc=clamp(acc,0.6,1);
-    const aerr=passSpray(d,p,acc,{x:tx,y:ty})+turnSpray(p,dx,dy), ca=Math.cos(aerr), sa=Math.sin(aerr);
+    const aerr=passSpray(d,p,acc)+turnSpray(p,dx,dy), ca=Math.cos(aerr), sa=Math.sin(aerr);
     const R=arc?d/(2*Math.sin(arc.th/2)):0, H=arc?null:hook===undefined?thruHook(p,tx,ty,0,0):hook?hookArc(dx,dy,d,hook.th,hook.side):null, Lp=arc?R*arc.th:H?H.Ls:d;
     const v0=obThruV0(Lp,tA).v0*(1+obGauss()*statLerp(passStatAt(p,Lp),0.14,0.05));   // (over- or under-hit: 14% at the pass's stat 1, 5% at 10 -- v163: Short and Long passing by its length)
     if(arc){ const h=Math.atan2(dy,dx)+arc.side*arc.th/2+aerr;
@@ -13587,7 +13579,7 @@
     if(obTerrOn(p.team)) C.hi=obTerrHi(p,C);                          // (v324: see KEEPING THE GROUND)
     // his finishing against the table's average man (and from range, his long shots); his crossing, and who of ours
     // would be first to a cross
-    C.fin=statLerp(statOf(p,'shotAcc',P.shotAcc.val),0.82,1.18)*M.shoot;   // (v209: composure no longer makes him keener -- it's how well he does it, not what he does; v163-v208 Final third composure weighed in, 0.94 to 1.06)
+    C.fin=statLerp(statOf(p,'shotAcc',P.shotAcc.val),0.82,1.18)*M.shoot;   // (v209: composure no longer makes him keener -- it's how well he does it, not what he does; v163-v208 it weighed in, 0.94 to 1.06)
     C.finLong=statLerp(statOf(p,'longShots',P.longShots.val),0.6,1.4)*M.longShot;
     C.crs=statLerp(statOf(p,'crossing',P.crossing.val),0.7,1.1); C.cAcc=crossAccOf(p);
     C.cs=C.u>FW*0.45?crossSpot(p):null;
@@ -13711,13 +13703,13 @@
     // struck as passTo will strike it: how far off line it may go, against how far the receiver can reach for it
     const lane=laneClearance(p,q), fwd=clamp(C.atk*(q.x-p.x)/500,0,1), lenRisk=clamp((d-260)/600,0,1);
     let acc=kickAccOf(p,d); acc+=(1-acc)*(1-fwd)*lane*0.9; acc-=0.10*fwd+0.10*lenRisk+0.16*(1-lane); acc=clamp(acc,0.6,1);
-    let amp=((1-acc)*0.06+(1-longAccOf(p,d))*clamp((d-250)/650,0,1)*0.45)*(1+passPoise(p,{x:tx,y:ty})*0.9);
+    let amp=((1-acc)*0.06+(1-longAccOf(p,d))*clamp((d-250)/650,0,1)*0.45)*(1+poiseLoss(p)*0.9);
     if(p.role==='DEF'&&q.role==='DEF') amp*=0.45;
     amp+=0.5*turnWorst(p,dx/(d||1),dy/(d||1));                         // (a ball he'd have to turn and play at once)
     const lat=d*Math.sin(amp), reachL=controlROf(q)+ball.r+(L.running?50:30);
     const pAcc=lat<=reachL?1:clamp(reachL/lat,0.2,1);
     // how close they'll be on him when it gets there
-    const nd=obNearAt(C.opps,tx,ty,Math.max(tE,tQ),C.atk,1), pCtl=1-0.3*clamp(1-(nd-30)/70,0,1)*(1-0.5*composureOf(q,'traffic'));
+    const nd=obNearAt(C.opps,tx,ty,Math.max(tE,tQ),C.atk,1), pCtl=1-0.3*clamp(1-(nd-30)/70,0,1)*(1-0.5*composureOf(q));
     const P_=safe*pAcc*pCtl;
     let v=obVal(p.team,tx,ty)*obRoom(nd);
     if(L.running||C.atk*(q.vx||0)>80) v*=1.08;                         // on the move: he can go at them straight away
@@ -14053,7 +14045,7 @@
     const y0=L[best.i]-(best.i?0:3), y1=L[best.j]+(best.j<n-1?0:3), a0=Math.atan2(y0-y,Math.abs(gx-x)), a1=Math.atan2(y1-y,Math.abs(gx-x));
     return {w:(best.j-best.i+1)/n, y:YC+(Math.abs(gx-x)*Math.tan((a0+a1)/2)+y-YC), a:(a1-a0)/2};
   }
-  function gapOdds(p,G,ch){ const e=clamp(shotAccOf(p)*(1-poiseLoss(p,'final')*0.25)*cpu(p).shot,0,1), dv=(1-e)*(0.05+0.13*ch); return clamp(G.a/Math.max(0.01,dv),0,1); }
+  function gapOdds(p,G,ch){ const e=clamp(shotAccOf(p)*(1-poiseLoss(p)*0.25)*cpu(p).shot,0,1), dv=(1-e)*(0.05+0.13*ch); return clamp(G.a/Math.max(0.01,dv),0,1); }
   // ROUND THE KEEPER (v369): he's come out at him, a few strides off, nobody else about -- he runs at him, cuts past him to
   // the side there's more room (toward the middle of the goal as it opens up, away from the line), and rolls it in. The
   // odds are his Dribbling and Ball control against the keeper's (gkFeetOdds'), better with the keeper flying at him and
@@ -16705,7 +16697,7 @@
   const TQ_CONE=0.2;   // (the edge of his cone, or past it -- turnTouch at the edge, twice it at his Back to it angle: 0.05 off the touch at the edge, pressed or not)   // (a ball at 400 px/s -- 18 m/s, a firm pass -- as it is; one at 100 or less 0.10 the easier, one at 800 or more 0.14 the harder)
   function touchPaceOf(sp){ return TQ_PACE.slow*clamp((TQ_PACE.mid-sp)/300,0,1)-TQ_PACE.fast*clamp((sp-TQ_PACE.mid)/400,0,1); }
   function touchQuality(p,intercept){
-    const bc=(statOf(p,'ballControl',P.ballControl.val)-1)/9, cp=(composureStat(p,'traffic')-1)/9;   // (v209: his Composure in traffic, wherever he is -- v163-v208, his composure where he was)
+    const bc=(statOf(p,'ballControl',P.ballControl.val)-1)/9, cp=(composureStat(p)-1)/9;   // (v209: his Composure, wherever he is)
     const D=touchDifficulty(p,intercept), cone=intercept||inStride(p)?0:coneOff(p)*P.turnTouch.val, k=intercept?0.3*bc+0.7*cp:0.45*bc+0.55*cp;   // (v208: the edge of his cone or past it, on top of everything else -- pressed, it still tells; v214: a cost of its own, TQ_CONE; v146: cutting one out, his composure most of all)
     let m=TQ_BASE+TQ_BC*bc+TQ_CP*cp+touchPaceOf(Math.hypot(ball.vx,ball.vy))-D*(TQ_DROP[0]-TQ_DROP[1]*k)-cone*TQ_CONE;   // (v214: pressed, from 0.24 off at Ball control and Composure 1 to nothing at 10 -- about as hard as it was before v214 under pressure, from a lower start)
     if(!intercept&&p===ball.intendedRcv) m+=CURL_EASE*thruCurlQ();   // (v165: a through ball bent for him: the cleaner to take)
@@ -16809,7 +16801,7 @@
   let aiLastE=0;                             // the last AI press error, kept even when it missed (for the lab)
   function aiTrapTiming(p,intercept){        // an AI press error in seconds, or null when it misses it entirely
     const pressure=pressureOn(p);   // (v209)
-    let sd=statLerp(statOf(p,'ballControl',P.ballControl.val),0.065,0.028)*(1+0.7*pressure*presResK(p)*(1-composureOf(p,'traffic')))*P.aiTouch.val;
+    let sd=statLerp(statOf(p,'ballControl',P.ballControl.val),0.065,0.028)*(1+0.7*pressure*presResK(p)*(1-composureOf(p)))*P.aiTouch.val;
     if(intercept) sd*=1.3-0.5*interceptReachOf(p);   // cutting out someone else's pass is a stretch
     const g=(Math.random()+Math.random()+Math.random()-1.5)*2;   // bell curve, sd 1
     const e=trapSweet()+g*sd, W=trapWindowOf(p);
@@ -17170,7 +17162,7 @@
   function dribBackOf(p){ return P.dribBack.val*dribK(p,0.6,1.6); }
   function runTouch(p,speed){
     const q=dribQ(p), pen=1-dribSpeedPenOf(p), run=runSpeedOf(p)*pen, spr=sprintSpeedOf(p)*pen;
-    const shaky=1+P.pressDrib.val*poiseLoss(p,'traffic')*presResK(p);   // (v234: Press resistant)   // (v209: pressure, less his Composure in traffic: less even, less sure of its line)
+    const shaky=1+P.pressDrib.val*poiseLoss(p)*presResK(p);   // (v234: Press resistant)   // (v209: pressure, less his Composure: less even, less sure of its line)
     const L=dribBackOf(p)*STRIDE_SNAP, even=Math.max(0,1+(Math.random()*2-1)*P.knockVar.val*0.45*dribK(p,1.3,0.4)*shaky), sk=showsOf(L);
     const flat=clamp((speed-run)/Math.max(1,spr-run),0,1), gain=clamp((speed-(p.touchSp||0))/Math.max(1,0.8*run),0,1);
     const knock=(P.dribTouch.val*dribK(p,1.5,0.4)+P.dribSprint.val*Math.max(flat,gain)*Math.pow(1-q,1.3))*even/sk;   // (the stride's knock as it was: out that far, back at L)
@@ -21432,7 +21424,7 @@
   function cwStatsForOVR(role,T,rng,style){ const S=style&&STYLES[style], d=(S&&S.d)||{}, base=k=>ARCH[role][k]-(S?0:STAT_DROP)+(d[k]||0), w=OVR_W[role],   // (v229: with no style, his line's averages a point down)
       B=S&&STYLE_REF[style]!=null?STYLE_REF[style]:OVR_REF[role][0], delta=ovrDeltaFor(role,T,S?style:null,base,T/10-B), s={}, main=ovrMainBut(role), lv=k=>(w[k]||0)>=2?delta:delta*0.55;   // (B: the make's rating, in stat points; v144: his pace not moved to make it. v230: the level on the curve -- ovrDeltaFor)
     for(const k of STAT_KEYS_V162){ let v=base(k)+lv(k)+bellDev(rng(),makeSdOf(style,role,k)); if(role!=='GK'&&STYLE_PACE_KEYS.includes(k)) v=paceLift(Math.max(1,v)); s[k]=clamp(statR(v),1,10); }   // (v193: as wide as his style is good at it -- MAKE_SD_OF; v267: an outfielder's pace off its floor)
-    for(const k of NEW_STAT_KEYS){ const par=k==='longPass'?'passAcc':'composure', sd=makeSdOf(style,role,k), sp=makeSdOf(style,role,par), own=Math.sqrt(Math.max(0,sd*sd-0.36*sp*sp));   // (its own, so with 0.6 of its parent's on top it's sd in all)
+    for(const k of NEW_STAT_KEYS){ const par='passAcc', sd=makeSdOf(style,role,k), sp=makeSdOf(style,role,par), own=Math.sqrt(Math.max(0,sd*sd-0.36*sp*sp));   // (its own, so with 0.6 of its parent's on top it's sd in all)
       let v=base(k)+lv(k)+0.6*(s[par]-base(par)-lv(par))+bellDev(rng(),own); s[k]=clamp(statR(v),1,10); }   // (v163: after the rest, a little of his short game in his long one)
     for(let it=0; it<60; it++){ const cur=cwOverall(role,s,S?style:undefined); if(Math.abs(cur-T)<=1) break; const step=cur<T?STAT_STEP:-STAT_STEP; for(const k of main){ s[k]=clamp(statR(s[k]+step),1,10); } }   // (v340: a tenth at a time, as far as twelve half points went)   // (v230: to the rating his playstyle gives him -- his line's before)
     return s; }
@@ -21580,13 +21572,14 @@
   // it's ever been (p.bs) it fills a good deal faster: a man gets back to a level he's been at (not his legs, past 29).
   // The dice are his own, the season's and the week's: a reload gives the same.
   const DEV_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','composure','crossing','heading','slideTackle','tackle',
-    'interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc','keeperSpd','gkReflex','gkReach','gkDiveRange','gkDistribution','gkHandling','longPass','compFinal'];   // (this order, in the strings: Handling
+    'interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc','keeperSpd','gkReflex','gkReach','gkDiveRange','gkDistribution','gkHandling','longPass'];   // (this order, in the strings: Handling
     // after the rest, as it came after -- a string from before has 25, and devUnpack gives it his Handling from the rest of his keeping; v163: Long
-    // passing and Final third composure after that -- a string of 26 gets his Short passing and Composure for them, till mgMigrate works them out)
-  const DEV_GROUP={speed:'phy',acceleration:'phy',agility:'phy',stamina:'phy',strength:'phy',keeperSpd:'phy',offIQ:'men',defIQ:'men',composure:'men',compFinal:'men',interceptions:'men',
+    // passing after that -- a string of 26 gets his Short passing for it, till mgMigrate works it out; v163-v369: Final third composure last, a
+    // string of 28 -- devUnpack reads the 27 and leaves it, and mgMigrate packs them again without it)
+  const DEV_GROUP={speed:'phy',acceleration:'phy',agility:'phy',stamina:'phy',strength:'phy',keeperSpd:'phy',offIQ:'men',defIQ:'men',composure:'men',interceptions:'men',
     gkReflex:'gk',gkReach:'gk',gkDiveRange:'gk',gkDistribution:'gk',gkHandling:'gk'};   // (the rest: 'tec', his touch)
   const devGroup=k=>DEV_GROUP[k]||'tec';
-  const DEV_EVERY=3, DEV_RATE=0.045, DEV_BACK=2.5, DEV_MEN_EXTRA={offIQ:1,defIQ:1,composure:1,compFinal:1,interceptions:0.5};
+  const DEV_EVERY=3, DEV_RATE=0.045, DEV_BACK=2.5, DEV_MEN_EXTRA={offIQ:1,defIQ:1,composure:1,interceptions:0.5};
   // the strings: a half point a letter ('a' is 1, 's' is 10: his hidden values still, and his attributes to v339); the
   // meters two base-36 digits each.
   // (v340) HIS ATTRIBUTES IN TENTHS: DEV_T and then a tenth a character, '#' (1.0) on through the printable ones to '~'
@@ -21598,7 +21591,7 @@
   const devIsT=s=>!!s&&s[0]===DEV_T;
   function devPack(st){ let s=DEV_T; for(const k of DEV_KEYS) s+=devEncT(st[k]??5.5); return s; }
   function devUnpack(s){ const o={}, T=devIsT(s), b=T?1:0, n=s.length-b, dec=T?devDecT:devDec;
-    DEV_KEYS.forEach((k,i)=>{ const ch=s[i+b]; o[k]=ch?dec(ch):5.5; }); if(n<26) o.gkHandling=gkHandlingFor(o); if(n<27) o.longPass=o.passAcc; if(n<28) o.compFinal=o.composure; return o; }
+    DEV_KEYS.forEach((k,i)=>{ const ch=s[i+b]; o[k]=ch?dec(ch):5.5; }); if(n<26) o.gkHandling=gkHandlingFor(o); if(n<27) o.longPass=o.passAcc; return o; }
   // (v340) his meters, each a tenth's worth now (to v339 a half point's: DEV_PER of them): a man from before has his
   // meters moved over once (p.pgT marks it done -- apart from his strings, which a migration may pack afresh first) --
   // each meter five times what it was, any whole tenths in it taken into the attribute, so nothing he'd come on is lost
@@ -21688,7 +21681,7 @@
       if(hurtNow(p)&&(g==='phy'||g==='tec')) gain*=0.3;   // (injured: rehab, not training)
       const g1=gain;
       if(room>0&&k==='shotAcc'&&p.wg) gain+=0.05*Math.sqrt(p.wg);            // (his goals: a little more finishing, each worth less)
-      if(room>0&&(k==='composure'||k==='compFinal')&&p.wb) gain+=0.04*Math.min(p.wb,4);         // (big games: a little more composure, both kinds)
+      if(room>0&&k==='composure'&&p.wb) gain+=0.04*Math.min(p.wb,4);         // (big games: a little more composure)
       const dA=(devAgeDrop(g,p.age)+(g==='phy'?(p.decl||0):0))*(x.Dm?x.Dm(k):1); let drain=dA;   // (p.decl: a bad injury past 28 -- his legs go sooner)
       if(!p.inj&&W<0.48&&(g==='phy'||g==='tec')) drain+=(0.48-W)*1.2;    // (bad weeks' training: his sharpness and his legs go)
       if(fm<5.8&&(g==='tec'||g==='men')) drain+=(5.8-fm)*0.06;              // (poor form: his touch, his reading of the game, his composure)
@@ -21973,7 +21966,7 @@
   // the third a tenth (CO_SHARE), so three good ones are worth about 1.3 of one -- what they're for is more one on ones and
   // more perks. coachesOf: a post's, best first; coachOf: its best; trainers: everyone's, post by post
   const COACH_AREA={fit:['speed','acceleration','agility','stamina','strength'],tec:['ballControl','dribbling','passAcc','longPass','crossing','curve','composure'],
-    fin:['shotAcc','shotPower','longShots','heading','offIQ','compFinal'],def:['tackle','slideTackle','interceptions','defIQ'],gk:['gkReflex','gkReach','gkDiveRange','gkHandling','gkDistribution','keeperSpd']};
+    fin:['shotAcc','shotPower','longShots','heading','offIQ'],def:['tackle','slideTackle','interceptions','defIQ'],gk:['gkReflex','gkReach','gkDiveRange','gkHandling','gkDistribution','keeperSpd']};
   const STAFF_ORDER=['fit','tec','fin','def','gk'], areaOf=k=>STAFF_ORDER.find(a=>COACH_AREA[a].includes(k))||'tec';
   const DEV_FOCUS={fit:'FITNESS',tec:'TECHNICAL',fin:'FINISHING',def:'DEFENDING',gk:'KEEPING'};
   const STAFF_KIND={fit:{n:'fitness'},tec:{n:'technical'},fin:{n:'finishing'},def:{n:'defending'},gk:{n:'goalkeeping'},youth:{n:'youth'}};
@@ -22095,7 +22088,7 @@
   // again. v150-v169: only his stamina, composures and reading of the game. Before v150, nothing from 3.6 to 7.9.)
   const MOR_DOWN=[0.18,0.9];
   function morDeltas(m){ m=m??MOR0; if(Math.abs(m-6.5)<0.005) return null;
-    if(m>6.5){ const v=m>=9.5?1:m>=8?0.5+0.5*(m-8)/1.5:0.5*(m-6.5)/1.5; return {stamina:v,composure:v,compFinal:v}; }
+    if(m>6.5){ const v=m>=9.5?1:m>=8?0.5+0.5*(m-8)/1.5:0.5*(m-6.5)/1.5; return {stamina:v,composure:v}; }
     return {all:-Math.min(MOR_DOWN[1],MOR_DOWN[0]*(6.5-m))}; }   // (all: every attribute he has -- morStats)
   // THE DRESSING ROOM ON THE PITCH (v155): the side's mood (d.tm) is a little more of every man's stamina, composure
   // and reading of the game on match day, on top of his own -- along a line, a quarter of a point at 10 (about half a
@@ -22104,7 +22097,7 @@
   // pitch: the side's spirit was only the shirts. In a game you play and one simulated alike; the matchday's paper says
   // what it's worth today
   const TM_DOWN=0.5;   // (v297; 0.6 before)
-  const TM_ON=['stamina','composure','compFinal','offIQ','defIQ'];
+  const TM_ON=['stamina','composure','offIQ','defIQ'];
   const tmV=tm=>{ if(tm==null) return 0; const x=clamp(((tm??MOR0)-MOR0)/3.5,-1,1); return x>=0?x*0.25:x*TM_DOWN; };
   function morStats(p,st,tm){ const dl=morDeltas(p.mor), v=tmV(tm); if(!dl&&!v) return Object.assign({},st); const o=Object.assign({},st);
     if(dl&&dl.all!=null){ for(const k in o) if(typeof o[k]==='number') o[k]=clamp(o[k]+dl.all,1,10); }   // (v170: below settled, every attribute he has)
@@ -23054,7 +23047,7 @@
   // it, one brought on 0.4), the side you played by its nine on the pitch
   // a game's cost to the men who played it -- and its minutes, for their development (each man his share of the game,
   // the side a game more; in a simulated game a couple of the computer's subs a third of one: see devSimSubs)
-  // RESTED (v362, Austin): one of yours left out of a game while he's tired hardly minds -- what he misses when his fitness
+  // RESTED (v362): one of yours left out of a game while he's tired hardly minds -- what he misses when his fitness
   // is in the yellow (under REST_YEL) counts a tenth of what it would (REST_OK is excused), in the red (under REST_RED) not
   // at all: p.wrs, the week's games excused, for MORALE (morWeek). The colours are his bar's (condBar)
   const REST_YEL=0.85, REST_RED=0.65, REST_OK=0.9;
@@ -23125,7 +23118,7 @@
   // Premier Division, where every ground sells out, the second band at most; a club abroad, the second. In a game you
   // play, the men's stats (mgPlay); in one simulated, the side's rating worked out with them (crowdLift: a rating point is
   // about a tenth of a goal a game to the score)
-  const CROWD_BOOST=[null,{stamina:0.5,compFinal:0.5},{stamina:1,compFinal:1,composure:0.5,defIQ:0.5},{stamina:1,compFinal:1,composure:1,defIQ:0.5,tackle:0.5,slideTackle:0.5,interceptions:0.5}];
+  const CROWD_BOOST=[null,{stamina:0.5,composure:0.5},{stamina:1,composure:1,defIQ:0.5},{stamina:1,composure:1,defIQ:0.5,tackle:0.5,slideTackle:0.5,interceptions:0.5}];
   const crowdBandOf=v=>v>=80?3:v>=60?2:v>=40?1:0;
   const AI_SEATS={1:1800,2:4200,3:8500,4:16000};   // (a computer club's ground: a level for each league)
   // (v297) a computer club's fans: its league's usual, toward the strongest club's (FAN_TOP) the better its side rates
@@ -24391,11 +24384,15 @@
   // (v201) the fifteen as v200 had them -- [their mark, their age] -- for a career from before v200: what its stars
   // were made from, so a change on the sheet since reaches it too
   const STAR_V200={petita:[2688104558,24],star:[1584668836,26],magic:[2676314957,27],donnatello:[1934127953,27],cutinside:[2054134932,28],madreen:[2035080193,27],mancala:[2894201377,25],yemen:[3197922913,26],nesta:[673072539,28],vander:[2856213436,27],viking:[677095746,22],bastion:[3580299892,27],needemeyer:[210436154,25],bowling:[3550882096,27],kone:[3147551869,25]};
+  // (v370) what their marks were with Final third composure among their numbers: one kept with it is the same star, and
+  // keeps what he's come on
+  const STAR_V369={petita:4275404931,star:1817898459,magic:3081013612,donnatello:1725791111,cutinside:69084618,madreen:2356328340,mancala:1919027907,yemen:2087808061,nesta:343512033,vander:1689083759,viking:262478498,bastion:136648250,needemeyer:2909875146,bowling:3036077421,kone:2071366870,lebowski:1902707693,hendrinks:37056210,kane:3167605066,celeste:3138089049,haggerd:500379279,hyuk:1662385486,sole:4245540037,worra:2418275601,greasy:344033632,zeevata:2102656339,audi:263560010,jolla:3221544340,lamb:1060497521,ganga:832495523,maddsen:633795359,parlor:22748345,zayn:1366645152,javier:1958928066};
   function mgStarSync(d){ const W=d.world; if(!W||!W.clubs) return;
     const clubs=Object.values(W.clubs), lists=[d.roster||[], d.youth||[], W.free||[], ...clubs.map(c=>c.players||[])];
     for(const s of STARS){ let L=null, p=null; for(const l of lists){ p=l.find(x=>x&&x.star===s.key)||null; if(p){ L=l; break; } } if(!p) continue;
       const sig=starSig(s);
       if(p.starSig==null){ const was=STAR_V200[s.key]; p.starSig=was?was[0]:sig; p.starAge=was?was[1]:s.age; p.sp=s.sk; if(p.starSig===sig) continue; }   // (from before v200: as v200 had him, then whatever's changed)
+      if(p.starSig===STAR_V369[s.key]) p.starSig=sig;
       if(p.starSig===sig) continue;
       const S=STYLES[s.base], st=starStats(s), ovr=clamp(cwOverall(S.role,st,s.base),32,99);
       Object.assign(p,{name:s.name, style:s.base, role:S.role, subRole:S.sub, uniq:true, sp:s.sk}); p.at=devPack(st); p.cl=p.at; p.bs=p.at; p.ovr=ovr; p.pot=ovr;
@@ -25301,7 +25298,7 @@
   // sections fill six in ten, every seat for a cup tie, a playoff or a derby. Each section: {id, n, cap, price, fair, want, att, prem, away}.
   const SEAT_RATE={B:1, N:1.2, S:1, E:0.8, W:0.8, C:0.9, away:1}, TERR_RATE=0.75;
   const SEAT_VIP={vipN:{n:'North VIP', st:'N'}, vipS:{n:'South VIP', st:'S'}}, VIP_SEATS=600, VIP_X=4, AWAY_SEATS=300;
-  // THE MOST A FAN PAYS (v362, Austin: sold out at prices nobody would pay to watch Division 2): about $35 for an ordinary
+  // THE MOST A FAN PAYS (v362: sold out at prices nobody would pay to watch Division 2): about $35 for an ordinary
   // seat there, $45 in Division 1, $60 in the National and $90 in the Premier Division (SEAT_MOST) -- a section's by its
   // rate (the North a fifth more, a VIP seat four times). A soft cap: up to it the crowd thins by its loyalty as before;
   // past it far fewer will pay, however many want in (payWill: 45% of them at a seventh over, 26% at a quarter, 9% at half
@@ -27772,7 +27769,7 @@
   // (how he moves; his body and the air -- Heading's a duel at both ends; on the ball -- Curve bends his shots, crosses and
   // passes alike; delivery and vision; finishing; winning it back)
   const SIX=[['PAC','Pace',['speed','acceleration','agility']],['PHY','Physical',['strength','stamina','heading']],['TEC','Technique',['ballControl','dribbling','composure','curve']],
-    ['PAS','Passing',['passAcc','longPass','crossing','offIQ']],['SHO','Shooting',['shotAcc','shotPower','longShots','compFinal']],['DEF','Defending',['tackle','slideTackle','interceptions','defIQ']]];
+    ['PAS','Passing',['passAcc','longPass','crossing','offIQ']],['SHO','Shooting',['shotAcc','shotPower','longShots']],['DEF','Defending',['tackle','slideTackle','interceptions','defIQ']]];
   const SIX_GK=[['DIV','Diving',['gkDiveRange']],['REF','Reflexes',['gkReflex']],['REA','Reach',['gkReach']],['SPD','Speed',['keeperSpd']],['KIC','Kicking',['gkDistribution','longPass','ballControl','composure']],['HAN','Handling',['gkHandling']]];
   let sixOpen=null;   // the group opened -- it stays open as you look at the next man
   // (v243) A STAT'S COLOUR, 1 to 10: grey at 1, white at 3.5, green at 6.5, blue at 10, blended between (four bands before:
@@ -28549,7 +28546,7 @@
   // HIS CARD IN FULL, his name tapped on BUY, BIDS or SELL: all a buyer wants across the page -- his picture, the spots he
   // plays and his perks, his personality as far as it's known; his six in their parts; what he costs, his last seasons and
   // the buttons. Nothing of this week (his fitness, mood and form are his club's business). BACK: him in short
-  const LA_SHORT={compFinal:'Final 3rd',composure:'Traffic',interceptions:'Intercept',gkDistribution:'Distrib.',gkHandling:'Handling',gkReflex:'Reflexes',gkDiveRange:'Diving',gkReach:'Reach'};   // (v364: a small phone's words, where the +x needs the room)
+  const LA_SHORT={interceptions:'Intercept',gkDistribution:'Distrib.',gkHandling:'Handling',gkReflex:'Reflexes',gkDiveRange:'Diving',gkReach:'Reach'};   // (v364: a small phone's words, where the +x needs the room)
   function laFull(d,f,P){ const p=f.p, mine=!!f.mine, c=f.club, k=mine?9:knOf(d,p), kn=k>=1, cap=capTag(d,p,c), G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, col=v=>kn?sixCol(v):'var(--dim)', B=mine?bstOf(d,p):null;
     const kit=mine?careerKit(d):c?c.home:null, sty=laStyN(p), po=laPot(d,p,mine?{mine:true}:c?{club:c}:{free:true});
     const where=mine?mgEsc(d.clubName):f.free?'free agent':mgEsc(c.name)+' · '+(c.euro?'abroad':MG_LEAGUE[c.tier]);
@@ -28738,7 +28735,7 @@
       +(minds?'<div class="a7Foot trF">'+a7Sec('WHO FEELS IT')+minds+'</div>':''),'tr'),'a7Pg trPg'); }
 
   const trLearns=p=>{ const h=hvOf(p), l=hvLvl(h.lr), w=hvLvl(h.pro); return l>=3?'learns quickly':l<=1?'learns slowly':w>=3?'works hard':w<=1?'cuts corners':laStyN(p); };
-  const trOn=e=>e.ks.map(trSt).join(', '), trShort=t=>t.replace(/(Final 3rd|Traffic) comp\./g,'Composure').replace('Interceptions','Intercept'), trOnS=e=>trShort(trOn(e));   // (trOnS: on a place, where there's less room)
+  const trOn=e=>e.ks.map(trSt).join(', '), trShort=t=>t.replace('Interceptions','Intercept'), trOnS=e=>trShort(trOn(e));   // (trOnS: on a place, where there's less room)
   // (v368: a row a coach, of however many there are; past five, a chip a post on top and the list scrolls)
   function trSess(d){ const U=trU(), T=trainers(d), A=o1All(d), one=MGUI.sel!=null?A.find(x=>x.p.id===MGUI.sel):null, open=c=>o1Of(d,c).length<coSpots(c), sp=one?null:T.find(c=>c.id===U.spot&&open(c))||null, many=T.length>5, f=many&&STAFF_ORDER.includes(U.of)&&T.some(c=>c.k===U.of)?U.of:null; if(!one) MGUI.sel=null;
     if(one&&mgSide==='rate') return laFull(d,{p:one.p,mine:true},m7Parts(d,one.p,1));
@@ -29574,6 +29571,15 @@
         for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const x=pick.get(P[i]), y=pick.get(P[j]); if(x!==y&&C(P[i],y)+C(P[j],x)<C(P[i],x)+C(P[j],y)-1e-6){ pick.set(P[i],y); pick.set(P[j],x); on=true; } } }
       for(const [p,k] of pick){ mgRestyle(p,k); n++; } }
     return n; }
+  // (v370) ONE COMPOSURE: a man kept with Final third composure in his strings (28 stats: the last) has them packed again
+  // without it; his Composure is as it was. Rated again after, once (OVR_RATE_V). Clutch and Fox in the box go by Composure
+  // now, so a man of yours who'd lose a perk he has over it keeps it for good (p.pkl)
+  function composureOne(d){ const W=d.world||{}, mine=new Set([...(d.roster||[]),...(d.youth||[])]); let n=0;
+    for(const p of [...mine,...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at||!devIsT(p.at)||p.at.length<=DEV_KEYS.length+1) continue; n++;
+      const had=mine.has(p)&&!p.star?careerPerks(p).slice():[];
+      for(const f of ['at','cl','bs']) if(p[f]) p[f]=devPack(devUnpack(p[f])); if(p.pg) p.pg=devPackPg(devUnpackPg(p.pg));
+      for(const k of had) if(!careerPerks(p).includes(k)) p.pkl=(p.pkl||[]).concat(k); }
+    return n; }
   function mgMigrate(d){ careerTo7(d); careerTo8(d);   // (v124: a career saved with seven outfielders gets its eighth before anything reads its side)
     for(const c of Object.values((d.world&&d.world.clubs)||{})) if(c&&c.crest) crestNorm(c.crest);   // (v332: the crest's emblem in the list of six; v333: the crest a crest of the master sheet's)
     fanMigrate(d);   // (v281: the fans' three numbers)
@@ -29585,7 +29591,7 @@
     d.story=d.story||{vet:2,kid:2}; if(lvOf(d,'market')) d.story.phone=2;   // (on the phone already: no call to come)
     for(const p of d.roster||[]){ if(p.fo==='phy') p.fo='fit'; else if(p.fo==='men') p.fo=null; } d.youth=d.youth||[]; d.news=d.news||[]; d.tx=d.tx||[]; d.ledger=d.ledger||[];
     if(!MG_DAY[d.wday]) d.wday='mon'; d.wkN=d.wkN||0; d.weeks=d.weeks||0; d.tm=d.tm??MOR0; mgCaptains(d);
-    if(!d.st163&&d.world){   // (v163, once, before anything else reads the strings: every man's Long passing and Final third composure, from his own Short passing and Composure and what his role and archetype make of them -- his best and his ceiling the same way -- and his rating and potential on the new weights)
+    if(!d.st163&&d.world){   // (v163, once, before anything else reads the strings: every man's Long passing, from his own Short passing and what his role and archetype make of it -- his best and his ceiling the same way -- and his rating and potential on the new weights)
       for(const p of [...(d.roster||[]),...(d.world.free||[]),...(d.youth||[]),...Object.values(d.world.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at||p.at.length>=28) continue;
         const up=str=>{ const o=devUnpack(str); Object.assign(o,newStatsFor(o,p.role,p.style,false)); return o; }, at=up(p.at), cl=up(p.cl||p.at), bs=up(p.bs||p.at);
         for(const k of NEW_STAT_KEYS){ cl[k]=Math.max(cl[k],at[k]); bs[k]=Math.max(bs[k],at[k]); }
@@ -29602,6 +29608,7 @@
     for(const p of [...(d.roster||[]),...((d.world||{}).free||[]),...(d.youth||[]),...Object.values((d.world||{}).clubs||{}).flatMap(c=>c.players||[])]) if(p&&!p.at) devInit(p);   // (a career from before development: everyone's attributes made at the ratings they had -- since v182 from the master sheet's numbers, so not quite as they were)
       else if(p&&!devIsT(p.at)&&p.at.length<DEV_KEYS.length){ for(const f of ['at','cl','bs']) if(p[f]) p[f]=devPack(devUnpack(p[f])); if(p.pg) p.pg=devPackPg(devUnpackPg(p.pg)); }   // (and from before Handling: his from the rest of his keeping)
     for(const p of [...(d.roster||[]),...((d.world||{}).free||[]),...(d.youth||[]),...Object.values((d.world||{}).clubs||{}).flatMap(c=>c.players||[])]) devTenths(p);   // (v340: every man's meters in tenths, once -- see devTenths)
+    composureOne(d);   // (v370: Final third composure out of every man's strings)
     d.bidMemo=d.bidMemo||{}; d.scoutLvl=d.scoutLvl||1; d.academy=d.academy||1; d.seven=true;
     if(!d.tk108){ if([3,5,8,14].includes(d.ticketPrice)) d.ticketPrice=null; d.tk108=true; } d.seats=d.seats||{};
     if(!d.pop161&&d.world){ const st=POP_STAGE[d.tier||1]||0.25;   // (v161, once: popularity across the whole game -- honours as big as their stage, your men's afresh)

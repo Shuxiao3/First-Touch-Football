@@ -1,4 +1,4 @@
-// FOOTBALL CLASSIC, PLAYER DEVELOPMENT: a man's 28 attributes are his own (stored, a letter a tenth since v340) and his
+// FOOTBALL CLASSIC, PLAYER DEVELOPMENT: a man's 27 attributes are his own (stored, a letter a tenth since v340) and his
 // rating is what they rate; every third week each moves along a hidden meter -- filled by the room under its ceiling
 // (his potential, hidden: reached, never passed), his age, his training, his minutes (diminishing returns), his
 // professionalism, how quickly he learns, how much it matters to him, and his momentum; drained by age (his legs from 29,
@@ -32,7 +32,7 @@ await K(`(()=>{ window.D=mgNewCareer({slot:'1',manager:'T',clubName:'Dev Town',c
 
 // --- stored attributes -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const all=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players),...D.world.free];
-  const okAt=all.every(p=>/^![#-~]{28}$/.test(p.at)&&/^![#-~]{28}$/.test(p.cl)&&/^![#-~]{28}$/.test(p.bs)&&/^[a-s]{9}$/.test(p.hv));   // (v340: a letter a tenth, a ! first; the hidden values a letter a half point still)   // (v163: 28, Long passing and Final third composure last)
+  const okAt=all.every(p=>/^![#-~]{27}$/.test(p.at)&&/^![#-~]{27}$/.test(p.cl)&&/^![#-~]{27}$/.test(p.bs)&&/^[a-s]{9}$/.test(p.hv));   // (v340: a letter a tenth, a ! first; the hidden values a letter a half point still)   // (v370: 27, Long passing last)
   const rates=all.every(p=>p.ovr===clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,97)), pot=all.every(p=>p.pot>=p.ovr&&p.pot===Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),30,99)));   // (v202: by his playstyle)
   const under=all.every(p=>{ const a=devUnpack(p.at), c=devUnpack(p.cl); return DEV_KEYS.every(k=>c[k]>=a[k]); });
   const hv=all.flatMap(p=>Object.values(hvOf(p))), hvMean=hv.reduce((a,b)=>a+b,0)/hv.length;
@@ -91,11 +91,11 @@ r = await K(`(()=>{ const ps=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players)]
   const was=ps.map(p=>({ ovr:p.ovr, at:p.at, pg:p.pg })); for(const p of ps){ p.at=cut(p.at); p.cl=cut(p.cl); p.bs=cut(p.bs); p.ovr=old(devUnpack(p.at)); if(p.pg) p.pg=p.pg.slice(0,50); }
   const read=ps.map(p=>{ const a=devUnpack(p.at); return a.gkHandling===gkHandlingFor(a)&&Math.abs(v121(a)-p.ovr)<=1; });
   delete D.w122; delete D.st163; mgMigrate(D);   // (a save that old was rated on v121's weights: read, it's rated again on v122's -- and from before v163 too)
-  const len=ps.every(p=>devIsT(p.at)&&p.at.length===29&&p.cl.length===29&&p.bs.length===29&&(!p.pg||p.pg.length===56)), same=ps.every((p,i)=>{ const a=devUnpack(p.at), w=devUnpack(was[i].at); return DEV_KEYS.slice(0,25).every(k=>Math.abs(a[k]-w[k])<=0.25); });   // (v340: packed in tenths now, a ! first; the rest as they were to the half point)
+  const len=ps.every(p=>devIsT(p.at)&&p.at.length===28&&p.cl.length===28&&p.bs.length===28&&(!p.pg||p.pg.length===54)), same=ps.every((p,i)=>{ const a=devUnpack(p.at), w=devUnpack(was[i].at); return DEV_KEYS.slice(0,25).every(k=>Math.abs(a[k]-w[k])<=0.25); });   // (v340: packed in tenths now, a ! first; the rest as they were to the half point)
   const rate=ps.every(p=>Math.abs(cwOverall(p.role,devUnpack(p.at))-p.ovr)<=1), meters=ps.every(p=>devUnpackPg(p.pg).every(v=>isFinite(v)));
   return { n:ps.length, read:read.every(Boolean), len, same, rate, meters, h:ps.map(p=>devUnpack(p.at).gkHandling) }; })()`);
 info('from before Handling: ' + JSON.stringify(r));
-ok(r.n >= 6 && r.read && r.len && r.same && r.rate && r.meters, 'a career saved before Handling: each man\'s from the rest of his keeping (keepers ' + r.h.join(', ') + '), his rating as it was; stored as 28 now (v163: Long passing and Final third composure after it), the rest untouched');
+ok(r.n >= 6 && r.read && r.len && r.same && r.rate && r.meters, 'a career saved before Handling: each man\'s from the rest of his keeping (keepers ' + r.h.join(', ') + '), his rating as it was; stored as 27 now (v163: Long passing after it), the rest untouched');
 
 // --- every third week; the same dice on a reload ------------------------------------------------------------------
 r = await K(`(()=>{ const d=D, seen=[]; d.lv.market=0;

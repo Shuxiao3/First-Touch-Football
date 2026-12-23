@@ -150,7 +150,7 @@ for(const [w, h] of [[640, 360], [844, 340]]){
   info(w + 'x' + h + ' his card: ' + JSON.stringify(cv));
   ok(/Kit Young/.test(cv.name) && cv.rows.length === 4 && cv.now && cv.rows[1].replace(/\s/g, '') === 'S6D2STO7216.9' && cv.rows[2].replace(/\s/g, '') === 'S5PDSTO251556.9' && /^POTENTIAL\d+–\d+$/.test(cv.pot),
     w + 'x' + h + ': his card in full: this season and his last two (' + cv.rows.slice(1, 3).join(' / ') + '), his potential a range (' + cv.pot + ')');
-  ok(cv.stats === 22 && cv.boxes === 'WAGE,VALUE,MOOD,FITNESS' && /^CAPTAIN( HIM)?,VICE,FOCUS: /.test(cv.acts) && cv.mind.length <= 5 && !cv.mind.some(x => /\d/.test(x)), w + 'x' + h + ': every one of his attributes, his personality in words (' + cv.mind.join(', ') + '), ' + cv.boxes + ', and ' + cv.acts);
+  ok(cv.stats === 21 && cv.boxes === 'WAGE,VALUE,MOOD,FITNESS' && /^CAPTAIN( HIM)?,VICE,FOCUS: /.test(cv.acts) && cv.mind.length <= 5 && !cv.mind.some(x => /\d/.test(x)), w + 'x' + h + ': every one of his attributes, his personality in words (' + cv.mind.join(', ') + '), ' + cv.boxes + ', and ' + cv.acts);
   ok(cv.fits && !cv.cut.length, w + 'x' + h + ': it fits, nothing cut' + (cv.fits && !cv.cut.length ? '' : ' ' + JSON.stringify(cv.cut)));
   await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(100);
   const rows = await page.$$eval('.mgPaneL .laRows .laRow', ns => ns.map(n => ({ ovr: (n.querySelector('.m7R') || {}).textContent, pot: (n.querySelector('.m7Po') || {}).textContent })));   // (v366: his rating a number and what he could be a range on every row)

@@ -104,9 +104,9 @@ const fx = await K(`(()=>{ const all=players.concat(keepers), G=players.filter(p
   const run={sp:statOf(a,'speed',5)-a.stats.speed, ac:statOf(a,'acceleration',5)-a.stats.acceleration}; ball.ownedBy=a; perkTick(); out.pred={run, got:statOf(a,'speed',5)-a.stats.speed};
   // Maestro: for a second after his directional touch, Speed, Acceleration, Agility +2
   clear(); a.pk=['maestro']; a.maestroT=simNow+1; perkTick(); out.mae={sp:statOf(a,'speed',5)-a.stats.speed, ag:+(statOf(a,'agility',5)-a.stats.agility).toFixed(2)}; a.maestroT=simNow-1; perkTick(); out.maeAfter=statOf(a,'speed',5)-a.stats.speed;
-  // Glorious Leader: every team-mate's composures +0.5 (up to 10), not his own, not theirs; a second leader adds nothing
-  clear(); a.pk=['leader']; G[2].pk=['leader']; const m=G[3]; m.stats.composure=6; m.stats.compFinal=9.8; perkTick();
-  out.lead={mate:statOf(m,'composure',5), fin:statOf(m,'compFinal',5), self:statOf(a,'composure',5)-a.stats.composure, them:statOf(R[2],'composure',5)-R[2].stats.composure};
+  // Glorious Leader: every team-mate's Composure +0.5 (up to 10), not his own, not theirs; a second leader adds nothing
+  clear(); a.pk=['leader']; G[2].pk=['leader']; const m=G[3]; m.stats.composure=6; perkTick();
+  const l6=statOf(m,'composure',5); m.stats.composure=9.8; perkTick(); out.lead={mate:l6, fin:statOf(m,'composure',5), self:statOf(a,'composure',5)-a.stats.composure, them:statOf(R[2],'composure',5)-R[2].stats.composure};
   // Tiki taka: +0.1 a completed pass in a row, two men twice as fast, +3 at most, still up to 10
   clear(); const pa0=m.stats.passAcc; m.stats.passAcc=5; a.pk=['tikitaka']; tikiRun.G=10; perkTick(); const one=+(statOf(m,'passAcc',5)-m.stats.passAcc).toFixed(2);
   G[2].pk=['tikitaka']; perkTick(); const two=+(statOf(m,'passAcc',5)-m.stats.passAcc).toFixed(2);
@@ -175,7 +175,7 @@ const nv = await K(`(()=>{ const G=players.filter(p=>p.team==='G'), R=players.fi
   a.pk=['holdup']; const ko=ball.ownedBy, km=holdMode; ball.ownedBy=a; holdMode={p:a,kind:'shield'}; perkTick(); const s1=statOf(a,'strength',5)-a.stats.strength;
   holdMode=null; perkTick(); const pa1=statOf(a,'passAcc',5)-a.stats.passAcc; a.holdUpT=simNow-1; perkTick(); const pa2=statOf(a,'passAcc',5)-a.stats.passAcc;
   out.hold={s:s1, pass:pa1, later:pa2}; ball.ownedBy=ko; holdMode=km;
-  // Clutch: the second half's last third (the last 15 of 90): Final third composure and Shot accuracy +1.5
+  // Clutch: the second half's last third (the last 15 of 90): Composure and Shot accuracy +1.5
   a.pk=['clutch']; const kh=half, kc=matchClock; half=2; matchClock=halfLenSec()*0.8; perkTick(); const cl=statOf(a,'shotAcc',5)-a.stats.shotAcc; half=1; perkTick(); const cl0=statOf(a,'shotAcc',5)-a.stats.shotAcc; half=kh; matchClock=kc;
   out.clutch={late:+cl.toFixed(2), early:cl0};
   // Big game player: not in an exhibition

@@ -130,7 +130,7 @@ ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
   ok(/^data:image\/png/.test(await page.getAttribute('#chCrest', 'src')), 'and over the club\'s name in town'); }
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
 ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');
-ok(!d.roster.some(p => p.stats) && d.roster.every(p => /^![#-~]{28}$/.test(p.at) && /^![#-~]{28}$/.test(p.cl) && /^[a-s]{9}$/.test(p.hv)), 'each man\'s own attributes in the save, a letter a tenth (v340: a ! first; a letter a half point before) -- 28 since v163 (and his ceilings; his hidden values still a letter a half point)');
+ok(!d.roster.some(p => p.stats) && d.roster.every(p => /^![#-~]{27}$/.test(p.at) && /^![#-~]{27}$/.test(p.cl) && /^[a-s]{9}$/.test(p.hv)), 'each man\'s own attributes in the save, a letter a tenth (v340: a ! first; a letter a half point before) -- 27 since v370, 28 from v163 (and his ceilings; his hidden values still a letter a half point)');
 ok((await page.textContent('#chSub')).includes('Division 2'), 'the hub: ' + await page.textContent('#chSub'));   // (v352: under the club's name in the top bar)
 
 // --- every building, every tab: a new career has the shed, the stadium and the training pitch; the transfer market is

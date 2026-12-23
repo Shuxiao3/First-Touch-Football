@@ -78,7 +78,7 @@ await page.click('#bpBody .laTop .laChip[data-v="all"]'); await page.waitForTime
 await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(120); await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);
 const full = await page.evaluate(() => { const c = document.querySelector('#bpBody .laFull'); return c ? { name: c.querySelector('.laFN b').textContent, acts: [...c.querySelectorAll('.laActs .laBtn')].map(e => e.textContent + (e.disabled ? '#' : '')).join(','), n: c.querySelectorAll('.laBlkR').length, gk: !!c.querySelector('.pos.gk, .laPos.gk, .gk'), list: !!document.querySelector('#bpBody .laL') } : null; });
 info('in full: ' + JSON.stringify(full));
-ok(full && /^CAPTAIN,VICE#?,FOCUS: BALANCED$/.test(full.acts) && (full.n === 22 || full.n === 9) && !full.list, 'a tap on his name: his card in full across the page, every attribute, ' + (full && full.acts));
+ok(full && /^CAPTAIN,VICE#?,FOCUS: BALANCED$/.test(full.acts) && (full.n === 21 || full.n === 9) && !full.list, 'a tap on his name: his card in full across the page, every attribute, ' + (full && full.acts));
 await K('(CAREER.data.capSet=null, delete CAREER.data.capLock, 1)');
 await page.click('#bpBody [data-mg="cap"]'); await page.waitForTimeout(200);
 { const b = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(make him captain|change captain|yes|give him it|change him|change it)/i.test(b.textContent.trim()))); if(b.asElement()) await b.asElement().click(); await page.waitForTimeout(150); }

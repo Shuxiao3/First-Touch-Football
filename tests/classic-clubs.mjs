@@ -80,7 +80,7 @@ const old = await K(`(()=>{ const d=${newCareer}, c=Object.values(d.world.clubs)
   if(!p) return null; const want=cwOverall(p.role,mgStats(p),p.style); p.ovr=cwOverall(p.role,mgStats(p)); delete d.w202; mgMigrate(d); return { was:cwOverall(p.role,mgStats(p)), want, now:p.ovr, flag:d.w202 }; })()`);
 ok(old && old.now === old.want && old.flag === true, 'a career saved before v202: every man rated again by his playstyle when it\'s loaded (' + JSON.stringify(old) + ')');
 const old3 = await K(`(()=>{ const d=${newCareer}, c=Object.values(d.world.clubs).find(x=>!x.euro&&x.id!==d.clubId), p=c.players.find(x=>x.role!=='GK'); const want=p.ovr; p.ovr=1; d.wr=204; mgMigrate(d); return { want, now:p.ovr, wr:d.wr }; })()`);
-ok(old3.now === old3.want && old3.wr === 230, 'a career saved on v204\'s weights: rated again on the sheet\'s when it\'s loaded (' + JSON.stringify(old3) + ')');
+ok(old3.now === old3.want && old3.wr === 370, 'a career saved on v204\'s weights: rated again on the sheet\'s when it\'s loaded (' + JSON.stringify(old3) + ')');
 const kept = await K(`(()=>{ const sq=clubSquadGen(clubById('LIV')); for(const e of sq) e.ovr=1;
   localStorage.setItem('ft_clubsq',JSON.stringify({LIV:{squad:sq, lineup:defaultLineup(), form:'3-2-3', dform:null, sig:clubSig(clubById('LIV'))}}));
   const s=clubSide('LIV'); localStorage.removeItem('ft_clubsq'); return s.squad.every(e=>e.ovr===overallOf(e)&&e.ovr>1); })()`);

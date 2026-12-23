@@ -47,7 +47,7 @@ const byAngle = await page.evaluate(() => { const T = window.__T, atk = T.atkOf(
   T.freeze(); for(const q of T.players()) if(q !== p){ q.x = 60; q.y = 60; q.vx = q.vy = 0; }
   const keep = p.stats, out = {}, n = 1500;
   for(const bc of [1, 5, 10]) for(const ctx of ['easy', 'pressed']) for(const th of [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 180]){
-    p.stats = Object.assign({}, keep, { ballControl: bc, composure: 5.5, compFinal: 5.5 });
+    p.stats = Object.assign({}, keep, { ballControl: bc, composure: 5.5 });
     p.x = atk > 0 ? T.FW * 0.3 : T.FW * 0.7; p.y = T.YC; p.vx = p.vy = 0; p.facing = { x: atk, y: 0 };
     if(ctx === 'pressed'){ o.x = p.x; o.y = p.y - 40; o.vx = o.vy = 0; } else { o.x = 60; o.y = 60; }
     const a = th * Math.PI / 180, R = T.controlROf(p), b = T.ball(); b.ownedBy = null; b.z = 0; b.passFrom = null; b.intendedRcv = null; b.thru = null;
@@ -79,7 +79,7 @@ const live = (who, bc, th, v) => page.evaluate(({ who, bc, th, v }) => new Promi
   const T = window.__T, c = T.controlled(), atk = T.atkOf('G'); T.freeze();
   const p = who === 'you' ? c : T.players().find(q => q !== c && q.team === 'G');
   for(const q of T.players()) if(q !== p){ q.x = atk > 0 ? 80 : T.FW - 80; q.y = q.team === 'G' ? 90 : T.FH - 90; q.vx = q.vy = 0; q.state = 'normal'; }
-  const keep = p.stats; p.stats = Object.assign({}, keep, { ballControl: bc, composure: 5.5, compFinal: 5.5 });
+  const keep = p.stats; p.stats = Object.assign({}, keep, { ballControl: bc, composure: 5.5 });
   p.x = T.FW / 2; p.y = T.YC; p.vx = p.vy = 0; p.noTouchT = 0; p.state = 'normal'; p.facing = { x: atk, y: 0 }; p.reactUntil = T.simNow() + 9;
   window.__holdFace = { p, f: { x: atk, y: 0 } }; window.__noMag = true;
   const a = th * Math.PI / 180, b = T.ball(); b.ownedBy = null; b.dribbler = null; b.lastTouch = 'G'; b.intendedRcv = p; b.thru = null; b.shotT = 0; b.passFrom = null;
