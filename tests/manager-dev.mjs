@@ -167,7 +167,7 @@ r = await K(`(()=>{ const d=D, tier=()=>[1,2,3,4].map(t=>{ const L=mgAiClubs(d).
   return { s0, s4:tier(), c0, c4:n85(), kb:Math.round(JSON.stringify(d).length/1024) }; })()`);
 info('the world: ' + JSON.stringify(r));
 ok(r.s4.every((v, i) => Math.abs(v - r.s0[i]) <= 4) && r.c4 <= Math.max(2 * r.c0, r.c0 + 15), 'five seasons on, each league\'s best eights within four points of where they began (' + r.s0.join('/') + ' to ' + r.s4.join('/') + '), 85+ men ' + r.c0 + ' to ' + r.c4);
-ok(r.kb < 670, 'the save after five seasons: ' + r.kb + ' KB (v367: under 670, the training reports about 5 KB of it; v354: under 660, each man\'s perk print about 10 KB of it; v323: under 640, the fans\' record about 25 KB of it; 600 before)');
+ok(r.kb < 690, 'the save after five seasons: ' + r.kb + ' KB (v375: under 690: 665 to 673 before it, the perks each man can learn and the physio in it, and about 1 KB for who came to each game; v367: under 670, the training reports about 5 KB of it; v354: under 660, each man\'s perk print about 10 KB of it; v323: under 640, the fans\' record about 25 KB of it; 600 before)');
 
 // --- a career from before development: everyone's attributes as they were ---------------------------------------------------
 r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(D)); const p=mgAiClubs(d)[0].players[0]; delete p.at; delete p.cl; delete p.bs; delete p.hv; delete p.pg; p.ovr=61; const want=JSON.stringify(mgDeriveStats(p));

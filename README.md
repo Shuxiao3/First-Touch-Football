@@ -667,6 +667,25 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **AFTER THE MATCH, IT MOVES (v375).** The STADIUM SUMMARY and the FUND SUMMARY are one page under the top bar now, and
+  they play by themselves. SKIP goes to the end of what's playing, AGAIN plays it over, CONTINUE goes on. (With reduced
+  motion set on your phone, each is simply there.)
+  - **The whole ground.** After a home game you see it from above with every stand it could ever have: the ones you've
+    built are lit and fill up seat by seat, the others stand dark behind their names. Before, the North Stand took up most
+    of the picture. Each seat is the colour of who sat in it, and each stand says how full it was.
+  - **Who came.** Your fans, neutrals, the other club's fans and the empty seats, each against the last home game. Tap one
+    to pick out its seats. How many come and what they pay are as before: this only tells the crowd apart.
+    - **Theirs:** about 3 in 100 of their fans, 6 for a derby, a cup tie or a playoff, up to 15% of the crowd (20% for the
+      big games). A bigger club brings more. From the covered stands (level 4) it's who's in the away sections.
+    - **Neutrals:** about one in ten at a small club, up to one in four as your global presence grows. They mind the price
+      most: at a tenth over the going rate about a third of them stay away, at a fifth over it half.
+    - **Yours:** everyone else.
+  - **A good day and a bad one.** A full ground does the wave (not when you've lost), and the best crowd of the season gets
+    a stamp on it. A thin one shows its empty seats in red with what they'd have been worth, and when you're well beaten at
+    home some of yours leave before the end (it costs nothing).
+  - **The money goes into your budget.** The gate's total goes over to the first of the money's cards: the gate, the TV, a
+    cup tie's prize, the sponsors, the wages. Each one pays into your budget or comes out of it, and the number counts as it
+    lands, the top bar's with it, beside the last weeks as bars (a debt hangs under the line). No coins along the bottom, and nothing about a next upgrade.
 - **SWIPES GO WHERE YOU START THEM, AND SHOTS MISS A TAD LESS (v374).**
   - **Curling a swipe.** Line a swipe up with a post and bend it on the way, and it's still a shot at that post: it goes
     along the line you set off on, and the bend only curls it, out past the post and back in. Before, it went for where the
@@ -2047,7 +2066,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   subs and the panel waits, back when they shut. With nobody tired the subs' list says "No one's tired yet" and FORCE SUB
   takes the most tired man off for the best on the bench for his place. After a match the cards have no "N OF M" over
   them, and the result's crests sit at the same place either side, a long name cut short between each and the score. The
-  money comes on two cards a line at a time, NEXT for the next line and CONTINUE once they're all there, scrolling when
+  money comes (until v375) on two cards a line at a time, NEXT for the next line and CONTINUE once they're all there, scrolling when
   long: STADIUM SUMMARY (the fans in the ground, each stand from the cheapest seats to the dearest as fans x price, then
   what was taken at the gate) and FUND SUMMARY (v295: the game's own money -- the gate, the TV, a cup tie's prize, the
   partners and sponsors -- against the wages, and what it came to; until v294 the whole week from the bank to the bank). The
@@ -5188,7 +5207,7 @@ test, and like the Trap Lab the values are the game's settings.
 - **v295: the FUND SUMMARY, the game's own money.** finishCareerMatch adds tvAll (the game's TV bump and, for a league
   game, the week's broadcast money), partners (sponsorWk) and sponsors (commercialWk) to MGUI.money; a cup tie has none
   of those or wages. moneyShow's FUND SUMMARY lists gate, tvAll, prize, partners, sponsors and -wages (LDG_NAME's words,
-  any that are 0 left out), then one .mnRow.net.tot line, "After wages" (or "In all" with no wages), their sum in green
+  any that are 0 left out; v375: a card each), then one .mnRow.net.tot line, "After wages" (or "In all" with no wages), their sum in green
   or red with the loyalty change after its words. It no longer reads the week's books (d.wl, d.wlPrev) or the bank.
 - **v296: normal loyalty 35, and above it a fight.** LOY0 35 (was 55), LOY_NEW 20 (was 35). loyFx(Y) puts loyalty on
   the old scale for what it does (35 -> 55, linear to 0 and to 100): fanShare, priceTop, priceElas, shirtSales' loyF and
@@ -5300,6 +5319,22 @@ test, and like the Trap Lab the values are the game's settings.
   - MARKS.shotAcc 0.24, 0.465, 0.69, 0.875 (0.2129, 0.4444, 0.6759, 0.8611). POST_NEAR 1.05 (1.1), SWIPE_OVER 1.18 (1.15),
     SWIPE_WIDE 0.65 (0.7). Long shots, the keeper and volleys are as they were.
   - Tests: classic-swipecurl (new, by touch too). classic-saves and classic-perks to the new numbers.
+- **v375: the after-match page.**
+  - moneyShow(d) builds #moneyModal's one page (.amHead, .amStage with .amPg stadium and funds, .amOver over both, .amFoot)
+    and AFT, its state. aftGo(A,from,to) runs AFT.t over the clock; aftPaint(A) draws the frame at AFT.t (every number, seat
+    and note comes from it alone); aftFit(A) sizes what must fit and measures where things fly to; aftEnd() puts it down.
+    AFT.t: 0 to rest (7.1 s, 6.6 on a poor day) the ground, T1 on the money, st1[i] each card's moment, net, end. #careerHub
+    has .barUp and .mnUp while it's up, and aftPaint writes #chBudget.
+  - amSeats(d,G,left): the seats of the built stands, [x, y, y/n/t/e, when he sits, when he leaves, stand, way round],
+    seeded by the game. AM_SP is each stand's place and size in squares. amLines(d,M): the cards; anything between them and
+    M.to over a few dollars is OTHER. amHist(d,M,from): the last five of d.ledger as bars, below 0 under
+    the line.
+  - gateWho(d,G,{opp,competition,derby}): {y,n,t}, kept as d.lastGate.who and d.gateLog[].who by gateNote; it changes neither
+    att nor gate. MGUI.money has res (the result, for the head) and spB (the sponsors' bonus). A save needs nothing.
+  - [data-mn="go"] is SKIP while it runs and CONTINUE at rest, [data-mn="again"] at rest only; a second tap within 0.4 s of a
+    SKIP is let go. amHtml redraws a part only when it's changed; the parts are contain:layout.
+  - Gone: .mnStep, .mnSt, .mnSoFar, .mnRow, .mnFoot and the .gt* styles, data-mn="skip".
+  - Tests: manager-aftermatch (new); manager-flow, -fulltime, -match, -tv go by the new page.
 - **v372: four marks for a stat.**
   - RUSH.d [11, 22] (18), GK_TYPE.sweeperkeeper.charge 1.15 (1), ROUND.rush -0.06 (0.1: now what it is with him not rushing).
   - MARKS (by statLerp) holds what shotAcc, longShots, react, spread and dive come to at 1, 4, 7 and 10; statMark(s,k)

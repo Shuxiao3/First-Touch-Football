@@ -45,15 +45,14 @@ info('your game: ' + JSON.stringify(m));
 ok(d.roster.filter(p => p.apps === 1).length === 9, 'the nine who started have a game each');
 ok(d.week === 1 && d.ledger.length === 1, 'the week was paid');
 await page.click('#mrContinueBtn'); await page.waitForTimeout(250);
-const allLines = () => page.evaluate(() => { for(let i = 0; i < 40; i++){ const g = document.querySelector('#moneyModal.on [data-mn="go"]'); if(!g || /CONTINUE/.test(g.textContent)) break; g.click(); } });   // (v242: a line a press)
-let money = await page.innerText('#moneyModal').catch(() => '');
-if(/STADIUM SUMMARY/.test(money)){   // (a home game -- a new career's first game is home or away as its fixtures fall: the ground first, v186)
-  await allLines(); money = await page.innerText('#moneyModal').catch(() => '');
-  ok(/[\d,]+ in · (full|\d+% full)/.test(money) && /taken at the gate/i.test(money), 'a home game: THE STADIUM SUMMARY first, who came and what they paid (v242; v243: beside the ground filling up)');
-  await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(250); }
-await allLines(); money = await page.innerText('#moneyModal').catch(() => '');
-ok(/FUND SUMMARY/.test(money) && /The TV/.test(money) && /Wages/.test(money) && /After wages/.test(money) && !/At the start of the week|Now in the bank|Shirt sales/.test(money) && /loyalty [+−]/.test(money),
-  'back at the club: THE FUND SUMMARY (v265: before the press) -- the game\'s own money against the wages and what it came to (v295; it was the whole week and the bank), and the fans\' loyalty (v281)');
+const toEnd = () => page.evaluate(() => { const g = document.querySelector('#moneyModal.on [data-mn="go"]'); if(g && g.textContent.trim() === 'SKIP') g.click(); });   // (v375: to the end of what's playing)
+const shown = () => page.evaluate(() => { const m = document.querySelector('#moneyModal.on'); return m ? m.querySelector('.mnTitle').textContent + ' | ' + [...m.querySelectorAll('.amPg:not(.off)')].map(e => e.innerText).join(' ').replace(/\s+/g, ' ') : ''; });
+await toEnd(); let money = await shown();
+if(/^STADIUM SUMMARY/.test(money)){   // (a home game -- a new career's first game is home or away as its fixtures fall: the ground first, v186)
+  ok(/Your fans [\d,]+/.test(money) && /Neutrals [\d,]+/.test(money) && /Empty seats [\d,]+/.test(money) && /TAKEN AT THE GATE/i.test(money), 'a home game: THE STADIUM SUMMARY first, who came and what they paid (v375: beside the whole ground filling up)');
+  await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(80); await toEnd(); money = await shown(); }
+ok(/^FUND SUMMARY/.test(money) && /TV \+\$/.test(money) && /WAGES −\$/.test(money) && /YOUR BUDGET \$/.test(money) && /THIS WEEK/.test(money) && !/Shirt sales|next|upgrade/i.test(money),
+  'back at the club: THE FUND SUMMARY (v265: before the press) -- the game\'s own money into your budget, the wages out of it, and the week in all (v375)');
 await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(250);
 await page.evaluate(() => { const b = document.querySelector('#pressModal.on [data-pr="skip"]'); if(b) b.click(); }); await page.waitForTimeout(250);   // (v265: the press last)
 ok(await page.isVisible('#careerHub') && /Matchday 2/.test(await page.getAttribute('#chPhase', 'data-long')), 'back on the campus for matchday 2');

@@ -106,9 +106,9 @@ await K(`(()=>{ PREFS.ht='on'; half=1; endHalf(); return 1; })()`); await page.w
 ok(!(await on('htModal')), 'HALF-TIME set to PLAY ON: the whistle and on, as it was');
 await K(`(()=>{ PREFS.ht='wait'; return 1; })()`);
 
-// --- AFTER THE GAME: one at a time (v242: no "N OF 4" under any of them; the STADIUM and FUND SUMMARY a line a press) -----------
+// --- AFTER THE GAME: one at a time (v242: no "N OF 4" under any of them; v375: the STADIUM and FUND SUMMARY play by themselves, SKIP to their end) -----------
 await K(`(()=>{ finishCareerMatch(careerFix); return 1; })()`); await page.waitForTimeout(600);
-const ups = () => K(`(()=>{ const L=['storyModal','matchReport','pressModal','moneyModal','pileModal'].filter(mgUpOn); return { L, seq:MGUI.seq&&MGUI.seq.slice(), tag:[...document.querySelectorAll('.seqTag')].filter(x=>x.offsetParent).map(x=>x.textContent.trim()), of:/\\b\\d OF \\d\\b/.test([...document.querySelectorAll('#matchReport,#pressModal,#moneyModal,#pileModal')].filter(e=>e.offsetParent||e.classList.contains('on')).map(e=>e.innerText).join(' ').replace(/QUESTION \\d+ OF \\d+/g,'')) }; })()`);   // (a question's own count isn't the queue's)
+const ups = () => K(`(()=>{ const L=['storyModal','matchReport','pressModal','moneyModal','pileModal'].filter(mgUpOn); return { L, seq:MGUI.seq&&MGUI.seq.slice(), tag:[...document.querySelectorAll('.seqTag')].filter(x=>x.offsetParent).map(x=>x.textContent.trim()), of:/\\b\\d OF \\d\\b/.test([...document.querySelectorAll('#matchReport,#pressModal,#moneyModal,#pileModal')].filter(e=>e.offsetParent||e.classList.contains('on')).map(e=>e.innerText).join(' ').replace(/QUESTION \\d+ OF \\d+|[\\d,]+ OF [\\d,]+ SEATS/g,'')) }; })()`);   // (a question's own count isn't the queue's)
 const steps = [];
 let u = await ups(); steps.push(u);
 info('full time: up ' + JSON.stringify(u.L) + ', the run ' + JSON.stringify(u.seq));
@@ -118,39 +118,23 @@ ok(u.L.length === 1 && u.L[0] === 'matchReport' && !u.tag.length && !u.of, 'NEXT
 await page.click('#mrContinueBtn'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
 const pressDue = await K(`(()=>{ const d=CAREER.data; return !!(d.press&&d.press.qs&&d.press.qs.length); })()`);
 ok(u.L.length === 1 && !u.of && u.L[0] === 'moneyModal' && (!pressDue || u.seq.indexOf('press') > u.seq.indexOf('money')), 'CONTINUE: the money, alone (v265: before the press conference' + (pressDue ? ', which waits for it' : '') + ')');
-// a summary: its title alone at first, NEXT bringing up a line a press, CONTINUE once they're all up
-const card = () => K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'); return { title:c.querySelector('.mnTitle').textContent, shown:[...c.querySelectorAll('.mnStep.on')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()),
-  all:c.querySelectorAll('.mnStep').length, btn:c.querySelector('[data-mn="go"]').textContent.trim(), red:[...c.querySelectorAll('.mnStep.on.dn')].map(e=>e.innerText.split('\\n')[0]),
-  lit:[...c.querySelectorAll('.mnSt.on')].map(b=>b.dataset.st), boxes:c.querySelectorAll('.mnSt').length, sofar:((c.querySelector('.mnSoFar b')||{}).textContent||''),
-  skip:(()=>{ const k=c.querySelector('[data-mn="skip"]'), g=c.querySelector('[data-mn="go"]'); return !!k&&!!k.getClientRects().length&&k.getBoundingClientRect().right<=g.getBoundingClientRect().left&&k.textContent.trim()==='SKIP'; })() }; })()`);
-const through = async () => { const first = await card(), seen = [first]; for(let i = 0; i < first.all; i++){ await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(40); seen.push(await card()); } return seen; };
-ok(u.L.length === 1 && u.L[0] === 'moneyModal' && !u.of, 'then the money, alone, no "4 OF 5"');
+// (v375) a summary plays by itself, with SKIP; SKIP goes to its end, where AGAIN and CONTINUE stand; the stadium's CONTINUE is the money
+const card = () => K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'), on=e=>!!e&&!!e.getClientRects().length, g=c.querySelector('[data-mn="go"]'), a=c.querySelector('[data-mn="again"]');
+  return { title:c.querySelector('.mnTitle').textContent, btn:g.textContent.trim(), again:on(a)&&a.getBoundingClientRect().right<=g.getBoundingClientRect().left, lit:[...c.querySelectorAll('.amSteps b.on')].map(b=>b.textContent).join(), steps:[...c.querySelectorAll('.amSteps b')].map(b=>b.textContent).join(' '),
+    lines:[...c.querySelectorAll('.amCard')].map(e=>[e.children[0].textContent,e.children[1].textContent,e.children[2].textContent]), n:on(c.querySelector('.amFund'))&&getComputedStyle(c.querySelector('[data-a="pgF"]')).visibility }; })()`);
+const press = async () => { await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(80); return card(); };
+await page.emulateMedia({ reducedMotion: 'no-preference' }); await K(`(()=>{ const M=AFT.M, d=CAREER.data; document.getElementById('moneyModal').classList.remove('on'); aftEnd(); MGUI.money=M; renderHub(); return 1; })()`); await page.waitForTimeout(120);   // (its moving self, whatever the browser asks for)
 let c0 = await card();
 if(c0.title === 'STADIUM SUMMARY'){   // (after a home game: the ground first)
-  const S = await through(), end = S[S.length - 1], money = t => +t.replace(/[^0-9]/g, '');
-  const stands = end.shown.slice(1, -1), prices = stands.map(t => +((t.match(/× \$(\d+)/) || [])[1] || 0));
-  ok(S[0].shown.length === 0 && /^NEXT/.test(S[0].btn) && S.slice(1, -1).every((x, i) => x.shown.length === i + 1 && /^NEXT/.test(x.btn) && x.skip) && S[0].skip && /^CONTINUE/.test(end.btn) && !end.skip,
-    'v242: THE STADIUM SUMMARY starts with its title alone; NEXT brings up a line a press (' + (S.length - 1) + ' lines), SKIP on its left (v272), and with the last up the one button, CONTINUE');
-  ok(/^[\d,]+ in · (full|\d+% full)/.test(end.shown[0]) && prices.length >= 1 && prices.every((p, i) => !i || p >= prices[i - 1]) && /^taken at the gate/i.test(end.shown[end.shown.length - 1]),
-    'v242: the fans first, then each part of the ground, its fans and its price, cheapest first ($' + prices.join(', $') + '), then the gate in all (v243: "' + end.shown[0] + '" under the ground)');
-  // v243: the ground from above -- every stand an empty box at first; a stand's line lights its box (the bleachers' two)
-  // and adds its money to the running total; with the last line every stand is lit and the total is the gate
-  const add = S.slice(2, -1).every((x, i) => { const prev = S[i + 1], t = money(x.sofar) - money(prev.sofar), line = x.shown[x.shown.length - 1], v = money((line.match(/\$[\d,]+$/) || [''])[0]);
-    return x.lit.length > prev.lit.length && Math.abs(t - v) <= 1; });
-  ok(S[0].boxes >= 2 && S[0].lit.length === 0 && S[1].lit.length === 0 && add && end.lit.length === end.boxes && /^taken at the gate/i.test(end.shown[end.shown.length - 1]) && money(end.sofar) === money(end.shown[end.shown.length - 1]),
-    'v243: the ground fills up -- ' + S[0].boxes + ' stands, all empty till their lines come; each line lights its stand and adds to the running total; the last turns it into the gate (' + end.sofar + ')');
-  await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u); c0 = await card(); }
-// (v272) SKIP: the lines still to come all in at once, and the one button, CONTINUE
-{ const S = [await card()]; await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(40); S.push(await card());
-  await page.click('#moneyModal [data-mn="skip"]'); await page.waitForTimeout(40); S.push(await card());
-  const end = S[2], iG = end.shown.findIndex(t => /^The gate/.test(t)), iW = end.shown.findIndex(t => /^Wages/.test(t));
-  ok(S[0].skip && S[1].shown.length === 1 && S[1].skip && /^NEXT/.test(S[1].btn) && end.shown.length === end.all && !end.skip,
-    'v272: SKIP on the left of NEXT while lines are still to come (one in, ' + (S[0].all - 1) + ' to come); SKIP brings them all in at once, and leaves CONTINUE alone');
-  info('the fund summary: ' + end.shown.join(' | '));
-  ok(c0.title === 'FUND SUMMARY' && S[0].shown.length === 0 && /^CONTINUE/.test(end.btn) && /^(The gate|The TV)/.test(end.shown[0]) && /^(After wages|In all)/.test(end.shown[end.shown.length - 1])
-     && !end.shown.some(t => /^(At the start of the week|This week|Now in the bank|Shirt sales|Transfers|Building|Anything else)/.test(t)),
-    'v295: THE FUND SUMMARY, the game\'s own money: what the game brought in, the sponsors (v350: no partners), the wages, a line a press, then what it came to, then CONTINUE; no shirts, transfers or bank');
-  ok(iW < 0 || (iW > iG && end.red.includes(end.shown[iW].split(' ')[0]) || end.red.some(t => /^Wages/.test(t))), 'v242: the wages after the gate, in red' + (iW < 0 ? ' (none this week)' : '')); }
+  const a = await press(), b = await press();
+  ok(c0.btn === 'SKIP' && !c0.again && a.title === 'STADIUM SUMMARY' && /^CONTINUE/.test(a.btn) && a.again && a.lit === 'STADIUM' && b.btn === 'SKIP' && !b.again && b.title !== undefined,
+    'v375: THE STADIUM SUMMARY plays with SKIP; SKIP goes to its end (AGAIN, CONTINUE); CONTINUE sets the money going (' + a.steps + ')');
+  c0 = b; }
+{ const e = c0.btn === 'SKIP' ? await press() : c0, L = e.lines, iW = L.findIndex(x => x[0] === 'WAGES');
+  info('the fund summary: ' + L.map(x => x.join(' ')).join(' | '));
+  ok(e.title === 'FUND SUMMARY' && /^CONTINUE/.test(e.btn) && e.again && e.lit === 'FUNDS' && /^(THE GATE|TV)$/.test(L[0][0]) && L.every(x => /^(THE GATE|TV|PRIZE MONEY|SPONSORS|WAGES)$/.test(x[0]) && x[1].includes('$')),
+    'v375: THE FUND SUMMARY, the game\'s own money: a card for what each brought in and the wages, no shirts, transfers or building; its end has AGAIN and CONTINUE');
+  ok(iW < 0 || (iW === L.length - 1 && /^−/.test(L[iW][1])), 'the wages last, out of it' + (iW < 0 ? ' (none this week)' : ' (' + L[iW][1] + ')')); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u);
 if(pressDue){ ok(u.L.length === 1 && u.L[0] === 'pressModal' && !u.of, 'then the press conference, alone, the last of the run (v265: it came before the money)');
   await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(300); u = await ups(); steps.push(u); }

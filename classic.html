@@ -845,59 +845,6 @@
   .mrStats tr.motm td{ background:rgb(255 207 63 / .08); }
   .mrStats tfoot td{ color:var(--dim); } .mrStats tfoot tr:first-child td{ border-top:2px solid var(--well); }   /* (v147: both sides' totals) */
   @media (max-height:400px){ .mrStats{ font-size:11px; } .mrStats td{ padding:1px 4px; } #matchReport .mrBoard .mrScore{ font-size:34px; } }
-  .mnCard{ max-width:380px; gap:6px; } .mnTitle{ font:16px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:2px; color:var(--acc); text-align:center; } .mnSub{ font-size:11px; color:var(--dim); text-align:center; margin-bottom:4px; }
-  .mnRow{ display:flex; justify-content:space-between; align-items:baseline; padding:4px 2px; font-size:13px; color:var(--ink2); opacity:0; transform:translateY(6px); transition:opacity .25s, transform .25s; }
-  .mnRow b{ font:18px 'Roboto Condensed','FTC Dot',sans-serif; font-weight:400; color:var(--ink); } .mnRow.up b{ color:var(--good); } .mnRow.dn b{ color:var(--bad); } .mnRow.tot b{ font-size:24px; }
-  .mnRow.on, .mnParts.on, .mnFans.on, .mnLine.on{ opacity:1; transform:none; }
-  /* (v242) the STADIUM and FUND SUMMARY: a list that scrolls, a line at a time; under a stand's name its fans and price */
-  .mnCard{ max-height:calc(100dvh - 20px); } .mnList{ display:flex; flex-direction:column; gap:2px; overflow-y:auto; min-height:0; flex:1 1 auto; overscroll-behavior:contain; }
-  .mnList > *{ flex:none; } .mnRow span i{ display:block; font-style:normal; font-size:10.5px; color:var(--dim); margin-top:1px; }
-  .mnRow.big b{ font-size:24px; } .mnRow.net{ border-top:2px dashed var(--well); padding-top:6px; margin-top:2px; }
-  /* (v243) THE STADIUM SUMMARY as the ground fills up: the ground from above on the left -- the North Stand (or one side
-     of the bleachers) along the top, the premium seats in a row under it, the West End and the East End either side of
-     the pitch, the South Stand (or the bleachers' other side) along the foot. Each stand is an empty box till its line
-     comes up, then fills from the bottom as full as it was, with just how many came and the percentage. The lines on the
-     right, and under them a running total that's what the gate took at the end. */
-  .mnCard.mnWide{ max-width:720px; } .mnWide .mnTitle{ text-align:left; padding-left:2px; }
-  .mnGround{ display:grid; grid-template-columns:minmax(232px,300px) minmax(0,1fr); gap:14px; min-height:0; flex:1 1 auto; }
-  .mnMapCol{ display:flex; flex-direction:column; gap:6px; min-width:0; }
-  .mnMap{ display:grid; gap:6px; padding:8px; height:196px; box-sizing:border-box; background:var(--well); border-radius:3px;
-    grid-template-columns:34px minmax(0,1fr) 34px; grid-template-rows:24px 16px minmax(0,1fr) 28px; grid-template-areas:". n ." "w p e" "w f e" ". s ."; }
-  .mnMap.noPrem{ grid-template-rows:24px minmax(0,1fr) 28px; grid-template-areas:". n ." "w f e" ". s ."; }
-  .mnMap.noEnds{ grid-template-columns:minmax(0,1fr); grid-template-areas:"n" "p" "f" "s"; }
-  .mnMap.noEnds.noPrem{ grid-template-areas:"n" "f" "s"; }
-  .mnSt{ position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; border-radius:3px; background:#1b2547;
-    box-shadow:inset 0 0 0 1px var(--row); color:var(--ink); font:600 9.5px/1.15 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; transition:box-shadow .25s; }
-  .mnSt.n{ grid-area:n; } .mnSt.s{ grid-area:s; } .mnSt.w{ grid-area:w; } .mnSt.e{ grid-area:e; }
-  .mnPrem{ grid-area:p; display:flex; justify-content:center; gap:6px; min-width:0; } .mnPrem .mnSt{ flex:0 1 66px; font-size:8.5px; letter-spacing:0; }
-  .mnPitch{ grid-area:f; position:relative; border-radius:2px; background:repeating-linear-gradient(90deg,#2f7d3b 0 18px,#358a42 18px 36px); box-shadow:inset 0 0 0 2px rgb(232 245 234 / .6); }
-  .mnPitch::after{ content:''; position:absolute; left:50%; top:4px; bottom:4px; border-left:2px solid rgb(232 245 234 / .6); }
-  .mnSt > i{ position:absolute; left:0; right:0; bottom:0; height:0; background:linear-gradient(180deg,#5cc27a,#2c7448); box-shadow:inset 0 1px 0 #9ef0b2; transition:height .6s ease-out; }
-  .mnSt > span{ position:relative; z-index:1; opacity:0; white-space:nowrap; text-shadow:0 1px 0 var(--ol), 0 0 3px var(--ol); transition:opacity .25s; }
-  .mnSt.on{ box-shadow:inset 0 0 0 1px var(--good); } .mnSt.on > i{ height:var(--f); } .mnSt.on > span{ opacity:1; }
-  .mnFansIn{ flex:none; text-align:center; font-size:11px; color:var(--dim); opacity:0; transition:opacity .25s; } .mnFansIn.on{ opacity:1; } .mnFansIn b{ color:var(--ink); font-weight:600; }
-  .mnSide{ display:flex; flex-direction:column; gap:6px; min-width:0; min-height:0; }
-  .mnWide .mnList{ gap:3px; scrollbar-width:none; } .mnWide .mnList::-webkit-scrollbar{ display:none; }
-  .mnWide .mnRow{ align-items:center; gap:8px; height:24px; padding:0 8px; background:var(--win); border-radius:3px; font-size:11.5px; }
-  .mnWide .mnRow svg{ flex:none; width:14px; height:14px; fill:var(--dim); }
-  .mnWide .mnRow span{ flex:1 1 auto; min-width:0; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mnWide .mnRow em{ font-style:normal; color:var(--dim); white-space:nowrap; } .mnWide .mnRow b{ min-width:62px; text-align:right; font-size:14px; font-weight:600; }
-  .mnSoFar{ flex:none; display:flex; align-items:center; gap:8px; height:32px; padding:0 8px; border-top:1px dashed var(--dim2); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif;
-    letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); }
-  .mnSoFar svg{ flex:none; width:15px; height:15px; fill:var(--dim); } .mnSoFar.on svg{ fill:var(--good); }
-  .mnSoFar b{ margin-left:auto; font:600 18px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:0; color:var(--ink); } .mnSoFar.on b{ font-size:24px; color:var(--good); }
-  .mnSoFar .tg, .mnSoFar.on .sf{ display:none; } .mnSoFar.on .tg{ display:inline; }
-  .mnWide .mnGo{ align-self:flex-end; width:180px; margin-top:2px; }
-  @media (prefers-reduced-motion:reduce){ .mnSt, .mnSt > i, .mnSt > span, .mnFansIn{ transition:none; } }
-  /* (v186) THE GATE: who came, stand by stand */
-  .gtBig{ text-align:center; font-size:12px; color:var(--ink2); padding:2px 0 4px; } .gtBig b{ font:22px 'Roboto Condensed','FTC Dot',sans-serif; font-weight:400; color:var(--ink); }
-  .gtTbl{ display:flex; flex-direction:column; gap:1px; } .gtRow{ display:grid; grid-template-columns:1fr auto 38px 34px 64px; gap:8px; align-items:baseline; font-size:11.5px; color:var(--ink2); padding:2px; }
-  .gtRow i, .gtRow em{ font-style:normal; text-align:right; color:var(--dim); } .gtRow b{ text-align:right; font-weight:400; color:var(--ink); } .gtRow span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mnParts{ font-size:10.5px; color:var(--dim); padding:0 2px 2px; opacity:0; transition:opacity .25s; } .mnFans{ font-size:12px; color:var(--warn); text-align:center; opacity:0; transition:opacity .25s; }
-  .mnLine{ border-top:2px dashed var(--well); margin:2px 0; opacity:0; transition:opacity .25s; }
-  .mnGo{ margin-top:8px; }
-  @media (prefers-reduced-motion:reduce){ .mnRow, .mnParts, .mnFans, .mnLine{ transition:none; } }
-  @media (max-height:430px){ .mnCard{ gap:2px; } .mnRow{ padding:2px 2px; } .mnRow b{ font-size:16px; } .mnRow.tot b{ font-size:20px; } .mnSub{ margin-bottom:0; } .mnGo{ margin-top:4px; padding:10px 0; } }
   .mrLabel{ font-size:10px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-top:4px; }
   .mrSect{ color:var(--dim);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin:14px 0 5px;border-top:1px solid var(--well);padding-top:10px; }
   .mrGoalList{ min-height:22px;color:var(--dim);font-size:13px;line-height:1.7; }
@@ -2393,39 +2340,62 @@
   #matchReport .mrStats tr.motm td{ background:var(--rowOn); } #matchReport .mrStats tr.motm td:first-child{ box-shadow:inset 3px 0 0 var(--acc); }
   #matchReport .mrStats tfoot td{ background:var(--well); color:var(--dim); } #matchReport .mrStats tfoot tr:first-child td{ border-top:0; }
   @media (max-height:400px){ #matchReport .mrStats{ font-size:11px; } #matchReport .mrStats td{ padding:0 4px; } #matchReport .mrBoard .mrScore{ font-size:28px; } }
-  /* (v248) THE FUND SUMMARY AS ITS TEMPLATE: a box from the third column to the tenth, from under the header's line to the
-     foot -- FUND SUMMARY (16, white) at its top, the lines in rows of 24 two apart (the words on the left, the money on the
-     right: what came in green, the wages red), the week's net 6 lower, then what's in the bank (26 high, its figure at 16)
-     with the fans gained or lost after its words, and CONTINUE along the box's foot. The Stadium Summary in the same box,
-     across the page (its ground and its lines as Version 243 drew them), CONTINUE three columns wide at its foot */
-  #moneyModal .mnCard{ position:absolute; top:calc(var(--tplT) + 44px); bottom:var(--tplB); max-width:none; max-height:none; margin:0; padding:4px; box-sizing:border-box;
-    display:flex; flex-direction:column; gap:0; background:var(--boxBg); box-shadow:var(--pxWin); border-radius:var(--rWin); border:0; }
-  #moneyModal .mnCard:not(.mnWide){ left:calc(var(--tplL) + var(--tplC) * 2 + 16px); width:calc(var(--tplC) * 8 + 56px); }
-  #moneyModal .mnCard.mnWide{ left:var(--tplL); right:var(--tplR); width:auto; }
-  #moneyModal .mnCard .mnTitle{ flex:none; height:28px; margin:4px 0 6px; padding:0 12px; text-align:left; font:700 16px/28px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); }
-  #moneyModal .mnCard.mnWide .mnGround{ padding:0 4px; }
-  #moneyModal .mnCard:not(.mnWide) .mnList{ gap:2px; scrollbar-width:none; } #moneyModal .mnCard:not(.mnWide) .mnList::-webkit-scrollbar{ display:none; }
-  #moneyModal .mnCard:not(.mnWide) .mnRow{ height:24px; align-items:center; gap:8px; padding:0 8px; border-radius:var(--rS); background:var(--win); font:600 11px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
-  #moneyModal .mnCard:not(.mnWide) .mnRow span{ min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  #moneyModal .mnCard:not(.mnWide) .mnRow b{ flex:none; font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
-  #moneyModal .mnCard:not(.mnWide) .mnRow.up b{ color:var(--good); } #moneyModal .mnCard:not(.mnWide) .mnRow.dn b{ color:var(--bad); }
-  #moneyModal .mnCard:not(.mnWide) .mnRow.net{ margin-top:6px; padding-top:0; border-top:0; }
-  #moneyModal .mnCard:not(.mnWide) .mnRow.tot{ height:26px; } #moneyModal .mnCard:not(.mnWide) .mnRow.tot b{ font-size:16px; color:var(--ink); }
-  #moneyModal .mnCard:not(.mnWide) .mnRow.tot.up b{ color:var(--good); } #moneyModal .mnCard:not(.mnWide) .mnRow.tot.dn b{ color:var(--bad); }   /* (v295: what the game came to, green or red) */
-  #moneyModal .mnRow .mnAud{ display:inline; margin:0; font:inherit; color:inherit; }   /* (v350: the game's TV audience, after THE TV) */
-  #moneyModal .mnRow .mnFans{ display:inline; opacity:1; margin:0; font:inherit; color:inherit; text-align:left; transition:none; }
-  #moneyModal .mnGo{ flex:none; height:36px; min-height:36px; margin:auto 0 0; padding:0 8px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12px; letter-spacing:.06em; }
-  #moneyModal .mnCard:not(.mnWide) .mnGo{ width:100%; margin-top:8px; }
-  #moneyModal .mnCard:not(.mnWide) .mnList{ flex:0 1 auto; } #moneyModal .mnCard:not(.mnWide) .mnGo{ margin-top:auto; }
-  #moneyModal .mnCard.mnWide .mnGo{ align-self:flex-end; width:calc(var(--tplC) * 3 + 16px); margin-top:6px; }
-  #moneyModal .mnGo .hic{ width:16px; height:16px; }
-  /* (v272) SKIP and NEXT side by side along the foot, SKIP on the left; with every line in, CONTINUE alone: across the
-     narrow card, three columns at the wide one's right */
-  #moneyModal .mnFoot{ flex:none; display:flex; justify-content:flex-end; gap:8px; margin-top:auto; padding-top:8px; }
-  #moneyModal .mnFoot .mnGo, #moneyModal .mnFoot .mnSkip{ margin:0; padding:0 8px; box-sizing:border-box; }
-  #moneyModal .mnCard:not(.mnWide) .mnFoot > *{ flex:1 1 0; width:auto; min-width:0; }
-  #moneyModal .mnCard.mnWide .mnFoot{ padding-top:6px; } #moneyModal .mnCard.mnWide .mnFoot > *{ flex:none; width:calc(var(--tplC) * 3 + 16px); align-self:auto; }
-  #moneyModal .mnSkip{ font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; } #moneyModal .mnSkip[hidden]{ display:none; }
+  /* (v375) AFTER THE MATCH: the STADIUM SUMMARY (a home game) and the FUND SUMMARY as one moving page under the hub's top
+     bar, as wide as the bar: the title, the result and the steps; under them the ground from above, every stand it could
+     ever have (yours lit, a square of seats in the colour of who sat in it), beside who came and what the gate took; then,
+     sliding in over it, the game's money a card a line, each paid into (the wages out of) the budget under them, its last
+     weeks as bars. Over both: the tickets, the notes, the gate's total on its way across. The buttons stand still at the
+     foot: SKIP while it plays, then AGAIN and CONTINUE. (v242 to v374: two boxes of lines, a line a press) */
+  #moneyModal{ --mnTop:calc(max(8px, env(safe-area-inset-top)) + 40px); padding:0; overflow:hidden; background:linear-gradient(180deg, transparent 0 var(--mnTop), var(--bg) var(--mnTop)); }
+  #careerHub.mnUp .chMenuBtn{ opacity:.45; }
+  #moneyModal .mnCard{ position:absolute; top:calc(var(--mnTop) + 2px); bottom:var(--tplB); left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); width:auto; max-width:1040px; max-height:none; margin:0 auto; padding:0;
+    display:flex; flex-direction:column; gap:8px; overflow:visible; background:none; box-shadow:none; border:0; border-radius:0; color:var(--ink); font-family:'Roboto Condensed','FTC Dot',sans-serif; }
+  .amHead{ flex:none; display:flex; align-items:center; gap:12px; height:28px; padding:0 2px; min-width:0; }
+  .amHead .mnTitle{ flex:none; font:700 21px/28px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.09em; color:var(--ink); text-shadow:2px 2px 0 var(--ol); white-space:nowrap; }
+  .amRes{ flex:0 1 auto; min-width:0; display:flex; align-items:center; gap:7px; height:24px; padding:0 9px; border-radius:var(--rS); background:var(--well); font-size:12px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; overflow:hidden; }
+  .amRes b{ flex:none; } .amRes .sc{ font-size:14px; } .amRes span{ min-width:0; overflow:hidden; text-overflow:ellipsis; } .amRes i{ display:none; font-style:normal; }
+  .amHead.codes .amRes i{ display:block; } .amHead.codes .amRes span{ display:none; } .amHead.noSteps .amSteps{ display:none; }
+  #moneyModal [data-dir='1']::before, #moneyModal [data-dir='-1']::before{ content:''; display:inline-block; width:.62em; height:.56em; margin-right:.28em; background:currentColor; clip-path:polygon(50% 0,100% 100%,0 100%); } #moneyModal [data-dir='-1']::before{ clip-path:polygon(0 0,100% 0,50% 100%); }
+  .amSteps{ flex:none; margin-left:auto; display:flex; align-items:center; gap:7px; font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--dim2); white-space:nowrap; }
+  .amSteps i{ font-style:normal; color:#4a5f9c; } .amSteps b.on{ color:var(--acc); }
+  .amStage{ flex:1 1 auto; min-height:0; position:relative; }
+  .amPg{ position:absolute; inset:0; display:flex; gap:10px; will-change:transform; } .amPg.off{ visibility:hidden; }
+  .amGr, .amRows, .amGate, .amCards, .amBank, .amOver{ contain:layout style; }   /* (a frame's changes stay where they are) */
+  .amBox{ min-width:0; min-height:0; box-sizing:border-box; border-radius:var(--rWin); background:var(--win); box-shadow:var(--pxWin); }
+  .amGr{ flex:1 1 0; padding:11px 12px; display:flex; align-items:center; justify-content:center; } .amGr svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .amGr text{ font-family:'Roboto Condensed','FTC Dot',sans-serif; font-weight:700; text-anchor:middle; paint-order:stroke; stroke-linejoin:round; }
+  .amWho{ flex:0 0 clamp(250px,38%,360px); padding:11px 12px 12px; display:flex; flex-direction:column; gap:6px; }
+  .amWhoT{ flex:none; display:flex; align-items:baseline; height:14px; font-size:11px; line-height:14px; white-space:nowrap; } .amWhoT b:first-child{ letter-spacing:.08em; color:var(--acc); } .amWhoT b:last-child{ margin-left:auto; }
+  .amRows{ flex:none; display:flex; flex-direction:column; gap:3px; }
+  .amRow{ display:grid; grid-template-columns:12px minmax(0,1fr) auto 52px; align-items:center; gap:8px; height:23px; min-height:0; margin:0; padding:0 8px; border:0; border-radius:5px; background:var(--well); color:var(--ink); font:400 13px/1 'Roboto Condensed','FTC Dot',sans-serif; text-align:left; cursor:pointer; }
+  .amRow.on{ background:var(--rowOn); }
+  .amRow i{ width:12px; height:12px; border-radius:2px; } .amRow span{ color:#d2dbf2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .amRow b{ font-size:16px; font-variant-numeric:tabular-nums; } .amRow em{ font:700 11px/1 'Roboto Condensed','FTC Dot',sans-serif; text-align:right; white-space:nowrap; }
+  .amGate{ flex:none; display:flex; align-items:center; gap:9px; height:50px; box-sizing:border-box; padding:0 10px; border-radius:6px; background:var(--well); overflow:hidden; }
+  .amGate .hic{ width:26px; height:26px; color:var(--good); }
+  .amGate div{ min-width:0; flex:0 1 auto; line-height:1.15; } .amGate small{ display:block; font-size:11px; font-weight:700; letter-spacing:.06em; color:var(--dim); white-space:nowrap; } .amGate span{ display:block; font-size:12px; color:#d2dbf2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .amGate div:last-child{ flex:none; margin-left:auto; text-align:right; line-height:1.05; } .amGate b{ display:block; font-size:26px; color:var(--good); font-variant-numeric:tabular-nums; white-space:nowrap; } .amFirst .amGate em{ display:none; } .amGate em{ display:block; height:12px; font:700 11px/12px 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; }
+  @media (min-height:351px){ .amWho.low{ gap:4px; } .amWho.low .amRow{ height:21px; } .amWho.low .amGate{ height:46px; } }   /* (room for the two red ones under the gate) */
+  .amSad{ flex:none; display:flex; gap:6px; opacity:0; } .amSad span{ flex:1 1 0; min-width:0; padding:3px 9px 4px; border-radius:6px; background:#4a1f2a; line-height:1.1; } .amSad b{ display:block; font-size:18px; color:#ff8d80; font-variant-numeric:tabular-nums; white-space:nowrap; } .amSad small{ display:block; font-size:10px; line-height:11px; letter-spacing:.4px; color:#e6b8b8; white-space:nowrap; }
+  .amFund{ flex:1 1 0; padding:13px 16px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+  .amCards{ flex:none; display:flex; gap:9px; }
+  .amCard{ flex:1 1 0; min-width:0; box-sizing:border-box; height:80px; padding:8px 11px 0; border-radius:7px; background:var(--well); opacity:.34; }
+  .amCard small{ display:block; font:700 12px/16px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; color:#d2dbf2; white-space:nowrap; } .amCard b{ display:block; height:30px; font-size:27px; line-height:30px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .amCard span{ display:block; font-size:12px; line-height:16px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .amBank{ flex:none; box-sizing:border-box; height:104px; padding:0 16px 0 14px; border-radius:8px; background:var(--well); box-shadow:inset 0 0 0 2px var(--row); display:flex; align-items:center; gap:12px; overflow:hidden; }
+  .amCoin{ flex:none; width:46px; height:46px; border-radius:23px; background:var(--warn); color:#2a1200; display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 2px var(--ol), inset 0 -5px 0 rgb(0 0 0 / .2); } .amCoin .hic{ width:32px; height:32px; }
+  .amNow{ flex:none; line-height:1; } .amNow small{ display:block; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--acc); } .amNow b{ display:block; margin-top:5px; font-size:40px; letter-spacing:-.3px; font-variant-numeric:tabular-nums; white-space:nowrap; transform-origin:left center; }
+  .amBars{ flex:none; display:block; margin-left:auto; } .amBars text{ font:700 10px 'Roboto Condensed','FTC Dot',sans-serif; text-anchor:middle; }
+  .amTag{ flex:none; width:150px; text-align:right; line-height:1; transform-origin:right center; } .amTag b{ display:block; height:28px; font-size:28px; white-space:nowrap; font-variant-numeric:tabular-nums; } .amTag small{ display:block; margin-top:5px; height:12px; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--dim); white-space:nowrap; }
+  .amAfter{ flex:none; display:flex; align-items:center; gap:14px; height:36px; opacity:0; font-size:14px; font-weight:700; white-space:nowrap; }
+  .amLoy{ display:flex; align-items:center; gap:6px; } .amLoy .hic{ width:18px; height:18px; color:#ff6d5e; } .amLoy em{ font-style:normal; font-size:12px; }
+  .amFoot{ position:absolute; right:12px; bottom:12px; z-index:2; display:flex; gap:9px; } #moneyModal .amFoot .tplBtn{ font-size:13px; font-weight:700; letter-spacing:.08em; }
+  .amFoot [data-mn="go"]{ width:150px; } .amFoot [data-mn="again"]{ width:84px; } .amFoot [hidden]{ display:none; }
+  .amOver{ position:absolute; left:0; top:0; width:1px; height:1px; overflow:visible; pointer-events:none; z-index:3; }
+  .amFly{ position:absolute; left:0; top:0; z-index:3; font-size:28px; line-height:28px; color:var(--good); text-shadow:2px 2px 0 var(--ol), -1px -1px 0 var(--ol); white-space:nowrap; pointer-events:none; }
+  @media (max-width:720px){ .amWho{ padding:10px 10px 10px; } .amFoot{ right:10px; bottom:10px; } .amFoot [data-mn="go"]{ width:136px; } .amRow{ grid-template-columns:12px minmax(0,1fr) auto 46px; gap:6px; padding:0 7px; } .amGate{ padding:0 8px; gap:7px; } .amGate .hic{ width:20px; height:20px; }
+    .amFund{ padding:11px 12px 10px; } .amCard{ padding:8px 9px 0; } .amBank{ padding:0 12px 0 10px; gap:10px; } .amCoin{ width:38px; height:38px; } .amCoin .hic{ width:26px; height:26px; } .amTag{ width:112px; } .amTag b{ font-size:21px; height:22px; } }
+  @media (max-height:370px){ #moneyModal{ --mnTop:calc(max(4px, env(safe-area-inset-top)) + 32px); } #moneyModal .mnCard{ gap:6px; } .amHead{ height:24px; } .amHead .mnTitle{ font-size:18px; line-height:24px; } .amRes{ height:20px; } .amRow{ height:21px; } .amGate{ height:47px; } }
+  @media (max-height:350px){ .amGr{ padding:8px; } .amWho{ padding-top:7px; gap:5px; } .amRow{ height:20px; } .amRows{ gap:2px; } .amGate{ height:42px; } .amGate b{ font-size:22px; } .amSad b{ font-size:15px; } .amFund{ padding-top:9px; } .amCard{ height:74px; padding-top:5px; } .amBank{ height:92px; } #moneyModal .amFoot .tplBtn{ height:32px; min-height:32px; } .amAfter{ height:32px; } }
   /* (v248) THE PAPERS AS THEIR TEMPLATE, over the hub darkened: the cutting on top from the third column (4 in) nine
      columns wide less 12, 60 down to 54 over the foot, tilted 0.6 degrees, its foot torn, pinned at the middle of its top;
      the next three under it, each 20 further right and 16 higher, only their stamps showing; the sticky note 96 x 80 at the
@@ -25596,7 +25566,17 @@
   // stand, and what they paid. That's kept (d.lastGate) and is what the stadium's screens show: the last home game's
   // crowd, not the next one's. d.lastAway: your share of the last gate away.
   function gateNote(d,fh,mine){ d.lastGate={s:d.season, w:d.week||0, opp:mine.opp, comp:mine.competition||'league', derby:!!mine.derby, att:fh.attendance, cap:fh.capacity, gate:fh.homeGate,
-    seats:fh.seats.map(x=>({id:x.id, n:x.n, cap:x.cap, att:x.att, price:x.price, prem:x.prem?1:0}))}; laGateLog(d,mine); }   // (v353: and the home games' log, the best crowd)
+    seats:fh.seats.map(x=>({id:x.id, n:x.n, cap:x.cap, att:x.att, price:x.price, prem:x.prem?1:0}))}; d.lastGate.who=gateWho(d,d.lastGate,mine); laGateLog(d,mine); }   // (v353: and the home games' log, the best crowd)
+  // WHO CAME (v375): the crowd, told apart -- how big it is and what it pays are as they were. Theirs: from the covered
+  // stands the away sections' (300 seats each, sold as they are); before them about 3% of the other club's fans come along
+  // (6% for a cup tie, a playoff or a derby), never more than a fifth of the ground, nor 15% of who came (a fifth for the big games). Neutrals: 8% of the
+  // rest and more the wider the club's known (its global presence, and a little of the other club's), up to a quarter -- the
+  // most price sensitive of all: a few more under the going rate, far fewer over it. The rest are yours. -> {y, n, t}
+  function gateWho(d,G,mine){ const att=Math.round(G.att||0), aw=(G.seats||[]).filter(x=>x.id==='away').reduce((a,x)=>a+x.att,0), c=(d.world&&d.world.clubs[mine.opp])||null, big=!!mine.derby||(mine.competition&&mine.competition!=='league'), T=c?(c.euro?4:c.tier||1):1;
+    const t=aw?Math.min(att,Math.round(aw)):Math.round(Math.min(c?aiFans(T,mgStrength(d,mine.opp))*(big?0.06:0.03):0,(G.cap||0)*0.2,att*(big?0.2:0.15)));
+    const H=(G.seats||[]).filter(x=>!x.prem&&x.id!=='away'), hc=H.reduce((a,x)=>a+x.cap,0)||1, r=H.reduce((a,x)=>a+x.cap*x.price/Math.max(1,seatFair(d,x.id)),0)/hc||1;   // (the price against the going rate, by the seats)
+    const n=Math.round((att-t)*Math.min(0.25,clamp(0.08+0.25*presOf(d)/100+0.08*presOfClub(d,mine.opp)/100,0.08,0.25)*(r<=1?Math.min(1.3,1/Math.max(0.5,r)):Math.pow(r,-4))));
+    return {y:att-t-n, n, t}; }
   const lastSeat=(d,id)=>{ const G=d.lastGate; return (G&&G.seats&&G.seats.find(x=>x.id===id))||null; };
   // how full the stand the match shows was (the North Stand, or the bleachers): the game given, else the last home game
   function standFill(d,m){ const st=m?computeFinance(d,m).seats:((d.lastGate&&d.lastGate.seats)||[]), x=st.find(q=>q.id==='N')||st.find(q=>q.id==='B'); return x&&x.cap?clamp(x.att/x.cap,0,1):0; }
@@ -27313,6 +27293,8 @@
       MGUI.money={label:rep.g.label+' · '+(rep.mine.home?'vs ':'@ ')+mgNameOf(d,rep.mine.opp), home:rep.mine.home, from:Math.round(rep.budBefore), inc:Math.round(wk.income+(wk.prize||0)),
         gate:wk.gate, tv:wk.tv, pool:Math.max(0,pool), prize:wk.prize||0, wages:Math.round(wk.wages||0),
         tvAll:Math.round(wk.tv), aud:wk.aud||0, sponsors:Math.round(wk.sp!=null?wk.sp:wk.cup?0:wk.f.commercialWk), to:Math.round(rep.budAfter), fans:rep.loyDelta, fansNow:loyOf(d),   // (v295: tvAll, partners and sponsors, the game's own money, for the FUND SUMMARY) 
+        res:{word:mgResultWord(rep.mine),col:mgResultCol(rep.mine),you:rep.mine.you,them:rep.mine.them,win:!!rep.mine.win,draw:!!rep.mine.draw,pens:!!rep.mine.pens,opp:rep.mine.opp},   // (v375: the game, for the page's head)
+        spB:(x=>x&&x.opp===rep.mine.opp&&x.s===(d.season||1)&&x.home===!!rep.mine.home?x.bonus:0)((d.spLog||[])[0]),   // (v375: what of the sponsors' was a bonus)
         crowd:rep.mine.home&&d.lastGate?d.lastGate:null}; }   // (v186: THE GATE first, after a home game)
     mgSave(d);
     document.getElementById('stageWrap').classList.add('menuMode');
@@ -27393,59 +27375,171 @@
     const pg=k=>{ el.querySelectorAll('.mrPage').forEach(x=>{ x.style.display=x.dataset.mrp===String(k)?'':'none'; }); fitNow(); };   // (v147: measured as it shows -- a page shown by its style wasn't, and on a short screen the table ran off its foot)
     document.getElementById('mrNextBtn').onclick=()=>pg(1);
     document.getElementById('mrContinueBtn').onclick=()=>{ el.style.display='none'; renderHub(); }; }
-  // BACK AT THE CLUB AFTER A MATCH YOU PLAYED (v242), straight after the report (v265; v242-v264 after the press): the STADIUM SUMMARY after a home game --
-  // who came, then what each part of the ground took, its fans and its price, the cheapest seats first and the VIP seats
-  // last, then the gate in all (v243: beside the ground from above, each stand filling as its line comes up) -- and then the FUND SUMMARY: what the
-  // game itself brought in (the gate, the TV, a cup tie's prize), the partners and sponsors, the wages out in red, and
-  // what it came to after them (v295; v242-v294 the whole week's books, the shirts, transfers and building too, from the
-  // bank as the week began to the bank now). Each starts with its title alone; NEXT brings up the next line, and with the last one up it reads
-  // CONTINUE. A long one scrolls. (v106-v241: THE GATE and THE MONEY, every line at once.)
+  // AFTER THE MATCH, back at the club (v375), straight after the report: the STADIUM SUMMARY after a home game, then the
+  // FUND SUMMARY, one moving page under the hub's top bar. The ground from above with every stand it could ever have, seat
+  // by seat (a square about a hundredth or two of a stand): the ones you've built are lit and fill up in the colour of who
+  // sat there -- yours, the neutrals, theirs (gateWho) -- the others stand empty behind them with their names. Beside it who
+  // came, each against the last home game, and the tickets flying into what the gate took. Then the gate's total crosses
+  // over to the first of the money's cards; each card pays into the budget, the wages come out of it, and the number (and
+  // the top bar's) counts as the notes land, beside the last weeks' budgets as bars. Nothing about what it could buy next.
+  // SKIP goes to the end of what's playing, AGAIN plays it over, CONTINUE goes on. With reduced motion each is simply up.
+  // (v106-v241: THE GATE and THE MONEY, every line at once; v242-v374: a line a press)
+  const AM_C=11.1, AM_X=[7,7+5*AM_C+8,7+35*AM_C+16], AM_Y=[1,1+5*AM_C+8,1+17*AM_C+16], AM_NM={N:'NORTH',S:'SOUTH',E:'EAST',W:'WEST'};   // (a square's pitch, and where the three columns and rows of the ground begin)
+  const AM_SP={NW:[0,0,5,5], N:[1,0,30,5], NE:[2,0,5,5], W:[0,1,5,12], E:[2,1,5,12], SW:[0,2,5,5], S:[1,2,30,5], SE:[2,2,5,5]};   // (each stand: its column and row, its squares across and down)
+  const AM_INK={y:'#2fb06f',n:'#b58bea',t:'#6fc3ef'}, AM_HOT={y:'#c9ffdf',n:'#f0e2ff',t:'#e2f6ff'}, AM_UP='#7fe08c', AM_DN='#ff6d5e', AM_DN2='#ff8d80';
+  const am01=x=>x<0?0:x>1?1:x, amOut=x=>1-Math.pow(1-am01(x),3), amIn=x=>am01(x)*am01(x), amMix=(a,b,k)=>a+(b-a)*k, amRnd=i=>{ const v=Math.sin((i+1)*91.7)*43758.5453; return v-Math.floor(v); };
+  const amN=v=>Math.round(v).toLocaleString(), amUsd=v=>(v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString(), amSg=v=>Math.round(v)?(v<0?'−':'+')+'$'+Math.abs(Math.round(v)).toLocaleString():'$0';
+  const amBig=v=>v>=1e6?(+(v/1e6).toFixed(1))+'M':v.toLocaleString();
+  const amCells=k=>{ const [c,r,w,h]=AM_SP[k], o=[]; for(let j=0;j<h;j++) for(let i=0;i<w;i++) o.push([AM_X[c]+i*AM_C,AM_Y[r]+j*AM_C]); return o; }, amBox=k=>{ const [c,r,w,h]=AM_SP[k]; return [AM_X[c]-4,AM_Y[r]-4,w*AM_C+6,h*AM_C+6]; };
+  // the seats of the stands that are built, each [x, y, whose (y, n, t, e), when it's taken 0..1, when he leaves (0: he stays), its stand, how far round the ground]
+  function amSeats(d,G,left){ const S=stadOf(d), by=gateBy(d,G), W=G.who, st=[], seats=[]; let z=(hashStr('crowd|'+G.s+'|'+G.w+'|'+G.opp+'|'+G.att)%2147483646)+1; const R=()=>(z=z*16807%2147483647)/2147483647;
+    const cn=CORNERS.filter(k=>cornerHas(S,k)), cT=cn.reduce((a,k)=>a+gSeats(S,k),0)||1;
+    for(const k of G_SPOTS){ const c=CN_NAME[k], b=by[c?'C':k]; if(!b||!b[1]||(c&&!cn.includes(k))) continue; const q=c?gSeats(S,k)/cT:1; st.push({k, cap:b[1]*q, a:Math.min(b[0],b[1])*q}); }
+    if(!st.length) return {stands:st,seats};
+    const A=st.filter(s=>awaySecOf(S).includes(s.k)), end=A.length?A:[st.find(s=>s.k==='S')||st.find(s=>s.k==='N')||st[0]], capA=st.reduce((a,s)=>a+s.cap,0);
+    for(const s of st) s.t=end.includes(s)?Math.min(W.t/end.length,s.a):0;   // (theirs all in one end, or the away sections)
+    const rest=st.reduce((a,s)=>a+s.a-s.t,0)||1; for(const s of st) s.n=W.n*(s.a-s.t)/rest;
+    st.forEach((s,si)=>{ const C=amCells(s.k), m=C.length, q=v=>Math.round(v/s.cap*m), side=s.k==='E'||s.k==='W', ax=C.map(c=>side?c[1]:c[0]), lo=Math.min(...ax), hi=Math.max(...ax), mid=(lo+hi)/2, half=(hi-lo)/2, kind=Array(m).fill(null);
+      const full=Math.min(m,s.a>0?Math.max(1,q(s.a)):0), kt=s.t>0?clamp(q(s.t),1,full):0, kn=Math.min(full-kt,q(s.n)), dir=s.k==='N'&&A.length?-1:1;   // (their block: the south's right-hand end; the north's left)
+      C.map((c,i)=>i).sort((a,b)=>dir*(C[b][0]-C[a][0])||C[a][1]-C[b][1]).slice(0,kt).forEach(i=>{ kind[i]='t'; });
+      const free=C.map((c,i)=>i).filter(i=>!kind[i]).map(i=>[i,Math.pow(Math.abs(ax[i]-mid)/half,1.3)+R()*1.2]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); free.splice(0,m-full).forEach(i=>{ kind[i]='e'; });   // (the empty ones mostly at the ends)
+      for(let i=free.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [free[i],free[j]]=[free[j],free[i]]; } free.forEach((i,n)=>{ kind[i]=n<kn?'n':'y'; });
+      C.forEach(([x,y],i)=>{ const k=kind[i], a=C[i][0], w=k==='y'?.55*Math.abs(ax[i]-mid)/half+.33*R()+.03*si:k==='t'?(dir>0?hi-a:a-lo)/((hi-lo)*.4)*.8+.2*R():R();
+        seats.push([x,y,k,Math.min(.999,w),k==='y'&&R()<left?.01+R()*.98:0,si,((Math.atan2((y-131)*1.75,x-237)+Math.PI*.82)/(2*Math.PI)+1)%1]); }); });
+    return {stands:st,seats}; }
+  // the ground itself: every stand's box, the empty places drawn faint with their names, the pitch and its words
+  function amGround(P){ const f=n=>(+n).toFixed(1), on=k=>P.stands.some(s=>s.k===k), T=(x,y,n,s,w,c,t,x2)=>'<text x="'+f(x)+'" y="'+f(y)+'" data-f="'+n+'" font-size="'+n+'" stroke="'+s+'" stroke-width="'+w+'" fill="'+c+'"'+(x2||'')+'>'+t+'</text>', G='#14361b'; let o='';
+    for(const k of G_SPOTS){ const [x,y,w,h]=amBox(k), b=on(k); o+='<rect class="amSt'+(b?' on':'')+'" data-st="'+k+'" x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" rx="5" fill="'+(b?'#0f1730':'#1c2749')+'"/>';
+      if(!b){ o+='<path d="'+amCells(k).map(c=>'M'+f(c[0])+' '+f(c[1])+'h9v9h-9z').join('')+'" fill="none" stroke="#465a96" stroke-width="1" opacity=".8"/>'; if(AM_NM[k]) o+=T(x+w/2,y+h/2+4.5,k==='N'||k==='S'?13:12,'#1c2749',7,'#a3b3d8',AM_NM[k],' letter-spacing="1"'); } }
+    const x=AM_X[1]-3, y=AM_Y[1]-3, w=30*AM_C+4, h=12*AM_C+4; o+='<g data-a="seats"></g><rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="#378a42"/>';
+    for(let i=1;i<10;i+=2) o+='<rect x="'+f(x+i*w/10)+'" y="'+f(y)+'" width="'+f(w/10)+'" height="'+f(h)+'" fill="#3f9a4a"/>';
+    o+='<g fill="none" stroke="#cfe8d4" stroke-width="1.6" opacity=".55"><rect x="'+f(x+2)+'" y="'+f(y+2)+'" width="'+f(w-4)+'" height="'+f(h-4)+'"/><path d="M'+f(x+w/2)+' '+f(y+2)+'v'+f(h-4)+'M'+f(x+2)+' '+f(y+h/2-38)+'h37v76.8h-37M'+f(x+w-2)+' '+f(y+h/2-38)+'h-37v76.8h37"/><circle cx="'+f(x+w/2)+'" cy="'+f(y+h/2)+'" r="41"/></g>';
+    o+=T(237,133,48,G,5,'#fff','',' data-a="pct"')+T(237,152,14,G,5,'#ffd84a','',' data-a="word" letter-spacing="1.2"')+T(237,169,13,G,5,'#f4f7ff','',' data-a="of" letter-spacing=".4"');
+    for(const s of P.stands){ const k=s.k, v='<tspan data-pc="'+k+'"></tspan>'; if(!AM_NM[k]) continue;   // (each of yours says how full it is, on the grass in front of it; with one, the whole ground's says it)
+      if(k==='N'||k==='S') o+=T(237,k==='N'?y+17:y+h-8,13,G,4,'#e9f5ec',AM_NM[k]+(P.stands.length>1?' '+v:''),' letter-spacing=".5"');
+      else { const cx=k==='W'?x+28:x+w-28; o+=T(cx,129,12,G,4,'#e9f5ec',AM_NM[k],' letter-spacing=".5"')+T(cx,145,14,G,4,'#fff',v); } }
+    return o+'<rect x="-14" y="-14" width="502" height="290" rx="6" fill="#060912" opacity="0" data-a="dark"/>'
+      +(P.best?'<g data-a="stamp" opacity="0"><rect x="-62" y="-25" width="124" height="50" rx="5" fill="#ffd84a" stroke="#0b0f1e" stroke-width="3"/><rect x="-57" y="-20" width="114" height="40" rx="3" fill="none" stroke="#2a1200" stroke-width="1.5"/><text y="-1" font-size="17" fill="#2a1200" stroke="none">BEST CROWD</text><text y="14" font-size="12" letter-spacing="1" fill="#2a1200" stroke="none">THIS SEASON</text></g><g data-a="conf"></g>':''); }
+  // the money's cards: what the game brought in, a card each, and the week's wages; anything else in the bank since, so they add up to it
+  function amLines(d,M){ const L=[], put=(k,n,s,v)=>{ v=Math.round(v||0); L.push({k,n,s,v}); }, G=M.crowd, res=M.res||{}, S=stadOf(d), deals=[...(S.ads||[]),...Object.values(S.deals||{})];
+    const pr=G?G.seats.filter(x=>x.att>0).map(x=>x.price):[], lo=Math.min(...pr), hi=Math.max(...pr);
+    if(Math.round(M.gate||0)) put('gate','THE GATE',G?(lo===hi?amN(G.att)+' at $'+lo:amN(G.att)+' tickets'):'your share',M.gate);
+    const tv=M.tvAll??M.tv; if(Math.round(tv||0)) put('tv','TV',M.aud?amBig(M.aud)+' watched':'',tv);
+    if(Math.round(M.prize||0)) put('prizes','PRIZE MONEY',res.word?'':'the cup',M.prize);
+    if(Math.round(M.sponsors||0)||(deals.length&&M.wages)){ const b=M.spB, w=deals.every(x=>!x.t||['steady','target','reach','run'].includes(x.t.k)), won=res.win&&!res.pens;   // (a bonus for the win, when every deal goes by it; else a bonus)
+      put('sponsors','SPONSORS',b==null?'':b>0?'$'+amN(b)+(w&&won?' for the win':w&&res.draw?' for the draw':' in bonuses'):won?'no bonus':'no win, no bonus',M.sponsors); }
+    if(Math.round(M.wages||0)) put('wages','WAGES',(d.roster||[]).length+' men, the week',-M.wages);
+    const to=Math.round(M.to), sum=L.reduce((a,l)=>a+l.v,0), off=to-Math.round(M.from)-sum; if(Math.abs(off)>L.length+1) put('other','OTHER','',off);
+    return {L, from:to-L.reduce((a,l)=>a+l.v,0), to}; }
+  // the weeks before on the bars: the last five budgets as each week (or cup game) closed, and what this one's called
+  function amHist(d,M,from){ const X=d.ledger||[], now=X[0]||{}, md=Math.min(d.md||0,MG_MD), po=/^Playoff/.test(M.label||'')?/final$/.test(M.label)&&!/semi/.test(M.label)?2:1:0;
+    const lab=e=>{ if(e.cup) return 'CUP'; if(e.season!==now.season) return 'S'+e.season; const k=(now.week||0)-(e.week||0); if(po) return k<po?'PO':'WK '+(MG_MD-(k-po)); return 'WK '+(md-k); };
+    const P=X.slice(1,6).reverse().map(e=>[e.budget||0,lab(e)]); return {H:P.length?P:[[from,'BEFORE']], now:X.length?lab(now):'NOW'}; }
+  let AFT=null;   // (the page as it plays)
   function moneyShow(d){ const M=MGUI.money, el=document.getElementById('moneyModal'); if(!M||!el) return;
     if(el.classList.contains('on')||mgUpElse('moneyModal')) return;   // (v148: one at a time; v265: before the press, which waits for it)
-    MGUI.money=null; const card=el.querySelector('.mnCard'), lines=[], fmt=v=>(v<0?'−':'+')+money(Math.abs(v));
-    const row=(cls,l,v,sub)=>'<div class="mnRow mnStep '+cls+'"><span>'+l+(sub?'<i>'+sub+'</i>':'')+'</span><b>'+v+'</b></div>';
-    let title, done, body=null;
-    if(M.crowd&&!M.gateDone){ const G=M.crowd, pc=(a,c)=>c?Math.round(a/c*100):0, n=v=>Math.round(v).toLocaleString(); title='STADIUM SUMMARY';
-      // (v243) the ground from above, each stand an empty box till its line comes up: the bleachers (one down each side)
-      // along the top and the foot, or the North and South Stands; the ends either side of the pitch; the premium seats in
-      // a row between the North Stand and the pitch. A stand shows just how many came and how full it was.
-      const by=id=>G.seats.find(x=>x.id===id), B=by('B'), prem=G.seats.filter(x=>x.prem), ends=!!(by('E')||by('W'));
-      const box=(x,pos,txt)=>'<div class="mnSt '+pos+'" data-st="'+x.id+'" style="--f:'+Math.min(100,pc(x.att,x.cap))+'%"><i></i>'+(txt?'<span>'+n(x.att)+(pos==='w'||pos==='e'?'<br>':' · ')+pc(x.att,x.cap)+'%</span>':'')+'</div>';
-      const side=(pos,id,txt)=>{ const x=B||by(id); return x?box(x,pos,txt):''; };
-      const map='<div class="mnMap'+(ends?'':' noEnds')+(prem.length?'':' noPrem')+'">'+side('n','N',true)+(prem.length?'<div class="mnPrem">'+prem.map(x=>box(x,'p',true)).join('')+'</div>':'')
-        +(ends?side('w','W',true):'')+'<div class="mnPitch"></div>'+(ends?side('e','E',true):'')+side('s','S',!B)+'</div>';
-      const IC={seats:'<path d="M6 3h12a2 2 0 0 1 2 2v6H4V5a2 2 0 0 1 2-2z"/><rect x="2.5" y="12" width="19" height="4" rx="1"/><rect x="5" y="16" width="2.5" height="5.5"/><rect x="16.5" y="16" width="2.5" height="5.5"/>',
-        vip:'<path d="M3 17.5L2 7l5.5 4.5L12 3.5l4.5 8L22 7l-1 10.5z"/><rect x="3" y="19" width="18" height="2.8" rx="1"/>', ticket:'<path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z"/>'};
-      const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
-      const rows=G.seats.slice().sort((a,b)=>a.price-b.price).map(x=>'<div class="mnRow mnStep" data-seat="'+x.id+'" data-v="'+Math.round(x.att*x.price)+'">'+ic(x.prem?'vip':'seats')+'<span>'+mgEsc(x.n)+'</span><em>'+n(x.att)+' × $'+x.price+'</em><b>'+money(x.att*x.price)+'</b></div>').join('');
-      body='<div class="mnGround"><div class="mnMapCol">'+map+'<div class="mnFansIn mnStep"><b>'+n(G.att)+'</b> in · '+(G.att>=G.cap?'full':pc(G.att,G.cap)+'% full')+(G.derby?' · the derby':'')+'</div></div>'
-        +'<div class="mnSide"><div class="mnList">'+rows+'</div><div class="mnSoFar mnStep" data-tot="'+Math.round(G.gate)+'">'+ic('ticket')+'<span class="sf">So far</span><span class="tg">Taken at the gate</span><b>'+money(0)+'</b></div></div></div>';
-      done=()=>{ M.gateDone=true; MGUI.money=M; el.classList.remove('on'); moneyShow(d); }; }
-    else { title='FUND SUMMARY';
-      // (v295) THE GAME'S OWN MONEY, as your note has it: the gate, the TV (the week's and the game's bump), a cup tie's
-      // prize, the partners and the sponsors, against the week's wages -- and what it came to. Nothing else the week brought
-      // (the shirts, transfers, building, the books' "anything else") and no bank
-      const L=[['gate',M.gate],['tv',M.tvAll??M.tv],['prizes',M.prize],['sponsors',M.sponsors],['wages',-(M.wages||0)]];   // (v350: no partners)
-      let net=0; for(const [k,v] of L){ const n=Math.round(v||0); if(!n) continue; net+=n; lines.push(row(n>=0?'up':'dn',LDG_NAME[k]+(k==='tv'&&M.aud?'<i class="mnAud"> · '+M.aud.toLocaleString()+' watched</i>':''),fmt(n))); }   // (v350: the game's TV audience beside the TV)
-      lines.push(row('net tot '+(net>=0?'up':'dn'),(M.wages?'After wages':'In all')+(M.fans?'<i class="mnFans"> · loyalty '+(M.fans>0?'+':'−')+Math.abs(M.fans)+', '+loyTxt(M.fansNow)+' now</i>':''),fmt(net)));   // (the fans gained or lost after its words, v248)
-      done=()=>{ el.classList.remove('on'); renderHub(); }; }
-    card.classList.toggle('mnWide',!!body);
-    // (v272) SKIP on the left and NEXT on the right while the lines come in -- SKIP brings in every line still to come at
-    // once -- then the one button, CONTINUE (v242-v271: NEXT alone, CONTINUE once they were all in)
-    card.innerHTML='<div class="mnTitle">'+title+'</div>'+(body||'<div class="mnList">'+lines.join('')+'</div>')
-      +'<div class="mnFoot"><button class="tplBtn mnSkip" data-mn="skip"><span>SKIP</span></button><button class="mrContinue mnGo" data-mn="go"><span>NEXT</span><i class="hic" data-ic="next"></i></button></div>';
-    el.classList.add('on'); tpIcons(card);
-    // a line a press, in the order they read (v243: the Stadium Summary's crowd under the ground, its stands' lines
-    // lighting their stands as they come, then the running total turning into what the gate took)
-    const items=[...card.querySelectorAll('.mnStep')], go=card.querySelector('[data-mn="go"]'), skip=card.querySelector('[data-mn="skip"]'), tot=card.querySelector('.mnSoFar'); let shown=0, sofar=0;
-    const step=()=>{ const it=items[shown++]; it.classList.add('on');
-      if(it.dataset.seat){ card.querySelectorAll('.mnSt[data-st="'+it.dataset.seat+'"]').forEach(b=>b.classList.add('on')); sofar+=+it.dataset.v||0; if(tot) tot.querySelector('b').textContent=money(sofar); }
-      if(it===tot) tot.querySelector('b').textContent=money(+tot.dataset.tot||sofar);
-      if(it.parentNode&&it.parentNode.classList.contains('mnList')) try{ it.scrollIntoView({block:'nearest'}); }catch(e){} };
-    const foot=()=>{ const all=shown>=items.length; go.querySelector('span').textContent=all?'CONTINUE':'NEXT'; skip.hidden=all; card.classList.toggle('mnAll',all); };
-    go.onclick=()=>{ if(shown>=items.length){ done(); return; } step(); foot(); };
-    skip.onclick=()=>{ while(shown<items.length) step(); foot(); };
-    foot(); }
+    MGUI.money=null; aftEnd();
+    const G=M.crowd||null, calm=matchMedia('(prefers-reduced-motion: reduce)').matches, res=M.res||null, F=amLines(d,M), Hs=amHist(d,M,F.from), n=F.L.length;
+    if(G&&!G.who) G.who=gateWho(d,G,{opp:G.opp,competition:G.comp,derby:G.derby});   // (a game from before v375, not looked at yet)
+    const A=AFT={d,M,G,el,F,H:Hs.H,now:Hs.now,calm,lit:'',t:0,run:false};
+    if(G){ const last=(d.gateLog||[])[1]||null, pc=G.cap?G.att/G.cap:0, lossBy=res&&!res.win&&!res.draw?(res.them-res.you):0, before=tkGames(d).slice(1);
+      A.low=pc<.55; A.wave=!A.low&&!!res&&(res.win||res.draw); A.left=lossBy>=2?Math.min(.25,.06*lossBy):0;   // (two down or more at home: some of yours don't stay for the end. Only for show)
+      A.best=!A.low&&before.length>0&&G.att>Math.max(...before.map(g=>g.att)); Object.assign(A,amSeats(d,G,A.left));
+      A.slam=A.low?3.9:5; A.g0=A.low?2.9:3.6; A.fill={y:[.5,A.low?1.7:2.2],n:[2.1,.9],t:[2.9,.6]}; A.go0=A.low?4.7:5.5; A.rest=A.low?6.6:7.1;
+      A.who={...G.who,e:Math.max(0,G.cap-G.att)}; A.leftN=Math.round(G.who.y*A.left); A.lost=G.seats.filter(x=>x.id!=='away').reduce((a,x)=>a+Math.max(0,x.cap-x.att)*x.price,0);
+      A.last=last; A.lastW=last&&last.who?{...last.who,e:Math.max(0,last.cap-last.att)}:null; const pr=G.seats.filter(x=>x.att>0).map(x=>x.price), lo=Math.min(...pr), hi=Math.max(...pr); A.per=!pr.length?'':lo===hi?' at $'+lo:' at $'+lo+' to $'+hi; }
+    A.T1=G?A.rest+.01:0; A.st1=F.L.map((l,i)=>(G?.8:.35)+(i?1.15+(i-1)*.9:0)); A.net=(A.st1[n-1]||0)+1.15; A.end=A.T1+A.net+.8;
+    const ic=k=>'<i class="hic" data-ic="'+k+'"></i>', opp=G?mgNameOf(d,G.opp):'', nm=(id,t)=>{ const c=d.world.clubs[id]||{}; return '<span>'+mgEsc(t)+'</span><i>'+mgEsc(c.code||t)+'</i>'; };
+    const chip=res?'<div class="amRes"><b style="color:'+res.col+'">'+res.word+'</b>'+(M.home?nm(d.clubId,d.clubName)+'<b class="sc">'+res.you+'–'+res.them+'</b>'+nm(res.opp,mgNameOf(d,res.opp)):nm(res.opp,mgNameOf(d,res.opp))+'<b class="sc">'+res.them+'–'+res.you+'</b>'+nm(d.clubId,d.clubName))+'</div>':'';
+    const SQ={result:'REPORT',players:'PLAYERS',gate:'STADIUM',money:'FUNDS',press:'PRESS',pile:'PAPERS'}, seq=(MGUI.seq||(G?['gate','money']:['money'])).filter(k=>SQ[k]);
+    const f=computeFinance(d), wk=weekNetNow(d,f), wks=wk<0&&F.to>0?Math.floor(F.to/-wk):null, aft=F.to<0?'IN THE RED':wks!=null&&wks<52?(wks<1?'less than a week':wks+(wks===1?' week':' weeks'))+' of money left':'', lo=M.fans||0;
+    const rows=G?[['y','Your fans'],['n','Neutrals'],['t',opp+' fans'],['e','Empty seats']].map(([k,t])=>'<button class="amRow" data-who="'+k+'"><i style="background:'+(k==='e'?'var(--well);box-shadow:inset 0 0 0 1px #8091bf':AM_INK[k])+'"></i><span>'+mgEsc(t)+'</span><b></b><em></em></button>').join(''):'';
+    const card=el.querySelector('.mnCard');
+    card.innerHTML='<div class="amHead"><div class="mnTitle"></div>'+chip+(seq.length>1?'<div class="amSteps">'+seq.map(k=>'<b data-sq="'+k+'">'+SQ[k]+'</b>').join('<i>›</i>')+'</div>':'')+'</div><div class="amStage">'
+      +(G?'<div class="amPg'+(A.last?'':' amFirst')+'" data-a="pgS"><div class="amBox amGr"><svg viewBox="0 0 474 262" role="img" aria-label="'+xq('Your ground from above: '+amN(G.att)+' of '+amN(G.cap)+' seats taken')+'">'+amGround(A)+'</svg></div>'
+        +'<div class="amBox amWho'+(A.low||A.leftN?' low':'')+'"><div class="amWhoT"><b>WHO CAME</b><b data-a="lastT"></b></div><div class="amRows">'+rows+'</div><div class="amGate">'+ic('ticket')+'<div><small>TAKEN AT THE GATE</small><span data-a="gsub"></span></div><div><b data-a="gate"></b><em data-a="gd"></em></div></div>'
+        +(A.low||A.leftN?'<div class="amSad" data-a="sad">'+(A.low?'<span><b data-a="lost"></b><small>EMPTY SEATS</small></span>':'')+(A.leftN?'<span><b data-a="left"></b><small>LEFT EARLY</small></span>':'')+'</div>':'')+'</div></div>':'')
+      +'<div class="amPg" data-a="pgF"><div class="amBox amFund"><div class="amCards">'+F.L.map(l=>'<div class="amCard" data-line="'+l.k+'" data-v="'+l.v+'"><small>'+l.n+'</small><b></b><span>'+mgEsc(l.s)+'</span></div>').join('')+'</div>'
+        +'<div class="amBank" data-a="bank"><span class="amCoin" data-a="coin">'+ic('funds')+'</span><div class="amNow"><small>YOUR BUDGET</small><b data-a="bud"></b></div><svg class="amBars" role="img" aria-label="Your budget, the last weeks"></svg><div class="amTag" data-a="tag"><b></b><small></small></div></div>'
+        +'<div class="amAfter" data-a="after"><span class="amLoy" data-loy="'+lo+'">'+ic('loyalty')+loyTxt(M.fansNow)+(lo?'<em data-dir="'+(lo>0?1:-1)+'" style="color:'+(lo>0?AM_UP:AM_DN2)+'">'+Math.abs(lo)+'</em>':'')+'</span>'+(aft?'<b style="color:'+AM_DN2+'">'+aft+'</b>':'')+'</div></div></div>'
+      +'<svg class="amOver" aria-hidden="true"></svg><b class="amFly" data-a="fly" hidden></b><div class="amFoot"><button class="tplBtn" data-mn="again" hidden>AGAIN</button><button class="tplBtn" data-mn="go">SKIP</button></div></div>';
+    A.card=card; A.r={}; card.querySelectorAll('[data-a]').forEach(e=>{ A.r[e.dataset.a]=e; }); const q=s=>card.querySelector(s); Object.assign(A.r,{title:q('.mnTitle'),head:q('.amHead'),stage:q('.amStage'),over:q('.amOver'),bars:q('.amBars'),go:q('[data-mn="go"]'),again:q('[data-mn="again"]'),svg:q('.amGr svg'),gic:q('.amGate .hic'),cards:[...card.querySelectorAll('.amCard')],rows:[...card.querySelectorAll('.amRow')],steps:[...card.querySelectorAll('.amSteps b')]});
+    el.classList.add('on'); document.getElementById('careerHub').classList.add('barUp','mnUp'); tpIcons(card); aftFit(A);
+    A.r.go.onclick=e=>{ if(A.run){ A.skipAt=performance.now(); aftGo(A,A.to,A.to); return; }   // (SKIP: to the end of what's playing)
+      if(e.detail>1&&performance.now()-(A.skipAt||0)<400) return;   // (a double tap on SKIP doesn't go on past what it brought up)
+      if(aftAtS(A)) aftGo(A,A.calm?A.end:A.T1+.001,A.end); else aftDone(A); };
+    A.r.again.onclick=()=>{ const s=aftAtS(A); aftGo(A,s?0:A.T1+(G?.001:0),s?A.rest:A.end); };
+    A.r.rows.forEach(b=>{ b.onclick=()=>{ A.lit=A.lit===b.dataset.who?'':b.dataset.who; aftPaint(A); }; });
+    const to=G?A.rest:A.end; aftGo(A,calm?to:0,to); }
+  const aftAtS=A=>!!A.G&&A.t<=A.rest, amHtml=(e,h)=>{ if(e.amH!==h){ e.amH=h; e.innerHTML=h; } };   // (drawn again only when it's changed)
+  function aftGo(A,from,to){ cancelAnimationFrame(A.raf); A.t=from; A.to=to; A.run=from<to; let was=0; const tick=now=>{ if(AFT!==A) return; if(!A.el.classList.contains('on')){ aftEnd(); return; }   // (put away by something else)
+      if(was) A.t=Math.min(to,A.t+Math.min(.1,(now-was)/1000)); was=now; if(A.t>=to) A.run=false; aftPaint(A); if(A.run) A.raf=requestAnimationFrame(tick); };
+    aftPaint(A); if(A.run) A.raf=requestAnimationFrame(tick); }
+  function aftEnd(){ const A=AFT; if(!A) return; cancelAnimationFrame(A.raf); AFT=null; const H=document.getElementById('careerHub'); H.classList.remove('mnUp'); if(!curBldg) H.classList.remove('barUp'); }
+  function aftDone(A){ A.el.classList.remove('on'); aftEnd(); renderHub(); }
+  addEventListener('resize',()=>{ if(AFT){ aftFit(AFT); aftPaint(AFT); } });
+  // sizes: every figure at its size, smaller only where its longest wouldn't fit; the pitch's words up a little on a small screen; where the tickets and the notes fly from and to
+  function aftFit(A){ const r=A.r, G=A.G, over=e=>e.scrollWidth>e.clientWidth+1, cut=e=>{ const q=document.createRange(); q.selectNodeContents(e); return q.getBoundingClientRect().width>e.getBoundingClientRect().width+.2; }, down=(els,ok,from,to)=>{ let z=from; for(;z>=to;z--){ els.forEach(e=>{ e.style.fontSize=z+'px'; }); if(ok()) break; } return z; };
+    r.title.textContent='STADIUM SUMMARY'; r.head.classList.remove('codes','noSteps'); const res=r.head.querySelector('.amRes'), tight=()=>over(r.head)||(res&&[...res.querySelectorAll('span')].some(over));
+    if(tight()) r.head.classList.add('noSteps'); if(tight()) r.head.classList.add('codes'); if(tight()===false&&r.head.classList.contains('codes')){ r.head.classList.remove('noSteps'); if(tight()) r.head.classList.add('noSteps'); }
+    r.cards.forEach((c,i)=>{ c.children[1].textContent=amSg(A.F.L[i].v); }); down(r.cards.map(c=>c.children[1]),()=>!r.cards.some(c=>over(c.children[1])),27,13);
+    const ends=[A.F.from]; for(const l of A.F.L) ends.push(ends[ends.length-1]+l.v); A.ends=ends; const w=v=>amUsd(v).length, long=ends.slice().sort((a,b)=>w(b)-w(a))[0], net=A.F.to-A.F.from, bank=r.bank, tag=r.tag.children[0]; r.bud.textContent=amUsd(long).replace(/\d/g,'0');
+    r.tag.style.width=''; tag.style.fontSize=''; tag.dataset.dir=1; tag.textContent=[...A.F.L.map(l=>amUsd(Math.abs(l.v))),amUsd(Math.abs(net))].sort((a,b)=>b.length-a.length)[0]; { const z=parseFloat(getComputedStyle(tag).fontSize); down([tag],()=>!over(tag),z,14); }
+    let H=A.H, sw=38; for(;;){ A.bh=H; A.sw=sw; r.bars.style.width=((H.length+1)*sw+3)+'px'; r.bars.style.height='74px'; const z=down([r.bud],()=>!over(bank),40,sw>28||H.length>3?30:18); if(z>=30||(sw<=28&&H.length<=3)) break; if(sw>28) sw=28; else H=H.slice(1); }
+    if(G){ const gt=r.gate.parentNode.parentNode; r.gate.textContent=amUsd(G.gate); A.sub=A.per; r.gsub.textContent=amN(G.att)+A.sub; r.gate.style.fontSize=''; const z=parseFloat(getComputedStyle(r.gate).fontSize); down([r.gate],()=>!over(gt)&&!over(gt.children[1].children[0]),z,15); if(cut(r.gsub)){ A.sub=' tickets'; r.gsub.textContent=amN(G.att)+A.sub; }
+      { const e=r.rows[2].children[1], n=mgNameOf(A.d,G.opp), c=(A.d.world.clubs[G.opp]||{}).code||n; r.rows.forEach(b=>{ b.children[2].textContent=amN(G.cap); b.children[3].textContent=A.lastW?amN(G.cap):''; }); for(const w of [n+' fans',n,c+' fans']){ e.textContent=w; if(!cut(e)) break; } }
+      const b=r.svg.getBoundingClientRect(), k=clamp(.9/Math.max(.1,Math.min(b.width/474,b.height/262)),1,1.3); r.svg.querySelectorAll('text[data-f]').forEach(t=>{ const f=+t.dataset.f; if(f<40) t.setAttribute('font-size',(f*k).toFixed(1)); }); }
+    const at=(e,x,y)=>{ let l=0, t=0, o=e; while(o&&o!==r.stage){ l+=o.offsetLeft; t+=o.offsetTop; o=o.offsetParent; } return [l+(x==null?.5:x)*e.offsetWidth,t+(y==null?.5:y)*e.offsetHeight]; };   // (where a thing stands on the page, however it's sliding)
+    A.p={coin:at(r.coin), cards:r.cards.map(c=>at(c)), c0:r.cards[0]?at(r.cards[0].children[1],0,0):[0,0], w:r.stage.offsetWidth};
+    if(G){ const box=r.svg.parentNode, cs=getComputedStyle(box), px=parseFloat(cs.paddingLeft), py=parseFloat(cs.paddingTop), W=box.offsetWidth-2*px, h=box.offsetHeight-2*py, s=Math.min(W/474,h/262), [l,t]=at(box,0,0);
+      A.p.gic=at(r.gic); A.p.gate=at(r.gate,0,0); A.p.seat=(x,y)=>[l+px+(W-474*s)/2+x*s, t+py+(h-262*s)/2+y*s]; } }
+  // a frame of it, at A.t
+  function aftPaint(A){ const {r,G,t}=A, u=t-A.T1, B=AM_UP, R=AM_DN, txt=(e,s)=>{ if(e&&e.textContent!==s) e.textContent=s; }, arr=(e,s,v)=>{ txt(e,s); e.dataset.dir=s&&v?(v>0?1:-1):0; },   // (arr: with an arrow before it, up or down)
+      atS=aftAtS(A), over=[];
+    const inS=!!G&&u<.75, inF=!G||u>0, cross=G?amOut(u/.75):1, W=A.p.w+24;
+    if(G){ r.pgS.classList.toggle('off',!inS); r.pgS.style.transform=u>0?'translateX('+(-W*cross).toFixed(1)+'px)':'none'; } r.pgF.classList.toggle('off',!inF); r.pgF.style.transform=cross<1?'translateX('+(W*(1-cross)).toFixed(1)+'px)':'none';
+    const st=!!G&&u<.35; txt(r.title,st?'STADIUM SUMMARY':'FUND SUMMARY'); r.steps.forEach(b=>b.classList.toggle('on',b.dataset.sq===(st?'gate':'money')));
+    if(inS){ const slam=A.slam, low=A.low, F=A.fill, got={y:0,n:0,t:0}, all={y:0,n:0,t:0}, nS=A.stands.map(()=>[0,0]), pots=new Map(), wave=t-slam-.1, on=A.lit;
+      const put=(f,s,o,x,y,g)=>{ const k=f+'|'+s+'|'+o; const v='M'+x.toFixed(1)+' '+y.toFixed(1)+'h'+g.toFixed(1)+'v'+g.toFixed(1)+'h-'+g.toFixed(1)+'z', p=pots.get(k); if(p) p.d.push(v); else pots.set(k,{f,s,o,d:[v]}); };
+      for(const [x,y,k,q,lv,si,rd] of A.seats){ let into=false, a=0; if(k!=='e'){ a=t-F[k][0]-q*F[k][1]; into=a>0; all[k]++; nS[si][1]++; if(into){ got[k]++; nS[si][0]++; } }
+        const wd=A.wave&&wave>0&&wave<1.9?wave/1.7-rd:9, w=wd>0&&wd<.13?Math.sin(wd/.13*3.14):0, gone=lv&&t>A.go0+lv*1.5, sad=low&&k==='e'&&t>slam, red=sad?.5+.5*Math.cos((t-slam)*5)*Math.max(0,1-(t-slam)/2.6):0, pop=into&&a<.2?1-a/.2:0, full=into&&!gone;
+        put(full?(pop>.3||w>.45?AM_HOT[k]:AM_INK[k]):gone?'#2a1c2c':sad?'rgba(255,109,94,'+(.12+Math.round(red*5)/10).toFixed(2)+')':'#121a33', full?'none':gone||sad?R:'#5b70ad', on&&on!==(gone?'e':k)?.16:1, x-pop*2, y-pop*2-w*4, 9+pop*4); }
+      amHtml(r.seats,[...pots.values()].map(p=>'<path d="'+p.d.join('')+'" fill="'+p.f+'" stroke="'+p.s+'" stroke-width="1" stroke-linejoin="round" opacity="'+p.o+'"/>').join(''));
+      A.stands.forEach((s,i)=>{ const p=s.cap?s.a/s.cap*(nS[i][1]?nS[i][0]/nS[i][1]:0):0, e=r.svg.querySelector('[data-pc="'+s.k+'"]'); if(!e) return; txt(e,p>=.995?'FULL':Math.round(p*100)+'%'); e.setAttribute('fill',p>=.995?'#ffd84a':low&&t>slam&&p<.6?AM_DN2:'#fff'); });
+      const c=k=>k==='e'?0:A.who[k]*(all[k]?got[k]/all[k]:am01((t-F[k][0]-.3)/.4)), cy=c('y'), cn=c('n'), ct=c('t'), inN=cy+cn+ct, pc=G.cap?inN/G.cap*100:0;
+      txt(r.pct,Math.round(pc)+'%'); txt(r.word,pc<5&&t<3?'GATES OPEN':pc>=99.5?'FULL HOUSE':pc>=78?'A GOOD CROWD':pc>=55?(t<slam?'HALF FULL':'A FAIR CROWD'):low&&t>slam?(pc<25?'NEARLY EMPTY':'HALF EMPTY'):'QUIET'); r.word.setAttribute('fill',low&&t>=slam?R:'#ffd84a'); txt(r.of,amN(inN)+' OF '+amN(G.cap)+' SEATS');
+      const L=A.last; arr(r.lastT,!L?'':inN>L.att?amN(inN-L.att)+' on the last one':'Last home game '+amN(L.att),L&&inN>L.att?1:0); r.lastT.style.color=L&&inN>L.att?B:'var(--dim)';
+      r.rows.forEach(b=>{ const k=b.dataset.who, v=k==='e'?G.cap-inN:c(k), D=A.lastW?A.who[k]-A.lastW[k]:null; txt(b.children[2],amN(v)); arr(b.children[3],t>3.6&&D!=null?(D?amN(Math.abs(D)):'='):'',D); b.children[3].style.color=!D?'#8091bf':(k==='e'?D<0:D>0)?B:AM_DN2; b.classList.toggle('on',on===k); });
+      // the tickets into the gate box, a few for the crowd, and what it took
+      const g0=A.g0, NT=low?7:14; if(A.run&&t>g0) for(let i=0;i<NT;i++){ const a=(t-g0-i*.07)/.55; if(a<=0||a>=1||!A.seats.length) continue; const s=A.seats[Math.floor(amRnd(i)*A.seats.length)], p=A.p.seat(s[0]+4,s[1]+4), q=A.p.gic, x=amMix(p[0],q[0],amIn(a)*.6+a*.4), y=amMix(p[1],q[1],a)-Math.sin(a*3.14)*46;
+        over.push('<rect x="'+(x-9.5).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" width="19" height="12" rx="2" fill="#7fe08c" stroke="#0b0f1e" stroke-width="1.5" transform="rotate('+Math.round(a*380+i*40)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'); }
+      const gk=amOut((t-g0-.45)/(NT*.07+.4)); txt(r.gate,u>0?'':amUsd(G.gate*gk)); r.gic.style.transform=over.length&&t>g0+.5?'scale(1.12)':''; txt(r.gsub,amN(inN)+A.sub);
+      const gd=L?G.gate-L.gate:0; arr(r.gd,gk>=1&&L&&gd?money(Math.abs(gd)):'',gd); r.gd.style.color=gd>0?B:AM_DN2;
+      if(r.sad){ r.sad.style.opacity=am01((t-(low?slam:A.go0))/.3); if(r.lost) txt(r.lost,'−'+money(A.lost*amOut((t-slam)/.8))); if(r.left) txt(r.left,amN(A.leftN*am01((t-A.go0)/1.5))); }
+      // the lights coming on, the stamp of the season's best crowd, its shake and its confetti
+      r.dark.setAttribute('opacity',A.run?Math.max(0,t<.12?.72:t<.2?.3:t<.28?.65:.65-(t-.28)*2.4).toFixed(2):0);
+      const sl=(t-slam)/.22, sk=(A.best||low)&&t>slam+.2&&t<slam+.55?Math.sin(t*90)*(slam+.55-t)*12:0; r.svg.parentNode.style.transform=sk?'translate('+sk.toFixed(1)+'px,'+(sk*.6).toFixed(1)+'px)':'';
+      if(A.best){ r.stamp.setAttribute('opacity',am01(sl*2)); r.stamp.setAttribute('transform','translate(349 94) rotate(-9) scale('+(sl<1?amMix(2.6,1,amIn(sl)):1).toFixed(2)+')'); let h=''; if(A.run) for(let i=0;i<54;i++){ const a=(t-slam-.2-amRnd(i+60)*.35)/1.9; if(a<=0||a>=1) continue; const x=237+(amRnd(i)-.5)*420*amOut(a*1.4), y=128-Math.sin(Math.min(1,a*2.2)*1.57)*(60+amRnd(i+9)*70)+a*a*210;
+          h+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="4.5" height="7" fill="'+['#2fb06f','#f4f7ff','#ffd84a','#7fe08c'][i%4]+'" opacity="'+(a>.75?(1-a)*4:1).toFixed(2)+'" transform="rotate('+Math.round(a*900+i*50)+' '+(x+2).toFixed(1)+' '+(y+3).toFixed(1)+')"/>'; } amHtml(r.conf,h); } }
+    // the gate's total on its way over
+    const fly=!!G&&u>0&&u<.85&&A.F.L[0]&&A.F.L[0].k==='gate'; r.fly.hidden=!fly; if(fly){ const k=am01(u/.8), e=k*k*(3-2*k), a=A.p.gate, b=A.p.c0; txt(r.fly,amUsd(G.gate)); r.fly.style.transform='translate('+amMix(a[0],b[0],e).toFixed(1)+'px,'+(amMix(a[1],b[1],e)-Math.sin(k*3.14)*70).toFixed(1)+'px) scale('+(1+Math.sin(k*3.14)*.5).toFixed(2)+')'; }
+    const L=A.F.L, ST=A.st1, done=u>=A.net, i0=ST.filter(z=>u>=z).length-1, v=L.reduce((a,l,i)=>a+l.v*am01((u-ST[i]-.32)/.62),A.F.from), net=A.F.to-A.F.from;
+    { const e=document.getElementById('chBudget'); if(e){ txt(e,money(v)); e.style.color=v<0?'var(--bad)':''; } }   // (the top bar's money goes with it)
+    if(inF){ let hit=false; const most=Math.max(1,...L.map(l=>Math.abs(l.v)));
+      r.cards.forEach((c,i)=>{ const l=L[i], a=u-ST[i], now=i===i0&&!done; c.style.opacity=a>0?1:.34; c.style.background=now?'var(--rowOn)':''; c.style.boxShadow=now?'inset 0 0 0 2px '+(l.v<0?R:'#ff9c40'):''; c.style.transform=now&&A.run?'translateY('+(-4*Math.sin(am01(a/.5)*3.14)).toFixed(1)+'px)':''; txt(c.children[1],a>0?amSg(l.v*(!l.v||(G&&!i)?1:amOut(a/.3))):''); c.children[1].style.color=!l.v?'#8091bf':l.v>0?B:R; });
+      if(A.run) L.forEach((l,i)=>{ const n=l.v?Math.max(3,Math.round(Math.abs(l.v)/most*11)):0, c=A.p.cards[i], k=A.p.coin; for(let j=0;j<n;j++){ const e=(u-ST[i]-.06-j*.05)/.5; if(e>.9&&e<1.15&&l.v>0) hit=true; if(e<=0||e>=1) continue; const p=l.v>0?amIn(e)*.55+e*.45:1-amOut(e), sx=c[0]+(amRnd(i*20+j)-.5)*90, x=amMix(sx,k[0],p), y=amMix(c[1]+12,k[1],p)-Math.sin(p*3.14)*(i?26:-14)+(amRnd(j+40)-.5)*14*(1-p);
+          over.push('<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+Math.round((amRnd(j+i*9)-.5)*70+e*40)+')"><rect x="-12" y="-7" width="24" height="14" rx="2" fill="'+(l.v>0?'#7fe08c':'#ff8d80')+'" stroke="#0b0f1e" stroke-width="1.5"/><circle r="3.5" fill="none" stroke="'+(l.v>0?'#1d6b38':'#8a2a22')+'" stroke-width="1.5"/></g>'); } });
+      const l=i0>=0?L[i0]:null, a0=l?u-ST[i0]:9, out=l&&l.v<0&&!done, jolt=A.run&&out&&a0<.6?Math.sin(a0*60)*(.6-a0)*9:0, up=A.run&&l&&!done&&l.v>0?Math.sin(am01((a0-.3)/.6)*3.14)*.06:0;
+      txt(r.bud,amUsd(v)); r.bud.style.color=v<0?R:out&&a0<.7&&A.run?'#ffb4aa':up>.01?'#d9ffe0':'#fff'; r.bud.style.transform='translateX('+jolt.toFixed(1)+'px) scale('+(1+up).toFixed(3)+')'; r.coin.style.transform=hit?'scale(1.1)':''; r.bank.style.boxShadow=A.run&&out&&a0<.8?'inset 0 0 0 2px #ff6d5e':hit?'inset 0 0 0 2px #7fe08c':'';
+      // the bars: the weeks before, and this one going with the number
+      const H=A.bh, f0=A.F.from, bw=A.sw-10, vs=[...H.map(x=>x[0]),...A.ends,f0], hi=Math.max(0,...vs), lw=Math.min(0,...vs), pu=(lw<0?55:53)/Math.max(1,hi-lw), y0=60+lw*pu;   // (y0: nothing; a debt hangs under it)
+      const seg=(x,a,z,fill,line)=>Math.abs(a-z)*pu<.05?'':'<rect x="'+x+'" y="'+(y0-Math.max(a,z)*pu).toFixed(1)+'" width="'+bw+'" height="'+(Math.abs(a-z)*pu).toFixed(1)+'" fill="'+fill+'"'+(line?' stroke="'+line+'"':'')+'/>';
+      let b='<path d="M0 '+(y0+.5).toFixed(1)+'h'+((H.length+1)*A.sw+3)+'" stroke="#4a5f9c"/>'; H.concat([[v,A.now]]).forEach(([q,w],i)=>{ const me=i===H.length, x=i*A.sw+3;
+        if(!me) b+=seg(x,0,q,q<0?'#8f4a5c':'#4668b8'); else { const same=q*f0>0?(q<0?Math.max(q,f0):Math.min(q,f0)):0; b+=seg(x,0,same,q<0?'#c96a6e':'#8fb8ff');
+          if(q>=f0) b+=seg(x,Math.max(same,Math.min(0,q)),Math.max(0,q),B)+(f0<0?seg(x,f0,Math.min(0,q),'rgba(127,224,140,.3)',B):''); else b+=seg(x,Math.min(0,f0),Math.min(0,q),R)+(f0>0?seg(x,f0,Math.max(0,q),'rgba(255,109,94,.35)',R):''); }
+        b+='<text x="'+(x+bw/2)+'" y="72" fill="'+(me?'#f4f7ff':'#8091bf')+'">'+w+'</text>'; }); amHtml(r.bars,b);
+      const T=r.tag; arr(T.children[0],done?money(Math.abs(net)):l?amSg(l.v):'',done?net:0); txt(T.children[1],done?(A.M.wages?'THIS WEEK':'THIS GAME'):l?l.n:''); T.children[0].style.color=done?(net<0?R:net?B:'#8091bf'):l?(l.v>0?B:l.v<0?R:'#8091bf'):''; T.style.transform=A.run&&done&&u<A.net+.2?'scale('+amMix(2,1,amIn((u-A.net)/.2)).toFixed(2)+')':''; r.after.style.opacity=done?1:0; }
+    amHtml(r.over,over.join('')); if(A.run!==A.wasRun||atS!==A.wasS){ A.wasRun=A.run; A.wasS=atS; r.go.textContent=A.run?'SKIP':'CONTINUE ›'; r.go.classList.toggle('pri',!A.run); r.again.hidden=A.run||A.calm; } }
 
   // (v151) a figure typed into a bid or a price: on Enter, or when the field's left -- digits only ($, commas, k and m
   // allowed: '2.5m', '750k')
@@ -29452,7 +29546,7 @@
     d.spSum=d.spSum&&d.spSum.s===S?d.spSum:{s:S,base:0,bonus:0}; d.spSum.base+=base; d.spSum.bonus+=bonus;
     if(mine&&mine.opp&&(base||bonus)) d.spLog=[{s:S, md:cup?0:(d.md||0), opp:mine.opp, home:!!mine.home, base, bonus}].concat(d.spLog||[]).slice(0,10); }
   function laGateLog(d,mine){ const G=d.lastGate; if(!G) return; let tv=0; try{ tv=tvAud(d,mine); }catch(e){}
-    d.gateLog=[{s:G.s, w:d.wkN||0, md:mine.competition&&mine.competition!=='league'?null:(d.md||0), opp:G.opp, comp:G.comp, derby:G.derby, att:G.att, cap:G.cap, gate:G.gate, tv, p:gateAvg(G), by:gateBy(d,G)}].concat(d.gateLog||[]).slice(0,24);   // (v366: the season's home games -- twelve before -- each stand's share, and the price)
+    d.gateLog=[{s:G.s, w:d.wkN||0, md:mine.competition&&mine.competition!=='league'?null:(d.md||0), opp:G.opp, comp:G.comp, derby:G.derby, att:G.att, cap:G.cap, gate:G.gate, tv, p:gateAvg(G), by:gateBy(d,G), who:G.who}].concat(d.gateLog||[]).slice(0,24);   // (v366: the season's home games -- twelve before -- each stand's share, and the price)
     d.rec=d.rec||{}; if(!d.rec.bc||G.att>d.rec.bc.att) d.rec.bc={att:G.att, opp:G.opp, s:G.s}; }
   // the men's moods, a week at a time (MOOD's last six weeks)
   function laMoodWeek(d){ for(const p of d.roster||[]) p.mh=(p.mh||[]).concat([Math.round((p.mor??MOR0)*10)/10]).slice(-6); d.tmh=(d.tmh||[]).concat([Math.round((d.tm??MOR0)*10)/10]).slice(-6); }

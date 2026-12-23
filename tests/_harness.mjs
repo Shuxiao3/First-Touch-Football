@@ -59,7 +59,7 @@ export async function pileAside(page, { moments } = {}){
   });
   // (and THE MONEY back at the club after a match you played, v106: CONTINUE)
   await page.addLocatorHandler(page.locator('#moneyModal.on'), async () => {
-    await page.evaluate(() => { for(let i = 0; i < 80; i++){ const x = document.querySelector('#moneyModal.on [data-mn="go"]'); if(x) x.click(); else break; }   // (v186: THE GATE, then THE MONEY; v242: the STADIUM and FUND SUMMARY, a line a press, then CONTINUE)
+    await page.evaluate(() => { for(let i = 0; i < 80; i++){ const x = document.querySelector('#moneyModal.on [data-mn="go"]'); if(x) x.click(); else break; }   // (v375: the STADIUM and then the FUND SUMMARY, each SKIP to its end and then CONTINUE)
       const m = document.getElementById('moneyModal'); if(m && m.classList.contains('on') && !m.querySelector('[data-mn="go"]')) m.classList.remove('on'); });
   });
   // (and THE PRESS CONFERENCE after a game, v104: SEND THE ASSISTANT)

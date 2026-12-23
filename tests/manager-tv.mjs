@@ -83,15 +83,15 @@ ok(r.exp === r.expWant && r.exp >= r.t.base && r.exp <= r.t.base + r.t.pay && r.
 
 // --- the tiles and the fund summary ---------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), T=tvAudTile(d);
-  MGUI.money={label:'X', home:true, from:0, inc:0, gate:0, tv:0, pool:0, prize:0, wages:1000, tvAll:20000, aud:43200, sponsors:500, to:0, fans:0, fansNow:loyOf(d), crowd:null};
-  moneyShow(d); const c=document.querySelector('#moneyModal .mnCard'), rows=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>r.textContent.replace(/\\s+/g,' ').trim()), hs=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height));
-  document.getElementById('moneyModal').classList.remove('on');
-  return { tile:T, rows, hs, wk:f.broadcastWk, fixed:tvFixed(d), exp:tvAudExp(d), list:tvAudList(d).length }; })()`);
+  MGUI.money={label:'X', home:true, from:100000, inc:0, gate:0, tv:0, pool:0, prize:0, wages:1000, tvAll:20000, aud:43200, sponsors:500, to:119500, fans:0, fansNow:loyOf(d), crowd:null};
+  moneyShow(d); const c=document.querySelector('#moneyModal .mnCard'), rows=(aftGo(AFT,AFT.end,AFT.end),[...c.querySelectorAll('.amCard')].map(r=>[...r.children].map(x=>x.textContent.trim()).join(' ')));
+  document.getElementById('moneyModal').classList.remove('on'); aftEnd();
+  return { tile:T, rows, wk:f.broadcastWk, fixed:tvFixed(d), exp:tvAudExp(d), list:tvAudList(d).length }; })()`);
 info('tiles and the fund summary: ' + JSON.stringify(r));
 ok(r.tile[0] === 'TV AUDIENCE' && /^[0-9.]+[KM]?$/.test(r.tile[1]) && /Your last game: [0-9,]+ watched/.test(r.tile[2]) && r.wk === r.fixed + Math.round(r.exp * 0.17) && r.list === 26,
   'the Sponsors\' TV AUDIENCE tile (' + r.tile[1] + ': "' + r.tile[2].slice(0, 90) + '..."); a week\'s TV as things stand, the deal and your average league audience (' + r.exp.toLocaleString() + ', from your 26 league games)');
-ok(r.rows.some(t => /^The TV · 43,200 watched\+\$20,000$/.test(t)) && !r.rows.some(t => /Partners/.test(t)) && r.hs.slice(0, -1).every(h => h === 24),
-  'the FUND SUMMARY: the TV with how many watched on its line (' + r.rows.join(' | ') + '); no partners; every line its 24 px');
+ok(r.rows.some(t => /^TV \+\$20,000 43,200 watched$/.test(t)) && r.rows.length === 3 && !r.rows.some(t => /Partners|OTHER/i.test(t)),
+  'the FUND SUMMARY: the TV with how many watched on its card (' + r.rows.join(' | ') + '); no partners');
 
 // --- a career from before -----------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)); delete d.m350; d.sponsorWk=30000; d.news=[]; mgMigrate(d);

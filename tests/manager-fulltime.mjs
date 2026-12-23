@@ -93,46 +93,24 @@ ok(!sc0.pager && sc0.rows === r.n && (sc0.over ? /^\d+ MORE$/.test(sc0.more) && 
 await page.click('#mrContinueBtn'); await page.waitForTimeout(250);
 ok(await on('moneyModal') && !(await on('pressModal')), 'CONTINUE: the money first; the press conference waits for it (v265: it came before the money)');
 // --- THE MONEY (its summaries) ------------------------------------------------------------------------------------------------------------------
-// (v186) after a home game the ground comes up first -- v242: the STADIUM SUMMARY, a line a press: who came, then each part
-// of the ground (its fans and price, the cheapest first), then the gate in all -- as the books have it
-const press = async n => { for(let i = 0; i < n; i++){ await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(30); } };
-const gate = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'), G=d.lastGate; if(!c||!/STADIUM SUMMARY/.test(c.textContent)) return null;
-  const rows=[...c.querySelectorAll('.mnList > [data-seat]')];
-  return { rows:rows.map(r=>r.dataset.seat).join(), want:G.seats.slice().sort((a,b)=>a.price-b.price).map(x=>x.id).join(), first:c.querySelector('.mnStep').textContent, n:c.querySelectorAll('.mnStep').length,
-    shown:c.querySelectorAll('.mnStep.on').length, boxes:[...c.querySelectorAll('.mnSt')].map(b=>({ id:b.dataset.st, f:b.style.getPropertyValue('--f'), t:b.textContent })), att:G.att, cap:G.cap, gate:G.gate, sum:G.seats.reduce((a,x)=>a+x.att,0), take:Math.round(G.seats.reduce((a,x)=>a+x.att*x.price,0)),
-    paid:rows.reduce((a,r)=>a+(+r.querySelector('b').textContent.replace(/[^0-9]/g,'')),0), led:d.ledger[0].gate, text:c.textContent,
-    seats:G.seats.map(x=>({ id:x.id, att:x.att, cap:x.cap })) }; })()`);
-if(gate){ info('THE STADIUM SUMMARY: ' + gate.first + ' · ' + gate.rows);
-  ok(gate.shown === 0 && gate.rows === gate.want && gate.sum === gate.att && gate.take === gate.gate && Math.abs(gate.paid - gate.gate) <= gate.rows.split(',').length && gate.led === gate.gate && gate.first.includes(gate.att.toLocaleString()) && gate.text.includes('Taken at the gate'),
-    'v242: THE STADIUM SUMMARY first, after a home game -- nothing up till NEXT; then the crowd (' + gate.att + ' of ' + gate.cap + '), each part of the ground cheapest first, its fans and price; they add up to the gate the books took');
-  // v243: the ground from above beside the lines -- a box for every part of the ground (the bleachers' two sides both
-  // the one part), each to fill as full as it was, saying just how many came and the percentage
-  const pcOf = x => x.cap ? Math.round(x.att / x.cap * 100) : 0;
-  const boxOk = gate.seats.every(x => gate.boxes.some(b => b.id === x.id)) && gate.boxes.every(b => { const x = gate.seats.find(q => q.id === b.id); if(!x) return false;
-    return b.f === Math.min(100, pcOf(x)) + '%' && (!b.t || b.t.replace(/[^0-9]/g, '') === String(x.att) + String(pcOf(x))); });
-  ok(boxOk && gate.boxes.filter(b => b.t).length === gate.seats.length, 'v243: the ground beside the lines -- ' + gate.boxes.length + ' stands for ' + gate.seats.length + ' parts of the ground, each to fill as full as it was, with how many came and the percentage (' + gate.boxes.filter(b => b.t).map(b => b.id + ' ' + b.t).join(', ') + ')');
-  await press(gate.n + 1); }
-// v242: THE FUND SUMMARY (THE MONEY till now): the week from where the bank stood as it began -- each line, the wages in red,
-// the week's net, the bank now -- adding up
-const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'); if(!c||!/FUND SUMMARY/.test(c.textContent)) return null;
-  const num=t=>(/[−-]/.test(t)?-1:1)*(+t.replace(/[^0-9]/g,'')), rows=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>({ l:r.querySelector('span').childNodes[0].textContent, v:num(r.querySelector('b').textContent), cls:r.className }));
-  const game=W=>!!(W&&W.L&&['gate','tv','wages'].some(k=>W.L[k])), wk=game(d.wl)?d.wl:game(d.wlPrev)?d.wlPrev:null;   // (the week the game was in)
-  const cr=c.getBoundingClientRect(), rr=[...c.querySelectorAll('.mnList > .mnRow')].map(r=>Math.round(r.getBoundingClientRect().height)), go=c.querySelector('[data-mn="go"]').getBoundingClientRect(), sk=c.querySelector('[data-mn="skip"]').getBoundingClientRect(), pr=document.createElement('i'); pr.style.cssText='position:fixed;left:0;top:0;height:1px;width:var(--tplC)'; document.body.appendChild(pr); const col=pr.getBoundingClientRect().width; pr.remove();   // (a column's width, as the grid has it)
-  const tot=c.querySelector('.mnRow.tot');
-  return { last:tot?tot.textContent:null, rows, b0:wk?Math.round(wk.b0):null, bank:Math.round(d.budget), n:c.querySelectorAll('.mnList > *').length, fans:d.loyD?(!!c.querySelector('.mnFans')&&/ · loyalty [+−]\\d[\\d.]*, \\d+ now/.test(tot?tot.textContent:'')):!c.querySelector('.mnFans'),   /* (a week the loyalty held, no loyalty words) */
-    lay:{ x:Math.round(cr.left), w:Math.round(cr.width), col:Math.round(col*10)/10, rows:rr, goW:Math.round(go.width), skW:Math.round(sk.width), skLeft:sk.right<=go.left, inW:Math.round(cr.width-8), title:getComputedStyle(c.querySelector('.mnTitle')).color } }; })()`);
-{ const R = fund ? fund.rows : [], net = R[R.length - 1] || {}, mid = R.slice(0, -1), wages = R.find(x => /^Wages/.test(x.l)), OKL = /^(The gate|The TV|Prizes|Sponsors \(boards, the shirt, names\)|Wages)$/;   /* (v350: no partners) */
-  info('the fund summary: ' + R.map(x => x.l + ' ' + x.v).join(' | ') + ' (its last line: ' + (fund && fund.last) + ')');
-  ok(!!fund && mid.length >= 2 && mid.every(x => OKL.test(x.l)) && /^(After wages|In all)/.test(net.l) && mid.reduce((a, x) => a + x.v, 0) === net.v && fund.fans,
-    'v295: THE FUND SUMMARY, the game\'s own money -- its lines (' + mid.map(x => x.l).join(', ') + ') and what they came to, ' + net.v + ', with nothing else the week brought and no bank; and the fans\' loyalty, up or down');
-  ok(!wages || (wages.v < 0 && / dn/.test(wages.cls) && R.indexOf(wages) > R.findIndex(x => /^The gate|^The TV/.test(x.l))), 'v242: the wages after what came in, in red (' + (wages ? wages.v : 'none') + ')');
-  { const L = fund && fund.lay; info('the fund summary on the grid: ' + JSON.stringify(L));
-    ok(!!L && Math.abs(L.w - (L.col * 8 + 56)) <= 2 && L.rows.slice(0, -1).every(h => h === 24) && L.rows[L.rows.length - 1] === 26 && L.skLeft && Math.abs(L.goW + L.skW + 8 - L.inW) <= 2 && Math.abs(L.goW - L.skW) <= 1,
-      'v248: THE FUND SUMMARY as its template -- a box eight columns wide, its lines in rows of 24 (the bank now 26, the fans gained or lost after its words); v272: SKIP and NEXT side by side across its foot, SKIP on the left'); }
-  await press(fund ? fund.n : 0);
-  const end = await K(`(()=>{ const c=document.querySelector('#moneyModal .mnCard'), go=c.querySelector('[data-mn="go"]'), sk=c.querySelector('[data-mn="skip"]');
-    return { t:go.textContent.trim(), w:Math.round(go.getBoundingClientRect().width), inW:Math.round(c.getBoundingClientRect().width-8), skip:!!sk.getClientRects().length }; })()`);
-  ok(end.t === 'CONTINUE' && !end.skip && Math.abs(end.w - end.inW) <= 1, 'v272: with every line in, the one button, CONTINUE, the width of the box (' + JSON.stringify(end) + ')'); }
+// (v375) after a home game the ground comes up first: who came, and what the gate took; then the money's cards into the
+// budget -- as the books have them (manager-aftermatch has the pictures and the numbers in full)
+const press = async () => { await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(60); };
+const toEnd = async () => { if(await page.evaluate(() => document.querySelector('#moneyModal [data-mn="go"]').textContent.trim() === 'SKIP')) await press(); };
+await toEnd();
+const gate = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'), G=d.lastGate; if(!c||!/STADIUM SUMMARY/.test(c.textContent)) return null; const num=t=>+t.replace(/[^0-9]/g,'');
+  return { who:[...c.querySelectorAll('.amRow')].map(r=>[r.dataset.who,num(r.querySelector('b').textContent)]), took:num(c.querySelector('[data-a="gate"]').textContent), att:G.att, cap:G.cap, gate:G.gate, led:d.ledger[0].gate, sum:G.seats.reduce((a,x)=>a+x.att,0), take:Math.round(G.seats.reduce((a,x)=>a+x.att*x.price,0)) }; })()`);
+if(gate){ const w = Object.fromEntries(gate.who); info('THE STADIUM SUMMARY: ' + JSON.stringify(gate));
+  ok(w.y + w.n + w.t === gate.att && w.e === gate.cap - gate.att && gate.sum === gate.att && gate.took === gate.gate && gate.take === gate.gate && gate.led === gate.gate,
+    'v375: THE STADIUM SUMMARY first, after a home game: yours, neutrals and theirs add up to the crowd (' + gate.att + ' of ' + gate.cap + '), and the gate is what the books took ($' + gate.gate + ')');
+  await press(); await toEnd(); }
+const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#moneyModal .mnCard'); if(!c||!/FUND SUMMARY/.test(c.textContent)) return null; const num=t=>(/[−-]/.test(t)?-1:1)*(+t.replace(/[^0-9]/g,''));
+  return { rows:[...c.querySelectorAll('.amCard')].map(r=>({ l:r.children[0].textContent, v:num(r.children[1].textContent), col:r.children[1].style.color })), bud:num(c.querySelector('[data-a="bud"]').textContent), top:document.getElementById('chBudget').textContent, tag:c.querySelector('[data-a="tag"] b').textContent, dir:c.querySelector('[data-a="tag"] b').dataset.dir, bank:Math.round(d.budget), loy:+c.querySelector('.amLoy').dataset.loy, loyD:d.loyD||0, led:d.ledger[0], go:c.querySelector('[data-mn="go"]').textContent.trim() }; })()`);
+{ const R = fund ? fund.rows : [], by = l => (R.find(x => x.l === l) || {}).v || 0, net = R.reduce((a, x) => a + x.v, 0); info('the fund summary: ' + JSON.stringify(fund));
+  ok(!!fund && R.length >= 2 && by('THE GATE') === Math.round(fund.led.gate) && by('TV') > 0 && by('WAGES') === -Math.round(fund.led.wages) && +fund.tag.replace(/[^0-9]/g, '') === Math.abs(net) && fund.dir === (net < 0 ? '-1' : '1'),
+    'v375: THE FUND SUMMARY, the game\'s own money: its cards (' + R.map(x => x.l + ' ' + x.v).join(', ') + ') and the week in all, ' + net);
+  ok(!!fund && Math.abs(fund.bud - fund.led.budget) <= 1 && fund.top.replace(/[^0-9]/g, '') === String(Math.abs(fund.bud)) && /^CONTINUE/.test(fund.go), 'it ends where the books closed the week (' + (fund && fund.bud) + '), the top bar\'s the same (an event\'s money on the Monday is the new week\'s, with its own paper)');
+  ok(!!fund && (Math.abs(fund.loy - fund.loyD) < 0.11), 'and the fans\' loyalty, up or down (' + (fund && fund.loy) + ')'); }
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(250);
 // --- the press conference, in its room -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, cv=document.querySelector('#pressModal .prScene'); if(!cv) return null; const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, cols=new Set();
