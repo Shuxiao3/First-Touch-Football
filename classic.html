@@ -11344,7 +11344,7 @@
     const speed=headPowerOf(p)+Math.hypot(ball.vx,ball.vy)*0.15;         // header power (Heading stat) + redirected pace
     ball.vx=ax*speed; ball.vy=ay*speed; ball.vz=30;                     // (headers go down)
     ball.cushBy=null; ball.ownedBy=null; ball.lastTouch=p.team; ball.crossT=0; p.noTouchT=Math.max(p.noTouchT||0,0.3);   // (v142: and away -- not chested down by him again as it leaves his head)
-    ball.shotBy=p.team; ball.shotT=1.0; ball.shotSkid=shotSkidAt(p.team,ball.x,ball.y); ball.curveSpin=0; ball.curveSpinT=0;
+    ball.shotBy=p.team; ball.shotT=1.0; ball.headAt=simNow; ball.shotSkid=shotSkidAt(p.team,ball.x,ball.y); ball.curveSpin=0; ball.curveSpinT=0;
     recordPassTeam(p.team,p); ball.kickP=null;   // (a header: never a back-pass -- see gkBackPass)
     mStat(p,'sh'); shotSeen(p); if(meIs(p)) meBump('shots');   // (v135: a shot in the stats too -- a header on goal never was, about one and a half a match, though its goal or its save counted it on target)
     lastGrade='HEADER!'; gradeColor=p.team==='G'?'#9dff3c':'#ff5a4d'; gradeFade=1.4;
@@ -11622,7 +11622,7 @@
       ball.vz=Math.max(ball.vz,(zT-ball.z+260*t*t)/t); }
     ball.ownedBy=null;p.noTouchT=0.3;
     ball.lastTouch=p.team;
-    ball.shotBy=p.team;ball.shotT=1.1;            // live shot: own team won't intercept in the box
+    ball.shotBy=p.team;ball.shotT=1.1;ball.headAt=-9;            // live shot: own team won't intercept in the box
     ball.shotSkid=shotSkidAt(p.team,ball.x,ball.y);   // (v307: its skid by where it's struck)
     // apply the AI curl decided above (bends out to the chosen corner, past a committed keeper)
     if(curlSpin!==0){ ball.curveSpin=curlSpin; ball.curveSpinT=manual?SWIPE_SPIN_T:0.9; ball.curveK=curlK; ball.arcK=0; }
@@ -11653,7 +11653,10 @@
   // time it takes him to react), since that's the one he's standing for.
   const GK_NEAR=0.8;
   const atNear=(x,y,ty,gx)=>Math.hypot(gx-x,YC-y)<=330&&Math.abs(y-YC)>=POST_SIDE&&Math.abs(ty-YC)>=30&&(ty-YC)*(y-YC)>0;
-  const gkReact=(kp,x,y,ty,gx)=>Math.max(0.05,statMark(statOf(kp,'gkReflex',P.gkReflex.val),'react'))*(atNear(x,y,ty,gx)?GK_NEAR:1);
+  // (v372: by its marks -- but a header's as it was, 0.4 s at Reflexes 1 to 0.2 at 10. The marks were picked for shots; the
+  // sooner start stopped more than half of the headed goals from crosses)
+  const gkReact=(kp,x,y,ty,gx,head)=>Math.max(0.05,head?0.40-0.34*reflexOf(kp):statMark(statOf(kp,'gkReflex',P.gkReflex.val),'react'))*(atNear(x,y,ty,gx)?GK_NEAR:1);
+  const headedShot=()=>ball.shotT>0&&simNow-(ball.headAt??-9)<1.2;
   const shotY=gx=>ball.y+ball.vy*Math.max(0,(gx-ball.x)/(Math.abs(ball.vx)>1?ball.vx:1e9));   // (where the ball's line crosses theirs)
   function postK(ty,charge,distG,longShot){ if(longShot) return 1; const s=postSide(ty); if(!s) return 1; if(s==='near') return POST_NEAR;
     const vz=(60+200*charge)*Math.min(1,Math.max(0.4,distG/600)); return vz*vz/(2*520)<=GOAL_H/3?POST_FAR:1; }
@@ -17749,7 +17752,7 @@
 
     // REACTION: when a shot is struck the keeper can't adjust until its reaction delay passes.
     // High reflexes = a near-instant reaction; low = a slow start (beaten to the corners).
-    const reactDelay = gkReact(kp,ball.x,ball.y,shotY(glX),glX);   // reflex stat 1 -> 0.40s, 5.5 -> 0.30s, 10 -> 0.20s (v369: a fifth less for his near post)
+    const reactDelay = gkReact(kp,ball.x,ball.y,shotY(glX),glX,headedShot());   // reflex stat 1 -> 0.40s, 5.5 -> 0.30s, 10 -> 0.20s (v369: a fifth less for his near post)
     const ballSpd0 = Math.hypot(ball.vx,ball.vy);
     const shotThreat = ball.vx*kp.side>120 && ball.z<GOAL_H*0.9 && ballSpd0>240 && !ball.ownedBy;
     const set=ball.shotT>0&&simNow-(kp.setAt??-9)<1.2;         // (v371: he was out at the man as he struck it)

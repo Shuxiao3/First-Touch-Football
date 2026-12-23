@@ -679,7 +679,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 
   In brackets, before. Straight between the marks. A weak shooter sprays it less, a weak keeper gets further, a good one
   is off sooner. In front of goal it comes to much the same: from 13 m, both sides average, 30 in 100 go in (31 before);
-  both at 3, 31 (25); both at 8, 20 (27).
+  both at 3, 31 (25); both at 8, 20 (27). A header he goes for as he always did.
 
   And in the sweeper keeper lab: with a man through on goal a keeper can go at him from as far as 22 m (18 before), and a
   sweeper keeper sooner again, by 15 in 100. The computer's man goes round a keeper flying at him less than he did.
@@ -5211,6 +5211,9 @@ test, and like the Trap Lab the values are the game's settings.
   - MARKS (by statLerp) holds what shotAcc, longShots, react, spread and dive come to at 1, 4, 7 and 10; statMark(s,k)
     goes straight between them, and on past 10 for a perk's stat. shotAccOf, longShotsOf, gkReact, spreadGrow and divingOf
     read it; the first two stop at 1, react at 0.05 s, spread at 0.02 s. reflexOf (0 to 0.6) is as it was for all else.
+  - A header at goal (ball.headAt, set by headOnGoal, cleared by a shot from the foot) keeps the reaction from before,
+    0.40 - 0.34 x reflexOf: gkReact's last argument, from keeperUpdate alone. With the marks, a headed goal from a
+    cross came a third as often (4 of 48, against 13 of 40 without them).
 - **v371: when the keeper goes down big.**
   - gkGoesBig(kp,x,y,far): far < SPREAD_NEAR (4 m), or far < SPREAD_RANGE (7 m, 10 before) with spreadCover(kp,x,y) >=
     SPREAD_COVER (0.9): the share of the goal, seen from the ball, that his wall is in the way of.
