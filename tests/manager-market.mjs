@@ -80,7 +80,7 @@ r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; renderHub(); return {
 ok(!r.net && r.funds === r.want, 'v244: no NET/WK on the hub; the club\'s box has the funds, the bank as it is (' + r.funds + ')');
 // a league week, a game in it: from Monday's bank to the next Monday's, to the dollar (a game played or simulated, the
 // days run on to the next Monday: its money is last week's)
-r = await K(`(()=>{ const d=CAREER.data; while(d.phase!=='league'||!mgNextGame(d)) mgForward(d); d.budget=Math.round(d.budget); mgSim(d); renderHub();
+r = await K(`(()=>{ const d=CAREER.data; while(d.phase!=='league'||!mgNextGame(d)) mgForward(d); d.budget=Math.round(d.budget); mgSim(d); while(dowOf(d)) mgDay(d); renderHub();   // (v379: the Sunday too)
   const P=d.wlPrev, W=d.wl, sum=X=>Object.values(X.L).reduce((a,v)=>a+v,0);
   return { b0:P.b0, b1:P.b1, restP:P.b1-P.b0-sum(P), L:P.L, restW:Math.round(d.budget)-W.b0-sum(W), W:W.L, now:Math.round(d.budget) }; })()`);
 info('the game\'s week: ' + JSON.stringify(r));

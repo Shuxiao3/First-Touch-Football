@@ -511,7 +511,7 @@ for(const [w, h] of SIZES){
     ok(!lv4.length, w + 'x' + h + ': the stadium at level 4 (four stands, four sections) -- GROUND, TICKETS and SPONSORS on the screen, nothing scrolling but a list, nothing out of its box or cut (v353)' + (lv4.length ? ' -- ' + lv4.join(' | ') : '')); }
   // a match: the pause menu, the match's tactics, the report
   const mf = [], mcheck = async (what, sels) => { const bad = await onScreen(page, sels); if(bad.length) mf.push(what + ': ' + bad.slice(0, 2).join('; ')); };
-  for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)
+  await page.emulateMedia({ reducedMotion: 'reduce' }); for(let i = 0; i < 40; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60); }   // (by its selector: the Monday papers put aside redraw the hub)
   await page.tap('#chBottom [data-mg="play"]'); await page.waitForTimeout(1200);
   const hw = await hudWin(page);
   ok(winOk(hw, true), w + 'x' + h + ': your man\'s window, top right beside the menu and level with it: ' + hw.num + ' ' + hw.name + ' ' + hw.pos + ', ' + hw.lit + ' stars lit, stamina ' + Math.round(hw.fill * 100) + '% -- his, all of it on screen and over no other chip' + (winOk(hw, true) ? '' : ' ' + JSON.stringify(hw)));
@@ -709,7 +709,7 @@ for(const [w, h] of SIZES){
     if(off.length || (ph === 'atk' && !(await page.$('#bpBody [data-cti="dover"]'))) || (await page.$$('#bpBody .shPf .shDot')).length !== 9 || (await page.$('#bpBody .shTipBox'))) wo.bad.push('the team\'s instructions ' + ph + (off.length ? ': ' + off[0] : '')); else wo.views++; }
   await page.tap('#bpTabs .bpTab:text-is("Team sheet")'); await page.waitForTimeout(100);
   await page.tap('.bpTopBack'); await page.waitForTimeout(100);
-  for(let i = 0; i < 8; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(100); }   // (by its selector: the Monday papers put aside redraw the hub)
+  await page.emulateMedia({ reducedMotion: 'reduce' }); for(let i = 0; i < 40; i++){ if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60); }   // (by its selector: the Monday papers put aside redraw the hub)
   await page.tap('#chBottom [data-mg="play"]'); await page.waitForTimeout(1200);
   const hw = await hudWin(page);
   ok(winOk(hw, true), '...in a match, your man\'s window at the top right beside the menu, his name whole (' + hw.num + ' ' + hw.name + ' ' + hw.pos + ')' + (winOk(hw, true) ? '' : ' ' + JSON.stringify(hw)));

@@ -15,9 +15,9 @@
 // physio against the best); WHO YOU TAKE, Gameplan's Team sheet (v311; Selection's list before: a bar dragged onto the nine, or off it, changes
 // places; on the bench or in the rest it goes in where it's put, the others moving along); the physio's level shows in
 // a match (half-time, tiring) and a simulated one; no decorations (v376: a save's given back at
-// what they cost). Last, THE HUB: a card opens its page, the next game its table; NEXT WEEK sets the sun behind your
+// what they cost). Last, THE HUB: a card opens its page, the next game its table; NEXT DAY sets the sun behind your
 // stadium (a tap ends it).
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const anchor = '  // ===== END MANAGER CAREER';
 if(src.split(anchor).length !== 2) throw new Error('instrumenting: anchor not found once: ' + anchor);
-src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }, mgForward, mgPlayGame, mgPos, mgWindowOpen, mgNextGame, mgSave, renderHub, mgStarters, '
+src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }, mgDay, dowOf, absDay, daySay, dayN, mgForward, mgPlayGame, mgPos, mgWindowOpen, mgNextGame, mgSave, renderHub, mgStarters, '
   + 'mgMarketOpen, careerPerks, stadOf, stadUpgrade, partBuy, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, spWeekExp, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
   + 'CAMPUS, CAMPUS_META, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, get DECO_COST(){ return DECO_COST; }, cupDay, physioWear, physioBack, get FORMS(){ return FORMS; }, '
   + 'get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, set fix(v){ careerFix=v; }, '
@@ -198,36 +198,42 @@ d = await save();
 ok(Object.keys(d.listed).length === 1, 'one man on the transfer list: ' + await msg());
 await page.click('#bldgPanel .bpTopBack');
 
-// --- THE WEEK (v377, of 52): pre-season's three Mondays (NEXT WEEK), then the league's -- FORWARD TO MATCHDAY, Saturday morning's
-// SIMULATE / PLAY, the next Monday -- a week off after the 7th game, two of winter break after the 13th (the window shut after them), the
-// rest (each week just turning: the day's end is THE CAMPUS's) ----------------------------------------------------------
+// --- THE DAYS (v379) of A YEAR OF 52 WEEKS (v377): NEXT DAY, one day a press, from pre-season's first Monday; the blue button
+// beside it runs them on to the game's morning -- SIMULATE / PLAY, and it's that evening; a week off after the 7th game, two of
+// winter break after the 13th (the window shut on its last Monday's night), the rest (each day just turning: the day's end is below) ---
 await page.emulateMedia({ reducedMotion: 'reduce' });
-const mid = () => page.getAttribute('#chPhase', 'data-mid');
+const mid = () => page.textContent('#chPhase');
 const wk0 = [await bottom(), await mid()];
-for(let i = 0; i < 4 && /NEXT WEEK|START THE SEASON/.test(await bottom()); i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(50); }
+await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(50); const wk1 = await mid();
+for(let i = 0; i < 6; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); }
 d = await save();
-const mon1 = [await bottom(), await mid()];
-ok(/NEXT WEEK/.test(wk0[0]) && /Pre-season · week 50 of 52 · Monday/.test(wk0[1]) && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4
-   && /FORWARD TO MATCHDAY/.test(mon1[0]) && /Week 1 of 52 · Monday/.test(mon1[1]) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)),
-  'three weeks of pre-season (' + wk0.join(' / ') + '), then the league\'s first Monday, the window still open: ' + mon1.join(' / '));
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+ok(/NEXT DAY/.test(wk0[0]) && /^Mon 24 Aug · Pre-season/.test(wk0[1]) && /^Tue 25 Aug/.test(wk1) && d.phase === 'summer' && d.day === 21 && d.wday === 'mon' && !d.dow && d.wkN === 2 && /^Mon 31 Aug/.test(await mid()),
+  'pre-season\'s first Monday (' + wk0[1] + '): NEXT DAY, the Tuesday (' + wk1 + '); seven of them a week (' + await mid() + ')');
+await toMatchday(page);
 d = await save(); const sat1 = [await bottom(), await mid()];
-ok(d.wday === 'sat' && d.md === 0 && /SIMULATE/.test(sat1[0]) && /PLAY/.test(sat1[0]) && /^Saturday · Matchday 1\/26/.test(sat1[1]), 'FORWARD TO MATCHDAY: Saturday morning, PLAY or SIMULATE (' + sat1[1] + ')');
+ok(d.phase === 'league' && d.wday === 'sat' && d.md === 0 && d.wkN === 4 && /SIMULATE/.test(sat1[0]) && /PLAY/.test(sat1[0]) && /^Sat 19 Sep · Week 1$/.test(sat1[1]) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)),
+  'the days run on to the first game\'s morning, PLAY or SIMULATE, the window still open (' + sat1[1] + ')');
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(60);
+d = await save(); const eve = await mid();
+ok(d.md === 1 && d.wday === 'mon' && d.dow === 5 && d.wkN === 4 && /NEXT DAY/.test(await bottom()) && /^Sat 19 Sep · Week 1$/.test(eve), 'simulated: that evening (' + eve + '), NEXT DAY to go on');
+for(let i = 0; i < 2; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(40); }
+d = await save(); ok(d.wday === 'mon' && !d.dow && d.wkN === 5 && /^Mon 21 Sep · Week 2$/.test(await mid()), 'the Sunday, then the next Monday (' + await mid() + ')');
+const offs = []; for(let i = 0; i < 12; i++){ const w0 = (await save()).wkN; await toMatchday(page); if((await save()).wkN > w0 + (i ? 1 : 0)) offs.push(await mid()); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(30); }
+ok(offs.join() === 'Sat 14 Nov · Week 9', 'v377: a week off after the seventh game, the eighth two weeks on: ' + offs.join());
+for(let i = 0; i < 2; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(40); }
 d = await save();
-ok(d.md === 1 && d.wday === 'mon' && d.wkN === 5 && /FORWARD TO MATCHDAY/.test(await bottom()), 'simulated: the next Monday (week ' + (d.md + 1) + ')');
-const offs = []; for(let i = 0; i < 12; i++){ if(/BACK TO THE LEAGUE/.test(await bottom())){ offs.push(await mid()); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); } await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(30); }
-ok(offs.join() === 'Week off · week 8 of 52 · Monday', 'v377: a week off after the seventh game: ' + offs.join());
-d = await save();
-ok(d.phase === 'winter' && d.md === 13 && d.wday === 'mon' && d.day === 1 && /NEXT WEEK/.test(await bottom()) && /^Winter break · week 15 of 52/.test(await mid()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'the winter break after matchday 13, two weeks of it: ' + await mid() + ', ' + await bottom());
+ok(d.phase === 'winter' && d.md === 13 && d.wday === 'mon' && d.day === 1 && /NEXT DAY/.test(await bottom()) && /^Mon 21 Dec · Winter break/.test(await mid()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'the winter break after matchday 13, two weeks of it: ' + await mid() + ', ' + await bottom());
 ok(d.lg[1].fx.slice(0, 13).every(day => day.every(m => m[2] != null)) && d.lg[4].fx[12].every(m => m[2] != null), 'thirteen rounds played in every league');
 ok(d.week === 13 && d.ledger.length === 12, 'a week paid per round');
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
-d = await save(); ok(d.phase === 'winter' && d.day === 2 && /BACK TO THE LEAGUE/.test(await bottom()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'its second week, the window\'s last: ' + await bottom());
+for(let i = 0; i < 7; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); }
+d = await save(); ok(d.phase === 'winter' && d.day === 2 && !d.dow && /^Mon 28 Dec/.test(await mid()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'its second week\'s Monday, the window\'s last day: ' + await mid());
+await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(40);
+d = await save(); ok(d.phase === 'winter' && d.dow === 1 && d.offers.length === 0 && !(await page.evaluate(() => __MG.mgWindowOpen(__MG.d))), 'shut that night: ' + await mid());
+for(let i = 0; i < 5; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); }
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
 d = await save();
 ok(d.phase === 'league' && d.md === 13 && d.wday === 'mon' && d.offers.length === 0 && !(await page.evaluate(() => __MG.mgWindowOpen(__MG.d))), 'back to the league, the window shut till the summer');
-for(let i = 0; i < 40 && /FORWARD|SIMULATE|BACK TO/.test(await bottom()); i++){ const fw = /FORWARD|BACK TO/.test(await bottom()); await page.click('#chBottom [data-mg="' + (fw ? 'forward' : 'sim') + '"]'); await page.waitForTimeout(30); }
+for(let i = 0; i < 60 && !/REVIEW/.test(await bottom()); i++){ if(/SIMULATE/.test(await bottom())) await page.click('#chBottom [data-mg="sim"]'); else if(await page.$('#chBottom [data-mg="week"]')) await toMatchday(page); else if(await page.$('#chBottom [data-mg="forward"]')) await page.click('#chBottom [data-mg="forward"]'); else break; await page.waitForTimeout(30); }
 for(let i = 0; i < 3 && !/REVIEW/.test(await bottom()); i++){ await page.click('#chBottom [data-mg="continue"]'); await page.waitForTimeout(50); }
 d = await save();
 ok(d.phase === 'review' && d.review && d.review.pos >= 1, 'the season ends in the review: ' + (d.review && d.review.pos + ', ' + d.review.result));
@@ -288,12 +294,12 @@ for(let k = 0; k < 30 && !po; k++){   // (v291: the dressing room spreads a side
 }
 ok(po && po.g && po.g.label === 'Playoff semi-final', 'in the playoffs (' + (po && po.pos) + '), a semi-final to play');
 if(po){
-  const pob = await bottom(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(80);
-  ok(/FORWARD TO MATCHDAY/.test(pob) && /SIMULATE/.test(await bottom()), 'the playoffs\' week: its Monday, then Saturday\'s semi-final');
+  const pob = await bottom(); await toMatchday(page);
+  ok(/NEXT DAY/.test(pob) && /SIMULATE/.test(await bottom()) && /^Sat 17 Apr · Playoffs/.test(await mid()), 'the playoffs\' week, day by day to Saturday\'s semi-final (' + await mid() + ')');
   await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
   d = await save();
   if(d.phase === 'playoffs'){ ok(d.po[1].final && d.po[1].final.includes(d.clubId) && d.wday === 'mon', 'won the semi: into the final, the week after');
-    await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(80); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80); d = await save(); }
+    await toMatchday(page); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80); d = await save(); }
   ok(d.phase === 'review' && d.review.up === (d.po[1].winner === d.clubId), 'the playoff winner goes up: ' + d.review.result);
 }
 
@@ -522,30 +528,26 @@ await page.evaluate(() => __MG.renderHub()); await page.waitForTimeout(100);
   ok(o.open && o.title === o.name && o.back === 'HUB', 'the STADIUM\'s card: ' + o.title + ', open at once, back to the ' + o.back);
   ok(t.on && t.under && t.rows === 14 && shut, 'the next game: the table over the hub, the top bar in sight, ' + t.rows + ' clubs in it (' + t.tabs + '); Escape shuts it, still on the hub'); }
 
-// --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) sets the sun behind your stadium (the moon up and
-// down, the sun up again) over the hub, the menu waiting; it ends by itself, a tap ends it sooner, and it doesn't play
-// for a player who asks for less motion (in pre-season here: each press a week) -------------------------------------------
-const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 20; d.wday = 'mon'; __MG.mgSave(d); __MG.renderHub(); });
-await pre(); await page.waitForTimeout(80); const w0 = await page.evaluate(() => __MG.d.weeks);
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(500);
-const scene = await page.evaluate(w0 => { const el = document.getElementById('cpDay'), cv = document.getElementById('cpDayCv'), g = cv.getContext('2d'), px = g.getImageData(0, 0, cv.width, cv.height).data, cols = new Set();
+// --- THE DAY'S END (v379): a day moving on sets the sun behind your stadium (the moon up and down, the sun up again) over the
+// next game's box, the month's calendar over the cards, your crest on it moving a square on; it ends by itself, a tap ends it
+// sooner, and it doesn't play for a player who asks for less motion (in pre-season here) -------------------------------------------
+const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 20; d.wday = 'mon'; d.dow = 0; delete d.gd; delete d.gwk; __MG.mgSave(d); __MG.renderHub(); return __MG.absDay(d); });
+const seen = () => page.evaluate(() => { const c = document.getElementById('calPane'); return { on: document.getElementById('cpDay').classList.contains('on'), cal: c.classList.contains('on'), day: __MG.absDay(__MG.d), hub: document.getElementById('careerHub').classList.contains('show') }; });
+const D0 = await pre(); await page.waitForTimeout(80);
+await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(400);
+const scene = await page.evaluate(() => { const el = document.getElementById('cpDay'), cv = document.getElementById('cpDayCv'), g = cv.getContext('2d'), px = g.getImageData(0, 0, cv.width, cv.height).data, cols = new Set(), c = document.getElementById('calPane');
   for(let i = 0; i < px.length; i += 4 * 97) cols.add(px[i] + ',' + px[i + 1] + ',' + px[i + 2]);
-  return { on: el.classList.contains('on'), cols: cols.size, waits: ['.chGame', '.cpBldgs'].every(s => getComputedStyle(document.querySelector('#careerHub ' + s)).pointerEvents === 'none'), wk: __MG.d.weeks - w0 }; }, w0);
-await page.waitForTimeout(3300);
-const after = await page.evaluate(() => ({ on: document.getElementById('cpDay').classList.contains('on'), label: document.getElementById('cpDayT').textContent, menu: getComputedStyle(document.querySelector('#careerHub .cpBldgs')).pointerEvents }));
-await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(300); await page.click('#cpDay'); await page.waitForTimeout(350);
-const tapped = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
-await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(200);
-await page.evaluate(() => document.querySelector('#chBottom [data-mg="forward"]').click()); await page.waitForTimeout(60);   // (a key on it, the tap blocked)
-const twice = await page.evaluate(w0 => __MG.d.weeks - w0, w0); await page.keyboard.press('Escape'); await page.waitForTimeout(350);
-const escd = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0, hub: document.getElementById('careerHub').classList.contains('show') }), w0);
-await pre(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
-const still = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
-info('the day\'s end: ' + JSON.stringify({ scene, after, tapped, twice, escd, still }));
-ok(scene.on && scene.cols > 20 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 51 OF 52 · MONDAY' && after.menu !== 'none',
-  'NEXT WEEK: the week turns, the sun goes down behind your stadium and comes up again (' + scene.cols + ' colours in it), the menu waiting; then ' + after.label + ', and it\'s gone');
-ok(!tapped.on && tapped.wk === 2 && twice === 3 && !escd.on && escd.wk === 3 && escd.hub && !still.on && still.wk === 4,
-  'a tap ends it at once; NEXT WEEK again while it plays does nothing, Escape ends it (still on the hub); with less motion asked for, it doesn\'t play (the week still turns)');
+  return { on: el.classList.contains('on'), cal: c.classList.contains('on'), month: c.querySelector('.calHd').textContent.trim(), squares: c.querySelectorAll('.cd').length, cols: cols.size, day: __MG.absDay(__MG.d) }; });
+await page.waitForTimeout(2600);
+const after = { ...await seen(), label: await page.textContent('#cpDayT'), top: await mid() };
+const D1 = await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(250); await page.click('#calPane'); await page.waitForTimeout(350); const tapped = await seen();
+const D2 = await pre(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(200); await page.keyboard.press('Escape'); await page.waitForTimeout(350); const escd = await seen();
+const D3 = await pre(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150); const still = await seen();
+info('the day\'s end: ' + JSON.stringify({ scene, after, tapped, escd, still }));
+ok(scene.on && scene.cal && /AUGUST/i.test(scene.month) && scene.squares >= 35 && scene.cols > 20 && scene.day === D0 + 1 && !after.on && !after.cal && after.label === 'Tue 25 Aug' && /^Tue 25 Aug/.test(after.top),
+  'NEXT DAY: the day turns, the sun goes down behind your stadium and comes up again (' + scene.cols + ' colours in it) by ' + scene.month + '\'s calendar; then ' + after.top + ', and they\'re gone');
+ok(!tapped.on && !tapped.cal && tapped.day === D1 + 1 && !escd.on && !escd.cal && escd.day === D2 + 1 && escd.hub && !still.on && !still.cal && still.day === D3 + 1,
+  'a tap ends it at once, Escape too (still on the hub); with less motion asked for, it doesn\'t play (the day still turns)');
 
 // --- FREE AGENTS: mostly old hands gone past their best, asking their wage; a younger man asks over the odds -- two and
 // a half times his wage at 21, sliding to his wage at 29 -- and up to twelve weeks of that to sign; none young with a

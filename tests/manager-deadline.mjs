@@ -83,7 +83,8 @@ ok(r.title === r.want && r.top.length === 3 && r.top[0][0] === r.best && r.top[0
 
 // --- THE MATCHDAY PAPER --------------------------------------------------------------------------------------------------------
 await aside();
-for(let i = 0; i < 8 && !/PLAY/.test(await page.textContent('#chBottom')); i++){ await aside(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150); }
+await page.emulateMedia({ reducedMotion: 'reduce' });
+for(let i = 0; i < 40 && !/PLAY/.test(await page.textContent('#chBottom')); i++){ await aside(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60); }
 r = await K(`(()=>{ const d=CAREER.data, m=document.getElementById('pileModal'); return { wday:d.wday, md:d.md, kinds:pileLeft(d).map(x=>x.k), day:d.pile&&d.pile.day, modal:m.classList.contains('on'),
   stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, rows:m.querySelectorAll('.plTr').length, you:m.querySelectorAll('.plTr.you').length, opp:m.querySelectorAll('.plTr.opp').length,
   btn:[...document.querySelectorAll('#chBottom button')].map(b=>b.getAttribute('aria-label')||b.textContent).join(' ') }; })()`);

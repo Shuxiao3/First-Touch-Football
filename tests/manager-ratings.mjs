@@ -6,7 +6,7 @@
 // game and his composure (not his legs). Match actions build only finishing (his goals, each worth less) and composure
 // (big games). His season -- games, goals, assists, clean sheets, his average rating and his form -- is on his card,
 // and your men's ratings are in the report. On a copy of the game that lets the test reach it.
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -42,7 +42,7 @@ ok(r.def >= 7.5 && r.defBad < 5 && r.gk >= 7.5 && r.og < 6 && r.worst === 3 && r
 
 // --- a game you play: what each man did is counted, and rated -------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; while(!mgNextGame(d)) mgForward(d); mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+await page.emulateMedia({ reducedMotion: 'reduce' }); await toMatchday(page); await page.waitForTimeout(150);
 await page.click('#chBottom [data-mg="play"]'); await page.waitForTimeout(3000);
 for(let i = 0; i < 37; i++){ const n = await K(`Object.values(MSTAT.G).concat(Object.values(MSTAT.R)).reduce((a,o)=>a+(o.pa||0),0)`).catch(() => 0); if(n >= 2) break;   // (a few passes in: since v84 they kick off from their own halves, so it can take a while)
   if(await K(`!!myBall()`).catch(() => false)) await page.keyboard.press('KeyJ');   // (yours on the ball: you pass it -- since v112 a side in a block waits at its line of engagement for you to come)

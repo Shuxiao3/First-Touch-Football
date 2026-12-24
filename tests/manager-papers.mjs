@@ -40,7 +40,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgMarketOpen
 
 // --- a new career: nothing on the desk yet, one bare board and nobody calling ------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d); return { pile:pileLeft(d).length, modal:document.getElementById('pileModal').classList.contains('on'), btn:document.getElementById('chBottom').textContent, boards:S.boards, ads:S.ads.length, offers:d.spOff.length }; })()`);
-ok(r.pile === 0 && !r.modal && !/PAPERS/.test(r.btn) && /NEXT WEEK/.test(r.btn) && r.boards === 1 && r.ads === 0 && r.offers === 0,
+ok(r.pile === 0 && !r.modal && !/PAPERS/.test(r.btn) && /NEXT DAY/.test(r.btn) && r.boards === 1 && r.ads === 0 && r.offers === 0,
   'a new career\'s first Monday: no papers yet (' + r.btn.trim() + '), one bare board, no sponsor offers');
 
 // --- a week on: the pile waits off to the side (v106: PAPERS on the campus, its count in an orange box); pressed, the
@@ -207,8 +207,10 @@ await page.waitForTimeout(100);
 const day = () => K(`mgPhaseLabel(CAREER.data)+'|'+CAREER.data.wday+'|'+CAREER.data.day+'|'+CAREER.data.md`);
 const warnOn = () => page.evaluate(() => document.getElementById('paperWarn').classList.contains('on'));
 const unread = await K(`(()=>{ const d=CAREER.data, L=pileLeft(d); return { n:L.length, dec:L.filter(x=>pileBody(d,x)[2].some(([,a])=>a!=='next')).length, fwd:!!document.querySelector('#chBottom [data-mg="forward"]') }; })()`);
-const d0 = await day();
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+const e0 = await day(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+const kept = await K(`pileLeft(CAREER.data).length`), d0 = await day();
+ok(!(await warnOn()) && kept === unread.n && d0 !== e0, 'v379: NEXT DAY in the middle of a week leaves the papers where they are, no word about them (' + e0.split('|')[0] + ' → ' + d0.split('|')[0] + ', ' + kept + ' still there)');
+await page.click('#chBottom [data-mg="week"]'); await page.waitForTimeout(150);
 const w1 = await page.evaluate(() => { const c = document.querySelector('#paperWarn .pwCard'), R = [...c.querySelectorAll('.pwRow:not(.more)')];
   return { on: document.getElementById('paperWarn').classList.contains('on'), rows: R.length, dec: R.filter(r => r.querySelector('em.dec')).length, decFirst: R.every((r, i) => i === 0 || !r.querySelector('em.dec') || R[i - 1].querySelector('em.dec')), more: (c.querySelector('.pwRow.more b') || {}).textContent || '', text: c.innerText,
   note: (c.querySelector('.plNote') || {}).textContent, slips: [...c.querySelectorAll('.plSlip')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => (e.classList.contains('main') ? '*' : '') + e.dataset.pw), words: [...c.querySelectorAll('.plSlip')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => e.textContent.trim()).join(' | ') }; });
@@ -216,14 +218,14 @@ const d1 = await day();
 info('the warning: ' + JSON.stringify({ unread, w1: { on: w1.on, rows: w1.rows, dec: w1.dec, head: w1.text.split('\n').slice(0, 3).join(' / ') } }));
 ok(unread.fwd && unread.n >= 2 && w1.on && w1.rows === Math.min(unread.n, 4) && w1.dec === Math.min(unread.dec, 4) && w1.decFirst && (unread.n > 4 ? w1.more === 'and ' + (unread.n - 4) + ' more' : !w1.more)
   && w1.note === undefined && w1.slips.join() === 'read,*go' && w1.words === 'READ THEM | CONTINUE WITHOUT READING' && new RegExp('You haven’t read ' + unread.n + ' of this week’s papers').test(w1.text) && /BEFORE YOU GO ON/.test(w1.text) && d1 === d0,
-  'on with ' + unread.n + ' papers unread (' + unread.dec + ' needing an answer): a word first, those that need an answer listed first, four at most (' + w1.rows + ', then "' + w1.more + '"), and the day not gone on');
+  'the days run on (the blue button) with ' + unread.n + ' papers unread (' + unread.dec + ' needing an answer): a word first, those that need an answer listed first, four at most (' + w1.rows + ', then "' + w1.more + '"), and the day not gone on');
 await page.mouse.click(6, 6); await page.waitForTimeout(100);
 ok(!(await warnOn()) && (await day()) === d0, 'a tap off it: gone, and nothing else changed');
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+await page.click('#chBottom [data-mg="week"]'); await page.waitForTimeout(150);
 await page.click('#paperWarn [data-pw="read"]'); await page.waitForTimeout(150);
 ok(!(await warnOn()) && await modal() && (await day()) === d0, 'READ THEM: the papers open, the day still to come');
 await press('close');
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+await page.click('#chBottom [data-mg="week"]'); await page.waitForTimeout(150);
 const again = await warnOn();
 await page.click('#paperWarn [data-pw="go"]'); await page.waitForTimeout(250);
 await page.waitForFunction(() => !document.getElementById('careerHub').classList.contains('dayscene'), null, { timeout: 8000 }).catch(() => {});

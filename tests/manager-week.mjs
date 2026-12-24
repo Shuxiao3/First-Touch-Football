@@ -1,12 +1,12 @@
-// FOOTBALL CLASSIC, THE WEEK: a manager's season runs a week at a time. Three weeks of pre-season (NEXT WEEK, no
-// games), then the league's: each starts on a Monday (your decisions), FORWARD TO MATCHDAY takes you to the matchday's
-// morning (PLAY or SIMULATE), and after the game you're on the next Monday. A week with a cup game has it on the
+// FOOTBALL CLASSIC, THE WEEK, walked a day at a time (v379: NEXT DAY, or the blue button to run the days on; a week or
+// half of one before). Three weeks of pre-season, no games, then the league's: each starts on a Monday (your decisions), Saturday
+// morning's PLAY or SIMULATE, and after the game it's that evening (manager-day.mjs has the days themselves). A week with a cup game has it on the
 // Wednesday: from it to Saturday morning, then Monday -- never in the league's first three weeks. (v377) The year's 52
 // weeks (manager-year.mjs): a week off after the 7th game, a winter break of two after the 13th; the transfer window open from pre-season to the end of it (a bid standing two weeks); the computer
 // clubs' choice of nine (the tired rested, the young now and then, a lesser cup's side of them, the best in a big game,
 // three of them once the league's settled for the club); the nine you face live are the nine they picked. And a
 // career saved before the week is cleared, LOAD GAME saying so. On a copy of the game that lets the test reach it.
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -24,7 +24,7 @@ const K = s => page.evaluate(s => window.__K.ev(s), s);
 let r;
 const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('ft_mgr_slot1')));
 const bottom = () => page.$$eval('#chBottom button', ns => ns.map(b => (b.getAttribute('aria-label') || b.textContent).toUpperCase()).join(' '));   // (v376: SIMULATE is a mark, its word its label)
-const mid = () => page.getAttribute('#chPhase', 'data-mid');
+const mid = () => page.textContent('#chPhase');
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the day's end: manager-career.mjs's)
 
 // --- a career saved before the week is cleared, and LOAD GAME says so -----------------------------------------------
@@ -43,37 +43,37 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 await K("CAREER.data.story={vet:2,kid:2,phone:2}; CAREER.data.lv.market=1; mgSave(CAREER.data); renderHub();");
 let d = await save();
 const w1 = [await bottom(), await mid()];
-ok(d.v === 4 && d.phase === 'summer' && d.day === 20 && d.wday === 'mon' && d.wkN === 1 && /NEXT WEEK/.test(w1[0]) && w1[1] === 'Pre-season · week 50 of 52 · Monday' && await K('mgWindowOpen(CAREER.data)'),
-  'a new career: pre-season\'s first Monday, NEXT WEEK, the window open (' + w1[1] + ')');
+ok(d.v === 4 && d.phase === 'summer' && d.day === 20 && d.wday === 'mon' && d.wkN === 1 && /NEXT DAY/.test(w1[0]) && w1[1] === 'Mon 24 Aug · Pre-season' && await K('mgWindowOpen(CAREER.data)'),
+  'a new career: pre-season\'s first Monday, NEXT DAY, the window open (' + w1[1] + ')');
 ok(!(await page.evaluate(() => localStorage.getItem('ft_mgr_cleared'))), 'starting a new one, the cleared note goes');
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+for(let i = 0; i < 14; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(40); }
 const w3 = [await bottom(), await mid()];
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+for(let i = 0; i < 7; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(40); }
 d = await save(); const l1 = [await bottom(), await mid()];
-ok(/START THE SEASON/.test(w3[0]) && w3[1] === 'Pre-season · week 52 of 52 · Monday' && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4 && /FORWARD TO MATCHDAY/.test(l1[0]) && l1[1] === 'Week 1 of 52 · Monday',
-  'three weeks of pre-season (the third\'s button: ' + w3[0].trim() + '), then the league\'s first Monday: ' + l1[0].trim() + ', ' + l1[1]);
-const longMon = await page.getAttribute('#chPhase', 'data-long');
-ok(/Week 1 of 52 · Monday · next: Matchday 1\/26 · (vs|@) /.test(longMon), 'the strip, on a Monday: the week, the day and the week\'s game: ' + longMon);
+ok(/NEXT DAY/.test(w3[0]) && w3[1] === 'Mon 7 Sep · Pre-season' && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && !d.dow && d.wkN === 4 && l1[1] === 'Mon 14 Sep · Week 1',
+  'three weeks of pre-season, twenty-one days of it (the third\'s Monday: ' + w3[1] + '), then the league\'s first Monday: ' + l1[1]);
 
-// --- an ordinary week: FORWARD TO MATCHDAY, Saturday morning, SIMULATE, the next Monday ------------------------------
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+// --- an ordinary week: day by day to Saturday morning, SIMULATE, that evening, the next Monday ------------------------------
+await toMatchday(page);
 d = await save(); const s1 = [await bottom(), await mid()];
-ok(d.wday === 'sat' && d.md === 0 && /SIMULATE/.test(s1[0]) && /PLAY/.test(s1[0]) && /^Saturday · Matchday 1\/26 · (vs|@) /.test(s1[1]), 'FORWARD TO MATCHDAY: Saturday morning, PLAY or SIMULATE: ' + s1[1]);
+ok(d.wday === 'sat' && d.md === 0 && /SIMULATE/.test(s1[0]) && /PLAY/.test(s1[0]) && s1[1] === 'Sat 19 Sep · Week 1', 'Saturday morning, PLAY or SIMULATE: ' + s1[1]);
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
 d = await save();
-ok(d.md === 1 && d.wday === 'mon' && d.wkN === 5 && /FORWARD TO MATCHDAY/.test(await bottom()) && await mid() === 'Week 2 of 52 · Monday', 'after the game: the next Monday (' + await mid() + ')');
+const ev = [d.md, d.wday, d.dow, d.wkN, await mid()].join();
+for(let i = 0; i < 2; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60); }
+d = await save();
+ok(ev === '1,mon,5,4,Sat 19 Sep · Week 1' && d.md === 1 && d.wday === 'mon' && !d.dow && d.wkN === 5 && /NEXT DAY/.test(await bottom()) && await mid() === 'Mon 21 Sep · Week 2', 'after the game: that evening, the Sunday, the next Monday (' + await mid() + ')');
 
 // --- the window: a bid stands two weeks; open to the end of the winter break, shut after it -------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.offers=[{id:901,pid:d.roster[0].id,club:mgAiClubs(d)[0].id,fee:500,wk:d.wkN-1},{id:902,pid:d.roster[1].id,club:mgAiClubs(d)[1].id,fee:600,wk:d.wkN}];
   d.wday='sat'; mgPlayGame(d,null,null); const kept=d.offers.filter(o=>o.id>900).map(o=>o.id);
   const left=[]; for(let i=0;i<50&&!isDeadline(d);i++){ left.push(mgWindowWeeks(d)); if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); }
   const inBreak={ phase:d.phase, md:d.md, open:mgWindowOpen(d), weeks:mgWindowWeeks(d) };
-  mgForward(d); return { kept, left:left.slice(0,4), inBreak, after:{ phase:d.phase, md:d.md, open:mgWindowOpen(d), offers:d.offers.length, wday:d.wday } }; })()`);
+  mgDay(d); const tue=[dowOf(d),mgWindowOpen(d),d.offers.length].join(); while(dowOf(d)) mgDay(d); return { kept, left:left.slice(0,4), inBreak, tue, after:{ phase:d.phase, md:d.md, open:mgWindowOpen(d), offers:d.offers.length, wday:d.wday } }; })()`);
 info('the window: ' + JSON.stringify(r));
 ok(r.kept.length === 1 && r.kept[0] === 902, 'a new week: a bid made two weeks back lapses, last week\'s stands (' + r.kept.join(',') + ')');
-ok(r.inBreak.phase === 'winter' && r.inBreak.md === 13 && r.inBreak.open && r.inBreak.weeks === 1 && r.after.phase === 'league' && r.after.md === 13 && !r.after.open && r.after.offers === 0 && r.after.wday === 'mon',
-  'the winter break after matchday 13, its second week the window\'s last (v377); then the league again, the window shut and the bids gone');
+ok(r.inBreak.phase === 'winter' && r.inBreak.md === 13 && r.inBreak.open && r.inBreak.weeks === 1 && r.tue === '1,false,0' && r.after.phase === 'league' && r.after.md === 13 && !r.after.open && r.after.offers === 0 && r.after.wday === 'mon',
+  'the winter break after matchday 13, its second week\'s Monday the window\'s last day (v377, v379): shut that night, the bids gone, and then the league again');
 const wl = await K('mgWindowLine(CAREER.data)');
 ok(/shut until the summer/.test(wl), 'the market says the window\'s shut until the summer');
 
@@ -88,16 +88,18 @@ ok(!r.seen.slice(0, 6).some(x => /:cl|:cup/.test(x)) && r.seen.includes('mon4:cl
   'no cup game in the league\'s first three weeks; in week 4, Monday, Wednesday\'s Continental Champions Cup game, then Saturday\'s league game');
 r = await K(`(()=>{ const d=CAREER.data; d.md=3; d.mw=1; d.wday='mon'; for(const t of [1,2,3,4]) for(const m of d.lg[t].fx[3]){ m[2]=null; m[3]=null; }
   for(const g of d.cup.cl.gr) for(const m of g.fx[0]){ m[2]=null; m[3]=null; } mgSave(d); renderHub(); return 1; })()`);
-const m4 = [await bottom(), await page.getAttribute('#chPhase', 'data-long')];
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+const next = () => page.evaluate(() => document.querySelector('#careerHub .chGame').innerText.replace(/\s+/g, ' ').trim());
+const m4 = [await bottom(), await next()];
+await toMatchday(page);
 d = await save(); const wed = [await bottom(), await mid()];
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
+d = await save(); const eve = [d.dow, d.wday, await mid()].join(); await toMatchday(page);
 d = await save(); const sat = [await bottom(), await mid(), d.wday];
-await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
+await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80); await K('(()=>{ const d=CAREER.data; while(dowOf(d)) mgDay(d); mgSave(d); renderHub(); return 1; })()');
 d = await save();
-ok(/FORWARD TO MATCHDAY/.test(m4[0]) && /next: Continental Champions Cup · Group game 1/.test(m4[1]) && /SIMULATE/.test(wed[0]) && /^Wednesday · Continental Champions Cup · Group game 1/.test(wed[1])
-   && sat[2] === 'sat' && /SIMULATE/.test(sat[0]) && /^Saturday · Matchday 4\/26/.test(sat[1]) && d.wday === 'mon' && d.md === 4,
-  'week 4 on the hub: Monday (' + m4[1].replace(/^Season \d+ · /, '') + '), Wednesday morning (' + wed[1] + '), Saturday morning (' + sat[1] + '), then Monday');
+ok(/NEXT DAY/.test(m4[0]) && /WEDNESDAY/i.test(m4[1]) && /CHAMPIONS CUP/i.test(m4[1]) && /SIMULATE/.test(wed[0]) && /^Wed 7 Oct/.test(wed[1]) && /^2,mon,Wed 7 Oct/.test(eve)
+   && sat[2] === 'sat' && /SIMULATE/.test(sat[0]) && /^Sat 10 Oct/.test(sat[1]) && d.wday === 'mon' && d.md === 4,
+  'week 4 on the hub: Monday (' + m4[1].slice(0, 60) + '), Wednesday morning (' + wed[1] + '), Saturday morning (' + sat[1] + '), then Monday');
 
 // --- the computer clubs' nine (everyone fresh, chance taken out: no youngster drawn for an ordinary league game) ---
 r = await K(`(()=>{ const d=CAREER.data, rnd=Math.random; Math.random=()=>0.99; mgFreshen(d); for(const c of mgAiClubs(d)) for(const p of c.players) delete p.inj;   // (everyone fit too)

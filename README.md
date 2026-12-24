@@ -687,6 +687,23 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A DAY AT A TIME (v379).** The hub's button is NEXT DAY, and it's one day, whatever the week. It used to go half a week, or
+  a whole one.
+  - **You see it go by.** The month's calendar comes up over the cards and your crest hops to the next square. Beside it the
+    sun goes down behind your stadium, the moon crosses, and the sun comes up on the new date. It takes about two seconds, and
+    a tap ends it. Press NEXT DAY again and that day's done and the next is under way.
+  - **What's on the calendar.** Your games by the other club's crest, a house for a home one and a cup for a cup night, with
+    the score once they're played; this week's training; bids, sponsors, loans and the town on the day they came; men hurt, and
+    the day they should be back; men in and out; the coaches' report, the shirt money, the window shutting and pre-season. Hold
+    a day to read it.
+  - **Open it any time** from the date in the top bar, and turn the months.
+  - **The blue button** beside NEXT DAY runs the days on to your next game, or until something needs you. In the off-season it
+    runs to pre-season.
+  - **Things come on their own days.** Bids, sponsors, loans and the town's requests arrive on days from Monday to Friday. The
+    rest of the week's papers still come on Monday. After a game it's that evening, with the rest of the week still to go.
+  - **The transfer window** shuts on the night of deadline day, Monday 28 December. It used to stay open to that week's end.
+  - The top bar has the date ('Sat 19 Sep · Week 1'), and the fixtures and cup draws are by date too.
+  - Nothing else moves faster or slower: a season is the same games, rest, training and money.
 - **YOUR SPONSORS ON THE MATCH'S BOARDS (v378).** At home, the boards along the far side of the pitch are the ones your
   Stadium has, each with the two firms that share it there.
   - **Whole names.** A board says HARBOUR TYRES, where it used to say HARBOUR. The boards are bigger, and stand on the grass
@@ -702,9 +719,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **The off-season.** The men are on holiday. Nobody trains, comes on, gets hurt or has anything to say to you, there's
     no gate and no wages, and what a man of yours was waiting for waits until he's back. Clubs still bid, answer your bids
     and offer men, so the transfer window is open all the way through it.
-  - **ON TO PRE-SEASON** runs the weeks on until something needs you, a bid for one of your men, say, and stops there.
-    The small blue button beside it goes one week, and so does NEXT WEEK in the menu.
-  - **The transfer window** shuts after the winter break's second week, which is deadline day's now.
+  - **The blue button** runs the days on until something needs you, a bid for one of your men, say, and stops there (since
+    v379; ON TO PRE-SEASON before).
+  - **The transfer window** shuts in the winter break's second week (since v379, on its Monday night).
   - **It's worth the same.** Your men come on, and the fans, shirts and sponsors move, over as many weeks of a season as
     before, and a summer brings about as many bids as it did.
   - **Tired men.** A week off gives them seven days' rest before the next game. What builds up over a season still clears only
@@ -3783,17 +3800,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   **Selection**). It was fifteen at most, with a bench of four, then twenty with eight starting (v124: a man more
   each for nine a side, a fifth defender among a new squad's fifteen). The game is buying and selling players:
   nobody's stats are built up by hand.
-  - **The season runs a week at a time**, 52 of them a year since v377. The league's 26 games are in weeks 1 to 30, one a
+  - **The season runs a day at a time** (since v379; by the week before), 52 weeks a year since v377. The league's 26 games are in weeks 1 to 30, one a
     Saturday, home and away -- in some weeks a cup game on the Wednesday before it, never in the league's first three
     weeks -- with week 8, the winter break (15 and 16) and week 24 off; then the playoffs for those in them (31 and 32),
     the season review, and the off-season to week 52, its last three weeks pre-season.
     - **Each week starts on a Monday**: your decisions (your team and tactics in Training, transfers while the window's
-      open, the clubhouse, the buildings; more to come), then FORWARD TO MATCHDAY (ON TO PRE-SEASON in the off-season,
-      NEXT WEEK in pre-season, START THE SEASON after it, BACK TO THE LEAGUE after a week off). On the matchday's morning you PLAY
-      it (the live match, in your colours, with the home side in its home kit) or SIMULATE it, and after it you're on
-      the next Monday. In a week with a Wednesday cup game you go from it to Saturday morning (your team can still
-      change, for tired legs), then to Monday. Division 2 has no cups, so never two games in a week.
-    - The days between go by on their own: the other clubs' games, your men getting their legs back. The money still
+      open, the clubhouse, the buildings; more to come), then NEXT DAY, or the blue button beside it to run the days on to
+      the game or till something needs you. On the matchday's morning you PLAY
+      it (the live match, in your colours, with the home side in its home kit) or SIMULATE it, and after it it's
+      that evening. In a week with a Wednesday cup game there are two days between it and Saturday's (your team can still
+      change, for tired legs). Division 2 has no cups, so never two games in a week.
+    - The days between bring your men their legs back, their training, and what turns up. The money still
       moves once a league game, as it did (a week without one costs and earns nothing).
   - **The league.** The top two go up. 3rd to 6th play off for a third place: one-game semis
     at the higher seed's ground, then a final, with a shoot-out if it's level. The bottom three go down. There's no
@@ -5383,6 +5400,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v379: a day at a time.**
+  - The day: d.dow (0 Monday to 6 Sunday; dowOf reads an older save's from d.wday), d.gd (the day this week's last game was
+    played) and d.gwk (its week of the year). absDay(d) counts days across seasons; dateOf, daySay and wkN0 make dates. A year is
+    364 days, so a date falls on the same weekday every year.
+  - mgDay(d) is one day. mgForward(d) goes to the next stop (a game's morning or Monday), mgToGame to the game, mgNextWeek a week,
+    mgRunOn(d, days) till something needs you, and says what. mgPlayGame(..., stay) leaves you on that evening (mgAfterGame).
+  - postOut holds the week's bids, sponsors, loans and town requests in d.post till their day; postIn delivers them.
+    window.__postMon has them all on Monday (the harness sets it unless post: true). winShut shuts the window.
+  - d.cal is what happened and when: [day, kind, text or game], the last 100. calGames and calEvents make a month of it with
+    what's to come; calPaint draws it, calRun plays the days going by with daySky, and calOpen is the calendar at rest.
+  - Tests: manager-day (new). toMatchday(page) in the harness runs the days on to the next game.
 - **v378: the match's boards.**
   - groundOfYours(d) pairs the ads as the Stadium does (boardPairs: a stand's ads two by two), sold boards in the middle of
     the side and bare ones at its ends. g.boards and g.boards2 are each board's first and second firm (the same one twice when
@@ -8926,7 +8954,7 @@ python3 -I tools/campus/make_campus.py <tilesets dir> --embed-classic   # CAMPUS
 
 `tests/` holds optional end-to-end tests that drive the real UI in headless Chromium —
 creation through to the House, a played career match, a five-match season, the exhibition setup,
-the labs, and Football Classic's manager career (a season a week at a time, promotion, the playoffs,
+the labs, and Football Classic's manager career (a season a day at a time, promotion, the playoffs,
 a played match), tactics, the shape with and without the ball, runs in behind, passing, the computer's through ball round their line, quick subs, an exhibition's sides and its tactics before kick-off, the first touch, the players' sprites,
 the pitch, the kick-off and the advantage at the end of each half. They need
 Playwright; the game itself stays dependency-free. See [tests/README.md](tests/README.md).

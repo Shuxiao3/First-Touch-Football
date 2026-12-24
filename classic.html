@@ -675,7 +675,7 @@
   .chCoin:active{ transform:translateY(1px); }
   @media (max-width:760px){ .chCoins{ gap:11px; padding-left:6px; } .chCoin{ min-width:58px; padding-right:7px; font-size:12px; } }
   @media (max-width:760px){ .chPanel .hic, .chSub{ display:none; } .chPanel{ padding:0 7px; } .chId{ margin:0 2px; gap:6px; } .chTop{ gap:4px; } }
-  .chGame{ grid-area:game; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; padding:0 13px 13px; background:var(--win); border-radius:var(--rWin); box-shadow:var(--pxWin); }
+  .chGame{ grid-area:game; position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; padding:0 13px 13px; background:var(--win); border-radius:var(--rWin); box-shadow:var(--pxWin); }
   .chNextB{ flex:1 1 auto; min-width:0; min-height:0; margin:0 -13px; padding:13px 10px 4px; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:14px; overflow:hidden; border:0; border-radius:var(--rWin) var(--rWin) 0 0; background:none; box-shadow:none;
     color:var(--ink); text-shadow:none; font-family:'Roboto Condensed','FTC Dot',sans-serif; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   .chNextB[disabled]{ cursor:default; }
@@ -716,7 +716,7 @@
   @media (max-width:760px){ .bBadge{ right:5px; top:5px; } .bBadge svg{ width:16px; height:16px; } .bldg.locked .bBadge svg{ width:13px; height:13px; } }
   .bBadge.pop, .cpMark.pop{ animation:cpPop .55s cubic-bezier(.2,1.6,.4,1) both; }
   @keyframes cpPop{ 0%{ transform:scale(0) rotate(-20deg); } 70%{ transform:scale(1.35) rotate(6deg); } 100%{ transform:scale(1) rotate(0); } }
-  #careerHub.dayscene .cpBldgs, #careerHub.dayscene .chGame{ pointer-events:none; }
+  #careerHub.dayscene .cpBldgs{ pointer-events:none; }
   .chNote{ position:absolute; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:30; display:none; max-width:min(620px,calc(100% - 40px)); padding:9px 16px; background:var(--bg); border-radius:var(--r); box-shadow:var(--pxWin); color:var(--warn); font-size:13px; line-height:1.35; font-weight:600; text-align:center; pointer-events:none; }
   /* ---- (v376) THE TABLE AND THE BRACKETS, over the hub under its top bar (see brPaint): drawn 264 high and shown as big as goes ---- */
   .brPane{ grid-area:2 / 1 / 3 / 3; position:relative; z-index:15; overflow:hidden; min-width:0; min-height:0; display:none; flex-direction:column; gap:10px; padding:10px 12px 12px; background:var(--win); border-radius:var(--rWin); box-shadow:var(--pxWin); color:var(--ink); }
@@ -780,12 +780,37 @@
   .lk{ display:inline-flex; align-items:center; gap:1px; margin-left:4px; font-style:normal; font-size:9px; letter-spacing:0; color:var(--dim); vertical-align:middle; }
   .formBtn.locked, .tbOpt.locked, .iOpt.locked{ opacity:.42; }
   .instrGrp.locked .instrGrpLbl{ color:var(--dim); }
-  .cpDay{ grid-area:2 / 1 / 3 / 3; position:relative; z-index:20; overflow:hidden; border-radius:var(--rWin); display:none; background:#0b1230; cursor:pointer; opacity:1; transition:opacity .22s; }
+  /* ---- (v379) A DAY GOING BY: the sky over the ground in the game's box (#cpDay: the sun down, the moon over, the sun up,
+     the date turning at midnight) and THE CALENDAR over the pages' cards, your crest walking its squares; the calendar by
+     itself off the date in the top bar (see calRun, calPaint) */
+  .cpDay{ position:absolute; left:2px; right:2px; top:2px; bottom:71px; z-index:3; overflow:hidden; border-radius:var(--rWin) var(--rWin) 0 0; display:none; background:#0b1230; cursor:pointer; }
+  @media (max-height:360px){ .cpDay{ bottom:60px; } }
   .cpDay.on{ display:block; }
-  .cpDay.fade{ opacity:0; }
-  .cpDay canvas{ display:block; width:100%; height:100%; image-rendering:pixelated; }
-  .cpDayT{ position:absolute; left:0; right:0; top:12px; text-align:center; font-size:13px; letter-spacing:1px; color:#f4f4ec; text-shadow:1px 1px 0 #10141e; opacity:0; transition:opacity .3s; pointer-events:none; }
-  .cpDayT.on{ opacity:1; }
+  .cpDay canvas{ display:block; width:100%; height:100%; }
+  .cpDayT{ position:absolute; left:0; right:0; bottom:0; height:46px; display:flex; align-items:center; justify-content:center; perspective:300px; font:700 21px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; color:var(--ink); text-shadow:0 2px 0 rgb(11 15 30 / .7); white-space:nowrap; pointer-events:none; }
+  .cpDayT span{ display:block; } .cpDayT span.flip{ animation:dayFlip .42s cubic-bezier(.3,1.3,.5,1) both; }
+  @keyframes dayFlip{ 0%{ transform:rotateX(-95deg); opacity:.2; } 100%{ transform:none; opacity:1; } }
+  .calPane{ grid-area:2 / 2 / 3 / 3; position:relative; z-index:20; display:none; flex-direction:column; gap:4px; overflow:hidden; min-width:0; min-height:0; padding:8px 11px 11px; background:var(--win); border-radius:var(--rWin); box-shadow:var(--pxWin); color:var(--ink); font-family:'Roboto Condensed','FTC Dot',sans-serif; opacity:1; transition:opacity .2s; }
+  .calPane.on{ display:flex; } .calPane.fade{ opacity:0; }
+  .calHd{ flex:none; position:relative; display:flex; align-items:center; justify-content:center; gap:6px; height:24px; } .calHd b{ min-width:128px; text-align:center; font-size:16px; line-height:24px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  #careerHub .calHd button{ width:36px; height:24px; min-height:24px; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:var(--r); background:#33457f; box-shadow:none; color:#dfe7fb; text-shadow:none; cursor:pointer; } .calHd svg{ width:13px; height:13px; display:block; }
+  #careerHub .calHd button.x{ position:absolute; right:0; top:0; } #careerHub .calHd button[disabled]{ opacity:.3; }
+  .calPane.run .calHd button{ display:none !important; }
+  .calDw, .calG{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; } .calDw{ flex:none; } .calDw span{ text-align:center; font-size:10px; line-height:12px; font-weight:700; color:var(--dim); }
+  .calG{ flex:1 1 auto; min-height:0; position:relative; grid-auto-rows:minmax(0,1fr); } .calG.turn{ animation:calTurn .22s ease-out both; }
+  @keyframes calTurn{ 0%{ transform:translateX(24px); opacity:.2; } 100%{ transform:none; opacity:1; } }
+  .cd{ position:relative; min-width:0; min-height:0; overflow:hidden; border-radius:5px; background:#1d2850; } .cd.q{ background:#19213f; } .cd.g{ background:#314379; } .cd.o{ opacity:.32; }
+  .cdN{ position:absolute; left:5px; top:4px; font-size:11px; line-height:10px; font-weight:700; color:var(--dim); } .cd.at .cdN{ color:var(--acc); }
+  .cdR{ position:absolute; right:4px; top:4px; display:flex; gap:3px; font-size:11px; line-height:10px; font-weight:700; color:#9dbcf7; } .cdR svg{ width:10px; height:10px; display:block; }
+  .cdE{ position:absolute; left:0; right:0; top:13px; bottom:3px; display:flex; align-items:center; justify-content:center; color:#9dbcf7; transition:transform .22s ease; } .cd.p .cdE, .cd.p .cdR{ opacity:.6; } .cd.dim .cdE{ opacity:.45; }
+  .cdE img{ display:block; height:100%; max-height:30px; } .cdE svg{ display:block; height:100%; width:auto; max-height:19px; } .cdE .trI{ max-height:15px; fill:#7f93c4; } .cd.at.has .cdE{ transform:translateX(23%); opacity:1; }
+  .cdE.pop{ animation:calPop .5s cubic-bezier(.2,1.6,.4,1) both; } @keyframes calPop{ 0%{ transform:translateX(23%) scale(0); } 100%{ transform:translateX(23%) scale(1); } }
+  .calW{ position:absolute; left:0; top:0; z-index:2; border-radius:5px; box-shadow:0 0 0 2px var(--acc); pointer-events:none; transition:transform .3s cubic-bezier(.4,0,.3,1); }
+  .calW i{ position:absolute; left:0; right:0; top:13px; bottom:3px; display:flex; align-items:center; justify-content:center; transition:transform .22s ease; } .calW.side i{ transform:translateX(-23%); } .calW img{ display:block; height:100%; max-height:30px; } .calW.hop img{ animation:calHop .34s ease-out; }
+  @keyframes calHop{ 0%{ transform:none; } 45%{ transform:translateY(-7px) scale(1.12); } 100%{ transform:none; } }
+  .calN{ position:absolute; inset:0; z-index:4; background:#070b20; opacity:0; pointer-events:none; }
+  @media (min-height:560px){ .calHd b{ font-size:20px; } .calDw span{ font-size:13px; line-height:16px; } .cdN, .cdR{ font-size:14px; line-height:13px; } .cdE, .calW i{ top:20px; bottom:6px; } .cdE img, .calW img{ max-height:52px; } .cdE svg{ max-height:30px; } .cdE .trI{ max-height:24px; } .cdR svg{ width:13px; height:13px; } }
+  #careerHub .chDate{ cursor:pointer; min-height:28px; margin:0; border:0; box-shadow:none; text-shadow:none; }
   .bpPhone{ flex:none; width:96px; height:120px; display:flex; align-items:center; justify-content:center; border-radius:var(--r); background:var(--row); box-shadow:var(--pxOut); }
   .bpPhone svg{ width:60px; height:84px; fill:none; stroke:var(--ink); stroke-width:1.5; }
   .bpLvl{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:4px 0 2px; font-size:11px; }
@@ -3558,7 +3583,7 @@
   #bpBody .bpTpl .thRow.top b{ color:var(--good); }
   #bpBody .bpTpl .bpL > .clGo .clHave.short{ color:var(--bad); }
   /* (v261) THE HUB'S MENU: a pop-out under MENU, four columns wide, its right edge on MENU's -- a well with the week, then
-     NEXT WEEK, CASH SHOP, BACK TO MAIN MENU and BACK, 36 high and 4 apart; the cash shop in the same box: your money in
+     NEXT DAY, CASH SHOP, BACK TO MAIN MENU and BACK, 36 high and 4 apart; the cash shop in the same box: your money in
      the well, four sums two by two, a line on what it's for, BACK. The hub stays behind it, dimmed; a tap off it is BACK */
   #hubMenu{ display:none; position:fixed; inset:0; z-index:160; background:rgb(9 13 26 / .5); }
   #hubMenu.on{ display:block; }
@@ -4126,7 +4151,7 @@
   <div id="careerHub">
     <div class="chTop">
       <div class="chId"><img id="chCrest" class="chCrest" alt=""><div class="chIdT"><div class="chClub" id="chClub">YOUR CLUB</div><div class="chSub" id="chSub">Career mode</div></div></div>
-      <div class="cpStats" id="cpStats"><span class="chPanel chDate"><i class="hic" data-ic="calendar"></i><span id="chPhase"></span></span></div>
+      <div class="cpStats" id="cpStats"><button class="chPanel chDate" data-hub="cal" aria-label="the calendar"><i class="hic" data-ic="calendar"></i><span id="chPhase"></span></button></div>
       <div class="chCoins" id="chCoins">
         <button class="chCoin" data-hub="overview" data-ft="Club overview" aria-label="funds: the club overview"><span class="chCoinI c1"><i class="hic" data-ic="funds"></i></span><b id="chBudget">$0</b></button>
         <button class="chCoin" data-hub="overview" data-ft="Fans" aria-label="fans"><span class="chCoinI c2"><i class="hic" data-ic="fans"></i></span><b><span id="chLoyal">0</span><em id="chFansT"></em></b></button>
@@ -4137,6 +4162,7 @@
     </div>
     <div class="chGame">
       <button class="chNextB" id="chNextB" data-hub="game"></button>
+      <div class="cpDay" id="cpDay" aria-hidden="true"><canvas id="cpDayCv"></canvas><div class="cpDayT" id="cpDayT"></div></div>
       <div class="chFoot"><button class="chMenuBtn cpPapers" data-hub="papers" aria-label="the papers"><i class="hic" data-ic="news"></i><span class="cpMark" id="cpPapersN"></span></button><div class="chBottom" id="chBottom"></div></div>
     </div>
     <nav class="cpBldgs" id="chCampus" aria-label="The club's pages">
@@ -4151,7 +4177,7 @@
       <button class="bldg" data-bldg="academy"><span class="bn">ACADEMY</span><i class="hic" data-ic="academy"></i><span class="bBadge"></span></button>
     </nav>
     <div class="brPane" id="brPane" role="dialog" aria-label="the table and the brackets"><div class="brHead"></div><div class="brStage"></div></div>
-    <div class="cpDay" id="cpDay" aria-hidden="true"><canvas id="cpDayCv"></canvas><div class="cpDayT" id="cpDayT"></div></div>
+    <div class="calPane" id="calPane" role="dialog" aria-label="the calendar"></div>
     <div class="chNote" id="chNote" role="status"></div>
     <div id="bldgPanel"><div class="bpInner">
       <div class="bpHead"><button class="bpTopBack" data-hub="bldgback" aria-label="back to the hub"><i class="hic" data-ic="back"></i><span>HUB</span></button><h3 id="bpTitle"></h3><span id="bpChip"></span><div class="bpTabs" id="bpTabs"></div></div>
@@ -21495,11 +21521,10 @@
   // (holSum), then three weeks of pre-season. (To v376 a season was some thirty weeks and the next began at once.) The
   // weeks off are the phase 'winter', d.md saying which, d.day the week of it; the off-season is 'summer', d.day 1 week 31,
   // so it starts on day 1, 2 or 3 by how far you went in the playoffs, and pre-season's always days 20 to 22.
-  // THE WEEK. A season runs a week at a time: an off-season and pre-season (no games), then a league game every Saturday --
+  // THE WEEK (v379: walked a day at a time, see THE DAYS). An off-season and pre-season (no games), then a league game every Saturday --
   // in some weeks a cup game on the Wednesday before it, never in the league's first three weeks -- with the weeks off
   // above, the playoffs for those in them, and the review. Each week starts on a Monday:
-  // your decisions, then on to the matchday (or the next week, if there's no game), where you play it or simulate it;
-  // after a Wednesday game, the Saturday; after Saturday's, the next Monday. The transfer window is open from the
+  // your decisions, then day by day to the matchday, where you play it or simulate it, and on from that evening. The transfer window is open from the
   // first week of the off-season to the end of the winter break.
   const MG_WINDOW={summer:3};                            // pre-season's weeks
   const MG_YEAR=52, MG_OFF={7:1,13:2,20:1}, offWks=(a,b)=>Object.keys(MG_OFF).reduce((n,k)=>n+(+k>a&&+k<=b?MG_OFF[k]:0),0);   // (the weeks off after matchdays a+1 to b)
@@ -21962,7 +21987,8 @@
     else if(rows.length<2&&!E.length) h+='<div class="cvEv">No record before this season</div>';
     return h; }
   // something that happened to him, for his card (his last twelve kept)
-  function careerEv(d,p,t){ (p.evs=p.evs||[]).push([d.season,t]); if(p.evs.length>12) p.evs.splice(0,p.evs.length-12); }
+  function careerEv(d,p,t){ if(d.phase!=='review'&&d.wday){ const k=/^(Joined|Up from|On loan at)/.test(t)&&d.roster.includes(p)?'in':/^(Left for|Sold to|Back to|Released by|On loan at)/.test(t)?'gone':''; if(k) calNote(d,k,p.name+(k==='in'?' in':' gone')); }   // (v379: the calendar's)
+    (p.evs=p.evs||[]).push([d.season,t]); if(p.evs.length>12) p.evs.splice(0,p.evs.length-12); }
   // ONE MORE GAME FOR THE CLUB (and his goals in it): his debut, his first goal, his fifties and hundreds -- and the
   // club's records (most games, most goals, the youngest to play and to score), the news when one falls to a new man.
   // They're kept from your first season; the news tells of them from your second (in the first, every debut is one).
@@ -22617,13 +22643,13 @@
   function planCup(d,ahead){ try{ if(!ahead) return !!mgYourCupTie(d); if(d.phase!=='league'||!d.cup||d.cup.off||d.cup.s!==d.season) return false; const c=cupDay(d,d.md);
       return !!c&&cupTies(d,c[0],c[1],c[2]).some(m=>m[2]==null&&(m[0]===d.clubId||m[1]===d.clubId)); }catch(e){ return false; } }
   // THE FORECAST: how fit your nine are each morning, Monday to Saturday, on the plan K -- worked out as the week itself
-  // is (legDay), so it's what Saturday brings if nobody's changed. On a Saturday it's next week's, today's game played
-  function planCast(d,K){ K=K||planOf(d); const r=condDay(d), S=mgStarters(d).map(p=>({p,c:condOf(p)})), out=[], wd=d.wday||'mon', next=wd==='sat';
+  // is (legDay), so it's what Saturday brings if nobody's changed. From a Saturday it's next week's, today's game played
+  function planCast(d,K){ K=K||planOf(d); const r=condDay(d), S=mgStarters(d).map(p=>({p,c:condOf(p)})), out=[], wd=d.wday||'mon', w=dowOf(d), next=w>=5;
     const avg=()=>S.length?S.reduce((a,x)=>a+x.c,0)/S.length:1, day=k=>{ for(const x of S) x.c=legDay(x.p,x.c,r,k,1,!next&&x.p.lw===1); }, game=()=>{ for(const x of S) x.c=clamp(x.c-condCost(x.p)*(isKeep(x.p)?KEEP_EASY:1),COND_MIN,1); };
-    if(next&&mgNextGame(d)){ game(); day(null); day(null); }
-    const cup=planCup(d,next); if(wd==='wed'){ const h=(d.fh||[]).slice(0,2); while(h.length<2) h.push(avg()); out.push(...h,avg()); } else out.push(avg());
-    for(let i=out.length-1;i<5;i++){ if(i===2&&(cup||wd==='wed')){ game(); day(null); } else day(K[i]); out.push(avg()); }
-    return {h:out,cup:cup||wd==='wed',next}; }
+    if(next){ if(wd==='sat'&&mgNextGame(d)) game(); for(let i=w;i<7;i++) day(null); }
+    const cup=planCup(d,wd==='sat'), aft=!next&&d.gd===2; if(!next&&w){ const h=(d.fh||[]).slice(0,w); while(h.length<w) h.push(avg()); out.push(...h); } out.push(avg());   // (v379: the mornings gone by as they were)
+    for(let i=out.length-1;i<5;i++){ if(i===2&&cup){ game(); day(null); } else day(i===2&&aft?null:K[i]); out.push(avg()); }
+    return {h:out,cup:cup||aft,next}; }
   // how much faster (or slower) a field comes on for the days spent on it: K a plan to try, else what these three weeks
   // came to (d.pa), else 1
   const planDays=(d,a,K)=>{ const n=K?1:(d.pa&&d.pa.w)||0; if(!n) return null; const c=k=>K?K.filter(x=>x===k).length:((d.pa[k]||0)/n); return a==='gk'?c('fit')+c('tec')+c('fin')+c('def'):c(a); };
@@ -22888,6 +22914,7 @@
     if((kind==='tear'||kind==='serious')&&(p.age||25)>=28){ devInit(p); const st=devUnpack(p.at), bs=devUnpack(p.bs||p.at), legs=['speed','acceleration','agility','stamina'];
       for(const k of legs.slice(0,kind==='serious'?3:1)){ st[k]=Math.max(1,st[k]-0.5); bs[k]=Math.min(bs[k],st[k]); }
       p.at=devPack(st); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,97); p.decl=Math.min(0.12,(p.decl||0)+(kind==='serious'?0.06:0.03)); }
+    if(!c&&d.roster.includes(p)) calNote(d,'hurt',p.name+' hurt: '+injWeeks(days));
     if(!c){ mgNews(d,p.name+' '+(broke?'has broken down: out':'is out')+' for '+injWeeks(days)+' ('+injSay(p.inj)+(how?', '+how:'')+').'); INJ_NOW.push({name:p.name,num:p.num,k:kind,z,d:days});
       if(d.roster.includes(p)){ wkLog(d).hurt.push({pid:p.id,k:kind,z,d:days,how:how||''}); p.ihn=p.ihn&&p.ihn.s===d.season?{s:d.season,n:p.ihn.n+1}:{s:d.season,n:1}; delete p.rst; if(broke) for(const m of d.med||[]) if(m.k==='phy'||m.k==='doc') m.br=(m.br||0)+1; }
       // OUT OF THE SIDE (v116): one of your nine hurt is switched out there and then -- the fittest best fit off the bench
@@ -22897,7 +22924,7 @@
   function injHeal(d,n){ const heal=(p,L,mine)=>{ if(p.inj){ const x=p.inj, home=x.k==='home', r=home||!mine?ibiza(p):wayRate(d,p); if(mine&&!home) wayPass(x,Math.min(n*r,x.d)); x.d-=n*r;
         if(x.d<=0&&home){ delete p.inj; if(p.cond!=null){ p.cond=Math.min(1,p.cond+0.08); if(p.cond>=0.995) delete p.cond; } }
         else if(x.d<=0){ const bx=mine?wayBx(d,x,wayOf(x),0):INJ_BX, fit=mine?wayFit(d,wayOf(x)):INJ_FIT+PHYSIO_FIT*L; delete p.inj; p.injB=INJ_BACK; if(Math.abs(bx-INJ_BX)>0.01) p.bx=bx; else delete p.bx; if(x.z) p.bz=x.z; delete p.ezp; p.cond=Math.min(condOf(p),fit);
-          if(d.roster.includes(p)){ wkLog(d).back.push(p.id); for(const m of d.med||[]) if(m.k==='phy'||(m.k==='doc'&&(x.k==='tear'||x.k==='serious'))) m.bk=(m.bk||0)+1; } } }
+          if(d.roster.includes(p)){ calNote(d,'fit',p.name+' fit again',1); wkLog(d).back.push(p.id); for(const m of d.med||[]) if(m.k==='phy'||(m.k==='doc'&&(x.k==='tear'||x.k==='serious'))) m.bk=(m.bk||0)+1; } } }
       else if(p.pl){ p.pl.d-=n*PL_HEAL*ibiza(p); if(p.pl.d<=0) delete p.pl; }
       else if(p.injB>0){ p.injB-=n; if(p.injB<=0){ delete p.injB; delete p.bx; delete p.bz; delete p.ezp; } } };
     const L=lvOf(d,'physio'); for(const p of [...d.roster,...(d.youth||[])]) heal(p,L,1);   // (back as fit as his physio gets him)
@@ -22968,10 +22995,11 @@
   // a week, by your masseur: his fitness up there and then. REST HIM: out of the side for the next game, then back in it.
   // Everything the page says is for the NEXT GAME, his fitness as it will be that morning (condAt, day by day as the week is)
   const strapStats=(p,st)=>{ if(!p.strap) return st; const o=Object.assign({},st); for(const k of ['speed','acceleration']) if(o[k]!=null) o[k]*=STRAP_PACE; return o; };
-  function gameIn(d){ const wd=d.wday||'mon', wk=[0,1,2,3,4]; if(!['league','playoffs','summer','winter'].includes(d.phase)) return {k:'',I:[]}; if(wd!=='mon') return {k:wd==='wed'?'WED':'SAT',I:[]};
-    if(d.phase==='league'&&planCup(d)) return {k:'WED',I:[0,1]}; if(d.phase==='league'||d.phase==='playoffs') return {k:'SAT',I:wk}; const n=d.phase==='winter'?offLeft(d):sumLeft(d), away=Math.max(0,d.phase==='summer'?n-MG_WINDOW.summer:0); return {k:'SAT',far:n,I:Array.from({length:n},(_,i)=>i<away?Array(7).fill(null):[0,1,2,3,4,null,null]).flat().concat(wk)}; }
+  function gameIn(d){ const wd=d.wday||'mon'; if(!['league','playoffs','summer','winter'].includes(d.phase)) return {k:'',I:[]}; if(wd!=='mon') return {k:wd==='wed'?'WED':'SAT',I:[]};
+    const cup=d.phase==='league'&&planCup(d), w=dowOf(d), away=d.phase==='summer'?Math.max(0,sumLeft(d)-MG_WINDOW.summer):0;   // (v379: the days from today to it: which of the plan's each is, null one without training)
+    return {k:cup?'WED':'SAT',I:Array.from({length:daysTo(d,cup?'cup':'')},(_,i)=>{ const x=(w+i)%7; return x>4||(!i&&x===d.gd)||Math.floor((w+i)/7)<away?null:x; })}; }
   const GAME_DAY={WED:'WEDNESDAY',SAT:'SATURDAY','':'NEXT GAME'}, physDay=d=>COND_DAY[lvOf(d,'physio')]||COND_DAY[0];
-  function condAt(d,p,o){ o=o||{}; const r=condDay(d), K=planOf(d), I=o.I||gameIn(d).I; let c=clamp((o.c??condOf(p))+(o.g||0),COND_MIN,1); I.forEach((i,n)=>{ c=legDay(p,c,r,i==null?null:K[i],1,n<5&&(o.lw!=null?o.lw:p.lw===1)); }); return c; }
+  function condAt(d,p,o){ o=o||{}; const r=condDay(d), K=planOf(d), I=o.I||gameIn(d).I; const wk=dowOf(d)<5?5-dowOf(d):0; let c=clamp((o.c??condOf(p))+(o.g||0),COND_MIN,1); I.forEach((i,n)=>{ c=legDay(p,c,r,i==null?null:K[i],1,n<wk&&(o.lw!=null?o.lw:p.lw===1)); }); return c; }   // (a light week: what's left of this one)
   const rstOn=(d,p)=>!!p.rst&&!inNine(d,p), rubMax=d=>{ const m=medAt(d,'mas'); return m?1+Math.round(medPow(m)/2.5):0; }, rubLeft=d=>Math.max(0,rubMax(d)-(d.rub&&d.rub.w===(d.weeks||0)?d.rub.n:0));
   const rubGain=d=>{ const m=medAt(d,'mas'); return m?(RUB_G+RUB_R*medPow(m))*medGw(m,0):0; }, rubbed=(d,p)=>p.rb&&p.rb.w===(d.weeks||0)?p.rb.g:0;
   // his risk, in steps that add up to it in tenths of a point: any game, his fitness, just back, his age, his weak spot,
@@ -22982,7 +23010,7 @@
     let was=0; const S={}; for(const [k,v] of V){ const t=INJ_OFF?0:Math.round(Math.min(0.95,v)*1000)/10; S[k]=Math.round((t-was)*10)/10; was=t; } return {S,all:was,f:f2,f0}; }
   // LIGHT WEEK and the rest, on or off -> why not
   function physDo(d,p,k){ if(p.inj) return 'He’s hurt.'; if(k==='strap'){ if(p.strap) delete p.strap; else p.strap=1; return null; }
-    if(k==='light'){ if(p.lw===1){ delete p.lw; return null; } if((d.wday||'mon')!=='mon') return 'The week’s training is done: from Monday.'; p.lw=1; return null; }
+    if(k==='light'){ if(p.lw===1){ delete p.lw; return null; } if(!isMon(d)) return 'The week’s training has started: from Monday.'; p.lw=1; return null; }
     if(k==='rub'){ if(rubbed(d,p)) return 'He’s been on the table this week.'; if(!medAt(d,'mas')) return 'You need a masseur: see STAFF.'; if(rubLeft(d)<=0) return 'No more massages this week.'; if(condOf(p)>=0.97) return 'His legs are fresh.';
       const g=Math.min(rubGain(d),1-condOf(p)); p.cond=condOf(p)+g; if(p.cond>=0.995) delete p.cond; p.rb={w:d.weeks||0,g}; const w=d.weeks||0; d.rub=d.rub&&d.rub.w===w?{w,n:d.rub.n+1}:{w,n:1}; const m=medAt(d,'mas'); m.n=(m.n||0)+1; morAdd(p,0.05*medGw(m,3)); return null; }
     if(k==='rest'){ if(rstOn(d,p)){ delete p.rst; nineIn(d,p); return null; } if(!inNine(d,p)) return 'He isn’t in the side.'; const q=nineOut(d,p); if(!q) return 'Nobody fit to play for him.'; p.rst={q:q.id}; return null; } return null; }
@@ -23175,9 +23203,9 @@
     p=(d.youth||[]).find(x=>x.id===pid); if(p) return {p,club:null,youth:true};
     return null; }
   function mgNews(d,txt){ d.news=d.news||[]; d.news.unshift({s:d.season,w:mgWhen(d),t:txt}); if(d.news.length>90) d.news.length=90; }
-  function mgWhen(d){ return d.phase==='summer'?(holSum(d)?'Off-season':'Pre-season'):d.phase==='winter'?(inBreak(d)?'Winter break':'Week off'):d.phase==='playoffs'?'Playoffs':d.phase==='review'?'Season end':'MD '+d.md; }
+  const mgWhen=d=>d.phase==='review'?'Season end':daySay(dayN(d));   // (v379: the day; before, the matchday or the time of year)
   // the window: from the off-season to the end of the winter break (the league's first half in between)
-  function mgWindowOpen(d){ return d.phase==='summer'||(d.phase==='winter'&&(d.md||0)<=MG_HALF)||(d.phase==='league'&&d.md<MG_HALF); }
+  function mgWindowOpen(d){ return d.phase==='summer'||(d.phase==='winter'&&(d.md||0)<=MG_HALF&&!(isDeadline(d)&&dowOf(d)))||(d.phase==='league'&&d.md<MG_HALF); }
   // how much business there is in a week of it: most in pre-season and the winter break, a little in the others (v377: the
   // summer's as much as it was in three weeks, spread over the off-season; a first season's all in its pre-season)
   const bizSum=d=>holSum(d)?0.1:(d.season||1)>1?0.37:1, bizK=d=>d.phase==='summer'?1.5*bizSum(d):isDeadline(d)?2.5:inBreak(d)?0.5:0.15, bizP=(d,full,lg)=>d.phase==='summer'?full*bizSum(d):isDeadline(d)?full:lg;
@@ -23414,9 +23442,9 @@
     return null; }
   // your game is over -- played (score + goal log) or simulated (no score): the round is finished everywhere, the
   // week is paid, the season moves on. -> what the report needs
-  function mgPlayGame(d,score,logs){
-    if(d.wday==='mon'&&(d.phase==='league'||d.phase==='playoffs')) mgForward(d);   // (from the week's start: on to its first matchday)
-    const g=mgNextGame(d); if(!g) return null;
+  function mgPlayGame(d,score,logs,stay){
+    mgToGame(d);   // (from any other day: on to the next matchday)
+    const g=mgNextGame(d); if(!g) return null; d.gwk=yrWeek(d);
     if(d.pile&&(d.pile.day||'mon')!=='mon') d.pile=null;   // (the matchday's paper: the game's on now)
     if(!score) mgFitXI(d);   // (a simulated game: nobody hurt in your nine -- a live one's was made fit at kick-off)
     const posBefore=mgPos(d), loyBefore=loyOf(d), budBefore=d.budget, yours=score?{score,logs}:null; INJ_NOW.length=0; RAT_NOW.length=0;
@@ -23430,12 +23458,13 @@
       flNote(d,(g.kind==='cup'?g.short+': ':g.kind==='playoff'?'Playoff: ':'')+(mine.win?'Won ':mine.draw?'Drew ':'Lost ')+mine.you+'–'+mine.them+' v '+mgNameOf(d,mine.opp)+(mine.home?'':' (away)')+tieSay(mine)+(mine.derby?', the derby':''),fl0); }
     const wk=g.kind==='cup'?applyCupGame(d,mine):applyWeek(d,mine), budAfter=d.budget;
     const rep={g,mine,wk,budAfter,posBefore,posAfter:mgPos(d),loyDelta:Math.round((loyOf(d)-loyBefore)*10)/10,budBefore,live:!!score,inj:INJ_NOW.slice(),rat:RAT_NOW.slice().sort((a,b)=>b.r-a.r)};
+    if(mine) calNote(d,'g',{opp:mine.opp,home:!!mine.home,sc:[mine.you,mine.them],k:g.kind==='league'?'lt':g.kind==='cup'?g.key:'po',n:g.label});   // (v379)
     if(mine) d.loyD=rep.loyDelta;   // (v172: the fans your last game won or lost -- the Clubhouse's ▲ ▼; v281 the loyalty)
     if(mine&&mine.home&&(g.kind==='cup'||g.kind==='playoff'||mine.derby)){ const S=stadOf(d), tt=['E','W'].filter(st=>stTerr(S,st));   // (v281: a terrace brings a tifo to a cup tie, a playoff or a derby)
       if(tt.length) mgNews(d,'Before kick-off '+tt.map(st=>'the '+standName(d,st)).join(' and the ')+' held up '+(tt.length>1?'tifos':'a tifo')+', the length of the terrace'+(tt.length>1?'s':'')+'.'); }
     if(mine) mgNews(d,g.label+': '+d.clubName+' '+mine.you+'–'+mine.them+' '+mgNameOf(d,mine.opp)+(mine.home?'':' (away)')+tieSay(mine)+'.');
     if(g.kind==='league') mgAfterRound(d); else if(g.kind==='playoff') mgAfterPlayoffRound(d);
-    mgAfterGame(d,g); cvNote(d);
+    mgAfterGame(d,g); if(!stay) mgForward(d); cvNote(d);   // (v379, stay: you're left at its evening, as the hub is -- else on to the next stop, as it was)
     if(mine) d.press=pressMake(d,rep);   // (THE PRESS CONFERENCE, after it)
     if(mine) nightSet(d,g,mine,logs);   // (v376: and the round, for the table or the bracket)
     return rep; }
@@ -23451,10 +23480,29 @@
   // d.wday: where the week is -- 'mon' (its start: your decisions), 'wed' (the morning of your cup game), 'sat' (the
   // morning of your league or playoff game). d.wkN counts the season's weeks, d.weeks the career's.
   const MG_DAY={mon:'Monday',wed:'Wednesday',sat:'Saturday'};
+  // (v379) THE DAYS. One press of the hub's button is one day (it was half a week: Monday to the game's morning). d.wday
+  // says whether you've a game today -- 'wed' and 'sat' its morning, 'mon' any other day, or that day's evening with the
+  // game played -- and d.dow which day of the week it is, 0 Monday to 6 Sunday (dowOf). d.gd is the day this week's last
+  // game of yours was on (2 or 5), to the next Monday, and d.gwk the week of the year it was in: a Saturday's result has
+  // the season a round on already, and the Sunday after it still belongs to the week it was played in (ywOf)
+  const DOW=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const dowOf=d=>{ const w=d.wday||'mon'; return w==='wed'?2:w==='sat'?5:d.dow||0; }, isMon=d=>(d.wday||'mon')==='mon'&&!dowOf(d);
+  const ywOf=d=>d.gwk||yrWeek(d);
+  // THE DATES. The year's 364 days are twelve months, the same every year (July has 30 days): week 1's Monday is 14
+  // September, the winter break starts on 21 December, pre-season on 24 August. dayN: the day of the year, 0 week 1's
+  // Monday; absDay: the day of the career, a season's year starting with its off-season (week 31), so days only go up
+  const MO_N=['September','October','November','December','January','February','March','April','May','June','July','August'], MO_L=[30,31,30,31,31,28,31,30,31,30,30,31], MO_AT=13, YR_D=MG_YEAR*7;
+  const dateOf=n=>{ let p=((n+MO_AT)%YR_D+YR_D)%YR_D, m=0; while(p>=MO_L[m]) p-=MO_L[m++]; return {m, day:p+1, dow:((n%7)+7)%7}; };
+  const dayN=d=>(ywOf(d)-1)*7+dowOf(d), wkN0=(wk,dow)=>(wk-1)*7+(dow||0);
+  const daySay=(n,x)=>{ const t=dateOf(n), M=MO_N[t.m]; return x==='l'?t.day+' '+M:(x==='s'?'':DOW[t.dow].slice(0,3)+' ')+t.day+' '+M.slice(0,3); };   // ('Sat 19 Sep'; s '19 Sep'; l '19 September')
+  function absDay(d){ const w=ywOf(d), late=w>MG_END&&(d.phase==='playoffs'||d.phase==='review'); return ((d.season||1)+(late?1:0))*YR_D+((w-MG_END-1+MG_YEAR)%MG_YEAR)*7+dowOf(d); }
+  const absAt=a=>{ const s=Math.floor(a/YR_D), o=a-s*YR_D, wk=(Math.floor(o/7)+MG_END)%MG_YEAR+1; return {s, wk, dow:o%7, n:wkN0(wk,o%7)}; };
+  // the days to your next game, a cup's (a Wednesday) or any other (a Saturday), over the weeks off
+  const daysTo=(d,k)=>7*((d.phase==='summer'?sumLeft(d):offLeft(d))+(d.gd===5?1:0))+(k==='cup'?2:5)-dowOf(d);
   // a new week, its Monday. While the window's open the computer clubs do their business -- most of it in pre-season and
   // the winter break, a little in the weeks between -- and bid for your men; a bid stands for two weeks. (v377) In the
   // off-season the men are away: nobody trains, comes on, gets hurt or has anything to say, and their clocks stop (wkHold)
-  function mgWeekStart(d){ const hol=holSum(d), cnt=wkCounts(d); d.wday='mon'; d.wkN=(d.wkN||0)+1; d.weeks=(d.weeks||0)+1; if(cnt) d.tw=(d.tw||0)+1; ntPrune(d); ldgCur(d); d.bidMemo={}; let dev=null;   // (v151: THE WEEK'S MONEY from its Monday)
+  function mgWeekStart(d){ const hol=holSum(d), cnt=wkCounts(d); d.wday='mon'; d.dow=0; delete d.gd; delete d.gwk; d.wkN=(d.wkN||0)+1; d.weeks=(d.weeks||0)+1; if(cnt) d.tw=(d.tw||0)+1; ntPrune(d); ldgCur(d); d.bidMemo={}; let dev=null;   // (v151: THE WEEK'S MONEY from its Monday)
     planWeek(d); physWeek(d);                              // (v367: last week's training, day by day: the moods, the legs' risk, the fields it was spent on)
     if(hol) wkHold(d); else {
       if(cnt&&d.tw%DEV_EVERY===0) dev=mgDevelop(d);   // (every third week: everyone's development; v377: of the weeks that count, d.tw)
@@ -23476,7 +23524,30 @@
     const wind=cnt?wkWindfall(d):null, comm=cnt?wkCommunity(d):null, loans=wkLoans(d), bbo=wkBuyback(d);   // (THE WEEK'S EVENTS)
     const shirts=shirtWeek(d,cnt);            // (the club shop's week: the shirts sold, put by; v354: in the bank on the month's last Monday)
     cvNote(d);                                // (v366: what the club's worth, on the record)
-    pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts}); }     // (and it's all on your desk: THE MONDAY PAPERS)
+    pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts});       // (and it's all on your desk: THE MONDAY PAPERS)
+    postOut(d); }                             // (v379: but what somebody rings about comes on a day of its own)
+  // (v379) THE POST. What the week brings from outside -- a club's bid for one of yours, a sponsor's offer, a youngster on
+  // offer, a loan either way, the town asking something -- is settled on its Monday, as it always was, but reaches you on
+  // a day of its own, Monday to Friday (d.post: {on: the day, x: its paper, o: the offer, n: its line in the news}): till
+  // then it's nowhere to be seen. Deadline day's all come that Monday. (window.__postMon: everything on Monday, for the tests)
+  const POST_K=new Set(['offer','sponsor','bboffer','loanout','loanin','comm']);
+  function postOut(d){ d.post=[]; if(!d.pile) return; const hold=!window.__postMon&&!isDeadline(d), keep=[];
+    for(const x of d.pile.list){ const mine=POST_K.has(x.k)&&x.fresh!==false, on=hold&&mine?Math.floor(Math.random()*5):0; if(!on){ keep.push(x); if(mine) calNote(d,x.k,postSay(d,x)); continue; }
+      const q={on,x}, L=x.k==='offer'?d.offers:x.k==='sponsor'?d.spOff:null;
+      if(L){ const i=L.findIndex(o=>o.id===x.oid); if(i<0) continue; q.o=L.splice(i,1)[0]; const p=x.k==='offer'&&d.roster.find(y=>y.id===q.o.pid);
+        if(p){ const t=mgNameOf(d,q.o.club)+' bid '+money(q.o.fee)+' for '+p.name+'.', j=d.news.findIndex(y=>y.t===t); if(j>=0){ d.news.splice(j,1); q.n=t; } } }
+      d.post.push(q); }
+    d.pile.list=keep; if(!keep.length&&holSum(d)) d.pile=null; }
+  function postIn(d){ const w=dowOf(d), P=(d.post||[]).filter(q=>q.on<=w), got=[]; if(!P.length) return; d.post=d.post.filter(q=>q.on>w);
+    for(const q of P){ const x=q.x, k=x.k;
+      if(k==='offer'){ const p=d.roster.find(y=>y.id===q.o.pid); if(!p||p.loan||!mgWindowOpen(d)) continue; d.offers.push(q.o); } else if(k==='sponsor'){ if(!spAvail(d,q.o.k)) continue; d.spOff.push(q.o); }
+      if(!pileLive(d,x)) continue; if(q.n) mgNews(d,q.n); got.push(x); calNote(d,k,postSay(d,x)); }
+    if(!got.length) return; if(!(d.pile&&d.pile.w===(d.weeks||0)&&(d.pile.day||'mon')==='mon')) d.pile={w:d.weeks||0, day:'mon', list:[], opened:false};
+    d.pile.list=d.pile.list.concat(got).sort((a,b)=>PILE_ORDER.indexOf(a.k)-PILE_ORDER.indexOf(b.k)); d.pile.opened=false; }
+  function postSay(d,x){ const f=x.pid!=null?mgFind(d,x.pid):null, o=x.k==='offer'?(d.offers||[]).find(y=>y.id===x.oid):x.k==='sponsor'?(d.spOff||[]).find(y=>y.id===x.oid):null, p=o&&o.pid!=null?d.roster.find(q=>q.id===o.pid):f&&f.p, nm=p?p.name:'';
+    return x.k==='offer'?'A bid for '+(nm||'one of your men'):x.k==='sponsor'?(o?o.sp.name:'A sponsor')+' made an offer':x.k==='loanout'?'A club wants '+(nm||'one of your men')+' on loan':x.k==='comm'?'The town asked something of the club':(nm||'A man')+' is on offer'; }
+  // (v379) what's happened, for the calendar: [the day, what (CAL_IC), in words], the last hundred
+  function calNote(d,k,t,on){ (d.cal=d.cal||[]).push([absDay(d)+(on||0),k,t]); if(d.cal.length>100) d.cal.splice(0,d.cal.length-100); }
   // (v377) a week of the off-season: what's counted in weeks for a man of yours -- a deal he's waiting on, a promise about his
   // future, the lad he's taken on, a target, a coach he won't work with -- waits for him to come back
   function wkHold(d){ delete d.mom; for(const p of d.roster){ if(p.cAsk) p.cAsk.wk=(p.cAsk.wk||0)+1; if(p.ment) p.ment.until++; if(p.noc) p.noc.w++; if(p.tgt) p.tgt.w++; if(p.chal) p.chal.w++;
@@ -23550,6 +23621,7 @@
   // a paper still to deal with: not done, and what it's about still there (an offer taken in the market's gone from here too)
   function pileLive(d,x){ if(x.done) return false;
     if(x.k==='offer') return (d.offers||[]).some(o=>o.id===x.oid);
+    if(x.k==='deadline') return mgWindowOpen(d);   // (v379: it shuts that night)
     if(x.k==='bid'){ const B=mgBidOf(d,x.pid); return !!B&&(B.st==='yes'||B.st==='more'); }
     if(x.k==='sponsor') return (d.spOff||[]).some(o=>o.id===x.oid);
     if(x.k==='contract'){ const p=d.roster.find(q=>q.id===x.pid); return !!p&&!!p.cAsk; }
@@ -23699,7 +23771,7 @@
       if(C.length){ const [p,c]=mgPick(C); out.push({k:'loanin', pid:p.id, cid:c.id, share:mgLoanShare(d,p,c)}); } }
     return out; }
   // ===== DEADLINE DAY (v105) ==========================================================================================
-  // The winter break's last Monday is the window's last day: it shuts when the week's done, until the summer. The clubs that
+  // The winter break's last Monday is the window's last day: it shuts that night, until the summer (v379; with the week before). The clubs that
   // still need someone are desperate -- the bids for your men come thick and fast (two-thirds more than in a pre-season
   // week, a fifth over the usual fee: DD_BID) -- and three times in five a bigger club comes in late for one of your best
   // three at half as much again as he's worth, or more. The sellers cut their prices (DD_ASK: 15% under), and a bid you
@@ -23970,43 +24042,55 @@
 
   // the days go by: everyone gets his legs back
   function mgDays(d,n,I){ mgRest(d,n,I?planPass(d,I):null); injHeal(d,n); }   // (v367, I: which of the plan's days they are -- planPass)
-  // FORWARD TO MATCHDAY (NEXT WEEK when there's no game): from Monday to the morning of your first game of the week --
-  // Wednesday's cup game, or Saturday's (a Wednesday round you're not in is played on the way) -- or, in a week without
-  // one, to the next Monday
-  function mgForward(d){ if(d.wday&&d.wday!=='mon') return;
-    if(d.phase==='league'){ mgDays(d,2,[0,1]); const due=mgCupDue(d);
-      if(due&&mgYourCupTie(d)){ d.wday='wed'; pileMatchday(d); return; }
-      if(due) mgMidweek(d,null); mgDays(d,3,[2,3,4]); d.wday='sat'; pileMatchday(d); return; }
-    if(d.phase==='playoffs'){ if(!mgYourPlayoff(d)){ mgPlayoffsOut(d); return; } mgDays(d,5,[0,1,2,3,4]); d.wday='sat'; pileMatchday(d); return; }
-    if(d.phase==='summer'||d.phase==='winter') mgNextWeek(d); }
-  // a week without a game (the off-season, pre-season, a week off): its seven days, then the next Monday -- after
-  // pre-season's last week the league's first, after a break the league again, the window shut if it was the winter's
-  function mgNextWeek(d){ if(d.phase!=='winter'||wkCounts(d)) mgWearOff(d);   // (the three weeks off that came with v377 rest their legs, not a season's wear: that's a game left out, or the winter break)
-    mgDays(d,7,holSum(d)?null:[0,1,2,3,4,null,null]);
+  // ONE DAY GOES BY (v379): today's training done, and tomorrow's morning. On a Wednesday or a Saturday with a game of yours
+  // it stops there till it's played (a Wednesday round you're not in is played as the day comes); a day off after a game;
+  // on a Sunday the week ends, and the next one starts with Monday's papers
+  function mgDay(d){ if((d.wday||'mon')!=='mon'||d.phase==='review') return; const w=dowOf(d), aft=d.gd===5, off=!aft&&(d.phase==='summer'||d.phase==='winter');
+    if(d.phase==='playoffs'&&!d.gd&&!mgYourPlayoff(d)){ mgPlayoffsOut(d); return; }
+    if(off&&!w&&(d.phase!=='winter'||wkCounts(d))) mgWearOff(d);   // (the three weeks off that came with v377 rest their legs, not a season's wear: that's a game left out, or the winter break)
+    const last=!w&&isDeadline(d); mgDays(d,1,aft||off&&holSum(d)?null:[w<5&&w!==d.gd?w:null]); d.dow=w+1;
+    if(last) winShut(d);
+    if(w===6){ if(off) offWeek(d); mgWeekStart(d); return; }
+    if(d.phase==='league'&&!aft&&w===1){ const due=mgCupDue(d); if(due&&mgYourCupTie(d)) d.wday='wed'; else if(due) mgMidweek(d,null); }
+    else if((d.phase==='league'||d.phase==='playoffs')&&!aft&&w===4) d.wday='sat';
+    if(d.wday!=='mon') pileMatchday(d); else postIn(d); }
+  // ON TO THE NEXT STOP, the days one after another: from a Monday the morning of the week's first game of yours (or the
+  // next Monday, without one); from a game's evening the next game's morning, or Monday
+  function mgForward(d){ if(d.wday&&d.wday!=='mon') return; let n=0; do mgDay(d); while((d.wday||'mon')==='mon'&&dowOf(d)&&d.phase!=='review'&&++n<8); }
+  function mgToGame(d){ for(let n=0;n<3&&(d.wday||'mon')==='mon'&&(d.phase==='league'||d.phase==='playoffs');n++) mgForward(d); }
+  // a week without a game (the off-season, pre-season, a week off): its seven days, then the next Monday
+  function mgNextWeek(d){ const w=d.weeks||0; let n=0; do mgDay(d); while((d.weeks||0)===w&&d.phase!=='review'&&(d.wday||'mon')==='mon'&&++n<8); }
+  // the end of a week off -- after pre-season's last the league's first, after a break the league again
+  function offWeek(d){
     if(d.phase==='summer'&&(d.day||1)<MG_OUT){ d.day=(d.day||1)+1; if(d.day===MG_OUT-MG_WINDOW.summer+1) mgNews(d,'Pre-season starts: the men are back from their holidays.'); }
     else if(d.phase==='winter'&&offLeft(d)>1) d.day=(d.day||1)+1;
     else if(d.phase==='winter'&&!inBreak(d)){ d.phase='league'; d.day=0; mgTopUpYours(d); }
     else if(d.phase==='summer'){ d.phase='league'; d.day=0; mgTopUpYours(d); mgNews(d,'Pre-season is over: the season starts on Saturday.'); }
-    else if(d.phase==='winter'){ d.phase='league'; d.day=0; d.offers=[]; mgTopUpYours(d); mgForgetBids(d); mgNews(d,'The winter break is over, and the transfer window has shut until the summer.'); }
-    mgWeekStart(d); }
-  // (v377) THE OFF-SEASON RUNS ON, a week after another, till there's something new for you -- a bid for one of yours, an
-  // answer to one of your bids, a man on offer, a deal that's off -- or pre-season starts. -> what stopped it
-  const RUN_STOP=new Set(['offer','bid','bboffer','loanout','loanin','loanback','bbback','bbend','bidoff']);
-  function mgRunOn(d){ let x=null, n=0; do{ mgNextWeek(d); x=(d.pile&&d.pile.list||[]).find(y=>RUN_STOP.has(y.k)&&y.fresh!==false)||null; }while(!x&&holSum(d)&&++n<MG_OUT); return x; }
-  function runSay(d,x){ const f=x&&x.pid!=null?mgFind(d,x.pid):null, o=x&&x.k==='offer'?(d.offers||[]).find(y=>y.id===x.oid):null, p=o?d.roster.find(q=>q.id===o.pid):f&&f.p, nm=p?p.name:'';
-    return 'Week '+yrWeek(d)+': '+(x.k==='offer'?'a bid for '+(nm||'one of your men'):x.k==='bid'?'an answer to your bid'+(nm?' for '+nm:''):x.k==='bboffer'||x.k==='loanin'?(nm||'a man')+' is on offer':x.k==='loanout'?'a club wants '+(nm||'one of your men')+' on loan':'something in the papers')+'.'; }
-  // after your game: a Wednesday's, on to Saturday morning; a Saturday's, to next Monday (unless the season's over)
-  function mgAfterGame(d,g){ d.shp=0; physAfter(d); if(g.kind==='cup'){ (d.pw=d.pw||[]).push('game'); mgDays(d,3,[null,3,4]); d.wday='sat'; pileMatchday(d); return; }
-    if(d.phase!=='review'){ mgDays(d,2); mgWeekStart(d); } }
-  // which week of the year it is, and its day: 'Week 5 of 52 · Saturday', 'Pre-season · week 50 of 52 · Monday'...
-  const yrName=d=>d.phase==='summer'?(holSum(d)?'Off-season':'Pre-season'):d.phase==='winter'?(inBreak(d)?'Winter break':'Week off'):d.phase==='playoffs'?'Playoffs':'', yrOf=d=>yrWeek(d)+' of '+MG_YEAR;
-  function mgPhaseLabel(d){ const day=MG_DAY[d.wday||'mon'];
-    return d.phase==='review'?'Season over':(yrName(d)?yrName(d)+' · week ':'Week ')+yrOf(d)+' · '+day; }
-  // the week, short: 'Week 5 · Mon', 'Pre-season 50/52'...
-  function mgWeekShort(d){ const dy=MG_DAY[d.wday||'mon'].slice(0,3);
-    return d.phase==='review'?'Season over':d.phase==='league'?'Week '+yrWeek(d)+' · '+dy:d.phase==='playoffs'?'Playoffs · '+dy:yrName(d)+' '+yrWeek(d)+'/'+MG_YEAR; }
-  // the Monday button's word
-  function mgForwardWord(d){ return d.phase==='summer'?(holSum(d)?'ON TO PRE-SEASON':sumLeft(d)>1?'NEXT WEEK':'START THE SEASON'):d.phase==='winter'?(offLeft(d)>1?'NEXT WEEK':'BACK TO THE LEAGUE'):'FORWARD TO MATCHDAY'; }
+    else if(d.phase==='winter'){ d.phase='league'; d.day=0; d.offers=[]; mgTopUpYours(d); mgForgetBids(d); mgNews(d,'The winter break is over: a game on Saturday.'); } }
+  // (v379) the night of deadline day: the window's shut, what was on the table gone (it shut with the week before)
+  function winShut(d){ d.offers=[]; d.post=[]; mgBidReplies(d); mgForgetBids(d); mgNews(d,'The transfer window has shut until the summer.'); }
+  // (v377; v379 a day at a time, and in the season too) THE DAYS RUN ON, one after another, till there's something new for
+  // you: a bid for one of yours, an answer to one of your bids, a man on offer, a deal that's off; in the season a sponsor,
+  // the town, a man who wants something, one hurt in training, a moment at training too -- or your next game, or
+  // pre-season's first day. days: the days it went through -> what stopped it: {k: 'game' | 'pre' | 'end' | 'paper' | 'mom', x: the paper}
+  const RUN_STOP=new Set(['offer','bid','bboffer','loanout','loanin','loanback','bbback','bbend','bidoff']), RUN_ASK=new Set([...RUN_STOP,'sponsor','comm','contract','ending','out','word','deadline']);
+  function mgRunOn(d,days){ const hol=holSum(d); let n=0;
+    do{ const was=new Set(pileLeft(d).map(x=>x.id)); mgDay(d); if(days) days.push(absDay(d));
+      if(d.phase==='review') return {k:'end'}; if((d.wday||'mon')!=='mon') return {k:'game'}; if(hol&&!holSum(d)) return {k:'pre'};
+      const x=pileLeft(d).find(y=>!was.has(y.id)&&(hol?RUN_STOP:RUN_ASK).has(y.k)&&y.fresh!==false&&(y.k!=='contract'||(d.roster.find(p=>p.id===y.pid)||{cAsk:{}}).cAsk.wk===d.weeks)||!was.has(y.id)&&!hol&&y.k==='phys'&&y.hurt.some(h=>h.how==='in training')); if(x) return {k:'paper',x};
+      if(!hol&&d.mom&&isMon(d)&&!window.__momOff) return {k:'mom'};
+    }while(++n<YR_D); return null; }
+  function runSay(d,x){ const f=x.pid!=null?mgFind(d,x.pid):null, nm=f&&f.p?f.p.name:'';
+    return daySay(dayN(d))+': '+(POST_K.has(x.k)?postSay(d,x).replace(/^(A|The)\b/,t=>t.toLowerCase()):x.k==='bid'?'an answer to your bid'+(nm?' for '+nm:''):x.k==='phys'?'a man hurt in training':x.k==='deadline'?'the transfer window shuts tonight':x.k==='contract'?(nm||'a man')+' wants a new deal':x.k==='out'?(nm||'a man')+' wants to leave':x.k==='word'?(nm||'a man')+' wants a word':'something in the papers')+'.'; }
+  // the evening of your game (v379): the rest of the week still to come (d.gd), unless the season's over
+  function mgAfterGame(d,g){ d.shp=0; physAfter(d); if(g.kind==='cup') (d.pw=d.pw||[]).push('game'); if(d.phase==='review') return; d.gd=d.dow=g.kind==='cup'?2:5; d.wday='mon'; }
+  // which week of the year it is, and its day: 'Week 5 of 52 · Sat 17 Oct', 'Pre-season · week 50 of 52 · Mon 24 Aug'...
+  const yrName=d=>d.gd===5?(ywOf(d)>MG_END?'Playoffs':''):d.phase==='summer'?(holSum(d)?'Off-season':'Pre-season'):d.phase==='winter'?(inBreak(d)?'Winter break':'Week off'):d.phase==='playoffs'?'Playoffs':'', yrOf=d=>ywOf(d)+' of '+MG_YEAR;
+  function mgPhaseLabel(d){ return d.phase==='review'?'Season over':(yrName(d)?yrName(d)+' · week ':'Week ')+yrOf(d)+' · '+daySay(dayN(d)); }
+  // the day, short: 'Sat 19 Sep' (v379; before, the week)
+  const mgWeekShort=d=>d.phase==='review'?'Season over':daySay(dayN(d));
+  // the day's button (v379: one day, whatever the week; before, on to the matchday, or a week)
+  const mgForwardWord=d=>d.phase==='playoffs'&&!d.gd&&!mgYourPlayoff(d)?'SEASON’S END':'NEXT DAY';
   // how many weeks the window has left, this one counted
   function mgWindowWeeks(d){ if(!mgWindowOpen(d)) return 0; const md=d.phase==='summer'?0:d.md||0; return (d.phase==='summer'?sumLeft(d):offLeft(d))+MG_HALF-md+offWks(md,MG_HALF); }
 
@@ -24425,7 +24509,7 @@
         if(x.out){ next(); return ['Out of the '+K.name+' in the '+K.rounds[x.r].toLowerCase(),L,B]; }
         if(x.bye){ L.push('<span class="dim">The best clubs in it skip the first round.</span>'); next(); return [K.name+': a bye to the '+K.rounds[x.r].toLowerCase(),L,B]; }
         if(x.group){ L.push('Drawn with '+x.group.map(id=>mgEsc(mgNameOf(d,id))).join(', ')+'.'); L.push('Six group games on Wednesdays; the top two go through to the quarter-finals.'); next(); return ['The '+CUP.cl.name+' group draw',L,B]; }
-        const wk=cupWeeks(d,x.key,x.r), two=wk.length>1; L.push(plF([['WIN IT',money(K.prize[x.r]),'up'],wk.length&&['WEEK'+(two?'S':''),wk.join(' and ')]]));
+        const wk=cupWeeks(d,x.key,x.r), two=wk.length>1; L.push(plF([['WIN IT',money(K.prize[x.r]),'up'],wk.length&&[two?'DATES':'DATE',wk.map(w=>daySay(wkN0(w,2),'s')).join(' and ')]]));
         L.push((two?'Two games, '+(x.home?'away then at home':'at home then away')+'. Level over both, the side with more away goals goes through.':wk.length?'On a Wednesday.':'')+(isDerby(d,x.opp)?' <span class="dn">A derby!</span>':''));
         next(); return [K.name+', '+K.rounds[x.r].toLowerCase()+': '+(two?'against ':x.home?'at home to ':'away at ')+mgEsc(mgNameOf(d,x.opp)),L,B]; }
       case 'derby': { const c=d.world.clubs[x.opp]; if(!c){ next(); return ['Derby week',L,B]; } const R=d.derbyRec||{w:0,d:0,l:0};
@@ -24879,7 +24963,7 @@
     if(lvOf(d,'academy')) mgYouthIntake(d); mgTopUpYours(d); mgNewFixtures(d); mgFreshen(d); mgCupsStart(d); d.top=Math.max(d.top||1,d.tier);
     for(const p of d.roster) p.s0=p.ovr;   // (where each man starts the season: the review says how far he came)
     tmAdd(d,(R.up?1.5:R.down?-1.5:0)+Object.values(R.cupWin||{}).filter(id=>id===d.clubId).length*0.5);   // (v291: by its headroom)
-    mgNews(d,'Season '+d.season+': '+d.clubName+' are in '+lgThe(d.tier)+'. The men are on holiday till pre-season, in week '+(MG_YEAR-MG_WINDOW.summer+1)+'; the transfer window is open to the end of the winter break.');
+    mgNews(d,'Season '+d.season+': '+d.clubName+' are in '+lgThe(d.tier)+'. The men are on holiday till pre-season, on '+daySay(wkN0(MG_YEAR-MG_WINDOW.summer+1),'l')+'; the transfer window is open to the end of the winter break.');
     mgRivalPick(d); d.potm={s:d.season, snap:{}};   // (a rival in the league you're in; the month's players afresh)
     mgWeekStart(d); }
 
@@ -25412,7 +25496,7 @@
   // moved them, a row each: {t, s, w (the week of the year; to v376 the season's), x (what: 'week' for the Monday drift), v:[fans, loyalty,
   // presence] by how much, h (the drift's: where the fans and the presence head)}. Five seasons kept, 400 rows at most.
   // A save from before v323 starts its record the week it's loaded
-  const flT=d=>Math.round(((d.weeks||0)+({wed:0.4,sat:0.7}[d.wday]||0))*10)/10;
+  const flT=d=>Math.round(((d.weeks||0)+dowOf(d)/7)*10)/10;   // (v379: any day of it)
   const flNow=d=>[fansOf(d),loyOf(d),presOf(d)];
   const flLog=d=>{ const L=d.fl&&Array.isArray(d.fl.p)&&Array.isArray(d.fl.e)?d.fl:(d.fl={p:[],e:[]}); return L; };
   function flPoint(d){ const L=flLog(d), v=flNow(d), row=[flT(d),d.season||1,Math.round(v[0]),Math.round(v[1]*10)/10,Math.round(v[2]*10)/10,Math.round(d.budget||0)], last=L.p[L.p.length-1];
@@ -27191,7 +27275,7 @@
       :p.k==='away'?p.n+': '+AWAY_SEATS+' seats for the visitors’ fans, at the going rate.'
       :p.k==='box'?'The owner’s box, at the top of the North Stand: the club better known round the world (global presence +4).'
       :p.k==='roof'?'A roof over every seat. The game has no weather yet: it’s for the look of it.'
-      :p.k==='name'?'The ground’s name is open to sponsors: they call in Monday’s papers.'
+      :p.k==='name'?'The ground’s name is open to sponsors: they call in the papers.'
       :p.seats?p.n+': '+p.seats.toLocaleString()+' more seats.':p.boards?p.n+': '+(p.boards>1?p.boards+' more ad boards':'one more ad board')+', '+AD_PER*p.boards+' more places a sponsor can take (two to a board).':p.n+'.';
     return w+(p.need&&!partHas(S,p)?' The next level needs it built.':'')+(p.w?' It comes with '+levelThe(p.lv)+'.':''); }
   // one part, a row: ✓ built, else its price and BUY (greyed with why it can't), or the level it comes with
@@ -27248,9 +27332,9 @@
     h+='<div class="sgRows2">'+row('seats','SEATS',has?(stTerr(S,id)?'<em>TERRACE</em>':'')+'<b>'+seats.toLocaleString()+'</b>':'<b class="warn">NOT BUILT</b>',has?capFirst(the)+': '+seats.toLocaleString()+' seats'+(cut.length?' ('+cut.join(' and ')+' among them)':'')+(stTerr(S,id)?', a terrace.':'.'):capFirst(the)+' isn’t built yet: its parts are below.')
       +row('fans','LAST CROWD',G&&has?'<b class="'+(pct>=95?'good':pct<50?'warn':'')+'">'+(lv<3?'':G.att.toLocaleString()+' · ')+pct+'%</b>':'<b>—</b>',G&&has?(lv<3?'The last home game: the ground '+pct+'% full.':'The last home game: '+G.att.toLocaleString()+' in '+the+', '+pct+'% of its '+G.cap.toLocaleString()+' seats to sell.'):'Nobody’s sat in '+the+' at a home game yet.')
       +(id!=='C'?row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+spAmtTxt(deal).toUpperCase()+' · '+spEndShort(deal.until)+'</b>':spOpen(d,id)?'<b class="good">FREE</b>':'<b class="warn">SECOND TIER</b>',
-      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till '+spEndLong(deal.until)+'.':spOpen(d,id)?'Its name is open to sponsors: they call in Monday’s papers (the Stadium’s Sponsors).':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
+      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till '+spEndLong(deal.until)+'.':spOpen(d,id)?'Its name is open to sponsors: they call in the papers (the Stadium’s Sponsors).':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
       +row('ticket','AD PLACES','<div class="sgAds">'+ads.map(a=>spChip(a.sp)).join('')+Array.from({length:Math.max(0,AD_PER*nb-ads.length)},()=>'<span class="sgFree">FREE</span>').join('')+'</div><b>'+ads.length+' OF '+AD_PER*nb+'</b>',
-      'Ad boards along it: '+nb+', two sponsors to each: '+ads.length+' of the '+AD_PER*nb+' places taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+spTermsBody(d,a,false)).join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in Monday’s papers. More come with its parts.')+'</div>';
+      'Ad boards along it: '+nb+', two sponsors to each: '+ads.length+' of the '+AD_PER*nb+' places taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+spTermsBody(d,a,false)).join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in the papers. More come with its parts.')+'</div>';
     const P=PARTS.filter(p=>p.st===id&&p.lv<=Math.min(STAD_MAX,lv+1));
     h+='<div class="tplRows sgParts" data-pages="SG:stadium/'+id+'"><div class="sgLvHd fitKeep">ITS PARTS<em>'+(x?'$'+x.price+(lv<3?' A SEAT, THE GROUND':' A SEAT'):'')+'</em></div>'+P.map(p=>partRow(d,p)).join('')+'</div>';
     return h; }
@@ -27278,7 +27362,7 @@
         +'<button class="spSegB'+(view==='offers'?' on':'')+(off.length?' new':'')+'" data-stad="spview" data-v="offers"><i class="hic" data-ic="mail"></i>OFFERS · '+off.length+'</button></div>';
       if(view==='now'){
         h+='<div class="tplScroll plPane" data-pl="ST:stadium/Sponsors">';
-        if(!mine.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('Nobody sponsors the club yet: firms call in Monday’s papers about the places that are open, and their offers wait under OFFERS.')+'">NO SPONSORS YET</span></div>';
+        if(!mine.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('Nobody sponsors the club yet: firms call in the papers about the places that are open, and their offers wait under OFFERS.')+'">NO SPONSORS YET</span></div>';
         for(const [k,lbl,x,key] of mine){ const q=MGUI.spEnd===key, c=spBreak(d,x), wl=Math.round(Math.max(0,x.until-spNowT(d))*MG_MD);   // (v305: END, then PAY to be sure)
           h+='<div class="spDeal fitWhole"><div class="spRow"><span class="k">'+lbl+'</span>'+spChip(x.sp)+'<span class="v">'+mgEsc(k==='ground'?x.ground:x.sp.name)+(k==='board'&&x.at?' <span class="sub">· '+mgEsc(standAlong(x.at))+'</span>':'')+'</span>'+tier(x,k)+'<span class="amt">'+spAmtTxt(x)+' · '+spEndShort(x.until)+'</span></div>'
           +(q?'<div class="spBonus spEndL spEndQ"><span>ENDING IT EARLY COSTS '+money(c).toUpperCase()+': '+Math.round(SP_BREAK*100)+'% OF ITS '+kPrice(x.wk||0)+' FEE FOR EACH OF THE '+wl+' LEAGUE WEEKS LEFT</span><button class="spMini spPay" data-stad="spendgo" data-key="'+key+'">PAY '+kPrice(c)+'</button><button class="spMini" data-stad="spendno">KEEP</button></div>'
@@ -27295,10 +27379,10 @@
         h+='</div><div class="plFade end"><b class="plMore"></b></div>';
       } else {
         h+='<div class="bpSect">WHO CALLS</div>';
-        h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you, in Monday’s papers: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
+        h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you, in the papers: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
           +SP_SIZES.map((z,i)=>'<span'+(i===sz?' class="on"':'')+'>'+z.n.toUpperCase()+'</span>').join('')+'</span><span>STANDING <b>'+Math.round(st)+'</b>'+(nxt!=null?' · <b>'+nxt+'</b> FOR '+SP_SIZES[sz+1].n.toUpperCase():'')+'</span></div>';   // (v175: the firms' sizes, the one calling lit, where you stand and the next one's mark -- J4)
         h+='<div class="tplScroll plPane" data-pl="ST:stadium/Offers">';   // (v305: the offers scroll under WHO CALLS; they went over pages)
-        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call in Monday’s papers about the places that are open, now and then (now and then a rival about one that’s taken), and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
+        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call in the papers about the places that are open, now and then (now and then a rival about one that’s taken), and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
         for(const o of off){ const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
           h+='<div class="spDeal fitWhole"><div class="spRow">'+spChip(o.sp)+'<span class="v">'+mgEsc(o.sp.name)+' <span class="sub">'+mgEsc(SP_PLACE[o.k])+(o.ground?' · “'+mgEsc(o.ground)+'”':'')+'</span></span><span class="amt">'+spAmtTxt(o)+' · '+spEndShort(u)+'</span>'
           +'<button class="stadBtn" data-stad="spsign" data-id="'+o.id+'">SIGN</button><button class="stadBtn" data-stad="spno" data-id="'+o.id+'">NO</button></div>'
@@ -27354,7 +27438,7 @@
     setMatchGround(gr,gr.name);
     teamLabels(); try{ SPRITE.flush(); }catch(e){} }
   function mgPlay(d){ if(!PREFS.seenCtl&&mgNextGame(d)){ PREFS.seenCtl=1; savePrefs(); ctlShow({first:true, then:()=>mgPlay(d)}); return; }   // (v148: your first career match: the controls first)
-    if(d.wday==='mon') mgForward(d); const g=mgNextGame(d); if(!g) return;
+    mgToGame(d); const g=mgNextGame(d); if(!g) return;
     const sw=mgFitXI(d); if(sw.length) showNote(sw.map(([o,i])=>surname(o.name)+' is injured: '+surname(i.name)+' plays').join(' · '),'var(--warn)');
     if(d.roster.length<1+OUTFIELD){ showNote('You need nine players to play.','var(--bad)'); return; }
     const opp=d.world.clubs[g.opp];
@@ -27372,7 +27456,7 @@
     matchReturn='hub'; resumable=false;
     document.getElementById('stageWrap').classList.remove('menuMode'); hideHub(); hideStartMenu(); SCREEN='match'; newMatch(); }
   function finishCareerMatch(cf){ const d=CAREER&&CAREER.data; careerFix=null; if(!d) return;
-    const logs=goalLog.slice(), rep=mgPlayGame(d,[scoreG,scoreR],logs); MG_LIVE_XI=null;
+    const logs=goalLog.slice(), rep=mgPlayGame(d,[scoreG,scoreR],logs,true); MG_LIVE_XI=null;
     if(rep&&rep.mine){ const wk=rep.wk, pool=wk.income-wk.gate-wk.tv;   // (THE MONEY, for back at the club)
       MGUI.money={label:rep.g.label+' · '+(rep.mine.home?'vs ':'@ ')+mgNameOf(d,rep.mine.opp), home:rep.mine.home, from:Math.round(rep.budBefore), inc:Math.round(wk.income+(wk.prize||0)),
         gate:wk.gate, tv:wk.tv, pool:Math.max(0,pool), prize:wk.prize||0, wages:Math.round(wk.wages||0),
@@ -27388,8 +27472,8 @@
   function mgResultWord(m){ if(m.leg===2&&(m.pens||m.away)) return (m.through?'THROUGH':'OUT')+(m.pens?' ON PENALTIES':' ON AWAY GOALS');   // (v376)
     return m.pens?(m.through?'WON ON PENALTIES':'LOST ON PENALTIES'):m.win?'WON':m.draw?'DREW':'LOST'; }
   function mgResultCol(m){ return m.leg===2?(m.through?'var(--good)':'var(--bad)'):m.win?'var(--good)':(m.draw&&!m.pens)?'var(--warn)':'var(--bad)'; }
-  function mgSim(d){ MG_LIVE_XI=null; if(d.wday==='mon') mgForward(d); const g=mgNextGame(d); if(!g) return; mgFitXI(d);
-    const rep=mgPlayGame(d,null,null); mgSave(d); renderHub();
+  function mgSim(d){ MG_LIVE_XI=null; mgToGame(d); const g=mgNextGame(d); if(!g) return; mgFitXI(d);
+    const rep=mgPlayGame(d,null,null,true); mgSave(d); renderHub();
     const m=rep&&rep.mine; if(!m) return;
     showNote(g.label+': '+(m.home?'vs ':'@ ')+mgNameOf(d,m.opp)+'  '+mgResultWord(m)+' '+m.you+'-'+m.them+(g.kind==='league'?'  ·  now '+ordinal(rep.posAfter):'')
       +(rep.inj.length?'  ·  ✚ '+rep.inj.map(x=>surname(x.name)).join(', '):''), mgResultCol(m)); }
@@ -28400,10 +28484,10 @@
       return row('cup'+(next?' next':''),md+(leg?' '+leg:''),(home?'vs ':'at ')+mgEsc(mgNameOf(d,home?t[1]:t[0]))+ag,t[2]!=null?res(home?t[2]:t[3],home?t[3]:t[2],ko?t[t[4]]===d.clubId:null):next?NEXT:rate(home?t[1]:t[0]),home); };
     const none=mine.length?'':'<span class="tplPanel fxNone" data-xpl="'+xq(!cur?'The cups start with next season.':d.tier===1?MG_LEAGUE[1]+' plays only the league: the Coco Cup comes with '+MG_LEAGUE[2]+'.':'No cups for you this season.')+'">'+(cur?'NO CUPS':'NO CUPS YET')+'</span>';
     let h='<div class="tplBox fxBox tplRows tplPage tplScrolls"><div class="fxTop">'+tplSeg('fxc',[['lg',MG_LEAGUE[d.tier].toUpperCase()]].concat(mine.map(k=>[k,CUP[k].name.toUpperCase()])),on)+none+'</div>'
-      +'<div class="fxCols"><span class="md">WEEK</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div><div class="tplScroll plPane" data-pl="FX:fixtures/Fixtures" data-plat=".next">';   // (v274: the games scroll under their heads, from the next one; they went over pages)
+      +'<div class="fxCols"><span class="md">DATE</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div><div class="tplScroll plPane" data-pl="FX:fixtures/Fixtures" data-plat=".next">';   // (v274: the games scroll under their heads, from the next one; they went over pages)
     if(on==='lg') L.fx.forEach((day,i)=>{ const m=day.find(x=>x[0]===d.clubId||x[1]===d.clubId);
       if(m){ const home=m[0]===d.clubId, opp=home?m[1]:m[0], next=nx&&nx.kind==='league'&&i===d.md;
-        h+=row(next?'next':'',mdWeek(i+1),(home?'vs ':'at ')+mgEsc(mgNameOf(d,opp)),m[2]!=null?res(home?m[2]:m[3],home?m[3]:m[2]):next?NEXT:rate(opp),home); }
+        h+=row(next?'next':'',daySay(wkN0(mdWeek(i+1),5),'s'),(home?'vs ':'at ')+mgEsc(mgNameOf(d,opp)),m[2]!=null?res(home?m[2]:m[3],home?m[3]:m[2]):next?NEXT:rate(opp),home); }
       const c=cur?cupDay(d,i):null, K=c&&CUP[c[0]], CC=c&&C[c[0]];   // (the midweek after it: your cup tie, if you're still in)
       if(CC&&CC.in.includes(d.clubId)){ const run=mgCupRun(d,c[0]), t=cupRow(c[0],c[1],c[2]||0,i,K.short+' '+K.rs[c[1]]);
         if(t) h+=t;
@@ -29192,9 +29276,9 @@
   const phPc=v=>v>=9.95?Math.round(v)+'%':v>=0.05?v.toFixed(1)+'%':'0', phCol=v=>v>=7?'var(--bad)':v>=2.5?'var(--warn)':v>=0.05?'var(--good)':'var(--dim)', phCw=v=>v>=12?'var(--bad)':v>=4.5?'var(--warn)':'var(--good)', phWk=n=>n<7?n+(n>1?' days':' day'):Math.round(n/7)+(Math.round(n/7)>1?' wks':' wk');
   const PH_RISK='The chance he gets hurt if he plays all of the next game.', phBar=v=>'<s class="phB"><u style="width:'+clamp(v/9*100,v>0?4:0,100).toFixed(0)+'%;background:'+phCol(v)+'"></u></s>';
   // the games he misses, back in n days: the league's Saturdays, and this week's cup game
-  function phMiss(d,n){ if(!['league','summer','winter','playoffs'].includes(d.phase)) return 0; const wd=d.wday||'mon', off=d.phase==='summer'?sumLeft(d):offLeft(d); let k=0, x=(wd==='sat'?0:wd==='wed'?3:5)+7*off;
+  function phMiss(d,n){ if(!['league','summer','winter','playoffs'].includes(d.phase)) return 0; let k=0, x=daysTo(d);
     if(d.phase==='playoffs') for(;x<n;x+=7) k++; else for(let md=d.md||0;md<MG_MD&&x<n;x+=7){ k++; md++; x+=7*(MG_OFF[md]||0); }   // (v377: over the weeks off)
-    if(!off&&(wd==='mon'?n>2:wd==='wed')&&planCup(d)) k++; return k; }
+    if(planCup(d)&&n>daysTo(d,'cup')) k++; return k; }
   const phHurt=d=>d.roster.filter(p=>isHurtIn(p)||p.pl).sort((a,b)=>(a.inj&&!a.inj.way?0:1)-(b.inj&&!b.inj.way?0:1)||(b.inj||b.pl).d-(a.inj||a.pl).d), phEase=d=>d.roster.filter(p=>!p.inj&&!p.pl&&p.injB>0).sort((a,b)=>b.injB-a.injB);
   const phWay=p=>p.pl?'play':p.inj.way||null, phWayN={rest:'Rest',bed:'A bed',spec:'Specialist',play:'Playing'}, phFull=(d,p)=>laFull(d,{p,mine:true},m7Parts(d,p,1));
   const phHead=(p,sub,big,c,l,x)=>a7Head({pos:laPos(p),go:'data-mside="rate"',name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub,big:'<span'+(x?' data-xpl="'+xq(x)+'"':'')+'>'+big+'</span>',bigC:c,bigL:l});
@@ -29233,10 +29317,10 @@
     let card=laEmpty('NOBODY FIT');
     if(p){ const S=X.get(p), T=S.S, z=weakOf(p), now=S.all, far=gd.I.length, tryIt=o=>Math.round((riskSteps(d,p,o).all-now)*10)/10, mas=medAt(d,'mas'), inX=inNine(d,p), row=(n,v,i,x)=>'<span'+(Math.abs(v)<0.05?' class="z"':'')+(x?' data-xpl="'+xq(x)+'"':'')+'><i>'+n+'</i><b style="color:'+(Math.abs(v)<0.05?'':!i?'var(--ink)':v>=2.5?'var(--bad)':'var(--warn)')+'">'+(Math.abs(v)<0.05?'0':(i?'+':'')+v.toFixed(1)+'%')+'</b></span>';
       const act=(k,ic,n,sub,on,v,no)=>'<button class="tplBtn phA'+(on?' acc':no?' off':'')+'" '+phD('do',k)+tipAt(no&&!on?no:k==='strap'?'Strapped up: his risk is down by two fifths, and he’s 3% slower. It stays on until you take it off.':k==='light'?'His training days this week are days off. He doesn’t get better at anything this week.':k==='rub'?'On the table: '+Math.round(rubGain(d)*100)+'% more fitness, now.':'He’s out of the side for the next game, and back in it after.',n)+(no&&!on?' aria-disabled="true"':'')+' aria-pressed="'+!!on+'">'+trSvg(PH_IC[ic],18)+'<span><span><b>'+n+'</b>'+(Math.abs(v)>=0.05?'<em>−'+phPc(Math.abs(v))+'</em>':'')+'</span><i>'+sub+'</i></span></button>';
-      const rb=rubbed(d,p), left=rubLeft(d), mon=(d.wday||'mon')==='mon', lw=p.lw===1, rs=rstOn(d,p), st=!!p.strap, g=Math.min(rubGain(d),1-condOf(p));
+      const rb=rubbed(d,p), left=rubLeft(d), mon=isMon(d), lw=p.lw===1, rs=rstOn(d,p), st=!!p.strap, g=Math.min(rubGain(d),1-condOf(p));
       const why='<div class="phY4">'+row('Full game',T.any,0,'What any full game is for him, tired or not: how durable he is, and your physio.')+row('Fitness '+Math.round(S.f0*100)+'%'+(far?' '+(gd.k==='WED'?'Wed':'Sat'):''),T.fit,1)+(p.pl?row('Playing hurt',T.pl,1,injNm(p.pl)+': '+phWk(Math.ceil(p.pl.d))+' from right.'):row('Just back',T.back,1))+row('Age '+p.age,T.age,1)+'</div>';
       card=a7Card(phHead(p,'',phPc(now),phCol(now),'INJURY RISK',PH_RISK)+'<div class="phX"><button class="phW"'+tipAt(z?'His weak spot: it goes more easily than anything else.':'No weak spot.',z?'BAD '+INJ_ZN[z].toUpperCase():'')+' aria-label="'+(z?'Bad '+INJ_ZN[z].toLowerCase():'No weak spot')+'">'+phFig(39,82,z,'#ffd84a')+'<b>'+(T.weak>=0.05?'+'+T.weak.toFixed(1)+'%':'')+'</b></button>'+why+'</div>'
-        +'<div class="phAs">'+act('strap','strap','STRAP HIM','−3% pace',st,st?T.strap:tryIt({strap:true}))+act('light','light','LIGHT WEEK',lw||mon?'Doesn’t grow':'From Monday',lw,lw?T.light:mon?tryIt({lw:true}):0,mon?null:'The week’s training is done: from Monday.')
+        +'<div class="phAs">'+act('strap','strap','STRAP HIM','−3% pace',st,st?T.strap:tryIt({strap:true}))+act('light','light','LIGHT WEEK',lw||mon?'Doesn’t grow':'From Monday',lw,lw?T.light:mon?tryIt({lw:true}):0,mon?null:'The week’s training has started: from Monday.')
         +act('rub','hand','MASSAGE',!mas?'No masseur':rb?'Done this week':left+' of '+rubMax(d)+' left',!!rb,rb?T.rub:mas&&left>0&&g>0?tryIt({rub:g}):0,rb?'He’s been on the table this week.':!mas?'You need a masseur: see STAFF.':left<=0?'No more massages this week.':condOf(p)>=0.97?'His legs are fresh.':null)
         +act('rest','rest','REST HIM',inX||rs?'Misses '+dn:'Not in the side',rs,rs?T.rest:inX?-now:0,inX||rs?null:'He isn’t in the side: he doesn’t play unless you bring him on.')+'</div>','ph'); }
     return laPanes(laList({key:'physio/risk',grid:'gRsk',cols:['POS','NAME',phFt(d),'<b>DOING</b>','<b data-xpl="'+xq(PH_RISK)+'">INJURY RISK</b>'],rows}),card,'a7Pg phPg phRk'); }
@@ -29718,23 +29802,19 @@
     { const t=$('chFansT'), A=clPts(d,'f'), wk=A.filter(p=>p[0]<=flT(d)-1).pop()||A[0], v0=wk?fansOf(d)-wk[1]:0, v=clNil('f',v0)?0:v0; t.textContent=v>0?'▲':v<0?'▼':''; t.style.color=v>0?'var(--good)':'var(--bad)'; } }
   function renderHub(){ const d=CAREER&&CAREER.data; if(!d) return;
     hubIcons(); hubBar(d); hubGame(d); hubCards(d); pilesBtn(d);
-    // the week's button: on a Monday, on to the matchday (or the next week); on a matchday's morning, play it or simulate it
-    let b=''; const g=mgNextGame(d), opp=g&&mgClub(d,g.opp), mon=d.wday!=='wed'&&d.wday!=='sat';
+    // the day's button: on to tomorrow; on a matchday's morning, play it or simulate it
+    let b=''; const g=mgNextGame(d), mon=d.wday!=='wed'&&d.wday!=='sat';
     if(d.phase==='review') b='<button class="chPlay" data-mg="review">SEASON REVIEW ▶</button>';
-    else if(mon) b=(holSum(d)?'<button class="chBtn2" data-mg="week" aria-label="one week on">'+HUB_WEEK+'</button>':'')+'<button class="chPlay" data-mg="forward" data-s="'+(holSum(d)?'PRE-SEASON ▶':/MATCHDAY/.test(mgForwardWord(d))?'TO MATCHDAY ▶':'')+'">'+mgForwardWord(d)+' ▶</button>';   // (the papers: beside it, see pilesBtn)
+    else if(mon) b='<button class="chBtn2" data-mg="week" aria-label="'+(holSum(d)?'on to pre-season':'on to the next game')+', or till something needs you">'+HUB_WEEK+'</button><button class="chPlay" data-mg="forward">'+mgForwardWord(d)+' ▶</button>';   // (v379: a day; and the days run on. The papers: beside them, see pilesBtn)
     else if(g) b='<button class="chBtn2" data-mg="sim" aria-label="simulate the match">'+HUB_SIM+'</button><button class="chPlay" data-mg="play" data-s="PLAY ▶">PLAY MATCH ▶</button>';   // (the matchday's paper opens by itself; the table's on the game's box)
     else b='<button class="chPlay" data-mg="continue">CONTINUE ▶</button>';
     { const el=document.getElementById('chBottom'); el.innerHTML=b; hubBtnFit(); }
-    // the week and its day, for the top bar -- put shorter if it's short of room (cpFitStats)
-    const ph=document.getElementById('chPhase'), wk=mgPhaseLabel(d), who=g&&opp?' · '+(g.home?'vs ':'@ ')+opp.name:'', what=g?g.label+(g.kind==='league'?'/'+MG_MD:''):'';
-    ph.dataset.long='Season '+d.season+' · '+wk+(g?' · '+(mon?'next: ':'')+what+who:'');
-    ph.dataset.mid=g&&!mon?MG_DAY[d.wday]+' · '+what+who:wk;
-    ph.dataset.short=g&&!mon?(g.kind==='league'?'MD '+(d.md+1):g.short)+(opp?' · '+(g.home?'vs ':'@ ')+(opp.code||opp.name):''):mgWeekShort(d);
-    ph.dataset.tiny=g&&!mon?(g.kind==='league'?'MD '+(d.md+1):g.short):d.phase==='summer'||d.phase==='winter'?'Week '+yrWeek(d)+'/'+MG_YEAR:mgWeekShort(d);   // (v377: a long club name leaves no room for "Pre-season 50/52" on the smallest iPhone)
-    ph.dataset.top=d.phase==='summer'||d.phase==='winter'?yrName(d)+' · Week '+yrOf(d):MG_DAY[d.wday||'mon']+' · '+(d.phase==='review'?'Season over':(yrName(d)?yrName(d)+', week ':'Week ')+yrOf(d));
+    // the day, for the top bar -- by itself if it's short of room (cpFitStats)
+    const ph=document.getElementById('chPhase');
+    ph.dataset.short=ph.dataset.tiny=mgWeekShort(d); ph.dataset.top=mgWeekShort(d)+(d.phase==='review'?'':' · '+(yrName(d)||'Week '+ywOf(d)));   // (v379: the day, and where the year is)
     cpFitStats(); mgStoryShow(d); pressShow(d); moneyShow(d); momShow(d); nightShow(d); pileShow(d);
     if(MGUI.seq&&!['storyModal','matchReport','pressModal','moneyModal','trainModal','brPane','pileModal'].some(mgUpOn)) MGUI.seq=null; }   // (v148: the run over)
-  const HUB_WEEK='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l11-7zM17.500 5h3v14h-3z" fill="currentColor"></path></svg></i>';   // (v377: one week on, beside ON TO PRE-SEASON)
+  const HUB_WEEK='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l11-7zM17.500 5h3v14h-3z" fill="currentColor"></path></svg></i>';   // (v379: the days run on, beside NEXT DAY)
   const HUB_SIM='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5v14l8-7zM11 5v14l8-7zM19.500 5h2.200v14h-2.200z" fill="currentColor"></path></svg></i>';
   // words in the room there is: from size a down to b
   function hubFit(el,a,b){ if(!el||!el.clientWidth) return; const s=getComputedStyle(el), w=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight), r=document.createRange(); r.selectNodeContents(el);
@@ -29769,9 +29849,10 @@
   // stands (its division too, when it isn't yours) -- or, a tie's second game, the first one's goals. With no game to come
   // it's your crest and where you finished. A tap: the league's table, or the bracket of the cup it's in
   const HUB_BRK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 3.500h6v6h-6M1.500 14.500h6v6h-6M7.500 6.500h6.500v11H7.500M14 12h8.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path></svg>', HUB_LG={1:'Div 2',2:'Div 1',3:'National',4:'Premier'};
-  function hubNext(d){ const g=mgNextGame(d), on=d.wday==='wed'||d.wday==='sat'; if(g) return {...g, day:on?'Today':g.kind==='cup'?'Wed':g.kind==='playoff'?'Sat':'Saturday'};
+  const dayAhead=(d,n)=>n<=0?'Today':n===1?'Tomorrow':n<7?DOW[(dowOf(d)+n)%7]:daySay(dayN(d)+n);   // (v379: 'Tomorrow', 'Saturday', 'Sat 9 Jan')
+  function hubNext(d){ const g=mgNextGame(d); if(g) return {...g, day:dayAhead(d,daysTo(d,g.kind))};
     if(d.phase!=='summer'&&d.phase!=='winter') return null; const L=d.lg&&d.lg[d.tier], md=L?L.fx.findIndex(day=>day.some(m=>(m[0]===d.clubId||m[1]===d.clubId)&&m[2]==null)):-1; if(md<0) return null;
-    const m=L.fx[md].find(x=>x[0]===d.clubId||x[1]===d.clubId), home=m[0]===d.clubId, n=d.phase==='summer'?sumLeft(d):offLeft(d); return {kind:'league',opp:home?m[1]:m[0],home,day:'Matchday '+(md+1)+(n>1?' · in '+n+' weeks':' · next week')}; }
+    const m=L.fx[md].find(x=>x[0]===d.clubId||x[1]===d.clubId), home=m[0]===d.clubId; return {kind:'league',opp:home?m[1]:m[0],home,day:'Matchday '+(md+1)+' · '+dayAhead(d,daysTo(d))}; }
   function hubGame(d){ const el=document.getElementById('chNextB'), g=hubNext(d), C=d.world.clubs, me=d.clubId, ic=k=>'<i class="hic">'+hubIc(k)+'</i>', img=id=>crestTag(crestFor(C[id]||{}),84), bk=k=>'<i class="hic">'+k+'</i>';
     const place=id=>{ const t=[1,2,3,4].find(x=>(d.div[x]||[]).includes(id)); if(!t) return ''; const L=d.lg&&d.lg[t]; if(!L||!d.md) return g&&t!==d.tier?HUB_LG[t]:'&nbsp;'; const n=ordinal(mgTable(d,t).findIndex(r=>r.id===id)+1); return g&&g.kind==='cup'||t!==d.tier?HUB_LG[t]+' · '+n:n; };
     if(!g){ el.innerHTML='<span class="ngTop"><span>Season over</span></span><span class="ngMid one"><span class="ngC">'+img(me)+'<b>'+mgEsc(d.clubName)+'</b><i>'+MG_LEAGUE[d.tier]+' · '+ordinal(mgPos(d))+'</i></span></span>'; }
@@ -29891,7 +29972,7 @@
   function cpGo(id){ if(!(CAREER&&CAREER.data)||!MG_BLDGS[id]) return; if(id==='club') curTab.club='Clubhouse'; openBuilding(id); }   // (v323: the building itself)
   function hideBldg(){ tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('careerHub').classList.remove('barUp'); document.getElementById('bpBody').innerHTML=''; }   // (none of it left behind in the page)
   function hideHub(){ document.getElementById('careerHub').classList.remove('show'); hideBldg(); brClose(true);
-    const dy=document.getElementById('cpDay'); if(dy&&dy.onclick) dy.onclick(); }   // (left part way: the day's end ends)
+    calEnd(); calShut(); }   // (left part way: the day's end ends)
   function showHubScreen(){ SCREEN='hub'; document.getElementById('stageWrap').classList.add('menuMode'); document.getElementById('careerHub').classList.add('show'); renderHub(); }
   // ===== THE TABLE AND THE BRACKETS (v376) =============================================================================
   // Over the hub, under its top bar: a tab for each competition you're in -- the playoffs, the cups, your league. A tap on
@@ -30242,7 +30323,7 @@
   // (the staff), the Squad, Transfers, the Stadium, the Physio, Scouting and the Academy. Not the Gameplan,
   // the season review, the news or the fixtures. (see THE CAREER BAR ON THE PAGES)
   const BAR_BLDGS=new Set(['club','train','squad','market','stadium','physio','scouting','academy']);
-  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; brClose(true); curBldg=id; document.getElementById('careerHub').classList.toggle('barUp',BAR_BLDGS.has(id)); statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
+  function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return; brClose(true); calShut(); curBldg=id; document.getElementById('careerHub').classList.toggle('barUp',BAR_BLDGS.has(id)); statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
     Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,ntier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now',laRole:'ALL',part:null,gSt:null,tkSt:null,spSel:null,spO:null,spEnd:null,offI:0,sqSub:null,sqSay:null,sqMode:null,offer:null,clK:null,clAn:null,thLv:null,tr:null,ph:null});   // (the Search's filters stay as you left them; none of its drop-downs open)
     laTab(id);   // (v353: a tab of before layout A, as it is now)
     document.getElementById('bpTitle').innerHTML=b.title;
@@ -30308,14 +30389,17 @@
     const say=(msg,col)=>{ MGUI.msg=msg||''; MGUI.msgCol=col||'var(--warn)'; };
     MGUI.msg='';
     switch(a){
-      case 'play': case 'sim': if(!ds.sure&&!window.__fwOff&&fitWarnShow(d,a)) return;   // (v310: a man of the nine under 85%: a word first)
+      case 'play': case 'sim': if(!ds.sure&&performance.now()-CAL.t<450) return;   // (v379: a press meant for NEXT DAY, as the days stopped at a game)
+        if(!ds.sure&&!window.__fwOff&&fitWarnShow(d,a)) return;   // (v310: a man of the nine under 85%: a word first)
         if(a==='play') mgPlay(d); else mgSim(d); return;
-      case 'week': case 'forward': { if(document.getElementById('careerHub').classList.contains('dayscene')) return;   // (one at a time)
-        if(!ds.sure&&!window.__pwOff&&paperWarnShow(d)){ document.getElementById('paperWarn').dataset.act=a; return; }   // (v241: papers still unread -- a word first: paperWarnShow)
-        const was=d.phase, hol=holSum(d), md=d.md; let x=null; if(hol&&a==='forward') x=mgRunOn(d); else mgForward(d); mgSave(d); MGUI.noPile=true; renderHub();   // (v377: ON TO PRE-SEASON runs on till something needs you, the button by it goes a week)
-        dayScene(d,()=>{ MGUI.noPile=false; pileShow(d);
-          const say=d.phase!==was?(was==='summer'?'Pre-season is over: the season starts on Saturday.':was==='winter'?(md===MG_HALF?'The winter break is over and the window has shut: back to the league.':'Back to the league: a game on Saturday.'):'The season is over.')
-            :hol&&!holSum(d)?'Pre-season starts: the men are back.':x?runSay(d,x):'';
+      case 'week': case 'forward': { const again=calOn(); if(again) calEnd(true); if((d.wday||'mon')!=='mon'||d.phase==='review') return;   // (v379: a press with a day still going by: that one done, on with the next)
+        const on=a==='week', soon=on||dowOf(d)===6||!d.gd&&(dowOf(d)===4&&(d.phase==='league'||d.phase==='playoffs')||dowOf(d)===1&&!!mgYourCupTie(d));   // (the papers stay on the desk till the next lot: a Monday's, or a matchday's)
+        if(!ds.sure&&!window.__pwOff&&soon&&paperWarnShow(d)){ calShut(); document.getElementById('paperWarn').dataset.act=a; return; }   // (v241: papers still unread -- a word first: paperWarnShow)
+        const was=d.phase, hol=holSum(d), md=d.md, win=mgWindowOpen(d), from=absDay(d), days=[], had=new Set(pileLeft(d).map(x=>x.id)); let x=null;
+        if(on){ const r=mgRunOn(d,days); x=r&&r.x; } else { mgDay(d); days.push(absDay(d)); if(dowOf(d)&&d.wday==='mon') x=pileLeft(d).find(y=>!had.has(y.id))||null; }
+        mgSave(d); calRun(d,from,days.filter(v=>v>from),()=>{ renderHub();
+          const say=d.phase==='review'?'The season is over.':d.phase!==was?(was==='summer'?'Pre-season is over: the season starts on Saturday.':md===MG_HALF?'The winter break is over: a game on Saturday.':'Back to the league: a game on Saturday.')
+            :hol&&!holSum(d)?'Pre-season starts: the men are back.':win&&!mgWindowOpen(d)?'The transfer window has shut.':x?(on?runSay(d,x):capFirst(postSay(d,x))+'.'):'';
           if(say) showNote(say,'var(--good)'); }); return; }
       case 'continue': if(d.phase==='playoffs') mgPlayoffsOut(d); mgSave(d); renderHub(); return;
       case 'review': openBuilding('review'); return;
@@ -30452,14 +30536,14 @@
     mgRerender();
     if(a==='sel'&&MGUI.sel){ const c=document.querySelector('#bpBody .mgCard'); if(c&&c.scrollIntoView&&!c.closest('.mgPane')) c.scrollIntoView({block:'nearest'}); } }
   function hubToMenu(){ hideHub(); showStartMenu(); }
-  // (v261) THE HUB'S MENU: MENU opens a pop-out list under it -- NEXT WEEK (what the week's button does on a Monday: on to
-  // the matchday, or the next week; on a matchday's morning it waits for the game, and after the season for its review),
+  // (v261) THE HUB'S MENU: MENU opens a pop-out list under it -- NEXT DAY (what the hub's button does: a day on (v379; the week
+  // before); on a matchday's morning it waits for the game, and after the season for its review),
   // CASH SHOP, BACK TO MAIN MENU (where MENU went before) and BACK. THE CASH SHOP, for now, puts money straight into
   // this career -- to try what money buys -- each sum on the week's money as its own line
   const SHOP_ADD=[100000,1000000,10000000,100000000];
   let hubMenuView='list';
   function hubWeekAct(d){ if(!d||d.phase==='review') return null; const mon=d.wday!=='wed'&&d.wday!=='sat';
-    return mon?(holSum(d)?'week':'forward'):mgNextGame(d)?null:'continue'; }   // (as the week's button: a Monday's forward, a matchday's game first, else continue)
+    return mon?'forward':mgNextGame(d)?null:'continue'; }   // (as the day's button: a matchday's game first, else continue)
   function hubMenuPaint(){ const d=CAREER&&CAREER.data, card=document.querySelector('#hubMenu .hmCard'); if(!card||!d) return;
     let h;
     if(hubMenuView==='shop') h='<div class="tplWell hmHead"><span><i class="hic" data-ic="funds"></i>CASH SHOP</span><b class="hmBal">'+money(Math.round(d.budget||0))+'</b></div>'
@@ -30468,7 +30552,7 @@
       +'<button class="tplBtn pri" data-hm="list"><i class="hic" data-ic="back"></i>BACK</button>';
     else { const a=hubWeekAct(d), why=a?'':d.phase==='review'?'SEASON REVIEW FIRST':'AFTER TODAY’S MATCH';
       h='<div class="tplWell hmHead"><span><i class="hic" data-ic="menu"></i>MENU</span><b>'+mgWeekShort(d).toUpperCase()+'</b></div>'
-      +'<button class="tplBtn'+(a?'':' off')+'" data-hm="next"><i class="hic" data-ic="next"></i>NEXT WEEK'+(why?'<small>'+why+'</small>':'')+'</button>'
+      +'<button class="tplBtn'+(a?'':' off')+'" data-hm="next"><i class="hic" data-ic="next"></i>NEXT DAY'+(why?'<small>'+why+'</small>':'')+'</button>'
       +(()=>{ const un=newsUnread(d); return '<button class="tplBtn" data-hm="news"><i class="hic" data-ic="news"></i>NEWS'+(un?'<small>'+(un>9?'9+':un)+' UNREAD</small>':'')+'</button>'; })()   // (v352: the hub's news and fixtures boxes, here)
       +'<button class="tplBtn" data-hm="fixtures"><i class="hic" data-ic="calendar"></i>FIXTURES</button>'
       +'<button class="tplBtn" data-hm="shop"><i class="hic" data-ic="funds"></i>CASH SHOP</button>'
@@ -30495,36 +30579,100 @@
   // sun comes up -- about three seconds over the hub, a tap ends it, and for a player whose system asks for less motion
   // it doesn't play. The day has already turned when it starts; f is called as it ends
   const SKY={day:[[74,144,217],[167,211,240]], dusk:[[64,76,140],[240,140,80]], night:[[8,14,40],[24,36,82]]};
-  function dayScene(d,f){ const el=document.getElementById('cpDay'), cv=document.getElementById('cpDayCv'), tx=document.getElementById('cpDayT'), hub=document.getElementById('careerHub');
-    if(!el||!cv||cpStill()||!CAMPUS.ready){ f(); return; } el.classList.remove('fade'); el.classList.add('on'); const bw=el.clientWidth, bh=el.clientHeight; if(!bw||!bh){ el.classList.remove('on'); f(); return; }
-    const k=Math.max(1,bw/CAMPUS_META.w), W=Math.round(bw/k), H=Math.round(bh/k); cv.width=W; cv.height=H;
-    const g=cv.getContext('2d'), M=CAMPUS_META, lvl=stadOf(d).lvl, name=groundName(d), hz=H-Math.max(26,Math.round(H*.1)), sx=Math.round(W/2-M.w/2), sy=hz+3-M.sf;
-    const cx=W/2, cy=hz+6, rx=Math.min(W*.3,210), ry=Math.max(60,hz-30), DUR=3000, th0=Math.PI*.12;
-    let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, stars=Array.from({length:Math.round(W*hz/2400)},()=>[Math.round(rnd()*W),Math.round(rnd()*(hz-24)),rnd()]);
+  // ---- (v379) A DAY GOING BY. The rules are done with it before it shows (mgDay, mgRunOn): this is the picture. On the
+  // left, over the game's box, the ground under the sky: the sun goes down, the moon comes over, the sun's up again, and
+  // at midnight the date turns; on the right, over the cards, the month's calendar, your crest hopping on to the next
+  // square, and what the day brought popping up on it. A day takes a second and a half; run on, they go quicker (from
+  // about ten of them on under one slow sky). A tap ends it; NEXT DAY again ends it and goes on, the calendar still up
+  const CAL={t:-1e9, mo:null, run:null}, calOn=()=>!!CAL.run;
+  const CAL_IC={offer:'bid',sponsor:'sponsor',bboffer:'transfers',loanout:'transfers',loanin:'transfers',comm:'fans',hurt:'injury',fit:'physio',in:'player',gone:'cont'}, CAL_ASK=new Set(['offer','sponsor','bboffer','loanout','loanin','comm']);
+  // your games by their day, played and to come: {opp, home, sc: [yours, theirs], k: its table or bracket, n: its name, tbd: only if you get there}
+  function calGames(d){ const G={}, me=d.clubId, y=d.season||1, C=d.cup&&!d.cup.off&&d.cup.s===y?d.cup:null, us=m=>m[0]===me||m[1]===me;
+    const day=(wk,dow,late)=>(y+(late?1:0))*YR_D+((wk-MG_END-1+MG_YEAR)%MG_YEAR)*7+dow, put=(a,m,o)=>{ const h=m[0]===me; G[a]=Object.assign({opp:m[h?1:0],home:h,sc:m[2]!=null?[m[h?2:3],m[h?3:2]]:null},o); };
+    for(const [a,k,t] of d.cal||[]) if(k==='g') G[a]=t;
+    const L=d.lg&&d.lg[d.tier]; if(L&&d.phase!=='review') L.fx.forEach((R,i)=>{ const m=R.find(us); if(m) put(day(mdWeek(i+1),5),m,{k:'lt',n:'Matchday '+(i+1)}); });
+    if(C) for(const g in CUP_CAL){ const c=cupDay(d,+g), K=c&&C[c[0]]; if(!K||!K.in||!K.in.includes(me)) continue; const a=day(mdWeek(+g+2),2), T=cupTies(d,c[0],c[1],c[2]), m=T.find(us), n=CUP[c[0]].name+', '+CUP[c[0]].rounds[c[1]].toLowerCase()+(c[2]?', '+LEG_W[c[2]]:'');
+      if(m) put(a,m,{k:c[0],n}); else if(!T.length&&!/^(OUT|RUN|WIN)/.test(mgCupRun(d,c[0]))) G[a]={k:c[0],n,tbd:true}; }
+    const P=d.po&&d.po[d.tier], semi=day(MG_END+1,5,true), fin=day(MG_END+2,5,true);
+    if(d.phase==='playoffs'&&P){ const m=P.semis.find(us); if(m) put(semi,m,{k:'po',n:'Playoff semi-final'}); const f=P.final; if(f&&us(f)) put(fin,f,{k:'po',n:'Playoff final'}); else if(!f&&m) G[fin]={k:'po',n:'Playoff final',tbd:true}; }
+    else if(d.phase!=='review'&&d.tier<4){ G[semi]={k:'po',n:'Playoff semi-finals',tbd:true}; G[fin]={k:'po',n:'Playoff final',tbd:true}; }
+    return G; }
+  // what's on each day -> {a: [[weight, icon (its svg), in words, colour, small]]}: what's happened (d.cal), and what's to come
+  function calEvents(d,upto){ const E={}, now=absDay(d), mon=now-dowOf(d), y=d.season||1, hol=holSum(d), live=d.phase!=='review', put=(a,w,ic,t,c,sm)=>(E[a]=E[a]||[]).push([w,ic,t,c,sm]), at=(wk,dow)=>y*YR_D+((wk-MG_END-1+MG_YEAR)%MG_YEAR)*7+dow;
+    const ask=new Set(pileLeft(d).map(x=>x.k));
+    for(const [a,k,t] of d.cal||[]) if(k!=='g'&&CAL_IC[k]&&(upto==null||a<=upto)) put(a,CAL_ASK.has(k)?3:k==='in'||k==='gone'?2:4,hubIc(CAL_IC[k]),t,k==='hurt'?'var(--bad)':k==='fit'?'var(--good)':CAL_ASK.has(k)&&a>=mon&&a<=now&&ask.has(k)?'var(--acc)':'');
+    if(!live) return E;
+    put(at(mdWeek(MG_HALF+1)-1,0),1,hubIc('transfers'),'The transfer window shuts tonight','var(--warn)');
+    put(at(MG_YEAR-MG_WINDOW.summer+1,0),1,hubIc('whistle'),'Pre-season starts');
+    if(!hol){ const K=planOf(d), W=d.pw||[]; for(let i=0;i<5;i++){ const k=mon+i<now&&W[i]||K[i], D=TR_DAY[k]; if(D) put(mon+i,9,trSvg(D[1],16),(PLAN_DAY[k]||{}).n||'Training','',true); }
+      const r=devIn(d); if(r>0) put(mon+7*r,6,hubIc('coach'),'The coaches’ report'); if(d.shirtAcc>0) put(mon+7*shirtPayIn(d),7,hubIc('shirt'),'The month’s shirt money'); }
+    const F={}; for(const p of d.roster) if(p.inj){ const a=now+(p.inj.k==='home'?Math.max(1,Math.ceil(p.inj.d/ibiza(p))):wayDays(d,p,wayOf(p.inj))); (F[a]=F[a]||[]).push(p.name); } for(const a in F) put(a,5,hubIc('physio'),F[a].join(', ')+' fit again','var(--good)');
+    if((d.bids||[]).some(B=>B.st==='wait')) put(mon+7,5,hubIc('phone'),'An answer to your bid');
+    return E; }
+  // is it a day in a week without a game
+  const calOff=a=>{ const x=absAt(a); if(x.wk>MG_END) return true; for(let m=1;m<=MG_MD;m++) if(mdWeek(m)===x.wk) return false; return true; };
+  function calCell(d,X,a,mo,at,upto){ const t=dateOf(absAt(a).n), g=X.G[a], ev=((upto!=null&&X.U||X.E)[a]||[]).slice().sort((p,q)=>p[0]-q[0]), now=absDay(d), big=g&&!g.tbd, first=!big&&!g&&ev[0];
+    let e='', r=''; if(big) e=crestTag(crestFor(d.world.clubs[g.opp]||{}),24); else if(g) e=g.k==='po'?HUB_BRK:hubIc('cup'); else if(first) e=first[1];
+    if(big&&g.sc){ const v=g.sc[0]-g.sc[1]; r='<b style="color:'+(v>0?'var(--good)':v<0?'var(--bad)':'var(--ink2)')+'">'+g.sc[0]+'–'+g.sc[1]+'</b>'; } else if(big) r=(g.k!=='lt'&&g.k!=='po'?hubIc('cup'):'')+(g.home?hubIc('home'):'');
+    for(const x of ev.slice(first?1:0)) if(!(big&&g.sc)&&!x[4]&&r.length<900) r='<span style="color:'+(x[3]||'inherit')+'">'+x[1]+'</span>'+r;
+    const say=daySay(absAt(a).n)+[g?': '+g.n+(big?(g.home?', ':', at ')+(d.world.clubs[g.opp]?mgNameOf(d,g.opp):'')+(g.sc?', '+g.sc[0]+'–'+g.sc[1]:g.home?' at home':''):''):'',...ev.map((x,i)=>(g||i?'. ':': ')+x[2])].join('');
+    return '<div class="cd'+(calOff(a)?' q':'')+(big?' g':'')+(g&&g.tbd?' dim':'')+(mo!==t.m?' o':'')+(a<now&&a<at?' p':'')+(a===at?' at':'')+(e?' has':'')+'" data-a="'+a+'" data-xpl="'+xq(say)+'"><span class="cdN">'+t.day+'</span><span class="cdR">'+r+'</span><span class="cdE"'+(first&&first[3]?' style="color:'+first[3]+'"':'')+'>'+e+'</span></div>'; }
+  const calFirst=a=>a-dateOf(absAt(a).n).day+1;
+  // the month with day a in it, your crest on day at
+  function calPaint(d,a,at,o){ o=o||{}; const el=document.getElementById('calPane'), f=calFirst(a), t=dateOf(absAt(f).n), n0=f-t.dow, rows=Math.ceil((t.dow+MO_L[t.m])/7), X=CAL.X=CAL.X&&o.keep?CAL.X:{G:calGames(d),E:calEvents(d),U:o.upto!=null?calEvents(d,o.upto):null}; CAL.mo=f;
+    let c=''; for(let i=0;i<rows*7;i++) c+=calCell(d,X,n0+i,t.m,at,o.upto);
+    const lo=(d.season||1)*YR_D, y=Math.floor(f/YR_D);
+    el.innerHTML='<div class="calHd"><button data-cal="prev" aria-label="the month before"'+(f<=lo?' disabled':'')+'>'+hubIc('back')+'</button><b>'+MO_N[t.m]+'</b><button data-cal="next" aria-label="the month after"'+(f+MO_L[t.m]>lo+YR_D+13?' disabled':'')+'>'+hubIc('next')+'</button><button class="x" data-cal="x" aria-label="close">'+hubIc('close')+'</button></div>'
+      +'<div class="calDw">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calG'+(o.turn?' turn':'')+'">'+c+'<span class="calW"><i>'+crestTag(crestFor(d.world.clubs[d.clubId]),24)+'</i></span></div><div class="calN"></div>';
+    calWalk(at,0); }
+  // your crest to day a's square (ms: how long the hop takes)
+  function calWalk(a,ms){ const g=document.querySelector('#calPane .calG'), w=g&&g.querySelector('.calW'), c=g&&g.querySelector('.cd[data-a="'+a+'"]'); if(!w) return; w.style.display=c?'':'none'; if(!c) return;
+    w.style.transition=ms?'':'none'; if(ms) w.style.transitionDuration=ms+'ms'; w.style.width=c.offsetWidth+'px'; w.style.height=c.offsetHeight+'px'; w.style.transform='translate('+c.offsetLeft+'px,'+c.offsetTop+'px)'; w.classList.toggle('side',c.classList.contains('has'));
+    if(ms>=200){ w.classList.remove('hop'); void w.offsetWidth; w.classList.add('hop'); } }
+  function calLand(d,a,ms){ const g=document.querySelector('#calPane .calG'); let c=g&&g.querySelector('.cd[data-a="'+a+'"]'); if(!c||calFirst(a)!==CAL.mo){ calPaint(d,a,a,{upto:a,turn:ms>=100}); c=document.querySelector('#calPane .cd[data-a="'+a+'"]'); }
+    else { const was=g.querySelector('.cd.at'), mo=dateOf(absAt(a).n).m; CAL.X.U=calEvents(d,a); if(was){ const b=+was.dataset.a; was.outerHTML=calCell(d,CAL.X,b,mo,a,a).replace('class="cd','class="cd p'); } c.outerHTML=calCell(d,CAL.X,a,mo,a,a); calWalk(a,Math.min(300,ms*.7)); }
+    if(ms>=200&&(d.cal||[]).some(x=>x[0]===a&&x[1]!=='g')){ const e=document.querySelector('#calPane .cd[data-a="'+a+'"] .cdE'); if(e) e.classList.add('pop'); } }
+  function calShut(){ document.getElementById('calPane').classList.remove('on','run','fade'); }
+  function calOpen(d,a){ if(calOn()) return; const el=document.getElementById('calPane'); el.classList.remove('run','fade'); el.classList.add('on'); calPaint(d,a==null?absDay(d):a,absDay(d)); }
+  function calEnd(next){ if(CAL.run) CAL.run(next===true); }
+  document.getElementById('calPane').addEventListener('click',e=>{ const b=e.target.closest('[data-cal]'), d=CAREER&&CAREER.data; if(!d) return; if(calOn()){ calEnd(); return; } if(!b) return;
+    if(b.dataset.cal==='x') calShut(); else { const f=CAL.mo; calOpen(d,b.dataset.cal==='prev'?calFirst(f-1):f+MO_L[dateOf(absAt(f).n).m]); } });
+  function calRun(d,from,days,f){ const hub=document.getElementById('careerHub'), pane=document.getElementById('calPane'), el=document.getElementById('cpDay'), cv=document.getElementById('cpDayCv'), tx=document.getElementById('cpDayT'), n=days.length;
+    if(!n||cpStill()||!hub.classList.contains('show')||curBldg){ calShut(); el.classList.remove('on'); f(); return; }
+    { const nt=document.getElementById('chNote'); if(nt) nt.style.display='none'; }   // (yesterday's word gone)
+    const one=n===1, ms=one?1500:clamp(Math.round(4600/n),34,480), TOT=ms*n, HOLD=one?600:750, each=ms>=380;
+    pane.classList.remove('fade'); pane.classList.add('on','run'); hub.classList.add('dayscene'); el.classList.add('on'); calPaint(d,from,from,{upto:from});
+    const say=(a,flip)=>{ tx.innerHTML='<span'+(flip?' class="flip"':'')+'>'+daySay(absAt(a).n)+'</span>'; }; say(from);
+    const sky=daySky(d,cv,el), nt=()=>pane.querySelector('.calN'); let t0=0, raf=0, tm=0, k=0, done=false;
+    const fin=next=>{ if(done) return; done=true; cancelAnimationFrame(raf); clearTimeout(tm); CAL.run=null; if(next) CAL.t=performance.now(); hub.classList.remove('dayscene'); el.classList.remove('on'); if(next&&(d.wday||'mon')==='mon'&&d.phase!=='review') pane.classList.remove('run'); else { pane.classList.add('fade'); setTimeout(()=>{ if(!CAL.run&&pane.classList.contains('fade')) calShut(); },200); } f(); };
+    const frame=now=>{ if(done) return; if(!t0) t0=now; const t=Math.min(TOT,now-t0), u=one?(x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2)(t/TOT):each?t/ms:t/TOT, th=Math.PI*.12+u*Math.PI*2, e=Math.cos(th);
+      while(k<n&&t>=(k+.46)*ms){ calLand(d,days[k],ms); say(days[k],ms>=380); k++; }
+      if(one) nt().style.opacity=(Math.max(0,Math.min(1,(.12-e)/.42))*.38).toFixed(3);
+      if(sky) sky(th,now); if(t<TOT) raf=requestAnimationFrame(frame); else tm=setTimeout(()=>fin(false),HOLD); };
+    CAL.run=fin; el.onclick=()=>calEnd(); raf=requestAnimationFrame(frame); }
+  // the ground under the sky, at any time of the day (th: noon at 0, midnight at PI) -> what draws it, on a canvas 460 wide (its box is half that: small and smooth)
+  function daySky(d,cv,el){ const bw=el.clientWidth, bh=el.clientHeight; if(!CAMPUS.ready||!bw||!bh) return null; const W=Math.max(460,Math.min(CAMPUS_META.w,Math.round(bw))), k=W/bw, H=Math.round(bh*k); cv.width=W; cv.height=H;
+    const g=cv.getContext('2d'), M=CAMPUS_META, lvl=stadOf(d).lvl, name=groundName(d), hz=H-Math.round(50*k), sx=Math.round(W/2-M.w/2), sy=hz+3-M.sf, cx=W/2, cy=hz+6, rx=W*.36, ry=Math.max(60,hz-34*k/2-20);
+    let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, stars=Array.from({length:Math.round(W*hz/2600)},()=>[Math.round(rnd()*W),Math.round(rnd()*(hz-24)),rnd()]);
     const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)), cs=c=>'rgb('+c.join(',')+')';
     const sky=e=>e>=.3?SKY.day:e>=0?[mix(SKY.dusk[0],SKY.day[0],e/.3),mix(SKY.dusk[1],SKY.day[1],e/.3)]:e>=-.3?[mix(SKY.night[0],SKY.dusk[0],(e+.3)/.3),mix(SKY.night[1],SKY.dusk[1],(e+.3)/.3)]:SKY.night;
     const disc=(x,y,r,fill,rim,glow)=>{ x=Math.round(x); y=Math.round(y);
       const gr=g.createRadialGradient(x,y,r,x,y,r*3.4); gr.addColorStop(0,glow); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(x-r*4,y-r*4,r*8,r*8);
       for(let yy=-r;yy<=r;yy++){ const w=Math.round(Math.sqrt(r*r-yy*yy)); g.fillStyle=rim; g.fillRect(x-w,y+yy,w*2+1,1); if(w>1){ g.fillStyle=fill; g.fillRect(x-w+1,y+yy,w*2-1,1); } } };
-    let t0=0, raf=0, done=false, said=false;
-    const end=()=>{ if(done) return; done=true; cancelAnimationFrame(raf); el.onclick=null; el.classList.add('fade');
-      setTimeout(()=>{ el.classList.remove('on','fade'); tx.classList.remove('on'); hub.classList.remove('dayscene'); f(); },220); };
-    const frame=now=>{ if(done) return; if(!t0) t0=now; const t=Math.min(1,(now-t0)/DUR), u=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, th=th0+u*Math.PI*2, e=Math.cos(th);
-      const night=Math.max(0,Math.min(1,(.12-e)/.42)), warm=Math.max(0,1-Math.abs(e-.02)/.22), [top,bot]=sky(e), gr=g.createLinearGradient(0,0,0,hz);
+    return (th,now)=>{ const e=Math.cos(th), night=Math.max(0,Math.min(1,(.12-e)/.42)), warm=Math.max(0,1-Math.abs(e-.02)/.22), [top,bot]=sky(e), gr=g.createLinearGradient(0,0,0,hz);
       gr.addColorStop(0,cs(top)); gr.addColorStop(1,cs(bot)); g.fillStyle=gr; g.fillRect(0,0,W,hz+3);
-      if(night>0) for(const [x,y,b] of stars){ g.fillStyle='rgba(255,255,236,'+(night*(.35+.65*b)*(.75+.25*Math.sin(now/180+b*20))).toFixed(3)+')'; g.fillRect(x,y,1,1); }
-      disc(cx+rx*Math.sin(th),cy-ry*Math.cos(th),9,'#fff2b8','#ffcf56','rgba(255,214,110,.45)');
-      const mx=Math.round(cx-rx*Math.sin(th)), my=Math.round(cy+ry*Math.cos(th)); disc(mx,my,7,'#eef0f4','#c4cad6','rgba(220,228,255,.22)');
-      g.fillStyle='#cfd5e0'; g.fillRect(mx-3,my-2,2,2); g.fillRect(mx+2,my+1,2,1);
-      const apron=mix([92,128,80],[18,28,36],night); g.fillStyle=cs(apron); g.fillRect(0,hz-16,W,20);
+      if(night>0) for(const [x,y,b] of stars){ g.fillStyle='rgba(255,255,236,'+(night*(.35+.65*b)*(.75+.25*Math.sin(now/180+b*20))).toFixed(3)+')'; g.fillRect(x,y,2,2); }
+      disc(cx+rx*Math.sin(th),cy-ry*Math.cos(th),19,'#fff2b8','#ffcf56','rgba(255,214,110,.45)');
+      const mx=Math.round(cx-rx*Math.sin(th)), my=Math.round(cy+ry*Math.cos(th)); disc(mx,my,15,'#eef0f4','#c4cad6','rgba(220,228,255,.22)');
+      g.fillStyle='#cfd5e0'; g.fillRect(mx-6,my-5,5,4); g.fillRect(mx+4,my+2,4,3); g.fillRect(mx-3,my+6,3,2);
+      g.fillStyle=cs(mix([92,128,80],[18,28,36],night)); g.fillRect(0,hz-16,W,20);
       CAMPUS.stadium(g,lvl,name,sx,sy,night,warm);
-      const lawn=mix([101,129,94],[22,34,40],night); g.fillStyle=cs(lawn); g.fillRect(0,hz+3,W,H-hz-3); g.fillStyle=cs(mix(lawn,[0,0,0],.2)); g.fillRect(0,hz+3,W,1);
-      if(t>.78&&!said){ said=true; tx.textContent=mgPhaseLabel(d).toUpperCase(); tx.classList.add('on'); }
-      if(t<1) raf=requestAnimationFrame(frame); else setTimeout(end,450); };
-    tx.textContent=''; tx.classList.remove('on'); el.classList.remove('fade'); el.classList.add('on'); hub.classList.add('dayscene'); el.onclick=end; raf=requestAnimationFrame(frame); }
+      const lawn=mix([84,112,78],[22,34,40],night); g.fillStyle=cs(lawn); g.fillRect(0,hz+3,W,H-hz-3); g.fillStyle=cs(mix(lawn,[0,0,0],.2)); g.fillRect(0,hz+3,W,2); }; }
   function pauseFromMatch(){ if(matchReturn==='hub' && CAREER){ document.getElementById('stageWrap').classList.remove('menuMode'); showHubScreen(); } else { resumable=true; showStartMenu(); } }
   document.getElementById('careerHub').addEventListener('click',e=>{
     if(e.target.closest('#brPane')){ brAct(e); return; }   // (v376: the table and the brackets)
+    if(e.target.closest('#calPane')) return;   // (v379: its own)
+    if(calOn()&&!e.target.closest('[data-mg="forward"],[data-mg="week"]')){ calEnd(); return; }   // (a day going by: a tap ends it)
     const bl=e.target.closest('[data-bldg]'); if(bl){ cpGo(bl.dataset.bldg); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){
       if(curBldg){ curTab[curBldg]=tb.dataset.tab; Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',drop:null,selPick:null,qpSel:null,qpMode:false,qpEdit:null,qpAt:null,gpPick:null,gpLast:null,shCard:null,shQs:null,tr:null}); paintBuilding(true); } return; }   // (v274: and GAMEPLAN's picks)
@@ -30551,6 +30699,7 @@
     const mg=e.target.closest('[data-mg]'); if(mg){ if(!mg.disabled) mgAct(mg.dataset.mg, mg.dataset); return; }
     const h=e.target.closest('[data-hub]'); if(!h) return;
     if(h.dataset.hub==='menu') hubMenuOpen(); else if(h.dataset.hub==='bldgback') hideBldg(); else if(h.dataset.hub==='game') brOpen(document.getElementById('chNextB').dataset.k,false);   // (v376: the next game: its table or its bracket)
+    else if(h.dataset.hub==='cal'){ const d=CAREER&&CAREER.data; if(d){ if(curBldg) hideBldg(); if(document.getElementById('calPane').classList.contains('on')) calShut(); else { brClose(); calOpen(d); } } }   // (v379: the day in the top bar)
     else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nothing new in the papers.'); return; } pileShow(d,true); pilesBtn(d); } }
     else if(h.dataset.hub==='news') openBuilding('news');   // (v244: the news box; v263: its own page)
     else if(h.dataset.hub==='fixtures'){ curTab.fixtures='Fixtures'; openBuilding('fixtures'); }   // (and the fixtures box, the fixtures and the league)
@@ -30929,8 +31078,9 @@
   function startMenuKey(e){
     if(mgMakerOpen()){ if(e.key==='Escape') closeMgrMaker(); else if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT') mmNext(); return; }
     if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;   // typing in a field never drives the menu
-    if(SCREEN==='hub'){ if(e.key==='Escape'){ const dy=document.getElementById('cpDay');
-        if(dy&&dy.onclick) dy.onclick();                                          // the day's end, ended
+    if(SCREEN==='hub'){ if(e.key==='Escape'){
+        if(calOn()) calEnd();                                                     // the day's end, ended
+        else if(document.getElementById('calPane').classList.contains('on')) calShut();   // the calendar, shut
         else if(brOn()) brClose();                                                // the table and the brackets, shut
         else if(document.getElementById('bldgPanel').classList.contains('show')) hideBldg(); else hubToMenu(); } return; }
     const subOpen=['loadPanel','newPanel','hubPanel','exhPanel','labsPanel'].some(id=>document.getElementById(id).classList.contains('show'));

@@ -10,7 +10,7 @@
 // tapped he goes at the next break in play. The report lists him. And everywhere he's marked: the squad, Training's
 // the team sheet (its rows and its small pitch), his card, the hub (v353, layout A: the Squad's MOOD rows, his card in
 // short and in full). On a copy of the game that lets the test reach it.
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -115,7 +115,7 @@ ok(r.n >= 150 && r.n <= 500 && r.told === r.mine && r.news <= r.mine, 'a season:
 // ball's sent out for a throw-in). A break with nothing asked and he's still on. With no subs left he plays on, slowed.
 // (v116-v179 he came off by himself.) ------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; mgNewSeason(d); d.story={vet:2,kid:2,phone:2}; for(const p of d.roster){ delete p.inj; delete p.injB; } while(d.roster.length<14) d.roster.push(XP(24)); ensureLineup(d); d.qsubs=[]; INJ_OFF=true; while(!mgNextGame(d)) mgForward(d); mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
+await page.emulateMedia({ reducedMotion: 'reduce' }); await toMatchday(page); await page.waitForTimeout(150);
 await page.click('#chBottom [data-mg="play"]'); await page.waitForTimeout(1500);
 await K(`(()=>{ window.__hm={n:0}; const o=drawHurtMark; drawHurtMark=function(x,y){ window.__hm.n++; return o(x,y); }; return 1; })()`);   // (the cross over his head, counted as it's drawn)
 await page.waitForTimeout(400); const hm0 = await K(`window.__hm.n`);

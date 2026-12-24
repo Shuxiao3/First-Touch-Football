@@ -92,7 +92,8 @@ await night(`g=>g.key==='coco'&&g.r===0`, 'a cup\'s first round', a => a.tab ===
 // (a Wednesday's cup game, simulated on the hub: Saturday's papers wait till the bracket's closed)
 const wed = await K(`(()=>{ const d=CAREER.data; for(let i=0;i<40&&!(d.wday==='wed'&&mgNextGame(d).key==='cl');i++){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); d.pile=null; d.press=null; MGUI.money=null; } d.night=null; window.__nightOff=false; MGUI.noPile=false; renderHub(); return d.wday; })()`);
 await K(`document.querySelector('#chBottom [data-mg="sim"]').click()`); await page.waitForTimeout(80); order = await back('papers'); info('a ' + wed + ' night simulated: ' + order.join(' > '));
-ok(/^(press,)?pane,papers$/.test(order.join()), 'a Wednesday\'s cup night: the round first, Saturday\'s papers after it'); await K(`(()=>{ window.__nightOff=true; CAREER.data.pile=null; pileHide(); return 1; })()`);
+const eve = await K(`(()=>{ const d=CAREER.data, x=[dowOf(d),d.wday,pileLeft(d).length].join(); mgForward(d); renderHub(); return x+' '+d.wday; })()`); await page.waitForTimeout(80); const then = await up();
+ok(/^(press,)?pane$/.test(order.join()) && eve === '2,mon,0 sat' && then === 'papers', 'a Wednesday\'s cup night: the round, and the hub that evening; Saturday\'s papers on Saturday (v379: ' + order.join() + ' / ' + eve + ' / ' + then + ')'); await K(`(()=>{ window.__nightOff=true; CAREER.data.pile=null; pileHide(); return 1; })()`);
 await night(`g=>g.key==='fashion'&&g.r===1`, 'the Fashion Cup\'s last sixteen', a => a.tab === 'fashion');
 await night(`g=>g.key==='cl'&&g.r===6&&g.leg===1`, 'a quarter-final\'s first game', a => a.tab === 'cl');
 await night(`g=>g.key==='cl'&&g.r===6&&g.leg===2`, 'its second, a side through', a => a.tab === 'cl');

@@ -101,7 +101,8 @@ const ts = await K(`(()=>{ renderSetRows(); const opt=!!document.querySelector('
 ok(!ts.opt && +ts.z === 1 && !ts.big && ts.pref === 'n', 'v242: no TEXT SIZE in Settings any more; a building\'s screens at their own size (zoom ' + ts.z + ')');
 
 // --- a match, and a sub, by a finger --------------------------------------------------------------------------------------------
-for(let i = 0; i < 8; i++){ if(await page.$('#chBottom [data-mg="play"]')) break; if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(250); await K(`(()=>{ MGUI.noPile=true; pileHide(); return 1; })()`); }
+await page.emulateMedia({ reducedMotion: 'reduce' });
+for(let i = 0; i < 40; i++){ if(await page.$('#chBottom [data-mg="play"]')) break; if(!(await page.$('#chBottom [data-mg="forward"]'))) break; await page.tap('#chBottom [data-mg="forward"]'); await page.waitForTimeout(250); await K(`(()=>{ MGUI.noPile=true; pileHide(); return 1; })()`); }
 await page.tap('#chBottom [data-mg="play"]'); await page.waitForTimeout(400);
 if(await page.$('#ctlModal.on')){ await page.tap('#ctlModal [data-ctl="go"], #ctlModal button >> nth=-1').catch(() => {}); await page.waitForTimeout(300); }
 await page.waitForTimeout(1500);

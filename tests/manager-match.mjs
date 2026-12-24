@@ -1,7 +1,7 @@
 // FOOTBALL CLASSIC, MANAGER CAREER: a live career match. PLAY from the town, the match runs in your club's colours
 // against the opposition's, and the report afterwards has the score, the rest of the round, the money and the fans;
 // the round is recorded in every league.
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -19,7 +19,7 @@ await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Fenmoor 
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
 if(await page.isVisible('#storyModal.on')){ await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(40); }   // (the phone rings on the first day of pre-season: answered)
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the days just turn: NEXT DAY's sunset is manager-career.mjs's)
-for(let i = 0; i < 8 && !/PLAY/.test(await page.textContent('#chBottom')); i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(50); }
+await page.emulateMedia({ reducedMotion: 'reduce' }); await toMatchday(page);
 info(await page.textContent('#chBottom'));
 
 const d0 = await page.evaluate(() => JSON.parse(localStorage.getItem('ft_mgr_slot1')));
@@ -55,7 +55,7 @@ ok(/^FUND SUMMARY/.test(money) && /TV \+\$/.test(money) && /WAGES −\$/.test(mo
   'back at the club: THE FUND SUMMARY (v265: before the press) -- the game\'s own money into your budget, the wages out of it, and the week in all (v375)');
 await page.evaluate(() => { const b = document.querySelector('#moneyModal.on [data-mn="go"]'); if(b) b.click(); }); await page.waitForTimeout(250);
 await page.evaluate(() => { const b = document.querySelector('#pressModal.on [data-pr="skip"]'); if(b) b.click(); }); await page.waitForTimeout(250);   // (v265: the press last)
-ok(await page.isVisible('#careerHub') && /Matchday 2/.test(await page.getAttribute('#chPhase', 'data-long')), 'back on the campus for matchday 2');
+ok(await page.isVisible('#careerHub') && /^Sat 19 Sep · Week 1$/.test(await page.textContent('#chPhase')) && await page.$('#chBottom [data-mg="forward"]'), 'back on the hub, that evening (v379)');
 
 process.exitCode = rep.finish();
 await browser.close();

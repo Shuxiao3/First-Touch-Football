@@ -1,5 +1,5 @@
-// FOOTBALL CLASSIC, THE HUB'S MENU (v261): MENU opens a pop-out list under it, in the templates' look -- NEXT WEEK,
-// (v352) NEWS and FIXTURES, CASH SHOP, BACK TO MAIN MENU and BACK -- with the hub still there behind it. NEXT WEEK does what the week's button
+// FOOTBALL CLASSIC, THE HUB'S MENU (v261): MENU opens a pop-out list under it, in the templates' look -- NEXT DAY,
+// (v352) NEWS and FIXTURES, CASH SHOP, BACK TO MAIN MENU and BACK -- with the hub still there behind it. NEXT DAY does what the day's button
 // does on a Monday (on to the next week in pre-season); on a matchday's morning it waits for the game. THE CASH SHOP
 // puts money straight into this career (for trying things out): each sum on the money, in the save, on the hub and on
 // the week's money as its own line. BACK goes back to the list, and the list's BACK (or a tap off the box, or Escape)
@@ -42,11 +42,11 @@ await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(150)
 let M = await menu();
 info('the list: ' + M.btns.map(b => b.t + (b.off ? ' (off)' : '')).join(' | ') + ' -- the well: ' + M.well);
 ok(M.on && M.hub, 'MENU opens a pop-out over the hub, the hub still there behind it');
-ok(M.btns.map(b => b.k).join(',') === 'next,news,fixtures,shop,main,back' && /^NEXT WEEK/.test(M.btns[0].t) && /^NEWS/.test(M.btns[1].t) && M.btns[2].t === 'FIXTURES' && M.btns[3].t === 'CASH SHOP' && M.btns[4].t === 'BACK TO MAIN MENU' && M.btns[5].t === 'BACK' && M.btns[5].pri,
-   'six choices, in order: NEXT WEEK, NEWS, FIXTURES (v352: off the hub), CASH SHOP, BACK TO MAIN MENU, and BACK (lit)');
+ok(M.btns.map(b => b.k).join(',') === 'next,news,fixtures,shop,main,back' && /^NEXT DAY/.test(M.btns[0].t) && /^NEWS/.test(M.btns[1].t) && M.btns[2].t === 'FIXTURES' && M.btns[3].t === 'CASH SHOP' && M.btns[4].t === 'BACK TO MAIN MENU' && M.btns[5].t === 'BACK' && M.btns[5].pri,
+   'six choices, in order: NEXT DAY, NEWS, FIXTURES (v352: off the hub), CASH SHOP, BACK TO MAIN MENU, and BACK (lit)');
 ok(M.card && M.menuBtn && M.card.t >= M.menuBtn.b && M.card.t - M.menuBtn.b <= 10 && Math.abs(M.card.r - M.menuBtn.r) <= 1 && M.card.b <= 393,
    'the box pops out just under MENU, its right edge on MENU\'s, on the screen (' + JSON.stringify(M.card) + ')');
-ok(/MENU/.test(M.well) && /PRE-SEASON/.test(M.well), 'its well says MENU and the week (' + M.well + ')');
+ok(/MENU/.test(M.well) && /MON 24 AUG/.test(M.well), 'its well says MENU and the day (' + M.well + ')');
 await page.click('#hubMenu [data-hm="back"]'); await page.waitForTimeout(100);
 M = await menu(); ok(!M.on && M.hub, 'BACK: the box goes, the hub as it was');
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
@@ -72,21 +72,21 @@ M = await menu(); ok(M.on && M.page && M.bar && M.card && M.menuBtn && M.card.t 
 await page.click('#hubMenu [data-hm="back"]'); await page.waitForTimeout(100);
 M = await menu(); ok(!M.on && M.page && M.bar, 'and BACK leaves the page as it was');
 
-// --- NEXT WEEK -----------------------------------------------------------------------------------------------------------------
-const wk0 = await K(`(()=>{ const d=CAREER.data; return {phase:d.phase, day:d.day, wday:d.wday||'mon', weeks:d.weeks||0}; })()`);   // (v352: from the Squad page, still open)
+// --- NEXT DAY ------------------------------------------------------------------------------------------------------------------
+const wk0 = await K(`(()=>{ const d=CAREER.data; return {phase:d.phase, day:d.day, wday:d.wday||'mon', dow:dowOf(d), weeks:d.weeks||0}; })()`);   // (v352: from the Squad page, still open)
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
 await page.click('#hubMenu [data-hm="next"]'); await page.waitForTimeout(400);
-const wk1 = await K(`(()=>{ const d=CAREER.data; return {phase:d.phase, day:d.day, wday:d.wday||'mon', weeks:d.weeks||0}; })()`);
+const wk1 = await K(`(()=>{ const d=CAREER.data; return {phase:d.phase, day:d.day, wday:d.wday||'mon', dow:dowOf(d), weeks:d.weeks||0}; })()`);
 M = await menu();
-info('NEXT WEEK in pre-season: ' + JSON.stringify(wk0) + ' -> ' + JSON.stringify(wk1));
-ok(wk0.phase === 'summer' && wk1.phase === 'summer' && wk1.day === wk0.day + 1 && wk1.wday === 'mon' && !M.on && M.hub && !M.page && !M.bar,
-   'NEXT WEEK in pre-season (from a page): the next week\'s Monday, as the week\'s button has it, the box and the page gone');
+info('NEXT DAY in pre-season: ' + JSON.stringify(wk0) + ' -> ' + JSON.stringify(wk1));
+ok(wk0.phase === 'summer' && wk1.phase === 'summer' && wk1.day === wk0.day && wk1.weeks === wk0.weeks && wk1.dow === (wk0.dow || 0) + 1 && wk1.wday === 'mon' && !M.on && M.hub && !M.page && !M.bar,
+   'NEXT DAY in pre-season (from a page): the Tuesday, as the day\'s button has it, the box and the page gone');
 const md = await K(`(()=>{ const d=CAREER.data; MGUI.noPile=true; while(d.phase==='summer') mgNextWeek(d); mgForward(d); pileHide(); mgSave(d); renderHub(); return {phase:d.phase, wday:d.wday, md:d.md}; })()`);
 await page.waitForTimeout(150);
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
 M = await menu();
 info('on a matchday (' + JSON.stringify(md) + '): ' + M.btns[0].t);
-ok(md.phase === 'league' && (md.wday === 'sat' || md.wday === 'wed') && M.btns[0].off && /AFTER TODAY.S MATCH/.test(M.btns[0].t), 'on a matchday\'s morning NEXT WEEK waits for the game: off, AFTER TODAY\'S MATCH');
+ok(md.phase === 'league' && (md.wday === 'sat' || md.wday === 'wed') && M.btns[0].off && /AFTER TODAY.S MATCH/.test(M.btns[0].t), 'on a matchday\'s morning NEXT DAY waits for the game: off, AFTER TODAY\'S MATCH');
 await page.click('#hubMenu [data-hm="next"]'); await page.waitForTimeout(150);
 const md2 = await K(`(()=>{ const d=CAREER.data; return {phase:d.phase, wday:d.wday, md:d.md}; })()`);
 M = await menu();

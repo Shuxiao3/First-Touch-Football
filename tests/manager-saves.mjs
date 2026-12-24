@@ -39,7 +39,7 @@ ok(r.v === 4 && r.from === 3 && r.phase === 'league' && r.wday === 'mon' && r.md
   'a career saved before the week (v3) is brought up to date on opening LOAD GAME -- its league, matchday ' + r.md + ', on a Monday -- not cleared; the one that can\'t be is, and LOAD GAME says both');
 await page.click('#slotList .slotBtn >> nth=1'); await page.waitForSelector('#careerHub.show', { timeout: 8000 }); await page.waitForTimeout(200);
 r = await K(`(()=>{ const d=CAREER.data, w0=d.weeks, md0=d.md; MGUI.noPile=true; for(let i=0;i<3;i++){ if(mgNextGame(d)&&d.wday!=='mon') mgSim(d); else mgForward(d); } pileHide(); renderHub();
-  return { club:d.clubName, n:d.roster.length, w0, w1:d.weeks, md0, md1:d.md, hub:document.getElementById('chPhase').dataset.long }; })()`);
+  return { club:d.clubName, n:d.roster.length, w0, w1:d.weeks, md0, md1:d.md, hub:document.getElementById('chPhase').textContent }; })()`);
 ok(r.club === before.club && r.n === before.n && r.md1 > r.md0 && r.w1 > r.w0, 'it loads -- ' + r.club + ', ' + r.n + ' men -- and plays on: matchday ' + r.md0 + ' to ' + r.md1 + ' (' + r.hub + ')');
 
 // --- A CAREER TO TAKE WITH YOU (v154-v241) -------------------------------------------------------------------------------------

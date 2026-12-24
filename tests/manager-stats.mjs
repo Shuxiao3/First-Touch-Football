@@ -6,7 +6,7 @@
 // keeper on a beaten side is no longer nearly always its best; a defender's clearances and blocks count with his tackles,
 // and his side's small share of the shots; every man's rating starts from how good he is beside the rest on the pitch;
 // and over a season a better man rates higher. On a copy with injuries off, and the test let in.
-import { open } from './_harness.mjs';
+import { open, toMatchday } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -30,7 +30,7 @@ await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Counted Town');
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); while(!mgNextGame(d)) mgForward(d); mgSave(d); renderHub(); return 1; })()`);
-await page.click('#chBottom [data-mg="forward"]').catch(() => {}); await page.waitForTimeout(150);
+await page.emulateMedia({ reducedMotion: 'reduce' }); await toMatchday(page); await page.waitForTimeout(150);
 await page.click('#chBottom [data-mg="play"]'); await page.waitForTimeout(2500);
 
 // --- YOUR SHOTS: five of them, K held and let go, 16 m out ------------------------------------------------------------------------

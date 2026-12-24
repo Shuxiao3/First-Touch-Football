@@ -69,13 +69,14 @@ export async function pileAside(page, { moments, nights } = {}){
   });
 }
 
-export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn, moments, nights } = {}){
+export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn, moments, nights, post } = {}){
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1100, height: 1000 } });
   await page.addInitScript(STAR);
   const career = /(^|[\/\\])manager-[^\/\\]*$/.test(process.argv[1] || '');
   if(papers === 'aside' || (papers === undefined && career)) await pileAside(page, { moments, nights });
   else if(career){ if(moments !== true) await page.addInitScript(() => { window.__momOff = true; }); if(nights !== true) await page.addInitScript(() => { window.__nightOff = true; }); }   // (v367, v376)
+  if(career && post !== true) await page.addInitScript(() => { window.__postMon = true; });   // (v379: a week's bids, sponsors and town calls all there on its Monday -- post: true for a test of their own days)
   if(career && signs !== true) await signAside(page);   // (v164: the papers left be or not)
   if(fitWarn !== true) await page.addInitScript(() => { window.__fwOff = true; });   // (v310: no BEFORE KICK-OFF word on PLAY or SIMULATE with a man under 85% -- fitWarn: true for a test of it)
   const rep = reporter();
@@ -92,6 +93,12 @@ export async function open({ fastFrames = false, url = GAME, papers, signs, fitW
   await page.waitForTimeout(700);
   return { browser, page, rep };
 }
+
+// (v379) THE DAYS RUN ON, on the hub, to the morning of the next game (or the review): the blue button beside NEXT DAY,
+// again each time something in the papers stops them
+export async function toMatchday(page, most = 40){
+  for(let i = 0; i < most && await page.$('#chBottom [data-mg="week"]'); i++){ await page.click('#chBottom [data-mg="week"]');
+    await page.waitForFunction(() => !document.getElementById('careerHub').classList.contains('dayscene'), null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(40); } }
 
 // EXHIBITION opens the match setup (two clubs, the player you control); take the defaults and kick off.
 // tap: true on a touch page.

@@ -34,7 +34,7 @@ let r = await K(`(()=>{ const d=CAREER.data, at=(phase,md,day,poRound)=>yrWeek({
 info(JSON.stringify(r));
 ok(r.off === 4 && r.last === 30 && r.out === 22 && r.md.join() === '1,7,9,14,17,23,25,30' && r.lg.join() === r.md.join(), 'four weeks off: the league\'s 26 games in weeks 1 to 30 (the 8th in week 9, the 14th in 17, the 21st in 25)');
 ok(r.br.join() === '8,15,16,24' && r.po.join() === '31,32,32' && r.sum.join() === '31,49,50,52' && r.hol.join() === 'true,true,false,false', 'the weeks off 8, 15, 16 and 24; the playoffs 31 and 32; the off-season from 31, pre-season weeks 50 to 52');
-ok(r.start.phase === 'summer' && r.start.day === 20 && r.start.lab === 'Pre-season · week 50 of 52 · Monday' && r.start.short === 'Pre-season 50/52' && r.start.word === 'NEXT WEEK' && r.start.tw === 1 && r.start.y52, 'a new career starts at pre-season: ' + r.start.lab);
+ok(r.start.phase === 'summer' && r.start.day === 20 && r.start.lab === 'Pre-season · week 50 of 52 · Mon 24 Aug' && r.start.short === 'Mon 24 Aug' && r.start.word === 'NEXT DAY' && r.start.tw === 1 && r.start.y52, 'a new career starts at pre-season: ' + r.start.lab);
 
 // --- A YEAR, WEEK BY WEEK, THEN EACH WAY IT CAN END --------------------------------------------------------------------------------------
 await K(`(()=>{ window.S0=JSON.stringify(CAREER.data);
@@ -79,18 +79,18 @@ ok(r.dw === 8 && r.day === 10 && r.same && r.tw === 0 && r.fans && r.acc && r.in
 ok(r.clocks.join() === '0,4,3,6' && r.cond === 0, 'what\'s counted in weeks for a man waits for him; everyone\'s rested');
 ok(/holiday/.test(r.why) && /holiday/.test(r.tm), 'no talks and nothing for the side till they\'re back: "' + r.why + '"');
 
-// --- ON TO PRE-SEASON: RUNS ON TILL SOMETHING NEEDS YOU --------------------------------------------------------------------------------------
-r = await K(`(()=>{ const out=[]; for(let i=0;i<40;i++){ const d=CAREER.data=JSON.parse(S0); d.phase='summer'; d.day=1; d.season=2; d.wkN=1; d.wday='mon'; d.offers=[]; d.lv.market=2; const w0=d.weeks, x=mgRunOn(d); out.push({n:d.weeks-w0,day:d.day,k:x?x.k:null,say:x?runSay(d,x):'',ph:d.phase}); } return out; })()`);
+// --- THE DAYS RUN ON TO PRE-SEASON, TILL SOMETHING NEEDS YOU (v379: the blue button; the orange one's a day) --------------------------------------------------------------------------------------
+r = await K(`(()=>{ const out=[]; for(let i=0;i<40;i++){ const d=CAREER.data=JSON.parse(S0); d.phase='summer'; d.day=1; d.season=2; d.wkN=1; d.wday='mon'; d.offers=[]; d.lv.market=2; const w0=d.weeks, x=mgRunOn(d); out.push({n:d.weeks-w0,day:d.day,k:x&&x.k!=='pre'?x.k:null,pre:!!x&&x.k==='pre',dow:dowOf(d),say:x&&x.k!=='pre'?runSay(d,x):'',ph:d.phase}); } return out; })()`);
 info('stops: ' + r.map(x => (x.k || 'pre') + '@' + x.day).join(' ')); info(r.filter(x => x.say).slice(0, 3).map(x => x.say).join(' | '));
-ok(r.every(x => x.ph === 'summer' && x.day <= 20 && x.n === x.day - 1 && (x.k || x.day === 20)) && r.some(x => x.k) && r.filter(x => x.say).every(x => /^Week \d+: .+\.$/.test(x.say)), 'it stops for a bid, an answer or a man on offer, and never past pre-season\'s first Monday');
+ok(r.every(x => x.ph === 'summer' && x.day <= 20 && x.n === x.day - 1 && (x.k || x.pre && x.day === 20 && x.dow === 0)) && r.some(x => x.k) && r.filter(x => x.say).every(x => /\.$/.test(x.say) && !/^Week/.test(x.say)), 'it stops for a bid, an answer or a man on offer, and never past pre-season\'s first Monday');
 
-// (and on the hub: the button, the week beside it, the menu's a week)
+// (and on the hub: the day's button, the blue one that runs the days on beside it)
 r = await K(`(()=>{ const d=CAREER.data=JSON.parse(S0); d.phase='summer'; d.day=5; d.season=2; d.wkN=5; d.wday='mon'; d.offers=[]; d.pile=null; renderHub(); const h=document.getElementById('careerHub'), b=h.querySelector('.chPlay[data-mg="forward"]'), w=h.querySelector('[data-mg="week"]');
-  return { b:b&&b.textContent.trim(), w:!!w, act:hubWeekAct(d), top:h.textContent.match(/WEEK \\d+ OF 52/i)&&h.textContent.match(/WEEK \\d+ OF 52/i)[0], next:hubNext(d)&&hubNext(d).day }; })()`);
+  return { b:b&&b.textContent.trim(), w:!!w, act:hubWeekAct(d), top:document.getElementById('chPhase').textContent.trim(), next:hubNext(d)&&hubNext(d).day }; })()`);
 info(JSON.stringify(r));
-ok(/ON TO PRE-SEASON|PRE-SEASON/.test(r.b) && r.w && r.act === 'week' && /35 of 52/i.test(r.top) && r.next === 'Matchday 1 · in 18 weeks', 'the hub in week 35: ' + r.b + ', a week beside it, matchday 1 in 18 weeks');
-const wk = await K(`(()=>{ document.querySelector('#careerHub [data-mg="week"]').click(); return CAREER.data.day; })()`);
-ok(wk === 6, 'the week button goes one week');
+ok(/NEXT DAY/.test(r.b) && r.w && r.act === 'forward' && /^Mon 10 May · Off-season/.test(r.top) && r.next === 'Matchday 1 · Sat 19 Sep', 'the hub in week 35 (' + r.top + '): ' + r.b + ', the days running on beside it, matchday 1 on its date');
+const wk = await K(`(()=>{ const d=CAREER.data, a=absDay(d); document.querySelector('#careerHub [data-mg="forward"]').click(); const one=absDay(CAREER.data)-a; CAREER.data.lv.market=0; CAREER.data.post=[]; document.querySelector('#careerHub [data-mg="week"]').click(); return {one,day:CAREER.data.day,ph:CAREER.data.phase,dow:dowOf(CAREER.data)}; })()`);
+ok(wk.one === 1 && wk.ph === 'summer' && wk.dow === 0 && wk.day > 6, 'NEXT DAY goes one day; the blue one runs on (to ' + (wk.day === 20 ? 'pre-season\'s first Monday' : 'week ' + (30 + wk.day)) + ')');
 
 // --- THE WEEKS OFF -------------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const out={}; const mk=(ph,md,day)=>{ const d=CAREER.data=JSON.parse(S0); d.phase=ph; d.md=md; d.day=day; d.season=1; d.wkN=20; d.wday='mon'; d.offers=[]; d.pile=null; d.lg[d.tier].fx.slice(0,md).forEach(R=>R.forEach(m=>{ m[2]=m[3]=1; })); return d; };
@@ -100,19 +100,19 @@ r = await K(`(()=>{ const out={}; const mk=(ph,md,day)=>{ const d=CAREER.data=JS
   out.deal=[laWksLeft(mk('league',0,0)),laWksLeft(mk('winter',13,1)),laWksLeft(mk('league',25,0)),laWksLeft(mk('summer',0,20))]; return out; })()`);
 info(JSON.stringify(r));
 ok(r[3].ph === 'league' && [7, 13, 20].every(m => r[m].ph === 'winter' && r[m].day === 1 && r[m].back.startsWith('league,' + m)) && r[7].n2 === 1 && r[13].n2 === 2 && r[20].n2 === 1, 'a week off after the 7th and the 20th, two after the 13th, then the league');
-ok(r[7].lab === 'Week off · week 8 of 52 · Monday' && r[13].lab === 'Winter break · week 15 of 52 · Monday' && r[7].word === 'BACK TO THE LEAGUE' && r[13].word === 'NEXT WEEK' && r[7].win && !r[13].win && !r[20].win, 'they\'re called so; the window shuts after the winter break\'s');
-ok(r[7].next === 'Matchday 8 · next week' && r[13].next === 'Matchday 14 · in 2 weeks', 'the next game: ' + r[7].next + ', ' + r[13].next);
+ok(r[7].lab === 'Week off · week 8 of 52 · Mon 2 Nov' && r[13].lab === 'Winter break · week 15 of 52 · Mon 21 Dec' && r[7].word === 'NEXT DAY' && r[13].word === 'NEXT DAY' && r[7].win && !r[13].win && !r[20].win, 'they\'re called so; the window shuts after the winter break\'s');
+ok(r[7].next === 'Matchday 8 · Sat 14 Nov' && r[13].next === 'Matchday 14 · Sat 9 Jan', 'the next game: ' + r[7].next + ', ' + r[13].next);
 ok(r.miss.join() === '0,0,0,1,1,1,2' , 'a hurt man misses games, not weeks off (' + r.miss.join(' ') + ')');
 ok(r.dev.join() === '4,1,3', 'the coaches\' next report over a week off (' + r.dev.join(' ') + ')');
 ok(r.deal.join() === '30,16,1,33', 'a deal\'s weeks left: ' + r.deal.join(', '));
 
-// --- THE FIXTURES' WEEKS ------------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data=JSON.parse(S0); d.phase='league'; d.md=0; d.wday='mon'; const h=mgFixturesTab(d).split('<div class="mgFx').slice(1).filter(x=>/^( next)?"/.test(x)).map(x=>+(x.match(/class="md">(\\d+)</)||[])[1]);
-  const at=[]; for(const m of [0,6,7,12,13,19,20,25]){ d.md=m; at.push(yrWeek(d)===h[m]); }
-  d.cup=null; const c=[]; for(const g in CUP_CAL) if(CUP_CAL[g][0]==='coco') c.push(cupWeeks(d,'coco',CUP_CAL[g][1]).join()); return { h, at, c }; })()`);
+// --- THE FIXTURES' DATES (v379; the weeks of the year before) ------------------------------------------------------------------------------------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data=JSON.parse(S0); d.phase='league'; d.md=0; d.wday='mon'; const h=mgFixturesTab(d).split('<div class="mgFx').slice(1).filter(x=>/^( next)?"/.test(x)).map(x=>(x.match(/class="md">([^<]+)</)||[])[1]);
+  const at=[]; for(const m of [0,6,7,12,13,19,20,25]){ d.md=m; at.push(daySay(wkN0(yrWeek(d),5),'s')===h[m]); }
+  d.cup=null; const c=[]; for(const g in CUP_CAL) if(CUP_CAL[g][0]==='coco') c.push(cupWeeks(d,'coco',CUP_CAL[g][1]).map(w=>daySay(wkN0(w,5),'s')).join()); return { h, at, c, off:[8,15,16,24].map(w=>daySay(wkN0(w,5),'s')) }; })()`);
 info(JSON.stringify(r));
-ok(r.h.length === 26 && r.h[0] === 1 && r.h[25] === 30 && [8, 15, 16, 24].every(w => !r.h.includes(w)) && r.at.every(Boolean), 'the fixtures number their games by the week of the year, as the top bar does (1 to 30, none in weeks 8, 15, 16 and 24)');
-ok(r.c.length >= 4 && r.c.every(w => r.h.includes(+w)), 'a cup night\'s week is one with a league game (' + r.c.join(', ') + ')');
+ok(r.h.length === 26 && r.h[0] === '19 Sep' && r.h[25] === '10 Apr' && r.off.every(w => !r.h.includes(w)) && r.at.every(Boolean), 'the fixtures give their games by date, as the top bar and the calendar do (' + r.h[0] + ' to ' + r.h[25] + ', none on ' + r.off.join(', ') + ')');
+ok(r.c.length >= 4 && r.c.every(w => r.h.includes(w)), 'a cup night\'s week is one with a league game (its Saturdays: ' + r.c.join(', ') + ')');
 
 // --- THE SAME SEASON'S WORTH -------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const c=(ph,md,day)=>wkCounts({phase:ph,md,day}); let n=0; for(let i=20;i<=22;i++) n+=c('summer',0,i); for(let m=0;m<26;m++) n+=c('league',m,0); n+=c('winter',13,1);
