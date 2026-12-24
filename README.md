@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **YOUR SPONSORS ON THE MATCH'S BOARDS (v378).** At home, the boards along the far side of the pitch are the ones your
+  Stadium has, each with the two firms that share it there.
+  - **Whole names.** A board says HARBOUR TYRES, where it used to say HARBOUR. The boards are bigger, and stand on the grass
+    in front of the stand, clear of the buttons along the top. The biggest ground has sixteen boards, so its longest names
+    are cut to the firm's first word.
+  - **They turn.** A board shows one firm for six seconds, then turns slat by slat to the other, one board after the next
+    along the side. A board with one firm stays on it, and one with none says YOUR AD HERE.
+  - Every one of your board sponsors is seen: the biggest ground's last two boards used to be left off.
 - **A YEAR OF 52 WEEKS (v377).** A season used to be about thirty weeks, and the next one began the Monday after.
   - **The calendar.** Week 1 is the league's first Saturday and week 30 its last, with four weeks off on the way: week 8,
     a winter break in weeks 15 and 16, and week 24. The playoffs are weeks 31 and 32, the rest is the off-season, and
@@ -1129,7 +1137,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **The partners pay half:** the flat weekly money from local businesses is $7,500 a week in Division 2 (it was
     $15,000), then $30,000, $125,000 and $750,000.
   - **Two sponsors to every ad board,** so a ground has twice the places to sell. In a match a board with two sponsors
-    turns between them every 8 seconds. The Stadium's tile and each stand's panel count AD PLACES (two to a board), and
+    turns between them (since v378 slat by slat, whole names on it). The Stadium's tile and each stand's panel count AD PLACES (two to a board), and
     the Sponsors tab's OPEN row says how many are free.
   - **Shirt sales three times what they were:** $1 a week from each fan near the ground and 18 cents from one abroad,
     times the loyalty.
@@ -5375,6 +5383,16 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v378: the match's boards.**
+  - groundOfYours(d) pairs the ads as the Stadium does (boardPairs: a stand's ads two by two), sold boards in the middle of
+    the side and bare ones at its ends. g.boards and g.boards2 are each board's first and second firm (the same one twice when
+    it has the board alone).
+  - PITCH: BD_Y, BD_H, BD_LOW (rows below the strip's own foot), BD_W (the widest a board gets), BD_FULL (a level 5 stand's
+    boards run as far as the camera goes). boardsAt(g) is where they are; boardFit picks the letters (F5, 5 by 7, or F3) and
+    the whole name or sp.short. boardAt(i, now) is a board's place in its turn, from BOARD_HOLD, BOARD_TURN and BOARD_LAG;
+    boardsTurn draws the turning ones over the strip from cfg.strip and cfg.strip2. cfg.now sets the clock (tests, pictures).
+    Reduced motion: the name changes with no turning.
+  - Test: manager-boards (new).
 - **v377: the 52-week year.**
   - MG_YEAR 52, MG_OFF {7:1, 13:2, 20:1} (weeks off after a matchday), MG_END 30 (the league's last week), MG_OUT 22 (the
     off-season's weeks, d.day 1 to 22 in phase 'summer', pre-season the last MG_WINDOW.summer). yrWeek(d) is the week of the

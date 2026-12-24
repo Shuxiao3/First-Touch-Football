@@ -1056,7 +1056,7 @@
   .stadWhat{ color:var(--dim); font-size:11px; line-height:1.45; margin:2px 0 8px; }
   .stadPics{ display:flex; gap:14px; margin:2px 0 8px; } .stadPics figure{ margin:0; display:flex; flex-direction:column; gap:4px; min-width:0; }
   .stadPics figcaption{ color:var(--dim); font-size:10px; letter-spacing:1px; }
-  .stadPic{ display:block; width:380px; max-width:100%; height:auto; aspect-ratio:380/86; image-rendering:pixelated; border-radius:var(--r); box-shadow:var(--pxOut); }
+  .stadPic{ display:block; width:380px; max-width:100%; height:auto; aspect-ratio:380/100; image-rendering:pixelated; border-radius:var(--r); box-shadow:var(--pxOut); }
   .spRow{ display:flex; align-items:center; gap:10px; min-height:34px; padding:2px 0; border-bottom:1px solid rgb(var(--accRGB) / .08); }
   .spRow .k{ flex:none; width:104px; color:var(--dim); font-size:10px; letter-spacing:1px; }
   .spRow .v{ flex:1; min-width:0; color:var(--ink); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -19351,7 +19351,7 @@
       ctx.save(); ctx.imageSmoothingEnabled=false;
       ctx.drawImage(off,0,0,W,H);
       if(top>0){ ctx.fillStyle='#a8d8f0'; ctx.fillRect(0,0,W,top); }
-      ctx.drawImage(cfg.strip2&&Math.floor(performance.now()/BOARD_FLIP)%2?cfg.strip2:cfg.strip, Math.round((W/2+(M.x0+STAND_OFF-camX)*M.k*2)/2)*2, top, M.w*2, M.h*2);
+      const sx=Math.round((W/2+(M.x0+STAND_OFF-camX)*M.k*2)/2)*2; ctx.drawImage(cfg.strip,sx,top,M.w*2,(M.h+BD_LOW)*2); if(cfg.strip2) boardsTurn(sx,top);
       flags();
       ctx.restore();
       return true;
@@ -19366,6 +19366,10 @@
       7:'111001010010010',8:'010101010101010',9:'010101011001110','&':'010101010101011','.':'000000000000010','-':'000000111000000',"'":'010010000000000','!':'010010010000010',' ':'000000000000000'};
     const px3w=t=>t.length*4-1;
     function px3(x,X,Y,t,col){ x.fillStyle=col; for(let i=0;i<t.length;i++){ const g=F3[t[i]]||F3[' ']; for(let k=0;k<15;k++) if(g[k]==='1') x.fillRect(X+i*4+k%3,Y+(k/3|0),1,1); } }
+    // (v378) THE BOARDS' LETTERS, 5 by 7 (an I, a dot and the like narrower): a glyph is its width, then its rows as bits
+    const F5={'A':[5,14,17,17,31,17,17,17],'B':[5,30,17,17,30,17,17,30],'C':[5,14,17,16,16,16,17,14],'D':[5,30,17,17,17,17,17,30],'E':[5,31,16,16,30,16,16,31],'F':[5,31,16,16,30,16,16,16],'G':[5,14,17,16,23,17,17,14],'H':[5,17,17,17,31,17,17,17],'I':[3,7,2,2,2,2,2,7],'J':[5,7,2,2,2,2,18,12],'K':[5,17,18,20,24,20,18,17],'L':[5,16,16,16,16,16,16,31],'M':[5,17,27,21,21,17,17,17],'N':[5,17,25,21,21,19,17,17],'O':[5,14,17,17,17,17,17,14],'P':[5,30,17,17,30,16,16,16],'Q':[5,14,17,17,17,21,18,13],'R':[5,30,17,17,30,20,18,17],'S':[5,15,16,16,14,1,1,30],'T':[5,31,4,4,4,4,4,4],'U':[5,17,17,17,17,17,17,14],'V':[5,17,17,17,17,17,10,4],'W':[5,17,17,17,21,21,27,17],'X':[5,17,17,10,4,10,17,17],'Y':[5,17,17,10,4,4,4,4],'Z':[5,31,1,2,4,8,16,31],'0':[5,14,17,19,21,25,17,14],'1':[3,2,6,2,2,2,2,7],'2':[5,14,17,1,6,8,16,31],'3':[5,30,1,1,14,1,1,30],'4':[5,2,6,10,18,31,2,2],'5':[5,31,16,30,1,1,17,14],'6':[5,14,16,16,30,17,17,14],'7':[5,31,1,2,4,8,8,8],'8':[5,14,17,17,14,17,17,14],'9':[5,14,17,17,15,1,1,14],'&':[5,12,18,20,8,21,18,13],'.':[1,0,0,0,0,0,0,1],'-':[3,0,0,0,7,0,0,0],"'":[1,1,1,0,0,0,0,0],'!':[1,1,1,1,1,1,0,1],' ':[2,0,0,0,0,0,0,0]};
+    const px5w=t=>[...t].reduce((n,c)=>n+(F5[c]||F5[' '])[0]+1,-1);
+    function px5(x,X,Y,t,col){ x.fillStyle=col; for(const c of t){ const g=F5[c]||F5[' '], w=g[0]; for(let r=0;r<7;r++) for(let i=0;i<w;i++) if(g[r+1]>>(w-1-i)&1) x.fillRect(X+i,Y+r,1,1); X+=w+1; } }
     const CLASSIC_BOARDS=[['FIRST TOUCH','#e88068','#f8f8f8'],['FOOTBALL','#f8f8f8','#313852'],['KICK OFF','#313852','#f8f8f8'],['CLASSIC','#f8f8f8','#a82028'],['PLAY ON','#5b8575','#f8f8f8'],['GOAL!','#d8c870','#313852']];
     // AS FULL AS THE GATE (v186): the strip is drawn with every seat taken; a match keeps the share of its fans that came --
     // which ones by the ground's name, the same every time -- and the empty stand shows where the rest would be. g.fill:
@@ -19384,10 +19388,24 @@
         const here=Math.round(fill*order.length), keep=new Set(order.slice(0,here).map(p=>p[1]));
         for(let i=0;i<a.length;i+=4){ if(!f[i+3]||keep.has(f[i]<<8|f[i+1])) continue; a[i]=e[i]; a[i+1]=e[i+1]; a[i+2]=e[i+2]; a[i+3]=e[i+3]; }
         x.putImageData(full,0,0); return {fill, fans:order.length, here}; }catch(err){ return null; } }
-    // (v349) TWO SPONSORS TO A BOARD: a ground's second set (g.boards2), drawn on a strip of its own (side 1); a match swaps
-    // between the two every BOARD_FLIP ms, as a turning board does -- a board with one sponsor shows it on both
+    // (v349) TWO SPONSORS TO A BOARD: a ground's second set (g.boards2), drawn on a strip of its own (side 1). (v378) A BOARD
+    // TURNS from one to the other, slat by slat, every BOARD_HOLD ms (boardsTurn, over the strip as it's drawn); a board with
+    // one sponsor stays on it. A ground's boards are BD_H high (they were 7), as wide as there's room for up to BD_W, with
+    // the firm's whole name on them, in the bigger letters if it fits; if it doesn't in either, what goes on a small board
+    // (sp.short). They stand on the grass in front of the stand, BD_LOW rows of it below the strip's own foot, clear of the
+    // match's buttons along the top. boardsAt: each board's [from, to] in the stand's pixels, centred on halfway;
+    // along a stand to the ends of the ground (level 5) as far as the camera goes (BD_FULL), so all sixteen are seen
+    const BD_Y=36, BD_H=10, BD_LOW=5, BD_W=118, BD_FULL=[90,965], BOARD_HOLD=6000, BOARD_TURN=900, BOARD_LAG=140, SLAT=4;
+    const bdTxt=t=>String(t||'').toUpperCase().replace(/[\u2018\u2019]/g,"'").normalize('NFD').replace(/[^A-Z0-9&.'! -]/g,'').trim();
+    function boardsAt(g){ const M=PITCH_ART_META, [b0,b1]=g.lvl>=5?BD_FULL:M.boards, n=Math.min((g.boards||[]).length,Math.floor((b1-b0)/M.board)); if(!n) return [];
+      const bw=Math.min(BD_W,(b1-b0)/n), x0=(b0+b1)/2-n*bw/2; return Array.from({length:n},(_,i)=>[Math.round(x0+i*bw),Math.round(x0+(i+1)*bw)-1]); }
+    const boardFit=(sp,w)=>{ const full=bdTxt(sp.name||sp.short), sh=bdTxt(sp.short); return [[px5,px5w,full,7],[px3,px3w,full,5],[px5,px5w,sh,7],[px3,px3w,sh,5]].find(q=>q[2]&&q[1](q[2])<=w-6); };
+    const boardSays=(sp,w)=>{ const T=boardFit(sp,w); return T?T[2]:''; };
+    function boardDraw(x,a,w,sp){ x.fillStyle=sp.col[0]; x.fillRect(a,BD_Y,w,BD_H); x.fillStyle='#313852'; x.fillRect(a,BD_Y,w,1); x.fillRect(a,BD_Y+BD_H-1,w,1); x.fillRect(a,BD_Y,1,BD_H); x.fillRect(a+w-1,BD_Y,1,BD_H);
+      const T=boardFit(sp,w); if(T) T[0](x,a+Math.floor((w-T[1](T[2]))/2),BD_Y+Math.floor((BD_H-T[3])/2),T[2],sp.col[1]);
+      x.fillStyle='rgba(0,0,0,0.16)'; x.fillRect(a,BD_Y+BD_H,w,1); }
     function composeFor(g,side){ const M=PITCH_ART_META, Z=M.px||1, lvl=g&&cfg.strips[g.lvl]?g.lvl:4, im=cfg.strips[lvl]; if(!im) return null;
-      const c=document.createElement('canvas'); c.width=M.w*Z; c.height=M.h*Z; const x=c.getContext('2d'); x.drawImage(im,0,0);
+      const c=document.createElement('canvas'); c.width=M.w*Z; c.height=(M.h+BD_LOW)*Z; const x=c.getContext('2d'); x.drawImage(im,0,0);
       cfg.crowd=crowdInto(x,lvl,g);
       x.save(); x.scale(Z,Z);                              // (the name and the boards in the stand's own pixels)
       const pn=M.panels&&M.panels[lvl]; let name=g&&g.stand?String(g.stand).toUpperCase().replace(/[^A-Z0-9&.'! -]/g,''):'';
@@ -19395,28 +19413,36 @@
         if(!fits(name)) name=[alt,name.replace(/ (STAND|END)$/,''),alt.replace(/ STAND$/,'')].find(t=>t&&fits(t))||name;
         while(name.length&&!fits(name)) name=name.slice(0,-1);
         px3(x,pn.x+Math.floor((pn.w-px3w(name))/2),pn.y+Math.floor((pn.h-5)/2),name,pn.ink); }
-      const bw=M.board, b0=M.boards[0], b1=M.boards[1], fit=Math.floor((b1-b0)/bw); let list, x0;
-      if(!g){ list=[]; for(let i=0;i<fit;i++){ const b=CLASSIC_BOARDS[i%CLASSIC_BOARDS.length]; list.push({t:b[0],bg:b[1],ink:b[2]}); } x0=b0; }
-      else { list=((side&&g.boards2)||g.boards||[]).slice(0,fit).map(sp=>({t:String(sp.short).toUpperCase(),bg:sp.col[0],ink:sp.col[1]})); x0=(b0+b1)/2-list.length*bw/2; }
-      list.forEach((b,i)=>{ const a=Math.round(x0+i*bw), e=Math.round(x0+(i+1)*bw)-1, w=e-a;
-        x.fillStyle=b.bg; x.fillRect(a,35,w,7); x.fillStyle='#313852'; x.fillRect(a,35,w,1); x.fillRect(a,41,w,1); x.fillRect(a,35,1,7);
-        if(px3w(b.t)<=w-3) px3(x,a+Math.floor((w-px3w(b.t))/2),36,b.t,b.ink);
-        x.fillStyle='rgba(0,0,0,0.16)'; x.fillRect(a,42,w,1); });
+      if(g) boardsAt(g).forEach(([a,e],i)=>boardDraw(x,a,e-a,(side&&g.boards2&&g.boards2[i])||g.boards[i]));
+      else { const bw=M.board, b0=M.boards[0], n=Math.floor((M.boards[1]-b0)/bw);   // (away from a career: the game's own words)
+        for(let i=0;i<n;i++){ const b=CLASSIC_BOARDS[i%CLASSIC_BOARDS.length], a=Math.round(b0+i*bw); boardDraw(x,a,Math.round(b0+(i+1)*bw)-1-a,{short:b[0],col:[b[1],b[2]]}); } }
       x.restore(); return c; }
-    const BOARD_FLIP=8000;
+    // the boards that turn (cfg.turn: a board's place, and which it is along the side), those with two sponsors
     function compose(){ const g=cfg.ground, c=composeFor(g); if(c) cfg.strip=c;
-      cfg.strip2=c&&g&&g.boards2&&g.boards2.some((sp,i)=>!g.boards||g.boards[i]!==sp)?composeFor(g,1):null; }
+      cfg.turn=c&&g&&g.boards2?boardsAt(g).map((b,i)=>[b[0],b[1]-b[0],i]).filter(([,,i])=>g.boards2[i]&&g.boards2[i]!==g.boards[i]):[];
+      cfg.strip2=cfg.turn.length?composeFor(g,1):null; }
+    // where a board is in its turn at a time: which sponsor it shows (0, 1), and how far it's turning to the other (0 to 1).
+    // One after another along the side; no turning with reduced motion, just the other sponsor
+    const calm=(()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)'); }catch(e){ return {matches:false}; } })();
+    function boardAt(i,now){ const T=BOARD_HOLD+BOARD_TURN, t=Math.max(0,now-i*BOARD_LAG), k=Math.floor(t/T)%2, u=t%T-BOARD_HOLD; return [k,u<=0||calm.matches?0:u/BOARD_TURN]; }
+    function boardsTurn(X,Y){ const Z=PITCH_ART_META.px||1, now=cfg.now!=null?cfg.now:performance.now(), S=[cfg.strip,cfg.strip2], y=BD_Y*Z, h=(BD_H+1)*Z;
+      for(const [a,w,i] of cfg.turn){ const dx=X+a*2; if(dx>W||dx+w*2<0) continue; const [k,u]=boardAt(i,now);
+        if(!u){ if(k) ctx.drawImage(S[1],a*Z,y,w*Z,h,dx,Y+BD_Y*2,w*2,(BD_H+1)*2); continue; }
+        ctx.fillStyle='#1b2036'; ctx.fillRect(dx,Y+BD_Y*2,w*2,BD_H*2);   // (the frame, seen between the slats as they turn)
+        const n=Math.ceil(w/SLAT); for(let j=0;j<n;j++){ const sx=j*SLAT, sw=Math.min(SLAT,w-sx), v=clamp((u*1.7-j/n*.7),0,1), c=Math.cos(v*Math.PI), im=S[c>0?k:1-k], q=Math.max(1,Math.round(sw*2*Math.abs(c)));
+          ctx.drawImage(im,(a+sx)*Z,y,sw*Z,BD_H*Z,dx+sx*2+Math.floor((sw*2-q)/2),Y+BD_Y*2,q,BD_H*2);
+          if(v>0&&v<1){ ctx.fillStyle='rgba(12,16,36,'+(0.45*Math.sin(v*Math.PI)).toFixed(2)+')'; ctx.fillRect(dx+sx*2,Y+BD_Y*2,sw*2,BD_H*2); } } } }
     function setGround(g){ cfg.ground=g||null; compose(); }
     // a ground's far stand for the menus: the middle w strip pixels of it, doubled, over the turf ('' till the art is in)
     function picture(g,w){ const c=composeFor(g); if(!c) return ''; const M=PITCH_ART_META, Z=M.px||1, mid=Math.round((M.boards[0]+M.boards[1])/2), x0=Math.max(0,mid-(w>>1));
-      const o=document.createElement('canvas'); o.width=w*2; o.height=M.h*2; const x=o.getContext('2d'); x.imageSmoothingEnabled=false;
-      x.fillStyle='#70c88b'; x.fillRect(0,0,o.width,o.height); x.drawImage(c,x0*Z,0,w*Z,M.h*Z,0,0,w*2,M.h*2);
+      const o=document.createElement('canvas'); h=M.h+BD_LOW+2; o.width=w*2; o.height=h*2; const x=o.getContext('2d'); x.imageSmoothingEnabled=false;
+      x.fillStyle='#70c88b'; x.fillRect(0,0,o.width,o.height); x.drawImage(c,x0*Z,0,w*Z,(M.h+BD_LOW)*Z,0,0,w*2,(M.h+BD_LOW)*2);
       try{ return o.toDataURL(); }catch(e){ return ''; } }
     if(PITCH_ART && PITCH_ART_META.w){ const keys=Object.keys(PITCH_ART), sets=[[PITCH_ART,cfg.strips],[PITCH_ART_EMPTY,cfg.empty],[PITCH_ART_FANS,cfg.fans]]; let n=0, want=0;
       for(const [src,into] of sets) for(const k of keys){ if(!src[k]) continue; want++; const im=new Image();   // (v186: the empty stands and the fans' map with them)
         im.onload=()=>{ into[k]=im; if(++n===want){ cfg.ground=MATCH_GROUND; compose(); cfg.ready=!!cfg.strip; } };
         im.onerror=()=>{ if(into===cfg.strips) cfg.ready=false; else if(++n===want){ cfg.ground=MATCH_GROUND; compose(); cfg.ready=!!cfg.strip; } }; im.src=src[k]; } }
-    return { draw, front, resize, cfg, setGround, picture, px3, px3w, STAND_FILL, get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, enable(v){ cfg.enabled=(v!==false); },
+    return { draw, front, resize, cfg, setGround, boardsAt, boardAt, boardSays, bdTxt, boardRows:[BD_Y,BD_Y+BD_H], picture, px3, px3w, STAND_FILL, get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, enable(v){ cfg.enabled=(v!==false); },
       get standMid(){ const M=PITCH_ART_META; return M.x0+STAND_OFF+M.w/2/M.k; } };   // (the pitch x the far stand's middle is over)
   })();
   try{ window.PITCH=PITCH; }catch(e){}
@@ -26250,8 +26276,11 @@
     for(let t=0;boards2.length<boards.length&&t<200;t++){ const x=spMake(R2); if(!boards.some(b=>b.short===x.short)&&!boards2.some(b=>b.short===x.short)) boards2.push(x); }
     return {lvl, boards, boards2, stand:'North Stand', name:sp?sp.name.split(' ')[0]+' '+GROUND_SUFFIX[Math.floor(R()*GROUND_SUFFIX.length)]:groundDefault(c.name||'Town')}; }
   function kitSponsorOf(c){ const R=rng32(hashStr('kitsp|'+(c.name||c.id))); return R()<0.25+0.18*(c.tier||1)?spMake(R):null; }   // (another club's shirt sponsor)
-  function groundOfYours(d){ const S=stadOf(d), x=S.deals.N, n=S.boards, A=S.ads.map(a=>a.sp), B=A.slice(0,n); while(B.length<n) B.push(AD_EMPTY);   // (a bare board: YOUR AD HERE)
-    const B2=B.map((sp,i)=>A[n+i]||sp);   // (v349: each board's second sponsor -- none, its first again)
+  // (v378) your boards, each with the two sponsors the Stadium has on it (a stand's ads in twos, in the order they're
+  // listed there), the ones sold in the middle of the side and the bare ones (YOUR AD HERE) out at its ends
+  const boardPairs=S=>['N','S','E','W','C','G'].flatMap(st=>{ const A=S.ads.filter(a=>a.at===st).map(a=>a.sp); return Array.from({length:standBoards(S,st)},(_,i)=>A.slice(i*AD_PER,(i+1)*AD_PER)); });
+  function groundOfYours(d){ const S=stadOf(d), x=S.deals.N; adsAlong(S); const P=boardPairs(S).sort((a,b)=>b.length-a.length), L=[]; P.forEach((p,i)=>i%2?L.unshift(p):L.push(p));
+    const B=L.map(p=>p[0]||AD_EMPTY), B2=L.map((p,i)=>p[1]||B[i]);   // (v349: a board's second sponsor -- none, its first again)
     return {lvl:S.lvl, boards:B, boards2:B2, stand:standName(d,'N'), standShort:x?x.sp.short+' STAND':'', name:groundName(d), fill:standFill(d)}; }   // (fill: v186, as full as the last home game)
 
   function cwFixtures(names){ const t=names.slice(); if(t.length%2)t.push('(bye)'); const n=t.length,rounds=n-1,half=n/2; let arr=t.slice(1); const sched=[];
