@@ -159,7 +159,7 @@ const kitOffs = await page.$$eval('#bpBody .laR .spOf', ns => ns.map(n => n.data
 await page.evaluate(() => document.querySelector('#bpBody .laR .spOf[data-v="500"] .spH').click()); await page.waitForTimeout(120);
 const lenOf = () => page.$eval('#bpBody .laR .spOf.on', n => n.dataset.v + ' ' + n.querySelector('.spLn > b').textContent + ' | ' + n.querySelector('.spL').textContent), len0 = await lenOf();
 await page.evaluate(() => document.querySelector('#bpBody .laR .spLn [data-stad="splen"][data-id="500"][data-dir="1"]').click()); await page.waitForTimeout(150);
-const len1 = await lenOf(), wksOf = s => +s.match(/(\d+) wks?$/)[1];
+const len1 = await lenOf(), wksOf = s => +s.match(/(\d+) games?$/)[1];   // (v377: the league's games, not weeks)
 info('the offers: ' + JSON.stringify({ kitOffs, len0, len1 }));
 ok(kitOffs === '500,502,504,506' && len0.startsWith('500 ') && len1.startsWith('500 ') && len1 !== len0 && wksOf(len1) > wksOf(len0),
   'the shirt\'s card: its four offers a row each (' + kitOffs + '), the one tapped with its LENGTH − + (' + len0 + ' to ' + len1 + ')');
@@ -170,7 +170,7 @@ const pay = await page.$eval('#bpBody .laR .laActs [data-stad="spendgo"]', n => 
 await page.click('#bpBody .laR .laActs [data-stad="spendgo"]'); await page.waitForTimeout(150);
 const gone = await K('!stadOf(CAREER.data).deals.ground'), endNow = await page.$('#bpBody .laR .laActs [data-stad="spend"]');
 info('END: ' + JSON.stringify({ endB, pay, gone }));
-ok(/^END IT · PAY \$[\d.]+K?$/.test(endB[0]) && /^Ending .+’s deal early costs \$[\d,]+: 40% of its \$[\d.]+K? fee for each of the \d+ league weeks? left\.$/.test(endB[1]) && pay === endB[0].replace('END IT · ', '') && gone && !endNow,
+ok(/^END IT · PAY \$[\d.]+K?$/.test(endB[0]) && /^Ending .+’s deal early costs \$[\d,]+: 40% of its \$[\d.]+K? fee for each of the \d+ league games? left\.$/.test(endB[1]) && pay === endB[0].replace('END IT · ', '') && gone && !endNow,
   'a deal\'s card: END IT and its price, and why a hold on it ("' + endB[1] + '"); then PAY to be sure (' + pay + '), and the deal is gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the review and the books

@@ -21463,13 +21463,39 @@
     let a=0; for(const t of T){ a+=t[1]; if(r<=a) return t[0]; } return 'neutral';
   }
   const MG_CLUBS=14, MG_SQUAD=15, MG_MAX=22, MG_MIN=13, MG_MD=26, MG_HALF=13;   // a squad: fifteen to start, twenty-two at most (v317; twenty-one v124-v316: a man more each, for nine a side)
-  // THE WEEK. A season runs a week at a time: three weeks of pre-season (no games), then a league game every Saturday --
-  // in some weeks a cup game on the Wednesday before it, never in the league's first three weeks -- with a week's winter
-  // break after week 13, the playoffs after week 26 for those in them, and the review. Each week starts on a Monday:
+  // THE YEAR (v377): 52 weeks, week 1 the league's first Saturday. The league's 26 games run to week 30 with four weeks off
+  // among them (MG_OFF: how many come after which matchday) -- one after the 7th, a winter break of two after the 13th, one
+  // after the 20th -- the playoffs are weeks 31 and 32, and the off-season is the rest: the men on holiday till week 50
+  // (holSum), then three weeks of pre-season. (To v376 a season was some thirty weeks and the next began at once.) The
+  // weeks off are the phase 'winter', d.md saying which, d.day the week of it; the off-season is 'summer', d.day 1 week 31,
+  // so it starts on day 1, 2 or 3 by how far you went in the playoffs, and pre-season's always days 20 to 22.
+  // THE WEEK. A season runs a week at a time: an off-season and pre-season (no games), then a league game every Saturday --
+  // in some weeks a cup game on the Wednesday before it, never in the league's first three weeks -- with the weeks off
+  // above, the playoffs for those in them, and the review. Each week starts on a Monday:
   // your decisions, then on to the matchday (or the next week, if there's no game), where you play it or simulate it;
   // after a Wednesday game, the Saturday; after Saturday's, the next Monday. The transfer window is open from the
-  // first week of pre-season to the end of the winter break.
-  const MG_WINDOW={summer:3, winter:1};                  // weeks: pre-season, and the winter break
+  // first week of the off-season to the end of the winter break.
+  const MG_WINDOW={summer:3};                            // pre-season's weeks
+  const MG_YEAR=52, MG_OFF={7:1,13:2,20:1}, offWks=(a,b)=>Object.keys(MG_OFF).reduce((n,k)=>n+(+k>a&&+k<=b?MG_OFF[k]:0),0);   // (the weeks off after matchdays a+1 to b)
+  const MG_END=MG_MD+offWks(0,MG_MD), MG_OUT=MG_YEAR-MG_END, mdWeek=m=>m+offWks(0,m-1);   // the league's last week (30), the off-season's length (22), and the week of the year a matchday's in
+  const holSum=d=>!!d&&d.phase==='summer'&&(d.day||1)<=MG_OUT-MG_WINDOW.summer;               // the off-season before pre-season: the men are away
+  const offLeft=d=>d.phase==='winter'?Math.max(1,(MG_OFF[d.md]||1)-(d.day||1)+1):0;           // a break's weeks to go, this one counted
+  const inBreak=d=>d.phase==='winter'&&d.md===MG_HALF;                                        // the winter break, not a week off
+  const sumLeft=d=>MG_OUT-(d.day||1)+1;                                                       // the off-season's weeks to go, this one counted
+  const yrWeek=d=>d.phase==='summer'?MG_END+(d.day||1):d.phase==='winter'?mdWeek(d.md||0)+(d.day||1):d.phase==='league'?mdWeek(Math.min((d.md||0)+1,MG_MD)):d.phase==='playoffs'?MG_END+1+Math.min(1,d.poRound||0):MG_END+poWks(d);
+  // the playoff weeks you were in: none, the semi-final's, or the final's too
+  function poWks(d){ const P=d.po&&d.po[d.tier], me=m=>!!m&&(m[0]===d.clubId||m[1]===d.clubId); return P&&P.semis.some(me)?me(P.final)?2:1:0; }
+  // the weeks that count for how the men come on, the fans, the shirts and the week's events: as many a season as before the
+  // year was 52 weeks -- not the off-season's, nor the three weeks off that came with it
+  const wkCounts=d=>d.phase==='winter'?inBreak(d)&&(d.day||1)===1:!holSum(d);
+  // the Mondays to the coaches' next report: every third week that counts, with the weeks that don't in between
+  function devIn(d){ let n=DEV_EVERY-((d.tw||0)%DEV_EVERY), w=0; const c={phase:d.phase,md:d.md||0,day:d.day||1};
+    while(n>0&&w<60){ w++; if(c.phase==='summer'){ if(c.day<MG_OUT) c.day++; else { c.phase='league'; c.md=0; } }
+      else if(c.phase==='league'){ c.md++; if(c.md>=MG_MD){ c.phase='summer'; c.day=1; } else if(MG_OFF[c.md]){ c.phase='winter'; c.day=1; } }
+      else if(c.phase==='winter'){ if(c.day<(MG_OFF[c.md]||1)) c.day++; else c.phase='league'; } else { c.phase='summer'; c.day=1; }
+      if(wkCounts(c)) n--; }
+    return w; }
+  const HOL_SAY='He’s on holiday till pre-season.', HOL_ALL='They’re on holiday till pre-season.';
   const MG_SAVE_V=4;                                     // a career saved before the week (v3 and older) is brought up to date (v154: it was cleared)
   // (v196: the four leagues renamed -- they were League 2, League 1, the Championship and the Premium League, and the
   // Continental Champions Cup was the Champions League; the older notes here still use the old names)
@@ -21745,7 +21771,7 @@
     for(const p of d.world.free) devTick(d,p,{T:0.35,M:0.15,cid:'free'});
     if(up.length||down.length){ up.sort((a,b)=>b[1]-a[1]); down.sort((a,b)=>a[1]-b[1]);
       const say=([p,dl])=>{ const sd=ovrDeltaShownOf(p,dl); return p.name+' ('+(sd>0?'+':'')+sd+', '+ovrShownOf(p)+')'; };   // (v194: as shown)
-      mgNews(d,'Three weeks on: '+[up.length?up.slice(0,3).map(say).join(', ')+(up.length>3?' and '+(up.length-3)+' more':'')+' up':'', down.length?down.slice(0,2).map(say).join(', ')+' down':''].filter(Boolean).join('; ')+'.'); }
+      mgNews(d,'The coaches’ report: '+[up.length?up.slice(0,3).map(say).join(', ')+(up.length>3?' and '+(up.length-3)+' more':'')+' up':'', down.length?down.slice(0,2).map(say).join(', ')+' down':''].filter(Boolean).join('; ')+'.'); }
     return {up:up.map(([p,dl])=>[p.id,dl]), down:down.map(([p,dl])=>[p.id,dl])}; }
   // a game's minutes: a side's game counted (gw), each man his share of it (mw) -- a sub of the computer's, now and then
   // one of its youngsters, a third of one
@@ -21883,6 +21909,7 @@
     if(f.mine){ const said=MGUI.talk&&MGUI.talk.pid===p.id&&MGUI.talk.w===(d.weeks||0)?MGUI.talk.L:null, left=talksLeft(d), open=MGUI.talkOpen===p.id;
       h+='<div class="mgAct mindTalk"><span class="mgActL"><b style="color:'+morCol(mor)+'">'+morWord(mor).toUpperCase()+'</b> · '+mgEsc(mgWhy(d,p))+'</span>'
         +'<span class="mgActC">'+(open?'<button class="mgBtn" data-mg="talkx">CANCEL</button>'
+          :holSum(d)?'<span class="mindDone" data-xpl="'+HOL_SAY+'">ON HOLIDAY</span>'   // (v377)
           :left?'<button class="mgBtn" data-mg="talkopen" data-pid="'+p.id+'">TALK TO HIM</button>'
           :!talkCan(d,p,'captain')?'<button class="mgBtn" data-mg="talkopen" data-pid="'+p.id+'" data-xpl="'+xq('No talks left this month (the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'): the captain can still have a word.')+'">CAPTAIN’S WORD</button>'   // (v286: it costs no talk)
           :'<span class="mindDone" data-xpl="'+xq('Two talks a month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.')+'">NO TALKS LEFT</span>')+'</span></div>'
@@ -22342,7 +22369,7 @@
   function talkKid(d,p){ const w=d.weeks||0, K=d.roster.filter(q=>q!==p&&(q.age||99)<=KID_AGE&&!(q.ment&&q.ment.until>w&&d.roster.some(m=>m.id===q.ment.by)));
     const by=(a,b)=>(a.age||0)-(b.age||0)||(b.pot||0)-(a.pot||0); return K.filter(q=>(q.subRole||q.role)===(p.subRole||p.role)).sort(by)[0]||K.filter(q=>q.role===p.role).sort(by)[0]||K.sort(by)[0]||null; }
   // why a way of talking to him doesn't apply (null: it does) -- the month's count is checked apart
-  function talkCan(d,p,k){ const w=d.weeks||0;
+  function talkCan(d,p,k){ const w=d.weeks||0; if(holSum(d)) return HOL_SAY;   // (v377)
     if(k==='captain'){ const c=capOf(d); if(!c) return 'You haven’t named a captain.'; if(c===p) return 'He’s the captain himself.'; if(d.capWk===w) return 'The captain’s had a word this week.'; return null; }
     if(k==='mentor'){ if((p.age||0)<MENTOR_AGE) return 'He’s '+(p.age||0)+': too young to mentor.';
       const on=d.roster.find(q=>q.ment&&q.ment.by===p.id&&q.ment.until>w); if(on) return 'He’s mentoring '+on.name+' already.';
@@ -22353,6 +22380,7 @@
   // a talk: an error, or what came of it (lines)
   function mgTalkDo(d,p,k){ if(!TALK_KINDS.some(t=>t[0]===k)) return {err:'Not a way to talk to him.'};
     const free=TALK_FREE(k);
+    if(holSum(d)) return {err:HOL_SAY};
     if(!free&&!talksLeft(d)) return {err:'No talks left this month: '+TALKS_MONTH+' a month, new in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'};
     { const no=talkCan(d,p,k); if(no) return {err:no}; }
     const w=d.weeks||0, g=free?1:talkGrace(d,p), m0=p.mor??MOR0, low=m0<5.5, off=talkOff(p), soft=talkSoft(p), hard=talkHard(p), h=hvOf(p), L=[], tm0=d.tm??MOR0;
@@ -22459,7 +22487,7 @@
     return talkLiked(d,p)?['The room takes his side',-1.5]:talkToxic(d,p)?['The room’s glad of it',-0.8]:['He won’t see it coming',-1]; }
   // what there is to do for him, by kind: [{id, n, s what it is, f the lift, c its price, m the money, why it can't be}]
   const CARE_KINDS=['talk','role','bonus','off','pair','work'];
-  function careOpts(d,p,k){ const M=careMind(p), g=v=>v>0?v*careFade(d,p):v, wait=k==='talk'?0:careWait(d,p,k), again=wait?'Again in '+wait+' week'+(wait>1?'s':'')+'.':null, out=[];
+  function careOpts(d,p,k){ const M=careMind(p), g=v=>v>0?v*careFade(d,p):v, wait=k==='talk'?0:careWait(d,p,k), again=holSum(d)?HOL_SAY:wait?'Again in '+wait+' week'+(wait>1?'s':'')+'.':null, out=[];
     const add=(id,n,s,f,o)=>out.push(Object.assign({id,n,s,f:g(f),c:'',m:0,why:null},o,again?{why:again}:{}));
     if(k==='talk'){ const left=talksLeft(d); return TALK_KINDS.map(([id,n])=>{ const no=talkCan(d,p,id), free=TALK_FREE(id), [s,f]=no?[no,0]:talkFx(d,p,id);
         return {id,n:capFirst(n.toLowerCase()),s,f,c:free?'free':'1 talk',m:0,why:no||(!free&&!left?'No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.':null)}; }).sort((a,b)=>(a.why?1:0)-(b.why?1:0)||b.f-a.f); }
@@ -22501,7 +22529,7 @@
   const teamCost=(d,k)=>k==='meal'?mgRound(wageBill(d)*0.6):k==='win'?mgRound(wageBill(d)*1.2):0;
   const teamWait=(d,k)=>{ const w=(d.ta||{})[k]; return w==null?0:Math.max(0,TEAM_WKS[k]-((d.weeks||0)-w)); };
   const TEAM_N={talk:'Team talk',meal:'Meal',off:'Day off',win:'Win bonus'};
-  function teamWhy(d,k){ const w=teamWait(d,k), c=teamCost(d,k); return k==='win'&&d.winb?'It’s on for the next game already.':w?'Again in '+w+' week'+(w>1?'s':'')+'.':c>(d.budget||0)?'You can’t pay it.':null; }
+  function teamWhy(d,k){ const w=teamWait(d,k), c=teamCost(d,k); return holSum(d)?HOL_ALL:k==='win'&&d.winb?'It’s on for the next game already.':w?'Again in '+w+' week'+(w>1?'s':'')+'.':c>(d.budget||0)?'You can’t pay it.':null; }
   function teamDo(d,k){ if(!TEAM_N[k]) return {err:'Not something you can do for them.'}; const why=teamWhy(d,k); if(why) return {err:why};
     const w=d.weeks||0, c=teamCost(d,k), R=d.roster, all=f=>{ for(const p of R) morAdd(p,f(p)); }; d.ta=Object.assign({},d.ta,{[k]:w});
     if(k==='talk'){ const bad=roomForm(d)<-0.08; all(()=>bad?0.2:0.1); tmAdd(d,bad?0.3:0.2); }
@@ -22695,7 +22723,7 @@
     for(const k in L.k){ const q=L.k[k], act=(st[k]-q.s0)/STAT_STEP+pg[q.i]-q.p0; L.dk[k]=act*STAT_STEP; if(Math.abs(st[k]-q.s0)>=STAT_STEP-1e-9) L.mv.push([k,q.s0,st[k]]); if(!act) continue;
       const o=Object.assign({},now); o[k]-=act*STAT_STEP; const w=(x1-X(o))/act, sum=q.g+q.c+q.m+q.a, f=Math.abs(sum)>1e-6?clamp(act/(sum*DEV_PER),0,1.5)*DEV_PER*w:0, a=areaOf(k); by.g+=q.g*f; by.m+=q.m*f; by.a+=q.a*f; by[a]=(by[a]||0)+q.c*f; }
     L.mv.sort((a,b)=>Math.abs(b[2]-b[1])-Math.abs(a[2]-a[1])); L.x0=x0; L.x1=x1; const all=Object.values(by).reduce((a,v)=>a+v,0); by.g+=x1-x0-all; L.by=by; }   // (what's over in the rounding: his games')
-  const repWk=d=>d.phase==='summer'?0:d.phase==='winter'?MG_HALF:Math.min((d.md||0)+1,MG_MD);   // (the week as the top bar says it; 0: pre-season)
+  const repWk=d=>d.phase==='summer'?0:yrWeek(d);   // (the week as the top bar says it; 0: pre-season)
   function repOpen(d){ const R=d.rep=d.rep&&d.rep.m?d.rep:{s:d.season,wk:[],m:{},by:{},sby:{}}; if(R.s!==d.season||!R.wk.length){ R.s=d.season; R.sby={}; R.w0=Math.max(0,repWk(d)-DEV_EVERY); for(const id in R.m) delete R.m[id].t; for(const c of d.staff||[]) delete c.at; }
     if(!R.wk.length) R.wk=[R.w0]; R.by={}; R.cv={}; return R; }
   function repShare(d,p,f){ const x=o1For(d,p.id), L=coachesOf(d,f).slice(0,POST_MAX), W=L.map((c,i)=>CO_SHARE[i]+(x&&x.c===c&&!x.e.pk?0.5*(o1Mul(c)-1):0)), s=W.reduce((a,v)=>a+v,0); return L.map((c,i)=>[c.id,W[i]/s]); }
@@ -22915,7 +22943,7 @@
   // Everything the page says is for the NEXT GAME, his fitness as it will be that morning (condAt, day by day as the week is)
   const strapStats=(p,st)=>{ if(!p.strap) return st; const o=Object.assign({},st); for(const k of ['speed','acceleration']) if(o[k]!=null) o[k]*=STRAP_PACE; return o; };
   function gameIn(d){ const wd=d.wday||'mon', wk=[0,1,2,3,4]; if(!['league','playoffs','summer','winter'].includes(d.phase)) return {k:'',I:[]}; if(wd!=='mon') return {k:wd==='wed'?'WED':'SAT',I:[]};
-    if(d.phase==='league'&&planCup(d)) return {k:'WED',I:[0,1]}; if(d.phase==='league'||d.phase==='playoffs') return {k:'SAT',I:wk}; const n=d.phase==='winter'?1:Math.max(1,MG_WINDOW.summer-(d.day||1)+1); return {k:'SAT',far:n,I:Array.from({length:n},()=>[0,1,2,3,4,null,null]).flat().concat(wk)}; }
+    if(d.phase==='league'&&planCup(d)) return {k:'WED',I:[0,1]}; if(d.phase==='league'||d.phase==='playoffs') return {k:'SAT',I:wk}; const n=d.phase==='winter'?offLeft(d):sumLeft(d), away=Math.max(0,d.phase==='summer'?n-MG_WINDOW.summer:0); return {k:'SAT',far:n,I:Array.from({length:n},(_,i)=>i<away?Array(7).fill(null):[0,1,2,3,4,null,null]).flat().concat(wk)}; }
   const GAME_DAY={WED:'WEDNESDAY',SAT:'SATURDAY','':'NEXT GAME'}, physDay=d=>COND_DAY[lvOf(d,'physio')]||COND_DAY[0];
   function condAt(d,p,o){ o=o||{}; const r=condDay(d), K=planOf(d), I=o.I||gameIn(d).I; let c=clamp((o.c??condOf(p))+(o.g||0),COND_MIN,1); I.forEach((i,n)=>{ c=legDay(p,c,r,i==null?null:K[i],1,n<5&&(o.lw!=null?o.lw:p.lw===1)); }); return c; }
   const rstOn=(d,p)=>!!p.rst&&!inNine(d,p), rubMax=d=>{ const m=medAt(d,'mas'); return m?1+Math.round(medPow(m)/2.5):0; }, rubLeft=d=>Math.max(0,rubMax(d)-(d.rub&&d.rub.w===(d.weeks||0)?d.rub.n:0));
@@ -23121,9 +23149,12 @@
     p=(d.youth||[]).find(x=>x.id===pid); if(p) return {p,club:null,youth:true};
     return null; }
   function mgNews(d,txt){ d.news=d.news||[]; d.news.unshift({s:d.season,w:mgWhen(d),t:txt}); if(d.news.length>90) d.news.length=90; }
-  function mgWhen(d){ return d.phase==='summer'?'Pre-season':d.phase==='winter'?'Winter break':d.phase==='playoffs'?'Playoffs':d.phase==='review'?'Season end':'MD '+d.md; }
-  // the window: from pre-season to the end of the winter break (the league's first half in between)
-  function mgWindowOpen(d){ return d.phase==='summer'||d.phase==='winter'||(d.phase==='league'&&d.md<MG_HALF); }
+  function mgWhen(d){ return d.phase==='summer'?(holSum(d)?'Off-season':'Pre-season'):d.phase==='winter'?(inBreak(d)?'Winter break':'Week off'):d.phase==='playoffs'?'Playoffs':d.phase==='review'?'Season end':'MD '+d.md; }
+  // the window: from the off-season to the end of the winter break (the league's first half in between)
+  function mgWindowOpen(d){ return d.phase==='summer'||(d.phase==='winter'&&(d.md||0)<=MG_HALF)||(d.phase==='league'&&d.md<MG_HALF); }
+  // how much business there is in a week of it: most in pre-season and the winter break, a little in the others (v377: the
+  // summer's as much as it was in three weeks, spread over the off-season; a first season's all in its pre-season)
+  const bizSum=d=>holSum(d)?0.1:(d.season||1)>1?0.37:1, bizK=d=>d.phase==='summer'?1.5*bizSum(d):isDeadline(d)?2.5:inBreak(d)?0.5:0.15, bizP=(d,full,lg)=>d.phase==='summer'?full*bizSum(d):isDeadline(d)?full:lg;
 
   // ---- FITNESS (his condition, p.cond): how fresh a man is from one game to the next (1: fresh). A game costs him his
   // share of condCost -- more with poor Stamina, more past 30, a sub's part of a game less -- and every day after it he
@@ -23385,7 +23416,9 @@
   function mgAfterRound(d){
     mgStory(d);
     if(d.md>0&&d.md%4===0) mgPotm(d);   // (THE PLAYER OF THE MONTH: every four league weeks)
-    if(d.md===MG_HALF){ d.phase='winter'; d.day=1; mgNews(d,'The winter break: a week without a game, and the transfer window’s last.'); dealsExpire(d,true); }   // (v305: the sponsors' deals that end at it)
+    if(MG_OFF[d.md]){ d.phase='winter'; d.day=1;   // (v377: a week off, or the winter break)
+      if(d.md===MG_HALF){ mgNews(d,'The winter break: two weeks without a game, and the transfer window’s last.'); dealsExpire(d,true); }   // (v305: the sponsors' deals that end at it)
+      else mgNews(d,'A week off: no game this Saturday.'); }
     else if(d.md>=MG_MD) mgStartPlayoffs(d); }
 
   // ---- THE WEEK (see MG_WINDOW) ----
@@ -23393,27 +23426,35 @@
   // morning of your league or playoff game). d.wkN counts the season's weeks, d.weeks the career's.
   const MG_DAY={mon:'Monday',wed:'Wednesday',sat:'Saturday'};
   // a new week, its Monday. While the window's open the computer clubs do their business -- most of it in pre-season and
-  // the winter break, a little in the weeks between -- and bid for your men; a bid stands for two weeks
-  function mgWeekStart(d){ d.wday='mon'; d.wkN=(d.wkN||0)+1; d.weeks=(d.weeks||0)+1; ntPrune(d); ldgCur(d); d.bidMemo={}; let dev=null;   // (v151: THE WEEK'S MONEY from its Monday)
+  // the winter break, a little in the weeks between -- and bid for your men; a bid stands for two weeks. (v377) In the
+  // off-season the men are away: nobody trains, comes on, gets hurt or has anything to say, and their clocks stop (wkHold)
+  function mgWeekStart(d){ const hol=holSum(d), cnt=wkCounts(d); d.wday='mon'; d.wkN=(d.wkN||0)+1; d.weeks=(d.weeks||0)+1; if(cnt) d.tw=(d.tw||0)+1; ntPrune(d); ldgCur(d); d.bidMemo={}; let dev=null;   // (v151: THE WEEK'S MONEY from its Monday)
     planWeek(d); physWeek(d);                              // (v367: last week's training, day by day: the moods, the legs' risk, the fields it was spent on)
-    if(d.weeks%DEV_EVERY===0) dev=mgDevelop(d);   // (every third week: everyone's development)
-    injTraining(d);                           // (a week's training: a knock now and then)
-    listBite(d); laMoodWeek(d);                            // (v353: each man's mood as last week ended -- MOOD's last six weeks, NOW the seventh)
-    momWeekMen(d); morWeek(d); mgCaptains(d);                // (your men's moods, and the side's)
-    staffWeek(d); momWeek(d); d.fh=[nineCond(d)];   // (v367: the one on ones and the coaches; now and then something happens at training; the nine's legs from this Monday)
-    popWeek(d);                               // (POPULARITY: each man a fifth of the way to what the fans make of him)
-    { const a=flNow(d), h=[Math.round(fanGoal(d)),Math.round(presTarget(d)*10)/10]; fanWeek(d); flNote(d,'week',a,h); }   // (v281: THE FANS and the global presence, a little of the way to where they head; v323 on the record)
-    mgContractAsks(d);                        // (a man who's come on: a new deal)
+    if(hol) wkHold(d); else {
+      if(cnt&&d.tw%DEV_EVERY===0) dev=mgDevelop(d);   // (every third week: everyone's development; v377: of the weeks that count, d.tw)
+      injTraining(d);                         // (a week's training: a knock now and then)
+      listBite(d); laMoodWeek(d);                          // (v353: each man's mood as last week ended -- MOOD's last six weeks, NOW the seventh)
+      momWeekMen(d); morWeek(d); }                           // (your men's moods, and the side's)
+    mgCaptains(d);
+    if(!hol){ staffWeek(d); momWeek(d); }     // (v367: the one on ones and the coaches; now and then something happens at training)
+    d.fh=[nineCond(d)];                       // (the nine's legs from this Monday)
+    if(cnt){ popWeek(d);                      // (POPULARITY: each man a fifth of the way to what the fans make of him)
+      const a=flNow(d), h=[Math.round(fanGoal(d)),Math.round(presTarget(d)*10)/10]; fanWeek(d); flNote(d,'week',a,h); }   // (v281: THE FANS and the global presence, a little of the way to where they head; v323 on the record)
+    if(!hol) mgContractAsks(d);               // (a man who's come on: a new deal)
     mgBidReplies(d);                          // (the clubs answer your bids -- or the window's shut on them)
-    spOffers(d);                              // (sponsors: a call now and then about a free place)
+    spOffers(d,hol);                          // (sponsors: a call now and then about a free place)
     const bb=bbCheck(d); let dd=null;         // (a window's first Monday: a buyback clause used, or run out)
     if(mgWindowOpen(d)){ d.offers=(d.offers||[]).filter(o=>d.wkN-(o.wk||d.wkN)<2); const last=isDeadline(d);
-      const k=d.phase==='league'?0.15:last?2.5:1.5; mgAiTrades(d,k); mgAiBids(d,k,last?DD_BID:1);   // (DEADLINE DAY: more bids, and dearer)
+      const k=bizK(d); mgAiTrades(d,k); mgAiBids(d,k,last?DD_BID:1);   // (DEADLINE DAY: more bids, and dearer)
       if(last) dd=ddDay(d); }
-    const wind=wkWindfall(d), comm=wkCommunity(d), loans=wkLoans(d), bbo=wkBuyback(d);   // (THE WEEK'S EVENTS)
-    const shirts=shirtWeek(d);                // (the club shop's week: the shirts sold, put by; v354: in the bank on the month's last Monday)
+    const wind=cnt?wkWindfall(d):null, comm=cnt?wkCommunity(d):null, loans=wkLoans(d), bbo=wkBuyback(d);   // (THE WEEK'S EVENTS)
+    const shirts=shirtWeek(d,cnt);            // (the club shop's week: the shirts sold, put by; v354: in the bank on the month's last Monday)
     cvNote(d);                                // (v366: what the club's worth, on the record)
     pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts}); }     // (and it's all on your desk: THE MONDAY PAPERS)
+  // (v377) a week of the off-season: what's counted in weeks for a man of yours -- a deal he's waiting on, a promise about his
+  // future, the lad he's taken on, a target, a coach he won't work with -- waits for him to come back
+  function wkHold(d){ delete d.mom; for(const p of d.roster){ if(p.cAsk) p.cAsk.wk=(p.cAsk.wk||0)+1; if(p.ment) p.ment.until++; if(p.noc) p.noc.w++; if(p.tgt) p.tgt.w++; if(p.chal) p.chal.w++;
+      for(const k of ['cNot','fut','jolt']) if(p[k]!=null) p[k]++; } }
   // ===== THE MONDAY PAPERS (v103) =====================================================================================
   // Each Monday the week's papers are on your desk, a pile to go through (d.pile): how the dressing room is and how it's
   // moved since last week; what needs deciding -- a club's bid for one of yours, a club's answer to one of your bids, a
@@ -23431,26 +23472,26 @@
   const wordWeek=d=>d.wordWk==null||(d.weeks||0)-d.wordWk>=2;
   function wordDue(d,p){ const m=p.mor??MOR0, w=d.weeks||0; if(m>=WORD_UNDER) return false;
     const last=Math.max(p.wordWk??-99,p.talkWk??-99); return w-last>=WORD_GAP||(p.wordMor!=null&&m<=p.wordMor-1); }
-  function pileBuild(d,ev){ const L=[], add=(k,o)=>L.push(Object.assign({id:(d.pileSeq=(d.pileSeq||0)+1),k},o||{})), R=d.roster, lg=wkLog(d), was=d.pileMor||{}, out0=new Set(d.pileOut||[]);
+  function pileBuild(d,ev){ const L=[], add=(k,o)=>L.push(Object.assign({id:(d.pileSeq=(d.pileSeq||0)+1),k},o||{})), R=d.roster, lg=wkLog(d), was=d.pileMor||{}, out0=new Set(d.pileOut||[]), hol=holSum(d);   // (v377, hol: the men away -- only what's happened, and often no papers at all)
     // the dressing room: the side's mood, last Monday's and now; who's moved most; who wants out, and who's settled
     const mv=R.map(p=>[p.id,Math.round(((p.mor??MOR0)-(was[p.id]??(p.mor??MOR0)))*10)/10]);
-    add('mor',{tm0:d.pileTm??(d.tm??MOR0), tm1:d.tm??MOR0, up:mv.filter(x=>x[1]>=0.3).sort((a,b)=>b[1]-a[1]).slice(0,3), down:mv.filter(x=>x[1]<=-0.3).sort((a,b)=>a[1]-b[1]).slice(0,3),
+    if(!hol) add('mor',{tm0:d.pileTm??(d.tm??MOR0), tm1:d.tm??MOR0, up:mv.filter(x=>x[1]>=0.3).sort((a,b)=>b[1]-a[1]).slice(0,3), down:mv.filter(x=>x[1]<=-0.3).sort((a,b)=>a[1]-b[1]).slice(0,3),
       out:R.filter(p=>p.wantsOut&&!out0.has(p.id)).map(p=>p.id), settled:[...out0].filter(id=>{ const p=R.find(x=>x.id===id); return p&&!p.wantsOut; }),
       all:R.map(p=>[p.id,Math.round((p.mor??MOR0)*10)/10,(mv.find(x=>x[0]===p.id)||[0,0])[1]]).sort((a,b)=>b[1]-a[1])});   // (v105: every man, his mood and how it's moved)
     if(ev&&ev.dd) add('deadline',ev.dd);
     // to decide
     const down=new Set(laterLeft(d).map(x=>x.k+':'+(x.k==='offer'?x.oid:x.pid)));   // (v309: put down, it waits in Transfers)
     for(const o of d.offers||[]) if(R.some(p=>p.id===o.pid)&&!down.has('offer:'+o.id)) add('offer',{oid:o.id, fresh:(o.wk??-1)===d.wkN});
-    for(const B of d.bids||[]) if((B.st==='yes'||B.st==='more')&&!down.has('bid:'+B.pid)) add('bid',{pid:B.pid});
+    for(const B of d.bids||[]) if((B.st==='yes'||B.st==='more')&&!down.has('bid:'+B.pid)) add('bid',{pid:B.pid, fresh:B.aw===d.weeks});
     for(const o of d.spOff||[]) add('sponsor',{oid:o.id, fresh:o.at===d.weeks});
     if(ev&&ev.bbo) add('bboffer',ev.bbo);
     for(const x of (ev&&ev.bb)||[]) add(x.k,x);
     for(const x of (ev&&ev.loans)||[]) add(x.k,x);
     if(ev&&ev.comm) add('comm',ev.comm);
-    for(const p of R) if(p.cAsk) add('contract',{pid:p.id});
+    if(!hol) for(const p of R) if(p.cAsk) add('contract',{pid:p.id});
     { const E=pileEndingDue(d)?mgEnding(d):[]; if(E.length) add('ending',{pids:E.map(p=>p.id)}); }   // (v110: DEALS RUNNING OUT)
-    for(const p of R) if(p.wantsOut) add('out',{pid:p.id});
-    { const busy=new Set(L.filter(x=>x.pid!=null).map(x=>x.pid));   // (a word: the unhappiest who isn't asking for something already, now and then -- wordDue)
+    if(!hol) for(const p of R) if(p.wantsOut) add('out',{pid:p.id});
+    if(!hol){ const busy=new Set(L.filter(x=>x.pid!=null).map(x=>x.pid));   // (a word: the unhappiest who isn't asking for something already, now and then -- wordDue)
       for(const p of R.filter(p=>!busy.has(p.id)&&wordDue(d,p)).sort((a,b)=>(a.mor??MOR0)-(b.mor??MOR0)).slice(0,wordWeek(d)?1:0)){
         p.wordWk=d.weeks||0; p.wordMor=p.mor??MOR0; d.wordWk=d.weeks||0; add('word',{pid:p.id, why:mgWhy(d,p)}); } }
     // to read
@@ -23458,13 +23499,14 @@
     if(lg.potm) add('potm',lg.potm); if(lg.poty) add('poty',lg.poty); if(lg.gold) add('gold',lg.gold); if(ev&&ev.wind) add('windfall',ev.wind);
     for(const c of lg.cup) add('cup',c); for(const x of lg.loanback) add('loanback',x);
     for(const g of d.spGone||[]) add('spend',{name:g.name, place:g.k});
-    if(lg.hurt.length||lg.back.length||R.some(hurtNow)) add('phys',{hurt:lg.hurt.slice(), back:lg.back.slice()});
+    if(!hol&&(lg.hurt.length||lg.back.length||R.some(hurtNow))) add('phys',{hurt:lg.hurt.slice(), back:lg.back.slice()});
     if(ev&&ev.dev&&(ev.dev.up.length||ev.dev.down.length)) add('dev',ev.dev);
-    if(lvOf(d,'scouting')&&mgWindowOpen(d)&&lvOf(d,'market')){ const pids=pileScout(d); if(pids.length) add('scout',{pids}); }
-    { const g=mgNextGame(d); if(g&&g.opp!=null) add(isDerby(d,g.opp)?'derby':'next',{opp:g.opp, label:g.label, home:g.home}); }
-    if(ev&&ev.shirts&&ev.shirts.wk>0) add('shirts',ev.shirts);
-    { const W=(d.ledger||[]).filter(x=>x.week>(d.pileWeek??-1)); if(W.length) add('money',{inc:W.reduce((a,x)=>a+(x.income||0),0), wages:W.reduce((a,x)=>a+(x.wages||0),0), budget:Math.round(d.budget)}); }
+    if(!hol&&lvOf(d,'scouting')&&mgWindowOpen(d)&&lvOf(d,'market')){ const pids=pileScout(d); if(pids.length) add('scout',{pids}); }
+    if(!hol){ const g=mgNextGame(d); if(g&&g.opp!=null) add(isDerby(d,g.opp)?'derby':'next',{opp:g.opp, label:g.label, home:g.home}); }
+    if(!hol&&ev&&ev.shirts&&ev.shirts.wk>0) add('shirts',ev.shirts);
+    if(!hol){ const W=(d.ledger||[]).filter(x=>x.week>(d.pileWeek??-1)); if(W.length) add('money',{inc:W.reduce((a,x)=>a+(x.income||0),0), wages:W.reduce((a,x)=>a+(x.wages||0),0), budget:Math.round(d.budget)}); }
     L.sort((a,b)=>PILE_ORDER.indexOf(a.k)-PILE_ORDER.indexOf(b.k));
+    if(hol){ d.pile=L.length?{w:d.weeks||0, day:'mon', list:L, opened:false}:null; d.spGone=[]; d.wkLog={hurt:lg.hurt, back:lg.back}; wkLog(d); return; }   // (v377: the rest kept for pre-season's first)
     d.pile={w:d.weeks||0, day:'mon', list:L, opened:false}; d.pileTm0=d.pileTm??(d.tm??MOR0);
     d.pileTm=d.tm??MOR0; d.pileMor=Object.fromEntries(R.map(p=>[p.id,p.mor??MOR0])); d.pileOut=R.filter(p=>p.wantsOut).map(p=>p.id);
     d.pileWeek=d.ledger&&d.ledger[0]?d.ledger[0].week:(d.pileWeek??-1); d.spGone=[]; d.wkLog={}; wkLog(d); }
@@ -23579,7 +23621,7 @@
       if(was!=null) mgNews(d,'A new rivalry: '+mgNameOf(d,d.rival)+', the club down the road.'); } }
   const isDerby=(d,opp)=>opp!=null&&opp===d.rival;
   // THE CUPS' DRAWS, for the papers: the Wednesday a cup's round is played (league week g+2), and what winning it pays
-  function cupWeeks(d,key,r){ const L=[]; for(const g in CUP_CAL){ const c=cupDay(d,+g); if(c&&c[0]===key&&c[1]===r) L.push(+g+2); } return L; }   // (v376: two, for a tie over two games)
+  function cupWeeks(d,key,r){ const L=[]; for(const g in CUP_CAL){ const c=cupDay(d,+g); if(c&&c[0]===key&&c[1]===r) L.push(mdWeek(+g+2)); } return L; }   // (v376: two, for a tie over two games; v377: weeks of the year)
   // LOANS (in a window): a club takes one of your men to the end of the season and pays his wages -- he plays (and
   // develops) there and comes back when it's over; or lends you a man out of its nine for a share of his wage (the
   // better he is to them, the more: mgLoanShare). Offers come in the Monday papers both ways; LOAN HIM on another club's
@@ -23621,7 +23663,7 @@
   // a window Monday's loan calls, now and then: a club wants one of your fringe men (out of your nine, 24 or under or
   // not happy) and pays his wages; or offers one of theirs (out of their nine, a step up on your weakest in his part
   // of the side) for a share of his wage
-  function wkLoans(d){ if(!mgWindowOpen(d)||!lvOf(d,'market')) return []; const out=[], k=d.phase==='league'?0.12:0.3, xi=new Set(mgStarters(d));
+  function wkLoans(d){ if(!mgWindowOpen(d)||!lvOf(d,'market')) return []; const out=[], k=bizP(d,0.3,0.12), xi=new Set(mgStarters(d));
     if(Math.random()<k){ const fr=d.roster.filter((p,i)=>!xi.has(p)&&!p.loan&&(p.age<=24||(p.mor??MOR0)<5)&&!mgCanLose(d,i));
       const p=fr.length?mgPick(fr):null, cl=p?mgAiClubs(d).filter(c=>Math.abs(c.tier-mgLevelTier(p.ovr))<=1&&c.players.length<MG_MAX&&!c.euro):[];
       if(p&&cl.length) out.push({k:'loanout', pid:p.id, cid:mgPick(cl).id}); }
@@ -23631,13 +23673,13 @@
       if(C.length){ const [p,c]=mgPick(C); out.push({k:'loanin', pid:p.id, cid:c.id, share:mgLoanShare(d,p,c)}); } }
     return out; }
   // ===== DEADLINE DAY (v105) ==========================================================================================
-  // The winter break's Monday is the window's last day: it shuts when the week's done, until the summer. The clubs that
+  // The winter break's last Monday is the window's last day: it shuts when the week's done, until the summer. The clubs that
   // still need someone are desperate -- the bids for your men come thick and fast (two-thirds more than in a pre-season
   // week, a fifth over the usual fee: DD_BID) -- and three times in five a bigger club comes in late for one of your best
   // three at half as much again as he's worth, or more. The sellers cut their prices (DD_ASK: 15% under), and a bid you
   // make is answered there and then: there's no Monday left to wait for. The day's paper comes after the dressing room's.
   const DD_BID=1.2, DD_ASK=0.85;
-  const isDeadline=d=>d.phase==='winter';
+  const isDeadline=d=>inBreak(d)&&offLeft(d)===1;   // (v377: its last week's)
   function ddDay(d){ const out={n:(d.offers||[]).filter(o=>o.wk===d.wkN).length, big:null};
     if(lvOf(d,'market')&&Math.random()<0.6){ const top=d.roster.filter((p,i)=>!p.loan&&!mgNoSale(p)&&!mgCanLose(d,i)).sort((a,b)=>b.ovr-a.ovr).slice(0,3), p=top.length?mgPick(top):null;
       if(p){ const fee=mgRound(mgValue(d,p)*(1.5+Math.random()*0.3)), cl=mgAiClubs(d).filter(c=>c.tier>=Math.min(4,d.tier+1)&&c.budget>=fee&&c.players.length<MG_MAX&&!ntLeft(d,c.id,p.id));
@@ -23656,7 +23698,7 @@
   // league's level). If they never do, the clause runs out and he's all yours. p.bb: {cid, fee, until, ovr0}
   const BB_OFF=0.8, BB_X=2;
   function bbBig(d,c){ if(c.tier>d.tier) return true; if(c.tier!==4||d.tier!==4||!d.lg||!d.lg[4]) return false; return mgTable(d,4).findIndex(r=>r.id===c.id)<5; }
-  function wkBuyback(d){ if(!mgWindowOpen(d)||!lvOf(d,'market')||d.roster.length>=MG_MAX||Math.random()>(d.phase==='league'?0.06:0.2)) return null;
+  function wkBuyback(d){ if(!mgWindowOpen(d)||!lvOf(d,'market')||d.roster.length>=MG_MAX||Math.random()>bizP(d,0.2,0.06)) return null;
     const worst={}; for(const p of d.roster) worst[p.role]=Math.min(worst[p.role]??99,p.ovr); const C=[];
     for(const c of mgAiClubs(d)){ if(!bbBig(d,c)||c.players.length<=MG_MIN+1) continue; const e8=mgEight(c.players), lvl=MG_LEVEL[c.tier];
       for(const p of c.players){ if((p.age||25)>21||e8.includes(p)||p.loan||p.ovr<(worst[p.role]??0)-2||(p.pot||p.ovr)<p.ovr+5||mgWontCome(d,p)) continue;
@@ -23671,7 +23713,7 @@
     p.bb={cid:x.cid, fee:x.back, until:x.until, ovr0:p.ovr}; mgNews(d,c.name+' can have '+p.name+' back for '+money(x.back)+' to the end of season '+x.until+': a buyback clause.'); return null; }
   // a window's first Monday (the summer's, the winter break's): a club with a buyback clause on one of yours uses it if
   // he's come on, and the clauses that have run out lapse -> papers
-  function bbCheck(d){ const out=[]; if(!((d.phase==='summer'&&d.day===1)||d.phase==='winter')) return out;
+  function bbCheck(d){ const out=[]; if(!((d.phase==='summer'&&(d.wkN||0)<=1)||(inBreak(d)&&(d.day||1)===1))) return out;
     for(let i=d.roster.length-1;i>=0;i--){ const p=d.roster[i], b=p.bb; if(!b) continue; const c=d.world.clubs[b.cid];
       if(!c||b.until<d.season){ delete p.bb; out.push({k:'bbend', pid:p.id, club:c?c.name:'', fee:b.fee}); mgNews(d,'The buyback clause on '+p.name+' has run out: he’s all yours.'); continue; }
       if(p.loan||p.ovr<b.ovr0+4||p.ovr<MG_LEVEL[c.tier]-5||c.players.length>=MG_MAX||c.budget<b.fee||mgCanLose(d,i)) continue;
@@ -23911,27 +23953,36 @@
       if(due) mgMidweek(d,null); mgDays(d,3,[2,3,4]); d.wday='sat'; pileMatchday(d); return; }
     if(d.phase==='playoffs'){ if(!mgYourPlayoff(d)){ mgPlayoffsOut(d); return; } mgDays(d,5,[0,1,2,3,4]); d.wday='sat'; pileMatchday(d); return; }
     if(d.phase==='summer'||d.phase==='winter') mgNextWeek(d); }
-  // a week without a game (pre-season, the winter break): its seven days, then the next Monday -- after pre-season's
-  // last week the league's first, after the winter break the league again, the window shut
-  function mgNextWeek(d){ mgWearOff(d); mgDays(d,7,[0,1,2,3,4,null,null]);
-    if(d.phase==='summer'&&d.day<MG_WINDOW.summer) d.day++;
+  // a week without a game (the off-season, pre-season, a week off): its seven days, then the next Monday -- after
+  // pre-season's last week the league's first, after a break the league again, the window shut if it was the winter's
+  function mgNextWeek(d){ if(d.phase!=='winter'||wkCounts(d)) mgWearOff(d);   // (the three weeks off that came with v377 rest their legs, not a season's wear: that's a game left out, or the winter break)
+    mgDays(d,7,holSum(d)?null:[0,1,2,3,4,null,null]);
+    if(d.phase==='summer'&&(d.day||1)<MG_OUT){ d.day=(d.day||1)+1; if(d.day===MG_OUT-MG_WINDOW.summer+1) mgNews(d,'Pre-season starts: the men are back from their holidays.'); }
+    else if(d.phase==='winter'&&offLeft(d)>1) d.day=(d.day||1)+1;
+    else if(d.phase==='winter'&&!inBreak(d)){ d.phase='league'; d.day=0; mgTopUpYours(d); }
     else if(d.phase==='summer'){ d.phase='league'; d.day=0; mgTopUpYours(d); mgNews(d,'Pre-season is over: the season starts on Saturday.'); }
     else if(d.phase==='winter'){ d.phase='league'; d.day=0; d.offers=[]; mgTopUpYours(d); mgForgetBids(d); mgNews(d,'The winter break is over, and the transfer window has shut until the summer.'); }
     mgWeekStart(d); }
+  // (v377) THE OFF-SEASON RUNS ON, a week after another, till there's something new for you -- a bid for one of yours, an
+  // answer to one of your bids, a man on offer, a deal that's off -- or pre-season starts. -> what stopped it
+  const RUN_STOP=new Set(['offer','bid','bboffer','loanout','loanin','loanback','bbback','bbend','bidoff']);
+  function mgRunOn(d){ let x=null, n=0; do{ mgNextWeek(d); x=(d.pile&&d.pile.list||[]).find(y=>RUN_STOP.has(y.k)&&y.fresh!==false)||null; }while(!x&&holSum(d)&&++n<MG_OUT); return x; }
+  function runSay(d,x){ const f=x&&x.pid!=null?mgFind(d,x.pid):null, o=x&&x.k==='offer'?(d.offers||[]).find(y=>y.id===x.oid):null, p=o?d.roster.find(q=>q.id===o.pid):f&&f.p, nm=p?p.name:'';
+    return 'Week '+yrWeek(d)+': '+(x.k==='offer'?'a bid for '+(nm||'one of your men'):x.k==='bid'?'an answer to your bid'+(nm?' for '+nm:''):x.k==='bboffer'||x.k==='loanin'?(nm||'a man')+' is on offer':x.k==='loanout'?'a club wants '+(nm||'one of your men')+' on loan':'something in the papers')+'.'; }
   // after your game: a Wednesday's, on to Saturday morning; a Saturday's, to next Monday (unless the season's over)
   function mgAfterGame(d,g){ d.shp=0; physAfter(d); if(g.kind==='cup'){ (d.pw=d.pw||[]).push('game'); mgDays(d,3,[null,3,4]); d.wday='sat'; pileMatchday(d); return; }
     if(d.phase!=='review'){ mgDays(d,2); mgWeekStart(d); } }
-  // which week it is, and its day: 'Week 5 of 26 · Saturday', 'Pre-season · week 2 of 3 · Monday'...
+  // which week of the year it is, and its day: 'Week 5 of 52 · Saturday', 'Pre-season · week 50 of 52 · Monday'...
+  const yrName=d=>d.phase==='summer'?(holSum(d)?'Off-season':'Pre-season'):d.phase==='winter'?(inBreak(d)?'Winter break':'Week off'):d.phase==='playoffs'?'Playoffs':'', yrOf=d=>yrWeek(d)+' of '+MG_YEAR;
   function mgPhaseLabel(d){ const day=MG_DAY[d.wday||'mon'];
-    return d.phase==='summer'?'Pre-season · week '+d.day+' of '+MG_WINDOW.summer+' · '+day : d.phase==='winter'?'Winter break · '+day
-      : d.phase==='league'?'Week '+Math.min(d.md+1,MG_MD)+' of '+MG_MD+' · '+day : d.phase==='playoffs'?'Playoffs · '+day:'Season over'; }
-  // the week, short: 'Week 5 · Mon', 'Pre-season 2/3'...
+    return d.phase==='review'?'Season over':(yrName(d)?yrName(d)+' · week ':'Week ')+yrOf(d)+' · '+day; }
+  // the week, short: 'Week 5 · Mon', 'Pre-season 50/52'...
   function mgWeekShort(d){ const dy=MG_DAY[d.wday||'mon'].slice(0,3);
-    return d.phase==='summer'?'Pre-season '+d.day+'/'+MG_WINDOW.summer:d.phase==='winter'?'Winter break':d.phase==='league'?'Week '+Math.min(d.md+1,MG_MD)+' · '+dy:d.phase==='playoffs'?'Playoffs · '+dy:'Season over'; }
+    return d.phase==='review'?'Season over':d.phase==='league'?'Week '+yrWeek(d)+' · '+dy:d.phase==='playoffs'?'Playoffs · '+dy:yrName(d)+' '+yrWeek(d)+'/'+MG_YEAR; }
   // the Monday button's word
-  function mgForwardWord(d){ return d.phase==='summer'?(d.day<MG_WINDOW.summer?'NEXT WEEK':'START THE SEASON'):d.phase==='winter'?'BACK TO THE LEAGUE':'FORWARD TO MATCHDAY'; }
+  function mgForwardWord(d){ return d.phase==='summer'?(holSum(d)?'ON TO PRE-SEASON':sumLeft(d)>1?'NEXT WEEK':'START THE SEASON'):d.phase==='winter'?(offLeft(d)>1?'NEXT WEEK':'BACK TO THE LEAGUE'):'FORWARD TO MATCHDAY'; }
   // how many weeks the window has left, this one counted
-  function mgWindowWeeks(d){ return d.phase==='summer'?MG_WINDOW.summer-d.day+1+MG_HALF+MG_WINDOW.winter:d.phase==='league'?MG_HALF-d.md+MG_WINDOW.winter:d.phase==='winter'?1:0; }
+  function mgWindowWeeks(d){ if(!mgWindowOpen(d)) return 0; const md=d.phase==='summer'?0:d.md||0; return (d.phase==='summer'?sumLeft(d):offLeft(d))+MG_HALF-md+offWks(md,MG_HALF); }
 
   // THE FIRST SEASON'S TWO ARRIVALS. After the 2nd game, a veteran of the top flight comes home to finish his career --
   // rated in the 70s, 33 to 35, his position (never in goal) and style anyone's guess -- on under a third of his wage,
@@ -24319,7 +24370,7 @@
         if(x.up.length||x.down.length) L.push(plF(x.up.slice(0,6).map(chip).concat(x.down.slice(0,3).map(chip))));
         if(x.up.length>6) L.push('<span class="dim">…and '+(x.up.length-6)+' more coming on.</span>');
         if(!x.up.length&&!x.down.length) L.push('<span class="dim">Nobody’s moved a point.</span>');
-        next(); return ['Three weeks on: who’s coming on',L,B]; }
+        next(); return ['The coaches’ report: who’s coming on',L,B]; }
       case 'perk': { const nm=mgEsc(PERKS[x.pk].n), o=o1For(d,P.id), n=x.n||1; L.push(plF([['COACH',mgEsc(x.cn)],[n>1?'TRIES':'TRY',String(n)]]));   // (v367, ONE ON ONE; v368: half a season, and why it didn't take is never said)
         L.push(x.ok?perkLine(x.pk):'Half a season, and it hasn’t stuck.'); if(!x.ok&&o&&o1Again(o)===x.pk) B.push(['TRY AGAIN','pkagain']);
         next(); return [mgEsc(P.name)+(x.ok?' has learned '+nm:': '+nm+' didn’t take'),L,B]; }
@@ -24400,7 +24451,7 @@
     m.classList.remove('on'); if(!d) return;
     const w=b.dataset.pw; if(w==='read') pileShow(d,true);
     else if(w==='sel'){ curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); }   // (v310: BEFORE KICK-OFF, back to change them)
-    else if(w==='play'||w==='sim') mgAct(w,{sure:'1'}); else mgAct('forward',{sure:'1'}); });
+    else if(w==='play'||w==='sim') mgAct(w,{sure:'1'}); else mgAct(m.dataset.act==='week'?'week':'forward',{sure:'1'}); });
   document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||(!d.pile&&MGUI.trayX==null)) return;
     const a=b.dataset.pile; let err=null;
     if(a==='close'&&MGUI.trayX!=null){ trayShut(); return; }   // (v309: a put-down paper, back to Transfers)
@@ -24788,11 +24839,11 @@
   // its intake, new fixtures, and the summer window opens
   // the window's shut: what the clubs heard of bids for their men is forgotten (see mgAsk)
   function mgForgetBids(d){ for(const c of Object.values(d.world.clubs)) for(const p of c.players) delete p.mk; for(const p of d.world.free) delete p.mk; }
-  function mgNewSeason(d){ const R=d.review; if(!R) return;
+  function mgNewSeason(d){ const R=d.review; if(!R) return; const pk=poWks(d);   // (v377: the playoff weeks you had come off the off-season's)
     const nd={1:[],2:[],3:[],4:[]};
     for(const t of [1,2,3,4]){ const mv=R.moves[t]; for(const id of mv.table){ const nt=mv.up.includes(id)?t+1:mv.down.includes(id)?t-1:t; nd[nt].push(id); const c=d.world.clubs[id]; if(c) c.tier=nt; } }
     d.div=nd; d.tier=d.world.clubs[d.clubId].tier;
-    d.season++; d.md=0; d.phase='summer'; d.day=1; d.wkN=0; d.crowd={n:0,sum:0}; d.po=null; d.poRound=0; d.offers=[]; d.bidMemo={}; d.bids=[]; mgForgetBids(d); knAge(d); d.review=null;
+    d.season++; d.md=0; d.phase='summer'; d.day=1+pk; d.wkN=0; d.crowd={n:0,sum:0}; d.po=null; d.poRound=0; d.offers=[]; d.bidMemo={}; d.bids=[]; mgForgetBids(d); knAge(d); d.review=null;
     dealsExpire(d);   // (the ground stays as you built it; v350: no partners' money to set -- see FIN_TIER)
     d.presH=Math.round((d.presH||0)*0.8*100)/100; d.topYrs=d.tier===4?(d.topYrs||0)+1:0; d.clKo=0;   // (v281: the honours' presence a fifth fades; seasons in a row in the Premier Division; before, the fans went 30% of the way to the new league's usual)
     for(const c of mgAiClubs(d)){ c.budget=mgRound(Math.min(c.budget,MG_AI_BUDGET[c.tier]*1.5)+MG_AI_BUDGET[c.tier]*(0.4+Math.random()*0.4)); mgRefill(d,c); }   // (they pay no wages: what they hoard is capped)
@@ -24802,7 +24853,7 @@
     if(lvOf(d,'academy')) mgYouthIntake(d); mgTopUpYours(d); mgNewFixtures(d); mgFreshen(d); mgCupsStart(d); d.top=Math.max(d.top||1,d.tier);
     for(const p of d.roster) p.s0=p.ovr;   // (where each man starts the season: the review says how far he came)
     tmAdd(d,(R.up?1.5:R.down?-1.5:0)+Object.values(R.cupWin||{}).filter(id=>id===d.clubId).length*0.5);   // (v291: by its headroom)
-    mgNews(d,'Season '+d.season+': '+d.clubName+' are in '+lgThe(d.tier)+'. '+MG_WINDOW.summer+' weeks of pre-season; the transfer window is open to the end of the winter break.');
+    mgNews(d,'Season '+d.season+': '+d.clubName+' are in '+lgThe(d.tier)+'. The men are on holiday till pre-season, in week '+(MG_YEAR-MG_WINDOW.summer+1)+'; the transfer window is open to the end of the winter break.');
     mgRivalPick(d); d.potm={s:d.season, snap:{}};   // (a rival in the league you're in; the month's players afresh)
     mgWeekStart(d); }
 
@@ -24930,7 +24981,7 @@
         B.st='gone'; } }
     d.bids=L.filter(B=>B.st!=='gone'); }
   // a bid they've weighed up: yes; or another club's in for him and has bid more (match it); or they want more
-  function mgBidAnswer(d,B,p,c){ const ask=mgAsk(d,p,c), r=B.fee/ask, lt=mgLevelTier(p.ovr);
+  function mgBidAnswer(d,B,p,c){ B.aw=d.weeks||0; const ask=mgAsk(d,p,c), r=B.fee/ask, lt=mgLevelTier(p.ovr);
     const lure=clamp(0.12+(p.age<=23?0.2:0)+0.12*Math.max(0,lt-c.tier)+(r>=1?0.08:0),0,0.6);
     const rf=mgRound(ask*(0.98+Math.random()*0.3)), rv=Math.random()<lure?mgPick(mgAiClubs(d).filter(x=>x!==c&&Math.abs(x.tier-lt)<=1&&x.budget>=rf&&x.players.length<MG_MAX)):null;
     if(rv){ mgBidSeen(p,rf,ask);
@@ -25150,7 +25201,7 @@
   // DEALS RUNNING OUT (v110): your men whose deals end with this season, not let go -- a paper of them at the winter
   // break, in the league's last four weeks and through the playoffs: RENEW (what he asks), LET GO, or talk terms
   const mgEnding=d=>d.roster.filter(p=>(p.until||0)<=d.season&&!p.loan&&p.cGo!==d.season);
-  const pileEndingDue=d=>(d.phase==='summer'&&(d.wkN||0)<=1)||d.phase==='winter'||(d.phase==='league'&&d.md>=MG_MD-4)||d.phase==='playoffs';   // (v153: and the season's first Monday -- a deal into its last season, said at its start)
+  const pileEndingDue=d=>(d.phase==='summer'&&sumLeft(d)===MG_WINDOW.summer)||(inBreak(d)&&(d.day||1)===1)||(d.phase==='league'&&d.md>=MG_MD-4)||d.phase==='playoffs';   // (v153: and the season's first Monday -- a deal into its last season, said at its start)
   function mgLetGo(d,p){ p.cGo=d.season; mgNews(d,p.name+' will leave when his deal ends.'); }
 
   // ---- scouting: what you know of a man at another club (d.kn, 0 to 3) ----
@@ -25205,7 +25256,7 @@
     function mgAiBids(d,k,prem){ if(!mgWindowOpen(d)||!lvOf(d,'market')) return; d.offers=d.offers||[]; d.offerSeq=d.offerSeq||0; k=k??1; prem=prem||1;   // (prem: DEADLINE DAY's)
     const clubs=mgAiClubs(d);
     for(const p of d.roster){ if(p.loan||mgNoSale(p)) continue; const ask=(d.listed&&d.listed[p.id]?(lnpOf(d,p)?mgValue(d,p):d.listed[p.id]):0)||(p.wantsOut?mgValue(d,p):0), lt=mgLevelTier(p.ovr);   // (v360: listed with no price, what he's worth)   // (one who wants out: as if he were listed; one on loan isn't yours to sell; v149: the hometown hero never is -- HOME TO STAY; v358: nor one signed on a free)
-      const star=!ask&&p.ovr>=MG_LEVEL[d.tier]+3, wid=d.season*2+(d.phase==='winter'||(d.phase==='league'&&d.md>=MG_HALF)?1:0);
+      const star=!ask&&p.ovr>=MG_LEVEL[d.tier]+3, wid=d.season*2+(d.phase!=='summer'&&(d.md||0)>=MG_HALF?1:0);
       const b=mgBargain(d,p,ask);   // (v319: how far under his value you've listed him)
       if(Math.random()>(ask?0.5+BARGAIN_P*b:(star?0.12:0.02))*k){   // (v156: 0.12 for a man three over his league's level -- it was 0.08: a star at a small club drew nothing)
         if(star&&p.watch!==wid&&Math.random()<0.12*k){ const W=clubs.filter(c=>c.tier>d.tier||(c.tier===d.tier&&c.budget>mgValue(d,p))); if(W.length){ p.watch=wid; mgNews(d,mgPick(W).name+' have been watching '+p.name+'.'); } }   // (v156: and watched, once a window -- interest you can see)
@@ -25332,7 +25383,7 @@
   const fanBump=(d,pct)=>fansTo(d,fansOf(d)*(1+pct/100));            // (an honour, promotion, a star signed: a share more at once)
   // (v323) THE FANS' RECORD, for the Clubhouse's Fans, Global presence and Loyalty tabs: d.fl.p a point each time any of
   // the three moves -- [week (the career's, a game day a fraction on), season, fans, loyalty, presence] -- and d.fl.e what
-  // moved them, a row each: {t, s, w (the season's week), x (what: 'week' for the Monday drift), v:[fans, loyalty,
+  // moved them, a row each: {t, s, w (the week of the year; to v376 the season's), x (what: 'week' for the Monday drift), v:[fans, loyalty,
   // presence] by how much, h (the drift's: where the fans and the presence head)}. Five seasons kept, 400 rows at most.
   // A save from before v323 starts its record the week it's loaded
   const flT=d=>Math.round(((d.weeks||0)+({wed:0.4,sat:0.7}[d.wday]||0))*10)/10;
@@ -25342,7 +25393,7 @@
     if(last&&last[0]===row[0]&&last[1]===row[1]) L.p[L.p.length-1]=row; else L.p.push(row);
     const s0=(d.season||1)-4; while(L.p.length&&L.p[0][1]<s0) L.p.shift(); while(L.e.length&&L.e[0].s<s0) L.e.shift(); if(L.e.length>400) L.e.splice(0,L.e.length-400); }
   function flNote(d,x,a,h){ const b=flNow(d), v=[Math.round(b[0]-a[0]),Math.round((b[1]-a[1])*10)/10,Math.round((b[2]-a[2])*10)/10];
-    if(v.some(n=>n)){ const e={t:flT(d),s:d.season||1,w:d.wkN||0,x,v}; if(h) e.h=h; flLog(d).e.push(e); }
+    if(v.some(n=>n)){ const e={t:flT(d),s:d.season||1,w:yrWeek(d),x,v}; if(h) e.h=h; flLog(d).e.push(e); }
     flPoint(d); }
   const flAround=(d,x,f)=>{ const a=flNow(d), r=f(); flNote(d,x,a); return r; };
   // (loyalty points; v296: a gain by loyGain -- what it came to, back)
@@ -25490,8 +25541,8 @@
   // -> for the papers that Monday: what came in, and the best sellers' shares (null the other weeks). (v170-v353: each
   // Monday, a week's)
   const SHIRT_MONTH=4, shirtPayIn=d=>{ const r=(d.weeks||0)%SHIRT_MONTH; return r?SHIRT_MONTH-r:SHIRT_MONTH; };   // (the weeks till the next payday, counting this one's after it)
-  function shirtWeek(d){ const s=shirtSales(d); if(!(d.roster||[]).length) return null; d.shirtAcc=(d.shirtAcc||0)+s.wk;
-    if((d.weeks||0)%SHIRT_MONTH) return null;
+  function shirtWeek(d,on){ const s=shirtSales(d); if(!(d.roster||[]).length) return null; if(on!==false) d.shirtAcc=(d.shirtAcc||0)+s.wk;   // (v377, on: a week that counts -- the shop's shut in the off-season)
+    if((d.weeks||0)%SHIRT_MONTH||!(d.shirtAcc>0)) return null;
     const mo=Math.round(d.shirtAcc); d.shirtAcc=0; d.budget=(d.budget||0)+mo; d.inRed=d.budget<0; ledg(d,'shirts',mo);
     const W=d.roster.map(p=>[p.id,Math.pow(popOf(d,p),2)]).sort((a,b)=>b[1]-a[1]), sum=W.reduce((a,x)=>a+x[1],0)||1;
     d.shirtSeason=(d.shirtSeason&&d.shirtSeason.s===d.season?d.shirtSeason:{s:d.season,n:0}); d.shirtSeason.n+=mo;
@@ -25678,13 +25729,13 @@
   // were the card's own, and on a phone held sideways three weeks of them ran 300 px past the foot of the screen, BACK
   // with them: the card couldn't be left. And a tap anywhere outside the card closes it, as BACK does.)
   function ldgShow(d){ const W=ldgCur(d), f=computeFinance(d), card=document.querySelector('#ldgModal .ldgCard'), pre=d.phase==='summer'||d.phase==='winter';
-    let h='<div class="pauseTitle">THE WEEK’S MONEY</div><div class="pScroll ldgMid" data-pages="ldg"><div class="ldgSect">THIS WEEK SO FAR · WEEK '+(d.weeks||0)+'</div>'+ldgRows(W,Math.round(d.budget));
+    let h='<div class="pauseTitle">THE WEEK’S MONEY</div><div class="pScroll ldgMid" data-pages="ldg"><div class="ldgSect">THIS WEEK SO FAR · WEEK '+yrWeek(d)+'</div>'+ldgRows(W,Math.round(d.budget));
     if(d.wlPrev) h+='<div class="ldgSect">LAST WEEK</div>'+ldgRows(d.wlPrev,d.wlPrev.b1);
     const GS=gateSoFar(d), net=weekNetNow(d,f), row=(l,v)=>'<div class="ldgRow"><span>'+l+'</span><b>'+(v>=0?'+':'')+money(v)+'</b></div>';   // (v186: the gate as it's gone, not as it's guessed)
     h+='<div class="ldgSect">A LEAGUE WEEK, AS IT’S GONE</div>'+row('The TV',f.broadcastWk)+(f.commercialWk?row('Sponsors',f.commercialWk):'')+row('Shirt sales (a week’s, paid monthly)',f.shirtWk)
       +(GS.half!=null?row('The gate (last home '+money(GS.home)+', last away '+money(GS.away)+', half each)',GS.half):'<div class="ldgRow"><span>The gate</span><b>not known yet</b></div>')
       +row('Wages',-f.wageWk)+'<div class="ldgRow tot"><span>Net'+(GS.half!=null?'':', before the gate')+'</span><b>'+(net>=0?'+':'')+money(net)+'</b></div>'
-      +(pre?'<div class="ldgNote">Pre-season: no games, so no gate, TV or wages till the league starts -- only the shirts come in, paid each month.</div>':'')
+      +(pre?'<div class="ldgNote">'+(holSum(d)?'The off-season: nothing comes in and no wages go out till pre-season.':d.phase==='winter'?'No game this week, so no gate, TV or wages: only the shirts come in, paid each month.':'Pre-season: no games, so no gate, TV or wages till the league starts. Only the shirts come in, paid each month.')+'</div>':'')
       +'</div><div class="cfBtns"><button class="pauseBtn" data-ldg="close">◀ BACK</button></div>';
     fitForget('ldg'); card.innerHTML=h; document.getElementById('ldgModal').classList.add('on'); }   // (each time from its first page)
   document.getElementById('ldgModal').addEventListener('click',e=>{ if(e.target===e.currentTarget||e.target.closest('[data-ldg="close"]')) document.getElementById('ldgModal').classList.remove('on'); });
@@ -25984,7 +26035,7 @@
   const SP_LEN=[[0.5,1.5],[0.5,2],[1,3],[1.5,3.5],[2,4]], SP_LEN_MIN=0.5, SP_LEN_MAX=4, SP_LEN_K=0.05, SP_BREAK=0.4, SP_RIVAL=[0.02,0.02,0.15];   // (SP_RIVAL: a week's chance, the first week, more a week, at most)
   const spLenF=y=>1-SP_LEN_K*(y-1);
   // where the club is in its seasons now: 0 the first pre-season, 0.5 its winter break, 1 its end
-  function spNowT(d){ const s=(d.season||1)-1; return d.phase==='summer'?s:d.phase==='winter'?s+0.5:d.phase==='league'?s+clamp((d.md||0)/MG_MD,0,1):s+1; }
+  function spNowT(d){ const s=(d.season||1)-1; return d.phase==='summer'?s:d.phase==='winter'||d.phase==='league'?s+clamp((d.md||0)/MG_MD,0,1):s+1; }
   const spUntil=(d,yrs)=>Math.ceil((spNowT(d)+yrs)*2-1e-9)/2;
   const spEndShort=u=>u%1?'MID-S'+Math.ceil(u):'S'+u;
   const spEndLong=u=>u%1?'the winter break of season '+Math.ceil(u):'the end of season '+u;
@@ -26135,8 +26186,8 @@
   // at most in a week, and no second offer for a place that has one waiting (the boards: one for each free board, two
   // at most). A place that's taken (v305) gets a rival's call far less often (SP_RIVAL: the longer since the last, the
   // likelier), one a week at most. Offers older than two weeks, or for a place that's gone, are off. -> the new ones
-  function spOffers(d){ const S=stadOf(d), made=[]; let rival=0;
-    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<2&&spAvail(d,o.k));
+  function spOffers(d,hol){ const S=stadOf(d), made=[]; let rival=0;
+    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<2&&spAvail(d,o.k)); if(hol) return made;   // (v377: nobody calls in the off-season; they do from pre-season)
     const taken=new Set([...S.ads.map(a=>a.sp.short),...Object.values(S.deals).map(x=>x.sp.short),...d.spOff.map(o=>o.sp.short)]);
     for(const k of SP_KINDS){ if(made.length>=2||!spAvail(d,k)) continue; const free=spOpen(d,k);
       if(!free&&rival) continue;
@@ -27222,7 +27273,7 @@
         for(const o of off){ const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
           h+='<div class="spDeal fitWhole"><div class="spRow">'+spChip(o.sp)+'<span class="v">'+mgEsc(o.sp.name)+' <span class="sub">'+mgEsc(SP_PLACE[o.k])+(o.ground?' · “'+mgEsc(o.ground)+'”':'')+'</span></span><span class="amt">'+spAmtTxt(o)+' · '+spEndShort(u)+'</span>'
           +'<button class="stadBtn" data-stad="spsign" data-id="'+o.id+'">SIGN</button><button class="stadBtn" data-stad="spno" data-id="'+o.id+'">NO</button></div>'
-          +'<div class="spBonus spLen" data-xpl="'+xq('How long the deal runs: half a season to four, to the winter break or the season’s end after it. A longer deal pays a little less a week, a shorter one a little more. Ending it early costs '+Math.round(SP_BREAK*100)+'% of its fee for every league week it has left.')+'">LENGTH <button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="-1"'+(o.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(o.yrs)+'</b><button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="1"'+(o.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button><span>TO '+spEndLong(u).toUpperCase()+'</span></div>'
+          +'<div class="spBonus spLen" data-xpl="'+xq('How long the deal runs: half a season to four, to the winter break or the season’s end after it. A longer deal pays a little less a week, a shorter one a little more. Ending it early costs '+Math.round(SP_BREAK*100)+'% of its fee for every league game it has left.')+'">LENGTH <button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="-1"'+(o.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(o.yrs)+'</b><button class="spStep" data-stad="splen" data-id="'+o.id+'" data-dir="1"'+(o.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button><span>TO '+spEndLong(u).toUpperCase()+'</span></div>'
           +(r?'<div class="spBonus spRep">REPLACES '+mgEsc(r.x.sp.name.toUpperCase())+(o.k==='board'?'’S BOARD':'')+' · '+money(spBreak(d,r.x)).toUpperCase()+' TO END THEIR DEAL</div>':'')
           +(o.t?'<div class="spBonus spTerms r'+SP_TERMS[o.t.k].risk+'">'+spTermsTxt(d,o,true)+'</div>':'')+(o.m?'<div class="spBonus">BONUS · '+dealMetTxt(o.m)+'</div>':'')+'</div>'; }
         h+='</div><div class="plFade end"><b class="plMore"></b></div>';
@@ -27440,7 +27491,7 @@
     return {L, from:to-L.reduce((a,l)=>a+l.v,0), to}; }
   // the weeks before on the bars: the last five budgets as each week (or cup game) closed, and what this one's called
   function amHist(d,M,from){ const X=d.ledger||[], now=X[0]||{}, md=Math.min(d.md||0,MG_MD), po=/^Playoff/.test(M.label||'')?/final$/.test(M.label)&&!/semi/.test(M.label)?2:1:0;
-    const lab=e=>{ if(e.cup) return 'CUP'; if(e.season!==now.season) return 'S'+e.season; const k=(now.week||0)-(e.week||0); if(po) return k<po?'PO':'WK '+(MG_MD-(k-po)); return 'WK '+(md-k); };
+    const lab=e=>{ if(e.cup) return 'CUP'; if(e.season!==now.season) return 'S'+e.season; const k=(now.week||0)-(e.week||0); if(po) return k<po?'PO':'WK '+mdWeek(MG_MD-(k-po)); return 'WK '+mdWeek(md-k); };
     const P=X.slice(1,6).reverse().map(e=>[e.budget||0,lab(e)]); return {H:P.length?P:[[from,'BEFORE']], now:X.length?lab(now):'NOW'}; }
   let AFT=null;   // (the page as it plays)
   function moneyShow(d){ const M=MGUI.money, el=document.getElementById('moneyModal'); if(!M||!el) return;
@@ -27578,7 +27629,7 @@
   // won't. LOAD GAME says which (the slots brought up to date, or that one couldn't be)
   function mgOldShape(d){ const P=['summer','league','winter','playoffs','review'];
     if(!P.includes(d.phase)){ d.md=clamp(d.md||0,0,MG_MD-1); d.phase=d.md>0?'league':'summer'; }   // (a season's part from before the week: where it was)
-    if(d.phase==='summer'&&!(d.day>=1)) d.day=1; d.md=d.md||0; d.season=d.season||1; d.tier=d.tier||1; }
+    if(d.phase==='summer'&&!(d.day>=1)) d.day=d.y52?MG_OUT-MG_WINDOW.summer+1:1; d.md=d.md||0; d.season=d.season||1; d.tier=d.tier||1; }
   function mgCheck(d){ if(!Array.isArray(d.roster)||!d.roster.length||!d.world||!d.world.clubs||!d.lg||!d.lg[d.tier]||!d.manager) throw new Error('not a career');
     ensureLineup(d); mgStarters(d); mgNextGame(d); computeFinance(d); mgTable(d,d.tier); if(!(mgPos(d)>0)) throw new Error('not in its league'); return true; }
   function mgSweepOld(){ let gone=0; const moved=[];
@@ -27844,7 +27895,7 @@
   const kMoney=v=>{ v=Math.round(v||0); return (v<0?'−':'')+kPrice(Math.abs(v)); };
   const CL_IC={club:'clubhouse',train:'training',stadium:'stadium',physio:'physio',scouting:'scouting',academy:'academy'};
   function mgClubTab(d){ const pos=mgPos(d), M=d.manager, R=d.rec||{};
-    const f=computeFinance(d), pre=d.phase==='summer'||d.phase==='winter', nv=pre?shirtSales(d).wk:weekNetNow(d,f), tm=d.tm??MOR0, fans=fansOf(d), fd=d.loyD||0, b=Math.round(d.budget||0);
+    const f=computeFinance(d), hol=holSum(d), pre=d.phase==='summer'||d.phase==='winter', nv=hol?0:pre?shirtSales(d).wk:weekNetNow(d,f), tm=d.tm??MOR0, fans=fansOf(d), fd=d.loyD||0, b=Math.round(d.budget||0);
     const kv=(ic,l,v,x,col,cls,go)=>'<div class="clKv'+(cls?' '+cls:'')+(go?' clGoT" data-mg="cltab" data-t="'+go+'"'+tipAt(x,l.toUpperCase()):'" data-xpl="'+xq(x)+'"')+'><i class="hic" data-ic="'+ic+'"></i><span class="clLbl">'+l+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+(go?'<i class="clGoA">›</i>':'')+'</b></div>';   // (v323 go: a tap opens that tab, its words a hold)
     const H=M.history, seasons=H.length+(d.phase==='review'?0:1);
     const now='<div class="tplBox clBox"><div class="tplWell">THE CLUB NOW</div>'
@@ -27852,7 +27903,7 @@
       +kv('fans','Fans',fansShort(fans)+(fd?'<i class="trend '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+'</i>':''),'Fans: '+Math.round(fans).toLocaleString()+', '+Math.round(fansNear(d)).toLocaleString()+' of them near the ground. Loyalty '+loyTxt(loyOf(d))+(fd?' ('+(fd>0?'+':'')+fd+' after your last game)':'')+'; global presence '+presTxt(presOf(d))+'. The Stadium’s Ticket has all three; tap for how they’ve moved.','','','Fans')
       +kv('loyalty','Loyalty',loyTxt(loyOf(d)),'Loyalty: '+loyTxt(loyOf(d))+' of 100 (35 is normal; above it is hard won): how many of the fans near the ground would ever come, what they’ll pay and put up with, and the shirts they buy.','','','Loyalty')
       +kv('presence','Global presence',presTxt(presOf(d)),'Global presence: '+presTxt(presOf(d))+' of 100 (the league’s usual is '+(PRES_USUAL[d.tier||1]||5)+'): how well known the club is beyond its town, which brings fans abroad, TV viewers (and the TV money with them) and the biggest sponsors.','','','Global presence')
-      +kv('books',pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),pre?'What comes in a pre-season week (the shirts, paid each month: the next in '+shirtPayIn(d)+' week'+(shirtPayIn(d)>1?'s':'')+'): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
+      +kv('books',hol?'A week, off-season':d.phase==='winter'?'A week off':pre?'A week, pre-season':'A week',(nv>=0?'+':'')+kMoney(nv),hol?'The off-season: nothing comes in and no wages go out till pre-season.':pre?'What comes in a week without a game (the shirts, paid each month: the next in '+shirtPayIn(d)+' week'+(shirtPayIn(d)>1?'s':'')+'): '+money(nv)+'.':'The week’s money, as it’s gone: '+(nv>=0?'+':'')+money(nv)+' on an ordinary week, the gate as the last games took it.',nv>=0?'var(--good)':'var(--bad)')
       +kv('morale','Morale',tm.toFixed(1),'The dressing room, 1 to 10: '+tmWord(tm)+' ('+tm.toFixed(1)+').',morCol(tm))
       +'</div><div class="tplBox clBox"><div class="tplWell">HISTORY</div>'   // (v263: a box of its own)
       +kv('calendar','Seasons',String(seasons),seasons+' season'+(seasons>1?'s':'')+' in charge of '+d.clubName+'.')
@@ -28323,13 +28374,13 @@
       +'<div class="fxCols"><span class="md">WEEK</span><span class="nm">OPPONENT</span><span>'+(on==='lg'?'RESULT · RATING':'RESULT')+'</span></div><div class="tplScroll plPane" data-pl="FX:fixtures/Fixtures" data-plat=".next">';   // (v274: the games scroll under their heads, from the next one; they went over pages)
     if(on==='lg') L.fx.forEach((day,i)=>{ const m=day.find(x=>x[0]===d.clubId||x[1]===d.clubId);
       if(m){ const home=m[0]===d.clubId, opp=home?m[1]:m[0], next=nx&&nx.kind==='league'&&i===d.md;
-        h+=row(next?'next':'',i+1,(home?'vs ':'at ')+mgEsc(mgNameOf(d,opp)),m[2]!=null?res(home?m[2]:m[3],home?m[3]:m[2]):next?NEXT:rate(opp),home); }
+        h+=row(next?'next':'',mdWeek(i+1),(home?'vs ':'at ')+mgEsc(mgNameOf(d,opp)),m[2]!=null?res(home?m[2]:m[3],home?m[3]:m[2]):next?NEXT:rate(opp),home); }
       const c=cur?cupDay(d,i):null, K=c&&CUP[c[0]], CC=c&&C[c[0]];   // (the midweek after it: your cup tie, if you're still in)
       if(CC&&CC.in.includes(d.clubId)){ const run=mgCupRun(d,c[0]), t=cupRow(c[0],c[1],c[2]||0,i,K.short+' '+K.rs[c[1]]);
         if(t) h+=t;
         else if(c[0]!=='cl'&&((CC.r[c[1]]||{}).byes||[]).includes(d.clubId)) h+=row('cup',K.short+' '+K.rs[c[1]],'a bye: through to the '+K.rounds[c[1]+1].toLowerCase(),'<span></span>');
         else if(/^IN THE/.test(run)&&c[2]!==2) h+=row('cup',K.short+' '+K.rs[c[1]],K.rounds[c[1]].toLowerCase()+', not known yet','<span></span>'); }
-      if(i===MG_HALF-1) h+='<div class="mgFxBreak">THE WINTER BREAK · THE TRANSFER WINDOW OPENS</div>'; });
+      if(MG_OFF[i+1]) h+='<div class="mgFxBreak">'+(i===MG_HALF-1?'WINTER BREAK · '+MG_OFF[i+1]+' WEEKS · THE WINDOW SHUTS':'WEEK OFF')+'</div>'; });
     else { const K=CUP[on], CC=C[on], run=mgCupRun(d,on); let drawnNext=false;
       h+='<div class="fxRun" data-xpl="'+xq(K.name+': '+run.toLowerCase()+'.')+'"><i class="hic" data-ic="trophy"></i><span>'+K.name+'</span><b style="color:'+(/WINNERS/.test(run)?'var(--good)':/^OUT|RUNNERS/.test(run)?'var(--bad)':'var(--ink)')+'">'+run+'</b></div>';
       K.rounds.forEach((rn,r)=>{ const two=on==='cl'&&r>=6&&(CC.ko[r-6]||{}).l1, t=(two?[1,2]:[0]).map(l=>cupRow(on,r,l,0,K.rs[r])).join('');
@@ -28935,7 +28986,7 @@
     return {full:mood?[M,W,V,F]:[W,V,M,F],acts:laBtn('CAPTAIN','data-mg="cap" data-pid="'+p.id+'"','',cap?'He has the armband.':null)+laBtn('VICE','data-mg="vice" data-pid="'+p.id+'"','',cap?'He’s the captain.':vc?'He’s the vice-captain already.':null)+laXpl(laBtn('FOCUS: '+fo,'data-mg="focus" data-pid="'+p.id+'"'),'What he works on most in training: a tap for the next.')}; }
   // CONTRACTS: whose deal ends first; nobody tapped, the wage bill; a man, what he earns and wants -- RENEW (a wage and a length), CUT, LIST
   const LA_DEALS=[['soon','Soonest'],['ovr','Rating'],['wage','Wage']];
-  const laWksLeft=d=>d.phase==='league'?Math.max(1,MG_MD-(d.md||0)):d.phase==='summer'?MG_MD:1;   // (a deal ends with the season: the league weeks left)
+  const laWksLeft=d=>d.phase==='summer'?sumLeft(d)+MG_END:d.phase==='league'||d.phase==='winter'?Math.max(1,MG_END-yrWeek(d)+1):1;   // (a deal ends with the season: the weeks left to the league's last)
   const m7Left=(d,p)=>{ const n=(p.until||0)<=d.season?laWksLeft(d):mgLeft(d,p), e=(p.until||0)<=d.season; return [n+(e?' wk':' yr')+(n===1?'':'s'),e]; };
   function laContracts(d){ const R=d.roster, S=d.season, v=MGUI.laDeal==='end'?'end':'all', srt=LA_DEALS.some(x=>x[0]===MGUI.laDealS)?MGUI.laDealS:'soon', end=R.filter(p=>!p.loan&&(p.until||0)<=S);
     const chips=laCh('laDeal','all','ALL',v==='all',R.length)+laCh('laDeal','end','ENDING',v==='end',end.length), p=MGUI.sel!=null&&R.find(x=>x.id===MGUI.sel); if(!p) MGUI.sel=null;
@@ -29067,7 +29118,7 @@
       +'<div class="laActs">'+(ag?laBtn('TRY AGAIN',trD('learn',ag),'pri'):'')+laBtn('TAKE HIM OFF',trD('off',p.id))+'</div>','tr'); }
 
   const trPts=(H,w,h,pad,l,r)=>{ const lo=Math.min(...H), hi=Math.max(...H), m=Math.max(1.2,hi-lo), c=(lo+hi)/2; return H.map((v,i)=>[H.length>1?l+i*(w-l-r)/(H.length-1):w-r,h/2-(v-c)/m*(h-2*pad)]); };
-  function trReport(d){ const U=trU(), R=d.rep&&d.rep.m&&d.rep.wk.length>1?d.rep:null, sea=!!U.sea, nx=DEV_EVERY-((d.weeks||0)%DEV_EVERY), S=p=>R&&R.m[p.id]&&R.m[p.id].h.length>1?R.m[p.id]:null;
+  function trReport(d){ const U=trU(), R=d.rep&&d.rep.m&&d.rep.wk.length>1?d.rep:null, sea=!!U.sea, nx=devIn(d), S=p=>R&&R.m[p.id]&&R.m[p.id].h.length>1?R.m[p.id]:null;
     const chg=p=>{ const m=S(p); if(!m) return null; const n=m.h.length; return sea?(m.t?m.h[n-1]-m.t.x:null):m.h[n-1]-m.h[n-2]; }, p=MGUI.sel!=null?d.roster.find(x=>x.id===MGUI.sel):null; if(!p) MGUI.sel=null;
     if(p&&mgSide==='rate') return laFull(d,{p,mine:true},m7Parts(d,p,1));
     const mx=sea?3.5:1.2, rows=d.roster.slice().sort((a,b)=>(chg(b)??-99)-(chg(a)??-99)||b.ovr-a.ovr).map(q=>{ const m=S(q), c=chg(q), v=c||0, b=Math.min(1,Math.abs(v)/mx)*(v<0?32:66); let sp='';
@@ -29112,8 +29163,9 @@
   const phPc=v=>v>=9.95?Math.round(v)+'%':v>=0.05?v.toFixed(1)+'%':'0', phCol=v=>v>=7?'var(--bad)':v>=2.5?'var(--warn)':v>=0.05?'var(--good)':'var(--dim)', phCw=v=>v>=12?'var(--bad)':v>=4.5?'var(--warn)':'var(--good)', phWk=n=>n<7?n+(n>1?' days':' day'):Math.round(n/7)+(Math.round(n/7)>1?' wks':' wk');
   const PH_RISK='The chance he gets hurt if he plays all of the next game.', phBar=v=>'<s class="phB"><u style="width:'+clamp(v/9*100,v>0?4:0,100).toFixed(0)+'%;background:'+phCol(v)+'"></u></s>';
   // the games he misses, back in n days: the league's Saturdays, and this week's cup game
-  function phMiss(d,n){ const wd=d.wday||'mon', first=wd==='sat'?0:wd==='wed'?3:5, off=d.phase==='summer'?7*Math.max(1,MG_WINDOW.summer-(d.day||1)+1):d.phase==='winter'?7:0; let k=0; for(let x=first+off;x<n;x+=7) k++;
-    if(d.phase==='league'||d.phase==='summer'||d.phase==='winter') k=Math.min(k,Math.max(0,MG_MD-(d.md||0))); else if(d.phase!=='playoffs') k=0; if(!off&&(wd==='mon'?n>2:wd==='wed')&&planCup(d)) k++; return k; }
+  function phMiss(d,n){ if(!['league','summer','winter','playoffs'].includes(d.phase)) return 0; const wd=d.wday||'mon', off=d.phase==='summer'?sumLeft(d):offLeft(d); let k=0, x=(wd==='sat'?0:wd==='wed'?3:5)+7*off;
+    if(d.phase==='playoffs') for(;x<n;x+=7) k++; else for(let md=d.md||0;md<MG_MD&&x<n;x+=7){ k++; md++; x+=7*(MG_OFF[md]||0); }   // (v377: over the weeks off)
+    if(!off&&(wd==='mon'?n>2:wd==='wed')&&planCup(d)) k++; return k; }
   const phHurt=d=>d.roster.filter(p=>isHurtIn(p)||p.pl).sort((a,b)=>(a.inj&&!a.inj.way?0:1)-(b.inj&&!b.inj.way?0:1)||(b.inj||b.pl).d-(a.inj||a.pl).d), phEase=d=>d.roster.filter(p=>!p.inj&&!p.pl&&p.injB>0).sort((a,b)=>b.injB-a.injB);
   const phWay=p=>p.pl?'play':p.inj.way||null, phWayN={rest:'Rest',bed:'A bed',spec:'Specialist',play:'Playing'}, phFull=(d,p)=>laFull(d,{p,mine:true},m7Parts(d,p,1));
   const phHead=(p,sub,big,c,l,x)=>a7Head({pos:laPos(p),go:'data-mside="rate"',name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub,big:'<span'+(x?' data-xpl="'+xq(x)+'"':'')+'>'+big+'</span>',bigC:c,bigL:l});
@@ -29301,7 +29353,7 @@
   // one stand's part of a home game: [came, seats, money, price] -- from before v366, its share by its seats
   function tkBy(d,g,st){ if(g.by) return g.by[st]||null; const S=stadOf(d), tot=stadCapOf(S)||1, c=standSeats(S,st)/tot; return [Math.round(g.att*c),Math.round(g.cap*c),Math.round(g.gate*c),null]; }
   const tkCol=q=>q>=0.9?'var(--good)':q>=0.6?'#6aa8f8':'var(--warn)';
-  const tkGame=(d,g,a,c,m,p)=>'<div class="tkG"><span class="tkG1"><i>'+(g.comp&&g.comp!=='league'?(g.comp==='cup'?'CUP':'PLAYOFF'):'WK '+(g.md||g.w||''))+'</i><b>v '+mgEsc(mgNameOf(d,g.opp))+'</b>'+(p?'<u>at $'+p+'</u>':'')+'<strong>'+(m>=1e6?kPrice(m):money(m))+'</strong></span><span class="tkG2">'+a7Bar(a/Math.max(1,c),tkCol(a/Math.max(1,c)))+(g.derby?'<em>DERBY</em>':'')+'<i>'+a.toLocaleString()+' / '+c.toLocaleString()+'</i></span></div>';
+  const tkGame=(d,g,a,c,m,p)=>'<div class="tkG"><span class="tkG1"><i>'+(g.comp&&g.comp!=='league'?(g.comp==='cup'?'CUP':'PLAYOFF'):'WK '+(g.md?mdWeek(g.md):g.w||''))+'</i><b>v '+mgEsc(mgNameOf(d,g.opp))+'</b>'+(p?'<u>at $'+p+'</u>':'')+'<strong>'+(m>=1e6?kPrice(m):money(m))+'</strong></span><span class="tkG2">'+a7Bar(a/Math.max(1,c),tkCol(a/Math.max(1,c)))+(g.derby?'<em>DERBY</em>':'')+'<i>'+a.toLocaleString()+' / '+c.toLocaleString()+'</i></span></div>';
   const tkStep=(d,lbl,id,xpl)=>{ const pr=seatPrice(d,id), top=seatTop(d,id); return '<div class="a7Step"><b data-xpl="'+xq(xpl||'The going rate for it is $'+Math.round(seatFair(d,id))+'. Dearer, and fewer come and the fans take it badly; cheaper, and more do.')+'">'+lbl+'</b><button class="tplBtn a7Pm" data-stad="seat-" data-id="'+id+'"'+(pr<=1?' disabled':'')+'>−</button><strong>$'+pr+'</strong><button class="tplBtn a7Pm" data-stad="seat+" data-id="'+id+'"'+(pr>=top?' disabled data-xpl="'+xq(seatTopWhy(d,id))+'"':'')+'>+</button></div>'; };
   const tkSecs=d=>seatSecs(d).filter(x=>!x.prem&&!x.away), tkAvg=d=>{ const L=tkSecs(d), c=L.reduce((a,x)=>a+x.cap,0)||1; return Math.round(L.reduce((a,x)=>a+x.cap*seatPrice(d,x.id),0)/c); };
   function laTickets(d){ const S=stadOf(d), one=S.lvl<3, pic=laGroundPic(d,'tkSt',id=>'$'+seatPrice(d,one?'B':stOf(id)));
@@ -29340,7 +29392,7 @@
     return t.k==='steady'?[b,'+'+kPrice(t.pt)+' a point']:t.k==='target'?[b,end]:t.k==='reach'?[b,'by presence']:t.k==='top'?[kPrice(t.pay),t.n===1?'only when top':'only in the top '+t.n]
       :t.k==='run'?['',"+"+kPrice(t.win)+' a win']:t.k==='tv'?[b,'+'+kPrice(t.pay)+' at '+fansShort(t.x)+' TV']:[b,'+'+kPrice(t.pay)+' a big game']; }
   const spWks=(d,x)=>Math.max(0,Math.round((x.until-spNowT(d))*MG_MD)), spLeft=(d,x)=>{ const a=x.at0!=null?x.at0:(x.since||1)-1, n=x.until-spNowT(d); return clamp(n/Math.max(0.01,x.until-a),0,1); };
-  const spCol=q=>q>0.6?'var(--good)':q>0.2?'#6aa8f8':'var(--warn)', wksTxt=n=>n+(n===1?' wk':' wks');
+  const spCol=q=>q>0.6?'var(--good)':q>0.2?'#6aa8f8':'var(--warn)', wksTxt=n=>n+(n===1?' game':' games');   // (v377: they pay by the league's games; to v376 it said weeks)
   function laSponsors(d){ const L=laSpPlaces(d), sel=L.find(x=>x.key===MGUI.spSel)||null; let g=null;
     const rows=L.map(x=>{ const h=x.g!==g?'<div class="laGrp"><b>'+mgEsc((g=x.g).toUpperCase())+'</b></div>':''; let c;
       if(x.x){ const [p,b]=spSay(d,x.x), n=spWks(d,x.x), q=spLeft(d,x.x);
@@ -29349,7 +29401,7 @@
       return h+laRow(sel===x,'data-mg="la" data-k="spSel" data-v="'+x.key+'"','<span class="spW">'+x.nm+'</span>'+c,(x.x?'':'free')+(x.lock?' lock':'')); }).join('');
     return laPanes(laList({key:'stadium/Sponsors',grid:'gSp',cols:['','SPONSOR','<b>PAYS</b>','TIME LEFT','<b>BONUS</b>'],rows,empty:'NO PLACES YET'}),sel?laSpCard(d,sel):laSpAll(d),'a7Pg'); }
   function laSpAll(d){ const S=stadOf(d), wk=[...S.ads,...Object.values(S.deals)].reduce((a,x)=>a+spBaseOf(d,x),0), G=(d.spLog||[]).filter(g=>g.s===(d.season||1)), Q=d.spSum&&d.spSum.s===(d.season||1)?d.spSum:{base:0,bonus:0}, mx=Math.max(1,...G.map(g=>g.base+g.bonus));
-    const rows=G.map(g=>'<div class="tkG sp"><span class="tkG1"><i>'+(g.md?'WK '+g.md:'CUP')+'</i><b>'+(g.home?'v ':'at ')+mgEsc(mgNameOf(d,g.opp))+'</b><strong>'+kPrice(g.base+g.bonus)+'</strong></span><span class="spG2"><s style="width:'+(g.base/mx*74).toFixed(1)+'%"></s>'+(g.bonus?'<u style="width:'+(g.bonus/mx*74).toFixed(1)+'%"></u><i>+'+kPrice(g.bonus)+'</i>':'')+'</span></div>').join('');
+    const rows=G.map(g=>'<div class="tkG sp"><span class="tkG1"><i>'+(g.md?'WK '+mdWeek(g.md):'CUP')+'</i><b>'+(g.home?'v ':'at ')+mgEsc(mgNameOf(d,g.opp))+'</b><strong>'+kPrice(g.base+g.bonus)+'</strong></span><span class="spG2"><s style="width:'+(g.base/mx*74).toFixed(1)+'%"></s>'+(g.bonus?'<u style="width:'+(g.bonus/mx*74).toFixed(1)+'%"></u><i>+'+kPrice(g.bonus)+'</i>':'')+'</span></div>').join('');
     return a7Card('<div class="a7Top" data-xpl="'+xq('What your sponsors pay every week as things stand. What they pay on top goes by your results.')+'"><b class="good">'+kPrice(wk)+'</b><span>A WEEK</span></div>'
       +'<div class="a7Sec"><b>LAST GAMES</b><span class="spKey"><s></s>BASE<u></u>BONUS</span></div><div class="a7Scr">'+(rows||'<div class="laNone">NO GAMES YET</div>')+'</div>'
       +laBoxes(laBox('BASE THIS SEASON',Q.base>=1e6?kPrice(Q.base):money(Q.base),'#6aa8f8'),laBox('BONUS THIS SEASON',Q.bonus>=1e6?kPrice(Q.bonus):money(Q.bonus),'var(--good)'))); }
@@ -29361,7 +29413,7 @@
     const x=P.x, now=x?'<div class="spNow" data-xpl="'+xq(full(x))+'"><span class="spH"><b>'+mgEsc(x.sp.name)+'</b><i>NOW</i>'+tag(x)+'</span>'+pay(x,spWks(d,x))+a7Bar(spLeft(d,x),spCol(spLeft(d,x)))+'</div>':'';
     const offs=off.map(z=>{ const on=z===o, n=Math.max(1,Math.round((spUntil(d,z.yrs)-spNowT(d))*MG_MD)); return '<div class="spOf'+(on?' on':'')+'" role="button" data-mg="la" data-k="spO" data-v="'+z.id+'" data-xpl="'+xq(full(z)+(z.ground?' The ground would be '+z.ground+'.':''))+'"><span class="spH"><b>'+mgEsc(z.sp.name)+'</b>'+tag(z)+'</span>'+pay(z,n)
       +(on?'<span class="spLn"><i data-xpl="'+xq('A longer deal pays a little less a week, a shorter one a little more.')+'">LENGTH</i><button class="tplBtn a7Pm" data-stad="splen" data-id="'+z.id+'" data-dir="-1"'+(z.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(z.yrs)+'</b><button class="tplBtn a7Pm" data-stad="splen" data-id="'+z.id+'" data-dir="1"'+(z.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button></span>':'')+'</div>'; }).join('');
-    const c=x?spBreak(d,x):0, wl=x?spWks(d,x):0, why=x?'Ending '+x.sp.name+'’s deal early costs '+money(c)+': '+Math.round(SP_BREAK*100)+'% of its '+kPrice(x.wk||0)+' fee for each of the '+wl+' league week'+(wl===1?'':'s')+' left.':'', poor=x&&c>(d.budget||0)?'You need '+money(c)+' to end '+x.sp.name+'’s deal.':null, q=MGUI.spEnd===P.key;
+    const c=x?spBreak(d,x):0, wl=x?spWks(d,x):0, why=x?'Ending '+x.sp.name+'’s deal early costs '+money(c)+': '+Math.round(SP_BREAK*100)+'% of its '+kPrice(x.wk||0)+' fee for each of the '+wl+' league game'+(wl===1?'':'s')+' left.':'', poor=x&&c>(d.budget||0)?'You need '+money(c)+' to end '+x.sp.name+'’s deal.':null, q=MGUI.spEnd===P.key;
     const swap=o&&x&&!spOpen(d,P.k), nm=o?mgEsc(o.sp.short||o.sp.name).toUpperCase():'';
     const acts=o?(swap?poor?laBtn('SWITCH · PAY '+kPrice(c),'','pri',poor):laXpl(laBtn('SWITCH · PAY '+kPrice(c),'data-stad="spsign" data-id="'+o.id+'"','pri'),why):laBtn('TAKE '+nm,'data-stad="spsign" data-id="'+o.id+'"'+(P.at?' data-at="'+P.at+'"':''),'pri'))+laBtn('NOT NOW','data-stad="spno" data-id="'+o.id+'"')
       :x?(poor?laBtn('END IT · PAY '+kPrice(c),'','',poor):q?laXpl(laBtn('PAY '+kPrice(c),'data-stad="spendgo" data-key="'+P.key+'"','warn'),why)+laBtn('KEEP','data-stad="spendno"'):laXpl(laBtn('END IT · PAY '+kPrice(c),'data-stad="spend" data-key="'+P.key+'"'),why)):'';
@@ -29383,7 +29435,7 @@
   function cvEase(d,L,t,cap){ const R=cvNow(d).raw; if(!L.si||L.si.length!==5) L.si=R.slice(); else if(t!==L.st) L.si=L.si.map((v,i)=>Math.round(v+(R[i]-v)*CV_EASE)); if(L.cap!=null&&cap>L.cap) L.si[1]=R[1]; L.st=t; }
   const cvLog=d=>d.cv&&Array.isArray(d.cv.p)&&Array.isArray(d.cv.e)?d.cv:(d.cv={p:[],e:[]});
   const cvDeals=d=>{ const S=d.stadium||{}; return (S.ads||[]).concat(Object.values(S.deals||{})).filter(x=>x&&x.sp&&x.sp.name).map(x=>x.sp.name); };
-  function cvNote(d){ const L=cvLog(d), t0=flT(d), seats=stadCap(d); cvEase(d,L,t0,seats); const N=cvNow(d), t=t0, s=d.season||1, w=d.wkN||0, M=L.m, floor=Math.max(400,N.v*0.002), add=(x,v,g)=>L.e.push({t,s,w,x,v:Math.round(v),g}), sp=cvDeals(d), cap=seats;
+  function cvNote(d){ const L=cvLog(d), t0=flT(d), seats=stadCap(d); cvEase(d,L,t0,seats); const N=cvNow(d), t=t0, s=d.season||1, w=yrWeek(d), M=L.m, floor=Math.max(400,N.v*0.002), add=(x,v,g)=>L.e.push({t,s,w,x,v:Math.round(v),g}), sp=cvDeals(d), cap=seats;
     if(!M){ L.m=Object.fromEntries(N.men.map(p=>[p.id,[mgValue(d,p),p.ovr,p.age,p.name,mgLeft(d,p)]])); L.i=N.inc; L.sp=sp; L.cap=cap; L.b0=[t,s,Math.round(N.v),Math.round(N.P),Math.round(N.I)].concat(N.inc.slice(1)); }
     else { const now=new Set(N.men.map(p=>p.id)); let rest=0; const ch=[];
       for(const k of Object.keys(M)) if(!now.has(+k)){ add(surname(M[k][3])+' left',-M[k][0],'left'); delete M[k]; }
@@ -29426,7 +29478,7 @@
     return /^Signed /.test(x)?'Signings':/^Sold /.test(x)?'Favourites sold':/^Promoted/.test(x)?'Promotion':/^Relegated/.test(x)?'Relegation':/champions$| won$/.test(x)?'Trophies':/^The press/.test(x)?'The press':/^In the community/.test(x)?'In the community':'Awards'; }
   const CV_G={sign:['Signings','Signings'],left:['Departures','Departures'],up:['Players improving','Players slipping'],down:['Players slipping','Players slipping'],age:['Players ageing','Players ageing'],ground:['More seats','More seats'],gate:['Bigger gates','Smaller gates'],tv:['More TV money','Less TV money'],sp:['New sponsors','Sponsors gone'],shirt:['More shirts sold','Fewer shirts sold']};
   // which week of which season a moment was: {s, w}
-  function clWhen(d,t){ const now=flT(d); let s=d.season||1, off=(d.wkN||0)-Math.floor(now); const P=flLog(d).p.concat(cvLog(d).p).sort((a,b)=>a[0]-b[0]); const f=P.find(p=>p[1]===s); if(f&&t<Math.floor(f[0])){ for(const p of P) if(p[0]<=t+1e-9) s=p[1]; const e=flLog(d).e.find(x=>x.s===s), g=P.find(p=>p[1]===s); off=e?e.w-Math.floor(e.t):g?1-Math.floor(g[0]):1; } return {s,w:Math.max(1,Math.floor(t)+off)}; }
+  function clWhen(d,t){ const now=flT(d); let s=d.season||1, off=yrWeek(d)-Math.floor(now); const P=flLog(d).p.concat(cvLog(d).p).sort((a,b)=>a[0]-b[0]); const f=P.find(p=>p[1]===s); if(f&&t<Math.floor(f[0])){ for(const p of P) if(p[0]<=t+1e-9) s=p[1]; const e=flLog(d).e.find(x=>x.s===s), g=P.find(p=>p[1]===s); off=e?e.w-Math.floor(e.t):g?1-Math.floor(g[0]):1; } return {s,w:((Math.floor(t)+off-1)%MG_YEAR+MG_YEAR)%MG_YEAR+1}; }
   function clLine(P,x0,x1,lo,hi){ const X=t=>clamp((t-x0)/((x1-x0)||1),0,1)*100, Y=v=>(1-(v-lo)/((hi-lo)||1))*100, s=P.map(p=>X(p[0]).toFixed(2)+','+Y(p[1]).toFixed(2)).join(' '), e=P[P.length-1];
     return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="'+X(P[0][0]).toFixed(2)+',100 '+s+' '+X(e[0]).toFixed(2)+',100"></polygon><polyline points="'+s+'"></polyline></svg><u style="left:'+X(e[0]).toFixed(2)+'%;top:'+Y(e[1]).toFixed(2)+'%"></u>'; }
   const clRow=(v,x,w,c)=>'<div class="clR"><b class="'+(c>0?'good':'bad')+'">'+v+'</b><span>'+mgEsc(x)+'</span>'+(w?'<i>'+w+'</i>':'')+'</div>';
@@ -29514,7 +29566,7 @@
     d.spSum=d.spSum&&d.spSum.s===S?d.spSum:{s:S,base:0,bonus:0}; d.spSum.base+=base; d.spSum.bonus+=bonus;
     if(mine&&mine.opp&&(base||bonus)) d.spLog=[{s:S, md:cup?0:(d.md||0), opp:mine.opp, home:!!mine.home, base, bonus}].concat(d.spLog||[]).slice(0,10); }
   function laGateLog(d,mine){ const G=d.lastGate; if(!G) return; let tv=0; try{ tv=tvAud(d,mine); }catch(e){}
-    d.gateLog=[{s:G.s, w:d.wkN||0, md:mine.competition&&mine.competition!=='league'?null:(d.md||0), opp:G.opp, comp:G.comp, derby:G.derby, att:G.att, cap:G.cap, gate:G.gate, tv, p:gateAvg(G), by:gateBy(d,G), who:G.who}].concat(d.gateLog||[]).slice(0,24);   // (v366: the season's home games -- twelve before -- each stand's share, and the price)
+    d.gateLog=[{s:G.s, w:yrWeek(d), md:mine.competition&&mine.competition!=='league'?null:(d.md||0), opp:G.opp, comp:G.comp, derby:G.derby, att:G.att, cap:G.cap, gate:G.gate, tv, p:gateAvg(G), by:gateBy(d,G), who:G.who}].concat(d.gateLog||[]).slice(0,24);   // (v366: the season's home games -- twelve before -- each stand's share, and the price)
     d.rec=d.rec||{}; if(!d.rec.bc||G.att>d.rec.bc.att) d.rec.bc={att:G.att, opp:G.opp, s:G.s}; }
   // the men's moods, a week at a time (MOOD's last six weeks)
   function laMoodWeek(d){ for(const p of d.roster||[]) p.mh=(p.mh||[]).concat([Math.round((p.mor??MOR0)*10)/10]).slice(-6); d.tmh=(d.tmh||[]).concat([Math.round((d.tm??MOR0)*10)/10]).slice(-6); }
@@ -29640,7 +29692,7 @@
     // the week's button: on a Monday, on to the matchday (or the next week); on a matchday's morning, play it or simulate it
     let b=''; const g=mgNextGame(d), opp=g&&mgClub(d,g.opp), mon=d.wday!=='wed'&&d.wday!=='sat';
     if(d.phase==='review') b='<button class="chPlay" data-mg="review">SEASON REVIEW ▶</button>';
-    else if(mon) b='<button class="chPlay" data-mg="forward" data-s="'+(/MATCHDAY/.test(mgForwardWord(d))?'TO MATCHDAY ▶':'')+'">'+mgForwardWord(d)+' ▶</button>';   // (the papers: beside it, see pilesBtn)
+    else if(mon) b=(holSum(d)?'<button class="chBtn2" data-mg="week" aria-label="one week on">'+HUB_WEEK+'</button>':'')+'<button class="chPlay" data-mg="forward" data-s="'+(holSum(d)?'PRE-SEASON ▶':/MATCHDAY/.test(mgForwardWord(d))?'TO MATCHDAY ▶':'')+'">'+mgForwardWord(d)+' ▶</button>';   // (the papers: beside it, see pilesBtn)
     else if(g) b='<button class="chBtn2" data-mg="sim" aria-label="simulate the match">'+HUB_SIM+'</button><button class="chPlay" data-mg="play" data-s="PLAY ▶">PLAY MATCH ▶</button>';   // (the matchday's paper opens by itself; the table's on the game's box)
     else b='<button class="chPlay" data-mg="continue">CONTINUE ▶</button>';
     { const el=document.getElementById('chBottom'); el.innerHTML=b; hubBtnFit(); }
@@ -29649,10 +29701,11 @@
     ph.dataset.long='Season '+d.season+' · '+wk+(g?' · '+(mon?'next: ':'')+what+who:'');
     ph.dataset.mid=g&&!mon?MG_DAY[d.wday]+' · '+what+who:wk;
     ph.dataset.short=g&&!mon?(g.kind==='league'?'MD '+(d.md+1):g.short)+(opp?' · '+(g.home?'vs ':'@ ')+(opp.code||opp.name):''):mgWeekShort(d);
-    ph.dataset.tiny=g&&!mon?(g.kind==='league'?'MD '+(d.md+1):g.short):mgWeekShort(d);
-    ph.dataset.top=MG_DAY[d.wday||'mon']+' · '+(d.phase==='summer'?'Pre-season, week '+d.day+' of '+MG_WINDOW.summer:d.phase==='winter'?'Winter break':d.phase==='league'?'Week '+Math.min(d.md+1,MG_MD)+' of '+MG_MD:d.phase==='playoffs'?'Playoffs':'Season over');
+    ph.dataset.tiny=g&&!mon?(g.kind==='league'?'MD '+(d.md+1):g.short):d.phase==='summer'||d.phase==='winter'?'Week '+yrWeek(d)+'/'+MG_YEAR:mgWeekShort(d);   // (v377: a long club name leaves no room for "Pre-season 50/52" on the smallest iPhone)
+    ph.dataset.top=d.phase==='summer'||d.phase==='winter'?yrName(d)+' · Week '+yrOf(d):MG_DAY[d.wday||'mon']+' · '+(d.phase==='review'?'Season over':(yrName(d)?yrName(d)+', week ':'Week ')+yrOf(d));
     cpFitStats(); mgStoryShow(d); pressShow(d); moneyShow(d); momShow(d); nightShow(d); pileShow(d);
     if(MGUI.seq&&!['storyModal','matchReport','pressModal','moneyModal','trainModal','brPane','pileModal'].some(mgUpOn)) MGUI.seq=null; }   // (v148: the run over)
+  const HUB_WEEK='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l11-7zM17.500 5h3v14h-3z" fill="currentColor"></path></svg></i>';   // (v377: one week on, beside ON TO PRE-SEASON)
   const HUB_SIM='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5v14l8-7zM11 5v14l8-7zM19.500 5h2.200v14h-2.200z" fill="currentColor"></path></svg></i>';
   // words in the room there is: from size a down to b
   function hubFit(el,a,b){ if(!el||!el.clientWidth) return; const s=getComputedStyle(el), w=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight), r=document.createRange(); r.selectNodeContents(el);
@@ -29669,7 +29722,7 @@
     add('plan',!gk||gk.role!=='GK','no keeper in goal');
     { const n=xi.filter(p=>p.inj).length; add('plan',n,pl(n,'man','men')+' in your nine hurt'); } { const n=live?xi.filter(p=>!p.inj&&condOf(p)<0.7).length:0; add('plan',n,pl(n,'man','men')+' in your nine tired'); }
     { const n=late?R.filter(p=>(p.until||0)<=S&&p.cGo!==S&&!p.loan).length:0; add('squad',n,pl(n,'deal ends','deals end')+' this season'); }
-    { const n=R.filter(p=>p.cAsk).length; add('squad',n,pl(n,'man wants','men want')+' a new deal'); } { const n=sqLow(d); add('squad',n,pl(n,'man is','men are')+' unhappy or '+(n===1?'wants':'want')+' to leave'); }
+    { const n=R.filter(p=>p.cAsk).length; add('squad',n,pl(n,'man wants','men want')+' a new deal'); } { const n=holSum(d)?0:sqLow(d); add('squad',n,pl(n,'man is','men are')+' unhappy or '+(n===1?'wants':'want')+' to leave'); }
     add('train',!(d.staff||[]).length,'no coach yet');
     if(lvOf(d,'market')){ const off=mgWindowOpen(d)?(d.offers||[]).length:0, ans=(d.bids||[]).filter(B=>B.st==='yes'||B.st==='more').length, dn=laterLeft(d).filter(x=>x.k!=='offer'&&x.k!=='bid').length;
       add('market',isDeadline(d),'the window shuts tonight'); add('market',off,pl(off,'bid','bids')+' for your men'); add('market',ans,pl(ans,'answer','answers')+' to your bids'); add('market',dn,pl(dn,'paper','papers')+' put down'); }
@@ -29689,7 +29742,7 @@
   const HUB_BRK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 3.500h6v6h-6M1.500 14.500h6v6h-6M7.500 6.500h6.500v11H7.500M14 12h8.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"></path></svg>', HUB_LG={1:'Div 2',2:'Div 1',3:'National',4:'Premier'};
   function hubNext(d){ const g=mgNextGame(d), on=d.wday==='wed'||d.wday==='sat'; if(g) return {...g, day:on?'Today':g.kind==='cup'?'Wed':g.kind==='playoff'?'Sat':'Saturday'};
     if(d.phase!=='summer'&&d.phase!=='winter') return null; const L=d.lg&&d.lg[d.tier], md=L?L.fx.findIndex(day=>day.some(m=>(m[0]===d.clubId||m[1]===d.clubId)&&m[2]==null)):-1; if(md<0) return null;
-    const m=L.fx[md].find(x=>x[0]===d.clubId||x[1]===d.clubId), home=m[0]===d.clubId, n=d.phase==='summer'?MG_WINDOW.summer-d.day+1:1; return {kind:'league',opp:home?m[1]:m[0],home,day:n>1?'Week '+(md+1)+' · in '+n+' weeks':'Week '+(md+1)+' · next week'}; }
+    const m=L.fx[md].find(x=>x[0]===d.clubId||x[1]===d.clubId), home=m[0]===d.clubId, n=d.phase==='summer'?sumLeft(d):offLeft(d); return {kind:'league',opp:home?m[1]:m[0],home,day:'Matchday '+(md+1)+(n>1?' · in '+n+' weeks':' · next week')}; }
   function hubGame(d){ const el=document.getElementById('chNextB'), g=hubNext(d), C=d.world.clubs, me=d.clubId, ic=k=>'<i class="hic">'+hubIc(k)+'</i>', img=id=>crestTag(crestFor(C[id]||{}),84), bk=k=>'<i class="hic">'+k+'</i>';
     const place=id=>{ const t=[1,2,3,4].find(x=>(d.div[x]||[]).includes(id)); if(!t) return ''; const L=d.lg&&d.lg[t]; if(!L||!d.md) return g&&t!==d.tier?HUB_LG[t]:'&nbsp;'; const n=ordinal(mgTable(d,t).findIndex(r=>r.id===id)+1); return g&&g.kind==='cup'||t!==d.tier?HUB_LG[t]+' · '+n:n; };
     if(!g){ el.innerHTML='<span class="ngTop"><span>Season over</span></span><span class="ngMid one"><span class="ngC">'+img(me)+'<b>'+mgEsc(d.clubName)+'</b><i>'+MG_LEAGUE[d.tier]+' · '+ordinal(mgPos(d))+'</i></span></span>'; }
@@ -30049,6 +30102,7 @@
     return n; }
   function mgMigrate(d){ careerTo7(d); careerTo8(d);   // (v124: a career saved with seven outfielders gets its eighth before anything reads its side)
     for(const c of Object.values((d.world&&d.world.clubs)||{})) if(c&&c.crest) crestNorm(c.crest);   // (v332: the crest's emblem in the list of six; v333: the crest a crest of the master sheet's)
+    if(!d.y52){ d.tw=d.weeks||0; if(d.phase==='summer') d.day=clamp(d.day||1,1,MG_WINDOW.summer)+MG_OUT-MG_WINDOW.summer; else if(d.phase==='winter'){ d.md=MG_HALF; d.day=MG_OFF[MG_HALF]; } d.y52=true; }   // (v377: a year of 52 weeks -- a pre-season under way is weeks 50 to 52, a winter break its last week)
     fanMigrate(d);   // (v281: the fans' three numbers)
     if(!flLog(d).p.length) flPoint(d);   // (v323: the fans' record starts here)
     d.listed=d.listed||{}; d.offers=d.offers||[]; d.kn=d.kn||{}; for(const id in d.scouted||{}) d.kn[id]=Math.max(d.kn[id]||0,1); delete d.scouted; d.rec=d.rec||{};
@@ -30227,10 +30281,13 @@
     switch(a){
       case 'play': case 'sim': if(!ds.sure&&!window.__fwOff&&fitWarnShow(d,a)) return;   // (v310: a man of the nine under 85%: a word first)
         if(a==='play') mgPlay(d); else mgSim(d); return;
-      case 'forward': { if(document.getElementById('careerHub').classList.contains('dayscene')) return;   // (one at a time)
-        if(!ds.sure&&!window.__pwOff&&paperWarnShow(d)) return;   // (v241: papers still unread -- a word first: paperWarnShow)
-        const was=d.phase; mgForward(d); mgSave(d); MGUI.noPile=true; renderHub();
-        dayScene(d,()=>{ MGUI.noPile=false; pileShow(d); if(d.phase!==was) showNote(was==='summer'?'Pre-season is over: the season starts on Saturday.':was==='winter'?'The winter break is over and the window has shut: back to the league.':'The season is over.','var(--good)'); }); return; }
+      case 'week': case 'forward': { if(document.getElementById('careerHub').classList.contains('dayscene')) return;   // (one at a time)
+        if(!ds.sure&&!window.__pwOff&&paperWarnShow(d)){ document.getElementById('paperWarn').dataset.act=a; return; }   // (v241: papers still unread -- a word first: paperWarnShow)
+        const was=d.phase, hol=holSum(d), md=d.md; let x=null; if(hol&&a==='forward') x=mgRunOn(d); else mgForward(d); mgSave(d); MGUI.noPile=true; renderHub();   // (v377: ON TO PRE-SEASON runs on till something needs you, the button by it goes a week)
+        dayScene(d,()=>{ MGUI.noPile=false; pileShow(d);
+          const say=d.phase!==was?(was==='summer'?'Pre-season is over: the season starts on Saturday.':was==='winter'?(md===MG_HALF?'The winter break is over and the window has shut: back to the league.':'Back to the league: a game on Saturday.'):'The season is over.')
+            :hol&&!holSum(d)?'Pre-season starts: the men are back.':x?runSay(d,x):'';
+          if(say) showNote(say,'var(--good)'); }); return; }
       case 'continue': if(d.phase==='playoffs') mgPlayoffsOut(d); mgSave(d); renderHub(); return;
       case 'review': openBuilding('review'); return;
       case 'papers': pileShow(d,true); return;
@@ -30373,7 +30430,7 @@
   const SHOP_ADD=[100000,1000000,10000000,100000000];
   let hubMenuView='list';
   function hubWeekAct(d){ if(!d||d.phase==='review') return null; const mon=d.wday!=='wed'&&d.wday!=='sat';
-    return mon?'forward':mgNextGame(d)?null:'continue'; }   // (as the week's button: a Monday's forward, a matchday's game first, else continue)
+    return mon?(holSum(d)?'week':'forward'):mgNextGame(d)?null:'continue'; }   // (as the week's button: a Monday's forward, a matchday's game first, else continue)
   function hubMenuPaint(){ const d=CAREER&&CAREER.data, card=document.querySelector('#hubMenu .hmCard'); if(!card||!d) return;
     let h;
     if(hubMenuView==='shop') h='<div class="tplWell hmHead"><span><i class="hic" data-ic="funds"></i>CASH SHOP</span><b class="hmBal">'+money(Math.round(d.budget||0))+'</b></div>'
@@ -30693,7 +30750,7 @@
   function mgNewCareer(o){ const ft=FIN_TIER[1];
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
-      tier:1, season:1, phase:'summer', day:1, md:0, week:0, wkN:0, weeks:0, wday:'mon',
+      tier:1, season:1, phase:'summer', day:MG_OUT-MG_WINDOW.summer+1, md:0, week:0, wkN:0, weeks:0, tw:0, y52:true, wday:'mon',   // (v377: from pre-season, week 50; tw the weeks that count, y52 on the 52-week year)
       budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, tk362:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
@@ -30702,7 +30759,7 @@
     d.clubCode=d.world.clubs[d.clubId].code;
     mgAutoLineup(d); mgNewFixtures(d); mgCupsStart(d); for(const p of d.roster){ p.s0=p.ovr; p.since=1; p.mor=MOR0; } d.tm=MOR0; mgCaptains(d);
     mgNews(d,o.manager+' takes charge of '+o.clubName+' in '+lgThe(1)+'. '+MG_WINDOW.summer+' weeks of pre-season; the transfer window is open to the end of the winter break.');
-    d.wkN=d.weeks=1; mgAiBids(d,1.5);   // (its first Monday: the world as made, the computer clubs' business from the next)
+    d.wkN=d.weeks=d.tw=1; mgAiBids(d,1.5);   // (its first Monday: the world as made, the computer clubs' business from the next)
     mgRivalPick(d); d.potm={s:d.season, snap:{}};   // (the club down the road; the month's players from the first game)
     flPoint(d);   // (v323: the fans' record, from the first day)
     try{ localStorage.removeItem('ft_mgr_cleared'); }catch(e){}

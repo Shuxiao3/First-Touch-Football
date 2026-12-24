@@ -127,7 +127,7 @@ ok(String(d.colors) === '#1d4fa3,#f2d23c', 'the colours you picked');
     'v333: an old save\'s crest made one of the master sheet\'s, once: ' + JSON.stringify(mv));
   ok(/^data:image\/png/.test(await page.getAttribute('#chCrest', 'src')), 'and over the club\'s name in town'); }
 ok(d.tier === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14) && d.div[1].includes(d.clubId), 'four leagues of 14, you in Division 2');
-ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');
+ok(d.roster.length === 15 && d.budget === 350000 && d.phase === 'summer' && d.day === 20 && d.wday === 'mon' && d.wkN === 1 && Object.values(d.world.clubs).every(c => c.id === d.clubId || c.players.length === 15), 'a 15-man squad (every club\'s 15: v124, nine a side), $350,000 (v271: $250,000 from v149, $20,000 before), the first Monday of pre-season');
 ok(!d.roster.some(p => p.stats) && d.roster.every(p => /^![#-~]{27}$/.test(p.at) && /^![#-~]{27}$/.test(p.cl) && /^[a-s]{9}$/.test(p.hv)), 'each man\'s own attributes in the save, a letter a tenth (v340: a ! first; a letter a half point before) -- 27 since v370, 28 from v163 (and his ceilings; his hidden values still a letter a half point)');
 ok((await page.textContent('#chSub')).includes('Division 2'), 'the hub: ' + await page.textContent('#chSub'));   // (v352: under the club's name in the top bar)
 
@@ -198,8 +198,8 @@ d = await save();
 ok(Object.keys(d.listed).length === 1, 'one man on the transfer list: ' + await msg());
 await page.click('#bldgPanel .bpTopBack');
 
-// --- THE WEEK: pre-season's three Mondays (NEXT WEEK), then the league's -- FORWARD TO MATCHDAY, Saturday morning's
-// SIMULATE / PLAY, the next Monday -- the winter break after week 13 (BACK TO THE LEAGUE, the window shut after it), the
+// --- THE WEEK (v377, of 52): pre-season's three Mondays (NEXT WEEK), then the league's -- FORWARD TO MATCHDAY, Saturday morning's
+// SIMULATE / PLAY, the next Monday -- a week off after the 7th game, two of winter break after the 13th (the window shut after them), the
 // rest (each week just turning: the day's end is THE CAMPUS's) ----------------------------------------------------------
 await page.emulateMedia({ reducedMotion: 'reduce' });
 const mid = () => page.getAttribute('#chPhase', 'data-mid');
@@ -207,8 +207,8 @@ const wk0 = [await bottom(), await mid()];
 for(let i = 0; i < 4 && /NEXT WEEK|START THE SEASON/.test(await bottom()); i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(50); }
 d = await save();
 const mon1 = [await bottom(), await mid()];
-ok(/NEXT WEEK/.test(wk0[0]) && /Pre-season · week 1 of 3 · Monday/.test(wk0[1]) && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4
-   && /FORWARD TO MATCHDAY/.test(mon1[0]) && /Week 1 of 26 · Monday/.test(mon1[1]) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)),
+ok(/NEXT WEEK/.test(wk0[0]) && /Pre-season · week 50 of 52 · Monday/.test(wk0[1]) && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4
+   && /FORWARD TO MATCHDAY/.test(mon1[0]) && /Week 1 of 52 · Monday/.test(mon1[1]) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)),
   'three weeks of pre-season (' + wk0.join(' / ') + '), then the league\'s first Monday, the window still open: ' + mon1.join(' / '));
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
 d = await save(); const sat1 = [await bottom(), await mid()];
@@ -216,15 +216,18 @@ ok(d.wday === 'sat' && d.md === 0 && /SIMULATE/.test(sat1[0]) && /PLAY/.test(sat
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(60);
 d = await save();
 ok(d.md === 1 && d.wday === 'mon' && d.wkN === 5 && /FORWARD TO MATCHDAY/.test(await bottom()), 'simulated: the next Monday (week ' + (d.md + 1) + ')');
-for(let i = 0; i < 12; i++){ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(30); }
+const offs = []; for(let i = 0; i < 12; i++){ if(/BACK TO THE LEAGUE/.test(await bottom())){ offs.push(await mid()); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); } await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(30); await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(30); }
+ok(offs.join() === 'Week off · week 8 of 52 · Monday', 'v377: a week off after the seventh game: ' + offs.join());
 d = await save();
-ok(d.phase === 'winter' && d.md === 13 && d.wday === 'mon' && /BACK TO THE LEAGUE/.test(await bottom()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'the winter break after week 13, the window\'s last week: ' + await bottom());
+ok(d.phase === 'winter' && d.md === 13 && d.wday === 'mon' && d.day === 1 && /NEXT WEEK/.test(await bottom()) && /^Winter break · week 15 of 52/.test(await mid()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'the winter break after matchday 13, two weeks of it: ' + await mid() + ', ' + await bottom());
 ok(d.lg[1].fx.slice(0, 13).every(day => day.every(m => m[2] != null)) && d.lg[4].fx[12].every(m => m[2] != null), 'thirteen rounds played in every league');
 ok(d.week === 13 && d.ledger.length === 12, 'a week paid per round');
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
+d = await save(); ok(d.phase === 'winter' && d.day === 2 && /BACK TO THE LEAGUE/.test(await bottom()) && await page.evaluate(() => __MG.mgWindowOpen(__MG.d)), 'its second week, the window\'s last: ' + await bottom());
+await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
 d = await save();
 ok(d.phase === 'league' && d.md === 13 && d.wday === 'mon' && d.offers.length === 0 && !(await page.evaluate(() => __MG.mgWindowOpen(__MG.d))), 'back to the league, the window shut till the summer');
-for(let i = 0; i < 40 && /FORWARD|SIMULATE/.test(await bottom()); i++){ const fw = /FORWARD/.test(await bottom()); await page.click('#chBottom [data-mg="' + (fw ? 'forward' : 'sim') + '"]'); await page.waitForTimeout(30); }
+for(let i = 0; i < 40 && /FORWARD|SIMULATE|BACK TO/.test(await bottom()); i++){ const fw = /FORWARD|BACK TO/.test(await bottom()); await page.click('#chBottom [data-mg="' + (fw ? 'forward' : 'sim') + '"]'); await page.waitForTimeout(30); }
 for(let i = 0; i < 3 && !/REVIEW/.test(await bottom()); i++){ await page.click('#chBottom [data-mg="continue"]'); await page.waitForTimeout(50); }
 d = await save();
 ok(d.phase === 'review' && d.review && d.review.pos >= 1, 'the season ends in the review: ' + (d.review && d.review.pos + ', ' + d.review.result));
@@ -256,7 +259,7 @@ await page.click('#chBottom [data-mg="review"]'); await page.waitForTimeout(150)
 ok((await page.innerText('#bldgPanel')).includes('START SEASON 2'), 'the review offers season 2');
 await page.click('#bldgPanel [data-mg="newseason"]'); await page.waitForTimeout(120);
 d = await save();
-ok(d.season === 2 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14), 'season 2: pre-season\'s first Monday, four leagues of 14');
+ok(d.season === 2 && d.phase === 'summer' && d.day >= 1 && d.day <= 3 && d.wday === 'mon' && d.wkN === 1 && [1, 2, 3, 4].every(t => d.div[t].length === 14), 'season 2: the off-season\'s first Monday, four leagues of 14');
 ok(d.manager.history.length === 1 && d.roster.every(p => p.apps === 0), 'season 1 is in your history, the season numbers start again');
 ok(d.roster.length >= 13 && d.roster.some(p => p.role === 'GK'), 'never short: ' + d.roster.length + ' men, a keeper among them');
 
@@ -522,7 +525,7 @@ await page.evaluate(() => __MG.renderHub()); await page.waitForTimeout(100);
 // --- THE DAY'S END: a week moving on (NEXT WEEK, FORWARD TO MATCHDAY) sets the sun behind your stadium (the moon up and
 // down, the sun up again) over the hub, the menu waiting; it ends by itself, a tap ends it sooner, and it doesn't play
 // for a player who asks for less motion (in pre-season here: each press a week) -------------------------------------------
-const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 1; d.wday = 'mon'; __MG.mgSave(d); __MG.renderHub(); });
+const pre = () => page.evaluate(() => { const d = __MG.d; d.phase = 'summer'; d.day = 20; d.wday = 'mon'; __MG.mgSave(d); __MG.renderHub(); });
 await pre(); await page.waitForTimeout(80); const w0 = await page.evaluate(() => __MG.d.weeks);
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(500);
 const scene = await page.evaluate(w0 => { const el = document.getElementById('cpDay'), cv = document.getElementById('cpDayCv'), g = cv.getContext('2d'), px = g.getImageData(0, 0, cv.width, cv.height).data, cols = new Set();
@@ -539,7 +542,7 @@ const escd = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').c
 await pre(); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150);
 const still = await page.evaluate(w0 => ({ on: document.getElementById('cpDay').classList.contains('on'), wk: __MG.d.weeks - w0 }), w0);
 info('the day\'s end: ' + JSON.stringify({ scene, after, tapped, twice, escd, still }));
-ok(scene.on && scene.cols > 20 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 2 OF 3 · MONDAY' && after.menu !== 'none',
+ok(scene.on && scene.cols > 20 && scene.waits && scene.wk === 1 && !after.on && after.label === 'PRE-SEASON · WEEK 51 OF 52 · MONDAY' && after.menu !== 'none',
   'NEXT WEEK: the week turns, the sun goes down behind your stadium and comes up again (' + scene.cols + ' colours in it), the menu waiting; then ' + after.label + ', and it\'s gone');
 ok(!tapped.on && tapped.wk === 2 && twice === 3 && !escd.on && escd.wk === 3 && escd.hub && !still.on && still.wk === 4,
   'a tap ends it at once; NEXT WEEK again while it plays does nothing, Escape ends it (still on the hub); with less motion asked for, it doesn\'t play (the week still turns)');
@@ -708,7 +711,7 @@ info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
 ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4, w4 * 0.2625) && r.entry === 0.6,   // (v319: 5% faster than v291's 16% and 25%; v230-v290: a set 4.5% and 7.5% a day)
   'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no physio (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
-ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.07 && sn.late <= 0.8 && sn.low >= 0.5 && sn.wins === '111',   // (v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
+ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.01 && sn.late <= 0.93 && sn.low >= 0.5 && sn.wins === '111',   // (v377: three more weeks off, 86% on average in the last six, 79% before: one season strays 5 points either way, so manager-year has the average of eight; v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
 ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.03 && r.wornNear === 0.03 && r.fortnight === 1 && r.off === 0.5 && r.sat === 0.25 && r.played,
   'wear (v305): a game adds a quarter of what it cost him (' + r.wear + '); fully worn, a day gives back 60% less -- but (v320) never under 3 points (' + r.worn + ' at 60%, not 2.69 of the 40% he\'s short; ' + r.wornNear + ' at 90%), so a fortnight\'s rest has him fresh (' + r.fortnight + '); a week without a game, or a game sat out, clears half of it; a man who played keeps his');
@@ -749,7 +752,7 @@ const busy2 = async phys => { const S = [], I = [];
   return [I.every(Boolean), { seq: S[0].seq.length <= S[1].seq.length ? S[0].seq : S[1].seq, avg: av('avg'), low: lo('low'), early: av('early'), late: av('late'), gkAvg: av('gkAvg'), gkLow: lo('gkLow') }]; };
 const [in0, b0] = await busy2(0), [in4, b4] = await busy2(4);
 info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low, b0.early, b0.late, b0.gkAvg, b0.gkLow], best: [b4.seq.length, b4.avg, b4.low, b4.early, b4.late, b4.gkAvg, b4.gkLow] }));
-ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.8 && b0.low < 0.6 && b4.avg > 0.74 && b4.avg > b0.avg + 0.04 && b4.low > b0.low,   // (v305: wear, never rested -- 71% and 78%; v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
+ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.84 && b0.low < 0.6 && b4.avg > 0.74 && b4.avg > b0.avg + 0.015 && b4.low > b0.low,   // (v305: wear, never rested -- 71% and 78%; v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
   'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with no physio your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
   + Math.round(b0.low * 100) + '%; with the best physio ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
 ok(b0.gkLow < 0.85 && b4.gkLow < 0.9 && b0.gkAvg < 0.95 && b0.gkAvg > b0.avg + 0.1,

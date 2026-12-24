@@ -94,7 +94,7 @@ r = await K(`(()=>{ const d=CAREER.data; d.wkLog={}; let n=0; while(n++<40){ if(
 ok(r.L.length >= 1 && r.L.every(t => /^Coco Cup, (round of \d+|quarter-final|semi-final|final): (at home to|away at) |^Out of the Coco Cup in the /.test(t)), 'after the first round, the next draw or the exit in the papers (' + r.L.join('; ') + ')');
 
 // --- LOANS ----------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; d.day=1; d.wday='mon'; d.budget=200000;
+r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; d.day=20; d.wday='mon'; d.budget=200000;
   const ok=x=>x.role!=='GK'&&(x.until||0)>d.season&&x.age<33;   // (a man with a deal past this season, and years in him: he's still about when the loans end)
   // (a club in the league with a man to spare: a new world's have fourteen each, and only the market's moves make one more -- none yet, and one's given a man)
   const c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2&&c.players.some(x=>ok(x)&&!mgEight(c.players).includes(x)))||mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2)

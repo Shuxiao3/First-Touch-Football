@@ -26,7 +26,7 @@ await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(10
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Board Town');
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.phase='summer'; d.day=1; mgSave(d); renderHub(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.phase='summer'; d.day=20; mgSave(d); renderHub(); return 1; })()`);
 
 // --- A MAN'S MOOD: a dial, not a cliff -----------------------------------------------------------------------------------------
 let r = await K(`(()=>{ const at=m=>{ const x=morDeltas(m); return x?+(x.all??x.composure).toFixed(2):0; }, n=m=>{ const x=morDeltas(m); return x?(x.all!=null?'all':Object.keys(x).length):0; };

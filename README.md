@@ -687,6 +687,22 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A YEAR OF 52 WEEKS (v377).** A season used to be about thirty weeks, and the next one began the Monday after.
+  - **The calendar.** Week 1 is the league's first Saturday and week 30 its last, with four weeks off on the way: week 8,
+    a winter break in weeks 15 and 16, and week 24. The playoffs are weeks 31 and 32, the rest is the off-season, and
+    pre-season is its last three weeks, 50 to 52. The top bar says which week of the 52 it is.
+  - **The off-season.** The men are on holiday. Nobody trains, comes on, gets hurt or has anything to say to you, there's
+    no gate and no wages, and what a man of yours was waiting for waits until he's back. Clubs still bid, answer your bids
+    and offer men, so the transfer window is open all the way through it.
+  - **ON TO PRE-SEASON** runs the weeks on until something needs you, a bid for one of your men, say, and stops there.
+    The small blue button beside it goes one week, and so does NEXT WEEK in the menu.
+  - **The transfer window** shuts after the winter break's second week, which is deadline day's now.
+  - **It's worth the same.** Your men come on, and the fans, shirts and sponsors move, over as many weeks of a season as
+    before, and a summer brings about as many bids as it did.
+  - **Tired men.** A week off gives them seven days' rest before the next game. What builds up over a season still clears only
+    when a man is left out, or over the winter break. Never rest your men and they start the last games at about 86% (it was 79%).
+  - **A career you already have** carries on where it was: a pre-season under way is in weeks 50 to 52, and a winter break
+    is in its last week.
 - **AFTER THE MATCH, IT MOVES (v375).** The STADIUM SUMMARY and the FUND SUMMARY are one page under the top bar now, and
   they play by themselves. SKIP goes to the end of what's playing, AGAIN plays it over, CONTINUE goes on. (With reduced
   motion set on your phone, each is simply there.)
@@ -3759,12 +3775,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   **Selection**). It was fifteen at most, with a bench of four, then twenty with eight starting (v124: a man more
   each for nine a side, a fifth defender among a new squad's fifteen). The game is buying and selling players:
   nobody's stats are built up by hand.
-  - **The season runs a week at a time.** Three weeks of pre-season (no games), then 26 league weeks with a league
-    game every Saturday, home and away -- in some weeks a cup game on the Wednesday before it, never in the league's
-    first three weeks -- a week's winter break after week 13, the playoffs for those in them, and the season review.
+  - **The season runs a week at a time**, 52 of them a year since v377. The league's 26 games are in weeks 1 to 30, one a
+    Saturday, home and away -- in some weeks a cup game on the Wednesday before it, never in the league's first three
+    weeks -- with week 8, the winter break (15 and 16) and week 24 off; then the playoffs for those in them (31 and 32),
+    the season review, and the off-season to week 52, its last three weeks pre-season.
     - **Each week starts on a Monday**: your decisions (your team and tactics in Training, transfers while the window's
-      open, the clubhouse, the buildings; more to come), then FORWARD TO MATCHDAY (NEXT WEEK in a week without a game,
-      START THE SEASON after pre-season, BACK TO THE LEAGUE after the winter break). On the matchday's morning you PLAY
+      open, the clubhouse, the buildings; more to come), then FORWARD TO MATCHDAY (ON TO PRE-SEASON in the off-season,
+      NEXT WEEK in pre-season, START THE SEASON after it, BACK TO THE LEAGUE after a week off). On the matchday's morning you PLAY
       it (the live match, in your colours, with the home side in its home kit) or SIMULATE it, and after it you're on
       the next Monday. In a week with a Wednesday cup game you go from it to Saturday morning (your team can still
       change, for tired legs), then to Monday. Division 2 has no cups, so never two games in a week.
@@ -4003,7 +4020,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       Division 2, $100,000, $300,000, $1M in the Premier Division -- v170: it was $2,500 to $40,000, never rescaled with
       v149's money; the Player of the Year four times it, the Golden Boot and Glove twice), the fans love it (3% more
       of the league's usual following) and he's lifted. Another club's: the papers say who, and who your best was.
-    - **Deadline day** (v105): the winter break's Monday is the window's last day -- it shuts when the week's done,
+    - **Deadline day** (v105): the winter break's last Monday is the window's last day -- it shuts when the week's done,
       till the summer -- and its paper comes straight after the dressing room's (the hub says so too). The clubs
       that still need someone are desperate: the bids for your men come thick and fast (two-thirds more than in a
       pre-season week), a fifth over the usual fee, and three times in five a bigger club comes in late for one of
@@ -4194,7 +4211,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     v117), and IN BUDGET, only the men you could pay for. The Free agents tab has POSITION, TYPE and SORT too (v117),
     its price the wage he'd ask (WAGE ▲, WAGE ▼); the two tabs share what you've picked. (Before v116: the league and
     ALL, GK, DEF, MID or ATT, by rating -- and Free agents just ALL, GK, DEF, MID or ATT until v117.)
-  - **The transfer window** is open from the first week of pre-season to the end of the winter break -- the first
+  - **The transfer window** is open from the first week of the off-season to the end of the winter break -- the first
     half of the season with it -- and shut for the second half. While it's open you can bid for anyone at another
     club (see **Bids** and **What a club asks**). Once a fee's agreed you agree his contract: 1 to 4 seasons at the
     wage he asks, which isn't up for haggling (see **Wages**). A man rated two leagues above yours won't come. Put a man on the transfer list at your price
@@ -5358,6 +5375,25 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v377: the 52-week year.**
+  - MG_YEAR 52, MG_OFF {7:1, 13:2, 20:1} (weeks off after a matchday), MG_END 30 (the league's last week), MG_OUT 22 (the
+    off-season's weeks, d.day 1 to 22 in phase 'summer', pre-season the last MG_WINDOW.summer). yrWeek(d) is the week of the
+    year, mdWeek(m) a matchday's (the fixtures' WEEK column and cupWeeks go by it too). Every week off is phase 'winter': d.md says which, d.day the week of it; inBreak(d) is the
+    winter break, offLeft(d) and sumLeft(d) the weeks to go. mgNewSeason starts the off-season on day 1, 2 or 3 (poWks(d):
+    the playoff weeks you were in), so a year is always 52 Mondays.
+  - holSum(d): the off-season before pre-season. mgWeekStart skips development, training injuries, moods, one on ones, moments and
+    contract asks in it, wkHold(d) moves each man's week counts on so that they stand still, and pileBuild makes a pile only when
+    something happened. talkCan, talkDo's error, careOpts and teamWhy say HOL_SAY or HOL_ALL.
+  - wkCounts(d) and d.tw: the weeks that count, thirty a season as before (3 of pre-season, 26 of the league, the winter
+    break's first). mgDevelop runs when d.tw%DEV_EVERY is 0; the fans, popularity, shirts, windfalls and the community go by it too.
+    devIn(d) is the weeks to the next report. bizK(d) and bizP(d, full, league) spread a summer's bids, loans and buybacks over it.
+  - mgRunOn(d) goes week by week to the first new paper in RUN_STOP or pre-season; mgAct 'forward' uses it in the off-season, 'week'
+    goes one. mgForward is still one week. mgWearOff isn't run in the three new weeks off. Over forty
+    seasons, men never rested start the last six league games at 86% on average (79% in v376).
+  - Saves: d.y52. mgMigrate, once: summer day 1 to 3 becomes 20 to 22, a winter break day 2, d.tw d.weeks.
+  - Tests: manager-year (new). manager-week, -career, -contracts, -deadline, -dev, -hub, -money, -board, -economy, -events, -explain,
+    -training and -transfers go by
+    the new calendar.
 - **v375: the after-match page.**
   - moneyShow(d) builds #moneyModal's one page (.amHead, .amStage with .amPg stadium and funds, .amOver over both, .amFoot)
     and AFT, its state. aftGo(A,from,to) runs AFT.t over the clock; aftPaint(A) draws the frame at AFT.t (every number, seat

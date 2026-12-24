@@ -91,12 +91,12 @@ ok(G.left && G.w === 1 && !G.over.length && G.vs === 'VS' && G.crests === 2 && G
 await K(`(()=>{ const d=CAREER.data, own=d.world.clubs[d.clubId]; d.budget=-debtLimitOf(d)-5000; d.staff=[]; renderHub(); return 1; })()`); const R2 = await rail(); await K(`(()=>{ CAREER.data.budget=250000; renderHub(); return 1; })()`);
 ok(/the club owes \$5,000 more than the board allows/.test(R2.club.title) && R2.train.title === 'no coach yet' && R2.scouting.k === '', 'over the board\'s limit: the Clubhouse has its mark ("' + R2.club.title + '"), nothing can be built; no coach: Training\'s');
 r = await K(`(()=>{ const d=CAREER.data, t=()=>document.querySelector('#chCampus [data-bldg="squad"]').title; d.md=MG_MD-8; renderHub(); const a=t(); d.md=1; renderHub(); const b=t(); return { a, b, wl:(d.md=MG_HALF-1, mgWindowWeeks(d)) }; })()`);
-ok(/2 deals end this season/.test(r.a) && !/deals? end/.test(r.b) && r.wl === 2, 'and in its time: the deals that end with the season from its last eight weeks (it was six)');
+ok(/2 deals end this season/.test(r.a) && !/deals? end/.test(r.b) && r.wl === 3, 'and in its time: the deals that end with the season from its last eight weeks (it was six)');
 
 // --- A DEAL RUNNING OUT, SAID IN TIME --------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; MGUI.noPile=true; d.phase='summer'; d.day=1; d.wkN=0; d.md=0; mgWeekStart(d); const first=d.pile.list.some(x=>x.k==='ending');
-  mgWeekStart(d); const second=d.pile.list.some(x=>x.k==='ending'); return { first, second, wk:d.wkN }; })()`);
-ok(r.first && !r.second, 'a deal into its last season: the season\'s first Monday\'s papers say so (then the winter break, the last four weeks and the playoffs, and the clubhouse\'s count all season)');
+r = await K(`(()=>{ const d=CAREER.data; MGUI.noPile=true; d.phase='summer'; d.day=20; d.wkN=0; d.md=0; mgWeekStart(d); const first=d.pile.list.some(x=>x.k==='ending');
+  d.day=21; mgWeekStart(d); const second=d.pile.list.some(x=>x.k==='ending'); return { first, second, wk:d.wkN }; })()`);
+ok(r.first && !r.second, 'a deal into its last season: pre-season\'s first Monday\'s papers say so (then the winter break, the last four weeks and the playoffs, and the clubhouse\'s count all season)');
 
 process.exitCode = rep.finish();
 await browser.close();

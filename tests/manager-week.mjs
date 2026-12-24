@@ -1,8 +1,8 @@
 // FOOTBALL CLASSIC, THE WEEK: a manager's season runs a week at a time. Three weeks of pre-season (NEXT WEEK, no
 // games), then the league's: each starts on a Monday (your decisions), FORWARD TO MATCHDAY takes you to the matchday's
 // morning (PLAY or SIMULATE), and after the game you're on the next Monday. A week with a cup game has it on the
-// Wednesday: from it to Saturday morning, then Monday -- never in the league's first three weeks. A week's winter break
-// after week 13; the transfer window open from pre-season to the end of it (a bid standing two weeks); the computer
+// Wednesday: from it to Saturday morning, then Monday -- never in the league's first three weeks. (v377) The year's 52
+// weeks (manager-year.mjs): a week off after the 7th game, a winter break of two after the 13th; the transfer window open from pre-season to the end of it (a bid standing two weeks); the computer
 // clubs' choice of nine (the tired rested, the young now and then, a lesser cup's side of them, the best in a big game,
 // three of them once the league's settled for the club); the nine you face live are the nine they picked. And a
 // career saved before the week is cleared, LOAD GAME saying so. On a copy of the game that lets the test reach it.
@@ -43,7 +43,7 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 await K("CAREER.data.story={vet:2,kid:2,phone:2}; CAREER.data.lv.market=1; mgSave(CAREER.data); renderHub();");
 let d = await save();
 const w1 = [await bottom(), await mid()];
-ok(d.v === 4 && d.phase === 'summer' && d.day === 1 && d.wday === 'mon' && d.wkN === 1 && /NEXT WEEK/.test(w1[0]) && w1[1] === 'Pre-season · week 1 of 3 · Monday' && await K('mgWindowOpen(CAREER.data)'),
+ok(d.v === 4 && d.phase === 'summer' && d.day === 20 && d.wday === 'mon' && d.wkN === 1 && /NEXT WEEK/.test(w1[0]) && w1[1] === 'Pre-season · week 50 of 52 · Monday' && await K('mgWindowOpen(CAREER.data)'),
   'a new career: pre-season\'s first Monday, NEXT WEEK, the window open (' + w1[1] + ')');
 ok(!(await page.evaluate(() => localStorage.getItem('ft_mgr_cleared'))), 'starting a new one, the cleared note goes');
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
@@ -51,10 +51,10 @@ await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60)
 const w3 = [await bottom(), await mid()];
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
 d = await save(); const l1 = [await bottom(), await mid()];
-ok(/START THE SEASON/.test(w3[0]) && w3[1] === 'Pre-season · week 3 of 3 · Monday' && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4 && /FORWARD TO MATCHDAY/.test(l1[0]) && l1[1] === 'Week 1 of 26 · Monday',
+ok(/START THE SEASON/.test(w3[0]) && w3[1] === 'Pre-season · week 52 of 52 · Monday' && d.phase === 'league' && d.md === 0 && d.wday === 'mon' && d.wkN === 4 && /FORWARD TO MATCHDAY/.test(l1[0]) && l1[1] === 'Week 1 of 52 · Monday',
   'three weeks of pre-season (the third\'s button: ' + w3[0].trim() + '), then the league\'s first Monday: ' + l1[0].trim() + ', ' + l1[1]);
 const longMon = await page.getAttribute('#chPhase', 'data-long');
-ok(/Week 1 of 26 · Monday · next: Matchday 1\/26 · (vs|@) /.test(longMon), 'the strip, on a Monday: the week, the day and the week\'s game: ' + longMon);
+ok(/Week 1 of 52 · Monday · next: Matchday 1\/26 · (vs|@) /.test(longMon), 'the strip, on a Monday: the week, the day and the week\'s game: ' + longMon);
 
 // --- an ordinary week: FORWARD TO MATCHDAY, Saturday morning, SIMULATE, the next Monday ------------------------------
 await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60);
@@ -62,18 +62,18 @@ d = await save(); const s1 = [await bottom(), await mid()];
 ok(d.wday === 'sat' && d.md === 0 && /SIMULATE/.test(s1[0]) && /PLAY/.test(s1[0]) && /^Saturday · Matchday 1\/26 · (vs|@) /.test(s1[1]), 'FORWARD TO MATCHDAY: Saturday morning, PLAY or SIMULATE: ' + s1[1]);
 await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
 d = await save();
-ok(d.md === 1 && d.wday === 'mon' && d.wkN === 5 && /FORWARD TO MATCHDAY/.test(await bottom()) && await mid() === 'Week 2 of 26 · Monday', 'after the game: the next Monday (' + await mid() + ')');
+ok(d.md === 1 && d.wday === 'mon' && d.wkN === 5 && /FORWARD TO MATCHDAY/.test(await bottom()) && await mid() === 'Week 2 of 52 · Monday', 'after the game: the next Monday (' + await mid() + ')');
 
 // --- the window: a bid stands two weeks; open to the end of the winter break, shut after it -------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.offers=[{id:901,pid:d.roster[0].id,club:mgAiClubs(d)[0].id,fee:500,wk:d.wkN-1},{id:902,pid:d.roster[1].id,club:mgAiClubs(d)[1].id,fee:600,wk:d.wkN}];
   d.wday='sat'; mgPlayGame(d,null,null); const kept=d.offers.filter(o=>o.id>900).map(o=>o.id);
-  const left=[]; for(let i=0;i<40&&d.phase!=='winter';i++){ left.push(mgWindowWeeks(d)); if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); }
+  const left=[]; for(let i=0;i<50&&!isDeadline(d);i++){ left.push(mgWindowWeeks(d)); if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); }
   const inBreak={ phase:d.phase, md:d.md, open:mgWindowOpen(d), weeks:mgWindowWeeks(d) };
   mgForward(d); return { kept, left:left.slice(0,4), inBreak, after:{ phase:d.phase, md:d.md, open:mgWindowOpen(d), offers:d.offers.length, wday:d.wday } }; })()`);
 info('the window: ' + JSON.stringify(r));
 ok(r.kept.length === 1 && r.kept[0] === 902, 'a new week: a bid made two weeks back lapses, last week\'s stands (' + r.kept.join(',') + ')');
 ok(r.inBreak.phase === 'winter' && r.inBreak.md === 13 && r.inBreak.open && r.inBreak.weeks === 1 && r.after.phase === 'league' && r.after.md === 13 && !r.after.open && r.after.offers === 0 && r.after.wday === 'mon',
-  'the winter break after week 13, the window\'s last week; then the league again, the window shut and the bids gone');
+  'the winter break after matchday 13, its second week the window\'s last (v377); then the league again, the window shut and the bids gone');
 const wl = await K('mgWindowLine(CAREER.data)');
 ok(/shut until the summer/.test(wl), 'the market says the window\'s shut until the summer');
 

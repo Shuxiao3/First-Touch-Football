@@ -112,11 +112,11 @@ ok(r.k === 'mor' && r.all === r.n && r.cells === r.n && r.moods && r.sorted, 'ea
 await aside();
 
 // --- DEADLINE DAY --------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; let n=0; while(d.phase==='league'&&n++<80){ if(d.wday==='mon') mgForward(d); else { mgPlayGame(d,null,null); d.press=null; } } d.pile.opened=false; renderHub();
+r = await K(`(()=>{ const d=CAREER.data; let n=0; while(!isDeadline(d)&&n++<90){ if(d.wday==='mon') mgForward(d); else { mgPlayGame(d,null,null); d.press=null; } } d.pile.opened=false; renderHub();
   const L=pileLeft(d), x=L.find(y=>y.k==='deadline'), B=x&&pileBody(d,x);
   return { phase:d.phase, kinds:L.map(y=>y.k), title:B&&B[0], text:B&&B[1].join(' '), warn:document.querySelector('#chCampus [data-bldg="market"]').title, btns:B&&B[2].map(b=>b[0]) }; })()`);
 ok(r.phase === 'winter' && r.kinds[0] === 'mor' && r.kinds[1] === 'deadline' && r.title === 'Deadline day' && /shuts tonight/.test(r.text) && /^the window shuts tonight/.test(r.warn) && r.btns.includes('TO THE MARKET'),
-  'the winter break\'s Monday is DEADLINE DAY: its paper after the dressing room ("' + r.text.replace(/<[^>]+>/g, '').slice(0, 90) + '..."), on TRANSFERS too, its mark on the hub (v376), and TO THE MARKET');
+  'the winter break\'s last Monday is DEADLINE DAY: its paper after the dressing room ("' + r.text.replace(/<[^>]+>/g, '').slice(0, 90) + '..."), on TRANSFERS too, its mark on the hub (v376), and TO THE MARKET');
 await aside();
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).filter(c=>c.tier===d.tier).sort((a,b)=>b.players.length-a.players.length)[0], p=c.players.slice().sort((a,b)=>b.ovr-a.ovr)[0];
   const a1=mgAsk(d,p,c); d.phase='league'; const a0=mgAsk(d,p,c); d.phase='winter'; return { a0, a1, dd:DD_ASK }; })()`);
@@ -155,11 +155,11 @@ r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id=
 ok(!!r && r.bb && r.bb.fee === (await K('window.__bb.back')) && r.card, 'SIGN HIM: he\'s yours, the clause on his card (who, for what, till when)');
 r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.cid]; const quiet=bbCheck(d).length;   // (he hasn't come on: nothing)
   p.ovr=Math.max(p.bb.ovr0+4, MG_LEVEL[c.tier]-5); c.budget=Math.max(c.budget,o.back*2); while(c.players.length>=MG_MAX) c.players.pop();
-  d.phase='summer'; d.day=1; const b0=d.budget, out=bbCheck(d); d.phase='winter'; const x=out[0], back=c.players.includes(p);
+  const n0=d.wkN; d.phase='summer'; d.day=1; d.wkN=1; const b0=d.budget, out=bbCheck(d); d.phase='winter'; d.day=2; d.wkN=n0; const x=out[0], back=c.players.includes(p);
   return { quiet, k:x&&x.k, back, paid:d.budget-b0, want:o.back, gone:!d.roster.includes(p), title:x&&(d.pile.list.push(Object.assign({id:++d.pileSeq},x)), pileBody(d,d.pile.list[d.pile.list.length-1])[0]) }; })()`);
 ok(r.quiet === 0 && r.k === 'bbback' && r.back && r.gone && r.paid === r.want, 'a window\'s start: not come on, nothing; come on, and they use it -- he goes back, and ' + r.paid + ' comes in ("' + r.title + '")');
-r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan), c=mgAiClubs(d).find(c=>c.tier>d.tier); p.bb={cid:c.id, fee:1e5, until:d.season-1, ovr0:p.ovr}; const out=bbCheck(d), x=out.find(y=>y.pid===p.id);
-  return { k:x&&x.k, kept:d.roster.includes(p), clause:!!p.bb }; })()`);
+r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan), c=mgAiClubs(d).find(c=>c.tier>d.tier); p.bb={cid:c.id, fee:1e5, until:d.season-1, ovr0:p.ovr}; d.day=1; const out=bbCheck(d), x=out.find(y=>y.pid===p.id);
+  d.day=2; return { k:x&&x.k, kept:d.roster.includes(p), clause:!!p.bb }; })()`);
 ok(r.k === 'bbend' && r.kept && !r.clause, 'the clause run out (to the end of last season, never used): he\'s all yours, and the papers say so');
 
 // --- back to the league: the window's shut -------------------------------------------------------------------------------------

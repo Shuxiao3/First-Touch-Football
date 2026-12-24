@@ -94,7 +94,7 @@ ok(r.club.join() === '400000,2000000,8000000' && r.train.join() === '150000,7000
     'v350: THE TV AUDIENCE -- the league\'s smallest draw ' + A.lo.toLocaleString() + ', its biggest ' + A.hi.toLocaleString() + '; a derby half as many again, a cup\'s first round ' + A.r1.toLocaleString() + ' and its final ' + A.fin.toLocaleString() + ', a playoff semi-final 1.6 times and its final 2.2, the Continental Champions Cup final ' + A.cl.toLocaleString() + '; $0.17 a viewer (no cup TV bump)'); }
 
 // --- HOME TO STAY ---------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; mgMarketOpen(d); d.phase='summer'; d.day=1; const p=mgNewPlayer(d,'ATT',76,34,{until:d.season+1}); p.hometown=true; mgRosterAdd(d,p);
+r = await K(`(()=>{ const d=CAREER.data; mgMarketOpen(d); d.phase='summer'; d.day=20; const p=mgNewPlayer(d,'ATT',76,34,{until:d.season+1}); p.hometown=true; mgRosterAdd(d,p);
   d.offers=[]; for(let i=0;i<300;i++) mgAiBids(d,5,1);
   const bids=d.offers.filter(o=>o.pid===p.id).length, any=d.offers.length, c=mgAiClubs(d).find(c=>c.tier===d.tier), loan=mgLoanOut(d,p.id,c.id);
   MGUI.sel=p.id; const card=mgSaleActions(d,p); return { pid:p.id, bids, any, loan, card, listed:!!d.listed[p.id], tab:mgSellingTab(d).includes('HOME TO STAY') }; })()`);

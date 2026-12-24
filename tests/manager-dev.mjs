@@ -154,7 +154,7 @@ ok(r.xi && r.subs === 2 && r.subMw.every(x => x === 0.35) && r.subApps && r.gw >
 
 // --- the season's end grows nobody; the review says how far each of yours came; the news says who moved --------------------
 await K(`(()=>{ const d=D; d.lv.market=0; window.XW0=d.weeks; for(const x of d.news) x.old=1; /* (v340: the lines from before this season not counted) */ let n=0; while(d.phase!=='review'&&n++<500){ if(d.wday==='mon') mgForward(d); else mgPlayGame(d,null,null); } return 1; })()`);
-r = await K(`(()=>{ const d=D, R=d.review, news=d.news.filter(x=>!x.old&&/^Three weeks on:/.test(x.t)).length;
+r = await K(`(()=>{ const d=D, R=d.review, news=d.news.filter(x=>!x.old&&/^The coaches’ report:/.test(x.t)).length;
   const grew=R.grew.length, okG=R.grew.every(g=>{ const p=d.roster.find(x=>x.name===g.name); return !p||p.ovr===g.to; });
   return { grew, okG, news, weeks:d.weeks, devWeeks:Math.floor(d.weeks/3)-Math.floor(window.XW0/3) }; })()`);   // (v340: how many weeks of development the season had)
 ok(r.okG && r.grew > 0, 'the review: ' + r.grew + ' of yours changed over the season (where each began it, where he is)');

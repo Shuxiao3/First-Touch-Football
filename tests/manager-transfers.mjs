@@ -34,7 +34,7 @@ await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById(
 // --- THE PHONE: it rings on the first day of pre-season -------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, m=document.getElementById('storyModal'); return { phase:d.phase, day:d.day, md:d.md, phone:d.story.phone, on:m.classList.contains('on'), text:m.innerText.replace(/\\s+/g,' ') }; })()`);
 info('day one: ' + JSON.stringify(r));
-ok(r.phase === 'summer' && r.day === 1 && r.md === 0 && r.phone === 1 && r.on && /YOUR PHONE IS RINGING/.test(r.text), 'a new career, the first day of pre-season: the phone is ringing');
+ok(r.phase === 'summer' && r.day === 20 && r.md === 0 && r.phone === 1 && r.on && /YOUR PHONE IS RINGING/.test(r.text), 'a new career, the first day of pre-season: the phone is ringing');
 await page.click('#storyModal [data-st="answer"]'); await page.waitForTimeout(60);
 const call = await page.evaluate(() => document.querySelector('#storyModal .stCard').innerText.replace(/\s+/g, ' '));
 await page.click('#storyModal [data-st="phone"]'); await page.waitForTimeout(60);
