@@ -60,8 +60,8 @@ ok(r.later.join() === 'offer,loanout' && r.left[r.left.length - 1] === 'sponsor'
 await press('close');
 
 // --- the campus and Transfers: PUT DOWN, a chip of Sell (v353: layout A; v309-v352 at the top of Offers) --------------------------
-r = await K(`(()=>{ const d=CAREER.data, w=hubWaiting(d).market; return w; })()`);
-ok(r.n >= 2 && /1 paper put down/.test(r.t), 'TRANSFERS on the campus counts them (' + r.n + ': ' + r.t + ')');
+r = await K(`(()=>{ const d=CAREER.data; renderHub(); return { t:document.querySelector('#chCampus [data-bldg="market"]').title, k:document.querySelector('#chCampus [data-bldg="market"] .bBadge').dataset.k }; })()`);
+ok(r.k === '!' && /1 paper put down/.test(r.t) && /1 bid for your men/.test(r.t), 'TRANSFERS on the hub has its mark for them (' + r.t + ')');
 await K(`(()=>{ curTab.market='Buy'; openBuilding('market'); return 1; })()`); await page.waitForTimeout(150);
 const tabN = await page.$eval('#bpTabs [data-tab="Sell"]', e => e.dataset.n || '');
 await page.click('#bpTabs [data-tab="Sell"]'); await page.waitForTimeout(150);

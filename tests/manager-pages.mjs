@@ -8,7 +8,7 @@
 // first, the one picked in the card) and Contracts (the squad and their deals, RENEW in the card). The Stadium: Ground
 // (drawn from above, the level's parts), Tickets (the price, the crowd and the gate, five prices round it; no BACK TO
 // THE GOING RATE) and Sponsors (every place, who has it, the offers). NEWS, FIXTURES (and the League) and the Clubhouse's
-// CLUB from the hub's top bar; DECORATE a button on the campus, a padlock on it till clubhouse 3. The SQUAD counts the
+// CLUB from the hub's top bar; (v376: no DECORATE.) The SQUAD counts the
 // men asking for a new deal, the Stadium the sponsors' offers waiting, on the rail and on their tabs. On a copy the test
 // can reach.
 import { open } from './_harness.mjs';
@@ -40,17 +40,17 @@ const rail = async id => { await page.click(`#chCampus [data-bldg="${id}"]`); aw
 const box = async sel => { await page.click(sel); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150); return at(); };
 const back = async () => { await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150); };
 const badges = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#chCampus .bldg')].map(b => { const g = b.querySelector('.bBadge');
-  return [b.dataset.bldg, g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : '']; })));
+  return [b.dataset.bldg, g && g.dataset.k ? g.dataset.k + '|' + b.title : '']; })));
 
 // --- THE RAIL ----------------------------------------------------------------------------------------------------------------
 const R = await page.$$eval('#chCampus .bldg', ns => { const r = ns.map(n => n.getBoundingClientRect());
   return { ids: ns.map(n => n.dataset.bldg).join(), names: ns.map(n => (n.querySelector('.bn') || n).textContent.trim()).join(), hs: r.map(b => Math.round(b.height)),
-    apart: r.every((b, i) => !i || b.top >= r[i - 1].bottom - 0.5), low: Math.max(...r.map(b => b.bottom)) <= innerHeight }; });
+    apart: r.every((b, i) => r.every((c, j) => j <= i || c.left >= b.right - 0.5 || c.top >= b.bottom - 0.5)), grid: [new Set(r.map(b => Math.round(b.left))).size, new Set(r.map(b => Math.round(b.top))).size].join('x'), low: Math.max(...r.map(b => b.bottom)) <= innerHeight }; });
 info('the rail: ' + JSON.stringify(R));
-ok(R.ids === 'club,plan,train,squad,stadium,market,physio,scouting,academy' && /^CLUBHOUSE,GAMEPLAN,TRAINING,SQUAD,STADIUM,[A-Z ]+,/.test(R.names) && !/FINANCES/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
-  'the rail: CLUBHOUSE, GAMEPLAN (v274), TRAINING, SQUAD (v269), STADIUM, TRANSFERS, then the physio, the scouts and the academy -- no FINANCES (v274), nine buttons, none on another, all on the screen (' + R.hs[0] + ' px tall)');
+ok(R.ids === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && R.grid === '3x3' && /^SQUAD,GAMEPLAN,TRAINING,TRANSFERS,STADIUM,CLUBHOUSE,/.test(R.names) && !/FINANCES/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
+  'the cards (v376; a rail down the left before): SQUAD, GAMEPLAN and TRAINING, TRANSFERS, STADIUM and CLUBHOUSE, then the physio, the scouts and the academy -- three by three, none on another, all on the screen (' + R.hs[0] + ' px tall)');
 let B = await badges();
-ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: nothing counted on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
+ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: no mark on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
 
 // --- THE CLUBHOUSE (v353, layout A): CLUB, BUILDING AND RECORDS; the campus's CLUBHOUSE opens on BUILDING ---------------------
 let p = await rail('club');
@@ -156,11 +156,12 @@ await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100)
 p = await box('#hubMenu [data-hm="news"]');
 ok(/NEWS/.test(p.title) && p.tabs === '' && await page.$('#bpBody .tplPage, #bpBody .nwList, #bpBody .tplBox'), 'the MENU\'s NEWS (v352; the hub\'s NEWS box before): the news, a page of its own (' + p.title + ')');
 await back();
-p = await box('#careerHub .chNext');
+await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
+p = await box('#hubMenu [data-hm="fixtures"]');
 const fx = await page.$$eval('#bpBody .mgFx', ns => ns.length);
 await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeout(150);
 const lg = !!(await page.$('#bpBody .lgBox'));
-ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the hub\'s next game (v352; the FIXTURES box before): Fixtures (' + fx + ' games) and the League, a page of their own');
+ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the MENU\'s FIXTURES (v376: the next game opens the table; v352-v375 it opened this): Fixtures (' + fx + ' games) and the League, a page of their own');
 await back();
 // (v285) the fans' Loyalty and the club's Global presence, out of 100; (v352) four coins in the top bar: the money, the fans, Loyalty, Global presence
 const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chTop .chCoin')]; return { rows: R.map(e=>e.dataset.ft).join(','), ic: R.map(e=>e.querySelector('.hic').dataset.ic).join(','),
@@ -198,37 +199,24 @@ ok(ra.chips === 'ALL TIME*,THIS SEASON' && ra.rows === 'Most goals,Most games,Bi
 await back();
 
 // --- (v352) THE CAREER BAR ON THE PAGES: the money and the fans in sight on the pages that spend or earn them, not the Gameplan --
-const bars = await K(`(()=>{ const out=[], la=[]; for(const id of ['club','train','squad','market','stadium','physio','scouting','academy','decor','plan','news','fixtures']){ openBuilding(id);
+const bars = await K(`(()=>{ const out=[], la=[]; for(const id of ['club','train','squad','market','stadium','physio','scouting','academy','plan','news','fixtures']){ openBuilding(id);
     const H=document.getElementById('careerHub'), t=document.querySelector('#careerHub .chTop').getBoundingClientRect(), i=document.querySelector('#bldgPanel .bpInner').getBoundingClientRect(), m=document.querySelector('#careerHub .chTop [data-hub="menu"]');
     const hit=document.elementFromPoint(t.left+t.width/2, t.top+t.height/2), up=H.classList.contains('barUp');
     out.push(id+':'+(up&&t.height>0&&t.bottom<=i.top&&t.top>=0&&H.querySelector('.chTop').contains(hit)&&m.getBoundingClientRect().width>0?'bar':up?'BAD':'-'));
     if(document.getElementById('bldgPanel').classList.contains('laOn')) la.push(id+(Math.abs(i.left-t.left)<=1&&Math.abs(i.right-t.right)<=1&&Math.abs(t.left-12)<=1?'':' '+Math.round(i.left)+'-'+Math.round(i.right)+' under '+Math.round(t.left)+'-'+Math.round(t.right))); hideBldg(); }
   return { pages: out.join(','), la: la.join(','), after: document.getElementById('careerHub').classList.contains('barUp') }; })()`);
-ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,decor:bar,plan:-,news:-,fixtures:-' && !bars.after,
-  'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting, Academy and Decorate, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
+ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,plan:-,news:-,fixtures:-' && !bars.after,
+  'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting and Academy, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
 ok(bars.la === 'club,train,squad,market,stadium,physio', 'layout A\'s six pages (v353; Training v367, Physio v373): the Clubhouse, Training, the Squad, Transfers, the Stadium and the Physio as wide as the career bar over them, 12 px in from each side (' + bars.la + ')');
 const live = await K(`(()=>{ const d=CAREER.data, b0=d.budget; openBuilding('market'); d.budget=b0-123456; paintBuilding(); const t=document.getElementById('chBudget').textContent, want=money(Math.round(d.budget)); d.budget=b0; hideBldg(); renderHub(); return { t, want }; })()`);
 ok(live.t === live.want, 'the bar keeps up: money spent on a page is off the coin at once (' + live.t + ')');
-
-// --- DECORATE ON THE CAMPUS ------------------------------------------------------------------------------------------------------
-const dec = () => page.evaluate(() => { const b = document.querySelector('#careerHub .cpDecor'), r = b.getBoundingClientRect(); return { lock: b.classList.contains('lock'), ic: b.querySelector('.hic').dataset.ic, t: b.textContent.trim(), on: r.width > 0 && r.bottom <= innerHeight && r.right <= innerWidth }; });
-let d0 = await dec();
-p = await box('#careerHub .cpDecor');
-const locked = await page.textContent('#bpBody');
-await back();
-await K(`(()=>{ const d=CAREER.data; d.lv.club=3; mgSave(d); renderHub(); return 1; })()`); await page.waitForTimeout(150);
-const d1 = await dec();
-p = await box('#careerHub .cpDecor');
-ok(d0.t === 'DECORATE' && d0.on && d0.lock && d0.ic === 'lock' && /COMES WITH CLUBHOUSE 3/.test(locked) && !d1.lock && d1.ic === 'decorate' && p.tabs === 'Trees,Garden,Plaza',
-  'DECORATE on the campus: a padlock on it at the cabin (its page says it comes with clubhouse 3); at clubhouse 3 open, Trees, Garden and Plaza');
-await back();
 
 // --- WHAT'S WAITING: THE SQUAD AND THE STADIUM (v274) --------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data, p=d.roster[2]; p.cAsk={wage:p.wage*2, wk:d.weeks||0}; d.spOff=[spOfferFor(d,'board',new Set())]; mgSave(d); renderHub(); return 1; })()`);
 await page.waitForTimeout(100);
 B = await badges();
 info('the rail\'s counts: ' + JSON.stringify(B));
-ok(B.squad === '1|1 man wants a new deal' && B.stadium === '1|1 sponsor’s offer waiting' && B.club === '' && !('finance' in B), 'a man asking for a new deal and a sponsor\'s offer: the SQUAD 1 and the Stadium 1, each said on it (v274: FINANCES 2 before); the Clubhouse counts nothing');
+ok(B.squad === '!|1 man wants a new deal' && B.stadium === '!|1 sponsor’s offer waiting' && B.club === '' && !('finance' in B), 'a man asking for a new deal and a sponsor\'s offer: a mark on the SQUAD and on the Stadium, what it is in the card\'s title (v376; a count before); nothing on the Clubhouse');
 // (v353) and on the page, a red count on the tab that has it: the SQUAD's Contracts, the Stadium's Sponsors -- there the offer on the place it's for, TAKE it
 const tabN = () => page.evaluate(() => [...document.querySelectorAll('#bpTabs .bpTab')].map(n => n.textContent + (n.dataset.n ? '[' + n.dataset.n + ']' : '')).join(','));
 await rail('squad'); const sqN = await tabN(); await back();

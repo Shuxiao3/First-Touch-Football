@@ -36,9 +36,9 @@ await page.waitForTimeout(150);
 const ID = await K('ID'), N = await K('CAREER.data.roster.length');
 
 // --- THE RAIL'S COUNT ----------------------------------------------------------------------------------------------------------
-const badge = () => page.evaluate(() => { const g = document.querySelector('#chCampus [data-bldg="squad"] .bBadge'); return g && getComputedStyle(g).display !== 'none' && g.textContent ? g.textContent + '|' + g.title : ''; });
+const badge = () => page.evaluate(() => { const b = document.querySelector('#chCampus [data-bldg="squad"]'), g = b.querySelector('.bBadge'); return g.dataset.k ? g.dataset.k + '|' + b.title : ''; });
 let b = await badge();
-ok(b === '2|2 of your men are unhappy or want to leave', 'the rail: SQUAD counts the unhappy and those who want out, and says so (' + b + ')');
+ok(b === '!|2 men are unhappy or want to leave', 'the hub: SQUAD has its mark for the unhappy and those who want out, and its title says so (' + b + ')');
 
 // --- THE PAGE: ITS HEAD, ITS LIST, THE DRESSING ROOM BESIDE IT --------------------------------------------------------------------
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);

@@ -1,13 +1,11 @@
-// FOOTBALL CLASSIC, THE CAMPUS SAYS WHAT'S WAITING AND WHAT'S NEXT (v153): a path, not a loop -- the rail names what a
-// locked building waits for ("needs clubhouse 2", not "2"), the clubhouse what the next one costs, with your money
-// against it; a building that isn't up, or a level waiting for its clubhouse, shows THE WAY TO IT, each clubhouse on
-// the way in order, ticked as done, the next lit with your money against its price; and the clubhouse says what each
-// one UNLOCKS, ticked. What's waiting on you counted on the rail (deals ending and men asking, your nine's keeper and
-// its hurt and tired, sponsors' offers, bids for your men and answers to yours), and what has a deadline inside two
-// weeks said on the campus, four at most and the rest a tap away. A deal running out said at the season's start too. On
-// a copy the test can reach. (v263: the clubhouse a town hall, what the next unlocks and UPGRADE -- v353, layout A, the
-// Clubhouse's BUILDING tab, a level a row, the one picked on its card; the deals and the sponsors' offers counted on the
-// STADIUM (v274; FINANCES v263-v273), and the campus's lines send you there.)
+// FOOTBALL CLASSIC, THE HUB SAYS WHAT'S WAITING AND WHAT'S NEXT (v153; v376 C1 G of the hub's mockups): a path, not a loop --
+// a card a page, its name and its icon; a locked one a padlock, "needs clubhouse 2" its title; a building that isn't up,
+// or a level waiting for its clubhouse, shows THE WAY TO IT, each clubhouse on the way in order, ticked as done, the next
+// lit with your money against its price; and the clubhouse says what each one UNLOCKS, ticked. What's waiting on you a
+// small orange mark in the card's corner, what it is in its title (v153 to v375: counted, and said in lines over the
+// campus); the next game on the left, two crests and VS. A deal running out said at the season's start too. On a copy the
+// test can reach. (v263: the clubhouse a town hall, what the next unlocks and UPGRADE -- v353, layout A, the Clubhouse's
+// BUILDING tab, a level a row, the one picked on its card; the sponsors' offers on the STADIUM, v274.)
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -31,16 +29,15 @@ await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Path Tow
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
 await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); MGUI.noPile=true; pileHide(); d.budget=250000; d.offers=[]; d.bids=[]; d.spOff=[]; for(const p of d.roster){ delete p.cAsk; delete p.inj; p.cond=1; } mgSave(d); renderHub(); return 1; })()`);
 const rail = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#chCampus .bldg')].map(b => [b.dataset.bldg, {
-  sub: (b.querySelector('.bn') || {}).dataset ? b.querySelector('.bn').dataset.sub || '' : '', price: (b.querySelector('.bPrice') || {}).textContent || '', locked: b.classList.contains('locked'),
-  badge: (b.querySelector('.bBadge') || {}).style && b.querySelector('.bBadge').style.display !== 'none' ? b.querySelector('.bBadge').textContent : '', title: (b.querySelector('.bBadge') || {}).title || '',
-  bar: (b.querySelector('.bProg i') || {}).style ? b.querySelector('.bProg i').style.width : null }])));
+  t: b.innerText.trim(), title: b.title, say: b.getAttribute('aria-label'), locked: b.classList.contains('locked'), k: b.querySelector('.bBadge').dataset.k || '', ic: !!b.querySelector('.hic svg') }])));
 
 // --- A PATH, NOT A LOOP --------------------------------------------------------------------------------------------------------------
 let R = await rail();
-info('the rail at clubhouse 1: ' + JSON.stringify(R));
-ok(R.physio.locked && R.physio.sub === 'needs clubhouse 2' && R.scouting.sub === 'needs clubhouse 2' && R.academy.sub === 'needs clubhouse 3' && !/\d/.test(R.physio.price + R.academy.price)
-   && R.club.sub === '' && R.club.bar === null,   // (v262: the clubhouse's button plain)
-  'the rail: a locked building says what it waits for ("' + R.physio.sub + '", "' + R.academy.sub + '" -- it was a lock and "2", which read as a building at level 2); the clubhouse what the next costs ("' + R.club.sub + '"), your $250,000 a bar ' + R.club.bar + ' of the way');
+info('the cards at clubhouse 1: ' + JSON.stringify(R));
+ok(Object.keys(R).join() === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && Object.values(R).every(x => x.ic && /^[A-Z]+$/.test(x.t)),
+  'v376: a card a page, three by three, and on each only its name and its icon (' + Object.values(R).map(x => x.t).join(', ') + ')');
+ok(R.physio.locked && R.physio.k === 'lock' && R.physio.title === 'needs clubhouse 2' && R.scouting.title === 'needs clubhouse 2' && R.academy.title === 'needs clubhouse 3' && !R.club.locked && R.club.title === '',
+  'a locked card has a padlock in its corner, and says what it waits for held or to a screen reader ("' + R.physio.say + '", "' + R.academy.say + '" -- it was a lock and "2", which read as a building at level 2)');
 // (v173: a building's screen -- its levels a path with a lock on a level its clubhouse isn't up to, the clubhouse it
 // waits for on a chip, your money against the next clubhouse and a way there; it was THE WAY TO IT, a list)
 const scr = k => `(h=>{ const B=document.createElement('div'); B.innerHTML=h; const go=B.querySelector('.clGo .clHave');
@@ -56,7 +53,7 @@ r = await K(`(()=>{ const d=CAREER.data, b=d.budget; d.budget=1e7; bldUp(d,'club
 ok(r.lv === 2 && r.rows.map(x => x.trim()).join(' | ') === 'done | done | next on CLUBHOUSE 3 | later CLUBHOUSE 4' && r.go === 'CLUBHOUSE 3 FIRST' && !r.up,
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.rows.join(', ') + ', and off to the clubhouse (' + r.go + ')');
 R = await rail();
-ok(!R.physio.locked && R.physio.sub === '' && R.scouting.price === '$200K' && R.academy.sub === 'needs clubhouse 3' && R.club.sub === '', 'at the cabin: the scouts\' house its price ($200K), the academy still "needs clubhouse 3", the clubhouse\'s button still plain (v262)');
+ok(!R.physio.locked && R.physio.k === '' && !R.scouting.locked && R.scouting.k === '!' && R.scouting.title === 'can be built for $200,000' && R.academy.title === 'needs clubhouse 3' && R.academy.k === 'lock' && R.club.k === '', 'at the cabin: the scouts\' house can be built (its mark: "' + R.scouting.title + '"), the academy still "needs clubhouse 3", nothing on the clubhouse');
 r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v366, the A7 page: the Clubhouse's BUILDING tab, its levels down a line, the next one picked: its cost against what you have, what it opens, UPGRADE)
   const card=()=>B.querySelector('.laR .laCard'), btn=()=>{ const e=card()&&card().querySelector('.laActs [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; }, tx=s=>((card()&&card().querySelector(s))||{}).textContent||'';
   const rows=[...card().querySelectorAll('.bdO > div')].map(e=>e.querySelector('b').textContent+(e.querySelector('span > i')?':'+e.querySelector('span > i').textContent:'')).join(' / ');
@@ -65,7 +62,7 @@ r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('c
   const others=[...B.querySelectorAll('[data-mg="up"],[data-mg="goto"]')].filter(e=>e.dataset.b!=='club').length, tab=(document.querySelector('#bldgPanel .bpTab.on')||{}).textContent||''; d.budget=b0; hideBldg();
   return { tab, lit, head, up, short, why, big, rows, others }; })()`);   // (v263-v352: the clubhouse a town hall, its well LEVEL 3 WOULD UNLOCK -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
 info('the clubhouse: ' + JSON.stringify(r));
-ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'The clubhouse' && /Academy/.test(r.rows) && /Decorations/.test(r.rows)
+ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'The clubhouse' && /Academy/.test(r.rows) && !/Decorations/.test(r.rows)   /* (v376: no decorations) */
    && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.big === 'COST $2M | YOU HAVE $100K' && !r.others,
   'the clubhouse at the cabin, its BUILDING tab (v366): level 3 picked, what it opens on its card (' + r.rows + '), what it costs against what you have (' + r.big + '), UPGRADE not to be tapped while it\'s more than that; no other building\'s upgrade on it');
 
@@ -80,24 +77,21 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).
   d.spOff=[{id:1, k:'board', sp:{name:'Acme Pies', short:'ACME'}, sz:0, wk:1000, yrs:1, m:1, at:d.weeks||0}];
   mgSave(d); renderHub(); return { t:surname(t.name), c:c.name }; })()`);
 R = await rail();
-info('the rail with work waiting: ' + JSON.stringify({ club: [R.club.badge, R.club.title], train: [R.train.badge, R.train.title], stadium: [R.stadium.badge, R.stadium.title], market: [R.market.badge, R.market.title], squad: [R.squad.badge, R.squad.title], plan: [R.plan.badge, R.plan.title] }));
-ok(R.club.badge === '' && R.plan.badge === '1' && !/hurt/.test(R.plan.title) && /tired/.test(R.plan.title) && R.train.badge === ''
-   && R.stadium.badge === '1' && /1 sponsor’s offer waiting/.test(R.stadium.title) && +R.squad.badge >= 1 && /1 man wants a new deal/.test(R.squad.title) && R.market.badge === '3' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
-  'what\'s waiting, counted on the rail: nothing on the clubhouse (v262), GAMEPLAN 1 (one tired; the man hurt is out of the nine by himself; v274), the squad a man asking for a new deal and the stadium a sponsor\'s offer (v274: Finances\' v263-v273), transfers 3 (two bids, a club\'s yes)');
-const warn = () => page.evaluate(() => { const w = document.getElementById('chWarn'); return { text: w.textContent, more: (w.querySelector('[data-hub="warnall"]') || {}).textContent || '' }; });
-let W = await warn();
-info('the campus\'s line: ' + JSON.stringify(W));
-ok(/\+\d+ MORE/.test(W.more), 'more than four things to say: the first three, and +' + W.more.replace(/\D/g, '') + ' MORE');
-await page.click('#chWarn [data-hub="warnall"]'); await page.waitForTimeout(100);
-W = await warn();
-info('all of it: ' + W.text);
-ok(/2 bids for your players — one lapses this week · Transfers/.test(W.text) && W.text.includes(r.c + ' say yes for ' + r.t + ' — sign him before the window shuts') && /1 sponsor’s offer — two weeks to answer · Stadium/.test(W.text)
-   && /wants a new deal · Squad/.test(W.text) && /2 contracts end this season/.test(W.text) === false && W.more === 'LESS',
-  'tapped, all of it, each with when: a bid lapsing this week, a club\'s yes to sign before the window shuts, a sponsor\'s offer with two weeks to answer, a man asking for a new deal; LESS takes it back');
-r = await K(`(()=>{ const d=CAREER.data; d.md=MG_MD-8; renderHub(); const a=document.getElementById('chWarn').textContent; d.md=MG_HALF-1; renderHub(); const b=document.getElementById('chWarn').textContent; d.md=1; renderHub(); return { a, b, wl:(d.md=MG_HALF-1, mgWindowWeeks(d)) }; })()`);
-ok(/2 contracts end this season: renew in the Squad’s Contracts/.test(r.a) && /The transfer window shuts in two weeks/.test(r.b) && r.wl === 2,
-  'and in its time: the deals that end with the season from its last eight weeks (it was six), the window shutting from two weeks out');
-await page.click('#chWarn [data-hub="warnall"]').catch(() => {}); await page.waitForTimeout(80);
+info('the cards with work waiting: ' + JSON.stringify(Object.fromEntries(Object.entries(R).map(([k, x]) => [k, x.k + ' ' + x.title]))));
+ok(R.club.k === '' && R.plan.k === '!' && !/hurt/.test(R.plan.title) && /1 man in your nine tired/.test(R.plan.title)
+   && R.stadium.k === '!' && /1 sponsor’s offer waiting/.test(R.stadium.title) && R.squad.k === '!' && /1 man wants a new deal/.test(R.squad.title) && R.market.k === '!' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
+  'what\'s waiting, a small orange mark in the card\'s corner (v376; a count before): GAMEPLAN one tired (the man hurt is out of the nine by himself; v274), the squad a man asking for a new deal, the stadium a sponsor\'s offer, transfers two bids and a club\'s yes -- what it is in the card\'s title');
+const G = await page.evaluate(() => { const B = document.querySelectorAll('#careerHub .bldg, #careerHub .chNextB, #careerHub .chFoot button'), r = e => e.getBoundingClientRect(), g = r(document.querySelector('.chGame')), c = [...document.querySelectorAll('#chCampus .bldg')].map(r);
+  const over = [...document.querySelectorAll('#careerHub .bn, #careerHub .chNextB b, #careerHub .chNextB span, #careerHub .chPlay')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent);
+  return { left: c.every(x => x.left >= g.right), w: new Set(c.map(x => Math.round(x.width))).size, over, n: B.length, vs: (document.querySelector('.chNextB .ngV b') || {}).textContent, crests: document.querySelectorAll('.chNextB .ngC img, .chNextB .ngC canvas, .chNextB .ngC svg').length,
+    names: [...document.querySelectorAll('.chNextB .ngC > b')].map(e => e.textContent), top: document.querySelector('.chNextB .ngTop').innerText, warn: !!document.getElementById('chWarn'), pic: !!document.querySelector('#cpCanvas, #cpView, .cpDecor') }; });
+info('the next game: ' + JSON.stringify(G));
+ok(G.left && G.w === 1 && !G.over.length && G.vs === 'VS' && G.crests === 2 && G.names[0] === 'Path Town' && !G.warn && !G.pic,
+  'the next game on the left: ' + G.top + ', ' + G.names.join(' VS ') + ', a crest each; the cards beside it; nothing cut; no lines of warnings, no picture of the campus and no DECORATE');
+await K(`(()=>{ const d=CAREER.data, own=d.world.clubs[d.clubId]; d.budget=-debtLimitOf(d)-5000; d.staff=[]; renderHub(); return 1; })()`); const R2 = await rail(); await K(`(()=>{ CAREER.data.budget=250000; renderHub(); return 1; })()`);
+ok(/the club owes \$5,000 more than the board allows/.test(R2.club.title) && R2.train.title === 'no coach yet' && R2.scouting.k === '', 'over the board\'s limit: the Clubhouse has its mark ("' + R2.club.title + '"), nothing can be built; no coach: Training\'s');
+r = await K(`(()=>{ const d=CAREER.data, t=()=>document.querySelector('#chCampus [data-bldg="squad"]').title; d.md=MG_MD-8; renderHub(); const a=t(); d.md=1; renderHub(); const b=t(); return { a, b, wl:(d.md=MG_HALF-1, mgWindowWeeks(d)) }; })()`);
+ok(/2 deals end this season/.test(r.a) && !/deals? end/.test(r.b) && r.wl === 2, 'and in its time: the deals that end with the season from its last eight weeks (it was six)');
 
 // --- A DEAL RUNNING OUT, SAID IN TIME --------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; MGUI.noPile=true; d.phase='summer'; d.day=1; d.wkN=0; d.md=0; mgWeekStart(d); const first=d.pile.list.some(x=>x.k==='ending');

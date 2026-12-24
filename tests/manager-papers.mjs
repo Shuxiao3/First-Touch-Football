@@ -48,16 +48,16 @@ ok(r.pile === 0 && !r.modal && !/PAPERS/.test(r.btn) && /NEXT WEEK/.test(r.btn) 
 await K(`(()=>{ const d=CAREER.data; d.roster[0].mor=8.5; d.roster[1].mor=2.9; mgForward(d); mgSave(d); renderHub(); return 1; })()`);
 await page.waitForTimeout(150);
 const side = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'), n=document.getElementById('cpPapersN');
-  return { modal:document.getElementById('pileModal').classList.contains('on'), shown:!!b&&getComputedStyle(b).display!=='none', n:n&&n.textContent, left:pileLeft(d).length, fresh:!!b&&b.classList.contains('fresh'), btn:document.getElementById('chBottom').textContent }; })()`);
-ok(!side.modal && side.shown && +side.n === side.left && side.left > 0 && side.fresh && !/PAPERS/.test(side.btn),
-  'a week on: the papers wait off to the side, not over the hub -- PAPERS on the campus, ' + side.n + ' in its orange box, glowing till they\'re opened');
+  return { modal:document.getElementById('pileModal').classList.contains('on'), shown:!!b&&getComputedStyle(b).display!=='none', n:n&&n.dataset.k, pic:!!n&&!!n.querySelector('svg'), say:b.getAttribute('aria-label'), left:pileLeft(d).length, btn:document.getElementById('chBottom').textContent }; })()`);
+ok(!side.modal && side.shown && side.n === '!' && side.pic && side.left > 0 && side.say === 'the papers: ' + side.left + ' to look at' && !/PAPERS/.test(side.btn),
+  'a week on: the papers wait off to the side, not over the hub -- their button by the week\'s, an orange mark on it (v376; how many before), "' + side.say + '" to a screen reader');
 await page.click('#careerHub .cpPapers'); await page.waitForTimeout(150);
-r = await K(`(()=>{ const d=CAREER.data, L=pileLeft(d); return { kinds:L.map(x=>x.k), n:L.length, note:(document.querySelector('#pileModal .plNote')||{}).textContent, head:!!document.querySelector('#pileModal .plHead'), wk:mgWeekShort(d), fresh:document.querySelector('#careerHub .cpPapers').classList.contains('fresh') }; })()`);
+r = await K(`(()=>{ const d=CAREER.data, L=pileLeft(d); return { kinds:L.map(x=>x.k), n:L.length, note:(document.querySelector('#pileModal .plNote')||{}).textContent, head:!!document.querySelector('#pileModal .plHead'), wk:mgWeekShort(d)}; })()`);
 const first = await top();
 info('the first pile: ' + JSON.stringify({ r, first }));
 ok(await modal() && r.kinds[0] === 'mor' && /THE DRESSING ROOM/.test(first) && /THIS WEEK\s*(±0|[+-]\d+\.\d)/.test(first) && !/Team morale/.test(first) && /MORALE\s*\d+\.\d/.test(first)   /* (v248: the morale on the dressing room's cutting, by the week's change) */
-  && !r.head && r.note === undefined && !r.fresh,
-  'PAPERS pressed (' + r.wk + '): the dressing room on top ("' + first.split('\n')[1] + '"), the side\'s morale on it by the week\'s change, no sticky note counting them (v348; v248-v347 one said ' + r.n + ' to go), nothing over the pile, and the button\'s glow gone');
+  && !r.head && r.note === undefined,
+  'PAPERS pressed (' + r.wk + '): the dressing room on top ("' + first.split('\n')[1] + '"), the side\'s morale on it by the week\'s change, no sticky note counting them (v348; v248-v347 one said ' + r.n + ' to go), nothing over the pile');
 // (v248) THE PILE AS ITS TEMPLATE: the cutting on top tilted, its foot torn; the next three under it, nearest first, only their
 // stamps showing; no note at the left (v348; v248-v347 one in marker); the slips along the cutting's foot, BACK first (v272; PUT THEM DOWN before), the main
 // answer last and in red, the last one's right edge at the cutting's

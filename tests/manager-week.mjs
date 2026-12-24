@@ -23,7 +23,7 @@ const { ok, info } = rep;
 const K = s => page.evaluate(s => window.__K.ev(s), s);
 let r;
 const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('ft_mgr_slot1')));
-const bottom = () => page.textContent('#chBottom');
+const bottom = () => page.$$eval('#chBottom button', ns => ns.map(b => (b.getAttribute('aria-label') || b.textContent).toUpperCase()).join(' '));   // (v376: SIMULATE is a mark, its word its label)
 const mid = () => page.getAttribute('#chPhase', 'data-mid');
 await page.emulateMedia({ reducedMotion: 'reduce' });   // (the day's end: manager-career.mjs's)
 

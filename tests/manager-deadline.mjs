@@ -86,10 +86,10 @@ await aside();
 for(let i = 0; i < 8 && !/PLAY/.test(await page.textContent('#chBottom')); i++){ await aside(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(150); }
 r = await K(`(()=>{ const d=CAREER.data, m=document.getElementById('pileModal'); return { wday:d.wday, md:d.md, kinds:pileLeft(d).map(x=>x.k), day:d.pile&&d.pile.day, modal:m.classList.contains('on'),
   stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, rows:m.querySelectorAll('.plTr').length, you:m.querySelectorAll('.plTr.you').length, opp:m.querySelectorAll('.plTr.opp').length,
-  btn:document.getElementById('chBottom').textContent }; })()`);
+  btn:[...document.querySelectorAll('#chBottom button')].map(b=>b.getAttribute('aria-label')||b.textContent).join(' ') }; })()`);
 ok(r.wday === 'sat' && r.modal && r.kinds.join() === 'table,fit' && r.day === 'sat' && r.stamp === 'MATCHDAY' && r.rows === 14 && r.you === 1 && r.opp === 1 && /The season starts today/.test(r.title),
   'the morning of the first game: the matchday paper opens by itself -- the table (' + r.rows + ' clubs, yours and today\'s opponents marked): "' + r.title + '", and under it the fitness report (v308)');
-ok(/PLAY/.test(r.btn) && /SIMULATE/.test(r.btn) && !/PAPERS/.test(r.btn), 'and the hub has PLAY and SIMULATE, as before (' + r.btn.trim() + ')');
+ok(/PLAY/.test(r.btn) && /simulate/.test(r.btn) && !/PAPERS/.test(r.btn), 'and the hub has PLAY and SIMULATE, as before (' + r.btn.trim() + ')');
 await page.click('#pileModal .plBtns [data-pile="next"]'); await page.waitForTimeout(100);
 r = await K(`(()=>{ const m=document.getElementById('pileModal'); return { stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent }; })()`);
 ok(r.stamp === 'THE FITNESS REPORT' && r.title === 'Your nine are fresh for today', 'NEXT: the fitness report, "' + r.title + '" (all fresh on the first day: see manager-fitreport)');
@@ -114,9 +114,9 @@ await aside();
 // --- DEADLINE DAY --------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; let n=0; while(d.phase==='league'&&n++<80){ if(d.wday==='mon') mgForward(d); else { mgPlayGame(d,null,null); d.press=null; } } d.pile.opened=false; renderHub();
   const L=pileLeft(d), x=L.find(y=>y.k==='deadline'), B=x&&pileBody(d,x);
-  return { phase:d.phase, kinds:L.map(y=>y.k), title:B&&B[0], text:B&&B[1].join(' '), warn:document.getElementById('chWarn').textContent, btns:B&&B[2].map(b=>b[0]) }; })()`);
-ok(r.phase === 'winter' && r.kinds[0] === 'mor' && r.kinds[1] === 'deadline' && r.title === 'Deadline day' && /shuts tonight/.test(r.text) && /DEADLINE DAY/.test(r.warn) && r.btns.includes('TO THE MARKET'),
-  'the winter break\'s Monday is DEADLINE DAY: its paper after the dressing room ("' + r.text.replace(/<[^>]+>/g, '').slice(0, 90) + '..."), on the hub too, and TO THE MARKET');
+  return { phase:d.phase, kinds:L.map(y=>y.k), title:B&&B[0], text:B&&B[1].join(' '), warn:document.querySelector('#chCampus [data-bldg="market"]').title, btns:B&&B[2].map(b=>b[0]) }; })()`);
+ok(r.phase === 'winter' && r.kinds[0] === 'mor' && r.kinds[1] === 'deadline' && r.title === 'Deadline day' && /shuts tonight/.test(r.text) && /^the window shuts tonight/.test(r.warn) && r.btns.includes('TO THE MARKET'),
+  'the winter break\'s Monday is DEADLINE DAY: its paper after the dressing room ("' + r.text.replace(/<[^>]+>/g, '').slice(0, 90) + '..."), on TRANSFERS too, its mark on the hub (v376), and TO THE MARKET');
 await aside();
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).filter(c=>c.tier===d.tier).sort((a,b)=>b.players.length-a.players.length)[0], p=c.players.slice().sort((a,b)=>b.ovr-a.ovr)[0];
   const a1=mgAsk(d,p,c); d.phase='league'; const a0=mgAsk(d,p,c); d.phase='winter'; return { a0, a1, dd:DD_ASK }; })()`);

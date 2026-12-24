@@ -253,27 +253,24 @@ for(const [w, h] of SIZES){
   await check('new career', ['#mgGo', '#mgrMaker [data-mm="cancel"]', '#mgName', '#mgClubIn']);
   await page.tap('#mgrMaker [data-mm="cancel"]'); await page.waitForTimeout(200);
   await newCareer(page);
-  await check('hub', ['#chBottom button', '#chCampus .bldg', '.chMenuBtn', '.cpStats', '#cpView', '.cpPapers', '.chCoin', '.chNext .chNgS']);   // (v352: the coins in the top bar; no NEWS, FIXTURES or CLUB OVERVIEW boxes)
-  { // (v244) THE HUB AS THE HUB TEMPLATE: the top bar and the week's button over the boxes; the campus in its box, as wide
-    // as the box (its own size at most) with the stand and the clubhouse in it; the week in the top bar whole; the menu
-    // down the left, or the right if Settings says so (the next game and the club's box then down the left)
+  await check('hub', ['#chBottom button', '#chCampus .bldg', '#chCampus .bn', '.chMenuBtn', '.cpStats', '.cpPapers', '.chCoin', '#chNextB', '#chNextB .ngTop', '#chNextB .ngC > b', '#chNextB .ngC > i']);   // (v352: the coins in the top bar; v376: the next game on the left, the cards)
+  { // (v376) THE HUB AS C1 G OF ITS MOCKUPS: the top bar over a box and nine cards -- the next game on the left, wider than a
+    // card, its button and the papers' at its foot; the cards three by three beside it, as tall as it; the week in the top bar whole
     await page.waitForTimeout(150);
-    const cp = async () => page.evaluate(() => { const v = document.getElementById('cpView').getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(document.getElementById('cpWorld')).transform),
-      ph = document.getElementById('chPhase'), nav = document.querySelector('.cpNav').getBoundingClientRect(), nx = document.querySelector('.chNext').getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(ph);
-      const top = document.querySelector('.chTop').getBoundingClientRect(), btn = document.getElementById('chBottom').getBoundingClientRect();
-      return { s: +m.a.toFixed(3), want: +Math.max(v.width / 768, v.height / 448, Math.min(1, v.width / 768)).toFixed(3), whole: Number.isInteger(m.e) && Number.isInteger(m.f),
-        stand: m.f + 74 * m.a >= -1, club: m.f + 287 * m.a <= v.height + 1, week: rg.getBoundingClientRect().width <= ph.getBoundingClientRect().width + 0.05, phase: ph.textContent,
-        bar: top.bottom <= v.top && top.bottom <= nav.top && btn.top >= v.bottom - 0.5 && Math.abs(btn.top - nx.top) < 1 && btn.left >= nx.right && nx.top >= v.bottom - 0.5, right: nav.left > v.left && nx.right <= v.left }; });
-    const c = await cp();
-    ok(Math.abs(c.s - c.want) < 0.004 && c.whole && c.stand && c.club && c.week && c.bar && !c.right,
-      w + 'x' + h + ': the hub as the template -- the top bar across the top (v352), the next game and the week\'s button under the campus, the campus in its box as wide as the box (x' + c.s + ') with the stand and the clubhouse in it, the week whole ("' + c.phase + '"), the menu on the left (v244)');
-    if(w === 844 && h === 390){ await page.evaluate(() => window.__MG.setPref('side', 'right')); await page.waitForTimeout(150); const r = await cp();
-      ok(!r.right && Math.abs(r.s - r.want) < 0.004, 'v272: no CAMPUS MENU -- a RIGHT kept from before still has the buildings down the left'); }
+    const c = await page.evaluate(() => { const R = e => e.getBoundingClientRect(), ph = document.getElementById('chPhase'), rg = document.createRange(); rg.selectNodeContents(ph); const top = R(document.querySelector('.chTop')), g = R(document.querySelector('.chGame')), B = [...document.querySelectorAll('#chCampus .bldg')].map(R), nav = R(document.getElementById('chCampus')), btn = R(document.getElementById('chBottom')), pap = R(document.querySelector('.cpPapers'));
+      const mid = (a, b) => Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2) < 1, C = [...document.querySelectorAll('#chCampus .bldg')];
+      return { week: rg.getBoundingClientRect().width <= R(ph).width + 0.05, phase: ph.textContent, bar: top.bottom <= g.top && top.bottom <= nav.top, side: g.right <= nav.left && Math.abs(g.top - nav.top) < 1.5 && Math.abs(g.bottom - nav.bottom) < 1.5, wide: g.width > B[0].width * 1.2,
+        cols: new Set(B.map(b => Math.round(b.left))).size, rows: new Set(B.map(b => Math.round(b.top))).size, foot: btn.bottom <= g.bottom && pap.right <= btn.left && btn.right <= g.right, set: C.every(e => mid(R(e.querySelector('.bn')), R(e)) && mid(R(e.querySelector('.hic')), R(e)) && R(e.querySelector('.hic')).top >= R(e.querySelector('.bn')).bottom - 1),
+        clash: C.filter(e => { const b = R(e.querySelector('.bBadge')), s = document.createRange(); s.selectNodeContents(e.querySelector('.bn')); const n = s.getBoundingClientRect(); return b.width && n.right > b.left - 1 && n.bottom > b.top && n.top < b.bottom; }).map(e => e.dataset.bldg).join(), play: parseFloat(getComputedStyle(document.querySelector('#chBottom button')).fontSize) }; });
+    ok(c.week && c.bar && c.side && c.wide && c.cols === 3 && c.rows === 3 && c.foot && c.set && !c.clash && c.play >= 12,
+      w + 'x' + h + ': the hub as C1 G (v376) -- the next game on the left, its button (' + c.play + ' px) and the papers\' at its foot, nine cards three by three beside it, name over icon, no mark on a name, the week whole ("' + c.phase + '")' + (c.clash ? ' -- on a name: ' + c.clash : ''));
+    await page.evaluate(() => { const a = document.getElementById('chNextB'); a.click(); }); await page.waitForTimeout(400);   // (the table, over the hub)
+    await check('the table', ['#brPane', '#brPane .brHead button', '#brPane .brStage']); await page.tap('#brPane [data-br="x"]'); await page.waitForTimeout(150);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once; NEXT DAY's sunset is manager-career.mjs's)
   const audit = [];   // (v177, the handoff's J1: no sentence longer than a label on a building's screen, by default -- its words a tap away)
-  const HUBBOX = { fixtures: '#careerHub .chNext', history: '#careerHub .chCoin[data-ft="Club overview"]' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes; v352: the next game for FIXTURES, the funds coin for THE CLUB, NEWS in the MENU)
-  const openB = async b => { if(b === 'news'){ await page.tap('.chTop [data-hub="menu"]'); await page.waitForSelector('#hubMenu [data-hm="news"]'); await page.tap('#hubMenu [data-hm="news"]'); }
+  const HUBBOX = { history: '#careerHub .chCoin[data-ft="Club overview"]' };   // (v263: NEWS, FIXTURES and THE CLUB from the hub's boxes; v352: the next game for FIXTURES, the funds coin for THE CLUB, NEWS in the MENU)
+  const openB = async b => { if(b === 'news' || b === 'fixtures'){ await page.tap('.chTop [data-hub="menu"]'); await page.waitForSelector('#hubMenu [data-hm="' + b + '"]'); await page.tap('#hubMenu [data-hm="' + b + '"]'); }
     else await page.tap(HUBBOX[b] || `#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80); };
   const J1 = () => [...document.querySelectorAll('#bldgPanel *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
     .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim()).filter(t => t.length > 48);
@@ -317,16 +314,12 @@ for(const [w, h] of SIZES){
         await page.evaluate(() => { const M = window.__MG, d = M.d; d.spOff = []; M.mgSave(d); M.paintBuilding(); }); await page.waitForTimeout(80); } }
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
   }
-  await page.tap('#careerHub .cpDecor'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100);   // (v263: DECORATE, a button on the campus -- v244-v262 the Clubhouse's last tab)
-  for(const t of ['Trees', 'Garden', 'Plaza']){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(100);
-    await check('decorate / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.decoCard']); }
-  await page.tap('.bpTopBack'); await page.waitForTimeout(80);
-  ok(!fails.length, w + 'x' + h + ': every menu screen fits, and nothing on it scrolls but a list (one waiting for its clubhouse, one to buy, every building\'s every tab, a stand tapped on GROUND, a sponsor\'s offer, SQUAD, GAMEPLAN, NEWS, FIXTURES, THE CLUB, DECORATE)' + (fails.length ? ' -- ' + fails.slice(0, 3).join(' | ') : ''));
+  ok(!fails.length, w + 'x' + h + ': every menu screen fits, and nothing on it scrolls but a list (one waiting for its clubhouse, one to buy, every building\'s every tab, a stand tapped on GROUND, a sponsor\'s offer, SQUAD, GAMEPLAN, NEWS, FIXTURES, THE CLUB)' + (fails.length ? ' -- ' + fails.slice(0, 3).join(' | ') : ''));
   ok(!lafails.length, w + 'x' + h + ': layout A\'s pages (v353: the clubhouse, the squad, the stadium, the market, every tab) -- nothing out of its box, no button, chip, tab, box, tile, part\'s, place\'s or level\'s name cut, the chip clear of the tabs' + (lafails.length ? ' -- ' + lafails.slice(0, 10).join(' | ') : ''));
   if(w === 844 && h === 390) ok(!audit.length, 'J1\'s audit: no building\'s screen, any tab (and the town hall, THE CLUB, v263, and the SQUAD, v269), shows a sentence longer than a label by default (48 characters; the news excepted)' + (audit.length ? ' -- ' + audit.slice(0, 4).join(' | ') : ''));
   { // (v343) NO FOOTER: the grass along the career's foot (v225) is gone, and the campus and every building run down to the
     // safe line instead: 21 px up at 393 high, 8 px at the least (372 px down at 390 high; 8 px above the foot on a shorter screen)
-    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['.cpNav', '.cpMain', '.chNext', '#chBottom'] : ['#bldgPanel .bpInner'];
+    const low = sel => page.evaluate(sel => { const page = sel === '#careerHub' ? ['#chCampus', '.chGame', '#chBottom'] : ['#bldgPanel .bpInner'];
       return Math.max(...page.map(s => document.querySelector(s).getBoundingClientRect().bottom)); }, sel);
     const want = h - Math.max(8, h - 372), feet = await page.evaluate(() => document.querySelectorAll('.cfFoot').length);
     const hubL = await low('#careerHub');
@@ -337,7 +330,7 @@ for(const [w, h] of SIZES){
   if(w === 844 && h === 390){   // (v220) THE CAREER BACK IN THE PIXEL KIT: Fulltime 9's look (v206) and its type (v207) taken off the hub and the Tactics
     const hub = await page.evaluate(() => { const q = s => document.querySelector(s), fam = e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
       const hex = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), n = parseInt(hex.slice(1), 16);
-      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub > #chBottom'), strip: !!q('.chTop #cpStats'),
+      return { ft: [...document.querySelectorAll('#ftTop, .ftCard, .ftCampus, .tacV, .tpV, .ptkFig')].length, crest: !!q('.chTop #chClub'), week: !!q('#careerHub .chGame #chBottom'), strip: !!q('.chTop #cpStats'),
         font: fam(q('#chClub')), bg: getComputedStyle(q('#careerHub')).backgroundColor, want: 'rgb(' + (n >> 16) + ', ' + (n >> 8 & 255) + ', ' + (n & 255) + ')',
         roboto: [...document.fonts].some(f => /Roboto/.test(f.family)) }; });
     await page.tap('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v274: GAMEPLAN)

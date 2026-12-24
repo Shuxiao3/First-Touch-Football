@@ -99,7 +99,7 @@ await build('S1'); const south1 = await look();
 await row('S1b'); await build('S1b'); s = await st(); const nb = s.news;
 await stand('SE'); const ext0 = await look();
 await home(); await pick('S1x'); await build('S1x'); s = await st(); a = await look();
-const books = await K(`(()=>{ const d=CAREER.data, h=ldgRows(d.wl,Math.round(d.budget)); return { bld:/Building and decorating<\\/span><b[^>]*>-\\$335,000</.test(h), other:/Anything else/.test(h) }; })()`);
+const books = await K(`(()=>{ const d=CAREER.data, h=ldgRows(d.wl,Math.round(d.budget)); return { bld:/Building<\\/span><b[^>]*>-\\$335,000</.test(h), other:/Anything else/.test(h) }; })()`);
 await home(); const ready = await look();
 info('the South bleachers: ' + JSON.stringify({ south0, south1, ext0, s, nb, a, ready, books }));
 ok(south0.btn === 'BUILD · $125K' && /^Bleachers .*\*$/.test(south0.rows[0]) && south1.blk.S === 'SOUTH BLEACHERS|1,400 SEATS' && south1.btn === 'BUILD · $80K' && /^Extension .*\*$/.test(south1.rows[2]),
@@ -108,7 +108,7 @@ ok(ext0.lit === 'SE' && ext0.name === 'South-east corner' && ext0.sub === 'Comes
   'a corner not to come till level 4: its card says so, and what it will bring (+2,000 seats, $500K), nothing to tap');
 ok(nb === 'Stand Park: an ad board on the South bleachers; 2 ad boards round the pitch, places for 4 sponsors.' && s.cap === 3800 && s.boards === 2 && s.budget === 1665000
    && a.blk.S === 'SOUTH BLEACHERS|1,900 SEATS' && books.bld && !books.other,
-  'the South bleachers, its board and its extension: 3,800 seats, 2 boards ("' + nb + '"); the week\'s money says Building and decorating -$335,000 and nothing else unaccounted');
+  'the South bleachers, its board and its extension: 3,800 seats, 2 boards ("' + nb + '"); the week\'s money says Building -$335,000 and nothing else unaccounted');
 
 // --- LEVEL UP: four stands ------------------------------------------------------------------------------------------------
 await up(); s = await st(); a = await look();

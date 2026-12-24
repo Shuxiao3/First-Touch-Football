@@ -163,7 +163,7 @@ ok(r.inj && r.all === 3 && r.listed && r.rows.length === 3 && r.rows.every(t => 
 // --- marked everywhere ---------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ delete p.inj; } const lu=ensureLineup(d); d.roster[lu.atk[0]].inj={k:'strain',d:15}; window.HURTNAME=d.roster[lu.atk[0]].name; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#mrNextBtn').catch(() => {}); await page.waitForTimeout(100); await page.click('#mrContinueBtn').catch(() => {}); await page.waitForTimeout(200);
-const warn = await page.textContent('#chWarn');
+const hubMk = await K(`['plan','physio'].map(k=>document.querySelector('#chCampus [data-bldg="'+k+'"]').title).join('|')`);   // (v376: nothing on the hub for him -- he's out of the nine by himself, and there's no physio to see him; its warning lines went with the campus)
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);   // (v274: GAMEPLAN)
 const tok = await page.$$eval('#bpBody .shPf .shTile.inj', ns => ns.length);   // (v312: the Gameplan's pitch; v311 the team sheet's small one)
 const sel = await page.$$eval('#bpBody .shDockL .shTile.inj .injX', ns => ns.length);   // (v313: the dock's SQUAD, the bench and the men not taken in one strip; v312 BENCH or NOT TAKEN; v311 the team sheet's rows)
@@ -176,9 +176,9 @@ await page.click('#bpBody .laR [data-k="sqSub"][data-v="off"]'); await page.wait
 const start = await page.evaluate(() => { const b = document.querySelector('#bpBody .m7O[data-v="home"]'); return b ? (b.disabled ? 'off:' : 'on:') + (b.dataset.xpl || '') : ''; });
 await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);   // (his name: his card in full)
 const hurtBox = await page.$$eval('#bpBody .laFull .laBox', L => { const e = L.find(x => /INJURED/.test(x.textContent)); return e ? e.textContent + '|' + (e.dataset.xpl || '') : ''; });
-info('marked: ' + JSON.stringify({ warn, tok, sel, row, rowHis, start, card: hurtBox }));
-ok(/✚/.test(warn) && !/in your nine/.test(warn) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis.split(',')[0] === row[0] && start === 'off:He’s injured: he’s off already.' && /^INJURED2 weeks\|A strain\.$/.test(hurtBox),
-  'out of the nine by himself (v262) and marked everywhere: the hub ("' + warn.split('·').find(x => /✚/.test(x)).trim() + '", not in the nine), not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), a week at home not for him ("' + start.replace(/^off:/, '') + '"), and on his card in full how long, and what it is held (' + hurtBox + ')');
+info('marked: ' + JSON.stringify({ hubMk, tok, sel, row, rowHis, start, card: hurtBox }));
+ok(!/hurt/.test(hubMk) && tok === 0 && sel === 1 && row.length === 1 && /^OUT 2W$/.test(row[0]) && rowHis.split(',')[0] === row[0] && start === 'off:He’s injured: he’s off already.' && /^INJURED2 weeks\|A strain\.$/.test(hurtBox),
+  'out of the nine by himself (v262) and marked on the pages (nothing to do about him on the hub): not on the Gameplan\'s pitch, once in its dock, the squad (' + row[0] + ' under his name on MOOD, his row alone), a week at home not for him ("' + start.replace(/^off:/, '') + '"), and on his card in full how long, and what it is held (' + hurtBox + ')');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

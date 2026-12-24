@@ -667,6 +667,26 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Resting tired men.** Leave a man out when his fitness is yellow and his mood hardly moves (a tenth of what it
     would cost him fresh). Leave him out in the red and it costs nothing. It isn't held against a promise of games
     either.
+- **A NEW HUB, BRACKETS THAT MOVE, AND TWO-GAME CHAMPIONS CUP TIES (v376).**
+  - **The hub.** The campus picture is gone. Your next game is in a box on the left, your crest VS theirs, with the papers
+    and the week's button under it; beside it are nine cards, each a page's name and its icon and nothing else: Squad,
+    Gameplan, Training, Transfers, Stadium, Clubhouse, Physio, Scouting, Academy. A small orange ! in a card's corner
+    means there's something there for you to do (hold a finger on the card for what), and a padlock means it isn't open yet.
+  - **No more decorations.** DECORATE went with the picture. A career that had bought any gets back what they cost, once,
+    with a line in the news.
+  - **The league table moves after every league game.** The round's results come in one at a time, yours first, the points
+    go up, and the clubs slide to their new places, an arrow by each mover with how many places it went. SKIP goes to the
+    end, AGAIN plays it over.
+  - **Playoff and cup brackets.** After a playoff or cup night the bracket plays the round the same way: the goals go in,
+    a side goes through and its crest runs along the line to its next place, with penalties and away goals marked. Go up,
+    or win a cup, and it shows that too. Tap the next game's box on the hub to see the table or the bracket any time;
+    each cup you're in, the playoffs and your league have a tab.
+  - **The draw is made once.** From the Coco and Fashion Cups' last sixteen, and the Champions Cup's quarter-finals, you
+    can see who could meet whom all the way to the final. Before, each round was drawn afresh.
+  - **Champions Cup quarter-finals and semi-finals are two games,** one at each ground, in weeks 16 and 18, and 21 and 23. The goals of both
+    count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
+    group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
+    save carries on: a round that has started finishes the way it began.
 - **AFTER THE MATCH, IT MOVES (v375).** The STADIUM SUMMARY and the FUND SUMMARY are one page under the top bar now, and
   they play by themselves. SKIP goes to the end of what's playing, AGAIN plays it over, CONTINUE goes on. (With reduced
   motion set on your phone, each is simply there.)
@@ -4660,7 +4680,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       sponsor's name on it; its shirt may carry a sponsor too.
     - A save from before gets the level that seats as many as it had (6,000 seats: covered stands, 8,500); one from
       before v103 keeps as many of its boards as the ground has now, each paying what it did to its season's end.
-  - **The campus** is the hub: the club from above, in the tilesets' tiles (see **The campus** under Sprites), all
+  - **The campus** (the hub until v376; since then only its stadium and buildings are drawn, on their own pages and as a day goes by) was the club from above, in the tilesets' tiles (see **The campus** under Sprites), all
     lawn. The stadium runs along the top and off it: drawn as big as a stadium is beside a clubhouse, so what shows is
     its outside -- the fence and the back of a bleacher at level 1, up to the bowl's two tiers at 5 -- with the pitch
     over it while it's low enough to see over. The clubhouse is in the middle, the training pitch to its left, the
@@ -4714,7 +4734,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
         each level against the one before; TREATMENT, AT RISK and STAFF are what you do with it.
       - **The scouts' house** is scouting (see **Scouting**): its level is the network's.
       - **The youth academy**: its first intake the day it opens, then one every summer; its level is its facilities'.
-    - **Decorations** come with the clubhouse (level 3): DECORATE, at the campus's top, sells thirty -- thirteen
+    - **Decorations** (until v376, which took them away with the campus's picture and gave back their price) came with the clubhouse (level 3): DECORATE, at the campus's top, sells thirty -- thirteen
       trees; flowers, a flower bed, pots, pumpkins, a scarecrow, a haystack and a beehive for a garden; a lamp post,
       benches, a bin, a bike rack, the copper maple leaf and the team bus for a plaza -- from $150 to $12,000, one at
       a time. A bought one goes over the campus to put down: drag it where you want it (green where it can go; red
@@ -4722,7 +4742,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       it). MOVE picks one up again (tap it, drag it, ✓), or PUT AWAY puts it in store, to put out again (PUT ONE OUT,
       in the shop) for nothing. One in the way of a building as it goes up or grows goes into store by itself.
       They're for looks only.
-    - The buildings are listed down the left (the right, if Settings says so): Clubhouse, Training, Stadium,
+    - (Until v376, whose hub has a card for each page instead.) The buildings are listed down the left (the right, if Settings says so): Clubhouse, Training, Stadium,
       Transfers, Physio, Scouting, Academy -- one to buy with its price, one not open yet with a lock and the
       clubhouse it needs, a badge where something's waiting (bids for your men in a window, the academy's
       youngsters). The week's button is at the foot: FORWARD TO MATCHDAY (or NEXT WEEK) on a Monday, SIMULATE and PLAY
@@ -5319,6 +5339,25 @@ test, and like the Trap Lab the values are the game's settings.
   - MARKS.shotAcc 0.24, 0.465, 0.69, 0.875 (0.2129, 0.4444, 0.6759, 0.8611). POST_NEAR 1.05 (1.1), SWIPE_OVER 1.18 (1.15),
     SWIPE_WIDE 0.65 (0.7). Long shots, the keeper and volleys are as they were.
   - Tests: classic-swipecurl (new, by touch too). classic-saves and classic-perks to the new numbers.
+- **v376: the hub's cards, the table and the brackets, the cups' draws.**
+  - renderHub fills #careerHub: .chTop, #chNextB (hubGame: hubNext's game; a tap is brOpen on the one it's in), .chFoot (the
+    papers and #chBottom, whose words hubBtnFit shortens to data-s when they'd go under 14 px) and #chCampus, a 3 by 3 grid of
+    .bldg cards. hubMarks(d) says what's waiting on each: a card's .bBadge has data-k '!' or 'lock' and its title the words.
+    The week's text (#chPhase) has data-long, data-short and data-tiny and takes the longest that fits. CAMPUS.scene, the
+    decorations' code and #chWarn are out; CAMPUS.preview and .stadium still draw the pages' pictures and dayScene.
+  - #brPane, over the hub under its bar: brOpen(tab, play), brClose, brAct (x, again, skip, tab), brPaint, and brView, which
+    draws a bracket, a round's ties, the groups or a table. Everything is drawn finished; the movement is CSS animations
+    with their own delays on top of it, so SKIP, the end and reduced motion are the same picture. BRV is its state.
+  - nightSet (from mgPlayGame) puts the round in d.night: {k: lt, po or a cup's key, s, t, md or r, leg, g, seen}. nightShow, in
+    renderHub's run after the report, the money and the press and before the papers, opens it once. window.__nightOff stops
+    it opening by itself; the harness sets it for career tests unless open({nights: true}).
+  - CUP_CAL has [cup, round, game]. clRound, cupDraw and cupNext keep the bracket: from cupBk[key] a round's ties are the last
+    one's winners two by two in order. d.cup.cl.ko[i].l1 is the first games, sides swapped, in the ties' order (weeks CL_ONE);
+    tieOf(tie, first) adds them up: {s, t, w, how: '' | 'away' | 'pens', aw}. cupPay once a round, when it's settled.
+  - m376, in mgMigrate: DECO_COST's prices back into the budget with one line in the news, d.deco and d.store gone; cupCarry(d)
+    puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
+  - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
+    -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
 - **v375: the after-match page.**
   - moneyShow(d) builds #moneyModal's one page (.amHead, .amStage with .amPg stadium and funds, .amOver over both, .amFoot)
     and AFT, its state. aftGo(A,from,to) runs AFT.t over the clock; aftPaint(A) draws the frame at AFT.t (every number, seat

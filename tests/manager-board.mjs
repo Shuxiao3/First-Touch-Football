@@ -75,13 +75,13 @@ r = await K(`(()=>{ const d=CAREER.data, clubs=mgAiClubs(d).filter(c=>c.tier===d
 ok(/costs \$[\d,]+ up front/.test(r.poor) && /board won’t let you spend/.test(r.over), 'without the money: "' + r.poor + '"; over the board\'s limit: "' + r.over + '"');
 
 // --- THE BOARD'S LIMIT ------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d); d.budget=-lim+50000; renderHub(); const red=document.getElementById('chWarn').innerText, b1=bldUp(d,'physio');
-  d.budget=-lim-200000; renderHub(); const over=document.getElementById('chWarn').innerText, b2=bldUp(d,'physio'), s2=partBuy(d,'S1');   /* (v281: a part of the ground; the next level waits for its parts first) */
+r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d); d.budget=-lim+50000; renderHub(); const T=()=>document.querySelector('#chCampus [data-bldg="club"]').title, red=T(), b1=bldUp(d,'physio');
+  d.budget=-lim-200000; renderHub(); const over=T(), page=(()=>{ curTab.club='Club'; openBuilding('club'); const t=(document.querySelector('#bpBody .clOwe')||{}).textContent||''; hideBldg(); return t; })(), b2=bldUp(d,'physio'), s2=partBuy(d,'S1');   /* (v281: a part of the ground; the next level waits for its parts first) */
   const club=mgAiClubs(d).find(c=>c.tier===d.tier), q=club.players[0], bid=mgBid(d,q.id,mgAsk(d,q,club));
-  return { lim, red, over, b1, b2, s2, bid:bid&&bid.msg }; })()`);
+  return { lim, red, over, page, b1, b2, s2, bid:bid&&bid.msg }; })()`);
 info('the limit: ' + JSON.stringify(r));
-ok(r.lim === 105000 &&   /* (v349: the limit 30% lower with the money) */ /IN THE RED/.test(r.red) && /THE BOARD: \$200,000 over/.test(r.over) && /board won’t let you spend/.test(r.b2) && /board won’t let you spend/.test(r.s2) && /in the red/.test(r.bid),
-  'Division 2\'s limit $105,000: in the red but inside it, IN THE RED as before; $200,000 over it, the board says so on the hub ("' + r.over.split('·')[0].trim().slice(0, 80) + '...") and no building ("' + r.b2 + '") or signing');
+ok(r.lim === 105000 &&   /* (v349: the limit 30% lower with the money) */ r.red === '' && r.over === 'the club owes $200,000 more than the board allows' && /^\$200,000 over what the board lets the club owe: .*most valuable man is sold\.$/.test(r.page) && /board won’t let you spend/.test(r.b2) && /board won’t let you spend/.test(r.s2) && /in the red/.test(r.bid),
+  'Division 2\'s limit $105,000: in the red but inside it, nothing on the hub (v376; the funds say it); $200,000 over it, the Clubhouse has its mark ("' + r.over + '"), its page says the rest ("' + r.page.slice(0, 60) + '..."), and no building ("' + r.b2 + '") or signing');
 r = await K(`(()=>{ const d=CAREER.data, lim=debtLimitOf(d), hero=mgNewPlayer(d,'ATT',79,34,{until:d.season+1}); hero.hometown=true; mgRosterAdd(d,hero);
   const L=d.roster.filter(p=>!p.hometown&&!p.loan).sort((a,b)=>mgValue(d,b)-mgValue(d,a)), top=L[0], v=mgValue(d,top), n0=d.roster.length;
   d.budget=-lim-v*2; const b0=d.budget, sold=boardSale(d);

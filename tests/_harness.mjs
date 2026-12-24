@@ -50,9 +50,10 @@ export async function signAside(page){
     await page.evaluate(() => { for(let i = 0; i < 9; i++){ const m = document.getElementById('signModal'); if(!m || !m.classList.contains('on')) break; const b = m.querySelector('[data-sg="done"]'); if(b) b.click(); else m.classList.remove('on'); } });
   });
 }
-export async function pileAside(page, { moments } = {}){
+export async function pileAside(page, { moments, nights } = {}){
   await signAside(page);
   if(moments !== true) await page.addInitScript(() => { window.__momOff = true; });   // (v367: no moment at training over a Monday's hub -- moments: true for a test of them)
+  if(nights !== true) await page.addInitScript(() => { window.__nightOff = true; });   // (v376: the table or the bracket doesn't open by itself after a game -- nights: true for a test of it)
   await page.addInitScript(() => { window.__pwOff = true; });   // (v241: and no word about papers left unread, as you go on -- a test of that has papers: true)
   await page.addLocatorHandler(page.locator('#pileModal.on'), async () => {
     await page.evaluate(() => { const x = document.querySelector('#pileModal.on [data-pile="close"]'); if(x) x.click(); else { const m = document.getElementById('pileModal'); if(m) m.classList.remove('on'); } });
@@ -68,13 +69,13 @@ export async function pileAside(page, { moments } = {}){
   });
 }
 
-export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn, moments } = {}){
+export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn, moments, nights } = {}){
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1100, height: 1000 } });
   await page.addInitScript(STAR);
   const career = /(^|[\/\\])manager-[^\/\\]*$/.test(process.argv[1] || '');
-  if(papers === 'aside' || (papers === undefined && career)) await pileAside(page, { moments });
-  else if(career && moments !== true) await page.addInitScript(() => { window.__momOff = true; });   // (v367)
+  if(papers === 'aside' || (papers === undefined && career)) await pileAside(page, { moments, nights });
+  else if(career){ if(moments !== true) await page.addInitScript(() => { window.__momOff = true; }); if(nights !== true) await page.addInitScript(() => { window.__nightOff = true; }); }   // (v367, v376)
   if(career && signs !== true) await signAside(page);   // (v164: the papers left be or not)
   if(fitWarn !== true) await page.addInitScript(() => { window.__fwOff = true; });   // (v310: no BEFORE KICK-OFF word on PLAY or SIMULATE with a man under 85% -- fitWarn: true for a test of it)
   const rep = reporter();

@@ -123,8 +123,8 @@ ok(r[0].men <= 2 && r[0].cams + r[0].tv === 0 && r[1].men > r[0].men && r[2].tv 
   'the room grows with the league: Division 2 a reporter or two and no cameras; Division 1 more; the National Division a TV camera; the Premier Division (and a Continental Champions Cup night) ' + r[3].men + ' of them and ' + r[3].cams + ' photographers');
 
 await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(400);
-r = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'); return { wday:d.wday, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', n:+document.getElementById('cpPapersN').textContent, left:pileLeft(d).length }; })()`);
-ok(!(await on('moneyModal')) && !(await on('pressModal')) && r.wday === 'mon' && !r.pile && r.side && r.n === r.left && r.left > 0, 'CONTINUE: the club, Monday -- the papers waiting off to the side, ' + r.n + ' in the orange box');
+r = await K(`(()=>{ const d=CAREER.data, b=document.querySelector('#careerHub .cpPapers'); return { wday:d.wday, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', n:document.getElementById('cpPapersN').dataset.k, left:pileLeft(d).length }; })()`);
+ok(!(await on('moneyModal')) && !(await on('pressModal')) && r.wday === 'mon' && !r.pile && r.side && r.n === '!' && r.left > 0, 'CONTINUE: the club, Monday -- the papers waiting off to the side, ' + r.left + ' of them, their orange mark on the button (v376; the number before)');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

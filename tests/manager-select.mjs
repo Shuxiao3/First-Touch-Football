@@ -35,7 +35,7 @@ await page.waitForTimeout(150);
 
 // --- THE HUB'S CLUBHOUSE BUTTON ----------------------------------------------------------------------------------------------
 const club = await page.evaluate(() => { const b = document.querySelector('#chCampus [data-bldg="club"]'), g = b.querySelector('.bBadge'), bn = b.querySelector('.bn');
-  return { bar: !!b.querySelector('.bProg'), badge: g && getComputedStyle(g).display !== 'none' ? g.textContent : '', sub: bn ? bn.dataset.sub || '' : '', text: b.textContent.trim() }; });
+  return { bar: !!b.querySelector('.bProg'), badge: g.dataset.k || '', sub: bn ? bn.dataset.sub || '' : '', text: b.textContent.trim() }; });
 ok(!club.bar && club.badge === '' && club.sub === '' && /^CLUBHOUSE$/.test(club.text), 'the hub\'s Clubhouse button: its name and nothing else -- no bar, no count, no next price (' + JSON.stringify(club) + ')');
 
 // --- SELECTION: A DROP SWAPS ---------------------------------------------------------------------------------------------------
