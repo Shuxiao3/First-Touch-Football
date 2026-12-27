@@ -17,16 +17,21 @@ swap as they always have: the navy is the shirt, the greys the boots, the skin t
 badge the trim. The artist drew the shorts in the shirt's navy, so here the navy below the waist (WAIST: rows
 under the chin, by move and way) is made the shorts, until the art comes with shorts of its own.
 
-One head for everyone (v335): the artist's own (walk_head.png, its first frame in each of the five ways; run_head.png
-is the same drawing) goes on every cell of the sheet, generated rows too, its chin on the cell's chin: the artist's
-chin pixel in the artist's rows, and in the generated ones where the hairstyles' box put it (7 right of the box and
-14 down, 8 right when the head is turned to face right). Its hair, skin, eyelid and iris take the drawn ramps, so a
-man's hair, skin and eyes still swap; the eye's white stays white (EYE_WHITE, in no ramp). The parts then put no
-hairstyle on any cell (every 'at' is null, and 'oneHead' tells the game).
+The artist's heads (v335 one for everyone, v380 three: HEADS) take the hairstyles' place. Each is its sheet's first
+frame in the five ways (the walk's; the run's is the same drawing), kept in player_heads_artist.png, a row a head, the
+views turned as the hairstyles' are (S, SE, E, NE, N), and PLAYER_PARTS says where each sits against a cell's box, so
+its chin lands on the cell's chin: the artist's chin pixel in the artist's rows, and in the generated ones 7 right of
+the box and 14 down (8 right when the head is turned to face right). A head's hair, skin, eyelid and iris take the
+drawn ramps, so a man's hair, skin and eyes still swap; the eye's white stays white (EYE_WHITE, in no ramp), and head
+3's shaved back and sides are a colour of their own ('fade'), which the game mixes from his hair and his skin. The
+body has no head; 'artHeads' tells the game that the styles are these, one a man.
 
     python3 tools/sprites/make_player_sheet.py --parts        # the generated parts, first
-    python3 tools/sprites/add_artist_moves.py                 # player_body_artist.png, player_parts_artist.json
+    python3 tools/sprites/add_artist_moves.py                 # player_body_artist.png, player_heads_artist.png,
+                                                              # player_parts_artist.json
     python3 tools/sprites/add_artist_moves.py --embed-classic # ...and puts them in classic.html
+
+A new head: its walk sheet into assets/sprites/artist/, a line in HEADS, and --embed-classic.
 
 Needs numpy and Pillow (dev only).
 """
@@ -61,11 +66,14 @@ ARTIST = {                                      # the artist's colour -> (materi
     (0x78, 0x40, 0x40): ('skin', 0), (0xde, 0xa4, 0x7b): ('skin', 2), (0xff, 0xd5, 0xbd): ('skin', 3),
 }
 KEEP = {(0, 0, 0)}                              # the outline stays black
-# the head (v335): its hair is the drawn hair ramp already; its lid, the eye's white and the iris (the hair's middle
-# brown beside the lid or the white) are found by colour
+# the heads (v335, v380): the hair is the drawn hair ramp already; the lid, the eye's white and the iris (a brown of the
+# hair's beside the lid or the white: head 1's the middle one, 2's and 3's the dark one) are found by colour
+HEADS = [('one', 'walk_head.png'), ('two', 'head2_walk.png'), ('three', 'head3_walk.png')]
 HAIR = {(0x46, 0x2c, 0x24): 1, (0x6c, 0x46, 0x2e): 2, (0x9c, 0x68, 0x40): 3}
-LID, WHITE = (0xc1, 0xc5, 0xe2), (0xff, 0xff, 0xff)
+LID, WHITES = (0xc1, 0xc5, 0xe2), {(0xff, 0xff, 0xff), (0xf9, 0xfd, 0xff)}
+FADE = (0x91, 0x74, 0x5e)                       # shaved hair, in no ramp but its own
 EYE_WHITE = '#fcfcfc'
+HEAD_W, HEAD_H = 20, 20                         # a view's cell in player_heads_artist.png
 
 
 def hex_rgb(h):
@@ -109,21 +117,23 @@ def recolour_head(cell, drawn):
     """the artist's head -> the drawn palette (hair, skin, lid, iris; the eye's white kept out of every ramp)"""
     out = cell.copy()
     col = lambda x, y: tuple(int(v) for v in cell[y, x, :3]) if 0 <= x < cell.shape[1] and cell[y, x, 3] else None
+    eye = lambda x, y: any(col(X, y) == LID or col(X, y) in WHITES for X in (x - 1, x + 1))
     for y in range(cell.shape[0]):
         for x in range(cell.shape[1]):
             c = col(x, y)
             if c is None or c in KEEP:
                 continue
             if c in HAIR:
-                eye = c == (0x6c, 0x46, 0x2e) and (col(x - 1, y) in (LID, WHITE) or col(x + 1, y) in (LID, WHITE))
-                to = drawn['iris'][0] if eye else drawn['hair'][HAIR[c]]
+                to = drawn['iris'][0] if HAIR[c] < 3 and eye(x, y) else drawn['hair'][HAIR[c]]
             elif c in ARTIST:
                 mat, i = ARTIST[c]
                 to = drawn[mat][i]
             elif c == LID:
                 to = drawn['lid'][0]
-            elif c == WHITE:
+            elif c in WHITES:
                 to = EYE_WHITE
+            elif c == FADE:
+                to = drawn['fade'][0]
             else:
                 raise SystemExit('a head colour the parts have no place for: #%02x%02x%02x at %d,%d' % (c + (x, y)))
             out[y, x, :3] = hex_rgb(to)
@@ -131,37 +141,44 @@ def recolour_head(cell, drawn):
 
 
 def heads(drawn, anchors):
-    """the artist's head in each of the five ways (S, SW, W, NW, N): [(pixels, its chin's x and y in them)]"""
-    src = load_rgba(os.path.join(ART, 'walk_head.png'))
-    out = []
-    for ar in range(5):
-        cell = src[ar * CELL:(ar + 1) * CELL, 0:CELL]
-        ax, ay = anchors['walk']['%d,0' % ar]
-        ys, xs = np.nonzero(cell[:, :, 3])
-        y0, x0 = ys.min(), xs.min()
-        out.append((recolour_head(cell[y0:ys.max() + 1, x0:xs.max() + 1], drawn), (ax - x0, ay - y0)))
-    return out
+    """the artist's heads: their atlas (a row a head, the views S, SE, E, NE, N) and, by 'name/view', where each sits
+    against a cell's 16-wide box (x, y, w, h), its chin on the box's chin"""
+    atlas, places = np.zeros((len(HEADS) * HEAD_H, 5 * HEAD_W, 4), np.uint8), {}
+    for n, (name, file) in enumerate(HEADS):
+        src = load_rgba(os.path.join(ART, file))
+        for ar, view in enumerate(('S', 'SE', 'E', 'NE', 'N')):
+            cell = src[ar * CELL:(ar + 1) * CELL, 0:CELL]
+            ax, ay = anchors['walk']['%d,0' % ar]           # (every head is drawn over the same bodies, so their chins are)
+            ys, xs = np.nonzero(cell[:, :, 3])
+            y0, x0 = ys.min(), xs.min()
+            pix, hx, hy = recolour_head(cell[y0:ys.max() + 1, x0:xs.max() + 1], drawn), ax - x0, ay - y0
+            h, w = pix.shape[:2]
+            assert w <= HEAD_W and h <= HEAD_H, '%s: a head of %dx%d, bigger than its cell' % (file, w, h)
+            turned = ar in (1, 2, 3)                        # the artist's face left, the parts' right (the left are those mirrored)
+            if turned:
+                pix, hx = pix[:, ::-1], w - 1 - hx
+            atlas[n * HEAD_H:n * HEAD_H + h, ar * HEAD_W:ar * HEAD_W + w] = pix
+            places[name + '/' + view] = [int((8 if turned else 7) - hx), int(14 - hy), int(w), int(h)]
+    return atlas, places
 
 
-def put_head(sheet, r, f, head, flip, cx, cy):
-    """a head onto the cell at row r, frame f, its chin on (cx, cy) in the cell (turned over to face right)"""
-    pix, (hx, hy) = head
-    if flip:
-        pix, hx = pix[:, ::-1], pix.shape[1] - 1 - hx
-    for y in range(pix.shape[0]):
-        for x in range(pix.shape[1]):
-            if not pix[y, x, 3]:
+def compose(body, atlas, parts, name):
+    """a sheet with one head on every cell, as the game's composeLook puts it (for the preview)"""
+    out, n = body.copy(), parts['styles'].index(name)
+    for r, line in enumerate(parts['at']):
+        for f, cell in enumerate(line):
+            if not cell:
                 continue
-            X, Y = cx - hx + x, cy - hy + y
-            if 0 <= X < CELL and 0 <= Y < CELL:
-                sheet[r * CELL + Y, f * CELL + X] = pix[y, x]
-
-
-def chin_of(cell):
-    """where the hairstyles' box put the chin in a generated cell: its head way (0-4 of the artist's), turned?, x, y"""
-    hx, hy, vi, mir = cell
-    flip = bool(mir) if vi in (0, 4) else not mir          # the parts draw S, SE, E, NE, N; the artist S, SW, W, NW, N
-    return vi, flip, hx + (8 if flip else 7), hy + 14
+            hx, hy, vi, mir = cell
+            ox, oy, w, h = parts['heads'][name + '/' + parts['views'][vi]]
+            pix = atlas[n * HEAD_H:n * HEAD_H + h, vi * HEAD_W:vi * HEAD_W + w]
+            x0, y0 = hx + (parts['baseW'] - ox - w if mir else ox), hy + oy
+            if mir:
+                pix = pix[:, ::-1]
+            for y, x in zip(*np.nonzero(pix[:, :, 3])):
+                if 0 <= x0 + x < CELL and 0 <= y0 + y < CELL:
+                    out[r * CELL + y0 + y, f * CELL + x0 + x] = pix[y, x]
+    return out
 
 
 def block(name, frames, drawn, anchors):
@@ -178,7 +195,7 @@ def block(name, frames, drawn, anchors):
             if flip:                                      # turned over: the cell and its head's box with it
                 cell, hx = cell[:, ::-1], CELL - 16 - hx
             rows[r * CELL:(r + 1) * CELL, col * CELL:(col + 1) * CELL] = cell
-            line[col] = [int(hx), int(ay - 14), vi, mir]   # (where a hairstyle would go: build puts the artist's head there)
+            line[col] = [int(hx), int(ay - 14), vi, mir]   # (the head's box: its chin 7 right and 14 down)
         at.append(line)
     return rows, at
 
@@ -189,7 +206,7 @@ def build():
     assert body.shape[0] == GEN_ROWS * CELL and len(parts['at']) == GEN_ROWS, \
         'player_body.png / player_parts.json: the generated 40 rows (run make_player_sheet.py --parts first)'
     anchors = json.load(open(os.path.join(ART, 'anchors.json')))['cells']
-    drawn = parts['drawn']
+    drawn = dict(parts['drawn'], fade=['#%02x%02x%02x' % FADE])
     run, run_at = block('run', [0, 1, 2, 3], drawn, anchors)
     stand, stand_at = block('walk', [0], drawn, anchors)
     walk, walk_at = block('walk', [0, 1, 2, 3], drawn, anchors)
@@ -201,14 +218,10 @@ def build():
     at = [list(r) for r in parts['at']]
     at[RUN_ROW:RUN_ROW + 8] = run_at
     at = at + stand_at + walk_at
-    hd = heads(drawn, anchors)                    # (v335) the artist's head on every cell, where the hairstyle went
-    for r, line in enumerate(at):
-        for f, cell in enumerate(line):
-            if cell:
-                vi, flip, cx, cy = chin_of(cell)
-                put_head(out, r, f, hd[vi], flip, cx, cy)
-    parts = dict(parts, at=[[None] * len(line) for line in at], oneHead=True)
-    return out, parts
+    atlas, places = heads(drawn, anchors)                    # (v380) the artist's heads in the hairstyles' place
+    parts = dict(parts, styles=[n for n, _ in HEADS], overlays=[], atlas={'w': HEAD_W, 'h': HEAD_H}, heads=places, at=at,
+                 drawn=drawn, artHeads=True)
+    return out, atlas, parts
 
 
 def save_indexed(arr, path):
@@ -225,8 +238,8 @@ def save_indexed(arr, path):
     im.save(path, optimize=True, transparency=0)
 
 
-def preview(body, parts, path, z=3):
-    """every move (the artist's and the generated) in two kits, hair and skin colours, eight ways"""
+def preview(body, atlas, parts, path, z=3):
+    """every move (the artist's and the generated) eight ways, a band a head, each in its own kit, hair and skin"""
     import colorsys
 
     def ramp(hexc, floor=0.16):
@@ -238,20 +251,23 @@ def preview(body, parts, path, z=3):
 
     def kit(arr, shirt, trim, shorts, hair, skin):
         out, d = arr.copy(), parts['drawn']
-        for mat, col in (('shirt', shirt), ('trim', trim), ('shorts', shorts), ('hair', hair), ('skin', skin)):
-            for i, to in enumerate(ramp(col)):
+        mix = [tuple(round(a + (b - a) * 0.3) for a, b in zip(ramp(hair)[2], ramp(skin)[3]))]     # (as the game's lookSwaps)
+        for mat, to4 in [(m, ramp(c)) for m, c in (('shirt', shirt), ('trim', trim), ('shorts', shorts), ('hair', hair),
+                                                   ('skin', skin))] + [('fade', mix)]:
+            for i, to in enumerate(to4):
                 f = hex_rgb(d[mat][i])
                 sel = np.all(arr[:, :, :3] == f, axis=2) & (arr[:, :, 3] > 0)
                 out[sel, :3] = to
         return out
 
-    looks = [('#d4202a', '#ffffff', '#ffffff', '#6c462e', '#e0a078'), ('#f2d13a', '#1d2a5c', '#1d2a5c', '#2a2426', '#9c683e')]
+    looks = [('#d4202a', '#ffffff', '#ffffff', '#6c462e', '#e0a078'), ('#f2d13a', '#1d2a5c', '#1d2a5c', '#2a2426', '#9c683e'),
+             ('#2f6bd6', '#ffffff', '#ffffff', '#dcbc70', '#e0a078')]
     blocks = [('stand', STAND_ROW, 1), ('walk', WALK_ROW, 4), ('run', RUN_ROW, 4), ('shoot', 16, 2), ('pass', 24, 2),
               ('slide', 32, 2), ('old stand', 0, 1)]
     width = sum(n for _, _, n in blocks) * CELL + (len(blocks) - 1) * 8
     img = Image.new('RGBA', (width, 8 * CELL * len(looks)), (92, 188, 124, 255))
     for li, colours in enumerate(looks):
-        sheet = kit(body, *colours)
+        sheet = kit(compose(body, atlas, parts, parts['styles'][li % len(parts['styles'])]), *colours)
         x = 0
         for _, row, n in blocks:
             img.alpha_composite(Image.fromarray(sheet[row * CELL:(row + 8) * CELL, :n * CELL]), (x, li * 8 * CELL))
@@ -259,10 +275,11 @@ def preview(body, parts, path, z=3):
     img.resize((img.width * z, img.height * z), Image.NEAREST).save(path)
 
 
-def embed_classic(html_path, body_path, parts):
+def embed_classic(html_path, body_path, heads_path, parts):
     src = open(html_path, encoding='utf-8').read()
-    b64 = base64.b64encode(open(body_path, 'rb').read()).decode()
-    want = {'const PLAYER_BODY = ': 'const PLAYER_BODY = "data:image/png;base64,' + b64 + '";',
+    b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
+    want = {'const PLAYER_BODY = ': 'const PLAYER_BODY = "data:image/png;base64,' + b64(body_path) + '";',
+            'const PLAYER_HEADS = ': 'const PLAYER_HEADS = "data:image/png;base64,' + b64(heads_path) + '";',
             'const PLAYER_PARTS = ': 'const PLAYER_PARTS = ' + json.dumps(parts, separators=(',', ':')) + ';'}
     lines, hits = src.split('\n'), set()
     for i, line in enumerate(lines):
@@ -271,21 +288,22 @@ def embed_classic(html_path, body_path, parts):
             if line.lstrip().startswith(k):
                 lines[i] = lead + v
                 hits.add(k)
-    assert len(hits) == len(want), 'PLAYER_BODY / PLAYER_PARTS lines not found in ' + html_path
+    assert len(hits) == len(want), 'PLAYER_BODY / PLAYER_HEADS / PLAYER_PARTS lines not found in ' + html_path
     with open(html_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
     print('embedded the artist\'s moves ->', html_path)
 
 
 if __name__ == '__main__':
-    body, parts = build()
-    body_path = os.path.join(SPR, 'player_body_artist.png')
+    body, atlas, parts = build()
+    body_path, heads_path = os.path.join(SPR, 'player_body_artist.png'), os.path.join(SPR, 'player_heads_artist.png')
     save_indexed(body, body_path)
+    save_indexed(atlas, heads_path)
     with open(os.path.join(SPR, 'player_parts_artist.json'), 'w') as f:
         json.dump(parts, f, separators=(',', ':'))
         f.write('\n')
-    preview(body, parts, os.path.join(SPR, 'player_artist_preview.png'))
-    print('wrote', body_path, body.shape[1], 'x', body.shape[0], '| rows: run 8-15, stand 40-47, walk 48-55;',
-          'the artist\'s head on every cell')
+    preview(body, atlas, parts, os.path.join(SPR, 'player_artist_preview.png'))
+    print('wrote', body_path, body.shape[1], 'x', body.shape[0], '| rows: run 8-15, stand 40-47, walk 48-55; and',
+          len(HEADS), 'heads of the artist\'s:', heads_path)
     if '--embed-classic' in sys.argv:
-        embed_classic(os.path.join(ROOT, 'classic.html'), body_path, parts)
+        embed_classic(os.path.join(ROOT, 'classic.html'), body_path, heads_path, parts)

@@ -687,6 +687,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THREE HEADS (v380).** The outfield men have one of three heads now, about a third of them each: the artist's first one
+  and the two new ones. A man keeps the same head for good, at every club, on the pitch, in replays and in every menu, with
+  his own hair, skin and eye colours on it. The head shaved at the back and sides shows his own skin through the short hair.
+  Keepers keep the head they had.
 - **A DAY AT A TIME (v379).** The hub's button is NEXT DAY, and it's one day, whatever the week. It used to go half a week, or
   a whole one.
   - **You see it go by.** The month's calendar comes up over the cards and your crest hops to the next square. Beside it the
@@ -5400,6 +5404,13 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v380: three heads.** assets/sprites/artist/ has head2_ and head3_ (walk and run sheets; the run's head is the same
+  drawing). add_artist_moves.py cuts all three (`HEADS`) out of their walk sheets into an atlas, a row a head and a column a
+  view (S, SE, E, NE, N), and the body sheet has no heads in it again: `makeLook` picks one (drawn last from his seed, so
+  everything else about him is as it was), and `composeLook` puts it in every cell. PLAYER_PARTS: `artHeads` (it was
+  `oneHead`), `heads` (each view's place), `atlas`, `drawn.fade` (the shaved hair: `lookSwaps` mixes his hair 30% toward his
+  skin). The menus' pictures (`cut`) are 20 wide (they were 18), as head two's hair is; a kit from `keeperKit` has `gk` and
+  gets the first head. Checked in classic-sprites.
 - **v379: a day at a time.**
   - The day: d.dow (0 Monday to 6 Sunday; dowOf reads an older save's from d.wday), d.gd (the day this week's last game was
     played) and d.gwk (its week of the year). absDay(d) counts days across seasons; dateOf, daySay and wkN0 make dates. A year is
