@@ -194,8 +194,9 @@ const post = await page.evaluate(() => {
   window.__park([]); for(const k of T.keepers()){ k.x = T.FW / 2; k.y = 40; }
   const b = T.ball(); b.ownedBy = null; b.dribbler = null; b.inNet = atk; b.x = gx + atk * 7; b.y = T.YC + T.GOAL_W / 2 - 10; b.z = 22; b.vx = b.vy = b.vz = 0;
   T.cam(gx - atk * 250);
+  const K = cv.height / 540;   // (v381: the canvas in the screen's own dots)
   const look = () => { T.draw(); const s = T.proj(gx, T.YC + T.GOAL_W / 2, 22), bs = T.proj(b.x, b.y, b.z), out = [];
-    for(const dy of [-2, 0, 2]){ const d = g.getImageData(Math.round(s.x), Math.round(bs.y) + dy, 1, 1).data; out.push('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('')); }
+    for(const dy of [-2, 0, 2]){ const d = g.getImageData(Math.round(s.x * K), Math.round((bs.y + dy) * K), 1, 1).data; out.push('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('')); }
     return { cols: out, over: Math.abs(bs.x - s.x) < 9 }; };
   const pixel = look(); PITCH.enable(false); const plain = look(); PITCH.enable(true);
   b.inNet = 0; b.x = T.FW / 2; b.y = T.YC; b.z = 0;

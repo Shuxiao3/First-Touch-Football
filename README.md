@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **TRUE TO THE PIXEL (v381).** A match is drawn in your screen's own pixels now. The game used to draw a small picture and
+  stretch it to the screen, and it drew each man a bit bigger or smaller by where he stood, so some of the art's dots came
+  out two screen pixels across and the next ones three: choppy edges, uneven eyes, lines that crawled as the camera moved.
+  Now every dot of the art, on the men, the ball, the grass, the lines, the goals and the flags, is the same whole number
+  of screen pixels, on any phone or computer.
+  - The men are one size from the far touchline to the near one, since a dot can't be two and a half pixels.
+  - The far stand's dots are whole too. On most phones it's a touch smaller for it.
+  - The men in the menus keep to the same rule.
 - **THREE HEADS (v380).** The outfield men have one of three heads now, about a third of them each: the artist's first one
   and the two new ones. A man keeps the same head for good, at every club, on the pitch, in replays and in every menu, with
   his own hair, skin and eye colours on it. The head shaved at the back and sides shows his own skin through the short hair.
@@ -2928,7 +2936,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **The pitch is in the town's style.** It's drawn the way Ekat's tiles are: mint turf mown in the 14 bands and specked,
   a dithered edge to the run-off and a lawn past it, the lines, goals (mesh nets, white posts edged in navy) and
   corner flags (a salmon pennant on a navy pole) all in whole pixels.
-  - The ground is rendered at half size and doubled, so it's as chunky as the players. Each screen row always shows
+  - The ground is rendered a pixel to a dot and enlarged by a whole number (v381; it was at half size, doubled), so it's as chunky as the players. Each screen row always shows
     the same line across the pitch, so every row's ground is worked out once and a frame only samples it; drawing a
     frame takes about a millisecond longer than the old vector pitch did. The specks are fixed to the pitch, so they
     travel with it as the camera pans.
@@ -5404,6 +5412,22 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v381: true to the pixel.** `fitStage` gives the canvas the screen's own dots (CSS size times devicePixelRatio) and
+  `setView` works out `PXK` (screen dots to one of the game's 540 rows) and `PXA` (screen dots to a dot of the art: the
+  nearest whole number to `ART_AT` of the game's units). The game's own units haven't changed: the canvas is scaled by PXK.
+  - `pxRaw`, `pxPut` and `pxDots` draw in screen dots, a picture at PXA a dot, or in dots of the art. The men, keepers, ball,
+    shadows, stamina bars, your man's mark, the hurt cross and the stopwatch all go through them. `proj` lifts what's off the
+    ground by `UP`, the same near and far (`scale` is still the ground's), and nobody has a height of his own any more.
+  - PITCH's picture is a dot of the art to a pixel and is put on the screen at PXA; its rows are worked out again when the
+    screen changes. The lines are a dot thick far off and one more near.
+  - The far side is made at the screen's size once (`enlarge`), at `standDot()` screen dots to one of its own: an even
+    number where that's at least four fifths of what fits, as its supporters are drawn at half a dot, else the most that fits
+    with the supporters blended evenly; bigger only if its end would come into view.
+  - The menus: fitStage sets `--d1_25` to `--d3`, each about that many px to a dot and a whole number of the screen's dots,
+    and the men's pictures are 20 by 28 (or 18) of them. On a screen of one dot to the px the small ones stay as they were.
+  - A frame takes about 2 ms to draw where it took 1 (932 x 430 at 3, in this container).
+  - Tests: classic-pixels (new) reads the squares off the picture on five screens; classic-pitch, -shots, -touch and -ui
+    look at the canvas in its own dots.
 - **v380: three heads.** assets/sprites/artist/ has head2_ and head3_ (walk and run sheets; the run's head is the same
   drawing). add_artist_moves.py cuts all three (`HEADS`) out of their walk sheets into an atlas, a row a head and a column a
   view (S, SE, E, NE, N), and the body sheet has no heads in it again: `makeLook` picks one (drawn last from his seed, so

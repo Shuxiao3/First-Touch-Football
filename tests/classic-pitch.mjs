@@ -27,21 +27,21 @@ const { ok, info } = rep;
 await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector('#exhPanel.show'); await page.click('#exhGo'); await page.waitForTimeout(1500);
 
 const r = await page.evaluate(() => {
-  const T = window.__T, cv = document.querySelector('canvas'), g = cv.getContext('2d');
-  const hex = (x, y) => { const d = g.getImageData(x, y, 1, 1).data; return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  const T = window.__T, cv = document.querySelector('canvas'), g = cv.getContext('2d'), K = cv.height / 540, at = v => Math.floor(v * K), W = cv.width / K;   // (v381: the canvas in the screen's own dots, K to a pixel of the pitch's 540 rows)
+  const hex = (x, y) => { const d = g.getImageData(at(x), at(y), 1, 1).data; return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''); };
   const row = y => { const d = g.getImageData(0, y, cv.width, 1).data, out = []; for(let i = 0; i < d.length; i += 4) out.push((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return out; };
   const out = { on: PITCH.enabled && PITCH.ready, horizon: T.HORIZON };
   T.cam(1312); T.draw();
-  out.line = hex(cv.width / 2 - 37, T.HORIZON); out.line2 = hex(cv.width / 2 + 41, T.HORIZON + 1);
-  out.top = hex(cv.width / 2, 20);
+  out.line = hex(W / 2 - 37, T.HORIZON + 0.5); out.line2 = hex(W / 2 + 41, T.HORIZON + 0.5);
+  out.top = hex(W / 2, 20);
   // the run-off between the near touchline and the turf's edge: no lines, no men, only ground
-  const y = cv.height - 20, j = y >> 1, t = (2 * j + 1 - T.HORIZON) / (T.NEAR_Y - T.HORIZON), s = T.FAR_SCALE + (T.NEAR_SCALE - T.FAR_SCALE) * t;
-  const a = row(y); T.cam(1312 + 2 * 9 / s); T.draw(); const b = row(y);   // panned 9 half-size pixels
-  let same = 0, n = 0; for(let x = 0; x + 18 < a.length; x++){ n++; if(b[x] === a[x + 18]) same++; }
+  const y = at(520), dot = PITCH.dot, mid = (Math.floor(y / dot) + 0.5) * dot / K, t = (mid - T.HORIZON) / (T.NEAR_Y - T.HORIZON), s = T.FAR_SCALE + (T.NEAR_SCALE - T.FAR_SCALE) * t;
+  const a = row(y); T.cam(1312 + dot / K * 9 / s); T.draw(); const b = row(y), by = dot * 9;   // panned 9 of the pitch's dots
+  let same = 0, n = 0; for(let x = 0; x + by < a.length; x++){ n++; if(b[x] === a[x + by]) same++; }
   out.panSame = same / n;
   out.turf = new Set(a.map(v => '#' + v.toString(16).padStart(6, '0'))).size;
   PITCH.enable(false); T.cam(1312); T.draw();
-  out.offTop = hex(cv.width / 2, 20); out.offTurf = hex(cv.width / 2 + 100, cv.height - 60);   // (off the halfway line)
+  out.offTop = hex(W / 2, 20); out.offTurf = hex(W / 2 + 100, 480);   // (off the halfway line)
   PITCH.enable(true);
   return out;
 });
@@ -78,9 +78,9 @@ ok(st.every(s => s.cr && s.cr.fans === s.fans && s.cr.here === Math.round(s.fans
 // 99.75 m long and 71.4 wide -- it was 99.75 by 68 (and 105 m long in v125) -- and the camera as it was: the far touchline under
 // the stand, the near one about nineteen-twentieths of the way down (nine-tenths on the narrower one), the men as big as
 // ever; the far stand's middle (its name, its boards) over the halfway line
-const sz = await page.evaluate(() => { const T = window.__T, cv = document.querySelector('canvas'), g = cv.getContext('2d'); PITCH.enable(true); T.cam(T.FW / 2); T.draw();
-  const near = T.proj(T.FW / 2, T.FH).y, x = Math.round(T.proj(T.FW / 2 + 300, T.FH).x);
-  let line = -1; for(let y = Math.round(near) - 3; y <= Math.round(near) + 3; y++){ const d = g.getImageData(x, y, 1, 1).data; if(d[0] === 0xf4 && d[1] === 0xfb && d[2] === 0xf2) line = y; }
+const sz = await page.evaluate(() => { const T = window.__T, cv = document.querySelector('canvas'), g = cv.getContext('2d'), K = cv.height / 540; PITCH.enable(true); T.cam(T.FW / 2); T.draw();
+  const near = T.proj(T.FW / 2, T.FH).y, x = Math.round(T.proj(T.FW / 2 + 300, T.FH).x * K);
+  let line = -1; for(let y = Math.round(near) - 3; y <= Math.round(near) + 3; y++){ const d = g.getImageData(x, Math.round(y * K), 1, 1).data; if(d[0] === 0xf4 && d[1] === 0xfb && d[2] === 0xf2) line = y; }
   return { FW: T.FW, FH: T.FH, mk: [[T.PA_D, 16.5], [T.PA_HW, 20.16], [T.GA_D, 5.5], [T.GA_HW, 9.16], [T.PEN_SPOT, 11], [T.CIRCLE_R, 9.15]].map(([v, m]) => +(v / T.FH * 71.4 / m).toFixed(6)),
     far: T.proj(T.FW / 2, 0).y, near: +near.toFixed(1), line, sMid: +T.proj(T.FW / 2, 765).scale.toFixed(4), goal: T.GOAL_W, stand: +PITCH.standMid.toFixed(1) }; });
 info('the pitch: ' + JSON.stringify(sz));

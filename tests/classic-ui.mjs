@@ -841,7 +841,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
   await page.goto('file://' + copy); await page.waitForTimeout(700);
   await page.tap('#smItems [data-act="exhibition"]'); await page.waitForTimeout(250); await page.tap('#exhGo'); await page.waitForTimeout(1200);
   const g = await page.evaluate(() => { const s = document.getElementById('stageWrap').getBoundingClientRect(), c = document.getElementById('c'), b = ['kickBtn','shootBtn','crossBtn','skillBtn'].map(id => document.getElementById(id).getBoundingClientRect());
-    return { left: s.left, width: s.width, height: s.height, W: c.width, inside: b.every(r => r.left >= s.left && r.right <= s.right + 1 && r.bottom <= s.bottom + 1 && r.left > s.left + s.width * 0.6 && r.top > s.top + s.height * 0.35),
+    return { left: s.left, width: s.width, height: s.height, W: Math.round(c.width / c.height * 540), inside: b.every(r => r.left >= s.left && r.right <= s.right + 1 && r.bottom <= s.bottom + 1 && r.left > s.left + s.width * 0.6 && r.top > s.top + s.height * 0.35),
       chips: [...document.querySelectorAll('#readout .chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id || e.textContent.trim().slice(0, 6)),
       at: Object.fromEntries([...document.querySelectorAll('#readout .chip')].filter(e => getComputedStyle(e).display !== 'none').map(e => { const r = e.getBoundingClientRect(); return [e.id, [+(r.left - s.left).toFixed(1), +(s.right - r.right).toFixed(1), +r.width.toFixed(1)]]; })),
       btn: Object.fromEntries(['kickBtn','shootBtn','crossBtn','skillBtn'].map((id, i) => [id, [+b[i].width.toFixed(1), +(s.right - b[i].right).toFixed(1), +(s.bottom - b[i].bottom).toFixed(1)]])) }; });

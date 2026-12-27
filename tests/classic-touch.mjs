@@ -223,14 +223,15 @@ ok(ot.inWait <= 8 && ot.after >= 60, '...he waits that beat, then goes to meet i
 // his reach -- bright with the ball in it, faint with it out of his reach (v190: drawn smooth, round dots spaced evenly
 // the whole way round -- it was in the pitch's 2 px whole pixels, its dots uneven); the ball is drawn in whole pixels
 const look = await page.evaluate(() => {
-  const T = window.__T, c = T.controlled(), atk = T.atkOf(c.team), cv = document.querySelector('canvas'), g = cv.getContext('2d'); T.freeze();
+  const T = window.__T, c = T.controlled(), atk = T.atkOf(c.team), cv = document.querySelector('canvas'), g = cv.getContext('2d'), K = cv.height / 540; T.freeze();   // (v381: the canvas in the screen's own dots, K to a pixel of the pitch's 540 rows)
+  const grab = (x, y, w, h) => g.getImageData(Math.round(x * K), Math.round(y * K), Math.round(w * K), Math.round(h * K)).data;
   for(const q of T.players()) if(q !== c){ q.x = atk > 0 ? 80 : T.FW - 80; q.y = 90; }
   c.x = T.FW / 2; c.y = T.YC + 250; c.vx = c.vy = 0;
   const b = T.ball(); b.ownedBy = null; b.dribbler = null; b.x = c.x + atk * 160; b.y = c.y - 160; b.vx = b.vy = 0; b.z = 0; b.vz = 0;
   const G = [0x9d, 0xff, 0x3c], px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3));
   const off = p => Math.hypot(p[0] - G[0], p[1] - G[1], p[2] - G[2]), isG = p => off(p) < 40;   // (the middle of a dot: its edges blend into the grass)
   // the screen pixels the ring runs through, at r round him, from a0 to a1, in order (finely enough to land on every one)
-  const cellsAt = (r, a0, a1) => { const out = [], n = Math.ceil((a1 - a0) * 240); for(let i = 0; i <= n; i++){ const a = a0 + (a1 - a0) * i / n, s = T.proj(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r), k = [Math.round(s.x - 0.5), Math.round(s.y - 0.5)];
+  const cellsAt = (r, a0, a1) => { const out = [], n = Math.ceil((a1 - a0) * 240); for(let i = 0; i <= n; i++){ const a = a0 + (a1 - a0) * i / n, s = T.proj(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r), k = [Math.floor(s.x * K), Math.floor(s.y * K)];
     if(!out.some(e => e[0] === k[0] && e[1] === k[1])) out.push(k); } return out; };
   T.cam(c.x);   // (the camera on him, wherever the last scene left it: before working out where on the screen it falls)
   const R = T.controlROf(c), ring = cellsAt(R, 0, Math.PI);   // (its near side: the far side's behind him)
@@ -241,10 +242,10 @@ const look = await page.evaluate(() => {
   b.x = c.x + atk * 160; b.y = c.y - 160;                // 9 m off, out of his reach
   const away = read();
   const on = inIt.ring.map(isG), lit = away.ring.filter((p, i) => on[i]), gaps = away.ring.filter((p, i) => !on[i]).map(off).sort((x, y) => x - y);
-  const s = T.proj(b.x, b.y, 0), box = g.getImageData(Math.round(s.x) - 12, Math.round(s.y) - 22, 24, 26).data, cols = new Set();
+  const s = T.proj(b.x, b.y, 0), box = grab(s.x - 12, s.y - 22, 24, 26), cols = new Set();
   for(let i = 0; i < box.length; i += 4) cols.add('#' + [box[i], box[i + 1], box[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''));
   SPRITE.disable(); T.draw();
-  const box2 = g.getImageData(Math.round(s.x) - 12, Math.round(s.y) - 12, 24, 24).data, cols2 = new Set();
+  const box2 = grab(s.x - 12, s.y - 12, 24, 24), cols2 = new Set();
   for(let i = 0; i < box2.length; i += 4) cols2.add('#' + [box2[i], box2[i + 1], box2[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''));
   SPRITE.enable();
   const faint = lit.map(off).sort((x, y) => x - y);
@@ -264,10 +265,10 @@ ok(look.pixel.length === 3, 'the ball in whole pixels: its outline, white and pa
 ok(look.plain, 'with the sprites off, the plain round ball is back');
 // NO SKILL STARS OVER HIS HEAD: they're in your man's window at the top right now (see classic-ui) -- nothing gold over
 // the man on the ball, any more than over one without it
-const starPx = await page.evaluate(() => { const T = window.__T, c = T.controlled(), atk = T.atkOf(c.team), cv = document.querySelector('canvas'), g = cv.getContext('2d'); T.freeze();
+const starPx = await page.evaluate(() => { const T = window.__T, c = T.controlled(), atk = T.atkOf(c.team), cv = document.querySelector('canvas'), g = cv.getContext('2d'), K = cv.height / 540; T.freeze();
   for(const q of T.players()) if(q !== c){ q.x = atk > 0 ? 80 : T.FW - 80; q.y = 90; }
   c.x = T.FW / 2; c.y = T.YC; c.vx = c.vy = 0; T.cam(c.x);
-  const b = T.ball(), gold = () => { const s = T.proj(c.x, c.y, 34 + 14), d = g.getImageData(Math.round(s.x) - 24, Math.round(s.y) - 34, 48, 26).data; let n = 0;
+  const b = T.ball(), gold = () => { const s = T.proj(c.x, c.y, 34 + 14), d = g.getImageData(Math.round((s.x - 24) * K), Math.round((s.y - 34) * K), Math.round(48 * K), Math.round(26 * K)).data; let n = 0;
     for(let i = 0; i < d.length; i += 4) if(d[i] > 200 && d[i + 1] > 150 && d[i + 1] < 235 && d[i + 2] < 140) n++; return n; };   // (gold, give or take the stars' soft edges)
   const keep = c.stars, out = {};
   b.ownedBy = null; b.x = c.x + 200; b.y = c.y; c.stars = 3; T.draw(); out.none = gold();
