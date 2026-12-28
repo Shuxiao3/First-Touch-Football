@@ -283,7 +283,7 @@ ok(d.tier === 2 && d.lg[2].ids.includes(d.clubId) && d.lg[2].fx.filter(day => da
 ok(d.sponsorWk === undefined &&   /* (v350: no partners -- v349 half what they were) */
    d.stadium.lvl === 1 && d.capacity === 1400, 'no partners\' money (v350); the ground is as it was built (promotion builds nothing)');
 
-// --- the playoffs: a top-six side, until one finishes 3rd to 6th -------------------------------------
+// --- the playoffs: a top-five side, until one finishes 3rd to 5th (v384: 3rd sits the first Saturday out) ---------------
 let po = null;
 for(let k = 0; k < 30 && !po; k++){   // (v291: the dressing room spreads a side of 59s from 2nd to 11th; v359: about 1 in 6 makes the top six, so 30 tries)
   await create('Playoff Rovers');
@@ -291,10 +291,10 @@ for(let k = 0; k < 30 && !po; k++){   // (v291: the dressing room spreads a side
     let n = 0; while(d.phase !== 'playoffs' && d.phase !== 'review' && n++ < 300){ if(d.wday === 'mon') M.mgForward(d); else M.mgPlayGame(d, null, null); }
     M.mgSave(d); M.renderHub(); return d.phase === 'playoffs' ? { pos: M.mgPos(d), g: M.mgNextGame(d) } : null; });
 }
-ok(po && po.g && po.g.label === 'Playoff semi-final', 'in the playoffs (' + (po && po.pos) + '), a semi-final to play');
+ok(po && (po.pos === 3 ? !po.g : po.g && po.g.label === 'Playoff semi-final'), 'in the playoffs (' + (po && po.pos) + '), ' + (po && po.pos === 3 ? 'straight into the final' : 'a semi-final to play'));
 if(po){
   const pob = await bottom(); await toMatchday(page);
-  ok(/NEXT DAY/.test(pob) && /SIMULATE/.test(await bottom()) && /^Sat 17 Apr · Playoffs/.test(await mid()), 'the playoffs\' week, day by day to Saturday\'s semi-final (' + await mid() + ')');
+  ok(/NEXT DAY/.test(pob) && /SIMULATE/.test(await bottom()) && (po.pos === 3 ? /^Sat 24 Apr · Playoffs/ : /^Sat 17 Apr · Playoffs/).test(await mid()), 'the playoffs\' weeks, day by day to Saturday\'s game (' + await mid() + ')');
   await page.click('#chBottom [data-mg="sim"]'); await page.waitForTimeout(80);
   d = await save();
   if(d.phase === 'playoffs'){ ok(d.po[1].final && d.po[1].final.includes(d.clubId) && d.wday === 'mon', 'won the semi: into the final, the week after');
@@ -371,7 +371,7 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, him = d.world.clubs[d.d
   out.club2b = spend(() => M.bldUp(d, 'club')); out.scout = spend(() => M.bldUp(d, 'scouting')); out.scouted = M.mgScout(d, him);
   out.phys1 = spend(() => M.bldUp(d, 'physio')); out.phys2 = spend(() => M.bldUp(d, 'physio')); out.phys3 = M.bldUp(d, 'physio');
   out.train2 = [M.lvOf(d, 'train'), d.lv.club]; out.train3 = spend(() => M.bldUp(d, 'train')); out.stad3b = stadUp(); out.acad1 = M.bldUp(d, 'academy');   // (v285: the training pitch comes with the clubhouse, nothing to buy)
-  out.club3 = spend(() => M.bldUp(d, 'club')); out.acad = spend(() => M.bldUp(d, 'academy')); out.youth = d.youth.length; out.acad2 = M.bldUp(d, 'academy');
+  out.club3 = spend(() => M.bldUp(d, 'club')); out.acad = spend(() => M.bldUp(d, 'academy')); out.youth = d.youth.length + ((d.ac && d.ac.int && d.ac.int.list.length) || 0); out.acad2 = M.bldUp(d, 'academy');
   out.club4 = spend(() => M.bldUp(d, 'club')); out.club5 = M.bldUp(d, 'club');
   for(const id of ['train', 'train', 'physio', 'physio', 'physio', 'scouting', 'scouting', 'academy', 'academy']) M.bldUp(d, id); stadUp(); stadUp();
   out.full = lv() + ' train ' + M.lvOf(d, 'train') + ' stadium ' + M.stadOf(d).lvl; out.more = ['train', 'physio', 'scouting', 'academy', 'stadium'].map(id => M.bldUp(d, id)).filter(Boolean).length;
@@ -392,7 +392,7 @@ ok(r.phys1[0] === null && r.phys1[1] === 75000 && r.phys2[1] === 300000 && /club
 ok(r.scout[0] === null && r.scout[1] === 200000 && r.scouted === null && String(r.train2) === '2,2' && /clubhouse 3/.test(r.train3[0]) && r.train3[1] === 0 && r.stad3b === null && /clubhouse 3/.test(r.acad1),
   'with the cabin: the scouts\' house ($200,000) and scouting, the training pitch at level 2 with it (v285: nothing to pay; v274 $150,000), the stadium to 3; not yet the academy');
 ok(r.club3[1] === 2000000 && r.acad[0] === null && r.acad[1] === 400000 && r.youth > 0 && /clubhouse 4/.test(r.acad2),
-  'the clubhouse ($2M): the academy ($400,000), its first ' + r.youth + ' youngsters in at once; its next level waits for the hall');
+  'the clubhouse ($2M): the academy ($400,000), its first ' + r.youth + ' youngsters waiting for you to pick from (v384); its next level waits for the hall');
 ok(r.club4[1] === 8000000 && /as good as it gets/.test(r.club5) && r.full === '{"club":4,"train":1,"physio":4,"market":1,"scouting":3,"academy":3} train 4 stadium 5' && r.more === 5 && r.news >= 8,
   'the hall ($8M): everything to its last level, the training pitch at 4 with it (v285: never bought, its own level left at 1), the stadium to 5, and no further; the news says so as it goes');
 ok(r.pre === '{"club":4,"train":4,"physio":0,"market":1,"scouting":2,"academy":3}' && r.v49[0] === '{"club":1,"train":1,"physio":0,"market":1,"scouting":1,"academy":0}' && r.v49[1] === 2400,

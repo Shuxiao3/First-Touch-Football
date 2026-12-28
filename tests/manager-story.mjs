@@ -33,17 +33,17 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
   window.CL=d.div[1].filter(id=>id!==d.clubId).map(id=>d.world.clubs[id]); mgSave(d); return 1; })()`);
 
 // --- scouting, in levels ----------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data, c=CL[0], p=c.players[0], q=c.players.find(x=>x.role!==p.role); d.budget=1e7; d.kn={};
-  d.lv.scouting=0; const e0=mgScout(d,p.id);
-  d.lv.scouting=1; const b0=d.budget, e1=mgScout(d,p.id), k1=knOf(d,p), paid=b0-d.budget, e1b=mgScout(d,p.id);
-  d.lv.scouting=3; const e2=mgScout(d,p.id), k2=knOf(d,p), e3=mgScout(d,p.id), k3=knOf(d,p), e4=mgScout(d,p.id);
-  d.lv.scouting=2; const ks=[]; for(let i=0;i<3;i++){ mgScoutGroup(d,1,q.role); ks.push(knOf(d,q)); }
+r = await K(`(()=>{ const d=CAREER.data, c=CL[0], p=c.players[0], q=c.players.find(x=>x.role!==p.role); d.budget=1e7; d.kn={}; const SC=(x,n)=>{ const e=mgScout(d,x.id), s=d.sc&&scMen(d).find(y=>y.job&&y.job.k==='chk'); if(s) scChecked(d,s); return e; };   // (v384: a man sent for a week, and back)
+  d.lv.scouting=0; const e0=SC(p);
+  d.lv.scouting=1; scOpen(d,1); const b0=d.budget, e1=SC(p), k1=knOf(d,p), paid=b0-d.budget, e1b=SC(p);
+  d.lv.scouting=3; const e2=SC(p), k2=knOf(d,p), e3=SC(p), k3=knOf(d,p), e4=SC(p);
+  d.lv.scouting=2; const ks=[]; for(let i=0;i<3;i++){ SC(q); ks.push(knOf(d,q)); }
   return { e0, e1, k1, paid, cost:mgScoutCost(d,p,c), e1b, e2, k2, e3, k3, e4, ks, p3:knOf(d,p) }; })()`);
 info('scouting: ' + JSON.stringify(r));
 ok(/scouts’ house first/.test(r.e0) && r.e1 === null && r.k1 === 1 && r.paid === r.cost && /bigger scouts’ house/.test(r.e1b),
   'a report takes him up a level, at the price of one ($' + r.paid + '); a level-1 scouts\' house goes no further ("' + r.e1b + '")');
 ok(r.e2 === null && r.k2 === 2 && r.e3 === null && r.k3 === 3 && /know all there is/.test(r.e4) && r.ks.join() === '1,2,2' && r.p3 === 3,
-  'with a bigger house, 2 and 3, then no more ("' + r.e4 + '"); an assignment a level on each man, as far as the house goes (' + r.ks.join(', ') + ')');
+  'with a bigger house, 2 and 3, then no more ("' + r.e4 + '"); a level 2 house, as far as 2 (' + r.ks.join(', ') + ')');
 r = await K(`(()=>{ const d=CAREER.data, c=CL[1], t=c.players.slice(0,8); d.lv.scouting=1; for(const p of t) delete d.kn[p.id];
   const w=()=>{ const g=mgRange(d,t[0]); return g[1]-g[0]; }, k=[], ws=[w()];
   const game=()=>mgRateGame(d,[d.clubId,c.id,1,0],d.roster.slice(0,8),t,false,false);
@@ -159,23 +159,18 @@ for(const [w, h] of [[640, 360], [844, 340]]){
 }
 // another club's man, well scouted: his character on his card, SCOUT MORE while the house can tell more
 await page.setViewportSize({ width: 640, height: 360 }); await page.waitForTimeout(200);
-r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), p=c.players.find(x=>x.role!=='GK'); p.hv=HV({pro:9,du:2,am:8,te:3}); d.lv.scouting=3; d.kn={}; d.kn[p.id]=2; mgSave(d); renderHub(); return p.id; })()`);
-const pid = r;
-await page.click('#chCampus [data-bldg="scouting"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Reports")'); await page.waitForTimeout(150);
-const look = async () => { await page.evaluate(id => { const n = document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`); n.click(); }, pid); await page.waitForTimeout(150);
-  await page.click('.mgPaneR .sqMan, .mgPaneR .mgSides [data-mside="rate"]'); await page.waitForTimeout(80);
-  return page.evaluate(() => { const P = document.querySelector('.mgPaneR .mgPaneScroll'), c = P.querySelector('.mgCard');
-    return { fits: P.scrollHeight <= P.clientHeight + 1, facts: [...c.querySelectorAll('.mgFact')].map(e => e.textContent), more: (c.querySelector('[data-mg="scout"]') || {}).textContent || '', pot: c.querySelector('.cardEnd .mgCardSub').textContent,
-      cut: [...c.querySelectorAll('.mgFact b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }; }); };
-const k2 = await look();
-await page.click('.mgPaneR [data-mg="scout"]'); await page.waitForTimeout(150);
-const msg = await page.textContent('#bpMsg').catch(() => '');
-await page.evaluate(id => { const n = document.querySelector(`.mgPaneL .mgRow[data-pid="${id}"]`); n.click(); }, pid); await page.waitForTimeout(100);   // (off and on again)
+r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), p=c.players.find(x=>x.role!=='GK'); p.hv=HV({pro:9,du:2,am:8,te:3}); d.lv.scouting=3; scOpen(d,3); d.kn={}; d.kn[p.id]=2; scNew(d,scMen(d)[0],p,[1,0,0,0]); curTab.scouting='Finds'; mgSave(d); renderHub(); return p.id; })()`);
+const pid = r;   // (v384: the FINDS' card -- four things about him, each as far as it's known)
+await page.click('#chCampus [data-bldg="scouting"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
+const look = async () => { await page.click(`#bpBody .laRow[data-v="${pid}"]`); await page.waitForTimeout(120);
+  return page.evaluate(() => { const c = document.querySelector('#bpBody .laR .laCard'), T = [...c.querySelectorAll('.scT')];
+    return { fits: c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1, facts: T.map(e => e.querySelector('b').textContent), open: T.filter(e => !e.disabled).length, held: T[2].dataset.xpl }; }); };
+const k2 = await look(), chk = await page.textContent('#bpBody [data-mg="sc"][data-a="chk"]').catch(() => '');
+await K(`(()=>{ const d=CAREER.data; d.kn[${pid}]=3; return 1; })()`); await page.click('#bpBody .laR .laCard .laBack').catch(() => {}); await page.waitForTimeout(80);
 const k3 = await look();
-info('640x360, his card scouted twice and three times: ' + JSON.stringify({ k2, msg, k3 }));
-ok(k2.facts.join('|') === 'WORKmodel pro|BODYinjury-prone' && /^SCOUT MORE \(\$[\d,]+\)$/.test(k2.more) && /^potential \d+–\d+$/.test(k2.pot) && k2.fits && !k2.cut.length,
-  'another club\'s man scouted twice: what stands out about him (' + k2.facts.join(', ') + '), his potential 10 wide (' + k2.pot + '), SCOUT MORE');
-ok(/A full report/.test(msg) && k3.facts.length === 4 && !k3.more && k3.fits && !k3.cut.length, 'three times ("' + msg + '"): four things about him, nothing more to find, all on the card');
+info('640x360, his card known twice and three times over: ' + JSON.stringify({ k2, chk, k3 }));
+ok(/^\d+$/.test(k2.facts[0]) && /^\d+–\d+$/.test(k2.facts[1]) && /^Model pro/i.test(k2.facts[2]) && k2.open > 0 && k2.fits, 'another club\'s man known well: his rating, his potential a range (' + k2.facts[1] + '), what he\'s like (' + k2.facts[2] + '), and more to find');
+ok(k3.open === 0 && /know all there is|knows all there is/i.test(k3.held + ' ') && k3.fits, 'all there is known: nothing more to find (' + k3.facts.join(', ') + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // the club's records (v263: the hub's club overview -- the Clubhouse's Club tab before; v323: the Clubhouse's Club overview tab;
 // v353: layout A's RECORDS tab, a row a record: what, who and when, the record on the right)

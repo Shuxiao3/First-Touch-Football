@@ -142,7 +142,7 @@ const full = await page.evaluate(() => { const F = document.querySelector('#bpBo
 ok(/RATING RANGE\d+–\d+/.test(full.text) && /SCOUTEDNOT YET/.test(full.text) && /Not scouted yet\./.test(full.text), 'a man your scouts haven\'t seen, his card in full: his rating a range, SCOUTED: NOT YET, and his character "Not scouted yet."');
 await page.click(`#bpBody .laRow[data-pid="${r.once}"]`); await page.waitForTimeout(120); const potOnce = await potOf();
 info('a man unscouted, in short: ' + potU + '; a man scouted once, in short: ' + potOnce);
-ok(/^RATING RANGE=\d+–\d+,POTENTIAL=\?$/.test(potU) && /,COULD BE=.*[A-Z]/.test(potOnce) && !/=\?/.test(potOnce), 'in short: unscouted a range and no potential (' + potU + '), scouted once what he could be (' + potOnce + ')');
+ok(/^RATING RANGE=\d+–\d+,POTENTIAL=\?$/.test(potU) && /,POTENTIAL=.*[A-Z]/.test(potOnce) && !/=\?/.test(potOnce), 'in short: unscouted a range and no potential (' + potU + '), scouted once what he could be (' + potOnce + ')');
 await K(`(()=>{ hideBldg(); return 1; })()`);
 
 // --- THE MATCH'S TOP RIGHT, AND THE ▽ -------------------------------------------------------------------------------------------------

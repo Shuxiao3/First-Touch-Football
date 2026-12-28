@@ -687,6 +687,30 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SCOUTING AND THE ACADEMY, MADE NEW (v384).** Both have the layout of the other pages now, and a lot more to do.
+  - **Scouting: Scouts.** Your scouts are men with a rating, a character, an eye for one part of a side and ground they know
+    better with every trip. Send one out: where, what position, ready now or young or cheap, and for how many weeks. Or have
+    him check one man, or watch the side you play next. As many scouts as the building has levels, and one more.
+  - **Finds.** He comes back with men he half knows: a rating as a range, a potential, a character, how often he gets hurt,
+    each a ? until it's known. Pick what he checks next. A scout can be wrong, and his record of being right is there to see.
+    While the window's open another club can come for the same man: bid now, watch, or let him go.
+  - **Next game.** Three days of watching and you have their nine, their weak man and their danger man, and a plan for the
+    game: go at the one, put two on the other, or press them. It changes the players' stats for that game.
+  - SCOUT on a man in Transfers sends a scout for a week now. It used to tell you there and then.
+  - **The Academy: Lads.** Each has a plan: what he works on, a man of yours to learn from, and his week, which is the
+    academy's, the first team's or out on loan. READY is how near he is to your bench.
+  - **Intake.** One day each summer, more lads than you have room for: keep, look at him for four weeks, or send him home.
+  - **Games.** The youth team plays a league of its own, ten games on Fridays. You choose what it's for (win it, all
+    play, or try things), and can send one of your own men down for a match.
+  - **Staff** has a talent spotter, a life coach and a keepers' coach beside the youth coach. **Graduates** keeps everyone who
+    came up and what became of him; three in your squad and the fans love it. Sell one and you can keep a cut of his next fee.
+- **THREE FOR THE LAST PLACE UP (v384).** The top two still go up. 4th plays 5th, the winner plays at 3rd's ground a week
+  later, and whoever wins that goes up. Finish 3rd and you sit out the first Saturday: the hub shows the final and the two
+  sides it could be. A career already in its playoffs finishes them the old way.
+- **THE HOME SIDE FIRST (v384).** On the left, or on top, wherever two sides are shown: the hub's next game, the score box, the
+  goal's banner, half time, full time, the brackets and the news. Over two games, the side at home in the first.
+- **WITH BALL TO WITHOUT, SMOOTHLY (v384).** On the Gameplan, in the career and in a match, the men slide straight to where
+  they'll be. They used to jump first, and blink. A man who stays where he is stays still.
 - **A BUILDING YOU HAVEN'T UNLOCKED, IN THE NEW LOOK (v383).** Physio, Scouting and the Academy before they're built look like
   the pages you already have, not a picture with tiles: the levels down the left, each with what it brings, its price and in
   yellow the clubhouse it needs, and on the right the one you tap, every number it changes now and after. The button takes you
@@ -3834,8 +3858,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       change, for tired legs). Division 2 has no cups, so never two games in a week.
     - The days between bring your men their legs back, their training, and what turns up. The money still
       moves once a league game, as it did (a week without one costs and earns nothing).
-  - **The league.** The top two go up. 3rd to 6th play off for a third place: one-game semis
-    at the higher seed's ground, then a final, with a shoot-out if it's level. The bottom three go down. There's no
+  - **The league.** The top two go up. 3rd, 4th and 5th play off for a third place (v384): 4th v 5th
+    at 4th's ground, then the winner at 3rd's, with a shoot-out if it's level. The bottom three go down. There's no
     sack: however badly it goes, you carry on.
   - **Fitness carries from one game to the next.** Every man has it (100%: fresh). A game costs him about a quarter of
     it -- 22% with Stamina 10, up to 33% with Stamina 1, a point more a year past 30; taken off, 60% of that; brought
@@ -5422,6 +5446,33 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v384: Scouting and the Academy.** `d.sc` = {men, cand, finds, log, nx}, `d.ac` = {int, lg, aim, dn}, a lad's plan in `p.fo`,
+  `p.ment`, `p.yw`, `p.yl`, `p.xp`, `p.mor`, and `d.grads`, `d.ast`; each part's note says what its fields are. `m384` brings an
+  old save over: a scout for each level its building has, its graduates from the men who came up.
+  - A scout's job is a trip, a check or a watch (`scSend`, `scCheck`, `scNx`); `scDay` moves them a day on, `scBack` brings a
+    trip's men home, `scLearn` fills a find's four numbers `k` (stats, potential, character, body, 0 to 3), `scEst` is what he
+    makes of a rating and how far out he could be. `scTell` puts it in `d.kn`, so `knOf` is still the one thing the pages ask.
+  - The plan for a game: `scPlanPlay` changes both nines' stats before kick-off; `scLift` is what it's worth in rating points in
+    a simulated one (SC_PLAN). A report on the spot, and a whole league's position at a time, are gone: `mgScout` is a check.
+  - The academy: `yCtx` says what a lad trains on and how much he plays by his week, `yRate` puts a copy of him through six ticks
+    of it, `yReady` is how near your bench he is; `acIntake` / `acDone` / `acSettle` the intake day; `acLeague` / `acRound` /
+    `acPlay` the youth team's ten rounds; `gradUp`, `gradSee`, `gradSold`, `gradOut` the graduates; `sonPay` a cut kept.
+  - Two moments at training more: `rival` (another club watching a find) and `big` (a bigger club after a lad).
+  - Pages: `scScouts`, `scFindsTab`, `scNext`; `acLads`, `acInt`, `acGames`, `acStaff`, `acGrads`; BUILDING is v383's `laLevels`.
+  - Tests: manager-scouting and manager-academy (new); manager-market, -explain, -story and -staff go by them.
+- **v384: three in the playoffs.** `d.po[t]` = {seeds: [3rd, 4th, 5th], bye: 3rd, semis: [the first game], final, winner}; one
+  without `bye` is v383's, and is played out as it was. `poWait(d)`: you're 3rd and the first game's to come. `mgDay` plays it
+  without you on its Saturday (`poWaitDay`), `daysTo` counts that week, `hubNext` hands the hub `or`, the two it could be. No
+  gate and no wages that week, like a week off. `PO_LAST` (5) is the last place that plays: the table's colours, what's said
+  of the gaps, `mgSettled`, the season's result and TV's race go by it. The bracket's a ladder: a tie with `bye` isn't drawn.
+  - Tests: manager-playoffs (new).
+- **v384: the home side first.** `hfT()` is a match's two sides in that order, `hfS()` and `hfL()` the score in it, `hfBox()`
+  turns the score box over (`#rScore.aw`). In a bracket `brUp(t)` says a tie's second row goes on top, `brAt(t, i)` where row i
+  is; the ties themselves keep their order, so who plays the winner of what is as it was. Tests: manager-homefirst (new).
+- **v384: the Gameplan's slide.** `tokSlide` took a standing man for a tile standing on its foot, but his plate hangs `--dn` below
+  his feet: he started that far off, and finished with a jump. It moves him with `translate` now, on top of whatever places
+  him; `tokPics` puts the pictures already drawn into the new page, so nobody blinks; `tokWhole` stands everyone on whole dots
+  of the screen. Tests: manager-switch (new), every frame of it, both tabs, in the career and in a match.
 - **v383: a building not up yet.** `laLevels(d, id)` is the physio's Building page made anyone's: `phBuild`, Scouting's Network,
   the Academy's Facilities, and `mgBuildBody` for the three of them at level 0. `LV_PG[id]` has a row's chips and the card's
   lines [name, now, then, a word for a hold]; a line whose two numbers are the same is left out.

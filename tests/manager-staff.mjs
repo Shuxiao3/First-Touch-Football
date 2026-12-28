@@ -51,7 +51,7 @@ const an = await K(`(()=>{ const d=CAREER.data, w=d.weeks||0, fee=staffFee(d); d
   // weeks on, new men again, and the six weeks start from then
   const b4=d.budget, e4=staffAnew(d,false), L4=staffCands(d), b4b=d.budget; d.weeks=w+2; const e5=staffAnew(d,false), L5=staffCands(d), e5y=staffAnew(d,true);
   d.weeks=w+3; const e6=staffAnew(d,false), L6=staffCands(d), w6=d.cand.w, b6=d.budget; d.weeks=w; d.cand.w=w; delete d.cpw; delete d.ypw;   // (back to this week, its men this week's)
-  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===15, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===2, kept:L3===L1, name:LDG_NAME.staff,
+  return { fee, e1, e2, e3, fresh:L1!==L0&&L1.length===15, w1:d.cand.w===w, paid:b0-b1, led:s1-s0, yfresh:y1!==y0&&y1.length===3, kept:L3===L1, name:LDG_NAME.staff,
     e4, e5, e5y, e6, lock:L4===L1&&L5===L1&&b4b===b4, again:L6!==L1&&L6.length===15&&w6===w+3&&b4b-b6===fee }; })()`);
 info('NEW MEN NOW: ' + JSON.stringify(an));
 ok(an.e1 === null && an.fresh && an.w1 && an.paid === an.fee && an.led === -an.fee && an.fee >= 2000 && an.e2 === null && an.yfresh && /Not enough budget/.test(an.e3) && an.kept && an.name === 'Finding coaches',
@@ -60,7 +60,7 @@ ok(/once every three weeks: again in 3 weeks/.test(an.e4) && /again in 1 week\.$
   'NEW MEN NOW once every three weeks (v268): the same week, no (' + an.e4 + '); two weeks on, a week to go, the academy\'s too (' + an.e5 + '); three weeks on, new men and the fee, the six weeks from then');
 ok(r.fields === 'fit:5 tec:7 fin:5 def:4 gk:6' && r.every && r.heading === 'fin' && r.offIQ === 'fin' && r.defIQ === 'def',
   'five coaches, every attribute in one field: fitness 5, technical 7 (v163: Short and Long passing, and Composure), finishing 5 (heading and Off IQ with the shooting), defending 4 (Def IQ, interceptions), goalkeeping 6 (Handling too)');
-ok(r.n1 === 15 && r.per === '3,3,3,3,3' && r.youth1 === 0 && r.n2 === 15 && r.youth2 === 0 && r.ny === 2 && r.yk && r.same && r.fresh, 'three men to hire for each post (v368; two before), no youth coach among them (the academy has its own two); the same men for six weeks (v265; four before), then new ones');
+ok(r.n1 === 15 && r.per === '3,3,3,3,3' && r.youth1 === 0 && r.n2 === 15 && r.youth2 === 0 && r.ny === 3 && r.yk && r.same && r.fresh, 'three men to hire for each post (v368; two before), no youth coach among them (the academy has its own three, v384); the same men for six weeks (v265; four before), then new ones');
 ok(r.halves && r.pay && r.w[0] < r.w[1] && r.w[1] < r.w[2], 'rated 1 to 10 in tenths (v340; halves before), the better the dearer (' + r.w.join(', ') + ' a week for a 1, a 5, a 10)');
 
 // --- what each is good and poor at, by his rating -----------------------------------------------------------------------------------
@@ -109,7 +109,8 @@ r = await K(`(()=>{ const d=CAREER.data, base={}, coach={}; for(const k of DEV_K
   for(const k in sum) for(const g in sum[k]) sum[k][g]=+sum[k][g].toFixed(1); return sum; })()`);
 info('six 19-year-old strikers, 24 weeks (half points by field): ' + JSON.stringify(r));
 const near = (a, b) => Math.abs(a - b) <= Math.max(1, Math.abs(b) * 0.05);
-ok(r.coach.fin > r.plain.fin * 1.2 && near(r.coach.fit, r.plain.fit) && near(r.coach.tec, r.plain.tec),
+// (v384) the mark was 1.2, right on the average of 24 runs (1.19, a run apart by 0.02): it failed about every other time on any build
+ok(r.coach.fin > r.plain.fin * 1.1 && near(r.coach.fit, r.plain.fit) && near(r.coach.tec, r.plain.tec),
   'a finishing coach: his finishing comes on more (' + r.coach.fin + ' against ' + r.plain.fin + '), his legs and his touch as they would (' + r.coach.fit + ', ' + r.coach.tec + ')');
 ok(r.ffin.fin > r.plain.fin * 1.15 && r.ffin.fit < r.plain.fit && r.ffin.tec < r.plain.tec && r.ffit.fit > r.plain.fit * 1.15 && r.ffit.fin < r.plain.fin,
   'his focus on finishing: it comes on more (' + r.ffin.fin + '), the rest a little less (' + r.ffin.fit + ', ' + r.ffin.tec + '); on fitness, the same the other way (' + r.ffit.fit + ' against ' + r.plain.fit + ')');
@@ -175,20 +176,19 @@ ok(f1.fits && f1.tabs && /^LET GO · \$[\d,]+$/.test(rel), '640x360: the five ta
 await page.click('#bpBody [data-mg="cfire"]'); await page.waitForTimeout(120); const q1 = await page.textContent('#confirmModal .cfQ'); await page.click('#confirmModal [data-cf="yes"]'); await page.waitForTimeout(150);
 ok(/^Let Bartholomew Featherstonehaugh go\?$/.test(q1) && await K('CAREER.data.staff.length') === 0, 'LET GO asks first (' + q1 + '), and he\'s gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
-// the academy's COACH tab: the youth coach's post and the two men for it, what each is good and poor at (fields)
-await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; mgSave(d); renderHub(); return 1; })()`);
+// (v384) the academy's STAFF tab: the youth coach's post and the three men for it, how good each is with a whole field
+await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; acSettle(d); d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; curTab.academy='Lads'; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="academy"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
-const atabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent.trim()));
-await page.click('#bldgPanel .bpTab:text-is("Coach")'); await page.waitForTimeout(150);
-const ytile = () => page.$eval('#bpBody .coPost', e => e.textContent + ' ' + (e.dataset.xpl || '')), y0 = await ytile(), yc = await K('window.YCID');   // (v174: the youth coach's post a tile)
-await page.evaluate(id => document.querySelector(`#bpBody .mgRow[data-cid="${id}"]`).click(), yc); await page.waitForTimeout(120);
-const yf = await fit(), ycard = await page.innerText('#bpBody .mgPaneR .mgCard').catch(() => '');
-await page.click('#bpBody [data-mg="chire"]'); await page.waitForTimeout(150);
-const y1 = await page.$eval('#bpBody .stfHead span', e => e.textContent + ' ' + e.dataset.xpl), y1t = await ytile(), yk = await K(`CAREER.data.staff.filter(c=>c.k==='youth').length`);
-info('the academy\'s coach: ' + JSON.stringify({ atabs, y0, card: ycard.split('\n').join(' / '), y1, yf }));
-ok(atabs.join() === 'Prospects,Coach,Facilities' && /^YOUTHVACANT/.test(y0) && /No youth coach/.test(y0) && !/VACANT/.test(y1t) && /Youth coach/.test(ycard) && /Rating\s+5\.0/.test(ycard) && /WHAT HE TRAINS/.test(ycard) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(ycard) === 5 && /(Fitness|Technical|Finishing|Defending|Keeping)/.test(ycard)
-   && /^YOUTH COACH · 1 OF 1 /.test(y1) && /trains the academy/.test(y1) && yk === 1 && yf.fits && !yf.long.length && !yf.cut.length,
-  'the academy\'s COACH tab: its own youth coach (' + y0.trim() + '), his card -- what he trains, a word a whole field (v285; GOOD AT and POOR AT before) -- fitting a phone, HIRE (' + y1.trim() + ')');
+const atabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.dataset.tab));
+await page.click('#bpTabs .bpTab[data-tab="Staff"]'); await page.click('#bpBody [data-mg="ac"][data-a="post"][data-v="youth"]'); await page.waitForTimeout(120);
+const yrow = () => page.$eval('#bpBody [data-a="post"][data-v="youth"]', e => e.innerText.replace(/\s+/g, ' ')), yc = await K('window.YCID'), y0 = await yrow(), ny = await page.$$eval('#bpBody .phC', x => x.length);
+await page.click(`#bpBody [data-a="cd"][data-v="${yc}"]`); await page.waitForTimeout(120);
+const ycard = await page.innerText('#bpBody .laR .laCard'), yf = await page.evaluate(() => { const c = document.querySelector('#bpBody .laR .laCard'); return c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1; });
+await page.click('#bpBody [data-mg="ac"][data-a="hire"]'); await page.waitForTimeout(150);
+const y1 = await yrow(), yk = await K(`CAREER.data.staff.filter(c=>c.k==='youth').length`);
+info('the academy\'s coach: ' + JSON.stringify({ atabs, y0, ny, card: ycard.split('\n').join(' / '), y1, yf }));
+ok(atabs.join() === 'Lads,Intake,Games,Staff,Graduates,Building' && /Vacant Youth coach/.test(y0) && ny === 3 && !/Vacant/.test(y1) && /5\.0/.test(y1) && /GOOD WITH/.test(ycard) && (c => (c.match(/^(POOR|AVG|GOOD|GREAT)$/gm) || []).length)(ycard) === 5 && yk === 1 && yf,
+  'the academy\'s STAFF tab (v384): its youth coach\'s post (' + y0.trim() + '), three men for it, one\'s card with a word a whole field, HIRE (' + y1.trim() + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
 const ids = await K(`(()=>{ const d=CAREER.data, m=d.roster.find(p=>p.role==='MID'), g=d.roster.find(p=>p.role==='GK'); m.fo=null; g.fo=null; mgSave(d); return [m.id,g.id]; })()`);
