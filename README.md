@@ -5459,6 +5459,8 @@ test, and like the Trap Lab the values are the game's settings.
     `acPlay` the youth team's ten rounds; `gradUp`, `gradSee`, `gradSold`, `gradOut` the graduates; `sonPay` a cut kept.
   - Two moments at training more: `rival` (another club watching a find) and `big` (a bigger club after a lad).
   - Pages: `scScouts`, `scFindsTab`, `scNext`; `acLads`, `acInt`, `acGames`, `acStaff`, `acGrads`; BUILDING is v383's `laLevels`.
+    A heading sorted by hangs its arrow over the gap beside it (`.sxPg .laHead`), so no column has to be as wide as it. Up to
+    660 px wide the finds' KNOWN and the lads' GROWTH go, and the names have the room.
   - Tests: manager-scouting and manager-academy (new); manager-market, -explain, -story and -staff go by them.
 - **v384: three in the playoffs.** `d.po[t]` = {seeds: [3rd, 4th, 5th], bye: 3rd, semis: [the first game], final, winner}; one
   without `bye` is v383's, and is played out as it was. `poWait(d)`: you're 3rd and the first game's to come. `mgDay` plays it
