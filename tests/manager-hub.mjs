@@ -38,16 +38,13 @@ ok(Object.keys(R).join() === 'squad,plan,train,market,stadium,club,physio,scouti
   'v376: a card a page, three by three, and on each only its name and its icon (' + Object.values(R).map(x => x.t).join(', ') + ')');
 ok(R.physio.locked && R.physio.k === 'lock' && R.physio.title === 'needs clubhouse 2' && R.scouting.title === 'needs clubhouse 2' && R.academy.title === 'needs clubhouse 3' && !R.club.locked && R.club.title === '',
   'a locked card has a padlock in its corner, and says what it waits for held or to a screen reader ("' + R.physio.say + '", "' + R.academy.say + '" -- it was a lock and "2", which read as a building at level 2)');
-// (v173: a building's screen -- its levels a path with a lock on a level its clubhouse isn't up to, the clubhouse it
-// waits for on a chip, your money against the next clubhouse and a way there; it was THE WAY TO IT, a list)
-const scr = k => `(h=>{ const B=document.createElement('div'); B.innerHTML=h; const go=B.querySelector('.clGo .clHave');
-  return { chips:[...B.querySelectorAll('.clId .clChip')].map(e=>e.textContent).join(' · '), nodes:[...B.querySelectorAll('.clNode')].map(e=>e.className.replace('clNode ','')), n1:(B.querySelector('.clNode.next')||{dataset:{}}).dataset.xpl||'',
-    go:go&&go.textContent, gox:go&&go.dataset.xpl, club:!!B.querySelector('.clGo [data-mg="goclub"]'), up:!!B.querySelector('[data-mg="up"]') }; })(${k})`;
-let r = await K(`(()=>{ const d=CAREER.data; return { acad:${scr("mgBuildBody(d,'academy')")} }; })()`);
-info('the academy, waiting: ' + JSON.stringify(r.acad));
-ok(r.acad.chips === 'NOT BUILT · NEEDS CLUBHOUSE' && r.acad.nodes.join(' | ') === 'next lock | later lock | later lock' && /^Level 1, \$400,000: .*It needs clubhouse 3 \(the clubhouse\)\.$/.test(r.acad.n1)
-   && r.acad.go === 'CABIN $250K / $400K' && r.acad.gox === 'First the cabin (clubhouse 2): $400,000; you have $250,000. Then clubhouse 3.' && r.acad.club && !r.acad.up,
-  'a building waiting for its clubhouse: NEEDS CLUBHOUSE, its levels locked, level 1 its price and the clubhouse it needs a tap away; the cabin first, your money against it ($250K of $400K), then clubhouse 3; ◀ CLUBHOUSE, no BUILD IT');
+// (v383: a building not up yet, in the Physio's look -- its levels a row each with the clubhouse each waits for, the first
+// picked, what it changes in the card and off to the clubhouse; v173 to v382 a picture, a path of levels and chips)
+let r = await K(`(()=>{ const d=CAREER.data, B=document.createElement('div'); B.innerHTML=mgBuildBody(d,'academy'); return { chip:laChip(d,'academy')[0], name:B.querySelector('.bdH').textContent, what:B.querySelector('.bdH').dataset.xpl||'',
+  rows:[...B.querySelectorAll('.bdR')].map(e=>e.className.replace(/bdR| ln| ok/g,'').trim()+' '+((e.querySelector('i.wn')||{}).textContent||'')+' '+e.querySelector('strong').textContent), go:(B.querySelector('.laActs [data-mg="goclub"]')||{}).textContent||'', up:!!B.querySelector('[data-mg="up"]') }; })()`);
+info('the academy, waiting: ' + JSON.stringify(r));
+ok(r.chip === 'NOT BUILT' && r.name === 'Level 1' && /^Youngsters of your own/.test(r.what) && r.rows.join(' | ') === 'next on CLUBHOUSE 3 $400K | later CLUBHOUSE 4 $400K | later CLUBHOUSE 4 $2.5M' && r.go === 'CLUBHOUSE 3 FIRST' && !r.up,
+  'a building waiting for its clubhouse: NOT BUILT, its levels with the clubhouse each needs and its price (' + r.rows.join(', ') + '), and off to the clubhouse (' + r.go + '), no BUILD');
 r = await K(`(()=>{ const d=CAREER.data, b=d.budget; d.budget=1e7; bldUp(d,'club'); bldUp(d,'physio'); bldUp(d,'physio'); d.budget=b; renderHub(); MGUI.thLv=null; const B=document.createElement('div'); B.innerHTML=phBuild(d);   // (v373: PHYSIO's BUILDING tab, as the clubhouse's)
   return { lv:lvOf(d,'physio'), rows:[...B.querySelectorAll('.bdR')].map(e=>e.className.replace(/bdR| ln| ok/g,'').trim()+' '+((e.querySelector('i.wn')||{}).textContent||'')), go:(B.querySelector('.laActs [data-mg="goclub"]')||{}).textContent||'', up:!!B.querySelector('[data-mg="up"]') }; })()`);
 ok(r.lv === 2 && r.rows.map(x => x.trim()).join(' | ') === 'done | done | next on CLUBHOUSE 3 | later CLUBHOUSE 4' && r.go === 'CLUBHOUSE 3 FIRST' && !r.up,

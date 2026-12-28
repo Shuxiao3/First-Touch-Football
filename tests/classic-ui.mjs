@@ -277,16 +277,16 @@ for(const [w, h] of SIZES){
   for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy', 'news', 'fixtures', 'history']){   // (v274: GAMEPLAN, FINANCES gone)   // (v269: SQUAD in STAFF's place, the coaches Training's fourth tab)
     await openB(b);
     let tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent));
-    if(!tabs.length && await page.$('#bpBody .clGo [data-mg="goclub"]')){   // (not yet: what it is, the clubhouse it needs -- then the clubhouse built up to it; v173: ◀ CLUBHOUSE on its screen)
-      await check(b + ' / waits for its clubhouse', ['.bpTopBack', '#bpBody', '#bpBody .clGo [data-mg="goclub"]', '#bpBody .bsTiles', '#bpBody .clNodes']);
+    if(!tabs.length && await page.$('#bpBody .laActs [data-mg="goclub"]')){   // (not yet: its levels, the clubhouse it needs -- then the clubhouse built up to it; v383: in the Physio's look)
+      await check(b + ' / waits for its clubhouse', ['.bpTopBack', '#bpBody', '#bpChip', '#bpBody .laActs .tplBtn', '#bpBody .bdR', '#bpBody .phV']); await lafit(b + ' / waits for its clubhouse');
       await page.evaluate(() => { const M = window.__MG, d = M.d; d.budget = 1e9; d.top = 4; while(M.lvOf(d, 'club') < 4) M.bldUp(d, 'club'); M.mgSave(d); M.renderHub(); });
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); await openB(b); }
-    if(!tabs.length && await page.$('#bpBody .clGo [data-mg="up"]') && await page.$('#bpBody .clChip.dim')){   // (one to buy: NOT BUILT, what it'd do, BUILD IT -- then its own screen)
-      await check(b + ' / to buy', ['.bpTopBack', '#bpBody', '#bpBody .clGo [data-mg="up"]', '#bpBody .bsTiles']);
-      await page.evaluate(() => { window.__MG.d.budget = 1e9; }); await page.tap('#bpBody .clGo [data-mg="up"]'); await page.waitForTimeout(150);
+    if(!tabs.length && await page.$('#bpBody .laActs [data-mg="up"]') && await page.$('#bpBody .lvPg')){   // (one to buy: NOT BUILT, what it'd do, BUILD IT -- then its own screen)
+      await check(b + ' / to buy', ['.bpTopBack', '#bpBody', '#bpChip', '#bpBody .laActs .tplBtn', '#bpBody .bdR', '#bpBody .phV']); await lafit(b + ' / to buy');
+      await page.evaluate(() => { window.__MG.d.budget = 1e9; }); await page.tap('#bpBody .laActs [data-mg="up"]'); await page.waitForTimeout(150);
       tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent)); }
     if(!tabs.length && b === 'market'){   // (your phone, before it rings: what it's for -- then the call, and its tabs)
-      await check(b + ' / before the call', ['.bpTopBack', '#bpBody']);
+      await check(b + ' / before the call', ['.bpTopBack', '#bpBody', '#bpChip', '#bpBody .bdR', '#bpBody .lvPh']); await lafit(b + ' / before the call');
       await page.evaluate(() => { const M = window.__MG; M.mgMarketOpen(M.d); M.mgSave(M.d); M.renderHub(); });
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); await openB(b);
       tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent)); }

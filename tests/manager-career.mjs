@@ -139,15 +139,14 @@ ok(JSON.stringify(d.lv) === '{"club":1,"train":1,"physio":0,"market":0,"scouting
 for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy']){   // (v274: GAMEPLAN, FINANCES gone)   // (v263: STAFF and FINANCES on the rail; v269: SQUAD in STAFF's place)
   await page.click(`#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
   const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent));
-  if(b === 'market'){ const sect = await page.textContent('#bpBody .clName'), body = await page.$eval('#bpBody .clChip', e => e.textContent + ' ' + e.dataset.xpl);   // (v173: its state a chip, the words a tap on it)
-    ok(!tabs.length && sect === 'YOUR PHONE' && /^NOT YET /.test(body) && /hasn’t rung yet: it will when the transfer window opens/.test(body) && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
-      'market: your phone, not for sale -- it hasn\'t rung yet (locked in the menu)'); }
-  else if(['physio', 'scouting', 'academy'].includes(b)){ const sect = await page.$$eval('#bpBody .clId .clChip', ns => ns.map(n => n.textContent).join(' · '));   // (v173: NOT BUILT, and the clubhouse it waits for, as chips)
-    const sub = await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.title), path = await page.$$eval('#bpBody .clNode', ns => ns.map(n => n.className.replace('clNode ', '')));
-    const way = await page.$eval('#bpBody .clGo .clHave', e => e.textContent);
-    ok(!tabs.length && /^NOT BUILT · NEEDS (CABIN|CLUBHOUSE)$/.test(sect) && /^needs clubhouse [23]$/.test(sub) && path[0] === 'next lock' && path.slice(1).every(x => /^later/.test(x)) && /^(CABIN|CLUBHOUSE) \$/.test(way)
-       && await page.$('#bpBody .clGo [data-mg="goclub"]') && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
-      b + ': ' + sect.toLowerCase() + ' ("' + sub + '" in the menu), its levels (' + path.join(', ') + '), the clubhouse on the way against your money (' + way + '), and a way to the clubhouse'); }
+  if(b === 'market'){ const chip = await page.textContent('#bpChip'), body = await page.$eval('#bpBody .laR', e => e.textContent), rows = await page.$$eval('#bpBody .bdR.nb .bdT > b', ns => ns.map(n => n.textContent).join());   // (v383: what the phone opens, locked, and the phone)
+    ok(!tabs.length && chip === 'WINDOW SHUT' && /^Your phone/.test(body) && /Rings when the window opens/.test(body) && rows === 'Buy,Bids,Sell' && !(await page.$('#bpBody [data-mg="up"], #bpBody [data-mg="answer"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
+      'market: your phone, not for sale -- it hasn\'t rung yet (locked in the menu), and what it will open: ' + rows); }
+  else if(['physio', 'scouting', 'academy'].includes(b)){ const chip = await page.textContent('#bpChip'), sub = await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.title);   // (v383: its levels a row each, as the physio's; v173 to v382 a path under a picture)
+    const path = await page.$$eval('#bpBody .bdR', ns => ns.map(n => (n.classList.contains('next') ? 'next' : n.classList.contains('later') ? 'later' : 'done') + ' ' + ((n.querySelector('i.wn') || {}).textContent || ''))), way = await page.textContent('#bpBody .laActs [data-mg="goclub"]');
+    ok(!tabs.length && chip === 'NOT BUILT' && /^needs clubhouse [23]$/.test(sub) && path.length === (b === 'physio' ? 4 : 3) && /^next CLUBHOUSE [23]$/.test(path[0]) && path.slice(1).every(x => /^later CLUBHOUSE [234]$/.test(x)) && way === 'CLUBHOUSE ' + sub.slice(-1) + ' FIRST'
+       && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
+      b + ': ' + chip.toLowerCase() + ' ("' + sub + '" in the menu), its levels (' + path.join(', ') + '), and ' + way); }
   else if(b === 'club'){   // (v353, layout A: CLUB, BUILDING and RECORDS, the campus's CLUBHOUSE on BUILDING -- its levels as rows, the next picked; v263-v352 a town hall, the level you're at first)
     const card = () => page.evaluate(() => { const c = document.querySelector('#bpBody .laR .laCard'), t = s => (c.querySelector(s) || {}).textContent || '';
       return { name: t('.bdH'), box: [...c.querySelectorAll('.laBox')].map(e => e.querySelector('i').textContent + ' ' + e.querySelector('b').textContent).join(' | '), rows: c.querySelectorAll('.bdO > div').length, btn: t('.laActs .tplBtn'), done: t('.bdOk'), on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent }; });

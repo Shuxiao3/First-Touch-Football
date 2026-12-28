@@ -813,8 +813,6 @@
   .calN{ position:absolute; inset:0; z-index:4; background:#070b20; opacity:0; pointer-events:none; }
   @media (min-height:560px){ .calHd b{ font-size:20px; } .calDw span{ font-size:13px; line-height:16px; } .cdN, .cdR{ font-size:14px; line-height:13px; } .cdE, .calW i{ top:20px; bottom:6px; } .cdE img, .calW img{ max-height:52px; } .cdE svg{ max-height:30px; } .cdE .trI{ max-height:24px; } .cdR svg{ width:13px; height:13px; } }
   #careerHub .chDate{ cursor:pointer; min-height:28px; margin:0; border:0; box-shadow:none; text-shadow:none; }
-  .bpPhone{ flex:none; width:96px; height:120px; display:flex; align-items:center; justify-content:center; border-radius:var(--r); background:var(--row); box-shadow:var(--pxOut); }
-  .bpPhone svg{ width:60px; height:84px; fill:none; stroke:var(--ink); stroke-width:1.5; }
   .bpLvl{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin:4px 0 2px; font-size:11px; }
   .bpLvl b{ font-weight:400; color:var(--acc); white-space:nowrap; }
   .bpLvl span{ color:var(--dim); }
@@ -1889,19 +1887,13 @@
   #bpBody .clGrid [data-xpl]{ cursor:help; }
   /* A BUILDING'S SCREEN (v173, the handoff's J4): its picture, its level as pips, what it does as the numbers it
      changes (now, and the next level's beside it), its levels as a path, your money against the next and the button */
-  #bpBody .bsWrap{ display:flex; gap:14px; height:100%; min-height:0; font-size:11px; line-height:1.2; color:var(--ink2); }
-  #bpBody .bsWrap .bpBuildPic, #bpBody .bsWrap .bpPhone{ align-self:flex-start; }
-  #bpBody .bsMain{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:10px; }
-  #bpBody .bsMain .clId{ height:auto; min-height:22px; flex-wrap:wrap; }
   #bpBody .bsIco svg{ width:18px; height:18px; fill:none; stroke:var(--acc); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; display:block; }
   #bpBody .bsPips{ display:inline-flex; gap:3px; } #bpBody .bsPips i{ width:8px; height:8px; border-radius:2px; background:var(--well); } #bpBody .bsPips i.on{ background:var(--acc); }
   #bpBody .clChip.warn{ color:var(--warn); background:rgb(255 170 60 / .12); } #bpBody .clChip.dim{ color:var(--dim); background:var(--row); }
   #bpBody .bsTiles{ display:grid; gap:4px; max-width:520px; }
   #bpBody .bsTiles .clTile b{ font-size:14px; } #bpBody .bsTiles .clTile em{ display:block; font-style:normal; font-size:8px; letter-spacing:.3px; color:var(--dim); white-space:nowrap; }
   #bpBody .bsTiles .clTile.off b{ color:var(--dim); }
-  #bpBody .bsMain .clNodes{ max-width:420px; } #bpBody .bsMain .clNode{ width:64px; }
   #bpBody .clNode.lock i{ box-shadow:inset 0 0 0 2px var(--warn); } #bpBody .clNode .lkI{ width:6px; height:8px; margin-top:2px; color:var(--warn); }
-  #bpBody .bsMain .clGo{ max-width:460px; }
   #bpBody .bsAssign{ display:grid; grid-template-columns:auto repeat(4,minmax(0,1fr)); gap:4px 6px; align-items:center; max-width:520px; }
   #bpBody .bsAssign .clLbl{ font-size:8px; } #bpBody .bsAssign .clLbl b{ display:block; font-size:9px; font-weight:400; color:var(--warn); letter-spacing:.3px; }
   #bpBody .bsAssign .mgBtn{ min-height:28px; padding:2px 4px; font-size:10px; margin:0; }
@@ -4050,7 +4042,9 @@
   #bpBody .phAs{ flex:none; margin-top:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 7px; padding:2px; } #bpBody .laPg .phA{ min-width:0; height:41px; min-height:41px; padding:0 6px 0 7px; display:flex; align-items:center; gap:7px; font-family:'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:0; text-align:left; text-transform:none; } #bpBody .laPg .phA.off{ opacity:.5; } #bpBody .phA > .trI{ flex:none; } #bpBody .phA > span{ flex:1; min-width:0; line-height:1.18; pointer-events:none; } #bpBody .phA > span > span{ display:flex; align-items:baseline; gap:4px; white-space:nowrap; } #bpBody .laPg .phA b{ font-size:12px; font-weight:700; color:inherit; } #bpBody .phA em{ margin-left:auto; padding:0 4px; border-radius:3px; background:var(--well); font-style:normal; font-size:11px; font-weight:700; line-height:15px; color:#8ff09c; } #bpBody .phA i{ display:block; font-size:11px; font-weight:700; color:#dbe7ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .phA.acc i{ color:#6b2f00; }
   #bpBody .gMed{ grid-template-columns:38px minmax(0,1fr) 52px 104px 78px; } #bpBody :is(.laCols.gMed, .gMed > .laRow){ column-gap:7px; } #bpBody .laCols.gMed > :nth-child(3){ text-align:center; } #bpBody .laCols.gMed > :nth-child(5){ text-align:right; } #bpBody .gMed > .laRow > .laPos{ width:38px; } #bpBody .laPos.lk{ color:#18213f; } #bpBody .gMed .laNm > b{ font-size:16px; } #bpBody .phBt{ font-size:14px; font-weight:600; white-space:nowrap; } #bpBody .phWg{ display:flex; justify-content:flex-end; font-size:14px; white-space:nowrap; } #bpBody .phWg > i{ display:flex; align-items:center; gap:5px; font-size:11px; font-weight:700; color:var(--dim); } #bpBody .laRow.no .phBt{ color:var(--dim); } #bpBody .laRow.no .phWg .laTag{ color:#0b0f1e; }
   #bpBody .phH{ flex:none; text-align:center; font-size:13px; color:var(--ink2); } #bpBody .phLk{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:13px; font-weight:700; letter-spacing:.06em; } #bpBody .phC{ flex:none; height:46px; padding:0 11px; border:0; display:flex; align-items:center; gap:10px; border-radius:6px; background:var(--row); box-shadow:0 2px 0 0 var(--well); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; } #bpBody .phC > span{ flex:1; min-width:0; line-height:1.15; pointer-events:none; } #bpBody .phC b{ display:block; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .phC i{ display:block; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #bpBody .phC u{ flex:none; font-size:13px; color:var(--ink2); } #bpBody .phC strong{ flex:none; min-width:32px; font-size:19px; text-align:right; }
-  #bpBody .phPg .bdT > span > i.wn{ color:var(--warn); } #bpBody .phV{ flex:1 1 auto; min-height:0; max-height:190px; display:grid; grid-template-columns:minmax(0,1fr) 72px 72px; align-items:center; padding:4px 10px; border-radius:6px; background:var(--well); font-size:13px; } #bpBody .phV > i{ font-size:9px; letter-spacing:.05em; color:var(--dim); text-align:right; } #bpBody .phV > span{ white-space:nowrap; } #bpBody .laPg .phV > b{ font-size:13px; text-align:right; color:var(--ink2); white-space:nowrap; } #bpBody .laPg .phV > b.g{ color:var(--good); }
+  #bpBody .phPg .bdT > span > i.wn{ color:var(--warn); } #bpBody .phV.few{ font-size:14px; } #bpBody .laPg .phV.few > b{ font-size:14px; } #bpBody .bdR.nb{ cursor:default; } #bpBody .bdR.nb .bdNo .hic{ width:15px; height:15px; color:#8091bf; } #bpBody .lvPh{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; border-radius:6px; background:var(--well); font-size:15px; } #bpBody .lvPh .stPhone svg{ width:58px; height:82px; }
+  @media (max-height:350px){ #bpBody .phV{ padding:2px 10px; } #bpBody .phV, #bpBody .laPg .phV > b, #bpBody .phV.few, #bpBody .laPg .phV.few > b{ font-size:12px; line-height:15px; } #bpBody .phV > i{ line-height:11px; } }
+  @media (max-width:700px){ #bpBody .lvPg .bdT > span > i.wn{ display:flex; } } @media (max-width:620px){ #bpBody .lvPg .bdT > span > i:nth-child(2):has(+ .wn){ display:none; } }   /* (v383: the clubhouse it waits for, kept on a small phone) */ #bpBody .phV{ flex:1 1 auto; min-height:0; max-height:190px; display:grid; grid-template-columns:minmax(0,1fr) 72px 72px; align-items:center; padding:4px 10px; border-radius:6px; background:var(--well); font-size:13px; } #bpBody .phV > i{ font-size:9px; letter-spacing:.05em; color:var(--dim); text-align:right; } #bpBody .phV > span{ white-space:nowrap; } #bpBody .laPg .phV > b{ font-size:13px; text-align:right; color:var(--ink2); white-space:nowrap; } #bpBody .laPg .phV > b.g{ color:var(--good); }
   @media (max-height:380px){ #bpBody .phBeds{ height:84px; } #bpBody .phBeds > .phBd{ top:33px; } #bpBody .phPl{ top:6px; } #bpBody .laPg .laCard.ph{ gap:5px; } #bpBody .phR{ height:58px; } #bpBody .phR > span{ padding-top:10px; } #bpBody .phR > s{ top:22px; } #bpBody .phM > button{ height:33px; } #bpBody .phOs{ gap:4px; } #bpBody .phY4 > span{ min-height:22px; } #bpBody .laPg .phA{ height:41px; min-height:41px; } #bpBody .laCard.ph .phG .laBox{ min-height:33px; padding:2px 8px; } #bpBody .phC{ height:42px; } }
   @media (max-height:350px){ #bpBody .phBeds{ height:52px; } #bpBody .phBeds > .phBd{ top:4px; height:44px; } #bpBody .phBeds > svg:first-child{ height:200%; bottom:auto; top:-62px; } #bpBody .phPl{ display:none; } #bpBody .phOh{ margin-bottom:-2px; } #bpBody .laPg .laCard.ph{ gap:4px; } #bpBody .phY4 > span{ min-height:19px; } #bpBody .laPg .phA{ height:37px; min-height:37px; } #bpBody .laPg .phX .phFg{ width:36px; height:74px; } #bpBody .phG.g4{ gap:4px; } #bpBody .laPg .laCard.ph .phG.g4 .laBox{ min-height:29px; padding:1px 8px; } #bpBody .laPg .phG.g4 .laBox > b{ font-size:13px; } #bpBody .phR{ height:49px; } #bpBody .phR > span{ padding-top:6px; gap:4px; } #bpBody .phR i{ width:24px; height:24px; } #bpBody .phR > s{ top:16px; } #bpBody .phM > button{ height:29px; } }
   @media (max-width:760px){ #bpBody .phS, #bpBody .laPg .phL{ grid-template-columns:32px minmax(0,1fr) 84px 44px 46px; column-gap:5px; padding:0 6px; } #bpBody .phS em{ display:none; } #bpBody .phL > .laPos{ width:32px; } #bpBody .phY{ font-size:12px; gap:4px; } #bpBody .phN > b{ font-size:14px; } #bpBody .phBd > .pl{ left:2px; } #bpBody .phBd > .hd{ left:9px; } #bpBody .phBd > .bl{ left:37px; background:linear-gradient(90deg, #6aa8f8 0 5px, #3b7ae0 5px); } #bpBody .phBd > :is(b, u){ left:45px; right:1px; font-size:11px; } #bpBody .phBd em{ display:none; } #bpBody .phBd.lock{ font-size:10px; gap:3px; } #bpBody .gRsk{ grid-template-columns:32px minmax(0,1fr) 74px 36px 74px; } #bpBody :is(.laCols.gRsk, .gRsk > .laRow){ column-gap:5px; } #bpBody .gRsk > .laRow > .laPos{ width:32px; } #bpBody .phF{ gap:4px; } #bpBody .phNm{ font-size:14px; } #bpBody .phK{ grid-template-columns:36px minmax(0,1fr); gap:3px; } #bpBody .phDo .trI{ width:13px; height:13px; }
@@ -28010,9 +28004,10 @@
   function bldPic(d,p,key){ const c=d.world.clubs[d.clubId]||{}, u=CAMPUS.preview(p,250,200,{crest:crestFor(c),code:c.code},key);
     return u?'<img class="bpBuildPic" src="'+u+'" alt="">':''; }
   // a building that isn't up: what it's for, and what it costs -- or the clubhouse it needs
-  function mgBuildBody(d,id){ if(id==='market') return '<div class="bsWrap fitWhole"><div class="bpPhone">'+PHONE_SVG+'</div><div class="bsMain"><div class="clId"><b class="clName" data-xpl="'+xq(BLD_WHAT.market)+'">YOUR PHONE</b>'
-      +(d.story&&d.story.phone===1?'<span class="clChip warn" data-xpl="It’s ringing: answer it.">RINGING</span>':'<span class="clChip dim" data-xpl="It hasn’t rung yet: it will when the transfer window opens.">NOT YET</span>')+'</div></div></div>';
-    return bldScreen(d,id,BS[id]); }   // (v173: J4 -- what it does at level 1, its levels, the clubhouse it waits for or BUILD IT; it was a paragraph and THE WAY TO IT)
+  // (v383) A BUILDING NOT UP YET, in the same look as the ones that are: its levels down a line and a card (laLevels), and
+  // for the transfers, which are never bought, what the phone will open and the phone itself (v173-v382 a picture, tiles
+  // and a path of levels; the phone in an empty box)
+  function mgBuildBody(d,id){ return id==='market'?laPhone(d):laLevels(d,id); }
   // the levels of a building, a line each: what each brings, the one it's at lit, the clubhouse a later one needs
   // its next level: what it costs and the button (or why not)
   // ---- the clubhouse: what it is, what the next one brings, and your career ----
@@ -28157,49 +28152,6 @@
   // next (or against the clubhouse it waits for) and the button. Every tile and node says the rest when tapped
   // (o.lvl(k): what level k brings, in words); o.what, what the building is for, a tap on its name. It was a picture,
   // rows of words, a line a level and the price over two pages
-  // (v255) A BUILDING'S PAGE AS ITS TEMPLATE: two boxes. On the left, five columns: its picture, its level in a panel (lit
-  // at the top; NOT BUILT and the clubhouse it waits for), its levels in a row -- done ✓, the one it's at lit, the next
-  // with its price, one its clubhouse isn't up to locked -- and what the next costs against your money. On the right,
-  // seven: WHAT IT DOES (AT LEVEL 1 before it's up) in its well, what it does as tiles two to a row, each with what the
-  // next level makes it, and the one button bottom right: BUILD IT (UP) and its price, ◀ CLUBHOUSE when that's what it
-  // waits for, AS GOOD AS IT GETS at the top. (v173-v254: the picture, then the name, tiles, a path of nodes and the
-  // button in one column.)
-  function bldScreen(d,id,o){ const L=lvOf(d,id), mx=bldMax(id), nx=L+1, cl=lvOf(d,'club'), b=Math.round(d.budget||0), top=L>=mx;
-    const need=top?0:clubNeed(id,nx), lock=!top&&cl<need, cost=top?0:bldCost(id,nx), why=top?null:bldBlock(d,id);
-    const pic=o.pic||bldPic(d,id==='train'?CAMPUS_META.train[Math.max(1,L)]:CAMPUS_META.bld[id],(id==='train'?'train'+Math.max(1,L):'b:'+id));
-    let l='<div class="bpPic">'+pic+'</div><div class="clId bpLvl'+(top?' lit':'')+'">'+(L?'<span class="clChip" data-xpl="'+xq('Level '+L+' of '+mx+'.')+'">LEVEL '+L+' OF '+mx+'</span>':'<span class="clChip dim">NOT BUILT</span>')
-      +(lock?'<span class="clChip warn" data-xpl="'+xq((L?'Level '+nx:capFirst(BLD_NAME[id]))+' needs clubhouse '+need+' ('+CLUB_LV[need].n.toLowerCase()+').')+'">NEEDS '+clubShort(need)+'</span>':'')+'</div>';
-    const node=k=>{ const st=k<L?'done':k===L?'now':k===nx?'next':'later', nd=clubNeed(id,k), lk=k>L&&cl<nd, c=bldCost(id,k);
-      return '<span class="clNode '+st+(lk?' lock':'')+'" data-xpl="'+xq('Level '+k+(k<=L?'':(c?', '+money(c):', free'))+': '+o.lvl(k)+'.'+(lk?' It needs clubhouse '+nd+' ('+CLUB_LV[nd].n.toLowerCase()+').':''))+'"><b>'+(st==='done'?'✓ ':'')+'LEVEL '+k+'</b>'
-        +(lk?'<i class="hic" data-ic="lock"></i>':st==='next'?'<em>'+(c?kPrice(c):'FREE')+'</em>':'')+'</span>'; };
-    l+='<span class="tplLbl">LEVELS</span><div class="clNodes">'+Array.from({length:mx},(_,i)=>node(i+1)).join('')+'</div>';
-    let act;
-    if(top){ l+='<div class="clGo"><span class="clHave" data-xpl="It is as good as it gets.">Nothing more to build</span></div>'; act='<span class="tplBtn off" data-xpl="It is as good as it gets.">AS GOOD AS IT GETS</span>'; }
-    else if(lock){ const k=cl+1, C=CLUB_LV[k];   // (the clubhouse on the way: your money against it, and off to it)
-      l+='<div class="clGo"><span class="clHave" data-xpl="'+xq('First '+C.n.toLowerCase()+' (clubhouse '+k+'): '+money(C.cost)+'; you have '+money(b)+'.'+(need>k?' Then clubhouse '+need+'.':''))+'">'+clubShort(k)+' '+kMoney(Math.max(0,b))+' / '+kPrice(C.cost)+'</span></div>';
-      act='<button class="tplBtn" data-mg="goclub"><i class="hic" data-ic="back"></i>CLUBHOUSE</button>'; }
-    else { l+='<div class="clGo"><span class="clHave" data-xpl="'+xq((L?'Level '+nx:capFirst(BLD_NAME[id]))+' costs '+money(cost)+'; you have '+money(b)+'.')+'">'+kMoney(Math.max(0,b))+' / '+kPrice(cost)+'</span></div>';
-      act='<button class="tplBtn pri" data-mg="up" data-b="'+id+'"'+(why?' disabled':'')+'><i class="hic" data-ic="upgrade"></i>'+(L?o.verb||'BUILD IT UP':'BUILD IT')+' · '+(cost?kPrice(cost):'FREE')+'</button>'; }
-    const now=o.tiles(Math.max(1,L)), then=top?null:o.tiles(L?nx:1);
-    const r='<div class="tplWell"'+(o.what?' data-xpl="'+xq(o.what)+'"':'')+'>'+(L?'WHAT IT DOES':'AT LEVEL 1')+'</div><div class="bsTiles">'+now.map((t,i)=>{ const n=L&&then&&then[i]&&then[i][1]!==t[1]?then[i][1]:null;
-      return '<div class="clTile'+(L?'':' off')+'" data-xpl="'+xq((L?'':'At level 1: ')+t[2]+(n?' Level '+nx+': '+n+'.':''))+'"><i class="clLbl">'+t[0]+'</i><b>'+t[1]+'</b>'+(n?'<em>LEVEL '+nx+' ▸ '+n+'</em>':'')+'</div>'; }).join('')+'</div>'
-      +'<div class="clGo bpAct">'+act+'</div>';
-    return '<div class="bpTpl tplPage"><div class="tplBox bpL">'+l+'</div><div class="tplBox bpR">'+r+'</div>'+(o.extra||'')+'</div>'; }
-  // what each building does, level by level, as numbers (bldScreen's tiles) and in words (its nodes)
-  const BS={
-    physio:{name:'PHYSIO', verb:'BUILD IT UP', what:BLD_WHAT.physio,
-      tiles:k=>[['TIRING',PHYSIO_WEAR[k]?'−'+PHYSIO_WEAR[k]+'%':'±0','In a game they tire '+(PHYSIO_WEAR[k]?PHYSIO_WEAR[k]+'% more slowly.':'as ever.')],['HALF-TIME',PHYSIO_HT[k]+'%','At half-time '+PHYSIO_HT[k]+'% of the legs they have lost come back.'],
-        ['A DAY',Math.round(COND_DAY[k]*100)+'%','Between games they get back '+Math.round(COND_DAY[k]*100)+'% of what they’re short of fresh each day, and never less than '+Math.round(COND_FLOOR*100)+' points.'],['INJURIES','−'+physFewer(k)+'%',physFewer(k)+'% fewer injuries, and lighter ones.'],
-        ['BACK SOONER',Math.round(PHYSIO_HEAL*k*100)+'%','Back from an injury '+Math.round(PHYSIO_HEAL*k*100)+'% sooner.'],['BACK FIT',Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'%','Back from one '+Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'% fit.']],
-      lvl:k=>PHYSIO_WEAR[k]+'% slower to tire, '+physFewer(k)+'% fewer injuries, back '+Math.round(PHYSIO_HEAL*k*100)+'% sooner'},
-    scouting:{name:'SCOUTS’ HOUSE', verb:'GROW IT', what:BLD_WHAT.scouting,
-      tiles:k=>[['RANGE',String(MG_SCOUT_W[k]*2),'A man you haven’t scouted shows as a range of ratings '+MG_SCOUT_W[k]*2+' wide.'],['REPORTS',k+' OF 3','A report at best: '+SCOUT_TELLS[k]+'.'],
-        ['A MAN',kPrice(MG_SCOUT_COST[1])+'+','Scouting one man costs '+money(MG_SCOUT_COST[1])+' in '+lgThe(1)+', up to '+money(MG_SCOUT_COST[4])+' in '+lgThe(4)+'.']],
-      lvl:k=>'unscouted ratings within '+MG_SCOUT_W[k]*2+' points; a report at best '+SCOUT_TELLS[k]},
-    academy:{name:'ACADEMY', verb:'BUILD IT UP', what:BLD_WHAT.academy,
-      tiles:k=>[['INTAKE',String(2+k),(2+k)+' youngsters join every summer (eight at most in the academy).'],['RATED',(38+k*3)+'–'+(47+k*3),'They arrive rated '+(38+k*3)+' to '+(47+k*3)+' (2 more a league up).'],
-        ['CEILING','+14–'+(24+k*5),'Room to grow: their potential 14 to '+(24+k*5)+' over their rating.']],
-      lvl:k=>'an intake of '+(2+k)+', rated '+(38+k*3)+' to '+(47+k*3)}};
   // (v130-v284 the training pitch had its page and levels to buy, each training everyone a little better; v285: it comes
   // with the clubhouse, see lvOf)
   const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -28709,12 +28661,12 @@
   function laTab(id){ const t=curTab[id]; if(!t||!LA_OLD[t]) return; if(t==='Free agents') MGUI.laFree=1; else if(t==='Search') MGUI.laFree=0;
     if(LA_CLK[t]) MGUI.clK=LA_CLK[t]; if(t==='Offers') MGUI.laSell='off'; curTab[id]=LA_OLD[t]; }
   // the head's chip: [text, colour] or null
-  function laChip(d,id){
-    if(id==='market'){ if(!lvOf(d,'market')) return null; const w=mgWindowWeeks(d); return mgWindowOpen(d)?['WINDOW · '+(w>1?w+' WKS':'LAST WEEK'),'good']:['WINDOW SHUT','warn']; }
+  function laChip(d,id){ if(BLD_LV[id]&&!lvOf(d,id)) return id!=='market'?['NOT BUILT','']:d.story&&d.story.phone===1?['RINGING','warn']:['WINDOW SHUT','warn'];   // (v383)
+    if(id==='market'){ const w=mgWindowWeeks(d); return mgWindowOpen(d)?['WINDOW · '+(w>1?w+' WKS':'LAST WEEK'),'good']:['WINDOW SHUT','warn']; }
     if(id==='stadium'){ const S=stadOf(d); return ['LEVEL '+S.lvl+' · '+stadCap(d).toLocaleString()+' SEATS','']; }
     if(id==='squad'){ const w=d.roster.reduce((a,p)=>a+(p.wage||0),0); return [money(w)+'/WK','']; }
     if(id==='train') return [trainers(d).length+'/'+STAFF_ORDER.length*POST_MAX+' COACHES',''];
-    if(id==='physio'){ const L=lvOf(d,'physio'); return L?['LEVEL '+L+' OF '+bldMax('physio'),'']:null; }
+    if(id==='physio') return ['LEVEL '+lvOf(d,'physio')+' OF '+bldMax('physio'),''];
     if(id==='club'){ const L=Math.max(1,lvOf(d,'club')); return ['LEVEL '+L+' · '+CLUB_LV[L].n.toUpperCase(),'']; }
     return null; }
   // a tab's badge: what's waiting on you there
@@ -29365,14 +29317,35 @@
     else if(c){ const why=c.r>staffCap(d)?'He won’t come to '+lgThe(d.tier)+'.':(d.budget||0)<c.wage*4?'Not enough budget.':null; card=a7Card(phWho(c,{back:'<button class="tplBtn a7Back" '+phD('cand','')+' aria-label="back"><i class="hic" data-ic="back"></i></button>'})+phType(c)+phGood(c)+'<div class="laBoxes n2">'+phTiles(c)+'</div><div class="a7Foot"><div class="laActs">'+laBtn('HIRE · '+money(c.wage)+' A WEEK',phD('hire',c.id),'pri',why)+'</div></div>','tr ph'); }
     else { const wk=Math.max(1,STAFF_WKS-((d.weeks||0)-(d.mcand.w||0))); card=a7Card(a7Head({pos:phPost(k),name:'Vacant',sub:MED[k].n})+a7Sec('WHO YOU COULD HIRE','NEW IN '+wk+' WK'+(wk>1?'S':''))+'<div class="a7Scr phCs">'+(C.map(x=>'<button class="phC" '+phD('cand',x.id)+'><span><b>'+mgEsc(x.name)+'</b><i>'+MED_TY[x.ty].n+' · '+phBest(x)+'</i></span><u>'+money(x.wage)+'</u><strong>'+x.r.toFixed(1)+'</strong></button>').join('')||'<div class="laNone">NOBODY THIS WEEK</div>')+'</div>','tr ph'); }
     return laPanes(trRows('gMed',['POST','NAME','RATING','BEST AT','WAGE'],rows),card,'a7Pg trPg phPg'); }
-  // BUILDING: its four levels, what each does; the one tapped against what you have
-  function phBuild(d){ const L=lvOf(d,'physio'), mx=bldMax('physio'), sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:Math.min(mx,L+1), day=k=>Math.round(COND_DAY[k]*100)+'%', PHF=k=>Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'%';
-    const nd=k=>k>L&&lvOf(d,'club')<clubNeed('physio',k)?clubNeed('physio',k):0;
-    const rows=[1,2,3,4].slice(0,mx).map(k=>{ const st=k<=L?'done':k===L+1?'next':'later'; return '<button class="bdR '+st+(k===sel?' on':'')+(k<mx?k<L?' ln ok':' ln':'')+'" data-mg="thlv" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><span class="bdNo">'+(k<=L?'<i class="hic" data-ic="yes"></i>':k)+'</span><span class="bdT"><b>Level '+k+'</b><span><i>'+k+(k>1?' beds':' bed')+'</i><i>'+physFewer(k)+'% fewer hurt</i>'+(nd(k)?'<i class="wn">CLUBHOUSE '+nd(k)+'</i>':k===3?'<i>Doctor</i>':'<i>back '+Math.round(PHYSIO_HEAL*k*100)+'% sooner</i>')+'</span></span>'+(k<=L?'':'<strong>'+kPrice(bldCost('physio',k))+'</strong>')+'</button>'; }).join('');
-    const c=bldCost('physio',sel), need=nd(sel), why=sel===L+1?bldBlock(d,'physio'):null, own=sel<=L, A=own?Math.max(0,sel-1):L, T=[['Beds',A,sel],['Tiring in a game','−'+PHYSIO_WEAR[A]+'%','−'+PHYSIO_WEAR[sel]+'%'],['Back at half-time',PHYSIO_HT[A]+'%',PHYSIO_HT[sel]+'%'],['Back each day',day(A),day(sel)],['Injuries','−'+physFewer(A)+'%','−'+physFewer(sel)+'%'],['Healing','+'+Math.round(PHYSIO_HEAL*A*100)+'%','+'+Math.round(PHYSIO_HEAL*sel*100)+'%'],['Fit on his return',PHF(A),PHF(sel)]];
-    const card=a7Card('<div class="bdH">Level '+sel+'</div>'+'<div class="phV"><i></i><i>'+(own?'BEFORE':'NOW')+'</i><i>LEVEL '+sel+'</i>'+T.map(x=>'<span>'+x[0]+'</span><b>'+x[1]+'</b><b class="g">'+x[2]+'</b>').join('')+'</div>'
-      +'<div class="a7Foot">'+(own?'<div class="bdOk"><i class="hic" data-ic="yes"></i>BUILT</div>':'<div class="laActs">'+(sel===L+1&&need?laBtn('CLUBHOUSE '+need+' FIRST','data-mg="goclub"','',''):sel===L+1?laBtn('UPGRADE · '+kPrice(c),'data-mg="up" data-b="physio"','pri',why):laBtn('BUILD LEVEL '+(sel-1)+' FIRST','','','Level '+(sel-1)+' comes first.'))+'</div>')+'</div>','bdC ph');
-    return laPanes('<div class="bdL">'+rows+'</div>',card,'a7Pg phPg'); }
+  // A BUILDING'S LEVELS (v373 the physio's own page; v383 the scouts' house's and the academy's too, and any of them before
+  // it's up): a row each -- done with its tick, the next ringed, two things it brings and the clubhouse it waits for, its
+  // price -- and the one tapped in the card: what each number is now and would be, BUILD (UPGRADE) or what comes first.
+  // LV_PG: chips(k) the row's, rows(d,now,then) the card's lines [name, now, then, a word on it for a hold]
+  const pc0=(s,n)=>n?s+n+'%':'0%';
+  const LV_PG={
+    physio:{chips:k=>[k+(k>1?' beds':' bed'),physFewer(k)+'% fewer hurt',k===3?'Doctor':'back '+Math.round(PHYSIO_HEAL*k*100)+'% sooner'],
+      rows:(d,a,b)=>[['Beds',k=>k],['Tiring in a game',k=>pc0('−',PHYSIO_WEAR[k])],['Back at half-time',k=>PHYSIO_HT[k]+'%'],['Back each day',k=>Math.round(COND_DAY[k]*100)+'%'],['Injuries',k=>pc0('−',physFewer(k))],['Healing',k=>pc0('+',Math.round(PHYSIO_HEAL*k*100))],['Fit on his return',k=>Math.round((INJ_FIT+PHYSIO_FIT*k)*100)+'%']].map(x=>[x[0],x[1](a),x[1](b)])},
+    scouting:{chips:k=>[k+(k>1?' reports':' report'),k===1?'His rating':k===2?'Potential':'Potential within 6',k===1?'From '+kPrice(MG_SCOUT_COST[1]):k===2?'Character':'4 traits'],
+      rows:(d,a,b)=>{ const P=['?','?','10 wide','6 wide'], C=['?','?','2 traits','4 traits'], w=k=>MG_SCOUT_W[Math.max(1,k)]*2+' wide';
+        return [['Reports a man',a||'None',b,'How many times your scouts can go and see the same man. Each report tells you more.'],['Unscouted rating',w(a),w(b),'A man you haven’t scouted shows as a range of ratings, this wide.'],['Scouted rating',a?'Known':'?','Known','One report, and you know what he’s rated.'],
+          ['Potential',P[a],P[b],'How narrow a range they can put on his potential: a second report, and a third.'],['Character',C[a],C[b],'What they can tell you of his character: a second report, and a third.'],['One report',a?kPrice(MG_SCOUT_COST[1])+'+':'—',kPrice(MG_SCOUT_COST[1])+'+','Scouting one man costs '+money(MG_SCOUT_COST[1])+' in '+lgThe(1)+', up to '+money(MG_SCOUT_COST[4])+' in '+lgThe(4)+'.']]; }},
+    academy:{chips:(k,d)=>[(2+k)+' a summer','rated '+ylRated(d,k),'+14–'+(24+k*5)+' to grow'],
+      rows:(d,a,b)=>[['New lads',a?2+a:0,2+b,'They come each summer, eight in the academy at most; the first the day it opens.'],['Rated',a?ylRated(d,a):'—',ylRated(d,b),'What they’re rated as they come, in your league.'],['Room to grow',a?'+14–'+(24+a*5):'—','+14–'+(24+b*5),'How far over his rating a lad’s potential can be.'],
+        ['Learning',a?ylSpeed(a):'—',ylSpeed(b),'How much faster than in a level 1 academy they come on.']]}};
+  const ylRated=(d,k)=>rangeShown([38+k*3+(d.tier-1)*2,47+k*3+(d.tier-1)*2]), ylSpeed=k=>k>1?'+'+Math.round((0.6+0.1*k)/0.7*100-100)+'%':'Normal';   // (as mgYouthIntake and youthTrain have them)
+  function laLevels(d,id){ const P=LV_PG[id], L=lvOf(d,id), mx=bldMax(id), sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:Math.min(mx,L+1);
+    const nd=k=>k>L&&lvOf(d,'club')<clubNeed(id,k)?clubNeed(id,k):0;
+    const rows=Array.from({length:mx},(_,i)=>i+1).map(k=>{ const st=k<=L?'done':k===L+1?'next':'later', C=P.chips(k,d); return '<button class="bdR '+st+(k===sel?' on':'')+(k<mx?k<L?' ln ok':' ln':'')+'" data-mg="thlv" data-k="'+k+'" aria-pressed="'+(k===sel)+'"><span class="bdNo">'+(k<=L?'<i class="hic" data-ic="yes"></i>':k)+'</span><span class="bdT"><b>Level '+k+'</b><span><i>'+C[0]+'</i><i>'+C[1]+'</i>'+(nd(k)?'<i class="wn">CLUBHOUSE '+nd(k)+'</i>':'<i>'+C[2]+'</i>')+'</span></span>'+(k<=L?'':'<strong>'+kPrice(bldCost(id,k))+'</strong>')+'</button>'; }).join('');
+    const c=bldCost(id,sel), need=nd(sel), why=sel===L+1?bldBlock(d,id):null, own=sel<=L, T=P.rows(d,own?sel-1:L,sel).filter(x=>String(x[1])!==String(x[2]));   // (a number that stays as it is goes unsaid)
+    const card=a7Card('<div class="bdH"'+(L?'':' data-xpl="'+xq(BLD_WHAT[id])+'"')+'>Level '+sel+'</div>'+'<div class="phV'+(T.length<7?' few':'')+'"><i></i><i>'+(own?'BEFORE':'NOW')+'</i><i>LEVEL '+sel+'</i>'+T.map(x=>'<span'+(x[3]?' data-xpl="'+xq(x[3])+'"':'')+'>'+x[0]+'</span><b>'+x[1]+'</b><b class="g">'+x[2]+'</b>').join('')+'</div>'
+      +'<div class="a7Foot">'+(own?'<div class="bdOk"><i class="hic" data-ic="yes"></i>BUILT</div>':'<div class="laActs">'+(sel===L+1&&need?laBtn('CLUBHOUSE '+need+' FIRST','data-mg="goclub"','',''):sel===L+1?laBtn((L?'UPGRADE · ':'BUILD · ')+kPrice(c),'data-mg="up" data-b="'+id+'"','pri',why):laBtn('BUILD LEVEL '+(sel-1)+' FIRST','','','Level '+(sel-1)+' comes first.'))+'</div>')+'</div>','bdC ph');
+    return laPanes('<div class="bdL">'+rows+'</div>',card,'a7Pg phPg lvPg'); }
+  const phBuild=d=>laLevels(d,'physio');
+  // TRANSFERS BEFORE THE PHONE RINGS (v383): what it opens, locked, and the phone -- ANSWER once it's ringing
+  function laPhone(d){ const ring=!!(d.story&&d.story.phone===1), row=(n,c)=>'<div class="bdR later nb"><span class="bdNo"><i class="hic" data-ic="lock"></i></span><span class="bdT"><b>'+n+'</b><span>'+c.map(x=>'<i>'+x+'</i>').join('')+'</span></span></div>';
+    return laPanes('<div class="bdL">'+row('Buy',['Other clubs’ men','Free agents'])+row('Bids',['Yours','Theirs'])+row('Sell',['Your own men'])+'</div>',
+      a7Card('<div class="bdH" data-xpl="'+xq(BLD_WHAT.market)+'">Your phone</div><div class="lvPh"><div class="stPhone'+(ring?' ring':'')+'">'+PHONE_SVG+'</div><b>'+(ring?'It’s ringing':'Rings when the window opens')+'</b></div>'
+        +(ring?'<div class="a7Foot"><div class="laActs">'+laBtn('ANSWER','data-mg="answer"','pri')+'</div></div>':''),'bdC ph'),'a7Pg phPg lvPg'); }
   const PH_TAB={Treatment:phTreat,'At risk':phRisk,Staff:phStaff,Building:phBuild};
   function phDo(d,a,v,say){ const U=phU(), n=v===''||v==null?null:+v, p=d.roster.find(q=>q.id===MGUI.sel), sure=U.sure; U.sure=null; let err=null;
     if(a==='man'){ MGUI.sel=n; mgSide='sum'; } if(a==='see'){ curTab.physio='Treatment'; MGUI.sel=n; mgSide='sum'; }
@@ -29722,8 +29695,7 @@
     return '<div class="asTpl tplPage"><div class="tplBox asL"><div class="asPic">'+bldSvg('scouting')+'</div>'
       +'<b class="tplPanel asLv" data-xpl="'+xq('Send your scouts round a whole league: a report on every player in one position, or a level more on those you’ve scouted, as far as your scouts’ house goes (level '+L+' of 3).')+'"><i class="hic" data-ic="scouting"></i>REPORTS TO LEVEL '+L+'</b></div>'
       +'<div class="tplBox asR">'+r+'</div></div>'; }
-  const SCOUT_TELLS={1:'his rating; where he could get to',2:'his potential within ten; his character',3:'his potential within six; more of him'};
-  function mgNetworkTab(d){ return bldScreen(d,'scouting',BS.scouting); }   // (v173: J4)
+  function mgNetworkTab(d){ return laLevels(d,'scouting'); }   // (v383: its levels, as the physio's)
 
   // ---- the academy ----
   function mgProspectsTab(d){ const Y=d.youth||[];   // (v258: as its template -- the lads a row each, the one picked in short with RELEASE and PROMOTE)
@@ -29731,7 +29703,7 @@
       :mkNone('EMPTY','A new intake arrives every summer.');   // (v177: J1)
     return mgTplPanes('<div class="tplWell sqHead mkHead"><i class="hic" data-ic="academy"></i><span data-xpl="Your own youngsters: they cost nothing until you promote them. At 19 a lad must be in the first team, or he leaves.">'+plCount(Y.length,Y.length===1?'YOUNGSTER':'YOUNGSTERS')+'</span></div>'+mkCols(null,false,true),
       rows, MGUI.sel&&Y.some(p=>p.id===MGUI.sel)?mgCard(d,MGUI.sel,'youth'):'<div class="mkNone"><b class="tplPanel">Tap a lad to see him here</b></div>'); }
-  function mgFacilitiesTab(d){ return bldScreen(d,'academy',BS.academy); }   // (v173: J4)
+  function mgFacilitiesTab(d){ return laLevels(d,'academy'); }   // (v383: its levels, as the physio's)
 
   // ---- the newsstand ----
   // (v253) THE CLUBHOUSE'S NEWS AS ITS TEMPLATE: a box across the page, the season and the week in its well (on every
@@ -30368,7 +30340,7 @@
     if(BAR_BLDGS.has(id)&&CAREER&&CAREER.data) hubBar(CAREER.data);   // (v352: the top bar over the page, as the page spends)
     const D=CAREER&&CAREER.data, off=D&&BLD_LV[id]&&!lvOf(D,id);
     const tabN=x=>D&&!off&&LA_BLDGS.has(id)?laBadge(D,id,x):0;   // (v353: what's waiting on you there, a red badge -- v309-v352 the papers put down, counted on OFFERS)
-    { const P=document.getElementById('bldgPanel'), ch=document.getElementById('bpChip'), la=LA_BLDGS.has(id), c=la&&D?laChip(D,id):null; P.classList.toggle('laOn',la);   // (v353: layout A's page, as wide as the bar; its chip by the title)
+    { const P=document.getElementById('bldgPanel'), ch=document.getElementById('bpChip'), la=LA_BLDGS.has(id)||!!off, c=la&&D?laChip(D,id):null; P.classList.toggle('laOn',la);   // (v353: layout A's page, as wide as the bar; its chip by the title)
       if(ch){ ch.className=c?'on'+(c[1]?' '+c[1]:''):''; ch.textContent=c?c[0]:''; } }
     document.getElementById('bpTabs').innerHTML=b.tabs&&!off?b.tabs.map(x=>'<button class="bpTab'+(x===t?' on':'')+'" data-tab="'+x+'"'+(tabN(x)?' data-n="'+tabN(x)+'"':'')+'>'+x+'</button>').join('')
       :'';   // (v274-v322 the clubhouse's BANK here, with no tabs: v323 in its level panel)   // (v274: the clubhouse's head, the bank top right)
@@ -30525,6 +30497,7 @@
         const c=teamCost(d,k); if(!c){ go(); break; }
         showConfirm(k==='meal'?'A meal for everyone costs '+money(c)+'.':'A win bonus of '+money(c)+' between them, paid only if the next game’s won.',()=>{ go(); mgRerender(); },{yes:k==='meal'?'Pay for it':'Promise it'}); return; }
       case 'thlv': MGUI.thLv=+ds.k; break;   // (v274: the clubhouse's level picked: what it has, or would unlock)
+      case 'answer': hideBldg(); if(d.story&&d.story.phone===1) MGUI.phoneStep=1; renderHub(); return;   // (v383: the phone, picked up from Transfers)
       case 'goclub': curTab.club='Clubhouse'; openBuilding('club'); return;
       case 'cltab': if(LA_OLD[ds.t]||MG_BLDGS.club.tabs.includes(ds.t)){ curTab.club=ds.t; laTab('club'); paintBuilding(true); } return;   // (v323: a row of the club overview, to its tab)
       case 'flrg': MGUI.flRg=ds.r; break;   // (v323: the fans' graphs' range)

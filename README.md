@@ -687,6 +687,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A BUILDING YOU HAVEN'T UNLOCKED, IN THE NEW LOOK (v383).** Physio, Scouting and the Academy before they're built look like
+  the pages you already have, not a picture with tiles: the levels down the left, each with what it brings, its price and in
+  yellow the clubhouse it needs, and on the right the one you tap, every number it changes now and after. The button takes you
+  to the clubhouse when that comes first, or builds it.
+  - Transfers before the phone rings: Buy, Bids and Sell, each with a lock, and the phone. When it's ringing, ANSWER is there.
+  - Scouting's Network and the Academy's Facilities, once they're built, are the same page.
 - **SMALLER FURTHER OFF (v382).** The men, the ball, the goals and the flags shrink a little with distance again, smoothly: a
   man at the far touchline is about three quarters the size of one at the near one. In the middle of the pitch he's the size
   he was before v381, which had made him bigger on many phones. His dots are still all as wide as each other, because their
@@ -5416,6 +5422,14 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v383: a building not up yet.** `laLevels(d, id)` is the physio's Building page made anyone's: `phBuild`, Scouting's Network,
+  the Academy's Facilities, and `mgBuildBody` for the three of them at level 0. `LV_PG[id]` has a row's chips and the card's
+  lines [name, now, then, a word for a hold]; a line whose two numbers are the same is left out.
+  - `laPhone(d)` is Transfers before the call; `data-mg="answer"` closes the page and opens the story card on the chairman.
+  - `laChip` says NOT BUILT, WINDOW SHUT or RINGING at level 0, and any page is as wide as the bar (`laOn`) while it is; Scouting's
+    and the Academy's own tabs keep the older, narrower frame once they're built.
+  - Gone: `bldScreen`, `BS` (its tiles and its words) and their styles.
+  - Tests: manager-locked (new): five screens, every level, each button. manager-hub, manager-career, manager-pages, classic-ui.
 - **v382: smaller further off.** `upAt(y)` is the game's units, on the screen, to a pitch unit of height at y: `MAN_FAR` (1.10
   to a dot of the art) at the far touchline, evenly up to `MAN_NEAR` (1.50) at the near one. `proj` hands it on as `up` and
   lifts what's off the ground by it; `UP`, the one size v381 had, is gone.
