@@ -687,12 +687,16 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SMALLER FURTHER OFF (v382).** The men, the ball, the goals and the flags shrink a little with distance again, smoothly: a
+  man at the far touchline is about three quarters the size of one at the near one. In the middle of the pitch he's the size
+  he was before v381, which had made him bigger on many phones. His dots are still all as wide as each other, because their
+  edges are blended now where they fall between two of the screen's pixels.
 - **TRUE TO THE PIXEL (v381).** A match is drawn in your screen's own pixels now. The game used to draw a small picture and
   stretch it to the screen, and it drew each man a bit bigger or smaller by where he stood, so some of the art's dots came
   out two screen pixels across and the next ones three: choppy edges, uneven eyes, lines that crawled as the camera moved.
   Now every dot of the art, on the men, the ball, the grass, the lines, the goals and the flags, is the same whole number
   of screen pixels, on any phone or computer.
-  - The men are one size from the far touchline to the near one, since a dot can't be two and a half pixels.
+  - The men were one size from the far touchline to the near one (until v382).
   - The far stand's dots are whole too. On most phones it's a touch smaller for it.
   - The men in the menus keep to the same rule.
 - **THREE HEADS (v380).** The outfield men have one of three heads now, about a third of them each: the artist's first one
@@ -5412,6 +5416,18 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v382: smaller further off.** `upAt(y)` is the game's units, on the screen, to a pitch unit of height at y: `MAN_FAR` (1.10
+  to a dot of the art) at the far touchline, evenly up to `MAN_NEAR` (1.50) at the near one. `proj` hands it on as `up` and
+  lifts what's off the ground by it; `UP`, the one size v381 had, is gone.
+  - `pxMan(im, sx, sy, w, h, x, y, k)` puts a bit of a picture on the screen at k screen dots to one of its own, k any number:
+    `blownUp` enlarges it to the next whole number with its dots square (kept, two lots of 400 cells), and that is eased down
+    to size. Measured against the exact picture it is the evenest of the ways tried, at every size.
+  - Through it: the men and the keepers (`SPRITE`'s `putCell`), their shadows, the ball and its shadow. The feet are put on a
+    whole dot of the screen first. The throw-in man is put together once in a cell of his own (`sheet._throws`).
+  - The goals' and flags' heights go by `upAt` where they stand, so a ball under the bar looks under it. The ground, the lines,
+    the posts' width, the stand, the stamina bars and the marks over men are whole dots (PXA), as in v381; so are the menus.
+  - A frame takes about as long to draw as before.
+  - Tests: classic-pixels has the new sizes and the width of a man's dots, far to near, on five screens.
 - **v381: true to the pixel.** `fitStage` gives the canvas the screen's own dots (CSS size times devicePixelRatio) and
   `setView` works out `PXK` (screen dots to one of the game's 540 rows) and `PXA` (screen dots to a dot of the art: the
   nearest whole number to `ART_AT` of the game's units). The game's own units haven't changed: the canvas is scaled by PXK.

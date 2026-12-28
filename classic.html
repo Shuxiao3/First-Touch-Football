@@ -7036,22 +7036,35 @@
   let camX=FW/2;
   // (v381) TRUE TO THE PIXEL. The canvas has as many dots as the screen really gives it (setView): PXK of them to one of
   // the game's units (H of those down the screen). And one dot of the art -- the men's, the ball's, the goals', the
-  // grass's -- is PXA screen dots by PXA, a whole number, the same everywhere: before, the game was drawn at 540 rows and
-  // stretched to the screen, and each man drawn at a size of his own (how far off he was, and how tall), so a dot of his
-  // came out 2 wide here and 3 there. The pitch itself still narrows with distance; what stands on it (men, ball, goals,
-  // flags, and how high a thing in the air is drawn) is all at one size, UP: what it was at the middle of the pitch,
-  // where the goals are, to the nearest whole dot. ART_K: pitch units to a dot of the art.
-  const ART_K=1.7, ART_AT=(FAR_SCALE+(NEAR_SCALE-FAR_SCALE)*YC/VIEW_D)*ART_K;
-  let PXK=1, PXA=1, UP=PXA/PXK/ART_K;
+  // grass's -- is PXA screen dots by PXA, a whole number: before, the game was drawn at 540 rows and stretched to the
+  // screen, so a dot of a man came out 2 wide here and 3 there.
+  // (v382) WHAT STANDS ON THE PITCH IS A LITTLE SMALLER THE FURTHER OFF IT IS (men, ball, goals, flags, and how high a
+  // thing in the air is drawn): MAN_FAR of the game's units to a dot of the art at the far touchline, evenly up to MAN_NEAR
+  // at the near one (v381 had them all at PXA: on many phones a sixth bigger than they'd been, those far off half as big
+  // again). That's no whole number of the screen's dots, so they go on by pxMan, which keeps every dot of a man the same
+  // width by blending its edges. ART_K: pitch units to a dot of the art; upAt: the game's units, on the screen, to a pitch
+  // unit of height at y down the pitch.
+  const ART_K=1.7, ART_AT=(FAR_SCALE+(NEAR_SCALE-FAR_SCALE)*YC/VIEW_D)*ART_K, MAN_FAR=1.10, MAN_NEAR=1.50;
+  const upAt=y=>(MAN_FAR+(MAN_NEAR-MAN_FAR)*clamp(y/FH,-0.05,1.05))/ART_K;
+  let PXK=1, PXA=1;
   function pxRaw(fn){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false; fn(); ctx.restore(); }   // (draw in the screen's dots)
   function pxPut(im,sx,sy,w,h,x,y){ pxRaw(()=>ctx.drawImage(im,sx,sy,w,h,x,y,w*PXA,h*PXA)); }   // (a bit of a picture, its corner at screen dot x,y)
+  // (v382) a bit of a picture at k screen dots to one of its own, k any number, its corner at x,y: first blown up to the next
+  // whole number, its dots square (kept: BLOWN, the last few hundred, the ones not asked for lately let go), then that eased
+  // down to size -- so its dots are all k wide, sharp but for the one screen dot where two of them meet
+  let BLOWN=new Map(), BLOWN0=new Map(), blownN=0;
+  function blownUp(im,sx,sy,w,h,n){ const key=(im._blown||(im._blown=++blownN))+'|'+sx+'|'+sy+'|'+w+'|'+h+'|'+n; let c=BLOWN.get(key); if(c) return c;
+    c=BLOWN0.get(key); if(!c){ c=document.createElement('canvas'); c.width=w*n; c.height=h*n; const x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(im,sx,sy,w,h,0,0,w*n,h*n); }
+    if(BLOWN.size>=400){ BLOWN0=BLOWN; BLOWN=new Map(); } BLOWN.set(key,c); return c; }
+  function pxMan(im,sx,sy,w,h,x,y,k){ const n=Math.max(1,Math.ceil(k-0.01)), c=blownUp(im,sx,sy,w,h,n);
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='low'; ctx.drawImage(c,0,0,w*n,h*n,x,y,w*k,h*k); ctx.restore(); }
   function pxDots(x,y,fn){ ctx.save(); ctx.setTransform(PXA,0,0,PXA,Math.round(x),Math.round(y)); fn(); ctx.restore(); }   // (draw in dots of the art, from screen dot x,y)
   function proj(x,y,z=0){
     const t=Math.pow(clamp(y,0,VIEW_D)/VIEW_D,PERSP);
     const sy=HORIZON+(NEAR_Y-HORIZON)*t;
     const scale=FAR_SCALE+(NEAR_SCALE-FAR_SCALE)*t;
     const sx=W/2+(x-camX)*scale;
-    return{x:sx,y:sy-z*UP,scale};
+    const up=upAt(y); return{x:sx,y:sy-z*up,scale,up};
   }
 
   // ===== input =====
@@ -9703,7 +9716,7 @@
   function drawGhostBall(){
     if(!pball.on) return;
     const s=proj(pball.x,pball.y,pball.z);
-    const rr=pball.r*UP;
+    const rr=pball.r*s.up;
     ctx.beginPath();ctx.arc(s.x,s.y,rr,0,Math.PI*2);
     ctx.fillStyle='rgba(255,180,60,.85)';ctx.fill();      // amber ghost ball
     ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();
@@ -18957,14 +18970,14 @@
     } finally { camX=cam; ball.x=bx; ball.y=by; ball.z=bz; } }
   function rpMan(r){ if(!SPRITE.shadow(r.x,r.y)) drawShadow(r.x,r.y,(r.p.r||10)+3,1); const base=proj(r.x,r.y,r.z);
     if(SPRITE.enabled&&SPRITE.drawRec(r,base)) return;   // (the art off: as plain as the match draws them then)
-    const bodyH=26*UP, headR=5.5*UP, w=9*UP; ctx.save(); ctx.fillStyle=r.gk?TEAM[r.p.team].gk:TEAM[r.p.team].col;
+    const UP=base.up, bodyH=26*UP, headR=5.5*UP, w=9*UP; ctx.save(); ctx.fillStyle=r.gk?TEAM[r.p.team].gk:TEAM[r.p.team].col;
     ctx.beginPath(); ctx.roundRect(base.x-w/2,base.y-bodyH,w,bodyH,w/2); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#0c0f08'; ctx.stroke();
     ctx.beginPath(); ctx.arc(base.x,base.y-bodyH-headR*0.4,headR,0,Math.PI*2); ctx.fillStyle='#ffe2ae'; ctx.fill(); ctx.stroke(); ctx.restore(); }
   function rpBall(b){ if(b.hid||!(b.a>0.01)) return; ctx.save(); ctx.globalAlpha=Math.min(1,b.a);
     const px=BALL_ART.on(), sq=b.z>4?clamp(1-b.z/300,0.45,1):1, ph=b.roll+(b.sp?performance.now()/70:0);
     if(px) BALL_ART.shadow(b.x,b.y,sq); else drawShadow(b.x,b.y,b.r,sq);
     const s=proj(b.x,b.y,b.z);
-    if(px) BALL_ART.draw(s,b.sp,ph); else { ctx.beginPath(); ctx.arc(s.x,s.y,b.r*UP,0,Math.PI*2); ctx.fillStyle='#f4f7ee'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#10130f'; ctx.stroke(); }
+    if(px) BALL_ART.draw(s,b.sp,ph); else { ctx.beginPath(); ctx.arc(s.x,s.y,b.r*s.up,0,Math.PI*2); ctx.fillStyle='#f4f7ee'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#10130f'; ctx.stroke(); }
     ctx.restore(); }
   // over it: a band along the foot -- REPLAY, its light blinking; the goal (minute, who, his side); how far through, a line
   function rpChrome(prog,c){ const bh=Math.max(16,Math.round(H*0.06)), fs=Math.round(clamp(bh*0.5,10,15)), y=H-bh/2+1, g=c.g||{};
@@ -19330,12 +19343,12 @@
       const gx=side>0?FW:0, bxw=gx+side*NET_D, sy=goalSplit(side);   // (sy: nearer than this is the goal's front, on the overlay)
       const pF=half(gx,YC-GOAL_W/2), pN=half(gx,YC+GOAL_W/2), bF=half(bxw,YC-GOAL_W/2), bN=half(bxw,YC+GOAL_W/2);
       if(Math.max(pF.x,pN.x,bF.x,bN.x)<-12||Math.min(pF.x,pN.x,bF.x,bN.x)>HW+12) return;
-      const tF=pF.y-GOAL_H/ART_K, tN=pN.y-GOAL_H/ART_K, sh=dots(4), pw=dots(5);   // (pw: how thick a post is)
+      const hz=y=>upAt(y)/U, tF=pF.y-GOAL_H*hz(YC-GOAL_W/2), tN=pN.y-GOAL_H*hz(YC+GOAL_W/2), sh=dots(4), pw=dots(5);   // (pw: how thick a post is)
       fill([[pF.x,pF.y],[pN.x,pN.y],[bN.x+sh*side,bN.y+1],[bF.x+sh*side,bF.y]], o=>{ buf[o]=mixTo(buf[o],0,0,0,0.14); });
       // the netting: each face a grid, pushed in where the ball hit it (netPoint); its squares marked, then stippled once
       if(!NM||NM.length!==HW*HH){ NM=new Uint8Array(HW*HH); FM=new Uint8Array(HW*HH); }
-      const sc=q=>{ const h=half(q.x,q.y); return [h.x, h.y-q.z/ART_K, q.y]; };   // (and where it is down the pitch)
-      const at=(x,y,z)=>{ const h=half(x,y); return [h.x, h.y-z/ART_K]; };
+      const sc=q=>{ const h=half(q.x,q.y); return [h.x, h.y-q.z*hz(q.y), q.y]; };   // (and where it is down the pitch)
+      const at=(x,y,z)=>{ const h=half(x,y); return [h.x, h.y-z*hz(y)]; };
       let X0=1e9, Y0=1e9, X1=-1e9, Y1=-1e9, U0=1e9, V0=1e9, U1=-1e9, V1=-1e9; const grids=[];
       for(const [f,nu,nv] of NET_GRID){
         const G=[]; for(let j=0;j<=nv;j++){ const row=[]; for(let i=0;i<=nu;i++) row.push(sc(netPoint(side,f,i/nu,j/nv))); G.push(row); }
@@ -19372,8 +19385,8 @@
       const r=FR[side]; if(r) foctx.putImageData(fimg,0,0,r.x0,r.y0,r.x1-r.x0+1,r.y1-r.y0+1);
     }
     function flags(){                                      // the salmon pennant on a navy pole, at each corner
-      const h=Math.round(1.5*PX_M/ART_K), w=6, pole=dots(2);
-      for(const [x,y] of [[0,0],[FW,0],[0,FH],[FW,FH]]){ const p=half(x,y), X=Math.round(p.x), Y=Math.round(p.y); if(X<-w-pole||X>HW+w) continue;
+      const w=6, pole=dots(2);
+      for(const [x,y] of [[0,0],[FW,0],[0,FH],[FW,FH]]){ const p=half(x,y), h=Math.round(1.5*PX_M*upAt(y)/U), X=Math.round(p.x), Y=Math.round(p.y); if(X<-w-pole||X>HW+w) continue;
         pxDots(X*PXA,(Y-h)*PXA,()=>{ ctx.fillStyle='#313852'; ctx.fillRect(0,0,pole,h+1); ctx.fillStyle='#e88068'; for(let k=0;k<w;k++) ctx.fillRect(pole,k,w-k,1); }); }
     }
     // the far stand was drawn for the first pitch, 2625 long: it's put where its middle -- its name, its boards -- is over
@@ -20004,24 +20017,26 @@
       }
       return px;
     }
-    // (v381) where a cell goes on the screen, his feet at base: its corner, in the screen's dots -- the feet's own dot first,
-    // so his shadow and his stamina bar, put from the same one, never shift against him
-    const cellAt=(base,up)=>[Math.round(base.x*PXK)-AX*PXA, Math.round(base.y*PXK)-Math.round(AY*PXA)-(up||0)*PXA];
+    // (v381) a cell on the screen, his feet at base -- the feet's own screen dot first, so his shadow and his stamina bar, put
+    // from the same one, never shift against him -- at the size he is there (v382), `bob` dots of his up
+    const putCell=(im,sx,sy,base,bob)=>{ const k=base.up*ART_K*PXK; pxMan(im,sx,sy,CELL,CELL,Math.round(base.x*PXK)-AX*k,Math.round(base.y*PXK)-(AY+(bob||0))*k,k); };
     function drawThrow(p,base,pose){
-      const V=THROW_SRC[p.facing&&p.facing.y<0?'N':'S'], sheet=sheetFor(p), oy=V.row*CELL, [x0,y0]=cellAt(base);
-      const blit=(sx,sy,w,h,dx,dy)=>pxPut(sheet,sx,oy+sy,w,h,x0+dx*PXA,y0+dy*PXA);
+      const V=THROW_SRC[p.facing&&p.facing.y<0?'N':'S'], sheet=sheetFor(p), oy=V.row*CELL;
       const top=pose==='follow'?20:clamp(Math.round(AY-(ball.z||0)/ART_K-2.7),14,20), ax=pose==='follow'?10:9;   // (his hands at the ball's lower half -- its bottom sits ball.z up -- and either side of it; thrown, at his chest)
+      const kept=sheet._throws||(sheet._throws={}), key=oy+'|'+top+'|'+ax; if(kept[key]){ putCell(kept[key],0,0,base); return true; }
+      const cell=kept[key]=document.createElement('canvas'), g=cell.getContext('2d'); cell.width=cell.height=CELL;      // (v382: him put together once, in a cell of his own)
+      const blit=(sx,sy,w,h,dx,dy)=>g.drawImage(sheet,sx,oy+sy,w,h,dx,dy,w,h);
       blit(0,0,CELL,24,0,0); blit(12,24,8,2,12,24); blit(0,26,CELL,CELL-26,0,26);   // his frame, the hanging hands left out
       const dot=(m,x,y)=>{ const q=V[m]; blit(q[0],q[1],1,1,x,y); };
       for(const y of [24,25]){ dot('O',11,y); dot('O',20,y); }                   // (his sides there, closed)
       for(const [x,y,m] of throwArm(top,ax)){ dot(m,x,y); dot(m,31-x,y); }        // both arms: the right the left's mirror
-      return true;
+      putCell(cell,0,0,base); return true;
     }
     function draw(p,base){
       if(!(cfg.enabled&&cfg.ready)) return false;
       { const tp=throwPoseOf(p); if(tp){ p._rp=['throw',tp]; return drawThrow(p,base,tp); } }          // (v140: a throw-in)
       const [name,f,dx,dy]=pick(p), A=ANIM[name]; p._rp=[name,f,dx,dy];   // (v322: as drawn, for a goal's replay -- see rpRec)
-      const [x,y]=cellAt(base); pxPut(sheetFor(p), clamp(f,0,A.n-1)*CELL, (A.row+snap8(dx,dy))*CELL, CELL, CELL, x, y);
+      putCell(sheetFor(p), clamp(f,0,A.n-1)*CELL, (A.row+snap8(dx,dy))*CELL, base);
       return true;
     }
     // one frame of a man's sheet on another canvas (the skill moves page's clips): the animation's name and frame, his way
@@ -20088,7 +20103,7 @@
       const [row,f]=pickKeeper(kp);
       const bob=holding(kp)&&Math.hypot(kp.mvx||0,kp.mvy||0)>25?Math.floor((kp.stride||0)/24)%2:0;   // (walking with it in his hands: a step)
       kp._rp=[row,f,bob];   // (v322: as drawn, for a goal's replay)
-      const [x,y]=cellAt(base,bob); pxPut(gkSheet(kp), f*CELL, row*CELL, CELL, CELL, x, y);
+      putCell(gkSheet(kp), f*CELL, row*CELL, base, bob);
       return true;
     }
     function loadKeeper(url){
@@ -20101,12 +20116,12 @@
     // (v322) A GOAL'S REPLAY: a man as he was drawn then, from his record (rpRec) -- r.p who he was (rpAs), r.a his frame (an animation's
     // [name, frame, dir x, dir y], or a throw-in's ['throw', pose] with r.fy his way), a keeper's (r.gk) r.k [row, frame, bob]
     function drawRec(r,base){
-      if(r.gk){ if(!(cfg.enabled&&cfg.gk.ready)||!r.k) return false; const [row,f,bob]=r.k, [x,y]=cellAt(base,bob);
-        pxPut(gkSheet(r.p), f*CELL, row*CELL, CELL, CELL, x, y); return true; }
+      if(r.gk){ if(!(cfg.enabled&&cfg.gk.ready)||!r.k) return false; const [row,f,bob]=r.k;
+        putCell(gkSheet(r.p), f*CELL, row*CELL, base, bob); return true; }
       if(!(cfg.enabled&&cfg.ready)||!r.a) return false;
       if(r.a[0]==='throw') return drawThrow(Object.assign(Object.create(r.p),{facing:{x:0,y:r.fy}}),base,r.a[1]);
-      const [name,f,dx,dy]=r.a, A=ANIM[name]||ANIM.idle, [x,y]=cellAt(base);
-      pxPut(sheetFor(r.p), clamp(f,0,A.n-1)*CELL, (A.row+snap8(dx,dy))*CELL, CELL, CELL, x, y); return true; }
+      const [name,f,dx,dy]=r.a, A=ANIM[name]||ANIM.idle;
+      putCell(sheetFor(r.p), clamp(f,0,A.n-1)*CELL, (A.row+snap8(dx,dy))*CELL, base); return true; }
     // the hold frame has the ball in his gloves: the ball itself isn't drawn meanwhile
     const keeperShowsBall=kp=>cfg.enabled && cfg.gk.ready && holding(kp);
     // ---- THE SHADOW: a flat oval of whole sprite pixels under the feet, as the overworld sprites have ----
@@ -20123,8 +20138,8 @@
       c2.save(); c2.imageSmoothingEnabled=false; c2.drawImage(SHADOW, Math.round(x)-w/2, Math.round(y)-Math.round(h/2), w, h); c2.restore(); }
     function shadow(xF,yF){                                // false while the sprites are off: draw the plain one
       if(!(cfg.enabled&&cfg.ready)) return false;
-      const s=proj(xF,yF), w=SHADOW.width, h=SHADOW.height;
-      pxPut(SHADOW, 0, 0, w, h, Math.round(s.x*PXK)-w/2*PXA, Math.round(s.y*PXK)-Math.round(h/2*PXA));
+      const s=proj(xF,yF), w=SHADOW.width, h=SHADOW.height, k=s.up*ART_K*PXK;
+      pxMan(SHADOW, 0, 0, w, h, Math.round(s.x*PXK)-w/2*k, Math.round(s.y*PXK)-h/2*k, k);
       return true;
     }
     // him for the menus, standing facing you in his kit: his face (head and shoulders) or all of him, head to toe
@@ -20161,7 +20176,7 @@
     if(p.state==='stumble')ctx.globalAlpha=0.55+0.3*Math.sin(performance.now()/40);
     if(SPRITE.enabled && SPRITE.draw(p,base)){ /* SPRITE HOOK: the sheet drew the body */ }
     else if(p.state==='slide'||p.state==='getup'){
-      const w=22*UP,h=8*UP;
+      const UP=base.up, w=22*UP,h=8*UP;
       ctx.translate(base.x,base.y-4*UP);
       ctx.rotate(Math.atan2(p.slideDy*0.42,p.slideDx));
       ctx.fillStyle=col;
@@ -20171,7 +20186,7 @@
       ctx.beginPath();ctx.arc(-w/2-3*UP,0,4.5*UP,0,Math.PI*2);
       ctx.fillStyle=headCol;ctx.fill();ctx.stroke();
     } else {
-      const bodyH=26*UP, headR=5.5*UP, w=9*UP;
+      const UP=base.up, bodyH=26*UP, headR=5.5*UP, w=9*UP;
       ctx.fillStyle=col;
       ctx.beginPath();ctx.roundRect(base.x-w/2,base.y-bodyH,w,bodyH,w/2);ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle='#0c0f08';ctx.stroke();
@@ -20231,7 +20246,7 @@
     }
     const base=proj(kp.x,kp.y);
     const col=TEAM[kp.team].gk;
-    const bodyH=26*UP, headR=5.5*UP, w=9*UP;
+    const UP=base.up, bodyH=26*UP, headR=5.5*UP, w=9*UP;
     if(SPRITE.enabled && SPRITE.drawKeeper(kp,base)){ /* SPRITE HOOK: the keeper sheet drew him */ }
     else if(kp.spreadT>0||kp.spreadDn>0){
       // DOWN BIG (see spreadBlock): low and wide, arms and a leg out -- as the sheet's spread frames, drawn plain
@@ -20294,7 +20309,7 @@
     ctx.strokeStyle=col; ctx.lineWidth=w; path(0); ctx.stroke();
     ctx.restore();
   }
-  // THE BALL in whole pixels, as the players are: a 9x9 sprite at their scale, sitting on a pixel shadow. Six frames of
+  // THE BALL in pixels, as the players are: a 9x9 sprite at their size there (v382), sitting on a pixel shadow. Six frames of
   // it turning as it rolls -- about one of its own five-fold axes, so the sixth comes round to the first -- and its
   // patches go amber while it's bending. (Designed in tools/sprites/make_ball.py.) The plain round ball while the
   // sprites are off.
@@ -20318,13 +20333,13 @@
       x.putImageData(d,0,0); return c; };
     const on=()=>typeof SPRITE!=='undefined'&&SPRITE.enabled;
     function shadow(xF,yF,sq){
-      const s=proj(xF,yF), c=SH(sq), w=c.width, h=c.height; pxPut(c,0,0,w,h,Math.round(s.x*PXK)-Math.round(w/2*PXA),Math.round(s.y*PXK)-Math.round(h/2*PXA));
+      const s=proj(xF,yF), c=SH(sq), w=c.width, h=c.height, k=s.up*ART_K*PXK; pxMan(c,0,0,w,h,Math.round(s.x*PXK)-w/2*k,Math.round(s.y*PXK)-h/2*k,k);
     }
     // the ball at s (its projected point on the grass, or in the air): its bottom sits there. -> its middle and radius
     function draw(s,spinning,phase){
-      const sz=9*PXA, x=Math.round(s.x*PXK)-Math.round(sz/2), y=Math.round(s.y*PXK)-sz+PXA;
+      const k=s.up*ART_K*PXK, sz=9*k, x=Math.round(s.x*PXK)-sz/2, y=Math.round(s.y*PXK)-sz+k;
       const f=((Math.floor(phase*1.33)%6)+6)%6;
-      pxPut((spinning?spin:plain)[f],0,0,9,9,x,y);
+      pxMan((spinning?spin:plain)[f],0,0,9,9,x,y,k);
       return {x:(x+sz/2)/PXK, y:(y+sz/2)/PXK, r:sz/2/PXK};
     }
     // ...and on another canvas (the skill moves page's clips): its bottom at x,y, K canvas px to one of its pixels
@@ -20338,10 +20353,10 @@
   function drawOutBall(){ const o=outBall; if(!o) return; const a=1-outBallFade(); if(a<=0.01) return;
     ctx.save(); ctx.globalAlpha=a;
     // (past the far touchline proj holds everything on the line: this one goes on up toward the boards, a little smaller)
-    const s=o.y<0?(()=>{ const q=proj(o.x,0,o.z), k=1+o.y/VIEW_D, sc=q.scale*k; return {x:W/2+(o.x-camX)*sc, y:HORIZON+(NEAR_Y-HORIZON)*o.y/VIEW_D-o.z*UP, scale:sc}; })():proj(o.x,o.y,o.z);
+    const s=o.y<0?(()=>{ const q=proj(o.x,0,o.z), k=1+o.y/VIEW_D, sc=q.scale*k; return {x:W/2+(o.x-camX)*sc, y:HORIZON+(NEAR_Y-HORIZON)*o.y/VIEW_D-o.z*q.up, scale:sc, up:q.up}; })():proj(o.x,o.y,o.z);
     const sq=o.z>4?clamp(1-o.z/300,0.45,1):1;
     if(BALL_ART.on()){ if(o.y>=0) BALL_ART.shadow(o.x,o.y,sq); BALL_ART.draw(s,false,o.roll); }
-    else { if(o.y>=0) drawShadow(o.x,o.y,ball.r,sq); const rr=ball.r*UP; ctx.beginPath(); ctx.arc(s.x,s.y,rr,0,Math.PI*2); ctx.fillStyle='#f4f7ee'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#10130f'; ctx.stroke(); }
+    else { if(o.y>=0) drawShadow(o.x,o.y,ball.r,sq); const rr=ball.r*s.up; ctx.beginPath(); ctx.arc(s.x,s.y,rr,0,Math.PI*2); ctx.fillStyle='#f4f7ee'; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle='#10130f'; ctx.stroke(); }
     ctx.restore(); }
   function drawBall(){ const a=newBallAlpha(); if(a<=0.01) return;     // (v140: the new ball fading in where it's taken)
     if(a<1){ ctx.save(); ctx.globalAlpha=a; drawBallNow(); ctx.restore(); } else drawBallNow(); }
@@ -20385,8 +20400,8 @@
       const dir = (ball.curveSpin||curveActive||1) >= 0 ? 1 : -1;
       spinPhase += dir*performance.now()/70;
     }
-    let s=s0, rr=ball.r*UP;
-    if(px){ const b=BALL_ART.draw(s0,spinning,spinPhase); s={x:b.x,y:b.y,scale:s0.scale}; rr=b.r; }
+    let s=s0, rr=ball.r*s0.up;
+    if(px){ const b=BALL_ART.draw(s0,spinning,spinPhase); s={x:b.x,y:b.y,scale:s0.scale,up:s0.up}; rr=b.r; }
     else {
       ctx.beginPath();ctx.arc(s.x,s.y,rr,0,Math.PI*2);
       ctx.fillStyle='#f4f7ee';ctx.fill();
@@ -21255,7 +21270,7 @@
   // 920:540 keeps 920 and has room left above and below; a very long one stops at 1320.
   const W_MIN=920, W_MAX=1320;
   function setView(cw,ch){ const nw=Math.ceil(cw*H/ch-1e-6); if(cv.width===cw&&cv.height===ch&&nw===W) return;
-    W=nw; cv.width=cw; cv.height=ch; PXK=ch/H; PXA=Math.max(1,Math.round(ART_AT*PXK)); UP=PXA/PXK/ART_K; ctx.setTransform(PXK,0,0,PXK,0,0);
+    W=nw; cv.width=cw; cv.height=ch; PXK=ch/H; PXA=Math.max(1,Math.round(ART_AT*PXK)); ctx.setTransform(PXK,0,0,PXK,0,0);
     camHalf=(W/2)/NEAR_SCALE+14; camMin=camHalf; camMax=FW-camHalf; camX=clamp(camX,camMin,camMax);
     try{ PITCH.resize(); }catch(e){} }
   function fitStage(){ const wrap=document.getElementById('stageWrap'), touch=document.body.classList.contains('touch');

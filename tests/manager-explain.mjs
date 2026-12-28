@@ -16,7 +16,7 @@ let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  let INJ_OFF=false;', '  let INJ_OFF=true;');
 patch('  // ===== END MANAGER CAREER', '  window.__K={ ev:s=>eval(s) };\n  // ===== END MANAGER CAREER');
-patch('      if(isYou){\n        const m=proj(p.x,p.y,p.z+PLAYER_H+14);', '      if(isYou){ window.__tri=p;\n        const m=proj(p.x,p.y,p.z+PLAYER_H+14);');   // (who the ▽ is drawn over)
+patch('      if(isYou) drawYourMark(', '      if(isYou) window.__tri=p;\n      if(isYou) drawYourMark(');   // (who the ▽ is drawn over)
 patch('    if(controllingKeeper===kp||controlled===kp){', '    if(controllingKeeper===kp||controlled===kp){ window.__tri=kp;');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-xpl-')), 'classic.html');
 writeFileSync(copy, src);
