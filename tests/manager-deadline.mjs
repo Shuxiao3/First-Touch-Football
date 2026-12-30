@@ -126,7 +126,7 @@ const step = v => v >= 1e6 ? 1e5 : v >= 1e5 ? 1e4 : v >= 1e4 ? 1e3 : v >= 1e3 ? 
 ok(r.dd > 0.8 && r.dd < 0.9 && r.a1 < r.a0 && Math.abs(r.a1 - r.a0 * r.dd) <= r.dd * step(r.a0) / 2 + step(r.a1) / 2,
   'the sellers cut their prices (' + Math.round((1 - r.dd) * 100) + '%): ' + r.a0 + ' in a window week, ' + r.a1 + ' on deadline day');
 r = await K(`(()=>{ const d=CAREER.data; d.budget=Math.max(d.budget,5e5); const out=[];
-  for(const c of mgAiClubs(d).filter(c=>c.tier===d.tier&&c.players.length>13)){ const e8=mgEight(c.players), p=c.players.find(p=>!e8.includes(p)&&!p.loan&&p.role!=='GK'); if(!p||mgWontCome(d,p)) continue;
+  for(const c of mgAiClubs(d).filter(c=>c.tier===d.tier&&c.players.length>13)){ const e8=mgRegulars(c), p=c.players.find(p=>!e8.includes(p)&&!p.loan&&p.role!=='GK'); if(!p||mgWontCome(d,p)) continue;
     const res=mgBid(d,p.id,mgRound(mgAsk(d,p,c)*0.93)), B=mgBidOf(d,p.id); out.push([res.ok?'ok':res.more?'more':res.wait?'wait':'no', B&&B.st]); if(out.length>=5) break; }
   return out; })()`);
 ok(r.length >= 3 && r.every(x => (x[0] === 'ok' && x[1] === 'yes') || (x[0] === 'more' && x[1] === 'more')), 'every bid you make is answered there and then: ' + r.map(x => x[0]).join(', ') + ' (no "on Monday")');
@@ -142,7 +142,7 @@ ok(r.f1 > 0 && r.f2 / r.f1 > 1.12 && r.f2 / r.f1 < 1.28, 'the clubs are desperat
 
 // --- A BIGGER CLUB'S YOUNGSTER, ON A BUYBACK CLAUSE ------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.budget=Math.max(d.budget,2e6); while(d.roster.length>16){ const i=d.roster.findIndex((p,j)=>!mgStarters(d).includes(p)&&!mgCanLose(d,j)); if(i<0) break; mgToFree(d,mgRosterRemove(d,i)); }
-  const R=Math.random; let o=null; Math.random=()=>0.01; try{ o=wkBuyback(d); } finally { Math.random=R; } if(!o) return null; const f=mgFind(d,o.pid), c=f.club, e8=mgEight(c.players);
+  const R=Math.random; let o=null; Math.random=()=>0.01; try{ o=wkBuyback(d); } finally { Math.random=R; } if(!o) return null; const f=mgFind(d,o.pid), c=f.club, e8=mgRegulars(c);
   window.__bb=o; return { o, tier:c.tier, mine:d.tier, age:f.p.age, eight:e8.includes(f.p), fee:mgRound(mgAsk(d,f.p,c)*BB_OFF), back:mgRound(o.fee*BB_X), season:d.season }; })()`);
 ok(!!r && r.tier > r.mine && r.age <= 21 && !r.eight && r.o.fee === r.fee && r.o.back === r.back && r.o.until === r.season + 1,
   'a bigger club (' + (r && LG(r.tier)) + ') offers you a youngster it has no use for (' + (r && r.age) + ', out of its eight, ' + (r && r.o.why) + '): a fifth under its price (' + (r && r.o.fee) + '), back for twice that (' + (r && r.o.back) + ') to the end of next season');

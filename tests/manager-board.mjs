@@ -60,7 +60,7 @@ ok(!r.a1 && r.a2 && !r.b2 && r.mb[1] <= r.mb[0] - 2 && !r.c2 && /twice he asked 
 
 // --- A LOAN'S FEE --------------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.budget=50e6; const clubs=mgAiClubs(d).filter(c=>c.tier===d.tier+1&&c.players.length>MG_MIN+1);
-  let p=null, c=null; for(const k of clubs){ const e=mgEight(k.players); const q=k.players.find(x=>!e.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,k)); if(q){ p=q; c=k; break; } }
+  let p=null, c=null; for(const k of clubs){ const e=mgRegulars(k); const q=k.players.find(x=>!e.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,k)); if(q){ p=q; c=k; break; } }
   if(!p) return null; const fee=mgLoanFee(d,p), v=mgValue(d,p), share=mgLoanShare(d,p,c), w=p.wage, nine=mgEight(d.roster), worst=Math.min(...nine.map(q=>q.ovr));
   const b0=d.budget, cb0=c.budget, err=mgLoanIn(d,p.id), paid=b0-d.budget, got=c.budget-cb0;
   // what a season of him costs: the loan (its fee and his share of the wage) against buying him (their price and his wage)
@@ -70,7 +70,7 @@ info('a loan: ' + JSON.stringify(r));
 ok(r && r.err === null && Math.abs(r.fee / r.v - 0.125) < 0.02 && r.paid === r.fee && r.got === r.fee && (!r.into || r.share >= 0.6),
   'a loan: ' + (r && ('$' + r.fee.toLocaleString() + ' up front -- an eighth of his worth ($' + r.v.toLocaleString() + ') -- to his club; ' + Math.round(r.share * 100) + '% of his wage' + (r.into ? ' (he\'d walk into your nine: 60% at least)' : '') + '; a season of him on loan ' + Math.round(r.ratio * 100) + '% of a season\'s buying (their price and his wage; ' + Math.round(r.was * 100) + '% before)')));
 r = await K(`(()=>{ const d=CAREER.data, clubs=mgAiClubs(d).filter(c=>c.tier===d.tier+1);
-  let p=null, c=null; for(const k of clubs){ const e=mgEight(k.players); const q=k.players.find(x=>!e.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,k)); if(q){ p=q; c=k; break; } }
+  let p=null, c=null; for(const k of clubs){ const e=mgRegulars(k); const q=k.players.find(x=>!e.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,k)); if(q){ p=q; c=k; break; } }
   d.budget=1000; const poor=mgLoanIn(d,p.id); d.budget=-debtLimitOf(d)-1; const over=mgLoanIn(d,p.id); d.budget=50e6; return { poor, over }; })()`);
 ok(/costs \$[\d,]+ up front/.test(r.poor) && /board won’t let you spend/.test(r.over), 'without the money: "' + r.poor + '"; over the board\'s limit: "' + r.over + '"');
 

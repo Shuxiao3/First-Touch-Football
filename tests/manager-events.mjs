@@ -97,8 +97,8 @@ ok(r.L.length >= 1 && r.L.every(t => /^Coco Cup, (round of \d+|quarter-final|sem
 r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; d.day=20; d.wday='mon'; d.budget=200000;
   const ok=x=>x.role!=='GK'&&(x.until||0)>d.season&&x.age<33;   // (a man with a deal past this season, and years in him: he's still about when the loans end)
   // (a club in the league with a man to spare: a new world's have fourteen each, and only the market's moves make one more -- none yet, and one's given a man)
-  const c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2&&c.players.some(x=>ok(x)&&!mgEight(c.players).includes(x)))||mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2)
-    ||(()=>{ const x=mgAiClubs(d).find(c=>c.tier===d.tier); x.players.push(mgNewPlayer(d,'MID',40,30)); return x; })(), e8=mgEight(c.players);
+  const c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2&&c.players.some(x=>ok(x)&&!mgRegulars(c).includes(x)))||mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2)
+    ||(()=>{ const x=mgAiClubs(d).find(c=>c.tier===d.tier); x.players.push(mgNewPlayer(d,'MID',40,30)); return x; })(), e8=mgRegulars(c);
   let p=c.players.find(x=>!e8.includes(x)&&ok(x)); if(!p){ p=c.players.find(x=>!e8.includes(x)&&x.role!=='GK'); p.until=d.season+2; p.age=Math.min(p.age,30); }
   const w0=p.wage, wk0=computeFinance(d).wageWk, sh=mgLoanShare(d,p,c), err=mgLoanIn(d,p.id), i=d.roster.indexOf(p);
   window.__lin={id:p.id, cid:c.id, w0};
@@ -106,8 +106,8 @@ r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; d.day=20; d.wday='mon
 ok(r.err === null && r.mine && !r.theirs && r.wage === r.want && r.wk === r.want && /on loan/.test(r.sell) && /on loan/.test(r.renew),
   'a loan in: he joins to the season\'s end, on ' + Math.round(r.sh * 100) + '% of his wage (' + r.wage + ' a week on your bill); not yours to sell or renew ("' + r.sell + '")');
 r = await K(`(()=>{ const d=CAREER.data, id=window.__lin.id; mgAiBids(d,50); const bid=d.offers.some(o=>o.pid===id);
-  const regular=mgAiClubs(d).find(c=>c.tier===d.tier&&c.id!==window.__lin.cid); const reg=mgEight(regular.players)[0];
-  return { bid, reg:mgLoanWhy(d,reg,regular), shut:(()=>{ const ph=d.phase; d.phase='league'; d.md=MG_HALF+2; const w=mgLoanWhy(d,regular.players.find(x=>!mgEight(regular.players).includes(x)),regular); d.phase=ph; d.md=0; return w; })() }; })()`);
+  const regular=mgAiClubs(d).find(c=>c.tier===d.tier&&c.id!==window.__lin.cid); const reg=mgRegulars(regular)[0];
+  return { bid, reg:mgLoanWhy(d,reg,regular), shut:(()=>{ const ph=d.phase; d.phase='league'; d.md=MG_HALF+2; const w=mgLoanWhy(d,regular.players.find(x=>!mgRegulars(regular).includes(x)),regular); d.phase=ph; d.md=0; return w; })() }; })()`);
 ok(!r.bid && /regulars/.test(r.reg) && /shut/.test(r.shut), 'nobody bids for a man on loan; a club won\'t lend a regular ("' + r.reg + '"), and nobody lends outside the window');
 r = await K(`(()=>{ const d=CAREER.data, xi=new Set(mgStarters(d)), p=d.roster.find(x=>!xi.has(x)&&!x.loan&&x.role!=='GK'&&(x.until||0)>d.season&&x.age<33)||(()=>{ const q=d.roster.find(x=>!xi.has(x)&&!x.loan&&x.role!=='GK'); q.until=d.season+2; q.age=Math.min(q.age,30); return q; })(), c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length<MG_MAX&&c.id!==window.__lin.cid);
   const wk0=computeFinance(d).wageWk, err=mgLoanOut(d,p.id,c.id); window.__lout={id:p.id, cid:c.id};
@@ -140,7 +140,7 @@ if(loanTxt) await page.click('#pileModal [data-pile="loanin"]'); await page.wait
 const n1 = await K('CAREER.data.roster.length');
 ok(/loanin/.test(r) && /UP FRONT\s*\$[\d,]+/.test(loanTxt) && /SHARE\s*\d+%/.test(loanTxt) && /WAGE\s*\$[\d,]+\/WK/.test(loanTxt) && n1 === n0 + 1,   /* (v176: the numbers first, a chip each) */ 'the papers: a club will lend you a man ("' + loanTxt.split('\n')[1] + '") -- v150: for a fee up front and a share of his wage -- and TAKE HIM brings him in');
 await K('pileHide()');
-r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2), e8=mgEight(c.players), p=c.players.find(x=>!e8.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,c));
+r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2), e8=mgRegulars(c), p=c.players.find(x=>!e8.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,c));
   curTab.market='Buy'; openBuilding('market'); MGUI.tier=c.tier; paintBuilding(); window.__ask=p.id; return p.name; })()`);
 await page.waitForTimeout(150);
 await page.click(`#bpBody .laRow[data-pid="${await K('window.__ask')}"]`); await page.waitForTimeout(80);

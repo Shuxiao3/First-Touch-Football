@@ -23257,13 +23257,46 @@
     else { for(let i=0;i<days;i++){ for(const p of d.roster){ const c=legDay(p,condOf(p),yr,K[i]); if(c>=0.995) delete p.cond; else p.cond=c; } (d.fh=d.fh||[]).push(nineCond(d)); } for(const p of d.roster) kd(p); }
     for(const c of Object.values(d.world.clubs)){ if(c.id===d.clubId) continue; const r=COND_DAY[clamp(c.tier||1,1,4)]; for(const p of c.players){ back(p,r); kd(p); } } }
   function mgFreshen(d){ for(const p of d.roster){ delete p.cond; delete p.wear; delete p.kd; } for(const c of Object.values(d.world.clubs)) for(const p of c.players){ delete p.cond; delete p.wear; delete p.kd; } }
-  // A COMPUTER CLUB'S NINE FOR A GAME: its best keeper and eight best outfielders on the day -- but not always. Up to
+  // (v385) BY POSITION: a computer club's men for its shape's eight spots (cwSpots), a man who plays there in each -- his
+  // own position, the wide swap or a second one -- and the best eight of them together: what each is worth in his spot on
+  // the day, a little extra in his own. It was the eight best men whatever they played, then shared out: nine clubs in ten
+  // had a man out of his position, though their squads are made for their shapes. Only a squad with nobody left who plays
+  // in a spot (sold, hurt) puts a man out of position there. cwLine: M, the men to choose from; must, a man who has to
+  // play; pins, the spot a star's club gives him (p.star -> spot); any, a man out of position if there's nobody else;
+  // raw, as rated, not as fresh -> the men in the spots' order, or null
+  const CW_SPOTS={}, cwSpots=form=>CW_SPOTS[form]||(CW_SPOTS[form]=careerSlots(form,'atk').map(q=>({role:q.role,fit:spotFit(q)})));
+  const CW_FITS=new Map(), cwFit=(p,q)=>{ const k=fitPos(p)+'|'+q.fit; let f=CW_FITS.get(k); if(!f) CW_FITS.set(k,f=posFit(fitPos(p),q.fit)); return f; };
+  const CW_OUT={out:20,far:40}, CW_BEST=new Float64Array(1<<OUTFIELD);
+  const cwWorth=(p,q,raw)=>{ const v=cwFit(p,q)==='main'?p.ovr:ovrAt(p,q.role,q.fit); return raw?v:condOvr(p,v); };
+  function cwLine(M,Q,o){ o=o||{}; const n=Q.length, F=1<<n; if(M.length<n) return null;
+    const f=CW_BEST.fill(-1e9), B=[]; f[0]=0;
+    for(const p of M){ const J=[], b=new Int8Array(F).fill(-1), pin=o.pins&&p.star?o.pins[p.star]:null, up=o.must&&o.must.has(p)?1000:0;
+      for(let j=0;j<n;j++){ const t=cwFit(p,Q[j]), bad=CW_OUT[t]||0; if(bad&&!o.any) continue; J.push([j,1<<j,cwWorth(p,Q[j],o.raw)+(t==='main'?1:0)-bad+up+(pin===j?500:0)]); }
+      if(J.length) for(let m=F-1;m>0;m--) for(const [j,bit,v] of J) if(m&bit){ const x=f[m^bit]+v; if(x>f[m]&&x>-1e8){ f[m]=x; b[m]=j; } }
+      B.push(b); }
+    if(f[F-1]<-1e8) return o.any?null:cwLine(M,Q,Object.assign({},o,{any:true}));
+    const L=new Array(n); let m=F-1; for(let i=M.length-1;i>=0;i--){ const j=B[i][m]; if(j>=0){ L[j]=M[i]; m^=1<<j; } } return L; }
+  const cwInPlace=(L,Q)=>L.every((p,i)=>!CW_OUT[cwFit(p,Q[i])]);
+  // the spots of a club's shape, and the stars' in it (v202: set on the sheet)
+  const cwPins=(club,form)=>{ const S=club&&cwClubSet(club.name); return S&&S.form===form?S.spots:null; };
+  // a club's nine on paper: everyone fit and fresh, as rated -- its regulars, and what its rating's worked out from
+  function mgNineOf(club,L){ L=L||(club&&club.players)||[]; const by=(a,b)=>b.ovr-a.ovr, g=L.filter(p=>p.role==='GK').sort(by)[0], o=L.filter(p=>p.role!=='GK').sort(by), f=cwFormFor(club);
+    return (g?[g]:[]).concat(cwLine(o,cwSpots(f),{raw:true,pins:cwPins(club,f)})||o.slice(0,OUTFIELD)); }
+  // ...its regulars, kept till one of them changes (asked for every man on the transfer market)
+  const CW_REG=new WeakMap();
+  function mgRegulars(c){ if(!c||!c.players) return []; let h=0; for(const p of c.players) h=Math.imul(h,31)+Math.imul(p.id|0,7)+Math.round(p.ovr*10)|0; h+='|'+cwFormFor(c); const k=CW_REG.get(c); if(k&&k.h===h) return k.L.slice();
+    const L=mgNineOf(c); CW_REG.set(c,{h,L}); return L.slice(); }
+  // the spot it's weakest in: {q: the spot (null: in goal), v: what the man in it is worth there}
+  function cwWeak(c){ const L=mgRegulars(c), Q=cwSpots(cwFormFor(c)); let w=null; L.forEach((p,i)=>{ const q=p.role==='GK'?null:Q[i-(L[0].role==='GK'?1:0)]; if(p.role!=='GK'&&!q) return; const v=q?cwWorth(p,q,true):p.ovr; if(!w||v<w.v) w={q,v}; }); return w; }
+  // A COMPUTER CLUB'S NINE FOR A GAME: its best keeper and the best eight for its spots on the day (v385: BY POSITION) -- but not always. Up to
   // AI_ROT men too tired for it (fitness under AI_REST; AI_REST_BIG in a big game: the Champions League, a cup's last two
   // rounds, the playoffs), the most tired first, sit it out for a fresh man not much worse (AI_ROT_GAP); and some of it
   // goes to the young (AI_YOUNG and under, the best not already in it): one now and then in the league, three once the
   // league is settled for the club (mgSettled), a side of them in a cup below its level -- four of the eight two leagues
   // above the cup's lowest (the reserves, if it's short of youngsters), one or two a league above -- and none in a big
-  // game. ctx: {kind:'league'|'cup'|'playoff', key, r}; without it, the best nine (the side on paper)
+  // game. ctx: {kind:'league'|'cup'|'playoff', key, r}; without it, the best nine (the side on paper). Whoever comes in,
+  // everyone's still where he plays: the rest move over for him if they can, else he doesn't come in. club: whose shape
+  // it is (without one, the eight best men). -> the keeper, then the men in the spots' order
   const AI_REST=0.9, AI_REST_BIG=0.78, AI_ROT=3, AI_ROT_GAP=8, AI_YOUNG=21;
   function mgBigGame(ctx){ return !!ctx&&(ctx.kind==='playoff'||(ctx.kind==='cup'&&(ctx.key==='cl'||ctx.r>=CUP[ctx.key].rounds.length-2))); }
   function mgYoungStarts(d,club,ctx){ if(!ctx||!club||mgBigGame(ctx)) return 0;
@@ -23273,15 +23306,16 @@
   function mgPickEight(L,ctx,d,club){ const by=(a,b)=>condOvr(b)-condOvr(a), young=p=>(p.age||25)<=AI_YOUNG;
     { const fit=L.filter(p=>!p.inj); if(fit.length>=1+OUTFIELD&&fit.some(p=>p.role==='GK')) L=fit; }   // (the injured sit out)
     const g=L.filter(p=>p.role==='GK').sort(by), o=L.filter(p=>p.role!=='GK').sort(by), xi=[]; if(g[0]) xi.push(g[0]);
-    const out=o.slice(0,1+OUTFIELD-xi.length);
-    if(ctx){ const line=mgBigGame(ctx)?AI_REST_BIG:AI_REST, tired=p=>condOf(p)<line;
+    const form=club?cwFormFor(club):null, Q=form&&xi.length?cwSpots(form):null, pins=Q?cwPins(club,form):null;
+    let out=Q&&cwLine(o,Q,{pins}); if(!out) return xi.concat(o.slice(0,1+OUTFIELD-xi.length));   // (no shape to go by, or too few men for one)
+    if(ctx){ const line=mgBigGame(ctx)?AI_REST_BIG:AI_REST, tired=p=>condOf(p)<line, sum=X=>X.reduce((a,p)=>a+p.ovr,0);
       if(xi[0]&&tired(xi[0])){ const k=g.find(p=>p!==xi[0]&&!tired(p)&&p.ovr>=xi[0].ovr-AI_ROT_GAP); if(k) xi[0]=k; }
-      let rot=0; for(const p of out.filter(tired).sort((a,b)=>condOf(a)-condOf(b))){ if(rot>=AI_ROT) break;
-        const k=o.find(q=>!out.includes(q)&&!tired(q)&&q.ovr>=p.ovr-AI_ROT_GAP); if(!k) continue; out[out.indexOf(p)]=k; rot++; } }
+      let rot=0; const fresh=o.filter(p=>!tired(p)); for(const p of out.filter(tired).sort((a,b)=>condOf(a)-condOf(b))){ if(rot>=AI_ROT) break;
+        const keep=out.filter(q=>q!==p), k=cwLine(keep.concat(fresh.filter(q=>!out.includes(q))),Q,{pins,must:new Set(keep)}); if(!k||!cwInPlace(k,Q)||sum(k)<sum(out)-AI_ROT_GAP) continue; out=k; rot++; } }
     let n=d?mgYoungStarts(d,club,ctx)-out.filter(young).length:0;
     if(n>0){ const add=o.filter(p=>!out.includes(p)&&young(p)).sort((a,b)=>b.ovr-a.ovr), keep=new Set(out.filter(young));
       if(ctx.kind==='cup') add.push(...o.filter(p=>!out.includes(p)&&!young(p)));   // (a cup side short of youngsters: the reserves)
-      for(const k of add){ if(n<=0) break; const sw=out.filter(p=>!keep.has(p)).sort(by).pop(); if(!sw) break; out[out.indexOf(sw)]=k; keep.add(k); n--; } }
+      for(const k of add){ if(n<=0) break; const must=new Set(keep).add(k), x=cwLine(out.concat(k),Q,{must}); if(!x||!cwInPlace(x,Q)||[...must].some(p=>!x.includes(p))) continue; out=x; keep.add(k); n--; } }
     return xi.concat(out); }
   // a computer club's league is settled when nothing it does can change where it finishes: promotion sure (in the
   // Premier Division, a Continental Champions Cup place: the top four -- v196, the top six before), or the places above
@@ -23359,18 +23393,17 @@
   function mgSimStr(d,id,xi){ if(id!==d.clubId&&xi) return xi.length?xi.reduce((a,p)=>a+condOvr(p),0)/xi.length:40;
     return mgStrength(d,id); }
   const mgXiStr=(d,id,xi)=>id===d.clubId?mgStrength(d,id):mgSimStr(d,id,xi);   // (on the day, without the physio)
-  // A CLUB'S RATING, as shown (v152): its best keeper and eight others, fit to play, their ratings as they are -- not as
+  // A CLUB'S RATING, as shown (v152): the nine it would pick (its best keeper and eight others), fit to play, their ratings as they are -- not as
   // fresh as they are today (that's its strength on the day, mgStrength) -- so it's the same on every screen all week.
   // The fixtures had its strength on the day: 50 on Monday, 51 by Saturday
-  function clubRating(d,id,shown){ let L=mgPlayersOf(d,id).filter(p=>!p.inj); const by=(a,b)=>b.ovr-a.ovr;
-    L=id===d.clubId?mgStarters(d):L.filter(p=>p.role==='GK').sort(by).slice(0,1).concat(L.filter(p=>p.role!=='GK').sort(by).slice(0,OUTFIELD));
+  function clubRating(d,id,shown){ const L=id===d.clubId?mgStarters(d):mgNineOf(d.world.clubs[id],mgPlayersOf(d,id).filter(p=>!p.inj));   // (v385: the nine it would pick, BY POSITION)
     return L.length?Math.round(L.reduce((a,p)=>a+(shown?ovrShownOf(p):p.ovr),0)/L.length):(shown?ovrShown(40):40); }   // (shown: v195 -- what its men's cards show, averaged)
   function mgStrength(d,id){
     if(id===d.clubId){ const lu=ensureLineup(d), R=d.roster, A=careerSlots(d.formation,'atk'), D=careerSlots(d.formDef,'def');
       let s=R[lu.gk]?condOvr(R[lu.gk],ovrAt(R[lu.gk],'GK'))+morOvr(R[lu.gk],d.tm)+planOvr(d,R[lu.gk]):30;   // (v155: and the side's mood)
       lu.atk.forEach((ri,i)=>{ const p=R[ri], j=lu.def.indexOf(ri); s+=p?condOvr(p,0.5*(ovrAt(p,A[i]&&A[i].role,spotFit(A[i]))+ovrAt(p,D[j]&&D[j].role,spotFit(D[j]))))+morOvr(p,d.tm)+planOvr(d,p):30; });   // (v367: and the week's match plan)
       return s/(1+OUTFIELD); }
-    const xi=mgPickEight(mgPlayersOf(d,id)); return xi.length?xi.reduce((a,p)=>a+condOvr(p),0)/xi.length:40; }
+    const xi=mgPickEight(mgPlayersOf(d,id),null,null,d.world.clubs[id]); return xi.length?xi.reduce((a,p)=>a+condOvr(p),0)/xi.length:40; }
   function mgPois(l){ let L=Math.exp(-l),k=0,p=1; do{ k++; p*=Math.random(); }while(p>L); return Math.min(8,k-1); }
   function mgSimScore(sh,sa){ const x=(sh-sa)*0.056; return [mgPois(Math.max(0.25,1.54+x)), mgPois(Math.max(0.25,1.30-x))]; }   // (home side +0.12)
   // THE HOME CROWD BOOST (v281, from the Stadium and Sponsors sheet): a loyal crowd lifts the men at home -- a small boost
@@ -23731,7 +23764,7 @@
   function mgLoanWhy(d,p,c,xi){ if(!mgWindowOpen(d)) return 'The transfer window is shut.'; if(!lvOf(d,'market')) return 'You’re not on the transfer market yet.'; if(c&&ntLeft(d,c.id,p.id)) return ntMsg(d,c,p);   // (v361: NO TALKS)
     if(!c||c.id===d.clubId) return 'He isn’t at another club.'; if(p.loan) return p.loan.from===d.clubId?'He’s yours: on loan at '+c.name+'.':'He’s on loan there himself.';
     if(d.roster.length>=MG_MAX) return 'Your squad is full ('+MG_MAX+' players).'; if(c.players.length<=MG_MIN+1) return c.name+' are short of players.';
-    if((xi||mgEight(c.players)).includes(p)) return c.name+' won’t lend you one of their regulars.';
+    if((xi||mgRegulars(c)).includes(p)) return c.name+' won’t lend you one of their regulars.';
     if(p.role==='GK'&&c.players.filter(x=>x.role==='GK').length<=2) return c.name+' won’t lend a keeper.';
     return mgWontCome(d,p)||null; }
   function mgLoanIn(d,pid,share){ const f=mgFind(d,pid); if(!f||!f.club||f.mine) return 'He has gone.'; const c=f.club, p=f.p, why=mgLoanWhy(d,p,c); if(why) return why;
@@ -23763,7 +23796,7 @@
       const p=fr.length?mgPick(fr):null, cl=p?mgAiClubs(d).filter(c=>Math.abs(c.tier-mgLevelTier(p.ovr))<=1&&c.players.length<MG_MAX&&!c.euro):[];
       if(p&&cl.length) out.push({k:'loanout', pid:p.id, cid:mgPick(cl).id}); }
     if(Math.random()<k&&d.roster.length<MG_MAX){ const worst={}; for(const p of d.roster) worst[p.role]=Math.min(worst[p.role]??99,p.ovr); const C=[];
-      for(const c of mgAiClubs(d)){ if(Math.abs(c.tier-d.tier)>1||c.euro) continue; const e8=mgEight(c.players);
+      for(const c of mgAiClubs(d)){ if(Math.abs(c.tier-d.tier)>1||c.euro) continue; const e8=mgRegulars(c);
         for(const p of c.players) if(p.ovr>=(worst[p.role]??0)+2&&!mgLoanWhy(d,p,c,e8)) C.push([p,c]); }
       if(C.length){ const [p,c]=mgPick(C); out.push({k:'loanin', pid:p.id, cid:c.id, share:mgLoanShare(d,p,c)}); } }
     return out; }
@@ -23795,7 +23828,7 @@
   function bbBig(d,c){ if(c.tier>d.tier) return true; if(c.tier!==4||d.tier!==4||!d.lg||!d.lg[4]) return false; return mgTable(d,4).findIndex(r=>r.id===c.id)<5; }
   function wkBuyback(d){ if(!mgWindowOpen(d)||!lvOf(d,'market')||d.roster.length>=MG_MAX||Math.random()>bizP(d,0.2,0.06)) return null;
     const worst={}; for(const p of d.roster) worst[p.role]=Math.min(worst[p.role]??99,p.ovr); const C=[];
-    for(const c of mgAiClubs(d)){ if(!bbBig(d,c)||c.players.length<=MG_MIN+1) continue; const e8=mgEight(c.players), lvl=MG_LEVEL[c.tier];
+    for(const c of mgAiClubs(d)){ if(!bbBig(d,c)||c.players.length<=MG_MIN+1) continue; const e8=mgRegulars(c), lvl=MG_LEVEL[c.tier];
       for(const p of c.players){ if((p.age||25)>21||e8.includes(p)||p.loan||p.ovr<(worst[p.role]??0)-2||(p.pot||p.ovr)<p.ovr+5||mgWontCome(d,p)) continue;
         const raw=p.ovr<=lvl-3; if(!raw&&(p.fm??FORM_BASE)>=6.2) continue;
         if(p.role==='GK'&&c.players.filter(x=>x.role==='GK').length<=2) continue;
@@ -24932,11 +24965,15 @@
   const MG_SUB_WANT={DEF:{CB:3,FB:2}, MID:{CM:1.5,DM:0.75,AM:0.75,WM:1}, ATT:{STK:2.2,WNG:1.8}};   // (v127: the middle three two to one to one)
   function mgNeedSub(L,role){ const W=MG_SUB_WANT[role]; if(!W) return role; const n={}; for(const p of L) if(p.role===role){ const s=natPos(p); n[s]=(n[s]||0)+1; }
     return Object.keys(W).sort((a,b)=>(W[b]-(n[b]||0))-(W[a]-(n[a]||0)))[0]; }
+  // (v385) a spot of a computer club's shape with nobody left who plays there: [the line, the position] of a man for it
+  const CW_SUB={CB:['DEF','CB'],FB:['DEF','FB'],DM:['MID','DM'],CM:['MID','CM'],AM:['MID','AM'],WM:['MID','WM'],W:['ATT','WNG'],ST:['ATT','STK']};
+  function cwGap(c){ const Q=cwSpots(cwFormFor(c)), L=mgRegulars(c).filter(p=>p.role!=='GK'); for(let i=0;i<Q.length;i++) if(!L[i]||CW_OUT[cwFit(L[i],Q[i])]) return CW_SUB[String(Q[i].fit).split('/')[0]]||null; return null; }
   // a computer club made up to fifteen men (two of them keepers): free agents at its level, else a youngster of its own --
   // in the position it's shortest of (v118)
   function mgRefill(d,c){ const lvl=MG_LEVEL[c.tier];
     while(c.players.length<MG_SQUAD||c.players.filter(p=>p.role==='GK').length<2){
-      const role=c.players.filter(p=>p.role==='GK').length<2?'GK':mgNeedRole(c.players), sub=mgNeedSub(c.players,role);
+      let role=c.players.filter(p=>p.role==='GK').length<2?'GK':mgNeedRole(c.players), sub=mgNeedSub(c.players,role);
+      if(role!=='GK'){ const g=cwGap(c); if(g){ role=g[0]; sub=g[1]; } }   // (v385: a spot of its shape's nobody plays in, first)
       const fa=d.world.free.filter(p=>p.role===role&&(role==='GK'||natPos(p)===sub)&&Math.abs(mgLevelTier(p.ovr)-c.tier)<=1&&p.ovr>=lvl-10).sort((a,b)=>b.ovr-a.ovr)[0];
       let p=fa; if(fa) d.world.free.splice(d.world.free.indexOf(fa),1); else { const age=17+Math.floor(Math.random()*5); p=mgNewPlayer(d,role,mgAgeOvr(lvl-1+mgGauss()*3.2,age),age,{sub}); }   // (a youngster with the league's prime in him, give or take: as the world began)
       p.until=d.season+1+Math.floor(Math.random()*3); p.wage=mgRound(mgWage(p.ovr)); p.num=0; mgNumber(c.players,p); c.players.push(p); } }
@@ -25029,7 +25066,7 @@
     if(mk&&mk.n>=2) eye=1;
     return p.ovr+Math.max(0,(p.pot||p.ovr)-p.ovr)*eye; }
   function mgAsk(d,p,club){ if(!club) return 0; const c=mgClubEye(club);
-    let a=mgWorth(p,mgPotSeen(c,p))*c.gr*(mgEight(c.players).includes(p)?1.35:1.05)*(mgLeft(d,p)<=1?0.8:1);
+    let a=mgWorth(p,mgPotSeen(c,p))*c.gr*(mgRegulars(c).includes(p)?1.35:1.05)*(mgLeft(d,p)<=1?0.8:1);
     if(p.mk&&p.mk.n>=2) a=Math.max(a,p.mk.hi*1.08);
     return mgRound(Math.min(valCap(p)*1.25,a*(isDeadline(d)?DD_ASK:1))*(CAP_PREM[capTag(d,p,club)]||1)*(p.wrd===(d.season||1)?1.1:1)); }   // (v360: a club's captain a fifth more, its vice a tenth -- THE ARMBAND AT OTHER CLUBS)   // (DEADLINE DAY: they'd sooner have the money; v149: never more than a quarter over the most a man of his position fetches)
   // a bid for him over his club's price, heard (yours or another club's): see mgAsk
@@ -25530,7 +25567,7 @@
   const yReady=(d,p,b)=>{ const B=p.role==='GK'?(d.roster.filter(q=>q.role==='GK').map(q=>q.ovr).sort((x,y)=>y-x)[1]||yBench(d)-2):b??yBench(d); return clamp(Math.round(66+(p.ovr-B)*3.6+(p.xp||0)),3,99); };
   const yXp=(p,v)=>{ p.xp=Math.round(clamp((p.xp||0)+v,0,AC_XP)*10)/10; };
   // the clubs that would take him: the share of their games he'd play, by how far he is off their side; one of them bigger than the rest
-  function yLoans(d,p){ const S=mgAiClubs(d).filter(c=>c.tier<=Math.min(4,d.tier+1)&&c.players.length).map(c=>{ const X=mgEight(c.players), l=X.reduce((a,q)=>a+q.ovr,0)/Math.max(1,X.length), h=(cwHash(d.season*31+p.id,c.id+'')%100)/100; return {cid:c.id,min:Math.round(clamp(1-Math.max(0,l-p.ovr)*0.037+(h-0.5)*0.35,0.12,1)*100)/100,lv:l,h}; });
+  function yLoans(d,p){ const S=mgAiClubs(d).filter(c=>c.tier<=Math.min(4,d.tier+1)&&c.players.length).map(c=>{ const X=mgRegulars(c), l=X.reduce((a,q)=>a+q.ovr,0)/Math.max(1,X.length), h=(cwHash(d.season*31+p.id,c.id+'')%100)/100; return {cid:c.id,min:Math.round(clamp(1-Math.max(0,l-p.ovr)*0.037+(h-0.5)*0.35,0.12,1)*100)/100,lv:l,h}; });
     const A=S.slice().sort((a,b)=>b.min-a.min), a=A[Math.floor(A.length*0.06)]||A[0], b=A[Math.floor(A.length*0.3)], T=S.filter(x=>x!==a&&x!==b).sort((x,y)=>y.lv-x.lv), c=T[Math.floor(T.length*0.12)]; return [a,b,c].filter(Boolean).map(x=>({cid:x.cid,min:x.min})); }
   const yLoanMood=min=>min>=0.6?1:min>=0.35?0:-1;
   function ySet(d,p,k,v){ if(k==='fo') p.fo=p.fo===v?null:v; else if(k==='ment'){ const q=d.roster.find(x=>x.id===v); if(p.ment&&p.ment.by===v||!q) delete p.ment; else p.ment={by:v,until:1e9,f:yMentF(p,q)}; }
@@ -25670,12 +25707,12 @@
   const AI_DEAL_SHARE=[0.6,0.65], AI_SETTLE=0.86;
   function mgAiTrades(d,k){ const clubs=mgAiClubs(d), F=d.world.free;
     const n=Math.round((5+Math.floor(Math.random()*5))*(k??1));
-    for(let k=0;k<n;k++){ const b=mgPick(clubs), xi=mgEight(b.players); if(!xi.length) continue;
-      const weak=xi.reduce((a,p)=>p.ovr<a.ovr?p:a,xi[0]); let best=null, bestClub=null, bestFee=0;
+    for(let k=0;k<n;k++){ const b=mgPick(clubs), weak=cwWeak(b); if(!weak) continue;   // (v385: the spot it's weakest in)
+      let best=null, bestClub=null, bestFee=0;
       for(let s=0;s<40;s++){ const src=Math.random()<0.25?null:mgPick(clubs); if(src===b) continue;
         const L=src?src.players:F; if(!L.length) continue; const p=mgPick(L);
-        if(p.loan||p.role!==weak.role||p.ovr<weak.ovr+2||['out','far'].includes(posFit(fitPos(p),(POS_MAIN[fitPos(weak)]||[])[0]))) continue;   // (a man on loan isn't for sale; v118: one who can play where the man he's after does)
-        if(src&&(src.tier>b.tier+1||(src.tier>b.tier&&mgEight(src.players).includes(p)))) continue;   // a bigger club's regulars stay
+        if(p.loan||(weak.q?p.role==='GK'||CW_OUT[cwFit(p,weak.q)]||cwWorth(p,weak.q,true)<weak.v+2:p.role!=='GK'||p.ovr<weak.v+2)) continue;   // (a man on loan isn't for sale; v118, v385: one who plays in that spot, and better)
+        if(src&&(src.tier>b.tier+1||(src.tier>b.tier&&mgRegulars(src).includes(p)))) continue;   // a bigger club's regulars stay
         if(!src&&mgLevelTier(p.ovr)>b.tier+1) continue;
         if(src&&(src.players.length<=MG_MIN||(p.role==='GK'&&src.players.filter(x=>x.role==='GK').length<=2))) continue;
         const ask=src?mgAsk(d,p,src):0, most=b.budget*(b.tier===4?AI_DEAL_SHARE[1]:AI_DEAL_SHARE[0]);   // (v170: what the club spends on one man at most)
@@ -26684,14 +26721,10 @@
     const used=new Set(), best=f=>{ let b=null; for(const p of ps) if(!used.has(p)&&f(p)&&(!b||condOvr(p)>condOvr(b))) b=p; if(b) used.add(b); return b; };
     const gk=best(p=>p.role==='GK')||best(()=>true);
     // each spot to whoever's best in it on the day (his rating there, as fresh as he is, a little extra in his own
-    // position): the best pairings first
-    const spots=careerSlots(form,'atk'), line=new Array(spots.length).fill(null), V=[];
-    const set=cwClubSet(club.name), want=set&&set.form===form&&!(d&&club.id===d.clubId)?set.spots:null;   // (v202: a star in the spot his club gives him on the sheet)
-    if(want) for(const p of ps){ const k=p.star?want[p.star]:null; if(Number.isInteger(k)&&k>=0&&k<spots.length&&!line[k]&&!used.has(p)&&p.role!=='GK'&&!p.inj){ line[k]=p; used.add(p); } }
-    for(const p of ps) if(!used.has(p)&&p.role!=='GK') spots.forEach((sl,si)=>V.push({p,si,v:condOvr(p,ovrAt(p,sl.role,spotFit(sl)))+(posFit(fitPos(p),spotFit(sl))==='main'?1:0)}));
-    V.sort((a,b)=>b.v-a.v);
-    for(const c of V){ if(line[c.si]||used.has(c.p)) continue; line[c.si]=c.p; used.add(c.p); }
-    for(let si=0;si<line.length;si++) if(!line[si]) line[si]=best(()=>true);  // (short of outfielders: anyone)
+    // position)
+    // (v385: the best of them all together -- cwLine -- not the best pairings first, which left the last men what was over;
+    // v202: a star in the spot his club gives him on the sheet)
+    const line=cwLine(ps.filter(p=>!used.has(p)&&p.role!=='GK'),cwSpots(form),{pins:d&&club.id===d.clubId?null:cwPins(club,form)})||[null];
     if(!gk||line.some(p=>!p)) return ps.slice(0,1+OUTFIELD).map(ent).concat(subs);   // (a squad too small to fill it)
     return [gk,...line].map(ent).concat(subs);
   }

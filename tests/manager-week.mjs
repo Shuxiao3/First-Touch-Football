@@ -104,21 +104,41 @@ ok(/NEXT DAY/.test(m4[0]) && /WEDNESDAY/i.test(m4[1]) && /CHAMPIONS CUP/i.test(m
 // --- the computer clubs' nine (everyone fresh, chance taken out: no youngster drawn for an ordinary league game) ---
 r = await K(`(()=>{ const d=CAREER.data, rnd=Math.random; Math.random=()=>0.99; mgFreshen(d); for(const c of mgAiClubs(d)) for(const p of c.players) delete p.inj;   // (everyone fit too)
   const pl=d.div[4].map(id=>d.world.clubs[id]).filter(c=>c&&c.id!==d.clubId), c=pl[0];
-  const diff=(k,ctx)=>{ const base=mgPickEight(k.players), x=mgPickEight(k.players,ctx,d,k); return { n:x.filter(p=>!base.includes(p)).length, base, x }; };
+  const diff=(k,ctx)=>{ const base=mgPickEight(k.players,null,null,k), x=mgPickEight(k.players,ctx,d,k);   // (v385: for its shape's spots)
+    return { n:x.filter(p=>!base.includes(p)).length, base, x }; };
   // the tired: his best nine at 80% -- some rest for fresh men not much worse, three at most; in a big game (78%) they play
-  const b8=mgPickEight(c.players); for(const p of b8) p.cond=0.8;
+  const b8=mgPickEight(c.players,null,null,c); for(const p of b8) p.cond=0.8;
   const lg=diff(c,{kind:'league'}), big=diff(c,{kind:'cup',key:'cl',r:2});
   const tired={ league:lg.n, big:big.n, fresh:lg.x.filter(p=>!lg.base.includes(p)).every(p=>condOf(p)>=AI_REST) };
   for(const p of b8) delete p.cond;
   // a lesser cup: the Premier Division's clubs in the Coco Cup put out four youngsters or reserves among their seven
   const coco=pl.map(k=>{ const r=diff(k,{kind:'cup',key:'coco',r:0}); return r.n+r.base.filter(p=>p.role!=='GK'&&(p.age||25)<=AI_YOUNG).length; });
   const sum=(L,ctx)=>L.reduce((a,k)=>a+diff(k,ctx).n,0), l1=d.div[2].map(id=>d.world.clubs[id]).filter(Boolean);
-  const out={ tired, coco, l1chg:sum(l1,{kind:'cup',key:'coco',r:0}), final:sum(pl,{kind:'cup',key:'coco',r:5}), cl:sum(pl,{kind:'cup',key:'cl',r:0}), league:sum(pl,{kind:'league'}) };
+  const out={ tired, coco, l1chg:sum(l1,{kind:'cup',key:'coco',r:0}), final:sum(pl,{kind:'cup',key:'coco',r:5}), cl:sum(pl,{kind:'cup',key:'cl',r:0}), league:sum(pl,{kind:'league'}), lgMax:Math.max(...pl.map(k=>diff(k,{kind:'league'}).n)) };
   Math.random=rnd; return out; })()`);
 info('their nine: ' + JSON.stringify(r));
-ok(r.tired.league >= 1 && r.tired.league <= 4 && r.tired.fresh && r.tired.big === 0, 'his best nine at 80% for a league game: ' + r.tired.league + ' rested for fresh men (three outfielders at most, and the keeper if there\'s another); in a big game they play');
-ok(r.coco.every(n => n >= 4) && r.l1chg === 0 && r.final === 0 && r.cl === 0 && r.league === 0,
-  'the Premier Division in the Coco Cup: four of the seven youngsters or reserves (' + r.coco.join(',') + '); Division 1 in it, the final, the Continental Champions Cup, an ordinary league game when fresh: the best');
+ok(r.tired.league >= 1 && r.tired.league <= 4 && r.tired.fresh && r.tired.big <= Math.min(2, r.tired.league), 'his best nine at 80% for a league game: ' + r.tired.league + ' rested for fresh men (three outfielders at most, and the keeper if there\'s another); in a big game they play, but for one or two with a man as good behind them (' + r.tired.big + ')');
+ok(r.coco.every(n => n >= 3) && r.coco.filter(n => n >= 4).length >= r.coco.length - 2 && r.l1chg === 0 && r.final === 0 && r.cl === 0 && r.league <= 8 && r.lgMax <= 1,
+  'the Premier Division in the Coco Cup: four of the seven youngsters or reserves (' + r.coco.join(',') + '; three where nobody else can play a spot, v385); Division 1 in it, the final, the Continental Champions Cup: the best; an ordinary league game when fresh, the best but for a youngster here and there (' + r.league + ' of ' + r.coco.length + ' clubs: one in four, by the game\'s toss, v384)');
+
+// (v385) BY POSITION: every computer club's nine for a league game, a big one and a cup below its level, and at 80% fit --
+// each man in a spot he plays (his own position, the wide swap or a second one), the nine in the spots they're picked for
+r = await K(`(()=>{ const d=CAREER.data, rnd=Math.random; mgFreshen(d); for(const c of mgAiClubs(d)) for(const p of c.players) delete p.inj;
+  const F={main:0,wide:0,second:0,out:0,far:0}; let men=0, moved=0, clubs=0, gk=0; const all=Object.values(d.world.clubs).filter(c=>c.id!==d.clubId&&(c.players||[]).length);
+  const look=(c,ctx)=>{ const xi=mgPickEight(c.players,ctx,ctx?d:null,c), form=cwFormFor(c), S=careerSlots(form,'atk'), sq=careerSquad(c,form,xi); gk+=xi[0].role==='GK'&&sq[0].lookKey===xi[0].id?1:0; clubs++;
+    xi.slice(1).forEach((p,i)=>{ men++; F[posFit(fitPos(p),spotFit(S[i]))]++; }); sq.slice(1,9).forEach((e,i)=>{ const p=xi.find(q=>q.id===e.lookKey); if(!p||['out','far'].includes(posFit(fitPos(p),spotFit(S[i])))) moved++; }); };
+  for(const c of all){ look(c,null); look(c,{kind:'league'}); look(c,{kind:'cup',key:'cl',r:2}); if(c.tier===4) look(c,{kind:'cup',key:'coco',r:0}); }
+  for(const c of all) for(const p of mgPickEight(c.players,null,null,c)) p.cond=0.8; for(const c of all) look(c,{kind:'league'}); mgFreshen(d);
+  // the star left out for a man who plays there: a squad with nine centre-backs and one of each other man its shape needs
+  const c=all.find(k=>!k.euro), was=c.players, f=cwFormFor(c), need=POS_OF[f], SUB={CB:['DEF','CB'],FB:['DEF','FB'],DM:['MID','DM'],CM:['MID','CM'],AM:['MID','AM'],WM:['MID','WM'],W:['ATT','WNG'],ST:['ATT','STK']};
+  const mk=(k,o)=>mgNewPlayer(d,SUB[k][0],o,25,{sub:SUB[k][1]}); c.players=[mgNewPlayer(d,'GK',60,25),...need.map(k=>mk(k,55)),...Array.from({length:6},()=>mk('CB',80))];
+  const x=mgPickEight(c.players,null,null,c), stop=x.slice(1).filter((p,i)=>['out','far'].includes(posFit(fitPos(p),spotFit(careerSlots(f,'atk')[i])))).length, big=x.filter(p=>p.ovr>=78).length, cbs=need.filter(k=>k==='CB').length;
+  // nobody left who plays up front: somebody else goes there, and it's still nine
+  c.players=c.players.filter(p=>natPos(p)!=='STK'&&natPos(p)!=='WNG'); const y=mgPickEight(c.players,null,null,c).length, gap=cwGap(c); c.players=was;
+  Math.random=rnd; return { F, men, moved, clubs, gk, stop, big, cbs, y, gap }; })()`);
+info('by position: ' + JSON.stringify(r));
+ok(r.F.out + r.F.far <= r.men * 0.004 && r.moved <= r.men * 0.004 && r.gk === r.clubs, 'the computer clubs pick by position: ' + r.men + ' picks at ' + r.clubs + ' games, ' + (r.F.out + r.F.far) + ' out of position (' + r.F.main + ' in their own, ' + r.F.wide + ' in the other wide spot, ' + r.F.second + ' in a second)');
+ok(r.stop === 0 && r.big <= r.cbs + 2 && r.y === 9 && r.gap, 'better men who don\'t play there stay out of it (' + r.big + ' of the nine 80-rated centre-backs in); with no forward left the rest shuffle up, still nine, and the next man they sign is for the spot nobody plays in (' + (r.gap || []).join(' ') + ')');
 
 // a settled league: a club safe and out of the top six with three games left; and promotion sure
 r = await K(`(()=>{ const d=CAREER.data, t=2, L=d.lg[t], ids=L.ids.slice();

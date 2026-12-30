@@ -687,6 +687,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **OTHER CLUBS PICK BY POSITION (v385).** A computer club used to put out its eight best men wherever there was a hole, so
+  nine clubs in ten had somebody out of place. Now each picks the best side for its shape, every man where he can play, and
+  they're a little better for it. They rest tired men and try youngsters the same way, and buy for the spot they're
+  weakest in.
 - **SCOUTING AND THE ACADEMY, MADE NEW (v384).** Both have the layout of the other pages now, and a lot more to do.
   - **Scouting: Scouts.** Your scouts are men with a rating, a character, an eye for one part of a side and ground they know
     better with every trip. Send one out: where, what position, ready now or young or cheap, and for how many weeks. Or have
@@ -5446,6 +5450,13 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v385: the computer's nine by position.** `cwSpots(form)` is a shape's eight spots, `cwFit` how a man fits one, `cwWorth` what
+  he's worth there; `cwLine(M, Q, {must, pins, any, raw})` finds the best eight men for the eight spots together (every set of
+  spots tried once, by bits), nobody out of place unless nobody else can play there. `mgPickEight(L, ctx, d, club)` picks for
+  the club's shape and gives the men in its spots' order; without a club, still the eight best. `mgNineOf` is a club's nine on
+  paper and `mgRegulars(c)` the same kept: ratings, loans, asking prices and `mgAiTrades` go by it. `cwWeak(c)` is its weakest
+  spot, `cwGap(c)` one nobody plays in, which `mgRefill` fills first. `mgEight` is only your own squad's now.
+  - Tests: manager-week picks for every club; manager-board, -deadline and -events go by mgRegulars.
 - **v384: Scouting and the Academy.** `d.sc` = {men, cand, finds, log, nx}, `d.ac` = {int, lg, aim, dn}, a lad's plan in `p.fo`,
   `p.ment`, `p.yw`, `p.yl`, `p.xp`, `p.mor`, and `d.grads`, `d.ast`; each part's note says what its fields are. `m384` brings an
   old save over: a scout for each level its building has, its graduates from the men who came up.
