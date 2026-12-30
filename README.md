@@ -687,6 +687,23 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SIX FIVE-STAR MOVES, AND A STEP-OVER THAT HIDES THE BALL (v389).** A five-star man had one move of his own on the grass, the
+  triple elastico; the rest were sprint versions or came off a ball pop. Now there are six more.
+  - **Double roulette:** a circle, twice round. Past one man on one side and the next on the other.
+  - **Hocus pocus:** a stroke ahead with a loop in it. The ball goes round behind his standing leg, and he goes out the side the
+    loop isn't.
+  - **Rabona fake:** SHOOT held, and a stroke back on SKILL. He shapes to shoot, wraps his leg round behind the other and
+    pushes it the other way.
+  - **Tornado:** a tap to pop it up, then a circle. He spins in the air and hits it on over his man. Start the circle while the
+    ball's up; it doesn't matter if it lands before you've finished.
+  - **Seal dribble:** a tap to pop it up, then hold SKILL. He runs with it bouncing on his head, the way you push the stick,
+    till you let go or 2.6 seconds are up. Nobody can tackle him for it there, but a man who gets his body into him knocks it off.
+  - **Back-heel nutmeg:** a stroke back, straight at a man close behind him.
+  - Below five stars the same drawings are what they were: the roulette, the fake shot, the drag-back. The computer's five-star
+    men do all six.
+  - **The step-over** hides the ball under him now, and he leaves the way your second stroke points, as it looks on the screen.
+    A five-star man goes one way himself while the ball goes the other, out of sight behind him. The sprint one does the same.
+  - **The sprint McGeady spin** ends with the ball knocked on ahead, and he runs on to it.
 - **A SHOT HELD TOO LONG STOPS HIM, AND THREE MOVES' STARS (v388).** Hold SHOOT past a full charge and he slows, and about a second
   and a half after you pressed it he's stood still on one leg, the ball at his feet. The shot's still there when you let go.
   A swipe shot charges the same way now, from when your thumb sets off: a quick flick is a soft shot, and for full power you
@@ -2866,7 +2883,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Heel flick** (a loop with a straight line out of it, 5 stars): he checks and rolls it to his heel, then backheels
     it past the man in front on the side the line goes while he goes round him on the other, and picks it up beyond.
 
-  There's no step-over, body feint or nutmeg.
+  (The step-over, nutmegs and the rest came in v387 and v389.)
 
   **Holding SKILL** without drawing, the ball at his feet (on a computer, the left mouse button held down and kept
   still). After 0.12 s it's a hold; a finger that moves more than 12 px first draws a move instead.
@@ -3847,10 +3864,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     most often (knocked on diagonally, away from him), a rainbow flick with nobody behind his man to pick it up, and
     a roulette only with the man right on him and when he's a good deal the better (by 2.5 or more). (v387) And the new
     ones his stars allow: a step-over, a fake shot within range of your goal, a chop most out wide, a nutmeg close up, a
-    McGeady spin, a heel to heel with nobody behind his man, a triple elastico; at a sprint, their sprint versions.
+    McGeady spin, a heel to heel with nobody behind his man, a triple elastico; at a sprint, their sprint versions. (v389)
+    A five-star man hocus pocus, the tornado, a rabona fake (most within range of your goal), a seal dribble with nobody
+    behind his man, and the double roulette when a roulette would do.
   - **The sombrero is for a man behind him.** A five-star man on the ball in their half, his back to one of ours 1 to
     3 m behind him and nobody else of ours within about 6 m of that man, now and then flicks it over them both: he
-    looks four times a second, and takes it up to one look in six, the keener he is (see **How keen**). With four
+    looks four times a second, and takes it up to one look in six, the keener he is (see **How keen**). (v389) Close to him,
+    half the time it's the back-heel nutmeg instead. With four
     stars, or with the man in front of him, never.
   - **A move sells the man in front of him,** yours as well as the computer's. Anyone of theirs within 5.5 m and not
     behind him may be wrong-footed: he goes at where the ball was and can't win it, till the move's over and 0.15 to
@@ -5477,6 +5497,19 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v389: the six, and the step-over.** `readSkill` gives `circle` a `twice` (RS_TWICE of turning), and a new kind, `loop`
+  (`readLoop`: a stroke that crosses itself and goes on past both ways; looked for before the S). `skillFor` turns them into
+  dspin, hocus and tornado; bhnut is a stroke back with `skillManAt` finding a man there; rabona comes from `fakeShot`, a stroke
+  back with SHOOT held. `skillG.up` (`ballUpNow` as the thumb goes down) says it was begun with the ball up, so the tornado and
+  the seal dribble count though it's landed: he pops it up again himself.
+  - SKILL_PATH has more in it: `under` (from when to when the ball's kept behind his feet on the screen, by its y, so the draw
+    order and the replays need nothing new), `roll` (the ball at the foot he's facing it with, all the way round), `hop`, `air`. A move
+    with a `5` after its name is a five-star man's own (stepover5, sstep5).
+  - A step-over's way out is `sk.o`, from `skillOut`: the second stroke's direction as the pitch has it, OVER_OUT degrees off his
+    way. The view's flat, so 48 degrees on the screen is about 75 on the grass; before, he went 41 on the grass, which looks like 15.
+  - THE SEAL DRIBBLE is `sealStep`, not a table: the stick steers (the computer's by `sk.d`), SEAL_PACE of his running pace,
+    SEAL_TIRE of stamina a second, SEAL_BUMP seconds of a man on him before it's off his head, by their strengths.
+  - Tests: classic-fivestars (new); classic-moves, -drawn, -skill and -ui to thirty-four moves. The clips are recorded again.
 - **v388: SHOOT held past a full charge.** `shotHoldPace` is his pace with SHOOT held: SHOT_HOLD of it till SHOT_PLANT[0] seconds in, then
   smoothly down to none over SHOT_PLANT[1]. `skillSprinting(p,true)` goes by the sprint more than his pace, and a sprint fake shot
   starts from SHOT_HOLD undone or 0.85 of his sprint, whichever's more, so one begun as SHOOT slows him is still the sprint one.

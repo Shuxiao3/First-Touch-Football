@@ -83,7 +83,7 @@ ok(kinds(1).join() === 'knock', 'a one-star man only knocks it on');
 ok(kinds(3).every(k => ['knock', 'dragback', 'vdrag', 'croq', 'spin', 'dragturn', 'stepover', 'fake', 'chop', 'nutmeg', 'mcgeady', 'heel'].includes(k)) && kinds(3).includes('croq') && kinds(3).includes('dragturn') && kinds(3).includes('vdrag'),
   'a three-star man up to the croqueta, roulette, drag turn, chop, nutmeg, McGeady spin and heel to heel, the V drag, step-over and fake shot too (v388) (' + kinds(3).join(', ') + ')');
 ok(picks[4].elastico > 0 && !picks[4].rainbow, 'a four-star man the elastico too, not the rainbow (' + kinds(4).join(', ') + ')');
-ok(['rainbow', 'elastico'].every(k => picks[5][k] > 0) && !picks[5].sombrero, 'a five-star man has them all, the rainbow too -- and no sombrero at a man in front of him (' + kinds(5).join(', ') + ')');
+ok(['rainbow', 'elastico', 'hocus', 'rabona', 'tornado'].every(k => picks[5][k] > 0) && ['dspin', 'hocus', 'rabona', 'tornado', 'seal', 'bhnut'].every(k => !picks[4][k]) && !picks[5].sombrero, 'a five-star man has them all, the rainbow and (v389) hocus pocus, the rabona fake and the tornado too -- and no sombrero at a man in front of him (' + kinds(5).join(', ') + ')');
 
 // THE SOMBRERO, his back to a man: a winger with the ball in their half, facing away from one of ours 1.5 m behind him
 // (shielding it), looked at 400 times: five stars, four; the man in front of him instead; in his own half; another of
@@ -105,8 +105,8 @@ const somb = await page.evaluate(() => { const T = window.__T, R = T.players().f
   out.five = go(5, {}); out.four = go(4, {}); out.front = go(5, { front: true }); out.own = go(5, { own: true }); out.cover = go(5, { cover: true });
   p.stats = keep.s; p.stars = keep.st; d.stats = keep.d; T.freeze(); return out; });
 info('the computer\'s sombrero, his back to a man: ' + JSON.stringify(somb));
-ok(somb.five.n >= 20 && somb.five.kinds.join() === 'sombrero' && !somb.four.n && !somb.front.n && !somb.own.n && !somb.cover.n,
-  'a five-star man shielding it in their half, his back to a man 1.5 m behind him, flicks it over them both now and then (' + somb.five.n + ' times in 400 looks) -- with four stars never, nor with the man in front of him, in his own half, or another of ours back there');
+ok(somb.five.n >= 20 && somb.five.kinds.sort().join() === 'bhnut,sombrero' && !somb.four.n && !somb.front.n && !somb.own.n && !somb.cover.n,
+  'a five-star man shielding it in their half, his back to a man 1.5 m behind him, flicks it over them both, or (v389) back-heels it through his legs, now and then (' + somb.five.n + ' times in 400 looks) -- with four stars never, nor with the man in front of him, in his own half, or another of ours back there');
 
 // IN THE MATCH: a winger with the moves (3 stars, Dribbling 9) and the ball out on the touchline in their third, one of
 // ours 4 m in front of him (Tackle 4), nobody else near -- he takes him on with a move; a centre-back there never does

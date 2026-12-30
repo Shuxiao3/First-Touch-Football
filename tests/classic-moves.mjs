@@ -70,6 +70,8 @@ const SHAPES = `(() => {
   S.L = seg(seg([[0, 0]], 0, 0, 0, 35, 7), 0, 35, 35, 35, 7);           // (to his right, then on)
   S.Lback = seg(seg([[0, 0]], 0, 0, 35, 0, 7), 35, 0, 35, 35, 7);       // (on, then to his right: the croqueta's old L)
   S.circleCW = []; for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2.1; S.circleCW.push([25 * Math.sin(t), 25 - 25 * Math.cos(t)]); }
+  S.twiceCW = []; for(let i = 0; i <= 80; i++){ const t = i / 80 * Math.PI * 3.8; S.twiceCW.push([25 * Math.sin(t), 25 - 25 * Math.cos(t)]); }   // (v389: twice round)
+  S.loopLeft = seg([[-30, 0]], -30, 0, 0, 0); for(let i = 1; i <= 24; i++){ const t = i / 24 * Math.PI * 2; S.loopLeft.push([13 * Math.sin(t) + i / 4, -13 + 13 * Math.cos(t)]); } seg(S.loopLeft, 6, 0, 38, 0);   // (v389: a stroke ahead, a loop in it on his left)
   S.circleACW = []; for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2.1; S.circleACW.push([25 * Math.sin(t), -25 + 25 * Math.cos(t)]); }
   S.vRight = seg(seg([[25, 30]], 25, 30, -37, 0, 7), -37, 0, 25, -24, 8);   // (from his right, back behind him, out ahead on his left)
   S.vLeft = seg(seg([[25, -30]], 25, -30, -37, 0, 7), -37, 0, 25, 24, 8);
@@ -104,6 +106,7 @@ const DRAW = `((T, p, f, name) => { const a = T.proj(p.x, p.y), b = T.proj(p.x +
 await page.evaluate(`window.__SH = ${SHAPES}; window.__DRAW = ${DRAW};`);
 
 const gest = await page.evaluate(() => { const T = window.__T, p = T.controlled(), out = {}, keep = { x: p.x, y: p.y };
+  for(const q of T.players()) if(q !== p){ q.x = 40; q.y = 40; q.vx = q.vy = 0; }   // (v389: nobody by him: a stroke at a man is a nutmeg)
   p.stars = 5; p.x = T.FW / 2; p.y = T.YC; T.cam(p.x);   // (the camera on him: off to one side, the way a stroke shows on the pitch leans)
   for(const [fx, fy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
     const f = { x: fx, y: fy }, right = { x: -fy, y: fx }, key = fx > 0 ? 'E' : fx < 0 ? 'W' : fy > 0 ? 'S' : 'N';
@@ -154,16 +157,16 @@ ok(gest.standing === 'dragback' && gest.strokeGoingThatWay === 'knock' && gest.s
 // --- HIS STARS: a move above them doesn't happen -------------------------------------------------------------------
 // (the sprint croqueta and the sprint roulette drawn at a sprint; the ball pop and the juggle a tap; the sombrero off a pop)
 const gate = await page.evaluate(() => { const T = window.__T, p = T.controlled(), b = T.ball(), out = {};
-  const shape = { knock: 'lineAhead', dragback: 'lineBack', vdrag: 'vRight', croq: 'L', spin: 'circleCW', dragturn: 'turnRight', scroq: 'L', elastico: 'sRight', rainbow: 'backAhead', sombrero: 'aheadBack', sspin: 'circleCW',
+  const shape = { dspin: 'twiceCW', hocus: 'loopLeft', rabona: 'lineBack', tornado: 'circleCW', bhnut: 'lineBack', knock: 'lineAhead', dragback: 'lineBack', vdrag: 'vRight', croq: 'L', spin: 'circleCW', dragturn: 'turnRight', scroq: 'L', elastico: 'sRight', rainbow: 'backAhead', sombrero: 'aheadBack', sspin: 'circleCW',
     stepover: 'rightLeft', sstep: 'rightLeft', chop: 'chopRight', schop: 'chopRight', nutmeg: 'lineAhead', mcgeady: 'Lback', smcgeady: 'Lback', heel: 'backAhead', sheel: 'backAhead', triple: 'tripleRight', selastico: 'sRight', fake: 'lineAheadSide', sfake: 'lineAheadSide' };   // (v387)
   const foe = T.players().find(q => q.team !== p.team), foeAt = { x: foe.x, y: foe.y };
   const set = (st, kind) => { T.freeze(); p.state = 'normal'; p.stars = st; p.x = T.FW / 2; p.y = T.YC; p.facing = { x: 1, y: 0 }; p.noTouchT = 0;
-    const fast = !!T.SKILL_SPRINT[kind]; p.sprint = fast; p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0; if(kind === 'nutmeg'){ foe.x = p.x + 45; foe.y = p.y; foe.state = 'normal'; } else { foe.x = foeAt.x; foe.y = foeAt.y; }   // (v387: the nutmeg's a stroke at a man)
+    const fast = !!T.SKILL_SPRINT[kind]; p.sprint = fast; p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0; if(kind === 'nutmeg' || kind === 'bhnut'){ foe.x = p.x + (kind === 'nutmeg' ? 45 : -45); foe.y = p.y; foe.state = 'normal'; } else { foe.x = foeAt.x; foe.y = foeAt.y; }   // (v387: the nutmeg's a stroke at a man; v389: behind him, the back-heel nutmeg)
     b.ownedBy = p; b.x = p.x + 14; b.y = p.y; b.z = 0; b.vz = 0; b.vx = p.vx; b.vy = 0; b.popBy = null; b.dribbler = null; b.dribbleGrace = 0;
-    if(kind === 'sombrero' || kind === 'juggle' || kind === 'rainbow'){ b.ownedBy = null; b.dribbler = p; b.dribbleGrace = 1; b.popBy = p; b.popKind = kind === 'rainbow' ? 'bpop' : 'pop'; b.z = T.SK_KNEE; b.vz = -20; if(kind === 'rainbow') b.x = p.x - 10; } };   // (popped up, at his knee; v279: the rainbow's back-popped, behind him)
-  for(const [kind, need] of Object.entries(T.SKILL_STARS)) for(const st of [need - 1, need]){ if(st < 1 || kind === 'shield') continue;
+    if(kind === 'sombrero' || kind === 'juggle' || kind === 'rainbow' || kind === 'tornado' || kind === 'seal'){ b.ownedBy = null; b.dribbler = p; b.dribbleGrace = 1; b.popBy = p; b.popKind = kind === 'rainbow' ? 'bpop' : 'pop'; b.z = T.SK_KNEE; b.vz = -20; if(kind === 'rainbow') b.x = p.x - 10; } };   // (popped up, at his knee; v279: the rainbow's back-popped, behind him)
+  for(const [kind, need] of Object.entries(T.SKILL_STARS)) for(const st of [need - 1, need]){ if(st < 1 || kind === 'shield' || kind === 'seal') continue;   // (v389: the seal dribble's a hold, not a drawing: classic-fivestars)
     set(st, kind);
-    const did = kind === 'fake' || kind === 'sfake' ? (T.readyShot(), T.fakeShot(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, shape[kind])))) : kind === 'pop' || kind === 'juggle' ? T.skillTap() : kind === 'bpop' ? (T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'lineBack'))), T.skillTap())   // (v279: a tap as he drags it back)
+    const did = kind === 'fake' || kind === 'sfake' || kind === 'rabona' ? (T.readyShot(), T.fakeShot(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, shape[kind])))) : kind === 'pop' || kind === 'juggle' ? T.skillTap() : kind === 'bpop' ? (T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'lineBack'))), T.skillTap())   // (v279: a tap as he drags it back)
       : T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, shape[kind]))), sk = T.skill();
     out[kind + st] = { did, kind: sk && sk.kind, grade: T.grade(), side: sk && sk.s }; if(kind === 'fake') out.fakeShotOn = out.fakeShotOn || {}, out.fakeShotOn[st] = T.shotOn(); T.freeze(); }
   foe.x = foeAt.x; foe.y = foeAt.y;
@@ -178,13 +181,13 @@ const gate = await page.evaluate(() => { const T = window.__T, p = T.controlled(
   T.freeze(); p.sprint = false; p.stars = 5; return out; });
 const SH1 = await page.evaluate(() => window.__T.SKILL_STARS.shield);
 const needs = { knock: 1, dragback: 2, vdrag: 2, pop: 2, croq: 3, spin: 3, dragturn: 3, juggle: 3, scroq: 4, elastico: 4, bpop: 4, rainbow: 5, sombrero: 5, sspin: 5,
-  stepover: 2, fake: 2, chop: 3, nutmeg: 3, mcgeady: 3, heel: 3, schop: 4, sstep: 4, sfake: 4, sheel: 4, triple: 5, selastico: 5, smcgeady: 5 };   // (v387; v388: new levels for the McGeady, heel to heel and sprint fake shot)
-const ordinary = { scroq: 'croq', sspin: 'spin', sfake: 'fake', schop: 'chop', sstep: 'stepover', selastico: 'elastico', smcgeady: 'mcgeady', sheel: 'heel', triple: 'elastico', heel: 'vdrag', nutmeg: 'knock' };   // (a star short at a sprint: the ordinary one, see below)
+  stepover: 2, fake: 2, chop: 3, nutmeg: 3, mcgeady: 3, heel: 3, schop: 4, sstep: 4, sfake: 4, sheel: 4, triple: 5, selastico: 5, smcgeady: 5, dspin: 5, hocus: 5, rabona: 5, tornado: 5, bhnut: 5 };   // (v387; v388: new levels for the McGeady, heel to heel and sprint fake shot)
+const ordinary = { scroq: 'croq', sspin: 'spin', sfake: 'fake', schop: 'chop', sstep: 'stepover', selastico: 'elastico', smcgeady: 'mcgeady', sheel: 'heel', triple: 'elastico', heel: 'vdrag', nutmeg: 'knock', dspin: 'spin', hocus: 'spin', rabona: 'fake', bhnut: 'dragback' };   // (a star short at a sprint: the ordinary one, see below)
 const gateOK = Object.entries(needs).every(([k, n]) => gate[k + n].did && gate[k + n].kind === k
   && (n === 1 || (ordinary[k] ? gate[k + (n - 1)].kind === ordinary[k] : !gate[k + (n - 1)].did && /★ ONLY$/.test(gate[k + (n - 1)].grade))));
 info('not as they should be: ' + Object.entries(needs).filter(([k, n]) => !(gate[k + n].did && gate[k + n].kind === k && (n === 1 || (ordinary[k] ? gate[k + (n - 1)].kind === ordinary[k] : !gate[k + (n - 1)].did)))).map(([k, n]) => k + ' ' + JSON.stringify([gate[k + (n - 1)], gate[k + n]])).join(' ') || 'none');
 info(Object.entries(gate).map(([k, v]) => k + ':' + (v && typeof v === 'object' ? (v.did ? 'yes' : 'no (' + v.grade + ')') : v)).join(' '));
-ok(gateOK, 'every move needs its stars: the knock-on 1; the drag-back, V drag and ball pop 2; the croqueta, roulette, drag turn and juggle 3; the sprint croqueta, elastico and back pop 4; the rainbow, sombrero and sprint roulette 5 -- and (v387) the step-over and fake shot 2, the chop, nutmeg, McGeady spin and heel to heel 3, the triple elastico 5, their sprint versions one or two more (v388) (one short: "' + gate.rainbow4.grade + '", "' + gate.bpop3.grade + '")');
+ok(gateOK, 'every move needs its stars: the knock-on 1; the drag-back, V drag and ball pop 2; the croqueta, roulette, drag turn and juggle 3; the sprint croqueta, elastico and back pop 4; the rainbow, sombrero and sprint roulette 5 -- and (v387) the step-over and fake shot 2, the chop, nutmeg, McGeady spin and heel to heel 3, the triple elastico 5, their sprint versions one or two more (v388); the double roulette, hocus pocus, rabona fake, tornado and back-heel nutmeg 5 (v389), one short the roulette, fake shot and drag-back (one short: "' + gate.rainbow4.grade + '", "' + gate.bpop3.grade + '")');
 ok(gate.croqAtSprint3 === 'croq' && gate.spinAtSprint4 === 'spin', 'at a sprint, below the sprint move\'s stars, the L and the circle are the ordinary croqueta and roulette (' + gate.croqAtSprint3 + ', ' + gate.spinAtSprint4 + ')');
 ok(gate.sombGround && gate.sombGroundKind === 'chop', 'the sombrero\'s stroke with the ball on the grass is a chop (v387; nothing till then)');
 ok(gate.fakeShotOn[1] === true && gate.fakeShotOn[2] === false, 'the fake shot calls the shot off -- and under its stars the shot is still on (v387)');
@@ -344,13 +347,13 @@ const pg = await page.evaluate(() => { const T = window.__T, p = T.controlled(),
   out.sig = [T.SKILL_CLIPS.sig, T.clipSig()];
   p.x = T.FW / 2; p.y = T.YC; p.facing = { x: 1, y: 0 }; out.tapHold = T.SKILL_KINDS.filter(k => typeof T.SKILL_DRAWS[k] === 'string').map(k => k + ':' + T.SKILL_DRAWS[k]).join(' ');
   for(const k of T.SKILL_KINDS){
-    const fast = !!T.SKILL_SPRINT[k]; p.sprint = fast; p.stars = 5; if(k === 'nutmeg'){ foe.x = p.x + 45; foe.y = p.y; foe.state = 'normal'; } else { foe.x = p.x - 500; foe.y = 60; } p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0;   // (the sprint moves drawn at a sprint)
+    const fast = !!T.SKILL_SPRINT[k]; p.sprint = fast; p.stars = 5; if(k === 'nutmeg' || k === 'bhnut'){ foe.x = p.x + (k === 'nutmeg' ? 45 : -45); foe.y = p.y; foe.state = 'normal'; } else { foe.x = p.x - 500; foe.y = 60; } p.vx = fast ? T.sprintSpeedOf(p) * 0.97 : 150; p.vy = 0;   // (the sprint moves drawn at a sprint)
     const P = T.SKILL_DRAWS[k], pts = [];                                 // (a point every 2 px along it, as a finger gives)
     for(let i = 0; i < (typeof P === 'string' ? 0 : P.length); i++){ if(!i){ pts.push({ x: 500 + P[0][0] * 1.3, y: 400 + P[0][1] * 1.3 }); continue; }
       const [a, b] = [P[i - 1], P[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.3 / 2));
       for(let j = 1; j <= n; j++) pts.push({ x: 500 + (a[0] + (b[0] - a[0]) * j / n) * 1.3, y: 400 + (a[1] + (b[1] - a[1]) * j / n) * 1.3 }); }
     const B = T.ball(), was = [B.ownedBy, B.popBy, B.popKind]; if(k === 'rainbow'){ B.ownedBy = null; B.popBy = p; B.popKind = 'bpop'; }   // (v386: it's read off his back pop)
-    const wz = B.z; if(k === 'sombrero'){ B.ownedBy = null; B.popBy = p; B.popKind = 'pop'; B.x = p.x; B.y = p.y; B.z = T.SK_KNEE; }   // (v387: read with the ball up; on the grass, the chop)
+    const wz = B.z; if(k === 'sombrero' || k === 'tornado'){ B.ownedBy = null; B.popBy = p; B.popKind = 'pop'; B.x = p.x; B.y = p.y; B.z = T.SK_KNEE; }   // (v387: read with the ball up; on the grass, the chop)
     const g = pts.length && T.readSkill(pts), m = g && T.skillFor(p, g); [B.ownedBy, B.popBy, B.popKind] = was; B.z = wz;
     if(typeof P !== 'string') out.read[k] = m ? { kind: m.kind, side: m.side, sense: m.sense, d: m.d && [+m.d.x.toFixed(2), +m.d.y.toFixed(2)] } : null;
     const c = T.SKILL_CLIPS[k]; if(!c) continue; const f = c.f, n = f.length / 13, o = (n - 1) * 13, col = j => Array.from({ length: n }, (_, i) => f[i * 13 + j]);
@@ -362,13 +365,13 @@ const pg = await page.evaluate(() => { const T = window.__T, p = T.controlled(),
 info('the drawings read as: ' + Object.entries(pg.read).map(([k, m]) => k + '->' + (m ? m.kind + (m.side ? ' side ' + m.side : '') + (m.sense ? ' sense ' + m.sense : '') + (m.d ? ' (' + m.d + ')' : '') : '-')).join(' | '));
 info('the clips: ' + JSON.stringify(pg.clips));
 const R = pg.read, T_BPOP_TAP = pg.bpopTap;
-const FK = { bpop: 'dragback', fake: 'knock', sfake: 'knock' };   // (v387: the fake shot's stroke is a knock-on's, SHOOT held)
-ok(Object.keys(R).length === 25 && Object.entries(R).every(([k, m]) => m && m.kind === (FK[k] || k)) && R.stepover.side === -1 && R.chop.side === 1 && R.mcgeady.side === 1 && R.triple.side === 1 && T_BPOP_TAP && R.croq.d[1] > 0.8 && R.scroq.d[1] > 0.8 && R.spin.sense === 1 && R.sspin.sense === 1 && R.dragturn.d[1] > 0.8
-   && R.vdrag.side === -1 && R.elastico.side === -1 && R.knock.d[0] > 0 && R.knock.d[1] < 0 && R.dragback.d[0] < 0 && pg.tapHold === 'shield:hold pop:tap juggle:tap',
+const FK = { bpop: 'dragback', fake: 'knock', sfake: 'knock', rabona: 'dragback' };   // (v387: the fake shot's stroke is a knock-on's, SHOOT held; v389: the rabona's a drag-back's)
+ok(Object.keys(R).length === 30 && R.hocus.side === 1 && R.dspin.side === -1 && R.tornado.side === 1 && Object.entries(R).every(([k, m]) => m && m.kind === (FK[k] || k)) && R.stepover.side === -1 && R.chop.side === 1 && R.mcgeady.side === 1 && R.triple.side === 1 && T_BPOP_TAP && R.croq.d[1] > 0.8 && R.scroq.d[1] > 0.8 && R.spin.sense === 1 && R.sspin.sense === 1 && R.dragturn.d[1] > 0.8
+   && R.vdrag.side === -1 && R.elastico.side === -1 && R.knock.d[0] > 0 && R.knock.d[1] < 0 && R.dragback.d[0] < 0 && pg.tapHold === 'shield:hold pop:tap juggle:tap seal:tap hold',
   'every drawing on the page, drawn as a finger would, is read as its own move (the back pop\'s stroke a drag-back, with its tap) -- the way its clip does it (the croqueta to his right, the roulette clockwise, the drag turn out to his right, the V drag and the elastico out to his left; the sprint ones at a sprint); the ball pop and the juggle a tap, the shield a hold (' + pg.tapHold + ')');
 ok(pg.sig[0] === pg.sig[1], 'the clips were recorded from these moves (' + pg.sig[0] + ' / ' + pg.sig[1] + ')' + (pg.sig[0] === pg.sig[1] ? '' : ' -- a move has changed: node tools/clips/record_skill_clips.cjs'));
 const C = pg.clips;
-ok(Object.keys(C).length === 28 && Object.entries(C).every(([k, c]) => c.n >= 20 && (c.runs || k === 'shield') && c.end <= 34 && c.endZ <= 14), 'a clip of every move, twenty-eight, each with him running at the man first (the shield standing) and ending with him on the ball');
+ok(Object.keys(C).length === 34 && Object.entries(C).every(([k, c]) => c.n >= 20 && (c.runs || k === 'shield') && c.end <= 34 && c.endZ <= 14), 'a clip of every move, thirty-four, each with him running at the man first (the shield standing) and ending with him on the ball');
 ok(C.rainbow.top >= 60 && C.rainbow.peaks >= 2 && C.bpop.top >= 15 && C.bpop.top <= 45 && C.sombrero.top >= 50 && C.sombrero.minBallX <= -50 && C.sombrero.peaks >= 2 && C.elastico.top <= 3 && C.elastico.minBallY <= -20 && C.knock.top <= 3 && C.spin.minY <= -30 && C.sspin.minY <= -30 && C.croq.maxY >= 30 && C.scroq.maxY >= 30
    && C.dragturn.maxY >= 30 && C.vdrag.minY <= -30 && C.pop.top >= 10 && C.pop.top <= 32 && C.juggle.peaks >= 2 && C.shield.maxX - C.shield.minX <= 2 && C.shield.minBallX <= -10,
   'the clips show the moves: the rainbow high over the man off a back pop, the back pop up behind him (' + C.bpop.top + ' px), the sombrero, off a pop, back over his own head (' + C.rainbow.top + ', ' + C.sombrero.top + ' px), the elastico along the grass to his left, the knock-on along the grass, the roulettes out to his left, the croquetas and the drag turn to his right, the V drag to his left, the pop up to his waist (' + C.pop.top + ' px), the juggle up twice, the shield standing with the ball kept round from the man');

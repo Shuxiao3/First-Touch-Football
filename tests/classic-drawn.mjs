@@ -1,6 +1,6 @@
 // Football Classic skill moves as a thumb draws them (v386): 700 drawings of each at any size, speed and slant, the corners
-// rounded, the lines shaky, a circle anything from three quarters of one to one and a quarter, a V open or sharp -- read as
-// the move meant, whichever way he's going; then real circles and Vs drawn on SKILL on a phone's screen as he runs, each one
+// rounded, the lines shaky, a circle anything from three quarters of one to one and a quarter, a V open or sharp, (v389) a circle
+// twice round, a stroke with a loop in it -- read as the move meant, whichever way he's going; then real circles and Vs drawn on SKILL on a phone's screen as he runs, each one
 // begun. See tests/README.md.
 import { reporter, STAR } from './_harness.mjs';
 import { chromium } from 'playwright';
@@ -25,7 +25,9 @@ const read = rot => page.evaluate(({ n: N, rot }) => { window.__rot = rot; const
   p.x = K('FW') / 2; p.y = K('YC'); p.stars = 5; p.sprint = false; const seg = (P, n, x, y) => { const [a, b] = P[P.length - 1]; for(let i = 1; i <= n; i++) P.push([a + (x - a) * i / n, b + (y - b) * i / n]); return P; };
   // [u along his way, v across], unit size about 1; a hand's: leaned, stretched, corners rounded, uneven
   const arc = (from, turn, ax, ay) => { const P = []; for(let i = 0; i <= 60; i++){ const t = from + turn * i / 60, k = 1 + 0.18 * i / 60 * window.__sp; P.push([0.5 * ax * k * Math.cos(t), 0.5 * ay * k * Math.sin(t)]); } return P; };
-  const S = { circle(){ window.__sp = U(-1, 1); return arc(U(0, 6.28), (rnd() < 0.5 ? 1 : -1) * U(270, 450) * Math.PI / 180, 1, U(0.6, 1.1)); },
+  const S = { dspin(){ window.__sp = U(-1, 1.6); const d = (rnd() < 0.5 ? 1 : -1) * U(590, 780) * Math.PI / 180, h = U(0, 6.28), ay = U(0.7, 1.1), P = []; for(let i = 0; i <= 90; i++){ const t = h + d * i / 90, k = 1 + 0.18 * i / 90 * window.__sp; P.push([0.5 * k * Math.cos(t), 0.5 * ay * k * Math.sin(t)]); } return P; },   // (v389: about twice round)
+    hocus(){ const s = rnd() < 0.5 ? 1 : -1, r = U(0.16, 0.3), q = U(0.7, 1.15), P = [[-U(0.3, 0.6), 0]]; seg(P, 16, 0, 0); for(let i = 1; i <= 28; i++){ const a = 2 * Math.PI * i / 28; P.push([r * q * Math.sin(a) + 0.4 * r * i / 28, s * r * (1 - Math.cos(a))]); } const [x] = P[P.length - 1]; return seg(P, 16, x + U(0.3, 0.6), g() * 0.05); },   // (v389: a stroke ahead with a loop in it)
+    circle(){ window.__sp = U(-1, 1); return arc(U(0, 6.28), (rnd() < 0.5 ? 1 : -1) * U(270, 450) * Math.PI / 180, 1, U(0.6, 1.1)); },
     vdrag(){ const s = rnd() < 0.5 ? 1 : -1, a1 = U(5, 45) * Math.PI / 180, a2 = U(12, 58) * Math.PI / 180, l1 = U(0.7, 1), l2 = U(0.6, 1.1); const P = [[0, 0]]; seg(P, 24, -l1 * Math.cos(a1), -s * l1 * Math.sin(a1)); const [x, y] = P[P.length - 1]; return seg(P, 24, x + l2 * Math.cos(a2), y - s * l2 * Math.sin(a2)); },
     dragturn(){ const s = rnd() < 0.5 ? 1 : -1, le = g() * 10 * Math.PI / 180, co = (90 + g() * 9) * Math.PI / 180, l1 = U(0.7, 1), l2 = U(0.6, 1); const P = [[0, 0]]; seg(P, 24, -l1 * Math.cos(le), l1 * Math.sin(le)); const [x, y] = P[P.length - 1], h = Math.atan2(y, x) - s * co; return seg(P, 24, x + l2 * Math.cos(h), y + l2 * Math.sin(h)); },
     croq(){ const s = rnd() < 0.5 ? 1 : -1, l1 = U(0.6, 1), l2 = U(0.6, 1), a = g() * 12 * Math.PI / 180, b = g() * 14 * Math.PI / 180; const P = [[0, 0]]; seg(P, 24, l1 * Math.sin(a), s * l1 * Math.cos(a)); const [x, y] = P[P.length - 1]; return seg(P, 24, x + l2 * Math.cos(b), y + l2 * Math.sin(b)); },
@@ -40,7 +42,7 @@ const read = rot => page.evaluate(({ n: N, rot }) => { window.__rot = rot; const
     const want = name === 'circle' ? 'spin' : name; res[name] = { right: Math.round(100 * (C[want] || 0) / N), rest: Object.entries(C).filter(e => e[0] !== want).sort((x, y) => y[1] - x[1]).slice(0, 5).map(e => e[0] + ' ' + (100 * e[1] / N).toFixed(1) + '%').join(', ') }; }
   return res; }, { n: +(process.env.N || 700), rot });
 const say = o => Object.entries(o).map(([k, r]) => k + ' ' + r.right + '%' + (r.rest ? ' (' + r.rest + ')' : '')).join(' | ');
-for(const [rot, name, lo] of [[9, 'as meant', { circle: 98, vdrag: 85, dragturn: 95, croq: 95, elastico: 94, knock: 98, dragback: 98 }], [16, 'more slanted and shakier', { circle: 97, vdrag: 82, dragturn: 92, croq: 92, elastico: 93, knock: 97, dragback: 97 }]]){
+for(const [rot, name, lo] of [[9, 'as meant', { circle: 98, dspin: 95, hocus: 93, vdrag: 85, dragturn: 95, croq: 95, elastico: 94, knock: 98, dragback: 98 }], [16, 'more slanted and shakier', { circle: 97, dspin: 94, hocus: 90, vdrag: 82, dragturn: 92, croq: 92, elastico: 93, knock: 97, dragback: 97 }]]){
   const o = await read(rot); ok(Object.entries(lo).every(([k, v]) => o[k].right >= v), 'drawn quickly, ' + name + ': ' + say(o)); }
 
 // --- drawn: on SKILL, on a phone, as he runs with it -----------------------------------------------------------------

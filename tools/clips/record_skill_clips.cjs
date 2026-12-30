@@ -20,15 +20,19 @@ const FILE = path.join(__dirname, '..', '..', 'classic.html');
 // the move each clip shows, as the page's drawings have them (a way: along his run, across it, + his right), the way the
 // stick goes after it (go; else the way he's facing once it's done), how far off his line the man in front stands (dy);
 // back: standing, the man behind him
+const STARS = { stepover: 4, sstep: 4 };   // (v389: a five-star man's step-over is another: the page shows everyone's)
 const MOVES = [['shield', { shield: true }], ['knock', { d: [0.87, -0.5], go: [0.87, -0.5] }], ['dragback', { d: [-0.94, 0.33] }], ['vdrag', { side: -1, go: [0.75, -0.66] }],
   ['pop', { noDef: true }], ['croq', { d: [0, 1], go: [1, 0] }], ['spin', { sense: 1 }], ['dragturn', { d: [0, 1], go: [0, 1] }],
   ['juggle', { noDef: true, seq: [{ kind: 'pop' }, { kind: 'juggle', when: 'knee' }] }], ['scroq', { d: [0, 1], go: [1, 0], sprint: true }],
   ['elastico', { side: -1, go: [0.8, -0.6] }], ['bpop', { noDef: true, stay: true }], ['rainbow', { go: [1, 0], dy: 14, seq: [{ kind: 'bpop' }, { kind: 'rainbow', when: 'top' }] }],
   ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }],
   // (v387)
-  ['stepover', { side: -1, go: [0.75, -0.66] }], ['fake', { side: -1, go: [0.8, -0.6] }], ['chop', { side: 1, go: [0.35, 0.94] }], ['nutmeg', { side: -1, who: true, go: [1, 0] }], ['sfake', { side: -1, go: [0.9, -0.43], sprint: true }],
-  ['mcgeady', { side: 1, go: [0.75, 0.66] }], ['heel', { side: -1, go: [1, 0] }], ['schop', { side: 1, go: [0.5, 0.87], sprint: true }], ['sstep', { side: -1, go: [0.85, -0.53], sprint: true }],
-  ['triple', { side: 1, go: [0.8, 0.6] }], ['selastico', { side: -1, go: [0.85, -0.53], sprint: true }], ['smcgeady', { side: 1, go: [0.85, 0.53], sprint: true }], ['sheel', { side: -1, go: [1, 0], sprint: true }]];
+  ['stepover', { side: -1, o: 54, go: [0.59, -0.81] }], ['fake', { side: -1, go: [0.8, -0.6] }], ['chop', { side: 1, go: [0.35, 0.94] }], ['nutmeg', { side: -1, who: true, go: [1, 0] }], ['sfake', { side: -1, go: [0.9, -0.43], sprint: true }],
+  ['mcgeady', { side: 1, go: [0.75, 0.66] }], ['heel', { side: -1, go: [1, 0] }], ['schop', { side: 1, go: [0.5, 0.87], sprint: true }], ['sstep', { side: -1, o: 54, go: [0.65, -0.76], sprint: true }],
+  ['triple', { side: 1, go: [0.8, 0.6] }], ['selastico', { side: -1, go: [0.85, -0.53], sprint: true }], ['smcgeady', { side: 1, go: [0.85, 0.53], sprint: true }], ['sheel', { side: -1, go: [1, 0], sprint: true }],
+  // (v389)
+  ['dspin', { side: 1, go: [0.9, 0.42] }], ['hocus', { side: 1, go: [0.77, 0.64] }], ['rabona', { side: -1, go: [0.7, -0.7] }], ['tornado', { side: -1, go: [0.9, -0.42], dy: 14, seq: [{ kind: 'pop' }, { kind: 'tornado', side: -1, when: 'top' }] }],
+  ['seal', { go: [1, 0], dy: 26, held: true, seq: [{ kind: 'pop' }, { kind: 'seal', when: 'top', max: 1.5 }] }], ['bhnut', { back: true, who: true, side: 1 }]];
 
 const src = fs.readFileSync(FILE, 'utf8');
 if(!/^  const SKILL_CLIPS = .*;$/m.test(src)) throw new Error('no SKILL_CLIPS line in classic.html');
@@ -54,20 +58,20 @@ fs.writeFileSync(tmp, rec);
   await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector('#exhPanel.show'); await page.click('#exhGo'); await page.waitForTimeout(1200);
   const clips = { sig: await page.evaluate(() => window.__T.sig()) };   // (the moves' code they were recorded from: see tests/classic-moves.mjs)
   for(const [kind, o] of MOVES){
-    clips[kind] = { fps: 30, f: await page.evaluate(({ kind, o }) => new Promise(res => {
+    clips[kind] = { fps: 30, f: await page.evaluate(({ kind, o, stars }) => new Promise(res => {
       const T = window.__T, p = T.controlled(), b = T.ball(), atk = T.atkOf(p.team), d = T.players().filter(q => q.team !== p.team)[0];
       T.freeze();
       for(const q of T.players()) if(q !== p){ q.x = T.FW / 2 - atk * 400; q.y = 60; q.vx = q.vy = 0; }
       for(const k of T.keepers()) k.y = 30;
       const X0 = T.FW / 2, Y0 = T.YC, still = o.back || o.shield, DX = o.back ? -34 : o.noDef ? 600 : 70;   // (the ball pop and the juggle: nobody in his way)   // where the move starts: a short run-up first (or standing, his back to the man)
       p.x = X0 - (still ? 0 : atk * (o.sprint ? 70 : 40)); p.y = Y0; p.vx = still ? 0 : atk * (o.sprint ? T.sprintSpeedOf(p) * 0.97 : 150); p.vy = 0; p.facing = { x: atk, y: 0 };
-      p.stars = 5; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1; p.sprint = !!o.sprint;
+      p.stars = stars; p.state = 'normal'; p.noTouchT = 0; p.skill = null; p.stamina = 1; p.sprint = !!o.sprint;
       const pin = t => { if(o.shield){ const th = Math.min(1, Math.max(0, (t - 0.5) / 2)) * Math.PI * 1.15; d.x = p.x + atk * 36 * Math.cos(th); d.y = p.y + atk * 36 * Math.sin(th); }   // (the shield's man: from in front of him round his side to behind him)
         else { d.x = X0 + atk * DX; d.y = Y0 + atk * (o.dy || 6); }
         d.vx = d.vy = 0; d.state = 'normal'; d.noTouchT = 99; d.tackleCd = 99;
         const fx = b.x - d.x, fy = b.y - d.y, l = Math.hypot(fx, fy) || 1; d.facing = { x: fx / l, y: fy / l }; };   // (he watches the ball)
       pin(0);
-      const seq = o.seq || (o.shield ? [] : [{ kind, d: o.d, sense: o.sense, side: o.side, who: o.who }]); let si = 0;
+      const seq = o.seq || (o.shield ? [] : [{ kind, d: o.d, sense: o.sense, side: o.side, who: o.who, o: o.o }]); let si = 0;
       b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0;
       window.__stick = still ? null : { x: atk, y: 0 };
       const R = Math.round, rel = (x, y) => [R((x - X0) * atk), R((y - Y0) * atk)], A = ['idle', 'run', 'shoot', 'pass', 'slide'];
@@ -79,14 +83,14 @@ fs.writeFileSync(tmp, rec);
         else if(si < seq.length && !T.skill()){
           const it = seq[si], now = si === 0 ? (o.back ? t > 0.35 : atk * (p.x - X0) >= 0 || t > 0.6)
             : it.when === 'knee' ? !b.ownedBy && b.vz < 0 && b.z <= T.SK_KNEE + 1 : it.when === 'top' ? !b.ownedBy && b.z > 10 && b.vz < 40 : true;
-          if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side; if(it.who) m.who = d;
+          if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side; if(it.who) m.who = d; if(it.o) m.o = it.o; if(it.max){ m.max = it.max; T.hold(true); }
             T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; b.popBy = null; if(started == null) started = t; si++; } }
         if(started != null) window.__stick = o.shield || o.stay || T.skill() || T.recv() || (still && si < seq.length) ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it -- nor between a pop and a sombrero)
         if(tick++ % 2 === 0){ const m = rel(p.x, p.y), q = rel(d.x, d.y), w = rel(b.x, b.y); f.push(m[0], m[1], ...spr(p), q[0], q[1], ...spr(d), w[0], w[1], R(b.z)); }
         if(started != null && !o.shield && si >= seq.length && !T.skill() && t > started + 0.05){ if(b.ownedBy !== p) back = null; else if(back == null) back = t; }   // (on it, and staying on it)
         if(t < (o.shield ? (started != null ? started + 2.7 : 9) : back != null ? back + 0.55 : started != null ? started + 2.8 : 9)) return requestAnimationFrame(step);
         if(back != null && !o.shield && t < back + 1.1 && Math.hypot(b.x - p.x, b.y - p.y) > 30) return requestAnimationFrame(step);   // (v322: and on to a frame with the ball at his feet, not out on a touch -- the loop's last frame)
-        if(o.shield) T.hold(false); p.sprint = false; window.__stick = null; res(f); })(); }), { kind, o }) };
+        if(o.shield || o.held) T.hold(false); p.sprint = false; window.__stick = null; res(f); })(); }), { kind, o, stars: STARS[kind] || 5 }) };
     const n = clips[kind].f.length / 13; console.log(kind.padEnd(9), n + ' frames (' + (n / 30).toFixed(2) + ' s)');
   }
   await browser.close();
