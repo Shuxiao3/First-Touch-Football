@@ -687,6 +687,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE ROULETTE AND THE V DRAG, READ AS YOU DRAW THEM (v386).** A roulette is a circle or most of one: it needn't meet up. A V
+  drag is a V however sharp or open, its corner round or not. Back and out ahead is always a V drag now, unless the ball's
+  up off your back pop, when it's the rainbow. A right angle is still the drag turn. Every other move reads better too.
 - **OTHER CLUBS PICK BY POSITION (v385).** A computer club used to put out its eight best men wherever there was a hole, so
   nine clubs in ten had somebody out of place. Now each picks the best side for its shape, every man where he can play, and
   they're a little better for it. They rest tired men and try youngsters the same way, and buy for the spot they're
@@ -5450,6 +5453,15 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v386: reading a drawing.** `evenPath` lays the line out as RS_N (40) points evenly along it, smoothed. `readSkill` finds the
+  corner where straight lines there and on to the end turn the most: when that's RS_CORNER (0.7) of all the drawing turns it's
+  a corner (`el`, `vee`), and otherwise a turn of RS_ROUND (2.8 rad) or more is a `circle`, closed or not. `hook` is gone. In
+  `skillFor`, back then ahead is the rainbow only with the ball loose off his back pop; on the grass the corner, and how far
+  ahead the second stroke goes (SK_VEE, SK_VLEAN), say V drag or drag turn, and SK_VSIDE keeps a croqueta that leans back.
+  On 1,500 drawings of each as a thumb makes them, right: circles 56% to 100%, Vs 19% to 90%, drag turns 69% to 99%,
+  croquetas 68% to 100%, the S 93% to 98%, straight strokes 100% as before.
+  - Tests: classic-drawn (new), those drawings and real circles and Vs drawn on SKILL on a phone; classic-moves (arc200, vWide,
+    vRound; backAhead a V drag on the grass and a rainbow off the back pop).
 - **v385: the computer's nine by position.** `cwSpots(form)` is a shape's eight spots, `cwFit` how a man fits one, `cwWorth` what
   he's worth there; `cwLine(M, Q, {must, pins, any, raw})` finds the best eight men for the eight spots together (every set of
   spots tried once, by bits), nobody out of place unless nobody else can play there. `mgPickEight(L, ctx, d, club)` picks for

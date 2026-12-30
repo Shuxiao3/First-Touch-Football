@@ -7528,54 +7528,47 @@
   function skillTurn(a,b){ let d=b-a; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d; }
   // the drawn pattern (canvas px) -> its shape, its ways on the screen; or null:
   //   line {dx,dy}         a straight flick
-  //   vee {ax,ay,bx,by}    out and straight back: two straight strokes, the second turned more than 135 degrees off
-  //   el {ax,ay,dx,dy,ang} an L: two straight strokes at a corner of 50 to 135 degrees (the first stroke's way, the second's,
-  //                        and how far it turns at the corner: v279, the drag turn's a right angle)
-  //                        (a vee has its second stroke's way as dx,dy too)
-  //   hook {ax,ay,dx,dy,sx,sy,sense}  a curl round 125 degrees or more, open: its first way, the way it ends up going, and
-  //                        from where it starts to where it ends (v276: the elastico's -- it was the Cruyff turn's; v280: nothing)
+  //   vee, el {ax,ay,dx,dy,ang}  two straight strokes and a corner: the first stroke's way, the second's, and how far it
+  //                        turns at the corner (a vee: 135 degrees or more; an el: 50 to 135)
   //   ess {dx,dy,nx,ny}    an S (v280, the elastico's): out a good way to one side of the line from where it starts to where
   //                        it ends, then to the other, turning one way then back the other: that line's way, and the way
   //                        out to the side it swings to last
-  //   circle {sense}       round 205 degrees or more and nearly closed (sense +1: clockwise) (v276: a loop with a line
-  //                        out of it, the heel flick's, isn't read now)
-  // A corner is a corner when most of the turning is at it; drawn round (a U) it's a hook, however straight its sides look.
+  //   circle {sense}       round, 160 degrees or more of it, however far from closed (sense +1: clockwise)
+  // (v386) READ AS A THUMB DRAWS IT. The line's laid out as RS_N points evenly along it and smoothed, so a shaky or a slow
+  // finger doesn't add turning of its own. A corner and a curve are told apart by what a straight line to the corner and on
+  // to the end turns, against what the drawing itself turns: all of it at a corner, however rounded; half of it on a
+  // circle. (It had been how much of the turning was near the corner, and a circle had to come back near where it started:
+  // 44 circles in 100 and 1 V in 7, drawn quickly, were nothing.)
+  const RS_N=40, RS_ROUND=2.8, RS_CORNER=0.7;
+  function evenPath(raw){ const P=[raw[0]]; for(const q of raw){ const l=P[P.length-1]; if(Math.hypot(q.x-l.x,q.y-l.y)>=3) P.push(q); }
+    const cum=[0]; for(let i=1;i<P.length;i++) cum.push(cum[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+    const L=cum[P.length-1], E=[]; if(P.length<3) return {pts:P,L};
+    for(let i=0,k=1;i<RS_N;i++){ const l=L*i/(RS_N-1); while(k<P.length-1&&cum[k]<l) k++; const f=(l-cum[k-1])/((cum[k]-cum[k-1])||1); E.push({x:P[k-1].x+(P[k].x-P[k-1].x)*f,y:P[k-1].y+(P[k].y-P[k-1].y)*f}); }
+    const at=i=>E[clamp(i,0,RS_N-1)], w=[1,2,3,2,1];
+    return {L,pts:E.map((q,i)=>{ if(i===0||i===RS_N-1) return q; const r=Math.min(2,i,RS_N-1-i); let x=0,y=0,s=0; for(let j=-r;j<=r;j++){ const g=w[j+2], e=at(i+j); x+=e.x*g; y+=e.y*g; s+=g; } return {x:x/s,y:y/s}; })}; }
   function readSkill(raw){
-    const pts=[raw[0]];
-    for(const q of raw){ const l=pts[pts.length-1]; if(Math.hypot(q.x-l.x,q.y-l.y)>=5) pts.push(q); }
-    const n=pts.length; if(n<2) return null;
-    let L=0; const cum=[0]; for(let i=1;i<n;i++){ L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y); cum.push(L); }
-    if(L<22) return null;
-    if(n===2) return {kind:'line',dx:(pts[1].x-pts[0].x)/L,dy:(pts[1].y-pts[0].y)/L};   // (v169: a quick flick a phone gives only its two ends of -- a straight line: it needed three points, and a flicked first touch went unread)
-    let turn=0, absT=0, h0=null; const cumT=[0], dT=[0];             // (the turning at each point, and up to it)
-    for(let i=1;i<n;i++){ const h=Math.atan2(pts[i].y-pts[i-1].y,pts[i].x-pts[i-1].x); const dt=h0!=null?skillTurn(h0,h):0;
-      turn+=dt; absT+=Math.abs(dt); h0=h; cumT.push(turn); dT.push(Math.abs(dt)); }
+    const {pts,L}=evenPath(raw), n=pts.length; if(n<2||L<22) return null;
     const a=pts[0], z=pts[n-1], D=Math.hypot(z.x-a.x,z.y-a.y);
-    let w=0; for(const q of pts) w=Math.max(w,Math.hypot(q.x-a.x,q.y-a.y));   // (how far out from where it starts it gets)
-    if(Math.abs(turn)>3.6&&D<0.4*w) return {kind:'circle',sense:Math.sign(turn)};   // round, and back near where it started
-    if(D>=0.4*L){ const ux=(z.x-a.x)/D, uy=(z.y-a.y)/D; let pos=0, neg=0, ip=0, ineg=0;   // (v280) AN S: it goes somewhere (not out and back), out over
+    if(n===2) return {kind:'line',dx:(z.x-a.x)/D,dy:(z.y-a.y)/D};   // (v169: a quick flick a phone gives only its two ends of -- a straight line: it needed three points, and a flicked first touch went unread)
+    let turn=0, h0=null; const cumT=[0], cum=[0];                    // (the turning up to each point, and the way along)
+    for(let i=1;i<n;i++){ const dx=pts[i].x-pts[i-1].x, dy=pts[i].y-pts[i-1].y, h=Math.atan2(dy,dx); if(h0!=null) turn+=skillTurn(h0,h); h0=h; cumT.push(turn); cum.push(cum[i-1]+Math.hypot(dx,dy)); }
+    const Ls=cum[n-1];
+    if(D>=0.4*Ls){ const ux=(z.x-a.x)/D, uy=(z.y-a.y)/D; let pos=0, neg=0, ip=0, ineg=0;   // (v280) AN S: it goes somewhere (not out and back), out over
       for(let i=0;i<n;i++){ const c=ux*(pts[i].y-a.y)-uy*(pts[i].x-a.x); if(c>pos){ pos=c; ip=i; } if(-c>neg){ neg=-c; ineg=i; } }   // the line to its end on both sides,
       let lo=0, hi=0, up=0, dn=0; for(const t of cumT){ up=Math.max(up,t-lo); dn=Math.max(dn,hi-t); lo=Math.min(lo,t); hi=Math.max(hi,t); }   // turning one way then back
-      const m=Math.max(8,0.12*D);                                     // the other by 45 degrees or more each way (a wobble isn't)
+      const m=Math.max(7,0.1*D);                                      // the other by 45 degrees or more each way (a wobble isn't)
       if(pos>=m&&neg>=m&&up>=0.8&&dn>=0.8){ const s2=ip>ineg?1:-1; return {kind:'ess',dx:ux,dy:uy,nx:-uy*s2,ny:ux*s2}; } }
-    let best=null;
-    if(Math.abs(turn)<=4.4) for(let k=1;k<n-1;k++){
-      const v1x=pts[k].x-a.x, v1y=pts[k].y-a.y, v2x=z.x-pts[k].x, v2y=z.y-pts[k].y;
-      const l1=Math.hypot(v1x,v1y), l2=Math.hypot(v2x,v2y);
-      if(l1<15||l2<15||l2<0.3*l1) continue;
-      if(cum[k]>1.3*l1||(L-cum[k])>1.3*l2) continue;
+    let best=null;                                                    // the corner: where a straight line there and on to the end turns the most
+    for(let k=3;k<n-3;k++){
+      const v1x=pts[k].x-a.x, v1y=pts[k].y-a.y, v2x=z.x-pts[k].x, v2y=z.y-pts[k].y, l1=Math.hypot(v1x,v1y), l2=Math.hypot(v2x,v2y);
+      if(l1<12||l2<12||l2<0.25*l1) continue;
+      const bow=Math.max(cum[k]/l1,(Ls-cum[k])/l2); if(bow>1.3) continue;   // (both its sides near enough straight)
       const ang=Math.acos(clamp((v1x*v2x+v1y*v2y)/(l1*l2),-1,1));
-      if(!best||ang>best.ang) best={k,ang,ax:v1x/l1,ay:v1y/l1,dx:v2x/l2,dy:v2y/l2};
-    }
-    if(best&&best.ang>0.87){ let at=0;                               // (how much of the turning is at the corner)
-      for(let i=1;i<n;i++) if(Math.abs(cum[i]-cum[best.k])<=0.15*L) at+=dT[i];
-      if(at>=0.55*absT) return best.ang>=2.36?{kind:'vee',ax:best.ax,ay:best.ay,bx:best.dx,by:best.dy,dx:best.dx,dy:best.dy,ang:best.ang}:{kind:'el',ax:best.ax,ay:best.ay,dx:best.dx,dy:best.dy,ang:best.ang}; }
-    if(D/L>=0.75) return {kind:'line',dx:(z.x-a.x)/D,dy:(z.y-a.y)/D};
-    if(Math.abs(turn)>2.2){
-      const k=Math.max(0,n-1-Math.max(2,Math.round(n*0.25))), ex=z.x-pts[k].x, ey=z.y-pts[k].y, el=Math.hypot(ex,ey)||1;
-      let j=1; while(j<n-1&&cum[j]<0.22*L) j++;                       // (its first way: out to about a fifth of the way along)
-      const fx=pts[j].x-a.x, fy=pts[j].y-a.y, fl=Math.hypot(fx,fy)||1, sl=D||1;
-      return {kind:'hook',ax:fx/fl,ay:fy/fl,dx:ex/el,dy:ey/el,sx:(z.x-a.x)/sl,sy:(z.y-a.y)/sl,sense:Math.sign(turn)}; }
+      if(!best||ang>best.ang) best={ang,bow,ax:v1x/l1,ay:v1y/l1,dx:v2x/l2,dy:v2y/l2}; }
+    const T=Math.abs(turn), corner=!!best&&best.ang>0.87&&(best.ang>=RS_CORNER*T||(best.bow<1.09&&best.ang>1.4));   // (or its sides so straight it's a corner, whichever way round the finger went at it)
+    if(!corner&&T>=RS_ROUND) return {kind:'circle',sense:Math.sign(turn)};
+    if(corner&&best.ang>=0.87) return {kind:best.ang>=2.36?'vee':'el',ax:best.ax,ay:best.ay,dx:best.dx,dy:best.dy,ang:best.ang};
+    if(D/Ls>=0.75) return {kind:'line',dx:(z.x-a.x)/D,dy:(z.y-a.y)/D};
     return null;
   }
   // the way he's going: running, the way he runs; else the way he faces
@@ -7587,11 +7580,13 @@
   // what a drawn shape is for p, read against the way he's going as it looks on the screen (the pitch's depth is squashed
   // there: read on the pitch, a stroke across a man running up or down it would wobble ahead or back): the move, and
   // its way on the pitch
-  // (v279) THE DRAG TURN'S RIGHT ANGLE: back, then out to the side with the corner within 25 degrees of a right angle, however
-  // the back stroke leans (it was any corner from 50 to 135 degrees with the second stroke mostly across, so a right angle
-  // whose back stroke leaned a little had its second stroke too far ahead, and was read as a V drag). A V drag or a
-  // rainbow flick needs the corner sharper than that.
-  const SK_RIGHT=[65/57.2958,115/57.2958];
+  // BACK, THEN ON AGAIN (v386): the corner says which. A right angle, however it leans, is the DRAG TURN (v279); sharper
+  // than SK_VEE it's the V DRAG, out the side its second stroke goes -- a second stroke that goes on ahead leans it to the V,
+  // one out to the side to the drag turn (SK_VLEAN) -- and a first stroke more to the side than back is only its if the
+  // corner's sharp (SK_VSIDE), else the croqueta's. With the ball up off his back pop it's the RAINBOW: there's no V drag
+  // up there, nor a rainbow on the grass, so neither's taken for the other. (A V had to be between the drag turn's 115
+  // degrees and one straight back and out, both strokes well across: 1 in 5 or so, drawn quickly.)
+  const SK_VEE=98, SK_VLEAN=20, SK_VSIDE=101, SK_TURN=60;
   // a way u kept mostly to the side of f: no more than m of it ahead or back (the drag turn's way out, however the L leans)
   function toSide(u,f,m){ const a=u.x*f.x+u.y*f.y; if(Math.abs(a)<=m) return u; const r={x:-f.y,y:f.x}, s=Math.sign(u.x*r.x+u.y*r.y)||1, c=Math.sign(a)*m, q=Math.sqrt(1-m*m)*s;
     return {x:f.x*c+r.x*q, y:f.y*c+r.y*q}; }
@@ -7603,17 +7598,13 @@
     if(g.kind==='circle') return {kind:fast&&st>=SKILL_STARS.sspin?'sspin':'spin',sense:g.sense};
     if(g.kind==='ess'){ const s2=across(g.nx,g.ny);                  // ELASTICO (v280: an S): out to one side first; it goes out the side the S swings to last
       return {kind:'elastico',side:Math.abs(s2)>0.3?Math.sign(s2):(Math.sign(across(g.dx,g.dy))||1)}; }   // (an S drawn across his way: the way it goes)
-    if(g.kind==='hook') return null;                                  // (v280: a curl is nothing now -- it was the elastico, and taken for a roulette)
     if(g.kind==='el'||g.kind==='vee'){
-      const fa=ahead(g.ax,g.ay), fb=ahead(g.dx,g.dy), la=across(g.ax,g.ay), lb=across(g.dx,g.dy);
-      if(Math.abs(fa)<0.6&&fb>0.45) return {kind:fast&&st>=SKILL_STARS.scroq?'scroq':'croq',d:dir(g.ax,g.ay)};   // to the side, then on: the side it goes
-      if(fa<-0.5){
-        if(g.ang>=SK_RIGHT[0]&&g.ang<=SK_RIGHT[1]) return {kind:'dragturn',d:toSide(dir(g.dx,g.dy),f,0.45)};   // back, then out to the side at a right angle: out that way (to the side, mostly)
-        if(g.ang>SK_RIGHT[1]&&fb>=0.55) return la*lb>0&&Math.abs(la)>0.3&&Math.abs(lb)>0.3
-          ?{kind:'vdrag',side:Math.sign(lb)}                         // back across behind him and out ahead the other side: the side it ends on
-          :{kind:'rainbow'};                                          // back, then straight ahead again
-        return null; }
+      const fa=ahead(g.ax,g.ay), fb=ahead(g.dx,g.dy), la=across(g.ax,g.ay), lb=across(g.dx,g.dy), deg=g.ang*57.2958;
       if(fa>0.5&&fb<-0.5) return {kind:'sombrero'};                   // ahead, then back
+      if(ball.popBy===p&&ball.popKind==='bpop'&&!ball.ownedBy) return fa<-0.3&&fb>0.3?{kind:'rainbow'}:null;   // off his back pop: back, then ahead again
+      if(fb>0&&(fa<-0.65?deg+SK_VLEAN*fb>=SK_VEE:fa<-0.3&&deg>=SK_VSIDE)) return {kind:'vdrag',side:Math.sign(Math.abs(lb)>0.12?lb:la)||1};   // back, then ahead at a sharp corner: the side it ends on
+      if(Math.abs(fa)<0.65&&fb>0.45) return {kind:fast&&st>=SKILL_STARS.scroq?'scroq':'croq',d:dir(g.ax,g.ay)};   // to the side, then on: the side it goes
+      if(fa<-0.5&&deg>=SK_TURN) return {kind:'dragturn',d:toSide(dir(g.dx,g.dy),f,0.45)};   // back, then out to the side at a right angle: out that way (to the side, mostly)
       return null; }
     return null;
   }
@@ -7630,7 +7621,7 @@
     const air=airBallOf(p);                                         // (v276: the ball popped up in his reach -- see SK_AIR_LO)
     if(!air&&!skillReady()) return false;
     const m=skillFor(p,g); if(!m) return false;
-    if(m.kind==='rainbow'&&!(air&&ball.popBy===p&&ball.popKind==='bpop')){ lastGrade='RAINBOW: BACK POP FIRST'; gradeColor='#8a9580'; gradeFade=1.0; return false; }   // (v279: only off his back pop)
+    if(air?m.kind==='vdrag':m.kind==='rainbow'){ lastGrade='RAINBOW: BACK POP FIRST'; gradeColor='#8a9580'; gradeFade=1.0; return false; }   // (v279: only off his back pop)
     if(air&&m.kind!=='sombrero'&&m.kind!=='rainbow') return false;  // (up in the air, only the sombrero and the rainbow: the rest are done on the grass)
     if(!air&&m.kind==='sombrero'){ lastGrade='SOMBRERO: POP IT UP FIRST'; gradeColor='#8a9580'; gradeFade=1.0; return false; }
     return skillGo(p,m);
@@ -21099,8 +21090,8 @@
     return { shield:'hold', knock:[[0,0],[40,-23]], dragback:[[0,0],[-40,14]], vdrag:[[25,31],[-37,0],[25,-23]], pop:'tap', croq, spin,
       dragturn:[[32,-1],[-12,1],[-12,26]], juggle:'tap', scroq:croq, elastico:ela, bpop:Object.assign([[0,0],[-40,14]],{tap:1}), rainbow:[[0,0],[-34,-5],[6,9]], sombrero:[[0,0],[34,-5],[-6,9]], sspin:spin }; })();   // (v279: the back pop, the drag-back's stroke and a tap)
   // how to do it, in a line under its name
-  const SKILL_HOW={shield:'Hold SKILL still (with the stick: strafe)', knock:'A stroke ahead', dragback:'A stroke back', vdrag:'A sharp V: back, then out to the other side',
-    pop:'Tap SKILL, the ball at his feet', croq:'An L: to the side, then ahead', spin:'A circle', dragturn:'A right angle: back, then to the side', juggle:'Tap SKILL, the ball up in his reach',
+  const SKILL_HOW={shield:'Hold SKILL still (with the stick: strafe)', knock:'A stroke ahead', dragback:'A stroke back', vdrag:'A V: back, then out ahead',
+    pop:'Tap SKILL, the ball at his feet', croq:'An L: to the side, then ahead', spin:'A circle, or most of one', dragturn:'A right angle: back, then to the side', juggle:'Tap SKILL, the ball up in his reach',
     scroq:'The croqueta’s L, at a sprint', elastico:'An S, one side then the other: he goes out the second', bpop:'A stroke back, then tap SKILL', rainbow:'Back-popped: back, then ahead', sombrero:'Ball popped up: ahead, then back',
     sspin:'The roulette’s circle, at a sprint'};
   const SKILL_HOW2={shield:'Draw from it instead and it\'s a move.', pop:'Nothing to draw. Tap again as it drops to juggle it.', juggle:'Nothing to draw. Truest met at his knee.', bpop:'Tap SKILL as he drags it back. Then draw the rainbow off it.'};

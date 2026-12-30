@@ -86,6 +86,10 @@ const SHAPES = `(() => {
   for(let i = 1; i <= 24; i++){ const t = i / 24 * Math.PI; S.sLetter.push([45 - 15 * Math.cos(t), -15 * Math.sin(t)]); }
   S.lineWobble = []; for(let i = 0; i <= 18; i++){ const t = i / 18; S.lineWobble.push([45 * t, 3 * Math.sin(4 * Math.PI * t)]); }   // (a stroke ahead, a finger's wobble in it)
   S.backAhead = seg(seg([[0, 0]], 0, 0, -35, 0, 7), -35, 0, 5, 4, 8);
+  S.backAheadPop = S.backAhead;
+  S.arc200 = []; for(let i = 0; i <= 30; i++){ const t = i / 30 * Math.PI * 200 / 180; S.arc200.push([25 * Math.sin(t), 25 - 25 * Math.cos(t)]); }   // (v386: little more than half a circle, open)
+  S.vWide = seg(seg([[0, 0]], 0, 0, -36, 12, 7), -36, 12, 0, 44, 8).map(([u, v]) => [u, v]);   // (v386: back, then on ahead and out: 120 degrees)
+  S.vRound = S.vRight.map((q, i, a) => { let u = 0, v = 0, n = 0; for(let j = -4; j <= 4; j++){ const k = a[Math.max(0, Math.min(a.length - 1, i + j))]; u += k[0]; v += k[1]; n++; } return [u / n, v / n]; });   // (v386: its corner rounded)
   S.aheadBack = seg(seg([[0, 0]], 0, 0, 35, 0, 7), 35, 0, -5, 4, 8);
   S.rightLeft = seg(seg([[0, 0]], 0, 0, 4, 35, 7), 4, 35, 8, -5, 8);   // (out to one side and straight back: the old elastico -- nothing now)
   return S; })()`;
@@ -100,9 +104,10 @@ const gest = await page.evaluate(() => { const T = window.__T, p = T.controlled(
   for(const [fx, fy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
     const f = { x: fx, y: fy }, right = { x: -fy, y: fx }, key = fx > 0 ? 'E' : fx < 0 ? 'W' : fy > 0 ? 'S' : 'N';
     p.vx = fx * 150; p.vy = fy * 150; p.facing = { x: fx, y: fy };
-    for(const name of Object.keys(window.__SH)){ const g = T.readSkill(window.__DRAW(T, p, f, name)), m = g && T.skillFor(p, g);
+    for(const name of Object.keys(window.__SH)){ const pop = name === 'backAheadPop', B = T.ball(), was = [B.ownedBy, B.popBy, B.popKind]; if(pop){ B.ownedBy = null; B.popBy = p; B.popKind = 'bpop'; }   // (v386: the rainbow's only read with the ball up off his back pop)
+      const g = T.readSkill(window.__DRAW(T, p, f, name)), m = g && T.skillFor(p, g);
       out[key + ' ' + name] = !m ? null : { g: g.kind, kind: m.kind, side: m.side, sense: m.sense,
-        ahead: m.d ? +(m.d.x * fx + m.d.y * fy).toFixed(2) : null, across: m.d ? +(m.d.x * right.x + m.d.y * right.y).toFixed(2) : null }; } }
+        ahead: m.d ? +(m.d.x * fx + m.d.y * fy).toFixed(2) : null, across: m.d ? +(m.d.x * right.x + m.d.y * right.y).toFixed(2) : null }; [B.ownedBy, B.popBy, B.popKind] = was; } }
   // standing still, it's the way he faces; and the same stroke on the screen, one way and the other
   p.vx = p.vy = 0; p.facing = { x: 1, y: 0 }; const stroke = window.__DRAW(T, p, { x: 1, y: 0 }, 'lineAhead');
   out.standing = (T.skillFor(p, T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'lineBack'))) || {}).kind;
@@ -131,7 +136,9 @@ ok(all('sRight', m => m.kind === 'elastico' && m.side === -1) && all('sLeft', m 
   'an S, out to one side then across to the other, is an ELASTICO, out the side it swings to last (a lazy S or one round as the letter): ' + show('sRight') + ' / ' + show('sLeft') + ' / ' + show('sLetter') + ' (v280)');
 ok(W.every(w => !gest[w + ' curlRight'] && !gest[w + ' curlLeft']) && all('lineWobble', m => m.kind === 'knock' && m.ahead > 0.9),
   'a curl out to one side and round behind (the elastico till v279) is nothing now, so a roulette not quite closed is never an elastico; a stroke ahead with a wobble in it still a KNOCK-ON: ' + show('curlRight') + ' / ' + show('lineWobble') + ' (v280)');
-ok(all('backAhead', m => m.kind === 'rainbow') && all('aheadBack', m => m.kind === 'sombrero'), 'back then straight ahead again is a RAINBOW, ahead then back a SOMBRERO: ' + show('aheadBack'));
+ok(all('arc200', m => m.kind === 'spin' && m.sense === 1), 'a roulette needn\'t be closed: 200 degrees of a circle will do: ' + show('arc200') + ' (v386)');
+ok(all('vWide', m => m.kind === 'vdrag') && all('vRound', m => m.kind === 'vdrag' && m.side === -1) && all('backAhead', m => m.kind === 'vdrag'), 'a V however drawn is a V DRAG: open, its corner rounded, or straight back and out again: ' + show('vWide') + ' / ' + show('vRound') + ' / ' + show('backAhead') + ' (v386)');
+ok(all('backAheadPop', m => m.kind === 'rainbow') && all('aheadBack', m => m.kind === 'sombrero'), 'back then ahead again, the ball up off his back pop, is a RAINBOW, ahead then back a SOMBRERO: ' + show('aheadBack'));
 ok(W.every(w => !gest[w + ' rightLeft']), 'out to one side and straight back is nothing now (the elastico is a curl): ' + show('rightLeft'));
 ok(gest.worst < 1, 'a way on the screen is read back as the way on the pitch it shows, the camera off to one side of him or not (out by ' + gest.worst + ' degrees at worst)');
 ok(gest.standing === 'dragback' && gest.strokeGoingThatWay === 'knock' && gest.strokeGoingTheOther === 'dragback',
@@ -154,7 +161,7 @@ const gate = await page.evaluate(() => { const T = window.__T, p = T.controlled(
   set(3, 'scroq'); T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'L'))); out.croqAtSprint3 = T.skill() && T.skill().kind;
   set(4, 'sspin'); T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'circleCW'))); out.spinAtSprint4 = T.skill() && T.skill().kind;
   set(5, 'croq'); out.sombGround = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'aheadBack'))); out.sombGroundGrade = T.grade();
-  set(5, 'croq'); out.rbGround = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'backAhead'))); out.rbGroundGrade = T.grade();   // (v279: the rainbow off the grass, or off a ball pop: nothing)
+  set(5, 'croq'); out.rbGround = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'backAhead'))); out.rbGroundKind = T.skill() && T.skill().kind;   // (v386: the rainbow's stroke on the grass, the V drag; v279: off a ball pop, nothing)
   set(5, 'juggle'); out.rbPop = T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'backAhead'))); out.rbPopGrade = T.grade();
   set(4, 'dragback'); T.startSkill(T.readSkill(window.__DRAW(T, p, { x: 1, y: 0 }, 'lineBack'))); for(let i = 0; i < 60 && T.skill(); i++) T.stepSkill(1 / 60);   // (and a tap just after the drag-back: still the back pop)
   out.lateTap = T.skillTap() && T.skill() && T.skill().kind;
@@ -168,7 +175,7 @@ info(Object.entries(gate).map(([k, v]) => k + ':' + (v && typeof v === 'object' 
 ok(gateOK, 'every move needs its stars: the knock-on 1; the drag-back, V drag and ball pop 2; the croqueta, roulette, drag turn and juggle 3; the sprint croqueta, elastico and back pop 4; the rainbow, sombrero and sprint roulette 5 (one short: "' + gate.rainbow4.grade + '", "' + gate.bpop3.grade + '")');
 ok(gate.croqAtSprint3 === 'croq' && gate.spinAtSprint4 === 'spin', 'at a sprint, below the sprint move\'s stars, the L and the circle are the ordinary croqueta and roulette (' + gate.croqAtSprint3 + ', ' + gate.spinAtSprint4 + ')');
 ok(!gate.sombGround && /POP IT UP FIRST/.test(gate.sombGroundGrade), 'the sombrero with the ball on the grass: nothing, "' + gate.sombGroundGrade + '"');
-ok(!gate.rbGround && /BACK POP FIRST/.test(gate.rbGroundGrade) && !gate.rbPop && /BACK POP FIRST/.test(gate.rbPopGrade), 'the rainbow with the ball on the grass, or off a ball pop: nothing, "' + gate.rbGroundGrade + '" (v279: only off a back pop)');
+ok(gate.rbGround && gate.rbGroundKind === 'vdrag' && !gate.rbPop && /BACK POP FIRST/.test(gate.rbPopGrade), 'the rainbow\'s stroke with the ball on the grass is a V drag (v386), and off a ball pop nothing, "' + gate.rbPopGrade + '" (v279: only off a back pop)');
 ok(gate.lateTap === 'bpop', 'a tap just after the drag-back is still the back pop (' + gate.lateTap + ')');
 ok(SH1 === 1, 'the shield is a one-star move, so every man has it (' + SH1 + ')');
 
@@ -329,7 +336,8 @@ const pg = await page.evaluate(() => { const T = window.__T, p = T.controlled(),
     for(let i = 0; i < (typeof P === 'string' ? 0 : P.length); i++){ if(!i){ pts.push({ x: 500 + P[0][0] * 1.3, y: 400 + P[0][1] * 1.3 }); continue; }
       const [a, b] = [P[i - 1], P[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.3 / 2));
       for(let j = 1; j <= n; j++) pts.push({ x: 500 + (a[0] + (b[0] - a[0]) * j / n) * 1.3, y: 400 + (a[1] + (b[1] - a[1]) * j / n) * 1.3 }); }
-    const g = pts.length && T.readSkill(pts), m = g && T.skillFor(p, g);
+    const B = T.ball(), was = [B.ownedBy, B.popBy, B.popKind]; if(k === 'rainbow'){ B.ownedBy = null; B.popBy = p; B.popKind = 'bpop'; }   // (v386: it's read off his back pop)
+    const g = pts.length && T.readSkill(pts), m = g && T.skillFor(p, g); [B.ownedBy, B.popBy, B.popKind] = was;
     if(typeof P !== 'string') out.read[k] = m ? { kind: m.kind, side: m.side, sense: m.sense, d: m.d && [+m.d.x.toFixed(2), +m.d.y.toFixed(2)] } : null;
     const c = T.SKILL_CLIPS[k]; if(!c) continue; const f = c.f, n = f.length / 13, o = (n - 1) * 13, col = j => Array.from({ length: n }, (_, i) => f[i * 13 + j]);
     const z = col(12); let peaks = 0, up = false; for(let i = 1; i < n; i++){ if(z[i] > z[i - 1] + 0.5 && z[i] >= 6) up = true; else if(up && z[i] < z[i - 1]){ up = false; peaks++; } }
