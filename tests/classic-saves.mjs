@@ -20,7 +20,7 @@ const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, keepers:()=>keepers, ball:()=>ball, controlled:()=>controlled, P, FW, FH, YC, MK, GOAL_W, ARCH, OVR_W, OVR_W_V121, atkOf, simNow:()=>simNow, gkHold:()=>gkHold, '
   + 'keeperSave, holdOdds, beatOdds, handlingOf, saveStretch, reachOf, readRun, runLeadT, legsOf, readLegs, RR:()=>RUN_READ, CR:()=>CPU_RUN, checkOutOfPlay, rs:()=>lastRestart, switchEnds, setControlled, shootAt, '
   + 'overallOf, gkHandlingFor, sixHtml, genStyledStats, rng32, divingOf, reflexOf, statMark:(s,k)=>statMark(s,k), shotAccOf, longShotsOf, spreadWidth, spreadBlock, spreadHalf:k=>spreadHalf(k), spreadGrow:k=>spreadGrow(k), spreadCover:(k,x,y)=>spreadCover(k,x,y), gkReact:(...a)=>gkReact(...a), '
-  + 'SP:()=>({H:SPREAD_H, R:SPREAD_RANGE, DIVE:SPREAD_DIVE, LATE:SPREAD_LATE, T:SPREAD_T, DOWN:SPREAD_DOWN}), pal:()=>KEEPER_SHEET_PAL, PX_M, '
+  + 'SP:()=>({H:SPREAD_H, R:SPREAD_RANGE, DIVE:SPREAD_DIVE, LATE:SPREAD_LATE, T:SPREAD_T, DOWN:SPREAD_DOWN}), PX_M, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; }};\n  const LAB_TITLE=');
 patch('    const h=handlingOf(kp), S=saveStretch(kp,dx,dy), shot=ball.shotT>0, by=ball.lastTouchP, dived=kp.diveT>0;\n',
   '    const h=handlingOf(kp), S=saveStretch(kp,dx,dy), shot=ball.shotT>0, by=ball.lastTouchP, dived=kp.diveT>0;\n    window.__ksIn={h:+h.toFixed(2),S:+S.toFixed(2),v:Math.round(v)};\n');
@@ -122,7 +122,7 @@ ok(r.w0 === r.body && r.w1 === r.half && r.half > r.reach * 1.8 && r.g1 === 0.22
   'going down he\'s just his body either side (' + r.body + ' px: out at a man he isn\'t set), then his reach (' + r.reach + ') and a quarter of his dive (' + r.half + ' px all the way down, an average side\'s keeper): all the way down in 0.22 s at Reflexes 1, 0.1 at 10; as high as he stands; for a man within ' + r.m + ' m');
 
 const downBig = (kind, n) => page.evaluate(async ({ kind, n }) => {
-  const T = window.__T, out = { n: 0, down: 0, blocked: 0, held: 0, back: 0, slower: 0, past: 0, frames: {} }, rows = T.pal().rows;
+  const T = window.__T, out = { n: 0, down: 0, blocked: 0, held: 0, back: 0, slower: 0, past: 0, frames: {} };
   for(let i = 0; i < n; i++){ const kp = window.__kp(5.5), atk = T.atkOf('G'), gx = atk > 0 ? T.FW : 0, b = T.ball();
     kp.stats = Object.assign({}, T.ARCH.GK);
     const sh = T.players().find(q => q.team === 'G' && q.role === 'ATT') || T.players().find(q => q.team === 'G');
@@ -141,7 +141,7 @@ const downBig = (kind, n) => page.evaluate(async ({ kind, n }) => {
     out.n++; if(down) out.down++; if(held) out.held++; if(k === 'past') out.past++;
     if(k === 'blocked'){ out.blocked++; if(b.vx * atk < 0 && b.shotT === 0) out.back++; if(Math.hypot(b.vx, b.vy) <= 0.56 * 800) out.slower++; }
     const f1 = SPRITE.pickKeeper(kp); if(down) out.frames['after ' + f1.join(':')] = (out.frames['after ' + f1.join(':')] || 0) + 1; }
-  out.row = rows.spread; return out; }, { kind, n });
+  return out; }, { kind, n });
 const atHim = await downBig('at', 6), pastHim = await downBig('past', 4), overHim = await downBig('over', 4), farOut = await downBig('far', 4);
 info('down big: ' + JSON.stringify({ atHim, pastHim, overHim, farOut }));
 ok(atHim.down === 6 && atHim.blocked === 6 && atHim.held === 0 && atHim.back === 6 && atHim.slower === 6,
@@ -172,17 +172,16 @@ const wide9 = await outAt(12, 7, 0, 6, 9);
 info('and from out wide, at the near post: ' + JSON.stringify(wide9));
 ok(far8.dived === 6 && beside.dived === 6 && Math.max(...far8.when) < far8.line && far8.back < 6, 'v371: he stays where he is and dives, every time, off ' + Math.min(...far8.when) + ' to ' + Math.max(...far8.when) + ' s after the strike (from his line: ' + far8.line + ' s)');
 ok(wide9.big === 0 && wide9.dived >= 5, 'v371: from 9 m off the middle into the near post, by him outside the line of the posts: he dives at that too (' + wide9.dived + ' of 6; before, he took it for a miss)');
-const sp = atHim.row;
-ok(Object.keys(atHim.frames).every(k => k.startsWith('after ') ? +k.split(' ')[1].split(':')[0] === sp || +k.split(' ')[1].split(':')[0] === sp + 1 : +k.split(':')[0] === sp || +k.split(':')[0] === sp + 1),
-  'drawn down big from the moment he goes, and still as it comes off him: the sheet\'s spread rows (' + sp + ', ' + (sp + 1) + ')');
+ok(Object.keys(atHim.frames).length > 1 && Object.keys(atHim.frames).every(k => /^(after )?big\.[012]:/.test(k)),
+  'drawn down big from the moment he goes, and still as it comes off him (v394: ' + Object.keys(atHim.frames).join(', ') + ')');
 
-r = await page.evaluate(() => { const T = window.__T, kp = window.__kp(5.5), sp = T.pal().rows.spread, side = kp.side < 0 ? 0 : 1, pk = () => SPRITE.pickKeeper(kp).join(':');
-  kp.spreadN = { x: 1, y: 0 }; kp.spreadT = 0.6; kp.spreadAt = T.simNow() + 0.05; const going = pk(); kp.spreadAt = T.simNow() - 1; const spread = pk();
-  kp.spreadT = 0; kp.spreadDn = 0.4; const up1 = pk(); kp.spreadDn = 0.1; const up2 = pk(); kp.spreadDn = 0; kp.groundT = 0; const up = pk(); window.__kp(5.5);
-  return { going, spread, up1, up2, up, want: [sp + side + ':0', sp + side + ':1'] }; });
+r = await page.evaluate(() => { const T = window.__T, kp = window.__kp(5.5), pk = () => SPRITE.pickKeeper(kp).slice(0, 2).join(':');
+  kp.spreadN = { x: 1, y: 0 }; kp.spreadT = 0.6; kp.spreadAt = T.simNow() + 0.05; const going = pk(); kp.spreadAt = T.simNow() - 0.75 * T.spreadGrow(kp); const half = pk(); kp.spreadAt = T.simNow() - 1; const spread = pk();
+  kp.spreadT = 0; kp.spreadDn = 0.4; const up0 = pk(); kp.spreadDn = 0.25; const up1 = pk(); kp.spreadDn = 0.1; const up2 = pk(); kp.spreadDn = 0; kp.groundT = 0; const up = pk(); window.__kp(5.5);
+  kp.spreadN = { x: -1, y: 0 }; kp.spreadT = 0.6; kp.spreadAt = T.simNow() - 1; const left = pk(); window.__kp(5.5); return { going, half, spread, up0, up1, up2, up, left }; });
 info('down big, the frames: ' + JSON.stringify(r));
-ok(r.going === r.want[0] && r.spread === r.want[1] && r.up1 === r.want[1] && r.up2 === r.want[0] && !r.up.startsWith(r.want[0].split(':')[0] + ':'),
-  'going down, then spread till he\'s getting up, half up, and up again: frames ' + [r.going, r.spread, r.up1, r.up2, r.up].join(' > '));
+ok(r.going === 'big.0:0' && r.half === 'big.1:0' && r.spread === 'big.2:0' && r.up0 === 'big.2:0' && r.up1 === 'big.1:0' && r.up2 === 'rise1.dn:0' && !/^(big|rise)/.test(r.up) && r.left === 'big.2:1',
+  'v394: going down, halfway, all the way out till he\'s getting up, up on a knee, and up again (turned over the other way): ' + [r.going, r.half, r.spread, r.up0, r.up1, r.up2, r.up].join(' > '));
 
 // where it goes off him: back out, off to one side -- out wide (away from the middle) the better his Handling
 const offHim = hand => page.evaluate(hand => { const T = window.__T, R = { n: 0, out: 0, back: 0, held: 0 }, dt = 1 / 60;

@@ -687,6 +687,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **NEW KEEPERS (v394).** The keepers are the artist's men now, in big gloves, each with one of the three heads and his own hair,
+  skin, eyes and boots, on the pitch, in replays and in the menus.
+  - **Running and walking** are the artist's own drawings with only the gloves added.
+  - **Everything else is new:** set on his toes, side-stepping, diving high or low either way, landing, getting up, catching or punching
+    a cross, going down big, throwing, kicking and walking with the ball in his arms. His arms and legs are never longer than the
+    artist drew them: he leaps to the ball instead.
+  - He saves exactly what he saved before. Only how he looks has changed.
 - **A SWIPE SHOT'S POWER IS HOW FAST YOU SWIPE AGAIN (v393).** It doesn't charge any more: a quick flick is a hard shot, a slow swipe
   a soft one, and he doesn't slow while your thumb's down. SHOOT still charges as you hold it.
 - **THE UNIQUE PLAYERS AS SET ON THE SIGNATURE PLAYERS SHEET (v392).** All 33 have their stats from the sheet, in tenths.
@@ -810,7 +817,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **THREE HEADS (v380).** The outfield men have one of three heads now, about a third of them each: the artist's first one
   and the two new ones. A man keeps the same head for good, at every club, on the pitch, in replays and in every menu, with
   his own hair, skin and eye colours on it. The head shaved at the back and sides shows his own skin through the short hair.
-  Keepers keep the head they had.
+  Keepers kept the head they had till v394.
 - **A DAY AT A TIME (v379).** The hub's button is NEXT DAY, and it's one day, whatever the week. It used to go half a week, or
   a whole one.
   - **You see it go by.** The month's calendar comes up over the cards and your crest hops to the next square. Beside it the
@@ -1395,13 +1402,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **ONE HEAD FOR EVERYONE (v335).** Every outfield man now has the artist's own head, in every move: walking, running,
   standing, shooting, passing, sliding and taking a throw-in, and in the menus' portraits. The hairstyles (crop, afro,
   bald, long, mohawk, bun) and the beards and headbands are gone. Each man keeps his own hair colour, skin and eye
-  colour, so the faces still differ. The keepers keep the head they had.
+  colour, so the faces still differ. The keepers kept the head they had till v394.
 - **NEW RUN AND WALK (v334).** The men on the pitch move with the artist's new drawings: a run, a walk, and a standing
   pose (the walk's first step). A man walks while he's slower than about three quarters of his own running speed and
   breaks into the run above it, so you see men stroll into shape, jog back and then run. Their heads, hair, skin and kits
   are the game's own, as before, put on the new bodies. The shirt and the shorts are split at the waist in your kit's
   colours until the artist draws them in colours of their own. The body portraits in the menus show the new standing
-  pose. Shooting, passing, sliding, the throw-in and the keepers are still the old drawings.
+  pose. Shooting, passing, sliding and the throw-in are still the old drawings, as the keepers were till v394.
 - **THE NEW CRESTS (v333).** Every crest in the game is now drawn as the crest master sheet draws it: a shield or a
   roundel (a white disc in a ring), a pattern or an emblem in the middle, a trim, and three colours. There are 13 shields,
   3 rings, 16 patterns and 68 emblems in 11 themes, each drawn small (44 by 50) and big (90 by 102); the small one shows
@@ -2351,7 +2358,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     the shooter's as likely as anyone's.
   - **One past the end of him, or over him, goes on**, and he's no help with it: he's down 0.7 s and takes 0.45 s more to
     get up. Anyone else he stays up for and dives at.
-  - Drawn with two new rows of the keepers' sheet (below): going down, then spread, and half up again as he gets up.
+  - Drawn going down, halfway, then spread, and up on a knee as he gets up (v394; two rows of the keepers' old sheet before).
   - Before, he stayed up and his reach was looked at frame by frame, which a hard shot from close can step past. His
     wall is looked at all along the ball's way.
   - **One on one**, measured at v78: a forward (an average side's) running at goal from 24 m with you on the stick, the keeper
@@ -5534,6 +5541,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v394: the keepers from the artist's men.** `KEEPER_ART` (a picture a head) and `KEEPER_AT` (by head and drawing, [x, y, w, h, ox, oy]:
+  where it is in the picture, and its corner from the ground between his feet) take the place of KEEPER_SHEET and its palette. Made by
+  `tools/sprites/make_keeper_moves.py`: see **Sprites**.
+  - `pickKeeper(kp)` gives [drawing, turned over, dots up, his shadow's dots up]. All are drawn facing right and turned over for the
+    left. It keeps its own notes on him (`kp._an`: when a dive began, when he went down, when he got the ball), and gkLaunch and gkShort
+    leave how he let it go (`kp._off`). Both are for his drawing alone: nothing he does goes by them.
+  - A dive goes up as far as it takes for his gloves to meet the ball where it'll be (`DIVE_AT`, `diveUp`), and so does a jump at a
+    cross. The shadow's wider under him off his feet or down (`keeperLow`), and the marks over his head go up with him (`keeperTop`).
+  - `gkBake` puts his colours on with the same swaps as a field man's. The gloves, the badge and the ball are colours nothing swaps.
+  - Tests: classic-sprites (every drawing there, on each head; the run and the walk against the field men's, dot by dot; none asked for
+    that isn't there), classic-saves (the drawings as he goes down big).
 - **v393: a swipe doesn't charge.** `readSwipe` takes the charge from the flick's quickest 70 ms and the swipePow dial, exactly as
   before v388; v388's winding up during a swipe (swipeWind, swipeTime, swipeOff) is gone. `shotFill` stays, for SHOOT.
   - Tests: classic-swipepower (was classic-swipecharge).
@@ -5707,8 +5725,8 @@ test, and like the Trap Lab the values are the game's settings.
   view (S, SE, E, NE, N), and the body sheet has no heads in it again: `makeLook` picks one (drawn last from his seed, so
   everything else about him is as it was), and `composeLook` puts it in every cell. PLAYER_PARTS: `artHeads` (it was
   `oneHead`), `heads` (each view's place), `atlas`, `drawn.fade` (the shaved hair: `lookSwaps` mixes his hair 30% toward his
-  skin). The menus' pictures (`cut`) are 20 wide (they were 18), as head two's hair is; a kit from `keeperKit` has `gk` and
-  gets the first head. Checked in classic-sprites.
+  skin). The menus' pictures (`cut`) are 20 wide (they were 18), as head two's hair is; a kit from `keeperKit` has `gk`
+  (the first head till v394, his own since). Checked in classic-sprites.
 - **v379: a day at a time.**
   - The day: d.dow (0 Monday to 6 Sunday; dowOf reads an older save's from d.wday), d.gd (the day this week's last game was
     played) and d.gwk (its week of the year). absDay(d) counts days across seasons; dateOf, daySay and wkN0 make dates. A year is
@@ -6517,7 +6535,7 @@ test, and like the Trap Lab the values are the game's settings.
 - **v322: goal replays.** The RP module sits before goal(side). Constants RP_PRE 5, RP_POST 1.5, RP_SLOW [1.0, 0.35]
   (the half-speed stretch around the goal). RP = {ring, clips, pend, on, eat, ft}.
   - Recording: SPRITE.draw keeps what it drew on the man (p._rp, [name, f, dx, dy] or ['throw', pose]), drawKeeper on the
-    keeper (kp._rp, [row, f, bob]). rpRec(), after the actors are drawn each frame, pushes a frame {t: simNow, cam: camX,
+    keeper (kp._rp, pickKeeper's [drawing, turned over, dots up, his shadow's]; [row, f, bob] till v394). rpRec(), after the actors are drawn each frame, pushes a frame {t: simNow, cam: camX,
     b: the ball, m: the men, k: the keepers} to the ring, trimmed to RP_PRE+RP_POST+1 s. Not in practice, the labs, while
     one plays or after the final whistle; while scoredT>0 with nothing pending the ring is cleared (the celebration).
   - goal() ends with rpGoal(team), which marks pend {t, g: the goalLog entry, team}; rpCut() keeps RP_PRE before to RP_POST
@@ -9218,13 +9236,25 @@ stands are two steps, the strips and then the supporters in them):
 
 ```sh
 python3 tools/sprites/make_player_sheet.py --embed-classic
-python3 tools/sprites/make_keeper_sheet.py --embed-classic
 python3 tools/sprites/make_pitch_art.py --embed-classic     # the far side of the pitch, a strip a ground level (assets/sprites/pitch_far_1..5.png)
 python3 tools/clips/make_stand_layers.py                     # ...and its supporters, at twice the strip's pixels
 python3 tools/sprites/make_ball.py --embed-classic           # the ball: six 9x9 frames (assets/sprites/ball_preview.png)
 ```
 
 `index.html` keeps the sheets it was last embedded with until it is re-embedded with `--embed`.
+
+Two more steps put the artist's drawings (`assets/sprites/artist/`) in Football Classic, on top of those:
+
+```sh
+python3 tools/sprites/add_artist_moves.py --embed-classic   # the field men's run, walk, standing and three heads (v334, v380)
+python3 tools/sprites/make_keeper_moves.py --embed-classic  # the keepers (v394): KEEPER_ART and KEEPER_AT
+```
+
+`make_keeper_moves.py` draws the keepers from the artist's men: 156 drawings a head in `assets/sprites/keeper_moves_one.png`,
+`_two.png` and `_three.png`, where each is in `keeper_moves.json`, and all of the first head's in `keeper_moves_preview.png`. The run and
+the walk are the artist's own cells with a glove put on each hand (`HANDS` says where, frame by frame), and the tool stops if any other
+dot differs. The rest are put together a dot at a time, and it stops if an arm or a leg comes out longer than the artist's (`ARM`,
+`LEG`). The old keepers' sheet above is `index.html`'s now.
 
 ### The campus
 
