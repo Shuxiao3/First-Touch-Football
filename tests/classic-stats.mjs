@@ -100,7 +100,7 @@ ok(r.star && r.star[1] && r.star[2], 'a star keeps what he is, not put back to h
 
 // --- (v229) EVERY STAT A POINT LOWER, EVERY RATING TWO UP ---------------------------------------------------------------------------------------
 // The sheets' numbers two lower (a point on the game's 1 to 10) and the ratings calibrated two higher: the leagues' levels
-// 57, 65, 73 and 81, the Premier Division's men about 81 on average. A career as v228 saved it (every stat a point up on
+// 57, 65, 73 and 81 then (57, 64.6, 70.4 and 76.8 since v391). A career as v228 saved it (every stat a point up on
 // today's, every rating two down), loaded: once, every stat a point down and every man two up on his rating, his wage as it
 // was; loaded again, nothing more. (On a copy of the career.)
 r = await K(`(()=>{ const now=CAREER.data, d=JSON.parse(JSON.stringify(now)), men=x=>[...x.roster,...x.world.free,...Object.values(x.world.clubs).flatMap(c=>c.players)];
@@ -113,7 +113,7 @@ r = await K(`(()=>{ const now=CAREER.data, d=JSON.parse(JSON.stringify(now)), me
   return { lv:[1,2,3,4].map(t=>MG_LEVEL[t]), now:[1,2,3,4].map(t=>avg(now,t)), up:mig.map((v,i)=>+(v-old[i]).toFixed(2)), again:all.map(p=>p.at).join()===at&&all.map(p=>p.ovr).join()===ov,
     same, n:all.length, wages:all.every((p,i)=>p.wage===was[i].wage), flag:!!d.st229 }; })()`);
 info('v229, a point lower and two up: ' + JSON.stringify(r));
-ok(r.lv.join() === '57,65,73,81' && Math.abs(r.now[3] - 81) <= 1.5, 'the leagues\' levels 57, 65, 73 and 81 (two up on 55, 63, 71 and 79), and a new career\'s Premier Division men ' + r.now[3] + ' on average (its four leagues ' + r.now.join(', ') + ')');
+ok(r.lv.join() === '57,64.6,70.4,76.8' && Math.abs(r.now[3] - 76.8) <= 2, 'the leagues\' levels 57, 64.6, 70.4 and 76.8 (v391; 57, 65, 73 and 81 from v229), and a new career\'s Premier Division men ' + r.now[3] + ' on average (its four leagues ' + r.now.join(', ') + ')');
 ok(r.flag && r.up.every(v => Math.abs(v - 2) <= 0.3) && r.same >= r.n * 0.95 && r.wages && r.again, 'a career from before, loaded: every stat a point lower (' + r.same + ' of ' + r.n + ' men as a new career has them -- a 9.5 or a 10 comes back a 9), each league two up on its rating (' + r.up.join(', ') + '), every wage as it was; loaded again, nothing more');
 
 // --- THE CARD ------------------------------------------------------------------------------------------------------------------------------

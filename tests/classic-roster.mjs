@@ -96,11 +96,12 @@ const sh = await page.evaluate(() => { const M = window.__M, out = { worst: 0, w
   const st = M.MAKE_SD_OF.stopper; out.stopper = { strength: st.strength, speed: +st.speed.toFixed(3), crossing: st.crossing };
   return out; });
 info('the master sheet: ' + JSON.stringify(sh));
-ok(sh.worst <= 0.25 && sh.off === 0, 'every type made at the rating its numbers rate has the master sheet\'s numbers -- 200 men of each, the worst a ' + sh.worst + ' of a point off them on average (the ' + sh.worstK + '), on the sheet\'s 1 to 20 -- and every one of the ' + sh.n + ' the rating he was made for');
+// (v391: each man leans his own way, so 200 of them average a little less near it than when they were all alike)
+ok(sh.worst <= 0.35 && sh.off === 0, 'every type made at the rating its numbers rate has the master sheet\'s numbers -- 200 men of each, the worst a ' + sh.worst + ' of a point off them on average (the ' + sh.worstK + '), on the sheet\'s 1 to 20 -- and every one of the ' + sh.n + ' the rating he was made for');
 ok(!sh.bad.length && sh.stopper.strength === 0.5 && sh.stopper.crossing === 0.7 && sh.stopper.speed > 0.5 && sh.stopper.speed < 0.7,
   'how widely a style\'s men scatter goes by how good it is at the stat: its best half a point a standard deviation (the sheet\'s 1), its worst 0.7 (1.4), the rest between in the sheet\'s order -- the Stopper\'s strength ' + sh.stopper.strength + ', his speed ' + sh.stopper.speed + ', his crossing ' + sh.stopper.crossing + (sh.bad.length ? ' (out: ' + sh.bad.slice(0, 4).join(', ') + ')' : ''));
-ok(sh.paceSd >= 0.47 && sh.paceSd <= 0.58 && sh.defSd >= 0.62 && sh.defSd <= 0.78,
-  'and so they do: 3000 Pacey wingers made at his rating, his pace (his best) ' + sh.paceSd + ' a standard deviation and his heading (his worst) ' + sh.defSd + ' (each rounded to the half point)');
+ok(sh.paceSd >= 0.7 && sh.paceSd <= 0.95 && sh.defSd >= 0.65 && sh.defSd <= 0.95,
+  'and two men of a style aren\'t the same man (v391: 0.51 and 0.7 before): 3000 Pacey wingers made at his rating, his pace (his best) ' + sh.paceSd + ' a standard deviation and his heading (his worst) ' + sh.defSd + ' ');
 
 // --- THE EXHIBITION CLUBS' MEN --------------------------------------------------------------------------------------------
 const ex = await page.evaluate(() => { const M = window.__M, n = {}, at = { DM: {}, CM: {}, AM: {} };

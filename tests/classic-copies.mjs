@@ -59,15 +59,15 @@ ok(st.styles[0] === '3-3-2: CBW CB CBW WM CM WM ST ST' && st.styles[1] === '3-3-
   'the men drawn for a copy are drawn for its spots: 3-2-1-2 (2)\'s wingers, 3-2-3 (2)\'s DMs -- and with no width ahead of it, 3-3-2 (2)\'s back three has wing-backs at its ends (3-3-2\'s, a centre-back\'s or full-back\'s)');
 
 // --- A SIDE KEPT IN A SHAPE WHOSE SPOTS CHANGED: dealt afresh ---------------------------------------------------------------
-const kept = await page.evaluate(() => { const C = window.__C, all = {}, mk = id => { const c = C.clubById(id), sq = C.clubSquadGen(c), j = sq.findIndex((e, i) => i > 0 && !e.star);
+const kept = await page.evaluate(() => { const C = window.__C, all = {}, mk = (id, v) => { const c = C.clubById(id), sq = C.clubSquadGen(c), j = sq.findIndex((e, i) => i > 0 && !e.star);
     sq[j] = Object.assign({}, sq[j], { name: 'Kept Man' });   // (the side as it was kept: a man of its own in it)
-    return { squad: sq, lineup: C.defaultLineup(), form: c.form, sig: C.hashStr(JSON.stringify([c.form, c.style, C.CLUB_SPOTS[c.id] || {}])) }; };   // (kept under the club's settings before v213)
-  for(const id of ['CHE', 'JUV', 'ARS']) all[id] = mk(id);
+    return { squad: sq, lineup: C.defaultLineup(), form: c.form, sig: C.hashStr(JSON.stringify([...v, c.form, c.style, C.CLUB_SPOTS[c.id] || {}])) }; };   // (kept under the club's settings before v213; v: ['v391'], since every man was rated anew)
+  for(const [id, v] of [['CHE', ['v391']], ['JUV', ['v391']], ['ARS', ['v391']], ['PAR', []]]) if(C.clubById(id)) all[id] = mk(id, v);
   localStorage.setItem('ft_clubsq', JSON.stringify(all));
   const has = id => C.clubSide(id).squad.some(e => e && e.name === 'Kept Man');
-  return { che: has('CHE'), juv: has('JUV'), ars: has('ARS'), chePos: C.POS_OF[C.clubById('CHE').form].join(' ') }; });
+  return { che: has('CHE'), juv: has('JUV'), ars: has('ARS'), old: !!all.PAR && !has('PAR'), chePos: C.POS_OF[C.clubById('CHE').form].join(' ') }; });
 await page.evaluate(() => localStorage.removeItem('ft_clubsq'));
-ok(!kept.che && !kept.juv && kept.ars, 'a side kept for Chelsea or Juventus (3-2-2-1, its spots changed) is dealt afresh for its spots now; one kept for Arsenal (its shape as it was) is kept');
+ok(!kept.che && !kept.juv && kept.ars && kept.old, 'a side kept for Chelsea or Juventus (3-2-2-1, its spots changed) is dealt afresh for its spots now; one kept for Arsenal (its shape as it was) is kept, and one from before v391, its men rated the old way, is dealt afresh');
 
 // --- PICKED IN A MATCH: from the menu, kept with the club ------------------------------------------------------------------
 await page.click('#smItems [data-act="exhibition"]'); await page.waitForSelector('#exhPanel.show'); await page.click('#exhTac'); await page.waitForTimeout(400);

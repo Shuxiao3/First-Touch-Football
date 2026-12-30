@@ -687,6 +687,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **ORDINARY PLAYERS RATED LOWER, DIVISION BY DIVISION (v391).** This is everyone who isn't one of the unique players.
+  - **Premier Division:** 88 at the most. Most are 80 to 84, the lesser clubs' 76 to 80 with a best man of 82 to 84.
+  - **National Division:** most in the low 70s, a few past 80.
+  - **Division 1:** most in the 60s, some in the 70s, one or two in the 80s.
+  - **Division 2:** most in the low 50s to the low 60s, a few in the 70s.
+  - Men in a career you've already started move onto the same scale, yours too. Wages, prices and perks stay as they were.
+- **TWO MEN OF ONE PLAYSTYLE AREN'T THE SAME MAN (v391).** They used to have much the same stats. Now each leans his own way:
+  one centre-back is big and strong and slower on the turn, another quick and reads it early. What goes up brings along what
+  goes with it, and what he'd lack comes down. Some have one thing they're known for, some a weak spot. It never goes silly:
+  a centre-back still can't bend it like a winger, and nobody's poor at what his playstyle is for.
+- **MESSIAH AND STAR AT 99, EVERYONE ELSE BELOW (v391).** The rating is stricter at the top, so the best aren't bunched up at 99.
+  Nobody's stats changed.
+- **JOGA BONITO (v391).** A new superstar perk, and Needemeyer has it. Defenders fall for his skill moves more often, from further
+  away and for longer, and he comes out of each one with a short burst of speed.
 - **THE STANDS YOU BUILD ARE IN THE MATCH (v390).** Only the North was, whatever you'd bought.
   - **The East and the West** stand behind the goals, the West on the left, the East on the right, as the camera gets to them. Each
     is what you've built: a bleacher, longer with its upgrade; a green roof once its second tier's bought, or a terrace with
@@ -2275,8 +2289,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   playstyles it suits -- and stay his, three a man at most (a star too): Presser, Jumper, Whipped pass, Bend it like.., Screamer, Touch
   pass, Reliable, Fox in the box, Quickshot and Press resistant. About a third of defenders and midfielders have one,
   nearly half of the forwards. Superstar perks go to the stars you give them on the Signature Players sheet: Untouchable,
-  Apex, Godspeed, Predator, Tiki taka, Maestro, Aura Defense and Glorious Leader (one man with each of those two at a
-  club). Their numbers, and how common the regular ones are, are on the Perks Master Sheet. (A man's character traits,
+  Apex, Godspeed, Predator, Tiki taka, Maestro, Joga Bonito (v391), Aura Defense and Glorious Leader (one man with each of
+  those last two at a club). Their numbers, and how common the regular ones are, are on the Perks Master Sheet. (A man's character traits,
   Natural Leader and the rest, are another thing and stay as they were.)
 - **Each side's colour in the score box (v233).** By each side's score is a strip in the colour of the shirt it's
   wearing, the way the scoreboards on TV show a side: its change kit's when the shirts clash, as on the pitch, so
@@ -3636,6 +3650,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     rating are shown the same way, and an exhibition side's OVR is the average of what its starters' cards show.
     (v195: it's stretched from his exact rating -- the whole number the game keeps and the fraction his stats put on
     it -- so every number comes up; stretched from the whole numbers alone, 63, 69, 75, 81, 87 and 93 never did.)
+    (v391: past 83, an ordinary man's most, which shows 88, the stretch flattens out toward 98. Only Messiah and Star show 99.)
   - **Pace, the dearest of all (v144).** Speed weighs the most in every outfielder's rating, 6 -- above every other
     stat -- and acceleration 5 (they were 4 and 2 for a defender, 2 and 1 for a midfielder, 4 and 4 for a forward). A
     usual man of each line still rates what he did (69, 67, 72 at the averages; 71, 69 and 74 since v229), but three points more pace on him is
@@ -5513,6 +5528,26 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v391: the leagues' ratings.** MG_LEVEL is {1: 57, 2: 64.6, 3: 70.4, 4: 76.8} (57, 65, 73 and 81 before), an ordinary man's most
+  OVR_MAX 83 (88 shown; rateMax). MG_TOP is how many men a division has who are too good for it, and how good (mgTopMen). MG_BAND
+  is how many over a rating it keeps: each summer mgMoveUp sends the rest, the best first, up a division, each in the place of
+  the weakest man of his position there, who comes down. Nobody you've bid for or your scouts have found goes.
+  - The Premier Division has nobody coming up from below, and in ten seasons its men slipped three or four points. So each summer
+    mgKeepTop brings its clubs' best nines back to MG_TOP9 (77.4, as a career begins): one club after another signs a man for
+    the weakest of its nine till that's made up. Over ten seasons its middle man is 81 at the start and 81 at the end.
+  - Money goes by payR(rating), the old scale's rating of a man of the same standing, so a wage or a worth is what it was.
+  - `d.m391`, in mgMigrate: rate391 puts an old career's men on the new scale (rateNow), stats and all, with one line in the
+    news. Perks they have, they keep. PAY_WAS holds the old scale while the older migrations run.
+- **v391: a man of his own.** ownShape(...) deals a man his leans from LEAN (each a stat up with the ones that go with it, and
+  the ones that pay for it down), a little on every stat (OWN_SD), and now and then one strength or weak spot (OWN_ODD), kept
+  in OWN_LO and OWN_HI by how much the stat matters to his playstyle; ownSane keeps pairs from drifting apart (long and short
+  passing, speed and acceleration, ...). madeTo then lifts or lowers the lot to his rating. From his seed, so always the same man.
+- **v391: the rating shown.** ovrShown(r, top): past OVR_MAX, 87.6 + 12 (1 - e^(-(n - 83)/17)), OVR_TOP2 98 at the most; TOP_MEN
+  (petita, star) keep the straight stretch, up to 99. topMan(p) says who. The Signature Players sheet reckons it the same way.
+- **v391: Joga Bonito.** PERKS.joga {sell 20, reach 7, hold 0.2, boost 1.5, secs 1.5, over}: skillSells takes his reach, adds the
+  chance and holds the man fooled longer; as a move ends skillStep sets p.jogaT, and perkTick adds the boost till then.
+  - Tests: classic-perks has it. manager-economy goes by payR, classic-stats by the new levels, classic-roster by the wider
+    spread. classic-copies has a side kept from before dealt afresh, and classic-shots brings its own keeper for the crosses.
 - **v390: the ends and the corners.**
   - A match's ground (groundOfYours(d, m), groundOfClub(c)) goes through groundParts(G, S, pairs, fill): from the parts it has
     (partHas), `ext` (N1x or N2x), `cor` {NW, NE}, `ends` {W, E}, each {lv, up, terr, boards, boards2, fill, corner}, and

@@ -36,19 +36,21 @@ let r = await K(`(()=>{ const d=CAREER.data, role={STK:'ATT',WNG:'ATT',WM:'MID',
   const caps=Object.fromEntries(['STK','WNG','WM','AM','CM','DM','CB','FB','GK'].map(k=>[k,v(k,95)]));
   const club=mgAiClubs(d).find(c=>c.tier===4), star=man('GK',95); star.id=-1; const ask=mgAsk(d,star,club);
   // (v229: every rating two up, the money where it was for a man of his standing -- each figure at two over what it was)
-  return { stk79:v('STK',81), cm65:v('CM',67), cm55:v('CM',57), stk90:v('STK',92), caps, age:[v('CM',77,28),v('CM',77,32),v('CM',77,34)], ask, gkCap:valCap(star),
-    wage:[53,57,67,77,81,87,92,96].map(mgWage), staff:[1,5,9].map(staffWage), start:d.budget, bill:d.roster.reduce((a,p)=>a+p.wage,0), n:d.roster.length, avg:+(d.roster.reduce((a,p)=>a+p.ovr,0)/d.roster.length).toFixed(1) }; })()`);
+  // (v391: the leagues' ratings came down and the money didn't -- each figure at what a man of that standing rates now, payR's other way about)
+  const at=x=>lineOn(PAY_R.map(([a,b])=>[b,a]),x);
+  return { stk79:v('STK',at(81)), cm65:v('CM',at(67)), cm55:v('CM',at(57)), stk90:v('STK',at(92)), caps, age:[v('CM',77,28),v('CM',77,32),v('CM',77,34)], ask, gkCap:valCap(star),
+    wage:[53,57,67,77,81,87,92,96].map(x=>mgWage(at(x))), staff:[1,5,9].map(staffWage), start:d.budget, bill:d.roster.reduce((a,p)=>a+p.wage,0), n:d.roster.length, avg:+(d.roster.reduce((a,p)=>a+p.ovr,0)/d.roster.length).toFixed(1) }; })()`);
 info('values and wages: ' + JSON.stringify(r));
 const M = x => +(x / 1e6).toFixed(1);
 // (v349: every price and wage 30% lower -- PAY_K -- as the game's money is)
 ok(Math.abs(r.stk79 - 13.3e6) <= 0.7e6 && Math.abs(r.cm65 - 0.77e6) <= 0.07e6 && r.cm55 === 105000 && Math.abs(r.stk90 - 118e6) <= 1.5e6,
-  'in his prime, a striker of 81 is worth $' + M(r.stk79) + 'M, a midfielder of 67 $' + M(r.cm65) + 'M (of 57 $' + r.cm55.toLocaleString() + '), a striker of 92 $' + M(r.stk90) + 'M (79, 65, 55 and 90 before v229; $19M, $1.1M, $150,000 and $169M before v349)');
+  'in his prime, a striker of what was 81 (77 since v391) is worth $' + M(r.stk79) + 'M, a midfielder of 67 $' + M(r.cm65) + 'M (of 57 $' + r.cm55.toLocaleString() + '), a striker of 92 $' + M(r.stk90) + 'M (79, 65, 55 and 90 before v229; $19M, $1.1M, $150,000 and $169M before v349)');
 ok(r.caps.STK === 140e6 && r.caps.WNG === 140e6 && r.caps.WM === 140e6 && r.caps.AM === 133e6 && r.caps.CM === 126e6 && r.caps.DM === 84e6 && r.caps.CB === 70e6 && r.caps.FB === 56e6 && r.caps.GK === 49e6,
   'and never more than the most the real game has paid, less 30% (v349): at 95, $' + Object.entries(r.caps).map(([k, x]) => k + ' ' + M(x) + 'M').join(', '));
 ok(Math.abs(r.age[1] / r.age[0] - 0.3) < 0.02 && Math.abs(r.age[2] / r.age[0] - 0.15) < 0.02 && r.ask <= r.gkCap * 1.25 + 50000,   // (rounded to the $100K step: mgRound)
   'the veteran\'s slide: at 32 three-tenths of his prime\'s worth, at 34 15%; an asking price never more than a quarter over his position\'s most (a keeper of 95: $' + M(r.ask) + 'M asked)');
 ok(Math.abs(r.wage[0] - 770) <= 30 && r.wage[1] === 1400 && Math.abs(r.wage[4] - 48300) <= 700 && Math.abs(r.wage[7] - 439000) <= 2100 && r.staff[0] === 350 && r.staff[2] === 6800,
-  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week at 53, 57, 67, 77, 81, 87, 92 and 96 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was; v349 30% less; v354 half)');
+  'a wage of $' + r.wage.map(w => w.toLocaleString()).join(', $') + ' a week for a man of the standing of a 53, 57, 67, 77, 81, 87, 92 and 96 before v391 (51 to 94 before v229); a coach $' + r.staff.map(w => w.toLocaleString()).join(', $') + ' at 1, 5 and 9 (twenty times what it was; v349 30% less; v354 half)');
 // (v230: a new club's men vary -- 46 to 52 on average -- so the bill does, about $8,000 to $17,000)
 ok(r.start === 350000 && r.bill >= 7000 && r.bill <= 20000, 'a new club: $' + r.start.toLocaleString() + ' in the bank, its ' + r.n + ' men (rated ' + r.avg + ') on $' + r.bill.toLocaleString() + ' a week');
 

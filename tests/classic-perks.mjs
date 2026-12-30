@@ -104,6 +104,13 @@ const fx = await K(`(()=>{ const all=players.concat(keepers), G=players.filter(p
   const run={sp:statOf(a,'speed',5)-a.stats.speed, ac:statOf(a,'acceleration',5)-a.stats.acceleration}; ball.ownedBy=a; perkTick(); out.pred={run, got:statOf(a,'speed',5)-a.stats.speed};
   // Maestro: for a second after his directional touch, Speed, Acceleration, Agility +2
   clear(); a.pk=['maestro']; a.maestroT=simNow+1; perkTick(); out.mae={sp:statOf(a,'speed',5)-a.stats.speed, ag:+(statOf(a,'agility',5)-a.stats.agility).toFixed(2)}; a.maestroT=simNow-1; perkTick(); out.maeAfter=statOf(a,'speed',5)-a.stats.speed;
+  // Joga Bonito (v391): Speed and Acceleration +1.5 for 1.5 s out of a skill move; more men fall for one of his, from
+  // further off, for longer (the same middling man's move on the same marker, with it and without)
+  clear(); a.pk=['joga']; a.jogaT=simNow+1; perkTick(); out.joga={sp:+(statOf(a,'speed',5)-a.stats.speed).toFixed(2), ac:+(statOf(a,'acceleration',5)-a.stats.acceleration).toFixed(2)}; a.jogaT=simNow-1; perkTick(); out.joga.after=statOf(a,'speed',5)-a.stats.speed;
+  { const st=a.stats, r0=R[3], rs=r0.stats, far=R.filter(z=>z!==r0).map(z=>[z,z.x]); for(const [z] of far) z.x=-9e3; a.stats=Object.assign({},st,{dribbling:6,ballControl:6,agility:6}); r0.stats=Object.assign({},rs,{tackle:6,defIQ:6,agility:6}); const sk0=skill, ps=a.skill; a.facing={x:1,y:0};
+    const go=(pk,m)=>{ a.pk=pk; let n=0, t=0; for(let i=0;i<600;i++){ r0.soldT=0; r0.x=a.x+m*MK; r0.y=a.y; skillSells(a); const d=r0.soldT-simNow; if(r0.soldT>0){ t=Math.max(t,d); if(d>0.4) n++; } } return [n/600,+t.toFixed(2)]; };
+    const mv={kind:'elastico',T:0.4}; if(a===controlled) skill=mv; else a.skill=mv; out.joga.with=go(['joga'],2); out.joga.without=go([],2); out.joga.far=go(['joga'],6.4)[0]; out.joga.farNo=go([],6.4)[1];
+    skill=sk0; a.skill=ps; a.stats=st; r0.stats=rs; r0.soldT=0; for(const [z,x] of far) z.x=x; }
   // Glorious Leader: every team-mate's Composure +0.5 (up to 10), not his own, not theirs; a second leader adds nothing
   clear(); a.pk=['leader']; G[2].pk=['leader']; const m=G[3]; m.stats.composure=6; perkTick();
   const l6=statOf(m,'composure',5); m.stats.composure=9.8; perkTick(); out.lead={mate:l6, fin:statOf(m,'composure',5), self:statOf(a,'composure',5)-a.stats.composure, them:statOf(R[2],'composure',5)-R[2].stats.composure};
@@ -123,6 +130,8 @@ ok(fx.unt.off.s === fx.unt.base.s && near(fx.unt.on.s - fx.unt.base.s, 2, 0.01) 
   'Untouchable: with the ball Strength +2 and Acceleration +3, over 10 (9.5 to 12.5); without it, his own');
 ok(fx.angle.e1 < fx.angle.e0 - 0.05, 'Untouchable: a defender 60 degrees off where the ball shows sees less of it (' + fx.angle.e0 + ' to ' + fx.angle.e1 + ' of it showing): the angle it can be taken from 40% smaller');
 ok(fx.pred.run.sp === 2 && fx.pred.run.ac === 2 && fx.pred.got === 0, 'Predator: running onto a team-mate\'s through ball +2 Speed and Acceleration; once he has it, back to himself');
+ok(fx.joga.sp === 1.5 && fx.joga.ac === 1.5 && fx.joga.after === 0 && fx.joga.with[0] > fx.joga.without[0] + 0.12 && fx.joga.with[1] > fx.joga.without[1] + 0.1 && fx.joga.far > 0.2 && fx.joga.farNo === 0,
+  'Joga Bonito (v391): out of a skill move, Speed and Acceleration +1.5 for a moment; a man falls for one ' + Math.round(fx.joga.with[0] * 100) + '% of the time to ' + Math.round(fx.joga.without[0] * 100) + '% without it, for ' + fx.joga.with[1] + ' s at the most to ' + fx.joga.without[1] + ', and from 6.4 m off (never, without)');
 ok(fx.mae.sp === 2 && fx.mae.ag === 2 && fx.maeAfter === 0, 'Maestro: for a second after his touch, Speed, Acceleration and Agility +2; then his own');
 ok(fx.lead.mate === 6.5 && fx.lead.fin === 10 && fx.lead.self === 0 && fx.lead.them === 0, 'Glorious Leader: a team-mate\'s composures +0.5 (6 to 6.5; 9.8 only to 10), not his own nor theirs; a second leader adds nothing');
 ok(fx.tiki.one === 1 && fx.tiki.two === 2 && fx.tiki.cap === 3 && fx.tiki.top === 10 && fx.tiki.theirs === 0,
@@ -166,7 +175,7 @@ ok(rg.press.k === 0.75 && (rg.press.t === null || rg.press.t === 0.75), 'Press r
 ok(rg.fox.near && !rg.fox.far && !rg.fox.theirs, 'Fox in the box: a rebound 4 m from him -- he\'s onto it the instant it comes off; 14 m off, not; one of theirs, not');
 
 // --- THE TEN OF v235 ----------------------------------------------------------------------------------------------------
-const nv = await K(`(()=>{ const G=players.filter(p=>p.team==='G'), R=players.filter(p=>p.team==='R'), a=G[1], c=R[1], keep=a.pk, keepC=c.pk, out={};
+const nv = await K(`(()=>{ const G=players.filter(p=>p.team==='G'), R=players.filter(p=>p.team==='R'), a=G[1], c=R[1], keep=a.pk, keepC=c.pk, out={}, st0=a.stats; a.stats={...st0,strength:6,passAcc:6,shotAcc:6,composure:6};   // (v391: room under 10 for what a perk adds, whoever he is)
   // Shot blocker: his block reach 30% bigger
   a.pk=[]; const b0=blockReachOf(a); a.pk=['shotblock']; out.block=+(blockReachOf(a)/b0).toFixed(3);
   // Engine: a sprint costs 20% less (and with Presser, without the ball, both)
@@ -183,11 +192,11 @@ const nv = await K(`(()=>{ const G=players.filter(p=>p.team==='G'), R=players.fi
   // Phantom: a defender reads his run as if his Def IQ were 2 lower
   c.pk=[]; const base={x:a.x,y:a.y}; a.vx=200; a.vy=0; const r0=readRun(c,a,base,true); a.pk=['phantom']; const r1=readRun(c,a,base,true);
   out.phantom={plain:Math.round(r0.x-base.x), phantom:Math.round(r1.x-base.x)};
-  a.pk=keep; c.pk=keepC; perkTick(); return out; })()`);
+  a.stats=st0; a.pk=keep; c.pk=keepC; perkTick(); return out; })()`);
 info('v235 perks: ' + JSON.stringify(nv));
 ok(nv.block === 1.3, 'Shot blocker: his block reach 30% bigger');
 ok(nv.engine === 0.8 && nv.both === 0.4, 'Engine: a sprint costs 20% less (with Presser too, without the ball, 60% less)');
-ok(nv.hold.s === 2 && nv.hold.pass === 2 && nv.hold.later === 0, 'Hold up: holding it off, Strength +2; his pass straight after, Short passing +2; later, his own');
+ok(near(nv.hold.s, 2, 0.01) && near(nv.hold.pass, 2, 0.01) && nv.hold.later === 0, 'Hold up: holding it off, Strength +2; his pass straight after, Short passing +2; later, his own');
 ok(nv.clutch.late === 1.5 && nv.clutch.early === 0, 'Clutch: the last 15 minutes, Shot accuracy +1.5; before then, his own');
 ok(nv.bigExh === 0, 'Big game player: nothing in an exhibition (cup ties and derbies are a career\'s)');
 ok(nv.phantom.phantom < nv.phantom.plain, 'Phantom: a defender reads his run less far (' + nv.phantom.plain + ' px ahead of where he is, ' + nv.phantom.phantom + ' with Phantom)');
@@ -241,7 +250,7 @@ ok(v7.wide === 0.5, 'Wide vision: a pass before he\'s ready goes half as far off
 ok(v7.ditch.hit === 1.2 && v7.ditch.len === 1.2 && v7.ditch.notLast === 1, 'Last ditch: the last man back, his slide goes 20% further and reaches 20% further; not the last man, as he was');
 ok(near(v7.cushion.long, 0.7, 0.001) && v7.cushion.short === true, 'Cushion: a long ball (30 m) 30% easier to take (' + v7.cushion.long + '); a short one (10 m) as it was');
 ok(v7.contest.loose === 1.5 && v7.contest.held === 0, 'Contest: with the ball loose, Strength +1.5; with somebody on it, his own');
-ok(v7.pest.near[0] === 2 && v7.pest.near[1] === 2 && v7.pest.notNearest === 0 && v7.pest.loose === 0, 'Pest: their ball and him the nearest of his side to it, Acceleration and Agility +2; another nearer, or a loose ball, his own');
+ok(near(v7.pest.near[0], 2, 0.01) && near(v7.pest.near[1], 2, 0.01) && v7.pest.notNearest === 0 && v7.pest.loose === 0, 'Pest: their ball and him the nearest of his side to it, Acceleration and Agility +2; another nearer, or a loose ball, his own');
 ok(v7.screamer.with > v7.screamer.plain && near(v7.screamer.lossCut, 0.35, 0.02), 'Screamer: from 25 m out a shot loses 35% less of its pace (' + v7.screamer.plain + ' px/s, ' + v7.screamer.with + ' with it: ' + v7.screamer.lossCut + ' of the loss gone)');
 ok(v7.finesse.name === 'Finesse' && v7.finesse.newName === 'Screamer' && v7.finesse.curve >= 1, 'Finesse is what Screamer was (a long shot\'s curl, Curve +1.5); Screamer is the new one');
 ok(v7.mig.mig === v7.mig.fresh && v7.mig.kept && v7.mig.star === 'finesse', 'a career man\'s perks from an older save are rolled again with his stats (' + (v7.mig.mig || 'none') + '), then kept; Le CutInside, given it on the sheet, Finesse');
@@ -292,7 +301,7 @@ const hu = await page.evaluate(() => ({ card: document.getElementById('peCard').
 ok(hu.on === 'holdup' && /Hold up/.test(hu.card) && /Strength \+2/.test(hu.card) && /STK/.test(hu.card), 'a perk tapped on the list is the one on the right');
 await page.evaluate(() => document.querySelector('[data-petab="super"]').click()); await page.waitForTimeout(100);
 const su = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#peList .peRow')].map(r => r.dataset.pepick).join(), card: document.getElementById('peCard').textContent }));
-ok(su.rows === 'untouchable,apex,godspeed,predator,tikitaka,maestro,aura,leader' && /SUPERSTAR/.test(su.card) && /WHO HAS IT/.test(su.card) && /Messiah Petita/.test(su.card),
+ok(su.rows === 'untouchable,apex,godspeed,predator,tikitaka,maestro,joga,aura,leader' && /SUPERSTAR/.test(su.card) && /WHO HAS IT/.test(su.card) && /Messiah Petita/.test(su.card),
   'SUPERSTAR: the eight superstar perks, each with the stars who have it');
 await page.evaluate(() => document.querySelector('[data-peclose]').click()); await page.waitForTimeout(150);
 const back = await page.evaluate(() => ({ pe: document.getElementById('perksOverlay').classList.contains('on'), set: document.getElementById('settingsOverlay').classList.contains('on') }));
