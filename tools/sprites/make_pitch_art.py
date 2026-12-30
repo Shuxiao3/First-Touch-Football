@@ -11,6 +11,9 @@ along the far touchline.
   3  a covered stand most of the way along, its green roof on steel posts, four terraces under it, floodlights
   4  the timber stand the full length under its grey tiled roof (the strip as it was), floodlights
   5  two tiers the full width, boxes between them, a white truss roof with the lights under its edge
+and the ones a club's own parts make (v390): 1x, the bleacher with its extension; 2x, a row more on the bigger one;
+4c, the timber stand on past both corners, for a ground that has filled them in (3 and 4 stop at the corner flags, so an
+open corner shows the trees). The game takes each half from the one that corner needs.
 The game pans the strip with the camera at the stand's own depth, so it moves a touch slower than the far
 touchline (a little parallax). It draws the advertising boards along the front itself (the ground's own, or none),
 and the stand's name on its panel -- each level's panel is in the meta.
@@ -34,9 +37,10 @@ K = 0.262                     # strip px per game px (half size, at the stand's 
 X0, X1 = -700, FW + 700       # the world x the strip spans (the camera never sees past these)
 SW = round((X1 - X0) * K)
 SH = 43                       # rows 0..41 opaque, row 42 the boards' shadow
-STAND = (-150, FW + 150)      # where the timber stand runs (level 4)
-BOARDS = (-100, FW + 100)     # where boards can go (the game puts them up)
-LEVELS = (1, 2, 3, 4, 5)
+HALF = 1150                   # how far the stands of levels 2 to 4 run either side of halfway: to the corner flags (v390)
+HALF_C = 1252                 # ...and the timber stand with its corners filled in, on behind the ends' roofs
+BOARDS = (130, FW - 130)      # where boards can go (the game puts them up): between the stands behind the goals
+LEVELS = ('1', '1x', '2', '2x', '3', '4', '4c', '5')
 
 
 def hexc(h, a=255):
@@ -254,9 +258,9 @@ def panel(cv, x, y, w, h=7, fill='white', edge='navy'):
     return {'x': x + 1, 'y': y + 1, 'w': w - 2, 'h': h - 2, 'ink': '#313852' if fill == 'white' else '#f8f8f8', 'bg': C_HEX[fill]}
 
 
-def level1(cv, R):
+def level1(cv, R, half=520):
     sky(cv); trees(cv, 0, SW); lawn(cv)
-    a0, a1 = round(sx(FW / 2 - 520)), round(sx(FW / 2 + 520))
+    a0, a1 = round(sx(FW / 2 - half)), round(sx(FW / 2 + half))
     top = bleacher(cv, R, a0, a1, 6, fill=0.36)
     mid = (a0 + a1) // 2
     cv.vline(mid - 30, top - 6, top, C['alD']); cv.vline(mid + 29, top - 6, top, C['alD'])
@@ -265,13 +269,13 @@ def level1(cv, R):
     return pn
 
 
-def level2(cv, R):
+def level2(cv, R, rows=8):
     sky(cv); trees(cv, 0, SW); lawn(cv)
-    a0, a1 = round(sx(FW / 2 - 1150)), round(sx(FW / 2 + 1150))
-    top = bleacher(cv, R, a0, a1, 8, fill=0.58)
+    a0, a1 = round(sx(FW / 2 - HALF)), round(sx(FW / 2 + HALF))
+    top = bleacher(cv, R, a0, a1, rows, fill=0.58)
     mid = (a0 + a1) // 2
     # the press box, sat on the back of the bleacher (its roof on row 0: the strip has no room above)
-    bx0, bx1, by0 = mid - 32, mid + 32, top - 9
+    bx0, bx1, by0 = mid - 32, mid + 32, max(1, top - 9)
     for x in (bx0 + 3, bx1 - 4):
         cv.vline(x, by0 + 12, top + 3, C['navy'])
     cv.rect(bx0, by0, bx1 - bx0, 12, C['white']); cv.hline(bx0, bx1 - 1, by0, C['navy']); cv.hline(bx0 - 1, bx1, by0 - 1, C['roofD'])
@@ -297,9 +301,9 @@ def terraces(cv, R, a0, a1, y0, n, fill=0.86):
 
 def level3(cv, R):
     sky(cv)
-    a0, a1 = round(sx(-60)), round(sx(FW + 60))
+    a0, a1 = round(sx(FW / 2 - HALF)), round(sx(FW / 2 + HALF))
     trees(cv, 0, a0 + 6); trees(cv, a1 - 6, SW); lawn(cv); cv.rect(a0, 28, a1 - a0, 11, C['concD'])
-    floodlights(cv, (-330, FW + 330))
+    floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140))
     # the roof: green metal sheet, ribbed, a white fascia along its front edge, as tall as the name's letters
     for y in range(3, 8):
         for x in range(a0, a1):
@@ -326,12 +330,13 @@ def level3(cv, R):
     return panel(cv, mid - 60, 7, 120, 7, fill='white')
 
 
-def level4(cv, R):
-    """the timber stand the full length (the strip as it was, without its boards)"""
+def level4(cv, R, half=HALF):
+    """the timber stand, to the corner flags (half: how far either side of halfway)"""
     sky(cv)
-    a0, a1 = round(sx(STAND[0])), round(sx(STAND[1]))
+    a0, a1 = round(sx(FW / 2 - half)), round(sx(FW / 2 + half))
     trees(cv, 0, a0 + 6); trees(cv, a1 - 6, SW)
-    floodlights(cv, (-300, FW + 300))
+    if half == HALF:
+        floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140))
     for y in range(0, 9):
         row = y // 2
         base = C['roofL'] if row == 0 else C['roof'] if row < 3 else C['roofD']
@@ -340,12 +345,16 @@ def level4(cv, R):
     cv.hline(a0, a1 - 1, 0, C['navy']); cv.hline(a0, a1 - 1, 9, C['navy'])
     cv.rect(a0, 10, a1 - a0, 4, C['woodM']); cv.hline(a0, a1 - 1, 10, C['wood']); cv.hline(a0, a1 - 1, 13, C['woodK'])
     post = 12 * 25 * K
-    x = sx(STAND[0])
-    while x < a1:
+    x = sx(FW / 2) - post * 20
+    while x < a1:                                      # (the posts counted from halfway, so 4 and 4c have the same ones)
         X = round(x)
-        cv.vline(X, 10, 13, C['woodD']); cv.vline(X + 1, 10, 13, C['wood'])
+        for px_, c_ in ((X, 'woodD'), (X + 1, 'wood')):
+            if a0 <= px_ < a1:
+                cv.vline(px_, 10, 13, C[c_])
         for k in range(1, 4):
-            cv.put(X + 1 + k * 3, 10 + k - 1, C['woodK']); cv.put(round(x + post) - 1 - k * 3, 10 + k - 1, C['woodK'])
+            for px_ in (X + 1 + k * 3, round(x + post) - 1 - k * 3):
+                if a0 <= px_ < a1:
+                    cv.put(px_, 10 + k - 1, C['woodK'])
         x += post
     cv.hline(a0, a1 - 1, 14, C['navy'])
     terraces(cv, R, a0, a1, 15, 4)
@@ -407,12 +416,13 @@ def level5(cv, R):
 
 
 C_HEX = {'white': '#f8f8f8'}
-DRAW = {1: level1, 2: level2, 3: level3, 4: level4, 5: level5}
+DRAW = {'1': level1, '1x': lambda cv, R: level1(cv, R, 760), '2': level2, '2x': lambda cv, R: level2(cv, R, 10), '3': level3, '4': level4,
+        '4c': lambda cv, R: level4(cv, R, HALF_C), '5': level5}
 
 
-def build(level=4):
+def build(level='4'):
     cv = Canvas(SW, SH)
-    pn = DRAW[level](cv, random.Random(11 + level))
+    pn = DRAW[level](cv, random.Random(11 + int(level[0])))
     for x in range(SW):                                # row 42: clear (the game draws the boards and their shadow)
         cv.px[x, 42] = (0, 0, 0, 0)
     return cv.im, pn
@@ -433,7 +443,7 @@ def preview(strip, path):
 def meta(panels):
     """where the strips sit, where boards can go, and each level's name panel"""
     return {'x0': X0, 'k': K, 'w': SW, 'h': SH, 'opaque': SH - 1, 'boards': [round(sx(BOARDS[0]), 1), round(sx(BOARDS[1]), 1)],
-            'board': round(200 * K, 2), 'panels': {str(k): v for k, v in panels.items()}}
+            'board': round(200 * K, 2), 'panels': {k: v for k, v in panels.items() if len(k) == 1}}
 
 
 def embed(html_path, pngs, panels):
@@ -465,7 +475,7 @@ if __name__ == '__main__':
     pngs, panels, prevs = {}, {}, []
     for lv in LEVELS:
         strip, pn = build(lv)
-        path = os.path.join(outdir, 'pitch_far_%d.png' % lv)
+        path = os.path.join(outdir, 'pitch_far_%s.png' % lv)
         strip.save(path, optimize=True)
         pngs[lv], panels[lv] = path, pn
         prevs.append(strip)

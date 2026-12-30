@@ -1,6 +1,6 @@
 // FOOTBALL CLASSIC, THE FIVE-STAR MOVES AND THE NEW STEP-OVER (v389). In a real match, its frames stepped by hand, each move
 // drawn on SKILL as a thumb draws it. THE STEP-OVER: the ball's out of sight behind his feet while he's over it; he leaves
-// the way the second stroke was drawn, whichever way and however far round; a five-star man goes one way and the ball the
+// on the diagonal, the side the second stroke goes, and never slides sideways (v390); a five-star man goes one way and the ball the
 // other. THE SPRINT McGEADY SPIN ends with the ball knocked on ahead of him, and he runs on to it. THE SIX: the double
 // roulette (a circle twice round), hocus pocus (a stroke ahead with a loop in it), the rabona fake (SHOOT held, a stroke
 // back), the tornado (popped up, then a circle), the seal dribble (popped up, then held), the back-heel nutmeg (a stroke
@@ -54,13 +54,16 @@ const go = (o, pts, before) => page.evaluate(([o, pts, before]) => { window.__se
   return { what, F, end, got, msg: window.__K('lastGrade') }; }, [o, pts, before]);
 
 // --- THE STEP-OVER ---
-const over = {}; for(const sprint of [false, true]) for(const s of [1, -1]) for(const deg of [48, 62, 76]){ const g = await go({ stars: 4, sprint }, vee(s, deg)), l = g.F[g.F.length - 1] || {}; over[(sprint ? 'sprint ' : '') + (s > 0 ? 'right' : 'left') + ' ' + deg] = { what: g.what, way: Math.round(l.scr), hid: g.F.filter(f => sprint ? f.u > 0.6 && f.u < 0.7 : f.u > 0.44 && f.u < 0.6).every(f => f.back && Math.abs(f.bx) < 16), n: g.F.length }; }
+// (v390) his path itself, not where he points: over the move's last frames how far round he goes on the grass and on the screen, and the least he gets on ahead in any frame (of a run's)
+const path = (F, s) => { const E = F.filter(f => f.u < 1), a = E[E.length - 6], b = E[E.length - 1], st = E.slice(1).map((f, i) => f.x - E[i].x); return { grass: Math.round(Math.atan2(s * (b.y - a.y), b.x - a.x) * 57.3), screen: Math.round(Math.max(...E.slice(-6).map(f => s * f.scr))), on: +(Math.min(...st) / Math.max(...st)).toFixed(2) }; };
+const over = {}; for(const sprint of [false, true]) for(const s of [1, -1]) for(const deg of [48, 62, 76]){ const g = await go({ stars: 4, sprint }, vee(s, deg)), l = g.F[g.F.length - 1] || {}; over[(sprint ? 'sprint ' : '') + (s > 0 ? 'right' : 'left') + ' ' + deg] = { what: g.what, way: Math.round(l.scr), ...path(g.F, s), hid: g.F.filter(f => sprint ? f.u > 0.6 && f.u < 0.7 : f.u > 0.44 && f.u < 0.6).every(f => f.back && Math.abs(f.bx) < 16), n: g.F.length }; }
 info('a step-over, by the way the second stroke goes (degrees off straight ahead): the way he leaves: ' + JSON.stringify(over));
-ok(Object.entries(over).every(([k, v]) => { const [, side, deg] = k.match(/(right|left) (\d+)/); return /^s?step(over)?/.test(v.what) && v.what.endsWith(side) && Math.abs(v.way - (side === 'right' ? 1 : -1) * deg) <= 9; }), 'he leaves the way the second stroke was drawn, on the screen, to either side and at any angle');
+ok(Object.entries(over).every(([k, v]) => { const [, side, deg] = k.match(/(right|left) (\d+)/); return /^s?step(over)?/.test(v.what) && v.what.endsWith(side) && v.way * (side === 'right' ? 1 : -1) >= 20 && v.screen >= 20 && v.screen <= 36 && v.grass >= 45 && v.grass <= 66 && v.on >= 0.3; }), 'he leaves on the diagonal, the side the second stroke goes, 20 to 36 degrees round on the screen however it\'s drawn, and he\'s getting on ahead all the while: never a slide sideways (v390)');
+ok(['', 'sprint '].every(k => ['right', 'left'].every(d => over[k + d + ' 48'].screen < over[k + d + ' 62'].screen)), 'a stroke drawn more across takes him a little more across');
 ok(Object.values(over).every(v => v.hid), 'and the ball\'s out of sight behind his feet while he\'s over it');
 const five = {}; for(const sprint of [false, true]) for(const s of [1, -1]){ const g = await go({ stars: 5, sprint }, vee(s, 50)); const mid = g.F.filter(f => f.u > 0.45 && f.u < 0.65); five[(sprint ? 'sprint ' : '') + (s > 0 ? 'right' : 'left')] = { what: g.what, him: +Math.min(...g.F.map(f => f.y * s)).toFixed(1), ball: Math.round(Math.max(...mid.map(f => (f.y + f.by) * s))), hid: g.F.filter(f => f.u > 0.2 && f.u < 0.45).every(f => f.back), apart: Math.round(Math.hypot(g.end.bx, g.end.by)), bway: Math.round(g.end.bway * s), got: +g.got.toFixed(2) }; }
 info('a five-star man\'s (px: how far he goes the other way; the ball his way out): ' + JSON.stringify(five));
-ok(Object.values(five).every(v => v.him < -8 && v.apart > 40 && v.hid && v.bway > 60 && v.bway < 85 && v.got >= 0 && v.got < 1.2), 'a five-star man goes one way and the ball the other, out of sight till it\'s away; then he\'s round on to it');
+ok(Object.values(five).every(v => v.him < -8 && v.apart > 40 && v.hid && v.bway > 45 && v.bway < 66 && v.got >= 0 && v.got < 1.2), 'a five-star man goes one way and the ball the other, on the diagonal (v390), out of sight till it\'s away; then he\'s round on to it');
 
 // --- THE SPRINT McGEADY SPIN ---
 const mc = []; for(const s of [1, -1]){ const g = await go({ stars: 5, sprint: true }, [...line([0, 0], [70, 0]), ...line([70, 0], [70, s * 60]).slice(1)]); mc.push({ what: g.what, mine: g.end.mine, bv: Math.round(g.end.bv), v: Math.round(g.end.v), bway: Math.round(g.end.bway * s), got: +g.got.toFixed(2) }); }

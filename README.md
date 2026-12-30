@@ -444,7 +444,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   lines without the ball is still on its side.)
 - **The match screen from the Studio (v228).** The match's top row and its buttons are where the Studio's Match screen
   has them, as exported from there. Along the top: the clock, then the score, on the left; on the right SUBS (when
-  there are subs to make), the way you're kicking, THEIR MAN, your man's window (169 px wide; it was 210) and the menu,
+  there are subs to make), THEIR MAN, your man's window (169 px wide; it was 210) and the menu,
   a little wider. THEIR MAN, beside yours, is the one you're up against: theirs on the ball (their keeper holding it
   too), or else the one of theirs nearest your man, kept until another is clearly nearer so it doesn't flick between
   two -- his number in red, his surname and position over his stamina; a tap says what it is. A name too long for your
@@ -493,7 +493,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **The match screen as the scoreboard mockups have it (v232).** The clock and the score are one box at the top left:
   the clock in orange in a dark well with its half under it, the two crests (a club's letters where it has none), and
   the score in a narrow panel, yours on top (v233: by each score a strip in that side's shirt). The rest of the top row is built the same way, a
-  rimmed chip with a dark well and a lighter panel: SUBS with how many are left; the way you're kicking; THEIR MAN with
+  rimmed chip with a dark well and a lighter panel: SUBS with how many are left; THEIR MAN with
   his number and position in the well, his name and his legs in the panel (a grey stripe); YOUR MAN with yours in orange,
   his name, stars and stamina (an orange stripe); and the menu. Their sizes and places are as they were. The buttons are
   rings in their own colours (PASS and SWITCH orange, SHOOT and SLIDE red, CROSS and CLEAR blue, SKILL gold) with a
@@ -687,6 +687,21 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE STANDS YOU BUILD ARE IN THE MATCH (v390).** Only the North was, whatever you'd bought.
+  - **The East and the West** stand behind the goals, the West on the left, the East on the right, as the camera gets to them. Each
+    is what you've built: a bleacher, longer with its upgrade; a green roof once its second tier's bought, or a terrace with
+    rails; rebuilt under tiles; the grand stadium's two tiers, boxes and white roof.
+  - **The corners** of the covered ground fill in one by one as you buy them. Till then there's a gap, with the trees behind.
+  - **The North's** extension and upgrade show too.
+  - **As full as they sold.** Each stand has its own crowd: a full North and an empty West look it.
+  - **The boards are where they are.** The East's, the West's and the ones by the goals are behind the goals, the rest along the
+    far side. The biggest ground's longest names fit better for it.
+  - Every other club's ground has its own ends, corners and terraces, and an exhibition is in a full covered ground.
+  - The South and its two corners aren't in the picture: that's where the camera is.
+- **THE SUBS BUTTON ON AN IPHONE, AND NO ARROW (v390).** The button's panel stuck out of its right side on iPhones. It fits
+  now. The arrow for the way you're kicking is gone from the top row.
+- **THE STEP-OVER LEAVES ON THE DIAGONAL (v390).** He goes out half way between the way he was running and the way your second
+  stroke points, on the side it points, and he gets on ahead all the while. He used to stop and slide across.
 - **SIX FIVE-STAR MOVES, AND A STEP-OVER THAT HIDES THE BALL (v389).** A five-star man had one move of his own on the grass, the
   triple elastico; the rest were sprint versions or came off a ball pop. Now there are six more.
   - **Double roulette:** a circle, twice round. Past one man on one side and the next on the other.
@@ -701,7 +716,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **Back-heel nutmeg:** a stroke back, straight at a man close behind him.
   - Below five stars the same drawings are what they were: the roulette, the fake shot, the drag-back. The computer's five-star
     men do all six.
-  - **The step-over** hides the ball under him now, and he leaves the way your second stroke points, as it looks on the screen.
+  - **The step-over** hides the ball under him now, and he leaves the side your second stroke points (on the diagonal: v390).
     A five-star man goes one way himself while the ball goes the other, out of sight behind him. The sprint one does the same.
   - **The sprint McGeady spin** ends with the ball knocked on ahead, and he runs on to it.
 - **A SHOT HELD TOO LONG STOPS HIM, AND THREE MOVES' STARS (v388).** Hold SHOOT past a full charge and he slows, and about a second
@@ -796,8 +811,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **YOUR SPONSORS ON THE MATCH'S BOARDS (v378).** At home, the boards along the far side of the pitch are the ones your
   Stadium has, each with the two firms that share it there.
   - **Whole names.** A board says HARBOUR TYRES, where it used to say HARBOUR. The boards are bigger, and stand on the grass
-    in front of the stand, clear of the buttons along the top. The biggest ground has sixteen boards, so its longest names
-    are cut to the firm's first word.
+    in front of the stand, clear of the buttons along the top. The biggest ground has sixteen boards (eight along this side since
+    v390, the rest behind the goals), so its longest names are cut to the firm's first word.
   - **They turn.** A board shows one firm for six seconds, then turns slat by slat to the other, one board after the next
     along the side. A board with one firm stays on it, and one with none says YOUR AD HERE.
   - Every one of your board sponsors is seen: the biggest ground's last two boards used to be left off.
@@ -3022,7 +3037,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     most of the way along under a green roof (3), the timber stand the full length under a grey tiled roof, four
     terraces of fans, a picket fence (4, the strip as it was), two tiers the full width with boxes between them
     under a white truss roof (5). Each has sky, trees where the stand doesn't reach, and a paved track. It pans with
-    the camera at the stand's own depth, a touch slower than the far touchline.
+    the camera at the stand's own depth, a touch slower than the far touchline. (v390) The stands behind the goals and the
+    corners are drawn in perspective over it (see **v390: the ends and the corners**).
   - The game puts the boards along the front and the stand's name on its panel itself: the ground's own boards,
     centred on halfway, and none on a new career's field; away from a career, the old stand with the game's words
     on its boards.
@@ -3031,8 +3047,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     up with their hands on the seat in front, the front row up against the wall, men and women with the players' skin
     tones and hair, a few with their arms up. They're smaller than the men on the pitch, as they're further off, and
     quieter in colour (the back rows a touch dimmer), so they don't take the eye off the game: 111 in the first
-    bleacher, 334 in the second, 299 under the covered stand, 317 in the timber stand and 440 over the grand
-    stadium's two tiers. The strips are drawn at twice the stand's pixels for it.
+    bleacher (163 with its extension), 334 in the second (417 with its extra row), 249 under the covered stand and in the
+    timber stand (294 with its corners), and 440 over the grand stadium's two tiers. The strips are drawn at twice the stand's pixels for it.
   - The strips come from `python3 tools/sprites/make_pitch_art.py --embed-classic`, then
     `python3 tools/clips/make_stand_layers.py`, which seats the supporters. `PITCH.enable(false)` in the console puts
     the old vector pitch back.
@@ -5497,6 +5513,28 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v390: the ends and the corners.**
+  - A match's ground (groundOfYours(d, m), groundOfClub(c)) goes through groundParts(G, S, pairs, fill): from the parts it has
+    (partHas), `ext` (N1x or N2x), `cor` {NW, NE}, `ends` {W, E}, each {lv, up, terr, boards, boards2, fill, corner}, and
+    `far`, `far2`, the boards along the far side. `lv` is a bleacher (2), a green roof (3), covered (4) or the bowl (5). An
+    end that isn't built has no entry, and its boards go to the far side. g.boards is still every board the ground has.
+  - standFills(d, m) gives a stand's share of seats sold by its id: N, S, E, W, C (the corners), or B's for all of them under
+    the Park.
+  - PITCH draws an end from faces: [u, z, u, z, colour], u back from its front wall and z up, run along the goal line in the
+    pitch's own perspective (endModel, face). What's behind its supporters goes in the ground's picture (or on `ebuf`, over the
+    far stand), what's in front of them (wall, rails, posts, roof, boards) on `kbuf` with the goal's back, and the supporters
+    (PITCH_ART_SIDE, 64 of them turned to the pitch) are laid between. endsSet() seats them once a ground.
+  - A filled corner runs the end on to EFAR, row by row onto the far stand's rows. farIm picks the far strip: 1, 1x, 2, 2x, 3,
+    4 (stops at the corner flags), 4c (runs on past both; half of it for one corner), 5. make_pitch_art.py draws them all.
+  - It takes about a millisecond more with an end in view.
+  - Tests: manager-ends (new). manager-boards goes by where the boards stand.
+- **v390: the SUBS chip.** WebKit gives a button that's a flex box its own idea of its width: #qsBtn is 72 px and its well 26,
+  set outright. #rDir is gone, with what painted it.
+- **v390: the step-over's way out.** `sk.o` is half way, on the screen, between his way and the second stroke's, put on the pitch
+  and kept within OVER_OUT degrees. The view's flat: 64 degrees on the grass is about 32 across the screen. A `diag` move's `lean`
+  back over the ball never takes him further round than its `way`: skillStep turns what's over into a push along it. (17 px of
+  slide on top of his run had him going 85 degrees round on the grass when he pointed 75; classic-fivestars had looked at
+  where he pointed as he came out, and now goes by the path he took.)
 - **v389: the six, and the step-over.** `readSkill` gives `circle` a `twice` (RS_TWICE of turning), and a new kind, `loop`
   (`readLoop`: a stroke that crosses itself and goes on past both ways; looked for before the S). `skillFor` turns them into
   dspin, hocus and tornado; bhnut is a stroke back with `skillManAt` finding a man there; rabona comes from `fakeShot`, a stroke
@@ -5505,8 +5543,7 @@ test, and like the Trap Lab the values are the game's settings.
   - SKILL_PATH has more in it: `under` (from when to when the ball's kept behind his feet on the screen, by its y, so the draw
     order and the replays need nothing new), `roll` (the ball at the foot he's facing it with, all the way round), `hop`, `air`. A move
     with a `5` after its name is a five-star man's own (stepover5, sstep5).
-  - A step-over's way out is `sk.o`, from `skillOut`: the second stroke's direction as the pitch has it, OVER_OUT degrees off his
-    way. The view's flat, so 48 degrees on the screen is about 75 on the grass; before, he went 41 on the grass, which looks like 15.
+  - A step-over's way out is `sk.o`, from `skillOut` (see v390).
   - THE SEAL DRIBBLE is `sealStep`, not a table: the stick steers (the computer's by `sk.d`), SEAL_PACE of his running pace,
     SEAL_TIRE of stamina a second, SEAL_BUMP seconds of a man on him before it's off his head, by their strengths.
   - Tests: classic-fivestars (new); classic-moves, -drawn, -skill and -ui to thirty-four moves. The clips are recorded again.
@@ -5638,8 +5675,7 @@ test, and like the Trap Lab the values are the game's settings.
   - groundOfYours(d) pairs the ads as the Stadium does (boardPairs: a stand's ads two by two), sold boards in the middle of
     the side and bare ones at its ends. g.boards and g.boards2 are each board's first and second firm (the same one twice when
     it has the board alone).
-  - PITCH: BD_Y, BD_H, BD_LOW (rows below the strip's own foot), BD_W (the widest a board gets), BD_FULL (a level 5 stand's
-    boards run as far as the camera goes). boardsAt(g) is where they are; boardFit picks the letters (F5, 5 by 7, or F3) and
+  - PITCH: BD_Y, BD_H, BD_LOW (rows below the strip's own foot), BD_W (the widest a board gets). boardsAt(g) is where they are; boardFit picks the letters (F5, 5 by 7, or F3) and
     the whole name or sp.short. boardAt(i, now) is a board's place in its turn, from BOARD_HOLD, BOARD_TURN and BOARD_LAG;
     boardsTurn draws the turning ones over the strip from cfg.strip and cfg.strip2. cfg.now sets the clock (tests, pictures).
     Reduced motion: the name changes with no turning.

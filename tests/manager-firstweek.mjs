@@ -70,8 +70,8 @@ ok(/ —$/.test(r.t), 'a man with no games, his card from the Squad\'s Contracts
 await K(`(()=>{ hubToMenu(); return 1; })()`); await page.waitForTimeout(200);
 await startExhibition(page); await page.waitForTimeout(1500);
 r = await page.evaluate(() => { const has = id => { const e = document.getElementById(id); return !!e && !!(e.dataset.xpl || e.title || e.getAttribute('aria-label') || e.textContent.trim().length > 2); };
-  return { score: document.getElementById('rScore').dataset.xpl, clock: document.getElementById('rClockChip').dataset.xpl, their: document.getElementById('rTheir').dataset.xpl, ui: ['rScore', 'rClockChip', 'rDir', 'rTheir', 'rPlayer'].every(id => document.getElementById(id).classList.contains('xplUI')),
-    menu: document.getElementById('menuBtn').title, ctl: !document.getElementById('ctlBtn'), subs: document.getElementById('qsBtn').textContent.trim(), all: ['rScore', 'rDir', 'rClockChip', 'qsBtn', 'rTheir', 'rPlayer', 'menuBtn'].every(has) }; });
+  return { score: document.getElementById('rScore').dataset.xpl, clock: document.getElementById('rClockChip').dataset.xpl, their: document.getElementById('rTheir').dataset.xpl, ui: ['rScore', 'rClockChip', 'rTheir', 'rPlayer'].every(id => document.getElementById(id).classList.contains('xplUI')),
+    menu: document.getElementById('menuBtn').title, ctl: !document.getElementById('ctlBtn'), subs: document.getElementById('qsBtn').textContent.trim(), all: ['rScore', 'rClockChip', 'qsBtn', 'rTheir', 'rPlayer', 'menuBtn'].every(has) }; });
 await page.evaluate(() => document.getElementById('rClockChip').click()); await page.waitForTimeout(60);
 const tip = await page.evaluate(() => { const t = document.getElementById('xplTip'); return t.classList.contains('on') ? t.textContent : ''; });
 ok(r.all && r.ui && r.score === 'score' && r.clock === 'clock' && r.their === 'their' && /Pause/.test(r.menu) && r.ctl && /^▾?\s*SUBS/.test(r.subs) && /THE CLOCK/.test(tip),

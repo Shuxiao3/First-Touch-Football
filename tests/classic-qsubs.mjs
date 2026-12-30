@@ -39,11 +39,15 @@ const state = () => page.evaluate(() => { const w = document.getElementById('qsW
     all: !!document.querySelector('#qsDrop [data-qs="all"]'), head: ((document.querySelector('#qsDrop .qsHd') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
     pips: [...document.querySelectorAll('#qsPips i')].map(i => i.className || 'on').join(','), badge: getComputedStyle(document.getElementById('qsHot')).display !== 'none' ? document.getElementById('qsHot').textContent : '' }; });
 
-// THE CHIP: there at kick-off, SUBS 3, first of the top row's right-hand group -- just left of the way you're kicking, on
-// your man's card's line (v228: the Studio's match screen; it was just left of the card)
-let S = await state(); const chip = await box('#qsWrap'), card = await box('#rPlayer'), dir = await box('#rDir'), score = await box('#rScore');
+// THE CHIP: there at kick-off, SUBS 3, first of the top row's right-hand group -- just left of THEIR MAN, on your man's
+// card's line (v390: the arrow for the way you're kicking, between them since v228, is gone)
+let S = await state(); const chip = await box('#qsWrap'), card = await box('#rPlayer'), dir = await box('#rTheir'), score = await box('#rScore');
 ok(S.shown && S.left === '3' && !S.open, 'at kick-off the SUBS chip is up there, with 3 left, shut');
-ok(chip && card && dir && score && chip.r <= dir.l && dir.l - chip.r < 16 && chip.l > score.r && Math.abs(chip.t - card.t) < 2, 'it sits first on the right, just left of the way you\'re kicking (' + Math.round(dir.l - chip.r) + ' px), on your man\'s card\'s line (v228)');
+ok(chip && card && dir && score && chip.r <= dir.l && dir.l - chip.r < 16 && chip.l > score.r && Math.abs(chip.t - card.t) < 2, 'it sits first on the right, just left of THEIR MAN (' + Math.round(dir.l - chip.r) + ' px), on your man\'s card\'s line');
+// (v390) its panel stays inside its own outline (on an iPhone it stuck out of the button's right side), and no arrow beside it
+{ const f = await page.evaluate(() => { const b = document.getElementById('qsBtn'), B = b.getBoundingClientRect(), cs = getComputedStyle(b), bl = parseFloat(cs.borderLeftWidth), br = parseFloat(cs.borderRightWidth);
+    const K = [...b.children].filter(e => getComputedStyle(e).position !== 'absolute' && e.offsetWidth).map(e => e.getBoundingClientRect()); return { w: b.offsetWidth, L: Math.min(...K.map(r => r.left)) - B.left - bl, R: B.right - br - Math.max(...K.map(r => r.right)), n: K.length, set: b.style.width || cs.width, dir: !!document.getElementById('rDir') }; });
+  ok(f.n >= 2 && f.L >= -0.5 && f.R >= -0.5 && !f.dir, 'the button\'s panel is inside its outline (' + f.w + ' px wide, ' + f.L.toFixed(1) + ' to spare on the left, ' + f.R.toFixed(1) + ' on the right), and the arrow is gone'); }
 await page.click('#qsBtn'); await page.waitForTimeout(150); S = await state();
 ok(S.open && S.none && S.rows.length === 1 && S.rows[0].qs === 'force' && S.all && S.head === 'QUICK SUBS 3 LEFT ✕' && S.pips === 'on,on,on' && !S.badge,
   'v309: pressed at kick-off, nobody tired: QUICK SUBS · 3 LEFT · ✕ over "No one\'s tired yet", the most tired man\'s row (FORCE SUB) and ALL SUBS; three pips lit on the chip, no badge (' + S.head + ')');

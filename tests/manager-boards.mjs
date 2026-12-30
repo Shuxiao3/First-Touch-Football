@@ -1,7 +1,8 @@
 // FOOTBALL CLASSIC, YOUR SPONSORS ON THE MATCH'S BOARDS (v378): the boards along the far side of the pitch at home are the
 // ones the Stadium has, each with the two firms that share it there, their whole names on them; one board after another turns
-// from one firm to the other and back, and a board with one firm stays on it. All of the biggest ground's sixteen boards are
-// along the side, and the match's buttons along the top don't cover them.
+// from one firm to the other and back, and a board with one firm stays on it. (v390) Each stands where it is: the North's, the
+// South's and the corners' along the far side, the East's and the West's and the ones by the goals behind the goals -- the
+// biggest ground's sixteen are eight and four and four -- and the match's buttons along the top don't cover them.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -40,16 +41,21 @@ ok(new Set(r.full.pairs.flat()).size === r.full.ads && r.full.ads === 2 * r.full
 // --- THEIR NAMES, AND THE TURN ------------------------------------------------------------------------------------------------------
 await page.waitForFunction(() => PITCH.ready, null, { timeout: 8000 });
 r = await K(`(()=>{ const d=CAREER.data, out={}; for(const [k,l,n] of [['five',2,5],['full',5,999]]){ const S=__set(l,n===999?AD_PER*__set(5,0).boards:n), g=groundOfYours(d); PITCH.setGround(g); const A=PITCH.boardsAt(g);
-  out[k]={n:g.boards.length, at:A, turn:PITCH.cfg.turn.map(t=>t[2]), two:g.boards.map((b,i)=>b!==g.boards2[i]?i:-1).filter(i=>i>=0), strip2:!!PITCH.cfg.strip2, over:A.some((b,i)=>i&&b[0]<=A[i-1][1]),
-    says:g.boards.map((b,i)=>PITCH.boardSays(b,A[i][1]-A[i][0]))}; }
+  const ends=['W','E'].map(q=>g.ends[q]||{boards:[],boards2:[]}), names=L=>L.map(b=>b.name||b.short);
+  out[k]={n:g.boards.length, far:g.far.length, at:A, turn:PITCH.cfg.turn.map(t=>t[2]), two:g.far.map((b,i)=>b!==g.far2[i]?i:-1).filter(i=>i>=0), strip2:!!PITCH.cfg.strip2, over:A.some((b,i)=>i&&b[0]<=A[i-1][1]),
+    says:g.far.map((b,i)=>PITCH.boardSays(b,A[i][1]-A[i][0])), ends:ends.map(e=>e.boards.length), all:names([g.far,g.far2,...ends.flatMap(e=>[e.boards,e.boards2])].flat()).sort().join('|')===names([g.boards,g.boards2].flat()).sort().join('|'),
+    its:['W','E'].every((q,i)=>S.ads.filter(a=>a.at===q).every(a=>names([ends[i].boards,ends[i].boards2].flat()).includes(a.sp.name))), byGoals:S.ads.filter(a=>a.at==='G').every(a=>!names([g.far,g.far2].flat()).includes(a.sp.name)),
+    ground:['W','E'].map(q=>{ const e=PITCH.cfg.ends[q]; if(!e) return null; const at=PITCH.endBoardsAt(e); return {n:at.length, in:at.every(b=>b[0]>0&&b[1]<FH), over:at.some((b,i)=>i&&b[0]<at[i-1][1]-0.01)}; })}; }
   const S=__set(2,1); PITCH.setGround(groundOfYours(d)); out.still={turn:PITCH.cfg.turn.length,strip2:!!PITCH.cfg.strip2};
-  const names=[]; for(let z=0;z<5;z++) for(const a of SP_SIZES[z].a) for(const b of SP_SIZES[z].b) names.push({name:a+' '+b,short:a.toUpperCase()}); const w=n=>PITCH.boardsAt({lvl:2,boards:Array(n)})[0], W=n=>{ const q=n===16?PITCH.boardsAt({lvl:5,boards:Array(16)})[0]:w(n); return q[1]-q[0]; };
-  out.names={n:names.length, whole:names.filter(s=>PITCH.boardSays(s,W(6))===PITCH.bdTxt(s.name)).length, some:names.filter(s=>PITCH.boardSays(s,W(16))).length};
+  const names=[]; for(let z=0;z<5;z++) for(const a of SP_SIZES[z].a) for(const b of SP_SIZES[z].b) names.push({name:a+' '+b,short:a.toUpperCase()}); const w=n=>PITCH.boardsAt({lvl:2,boards:Array(n)})[0], W=n=>{ const q=n===8?PITCH.boardsAt({lvl:5,far:Array(8)})[0]:w(n); return q[1]-q[0]; };
+  out.names={n:names.length, whole:names.filter(s=>PITCH.boardSays(s,W(4))===PITCH.bdTxt(s.name)).length, some:names.filter(s=>PITCH.boardSays(s,W(8))).length};
   const at=t=>PITCH.boardAt(1,t); out.t=[1000,6000,6590,6900,7200,12900,14100].map(at); return out; })()`);
-ok(r.names.whole === r.names.n && r.names.some === r.names.n, 'the whole name of every one of the game\'s ' + r.names.n + ' firms fits on a board with six along the side, and with sixteen each still says whose it is');
-ok(r.five.says.includes('YOUR AD HERE') && r.five.says.filter(s => s.includes(' ')).length === r.five.n, 'whole names on the boards of a small ground: ' + r.five.says.join(', '));
-ok(r.full.at.length === 16 && r.full.n === 16 && !r.full.over && r.full.at[0][0] >= 80 && r.full.at[15][1] <= 970, 'all 16 of the biggest ground\'s boards are along the side, none over another (14 were before)');
-ok(r.five.turn.join() === r.five.two.join() && r.five.turn.length === 2 && r.full.turn.length === 16, 'the boards with two firms turn (' + r.five.turn.length + ' of ' + r.five.n + ' with five signed, all 16 full)');
+ok(r.names.whole === r.names.n && r.names.some === r.names.n, 'the whole name of every one of the game\'s ' + r.names.n + ' firms fits on a board with four along the side (every ground but the biggest; ' + r.names.whole + '), and on the biggest\'s eight each still says whose it is (' + r.names.some + ')');
+ok(r.five.says.filter(s => s.includes(' ')).length === r.five.far, 'whole names on the boards of a small ground: ' + r.five.says.join(', '));
+ok(r.full.n === 16 && r.full.at.length === 8 && r.full.far === 8 && !r.full.over && r.full.ends.join() === '4,4', 'the biggest ground\'s 16 boards: 8 along the far side, none over another, and 4 behind each goal');
+ok(['five', 'full'].every(k => r[k].all && r[k].its && r[k].byGoals), 'every firm is up, once each time it\'s on a board: the East\'s and the West\'s behind their own goals, the ones by the goals behind them too');
+ok(r.full.ground.every(e => e && e.n === 4 && e.in && !e.over) && r.five.ground.every(e => e && e.n === 1 && e.in), 'behind a goal they run between the corners, none over another');
+ok(r.five.turn.join() === r.five.two.join() && r.full.turn.length === 8, 'the boards with two firms turn (' + r.five.turn.length + ' of the ' + r.five.far + ' along the side with five signed, all 8 full)');
 ok(r.still.turn === 0 && !r.still.strip2, 'one firm alone: its board doesn\'t turn');
 
 // the turn itself: it stays, turns, stays on the other, and comes back; the next board a moment later. Without motion, just the change

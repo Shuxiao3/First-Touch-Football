@@ -27,8 +27,8 @@ const MOVES = [['shield', { shield: true }], ['knock', { d: [0.87, -0.5], go: [0
   ['elastico', { side: -1, go: [0.8, -0.6] }], ['bpop', { noDef: true, stay: true }], ['rainbow', { go: [1, 0], dy: 14, seq: [{ kind: 'bpop' }, { kind: 'rainbow', when: 'top' }] }],
   ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }],
   // (v387)
-  ['stepover', { side: -1, o: 54, go: [0.59, -0.81] }], ['fake', { side: -1, go: [0.8, -0.6] }], ['chop', { side: 1, go: [0.35, 0.94] }], ['nutmeg', { side: -1, who: true, go: [1, 0] }], ['sfake', { side: -1, go: [0.9, -0.43], sprint: true }],
-  ['mcgeady', { side: 1, go: [0.75, 0.66] }], ['heel', { side: -1, go: [1, 0] }], ['schop', { side: 1, go: [0.5, 0.87], sprint: true }], ['sstep', { side: -1, o: 54, go: [0.65, -0.76], sprint: true }],
+  ['stepover', { side: -1, o: 45, go: [0.71, -0.71] }], ['fake', { side: -1, go: [0.8, -0.6] }], ['chop', { side: 1, go: [0.35, 0.94] }], ['nutmeg', { side: -1, who: true, go: [1, 0] }], ['sfake', { side: -1, go: [0.9, -0.43], sprint: true }],
+  ['mcgeady', { side: 1, go: [0.75, 0.66] }], ['heel', { side: -1, go: [1, 0] }], ['schop', { side: 1, go: [0.5, 0.87], sprint: true }], ['sstep', { side: -1, o: 42, go: [0.74, -0.67], sprint: true }],
   ['triple', { side: 1, go: [0.8, 0.6] }], ['selastico', { side: -1, go: [0.85, -0.53], sprint: true }], ['smcgeady', { side: 1, go: [0.85, 0.53], sprint: true }], ['sheel', { side: -1, go: [1, 0], sprint: true }],
   // (v389)
   ['dspin', { side: 1, go: [0.9, 0.42] }], ['hocus', { side: 1, go: [0.77, 0.64] }], ['rabona', { side: -1, go: [0.7, -0.7] }], ['tornado', { side: -1, go: [0.9, -0.42], dy: 14, seq: [{ kind: 'pop' }, { kind: 'tornado', side: -1, when: 'top' }] }],

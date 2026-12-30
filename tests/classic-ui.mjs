@@ -849,13 +849,13 @@ for(const [w, h] of [[844, 340], [640, 360]]){
       btn: Object.fromEntries(['kickBtn','shootBtn','crossBtn','skillBtn'].map((id, i) => [id, [+b[i].width.toFixed(1), +(s.right - b[i].right).toFixed(1), +(s.bottom - b[i].bottom).toFixed(1)]])) }; });
   ok(g.left === 0 && Math.abs(g.width - 844) < 1 && Math.abs(g.height - 390) < 2 && g.W > 1100, 'the game fills the phone: ' + Math.round(g.width) + 'x' + Math.round(g.height) + ', ' + g.W + ' wide inside (no bands)');
   ok(g.inside, 'the buttons stand over the bottom-right corner of the pitch, as they did before the bands');
-  ok(g.chips.join(' ') === 'rBox qsBtn rDir rTheir rPlayer menuBtn', 'the HUD (v228: the Studio\'s match screen; v232: the clock and the score one box): the score box; SUBS, the way you\'re kicking, THEIR MAN, your man\'s window and the menu -- no ? (the controls are in the menu), no ball speed, possession or touch grade (' + g.chips.join(' ') + ')');
+  ok(g.chips.join(' ') === 'rBox qsBtn rTheir rPlayer menuBtn', 'the HUD (v228: the Studio\'s match screen; v232: the clock and the score one box; v390: no arrow): the score box; SUBS, THEIR MAN, your man\'s window and the menu -- no ? (the controls are in the menu), no ball speed, possession or touch grade (' + g.chips.join(' ') + ')');
   // (where the Studio puts them, on its 852 x 393 phone: the clock 34 px in, the menu 26 px from the right, 11.5 px
   // between; your man's window 169 wide, theirs 90.5, the menu 32 -- and the buttons from the bottom-right corner)
   { const A = g.at, ids = g.chips, near = (a, b, t = 1) => Math.abs(a - b) <= t, gaps = ids.slice(1).map((id, i) => +(A[id][0] - (g.width - A[ids[i]][1])).toFixed(1));
     info('the HUD at 844 x 390: ' + JSON.stringify({ at: A, btn: g.btn, gaps }));
     ok(near(A.rBox[0], 34) && near(A.rBox[2], 122) && near(A.menuBtn[1], 26) && near(A.menuBtn[2], 32) && near(A.rPlayer[2], 169) && near(A.rTheir[2], 90.5)
-      && ['rDir', 'rTheir', 'rPlayer', 'menuBtn'].every(id => near(gaps[ids.indexOf(id) - 1], 11.5)),
+      && ['rTheir', 'rPlayer', 'menuBtn'].every(id => near(gaps[ids.indexOf(id) - 1], 11.5)),
       'the row where the Studio has it: the score box ' + A.rBox[0] + ' px in and ' + A.rBox[2] + ' wide (v232), the menu ' + A.menuBtn[1] + ' px from the right, ' + gaps.join(' / ') + ' px between; your man\'s window ' + A.rPlayer[2] + ' wide, theirs ' + A.rTheir[2] + ', the menu ' + A.menuBtn[2]);
     const B = g.btn, want = { kickBtn: [96, 42, 21], shootBtn: [64, 42, 132.5], crossBtn: [64, 158.5, 26], skillBtn: [58, 132.5, 117] };
     ok(Object.keys(want).every(k => want[k].every((v, i) => near(B[k][i], v))), 'the buttons where the Studio has them, from the bottom-right corner (size, right, bottom): PASS ' + B.kickBtn.join('/') + ', SHOOT ' + B.shootBtn.join('/') + ', CROSS ' + B.crossBtn.join('/') + ', SKILL ' + B.skillBtn.join('/')); }
@@ -865,7 +865,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
   const look = await page.evaluate(() => { const cs = (id, ps) => getComputedStyle(document.getElementById(id), ps), R = id => document.getElementById(id).getBoundingClientRect();
     const btn = id => { const c = cs(id), b = cs(id, '::before'); return { ring: /inset/.test(c.boxShadow) && /radial-gradient/.test(c.backgroundImage), ico: /svg/.test(b.webkitMaskImage || b.maskImage || ''), w: Math.round(R(id).width) }; };
     return { box: [Math.round(R('rBox').width), Math.round(R('rBox').height)], well: Math.round(R('rClockChip').width), clock: cs('rClock').color, half: document.getElementById('rHalf').textContent,
-      nums: Math.round(document.querySelector('#rScore .sbNums').getBoundingClientRect().width), right: ['qsBtn', 'rDir', 'rTheir', 'rPlayer', 'menuBtn'].map(id => Math.round(R(id).height)),
+      nums: Math.round(document.querySelector('#rScore .sbNums').getBoundingClientRect().width), right: ['qsBtn', 'rTheir', 'rPlayer', 'menuBtn'].map(id => Math.round(R(id).height)),
       wells: ['qsBtn', 'rTheir', 'rPlayer'].every(id => document.querySelector('#' + id + ' .hW') && document.querySelector('#' + id + ' .hW').getBoundingClientRect().width > 20),
       btns: ['kickBtn', 'shootBtn', 'crossBtn', 'skillBtn'].map(btn),
       // (v233) by each side's score a strip in the shirt it's wearing

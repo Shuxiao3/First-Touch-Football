@@ -2,7 +2,7 @@
 """Football Classic -- the far stands in layers, so a match can fill them to the crowd that came (v186), and the
 supporters in them drawn pixel by pixel (v187).
 
-For each of the five grounds this draws the stand with tools/sprites/make_pitch_art.py's own code -- its old little
+For each of the five grounds, and the versions its parts make (v390: see LEVELS there), this draws the stand with tools/sprites/make_pitch_art.py's own code -- its old little
 two-pixel fans left out -- at twice the size, and seats it at that size: rows of steps, and on them supporters seen from
 the chest up, the front row up against the wall, men and women with the players' skin tones and hair, quieter in colour
 than the men on the pitch and the back rows a touch dimmer, a few with their arms up. Then:
@@ -11,7 +11,11 @@ than the men on the pitch and the back rows a touch dimmer, a few with their arm
     the stand with nobody in it          -> PITCH_ART_EMPTY
     whose pixel is whose                 -> PITCH_ART_FANS   (a fan's number in the red and green of each of his pixels)
 
-and writes the three into classic.html, and "px":2 into PITCH_ART_META (the strips' pixels to one of the stand's: its
+    supporters turned to the right      -> PITCH_ART_SIDE   (v390: SIDE_N of them in a row, for the stands behind the goals;
+                                            the right-hand one has them the other way round. Their stands are drawn by the
+                                            game itself, in perspective: see THE ENDS in classic.html)
+
+and writes them into classic.html, and "px":2 into PITCH_ART_META (the strips' pixels to one of the stand's: its
 panels and boards are still given in the stand's own). The game keeps as many fans as the gate brought and paints the
 empty stand over the rest (see composeFor in classic.html).
 
@@ -67,12 +71,25 @@ HAIRS = {
     'fbob':  {0: '.....111.....', 1: '...11112222..', 2: '..111122222..', 3: '..111222223..', 4: '..222222233..', 5: '..223232233..', 6: '..2.......3..', 7: '..2.......3..', 8: '..3.......3..'},
     'fpony': {1: '....11122....', 2: '...1112222...', 3: '..1112222232.', 4: '..2222222333.', 5: '..3b.....b33.', 6: '...........3.'},
 }
+# turned to his left, the pitch on our right as he sits behind the goal: his eyes over to that side, his hair down the back
+FACE_T = ['....aaaaa....', '...aaaaaaa...', '..aaaaaaaaa..', '..aaaaaaaab..', '..aaaaaaaab..', '..bbaaapaap..', '..bbaaapaap..', '..bbaaaaaab..', '...bbaaab....']
+HAIRS_T = {
+    'crop':  {1: '....11122....', 2: '...1112222...', 3: '..111222222..', 4: '..222222223..', 5: '..3223.......', 6: '..322........', 7: '..33.........'},
+    'mop':   {0: '.....111.....', 1: '...11112222..', 2: '..111122222..', 3: '..111222222..', 4: '..222222223..', 5: '..22223...3..', 6: '..3222.......', 7: '..333........'},
+    'spiky': {0: '...1..1..2...', 1: '...11112222..', 2: '..111122222..', 3: '..112222223..', 4: '..222222223..', 5: '..3222.......', 6: '..322........'},
+    'afro':  {0: '....22222....', 1: '..212222223..', 2: '.21222222233.', 3: '.12222222333.', 4: '.2222222333..', 5: '.222223......', 6: '.32223.......', 7: '..3333.......'},
+    'bald':  {},
+    'flong': {0: '.....111.....', 1: '...11112222..', 2: '..111122222..', 3: '..111222223..', 4: '..222222223..', 5: '..22223......', 6: '..22223......', 7: '..22223......', 8: '..22233......', 9: '..2233.......'},
+    'fbob':  {0: '.....111.....', 1: '...11112222..', 2: '..111122222..', 3: '..111222223..', 4: '..222222223..', 5: '..22223...3..', 6: '..22223......', 7: '..22233......', 8: '..3333.......'},
+    'fpony': {1: '....11122....', 2: '...1112222...', 3: '.2111222223..', 4: '22222222223..', 5: '33.3223......', 6: '33.33........', 7: '3............'},
+}
+SIDE_N = 64
 BODY = ['....snnns....', '.Vv.SSssz.Vv.', '.AA.ssszz.AA.']           # his shoulders and his hands on the seat in front
 BODY_UP = ['.Vv.snnns.Vv.', '....SSssz....', '....ssszz....']        # arms up: his hands beside his head
 FAN_H, FAN_W = 13, 15
 
-def small_fan(R, dim=1.0):
-    """one supporter, 13 rows by 15: a head in the players' colouring, his shoulders, his hands"""
+def small_fan(R, dim=1.0, turned=False):
+    """one supporter, 13 rows by 15: a head in the players' colouring, his shoulders, his hands (turned: to the right)"""
     woman = R.random() < 0.42
     style = R.choice(['flong', 'fbob', 'fpony', 'flong'] if woman else ['crop', 'crop', 'mop', 'spiky', 'afro', 'bald', 'mop'])
     tone = min(6, int(R.random() * R.random() * 7.6 + R.random() * 1.4))
@@ -80,10 +97,10 @@ def small_fan(R, dim=1.0):
     sk = [hexrgb(h) for h in SKIN[tone]]; hr = ramp_of(HAIR[hair], 0.12); sh = ramp_of(R.choice(SHIRTS), 0.16)
     up = R.random() < 0.12
     g = [list('.' * 13) for _ in range(FAN_H)]
-    for j, row in enumerate(FACE):
+    for j, row in enumerate(FACE_T if turned else FACE):
         for i, ch in enumerate(row):
             if ch != '.': g[1 + j][i] = ch
-    for j, row in HAIRS[style].items():
+    for j, row in (HAIRS_T if turned else HAIRS)[style].items():
         for i, ch in enumerate(row):
             if ch != '.': g[j][i] = ch
     for j, row in enumerate(BODY_UP if up else BODY):
@@ -112,35 +129,43 @@ def small_fan(R, dim=1.0):
 STEPS = {'timber': ((214, 200, 168), (196, 182, 150), (160, 146, 120)), 'metal': ((204, 210, 220), (176, 184, 198), (120, 128, 146)),
          'conc': ((200, 200, 204), (180, 180, 186), (134, 134, 146))}
 
+EXTRA = 2000
 class Stand:
     """the doubled strip twice over -- full and empty -- and whose each pixel is"""
     def __init__(self, base):
         self.full, self.empty = base.copy(), base.copy()
-        self.ids = np.zeros((base.size[1], base.size[0]), np.int32); self.n = 0
+        self.ids = np.zeros((base.size[1], base.size[0]), np.int32); self.n = 0; self.m = EXTRA
     def rect(self, box, fill):                          # something in front of the crowd (a wall, a post): on both, nobody's
         for im in (self.full, self.empty): ImageDraw.Draw(im).rectangle(box, fill=fill)
         x0, y0, x1, y1 = box; self.ids[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0
     def line(self, xy, fill):
         for im in (self.full, self.empty): ImageDraw.Draw(im).line(xy, fill=fill)
-    def fan(self, spr, x, y):
-        self.n += 1; self.full.alpha_composite(Image.fromarray(spr, 'RGBA'), (x, y))
+    def fan(self, spr, x, y, extra=False):              # (extra: in a part some grounds have and some don't, numbered from EXTRA)
+        if extra: self.m += 1; n = self.m
+        else: self.n += 1; n = self.n
+        self.full.alpha_composite(Image.fromarray(spr, 'RGBA'), (x, y))
         a = spr[:, :, 3] > 0; H, W = self.ids.shape
         ys, xs = np.nonzero(a); ys, xs = ys + y, xs + x; k = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
-        self.ids[ys[k], xs[k]] = self.n                  # (a fan in front over the one behind)
+        self.ids[ys[k], xs[k]] = n                       # (a fan in front over the one behind)
 
-def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None):
+def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0):
     """n rows of steps between x0 and x1, the back row's top at y0, a supporter in every seat (the back rows first, so the
-    rows in front sit over them), each seen head and shoulders; then a wall along the front, if there is one"""
-    pal = STEPS[kind]
+    rows in front sit over them), each seen head and shoulders; then a wall along the front, if there is one. ext: how much
+    further it runs either side (1x, 4c): the middle's supporters are the same ones, in the same seats, as without it"""
+    pal = STEPS[kind]; R2 = random.Random(99); m0, m1 = x0, x1; x0 -= ext; x1 += ext
     for k in range(n):
         top = y0 + k * pitch
         st.rect([x0, top, x1 - 1, top + pitch - 1], pal[1] if k % 2 else pal[0]); st.line([(x0, top), (x1 - 1, top)], pal[2])
     for k in range(n):
         top = y0 + k * pitch; dim = 0.86 + 0.14 * (k + 1) / n
-        x = x0 + 2 + (7 if k % 2 else 0)
-        while x < x1 - FAN_W:
+        x = m0 + 2 + (7 if k % 2 else 0); e = x - 14
+        while x < m1 - FAN_W:
             st.fan(small_fan(R, dim), x, top + pitch - FAN_H)
             x += 14 + R.choice([0, 0, 1])
+        while ext and x < x1 - FAN_W:
+            st.fan(small_fan(R2, dim), x, top + pitch - FAN_H, True); x += 14 + R2.choice([0, 0, 1])
+        while ext and e > x0:
+            st.fan(small_fan(R2, dim), e, top + pitch - FAN_H, True); e -= 14 + R2.choice([0, 0, 1])
     if wall:
         y, h, c1, c2 = wall
         st.rect([x0, y, x1 - 1, y + h - 1], c1); st.line([(x0, y), (x1 - 1, y)], c2); st.line([(x0, y + h - 1), (x1 - 1, y + h - 1)], (49, 56, 82))
@@ -149,7 +174,7 @@ def base(level):
     """the stand as make_pitch_art draws it, its own little fans left out, doubled"""
     fan = P.fan; P.fan = lambda *a, **k: None
     try:
-        cv = P.Canvas(P.SW, P.SH); P.DRAW[level](cv, random.Random(11 + level))
+        cv = P.Canvas(P.SW, P.SH); P.DRAW[level](cv, random.Random(11 + int(level[0])))
     finally:
         P.fan = fan
     for x in range(P.SW):                                # row 42: clear (the game draws the boards and their shadow)
@@ -158,20 +183,21 @@ def base(level):
 
 def layers(level):
     """(full strip, empty strip, fan map, how many fans) for one ground, all doubled"""
-    st, R = Stand(base(level)), random.Random(5 + level)
+    st, R = Stand(base(level)), random.Random(5 + int(level[0]))
     sx = lambda wx: round(P.sx(wx)) * Z
     white = (70, 6, (240, 240, 244), (255, 255, 255))
-    if level == 1:
-        rows_into(st, R, sx(P.FW / 2 - 520), sx(P.FW / 2 + 520), 37, 3, 11, 'metal', wall=white)
-    elif level == 2:
-        rows_into(st, R, sx(P.FW / 2 - 1150), sx(P.FW / 2 + 1150), 26, 4, 11, 'metal', wall=white)
-    elif level == 3:
-        rows_into(st, R, sx(-60), sx(P.FW + 60), 28, 3, 13, 'conc')
-        x = float(sx(-60))                               # the roof's posts, in front of the crowd
-        while x < sx(P.FW + 60):
+    M = P.FW / 2; a, b = sx(M - P.HALF), sx(M + P.HALF)
+    if level[0] == '1':
+        rows_into(st, R, sx(M - 520), sx(M + 520), 37, 3, 11, 'metal', wall=white, ext=sx(M + 760) - sx(M + 520) if level == '1x' else 0)
+    elif level[0] == '2':
+        rows_into(st, R, a, b, *((15, 5) if level == '2x' else (26, 4)), 11, 'metal', wall=white)
+    elif level == '3':
+        rows_into(st, R, a, b, 28, 3, 13, 'conc')
+        x = float(a)                                     # the roof's posts, in front of the crowd
+        while x < b:
             st.rect([round(x), 26, round(x) + 3, 44], (120, 128, 146)); x += 12 * 25 * P.K * Z
-    elif level == 4:
-        rows_into(st, R, sx(P.STAND[0]), sx(P.STAND[1]), 30, 3, 13, 'timber')
+    elif level[0] == '4':
+        rows_into(st, R, a, b, 30, 3, 13, 'timber', ext=sx(M + P.HALF_C) - b if level == '4c' else 0)
     else:
         W = P.SW * Z
         rows_into(st, R, 0, W, 16, 2, 13, 'conc')        # the upper tier
@@ -180,6 +206,12 @@ def layers(level):
     on = st.ids > 0
     m[on, 0] = st.ids[on] >> 8; m[on, 1] = st.ids[on] & 255; m[on, 3] = 255
     return st.full, st.empty, Image.fromarray(m, 'RGBA'), int(len(np.unique(st.ids[on])))
+
+def side_fans():
+    """SIDE_N supporters turned to the right, in a row"""
+    R = random.Random(23); out = Image.new('RGBA', (SIDE_N * FAN_W, FAN_H))
+    for i in range(SIDE_N): out.paste(Image.fromarray(small_fan(R, 1.0, True), 'RGBA'), (i * FAN_W, 0))
+    return out
 
 def data_url(im):
     b = io.BytesIO()
@@ -196,6 +228,7 @@ def embed(html_path, art):
                 v = art[k]
                 if k == 'PITCH_ART_META':                # (the meta as it was, with the strips' scale in it)
                     v = json.loads(re.match(r'\s*const PITCH_ART_META = (\{.*\});\s*$', line).group(1)); v['px'] = Z
+                    v['boards'] = P.meta({})['boards']; v['side'] = [SIDE_N, FAN_W, FAN_H]
                 lines[i] = lead + 'const %s = %s;' % (k, json.dumps(v, separators=(',', ':')))
                 hits.add(k)
     assert hits == set(art), 'not found in %s: %s' % (html_path, sorted(set(art) - hits))
@@ -220,7 +253,7 @@ def sheet(all_layers, path):
     Image.fromarray(out, 'RGBA').resize((w * 2, out.shape[0] * 2), Image.NEAREST).save(path)
 
 if __name__ == '__main__':
-    art = {'PITCH_ART': {}, 'PITCH_ART_EMPTY': {}, 'PITCH_ART_FANS': {}, 'PITCH_ART_META': None}
+    art = {'PITCH_ART': {}, 'PITCH_ART_EMPTY': {}, 'PITCH_ART_FANS': {}, 'PITCH_ART_META': None, 'PITCH_ART_SIDE': data_url(side_fans())}
     got = {}
     for lv in P.LEVELS:
         full, empty, fans, n = got[lv] = layers(lv)
@@ -230,4 +263,4 @@ if __name__ == '__main__':
         sheet(got, sys.argv[sys.argv.index('--sheet') + 1]); print('wrote', sys.argv[sys.argv.index('--sheet') + 1])
     elif '--check' not in sys.argv:
         embed(os.path.join(ROOT, 'classic.html'), art)
-        print('embedded ->', os.path.join(ROOT, 'classic.html'), sum(len(v) for d in art.values() if d for v in d.values()), 'base64 chars')
+        print('embedded ->', os.path.join(ROOT, 'classic.html'), sum(len(v) for d in art.values() if isinstance(d, dict) for v in d.values()), 'base64 chars')

@@ -83,7 +83,7 @@ const G = await page.evaluate(() => { const B = document.querySelectorAll('#care
   return { left: c.every(x => x.left >= g.right), w: new Set(c.map(x => Math.round(x.width))).size, over, n: B.length, vs: (document.querySelector('.chNextB .ngV b') || {}).textContent, crests: document.querySelectorAll('.chNextB .ngC img, .chNextB .ngC canvas, .chNextB .ngC svg').length,
     names: [...document.querySelectorAll('.chNextB .ngC > b')].map(e => e.textContent), top: document.querySelector('.chNextB .ngTop').innerText, warn: !!document.getElementById('chWarn'), pic: !!document.querySelector('#cpCanvas, #cpView, .cpDecor') }; });
 info('the next game: ' + JSON.stringify(G));
-ok(G.left && G.w === 1 && !G.over.length && G.vs === 'VS' && G.crests === 2 && G.names[0] === 'Path Town' && !G.warn && !G.pic,
+ok(G.left && G.w === 1 && !G.over.length && G.vs === 'VS' && G.crests === 2 && G.names[/AWAY/.test(G.top) ? 1 : 0] === 'Path Town' && !G.warn && !G.pic,
   'the next game on the left: ' + G.top + ', ' + G.names.join(' VS ') + ', a crest each; the cards beside it; nothing cut; no lines of warnings, no picture of the campus and no DECORATE');
 await K(`(()=>{ const d=CAREER.data, own=d.world.clubs[d.clubId]; d.budget=-debtLimitOf(d)-5000; d.staff=[]; renderHub(); return 1; })()`); const R2 = await rail(); await K(`(()=>{ CAREER.data.budget=250000; renderHub(); return 1; })()`);
 ok(/the club owes \$5,000 more than the board allows/.test(R2.club.title) && R2.train.title === 'no coach yet' && R2.scouting.k === '', 'over the board\'s limit: the Clubhouse has its mark ("' + R2.club.title + '"), nothing can be built; no coach: Training\'s');
