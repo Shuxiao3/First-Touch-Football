@@ -53,10 +53,12 @@ const go = async (pts, dir) => { await page.evaluate(dir => { const K = window._
   return page.evaluate(() => { const s = window.__K('skill'); return s ? s.kind : window.__K('lastGrade') || 'nothing'; }); };
 const line = (P, n = 7) => { const o = [P[0]]; for(let i = 1; i < P.length; i++) for(let j = 1; j <= n; j++) o.push([P[i - 1][0] + (P[i][0] - P[i - 1][0]) * j / n, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * j / n]); return o; };
 const arc = (r, deg, from, sq = 1) => Array.from({ length: 17 }, (_, i) => { const a = (from + deg * i / 16) * Math.PI / 180; return [r * (Math.cos(a) - Math.cos(from * Math.PI / 180)), sq * r * (Math.sin(a) - Math.sin(from * Math.PI / 180))]; });   // (begun on the button)
-const got = { spin: [], vdrag: [] };
+const got = { spin: [], vdrag: [], heel: [] };
 for(const dir of [1, -1]){ for(const a of [arc(24, 280, 0), arc(30, -300, 90, 0.7), arc(18, 390, 200), arc(34, 230, -90)]) got.spin.push(await go(a, dir));
-  for(const v of [[[0, 0], [-40, -14], [4, -40]], [[0, 0], [-36, 6], [8, 30]], [[10, 0], [-34, 0], [12, -4]], [[18, 22], [-30, 0], [20, -26]]]) got.vdrag.push(await go(line(v.map(([x, y]) => [x * dir, y])), dir)); }
+  for(const v of [[[0, 0], [-40, -14], [4, -40]], [[0, 0], [-36, 6], [8, 30]], [[10, 0], [-34, 0], [12, -18]], [[18, 22], [-30, 0], [20, -26]]]) got.vdrag.push(await go(line(v.map(([x, y]) => [x * dir, y])), dir));
+  for(const v of [[[10, 0], [-34, 0], [12, -4]], [[0, 0], [-40, 4], [30, 2]]]) got.heel.push(await go(line(v.map(([x, y]) => [x * dir, y])), dir)); }
 info('drawn on SKILL: ' + JSON.stringify(got));
 ok(got.spin.every(k => k === 'spin') && got.vdrag.every(k => k === 'vdrag'), 'on a phone, running either way: ' + got.spin.length + ' circles drawn on SKILL (open, flat, round and a bit, two thirds of one) are ' + got.spin.length + ' roulettes, ' + got.vdrag.length + ' Vs (open, sharp, straight back and out) ' + got.vdrag.length + ' V drags');
+ok(got.heel.every(k => k === 'heel'), 'straight back and ahead again, drawn on SKILL, is a heel to heel for a man with the stars: ' + got.heel.join(' ') + ' (v387)');
 await browser.close();
 process.exitCode = rep.finish();

@@ -687,6 +687,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SKILL MOVES THAT WORK, AND THIRTEEN NEW ONES (v387).** A man who's fooled by a move stays fooled till it's over and a little
+  after. Against an equal a move gets you past him about 35 times in a hundred at 5, 55 at 7 and 80 at 9 (20 moves, 52 goes of
+  each); a better man on a worse one, more, and the other way round, not often. A harder move fools him more,
+  and so do stars you have to spare. And a good dribbler comes out of a move at pace: all of his running pace at Dribbling 10,
+  under half of it at 1. The computer's men have all of this too.
+  - The new moves (the way he's going is "ahead"): **step-over** 2 stars, out to one side and back, and he leaves the other way;
+    **fake shot** 2, hold SHOOT and draw a stroke on SKILL the way he's to go, or slide one thumb off SHOOT onto SKILL and on;
+    **Ronaldo chop** 3, ahead then back and out to one side; **nutmeg** 3, a stroke straight at a man close in front;
+    **McGeady spin** 4, ahead then to the side at a right angle; **heel to heel** 4, straight back then ahead;
+    **triple elastico** 5, an S with one more bend.
+  - At a sprint, with a star or more on top, the same drawings are the sprint versions: fake shot 3, chop 4, step-over 4,
+    elastico 5, McGeady spin 5, heel to heel 5. They hardly slow him.
+  - Straight back and ahead is the heel to heel now; a V that's open at all is still the V drag. With fewer than four stars it's
+    the V drag either way, and with the ball up off your back pop it's still the rainbow.
 - **THE ROULETTE AND THE V DRAG, READ AS YOU DRAW THEM (v386).** A roulette is a circle or most of one: it needn't meet up. A V
   drag is a V however sharp or open, its corner round or not. Back and out ahead is always a V drag now, unless the ball's
   up off your back pop, when it's the rainbow. A right angle is still the drag turn. Every other move reads better too.
@@ -2885,14 +2899,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   theirs 3 m ahead who stands his ground and watches the ball, and records where the two men are, their sprites'
   frames and the ball, every 1/30 s. The page plays them back with the game's sprites and ball, the camera following
   the action (out as the ball goes up). Change a move and run it again (`node tools/clips/record_skill_clips.cjs`):
-  the clips carry a signature of the moves' code, and `tests/classic-moves.mjs` fails until they're re-recorded. On a
+  the clips carry a signature of the moves' code and of SKILL_PATH, and `tests/classic-moves.mjs` fails until they're re-recorded. On a
   big phone held sideways they're three a row, all nine on one page at 844×390 (two pages at 844×340); on a smaller
   one, two a row and four to a page.
 
   A move gives you little for free. The ball is wherever the move puts it, and a defender who can reach it while it's
   showing takes it, just as he would off the stick. Beating a man means moving the ball out of his reach as he
-  commits. A move sells the man in front of you for a moment, the longer the better you are than him (see **The
-  computer does skill moves**). Each move costs a little stamina. How quick a move is and how far it carries you is
+  commits. A move that fools the man in front of you fools him till it's over, oftener the better you both are, and the better
+  you are than him (v387; see **The computer does skill moves**). Each move costs a little stamina. How quick a move is and how far it carries you is
   your Dribbling: the times and distances here are at Dribbling 10. Out of it the ball's at your feet, ready for the
   next turn or burst, whatever your Dribbling (v215: v208 to v214 a poor dribbler's was off his feet a moment).
 
@@ -3826,15 +3840,19 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     The keener he is, the more often he takes his man on at all (about twice as often at the keenest).
   - **Which move.** He goes into it about 3 m from his man, toward the side away from him: a croqueta or a knock-on
     most often (knocked on diagonally, away from him), a rainbow flick with nobody behind his man to pick it up, and
-    a roulette only with the man right on him and when he's a good deal the better (by 2.5 or more).
+    a roulette only with the man right on him and when he's a good deal the better (by 2.5 or more). (v387) And the new
+    ones his stars allow: a step-over, a fake shot within range of your goal, a chop most out wide, a nutmeg close up, a
+    McGeady spin, a heel to heel with nobody behind his man, a triple elastico; at a sprint, their sprint versions.
   - **The sombrero is for a man behind him.** A five-star man on the ball in their half, his back to one of ours 1 to
     3 m behind him and nobody else of ours within about 6 m of that man, now and then flicks it over them both: he
     looks four times a second, and takes it up to one look in six, the keener he is (see **How keen**). With four
     stars, or with the man in front of him, never.
   - **A move sells the man in front of him,** yours as well as the computer's. Anyone of theirs within 5.5 m and not
-    behind him is wrong-footed for a moment: he goes at where the ball was and can't win it. 0.1 s against a level
-    man, up to 0.35 s at 4 better, and not at all from 1.6 worse. (Not in the Dribble Lab, where it's your timing
-    against his lunge.)
+    behind him may be wrong-footed: he goes at where the ball was and can't win it, till the move's over and 0.15 to
+    0.45 s after (v387; it was 0.1 to 0.35 s in all). Against an equal that's about 1 time in 3 at 5, 2 in 3 at 7 and
+    nearly always at 9; it's all but certain at 3 better, and hardly ever at 3 worse. A move that needs more stars, and
+    stars to spare, help. When it doesn't come off he's still slowed for a part of it. (Not in the Dribble Lab, where
+    it's your timing against his lunge.)
   - **A move's pace and reach are the man's Dribbling,** yours too. At Dribbling 10 it's as the dials have it (as
     quick as before); at 1 it takes 1.6 times as long and carries him and the ball 30% less far; at 5.5, 1.23 times
     as long and 85% as far. A poor dribbler shows the man the ball for longer and gets less far from him.
@@ -5453,6 +5471,23 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v387: selling a man, and thirteen moves off a table.** `skillSells` scores a move on each man near him: SOLD_AT, SOLD_LV by his
+  level (Dribbling twice, Ball control, Agility), SOLD_EDGE by `skillEdge`, SOLD_MOVE by the stars the move needs, SOLD_STAR by
+  those he has over, and SOLD_LUCK either way. At 1 or more the man's `soldT` runs to the move's end and SOLD_AFTER past it (a
+  nutmeg SOLD_LEGS more); under it, a part of the move. While it runs he steers at where the ball was (the computer's), and can't
+  win it in contactTackles, going to ground, or off the ball knocked on out of the move. Yours is never held: he just can't win it.
+  - `BURST`: the least of his running pace a move leaves him at, by `sk.q` (his Dribbling, 0 at 1 and 1 at 10).
+  - `SKILL_PATH` is the new moves' table: time, pace, way, facing, lean, ball and pose through the move, each side by `sk.s`,
+    played by one branch of `skillStep` through `pathAt`. SKILL_SPRINT says which are done at a sprint.
+  - Reading: `readSkill` counts bends (three or more is `ess3`). `skillFor`: ahead then back is a chop, ahead then side a McGeady
+    spin, out and back a step-over; SK_HEEL (165 degrees) is how straight back and ahead a heel to heel is. `skillManAt` finds a
+    nutmeg's man by where he is on the screen, within NUT_R and 18 degrees of the stroke.
+  - The fake shot: `fakeReady`, `fakeShot`. SHOOT let go before the stroke's done waits for it. Held, SHOOT slows him to
+    SHOT_HOLD of his pace, so a sprint is judged by that, and he has the pace back. Near their goal a fooled man may slide in to
+    block it (FAKE_SLIDE).
+  - Measured, two computer sides for 80 minutes each way: moves that kept the ball 45% to 69%, past his man 22% to 61%; goals per
+    ten minutes 3.6 and 3.4. 1,500 drawings of each as a thumb makes them: every one of the new ones 99% or better.
+  - Tests: classic-newmoves (new); classic-moves, -drawn and -skill know the new moves. The clips are recorded again, 28 of them.
 - **v386: reading a drawing.** `evenPath` lays the line out as RS_N (40) points evenly along it, smoothed. `readSkill` finds the
   corner where straight lines there and on to the end turn the most: when that's RS_CORNER (0.7) of all the drawing turns it's
   a corner (`el`, `vee`), and otherwise a turn of RS_ROUND (2.8 rad) or more is a `circle`, closed or not. `hook` is gone. In

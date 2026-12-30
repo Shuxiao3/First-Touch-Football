@@ -80,8 +80,8 @@ const picks = await page.evaluate(() => { const T = window.__T, R = T.players().
 info('the moves picked, by stars: ' + JSON.stringify(picks));
 const kinds = st => Object.keys(picks[st]);
 ok(kinds(1).join() === 'knock', 'a one-star man only knocks it on');
-ok(kinds(3).every(k => ['knock', 'dragback', 'vdrag', 'croq', 'spin', 'dragturn'].includes(k)) && kinds(3).includes('croq') && kinds(3).includes('dragturn') && kinds(3).includes('vdrag'),
-  'a three-star man up to the croqueta, roulette and drag turn, the V drag too (' + kinds(3).join(', ') + ')');
+ok(kinds(3).every(k => ['knock', 'dragback', 'vdrag', 'croq', 'spin', 'dragturn', 'stepover', 'fake', 'chop', 'nutmeg'].includes(k)) && kinds(3).includes('croq') && kinds(3).includes('dragturn') && kinds(3).includes('vdrag'),
+  'a three-star man up to the croqueta, roulette, drag turn, chop and nutmeg, the V drag, step-over and fake shot too (v387) (' + kinds(3).join(', ') + ')');
 ok(picks[4].elastico > 0 && !picks[4].rainbow, 'a four-star man the elastico too, not the rainbow (' + kinds(4).join(', ') + ')');
 ok(['rainbow', 'elastico'].every(k => picks[5][k] > 0) && !picks[5].sombrero, 'a five-star man has them all, the rainbow too -- and no sombrero at a man in front of him (' + kinds(5).join(', ') + ')');
 

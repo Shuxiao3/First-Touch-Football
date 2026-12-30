@@ -11,7 +11,7 @@
 //
 //     node tools/clips/record_skill_clips.cjs        # rewrites the SKILL_CLIPS line in classic.html
 //
-// The clips carry a signature of the moves' code (mkSkill and skillStep): tests/classic-moves.mjs fails when a move has
+// The clips carry a signature of the moves' code (mkSkill, skillStep and, since v387, the table SKILL_PATH): tests/classic-moves.mjs fails when a move has
 // changed since they were recorded. Needs Playwright (as the tests do).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -24,14 +24,18 @@ const MOVES = [['shield', { shield: true }], ['knock', { d: [0.87, -0.5], go: [0
   ['pop', { noDef: true }], ['croq', { d: [0, 1], go: [1, 0] }], ['spin', { sense: 1 }], ['dragturn', { d: [0, 1], go: [0, 1] }],
   ['juggle', { noDef: true, seq: [{ kind: 'pop' }, { kind: 'juggle', when: 'knee' }] }], ['scroq', { d: [0, 1], go: [1, 0], sprint: true }],
   ['elastico', { side: -1, go: [0.8, -0.6] }], ['bpop', { noDef: true, stay: true }], ['rainbow', { go: [1, 0], dy: 14, seq: [{ kind: 'bpop' }, { kind: 'rainbow', when: 'top' }] }],
-  ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }]];
+  ['sombrero', { back: true, seq: [{ kind: 'pop' }, { kind: 'sombrero', side: 1, when: 'top' }] }], ['sspin', { sense: 1, sprint: true }],
+  // (v387)
+  ['stepover', { side: -1, go: [0.75, -0.66] }], ['fake', { side: -1, go: [0.8, -0.6] }], ['chop', { side: 1, go: [0.35, 0.94] }], ['nutmeg', { side: -1, who: true, go: [1, 0] }], ['sfake', { side: -1, go: [0.9, -0.43], sprint: true }],
+  ['mcgeady', { side: 1, go: [0.75, 0.66] }], ['heel', { side: -1, go: [1, 0] }], ['schop', { side: 1, go: [0.5, 0.87], sprint: true }], ['sstep', { side: -1, go: [0.85, -0.53], sprint: true }],
+  ['triple', { side: 1, go: [0.8, 0.6] }], ['selastico', { side: -1, go: [0.85, -0.53], sprint: true }], ['smcgeady', { side: 1, go: [0.85, 0.53], sprint: true }], ['sheel', { side: -1, go: [1, 0], sprint: true }]];
 
 const src = fs.readFileSync(FILE, 'utf8');
 if(!/^  const SKILL_CLIPS = .*;$/m.test(src)) throw new Error('no SKILL_CLIPS line in classic.html');
 // a copy that lets the recorder reach the match and hold the stick
 let rec = src;
 const patch = (a, b) => { if(rec.split(a).length !== 2) throw new Error('anchor not found once: ' + a.slice(0, 60)); rec = rec.replace(a, b); };
-patch('  const LAB_TITLE=', '  window.__T={mkSkill, sig:()=>hashStr(String(mkSkill)+String(skillStep)), setSkill:s=>{ skill=s; }, skill:()=>skill, recv:()=>recvAuto, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, SK_KNEE, sprintSpeedOf, hold:on=>{ skillG=on?{t0:simNow-1,pts:[{x:0,y:0}],drawn:false}:null; if(!on) holdMode=null; }, '
+patch('  const LAB_TITLE=', '  window.__T={mkSkill, sig:()=>hashStr(String(mkSkill)+String(skillStep)+JSON.stringify(SKILL_PATH)), setSkill:s=>{ skill=s; }, skill:()=>skill, recv:()=>recvAuto, controlled:()=>controlled, players:()=>players, keepers:()=>keepers, ball:()=>ball, simNow:()=>simNow, atkOf, FW, YC, SK_KNEE, sprintSpeedOf, hold:on=>{ skillG=on?{t0:simNow-1,pts:[{x:0,y:0}],drawn:false}:null; if(!on) holdMode=null; }, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; oneTouch=null; ftAim=null; recvAuto=null; skill=null; skillCd=0; bpLate=null; }};\n  const LAB_TITLE=');
 patch('  function checkOffsideTouch(t){\n', '  function checkOffsideTouch(t){\n    return false;\n');
 patch('  function humanIntent(){\n', '  function humanIntent(){\n    if(window.__stick) return {ix:window.__stick.x, iy:window.__stick.y};\n');
@@ -63,7 +67,7 @@ fs.writeFileSync(tmp, rec);
         d.vx = d.vy = 0; d.state = 'normal'; d.noTouchT = 99; d.tackleCd = 99;
         const fx = b.x - d.x, fy = b.y - d.y, l = Math.hypot(fx, fy) || 1; d.facing = { x: fx / l, y: fy / l }; };   // (he watches the ball)
       pin(0);
-      const seq = o.seq || (o.shield ? [] : [{ kind, d: o.d, sense: o.sense, side: o.side }]); let si = 0;
+      const seq = o.seq || (o.shield ? [] : [{ kind, d: o.d, sense: o.sense, side: o.side, who: o.who }]); let si = 0;
       b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0;
       window.__stick = still ? null : { x: atk, y: 0 };
       const R = Math.round, rel = (x, y) => [R((x - X0) * atk), R((y - Y0) * atk)], A = ['idle', 'run', 'shoot', 'pass', 'slide'];
@@ -75,7 +79,7 @@ fs.writeFileSync(tmp, rec);
         else if(si < seq.length && !T.skill()){
           const it = seq[si], now = si === 0 ? (o.back ? t > 0.35 : atk * (p.x - X0) >= 0 || t > 0.6)
             : it.when === 'knee' ? !b.ownedBy && b.vz < 0 && b.z <= T.SK_KNEE + 1 : it.when === 'top' ? !b.ownedBy && b.z > 10 && b.vz < 40 : true;
-          if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side;
+          if(now){ const m = { kind: it.kind }; if(it.d) m.d = { x: it.d[0] * atk, y: it.d[1] * atk }; if(it.sense) m.sense = it.sense; if(it.side) m.side = it.side; if(it.who) m.who = d;
             T.setSkill(T.mkSkill(p, m)); b.ownedBy = p; b.popBy = null; if(started == null) started = t; si++; } }
         if(started != null) window.__stick = o.shield || o.stay || T.skill() || T.recv() || (still && si < seq.length) ? null : o.go ? { x: o.go[0] * atk, y: o.go[1] * atk } : { x: p.facing.x, y: p.facing.y };   // (none while the move's on, or he's going to it -- nor between a pop and a sombrero)
         if(tick++ % 2 === 0){ const m = rel(p.x, p.y), q = rel(d.x, d.y), w = rel(b.x, b.y); f.push(m[0], m[1], ...spr(p), q[0], q[1], ...spr(d), w[0], w[1], R(b.z)); }
