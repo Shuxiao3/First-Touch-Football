@@ -83,13 +83,13 @@ ok(r.st163 && !r.bad.length, 'a career from before (26 attributes a man): once, 
 
 // --- (v370) A CAREER WITH FINAL THIRD COMPOSURE ------------------------------------------------------------------------------------------------
 // as v369 saved it: 28 attributes in every man's strings (Final third composure the last), his meters the same, a star's
-// mark the one he had then. Loaded: everything else exactly as it was, a man of yours who'd lose a perk by it keeps it,
+// mark today's (v392: one from before it has the sheet's new numbers: manager-career). Loaded: everything else exactly as it was, a man of yours who'd lose a perk by it keeps it,
 // a star isn't put back to his sheet; loaded again, nothing more
 r = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)), men=x=>[...x.roster,...(x.youth||[]),...x.world.free,...Object.values(x.world.clubs).flatMap(c=>c.players)], all=men(d), Y=new Set(d.roster);
   const L=devEncT(6.5); for(const p of all){ if(!p.pg) p.pg=devPackPg(devUnpackPg(p.pg)); }
   const mt=p=>devUnpackPg(p.pg).slice(0,27).join(), was=all.map(p=>({ at:p.at, cl:p.cl, bs:p.bs, pg:mt(p) }));
   const c=d.roster.find(p=>p.role==='ATT'), st=devUnpack(c.at); st.composure=3; c.at=devPack(st); was[all.indexOf(c)].at=c.at; c.pk=['clutch','fox']; c.pkv=354;
-  const star=all.find(p=>p.star), z=star&&devUnpack(star.at); if(star){ z.speed=Math.max(1,z.speed-0.7); star.at=devPack(z); was[all.indexOf(star)].at=star.at; star.starSig=STAR_V369[star.star]; }
+  const star=all.find(p=>p.star), z=star&&devUnpack(star.at); if(star){ z.speed=Math.max(1,z.speed-0.7); star.at=devPack(z); was[all.indexOf(star)].at=star.at; star.starSig=starSig(STARS.find(s=>s.key===star.star)); }
   for(const p of all){ p.at+=L; p.cl+=L; p.bs+=L; p.pg+='!!'; } c.pkAt=pkKey(c); d.wr=230; mgMigrate(d);
   const at=JSON.stringify(d); let n=0, bad=0; all.forEach((p,i)=>{ n++; const w=was[i]; if(p.at!==w.at||p.cl!==w.cl||p.bs!==w.bs||p.pg.length!==54||mt(p)!==w.pg) bad++; });
   mgMigrate(d); return { n, bad, same:JSON.stringify(d)===at, rated:all.every(p=>p.ovr===clamp(cwOverall(p.role,mgStats(p),p.style),32,p.star?99:97)), pk:careerPerks(c), star:star?[star.star,mgStats(star).speed===z.speed,star.starSig===starSig(STARS.find(s=>s.key===star.star))]:null, L }; })()`);

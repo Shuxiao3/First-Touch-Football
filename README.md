@@ -687,6 +687,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE UNIQUE PLAYERS AS SET ON THE SIGNATURE PLAYERS SHEET (v392).** All 33 have their stats from the sheet, in tenths.
+  - **Perks:** Needemeyer has Finesse as well, Le CutInside Quickshot, Lorena Parlor Wide vision, and Ruby Ganga Interceptor
+    and Quickshot.
+  - **Ratings:** Messiah Petita and Christian Star 99, Paul Madreen 96, the rest 88 to 95.
+  - A career you've already started has them too when it's opened, whichever club they're at. One of yours stays yours.
 - **ORDINARY PLAYERS RATED LOWER, DIVISION BY DIVISION (v391).** This is everyone who isn't one of the unique players.
   - **Premier Division:** 88 at the most. Most are 80 to 84, the lesser clubs' 76 to 80 with a best man of 82 to 84.
   - **National Division:** most in the low 70s, a few past 80.
@@ -5528,6 +5533,11 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v392: the stars' numbers in tenths.** STARS' v is the game's own 1 to 10 now, in tenths, as the sheet's docs (sc 10) have it;
+  starStats only clamps (it halved the sheet's 1 to 20 before). A new v is a new starSig, so mgStarSync brings every saved
+  career's stars up to date once. STAR_V369 is gone: its marks were for numbers nobody has now.
+  ovrTop(p) is what a rating's cut to when it's worked out again (an injury, a new style, an old save): 99 for a star, 97 for
+  anyone else. potRange stops at 99, and rangeShownOf shows one number when both ends of a star's range show the same.
 - **v391: the leagues' ratings.** MG_LEVEL is {1: 57, 2: 64.6, 3: 70.4, 4: 76.8} (57, 65, 73 and 81 before), an ordinary man's most
   OVR_MAX 83 (88 shown; rateMax). MG_TOP is how many men a division has who are too good for it, and how good (mgTopMen). MG_BAND
   is how many over a rating it keeps: each summer mgMoveUp sends the rest, the best first, up a division, each in the place of
@@ -5775,8 +5785,8 @@ test, and like the Trap Lab the values are the game's settings.
   - composureStat(p), composureOf(p) and poiseLoss(p) take no kind; finalBall, passPoise and the finalXg dial are gone.
   - OVR_W: Composure 2, 4, 4; a style's own weight in OVR_W_SHEET is the more of what its two were. OVR_RATE_V 370.
   - composureOne(d), in mgMigrate after devTenths: any man whose strings are longer than DEV_KEYS is packed again. His old
-    perks are read first; one a man of yours would lose goes to p.pkl, for good. STAR_V369 has the stars' marks with
-    compFinal in them, so mgStarSync doesn't put a star back to his sheet.
+    perks are read first; one a man of yours would lose goes to p.pkl, for good. (STAR_V369, the
+    stars' marks with compFinal in them, went in v392: they all have new numbers.)
 - **v369: the keeper coming out, the open goal, the near post.**
   - Near post: POST_NEAR 0.8 -> 1.1 (postK). swipeAim no longer clamps to 1 on the near side: past SWIPE_OVER (1.15) it goes
     on by SWIPE_WIDE (0.7) of the way, 1.5 at most. gkReact(kp,x,y,ty,gx) is the reaction time everywhere (keeperUpdate,
@@ -6300,7 +6310,7 @@ test, and like the Trap Lab the values are the game's settings.
   sets it for new men), multiplies old meters by 5 and turns whole tenths into stat steps within his ceiling and the
   pace floor, best raised with them, and rates him again (ovr, pot) when a stat moved; devTick and mgMigrate (every
   man in the world) call it. mgMigrate's old-length
-  repack skips '!' strings. Left in half points on purpose: hidden values, the stars' fixed stats, the injury's 0.5 off
+  repack skips '!' strings. Left in half points on purpose: hidden values, the stars' fixed stats (in tenths too since v392), the injury's 0.5 off
   his legs, and dials such as the exhibition's opponent shift. Tests: manager-career and manager-dev (the '!' format;
   meters over 5 in the progress sums; a season's news at most once a development week; a pre-Handling save cut to old
   letters; a whole world saved in half points with random meters, read: each attribute plus its meter where it was,

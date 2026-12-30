@@ -33,7 +33,7 @@ await K(`(()=>{ window.D=mgNewCareer({slot:'1',manager:'T',clubName:'Dev Town',c
 // --- stored attributes -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const all=[...D.roster,...mgAiClubs(D).flatMap(c=>c.players),...D.world.free];
   const okAt=all.every(p=>/^![#-~]{27}$/.test(p.at)&&/^![#-~]{27}$/.test(p.cl)&&/^![#-~]{27}$/.test(p.bs)&&/^[a-s]{9}$/.test(p.hv));   // (v340: a letter a tenth, a ! first; the hidden values a letter a half point still)   // (v370: 27, Long passing last)
-  const rates=all.every(p=>p.ovr===clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,97)), pot=all.every(p=>p.pot>=p.ovr&&p.pot===Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),30,99)));   // (v202: by his playstyle)
+  const rates=all.every(p=>p.ovr===clamp(cwOverall(p.role,devUnpack(p.at),p.style),32,p.star?99:97)), pot=all.every(p=>p.pot>=p.ovr&&p.pot===Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),30,99)));   // (v202: by his playstyle)
   const under=all.every(p=>{ const a=devUnpack(p.at), c=devUnpack(p.cl); return DEV_KEYS.every(k=>c[k]>=a[k]); });
   const hv=all.flatMap(p=>Object.values(hvOf(p))), hvMean=hv.reduce((a,b)=>a+b,0)/hv.length;
   const p=D.roster[0], s0=JSON.stringify(mgStats(p)), a=devUnpack(p.at); a.speed=Math.min(10,a.speed+1.5); p.at=devPack(a);

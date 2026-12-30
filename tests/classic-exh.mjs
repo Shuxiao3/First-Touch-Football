@@ -140,7 +140,7 @@ ok(tabs === 'PREMIER LEAGUE*,CHAMPIONS CUP' && plN === 20 && ccIds === 'JUV,BOH,
   'the picker: the Premier League\'s twenty and the Champions Cup\'s twelve a tab each; Madrid Royale picked (' + roy.form + ', OVR ' + roy.ovr + ', ' + roy.meta + ', its switch on CHAMPIONS CUP), the match billed "' + bill.split(' · ').slice(0, 2).join(' · ') + '"');
 const sq = await K(`(()=>{ const out={}, all=EXH_CLUBS.map(c=>[c,clubSquadGen(c)]);
   const names=all.flatMap(([c,s])=>s.map(e=>e.name)); out.n=names.length; out.dup=names.length-new Set(names).size;
-  out.stars=all.flatMap(([c,s])=>s.filter(e=>e.star).map(e=>{ const S=STARS.find(x=>x.key===e.star); return c.id+':'+e.star+':'+(e.uniq&&styleOf(e).name==='Unique'&&e.style===S.base&&e.stars===S.sk&&entryStars(e)===S.sk&&STAR_KEYS.every((k,i)=>e.stats[k]===Math.max(1,S.v[i]/2))?'ok':'bad'); })).join(',');   // (v200: his skill stars the sheet's)
+  out.stars=all.flatMap(([c,s])=>s.filter(e=>e.star).map(e=>{ const S=STARS.find(x=>x.key===e.star); return c.id+':'+e.star+':'+(e.uniq&&styleOf(e).name==='Unique'&&e.style===S.base&&e.stars===S.sk&&entryStars(e)===S.sk&&STAR_KEYS.every((k,i)=>e.stats[k]===S.v[i])?'ok':'bad'); })).join(',');   // (v200: his skill stars the sheet's)
   const saved=STARS.splice(0), plain=CLUBS.map(c=>clubSquadGen(c)); STARS.push(...saved);   // (the Premier League's squads without them)
   out.same=CLUBS.every((c,ci)=>{ const a=plain[ci], b=clubSquadGen(c); return a.length===b.length&&a.every((e,i)=>b[i].star?b[i].was===e.name&&b[i].num===e.num:b[i].name===e.name&&b[i].ovr===e.ovr&&b[i].style===e.style); });
   out.ovr=CC_CLUBS.map(c=>c.id+' '+clubOvrShown(clubSquadGen(c).slice(0,9))).join(', ');
@@ -166,7 +166,7 @@ const synced = await K(`(()=>{ const gl=clubSquadGen(clubById('LIV')), j=gl.find
   olda[k]=Object.assign(JSON.parse(JSON.stringify(gl[j])),{was:ga[k].name});
   const o=JSON.parse(localStorage.getItem('ft_clubsq')||'{}'); o.LIV={squad:old, lineup:defaultLineup(), form:'3-2-3'}; o.ARS={squad:olda, lineup:defaultLineup(), form:'3-2-3'}; localStorage.setItem('ft_clubsq',JSON.stringify(o));
   const L=clubSide('LIV').squad[j], A=clubSide('ARS').squad[k], S=STARS.find(x=>x.key==='vander');
-  return { liv: L.name+' '+(L.stats.speed===S.v[0]/2), ars: A.name+' '+(A.name===ga[k].name)+' '+!!A.star }; })()`);
+  return { liv: L.name+' '+(L.stats.speed===S.v[0]), ars: A.name+' '+(A.name===ga[k].name)+' '+!!A.star }; })()`);
 ok(synced.liv === 'Van Veers true' && /true false$/.test(synced.ars), 'a side kept with a star as he was gets him as he is now (' + synced.liv + '); one kept with a star the club hasn\'t now gets its own man back (' + synced.ars + ')');
 await page.click('#exhGo'); await page.waitForTimeout(600);
 const m = await K(`({ score: document.getElementById('rScore').textContent.replace(/\\s+/g,' '), stars: SQUAD.R.filter(e=>e.star).map(e=>e.name+':'+styleOf(e).name) })`);

@@ -159,7 +159,7 @@ const cr = await page.evaluate(() => { const M = window.__M, d = JSON.parse(JSON
   for(const p of mids) p.subRole = 'CM';                           // (...its playmakers central midfielders, as they were before v143)
   for(const p of bw) p.subRole = 'CM'; for(const p of cm) p.subRole = 'DM';   // (...its ball-winners CMs and its cover midfielders DMs, as in v143)
   M.mgMigrate(d);
-  const rated = p => p.ovr === Math.max(32, Math.min(97, M.cwOverall(p.role, M.mgStats(p), p.style)));
+  const rated = p => p.ovr === Math.max(32, Math.min(p.star ? 99 : 97, M.cwOverall(p.role, M.mgStats(p), p.style)));   // (a star can be 99)
   const moved = wing.concat(gks, sts).map((p, i) => p.ovr - before[i].ovr);
   return { wing: wing.map(p => p.style), gks: gks.map(p => p.style), sts: sts.map(p => p.style), same: wing.concat(gks, sts).every((p, i) => p.at === before[i].at && rated(p)),
     moved: Math.max(...moved.map(Math.abs)), wms: wms.map(p => p.style), trk: trk.map(p => p.style), spd: spd.map(p => p.style), trkSp: trk.map(p => p.sp),

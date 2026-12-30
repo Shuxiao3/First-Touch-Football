@@ -63,7 +63,8 @@ const P = await page.evaluate(async () => { const T = window.__T, MK = T.MK, out
   { const S = window.__scene({ d: [43, 8] }); await window.__run(0.05); out.line = { j: job(S, S.mates[0]), uD: S.U(S.D.x), uB: S.U(S.b.x), own: S.b.ownedBy === S.c }; }
   // running with him, from level: while he has it, how far the runner is behind the ball, how far across from him, and
   // how much of the time he sprints (a man on the ball who's won it goes flat out: a slower runner loses a little)
-  { const S = window.__scene({ m: [[0, -13]] }); const lag = [], gap = []; let spr = 0;
+  // (v392: or he slides it straight to the runner: the scene again then, till he carries it)
+  for(let go = 0; go < 8 && !(out.run && out.run.n >= 10); go++){ const S = window.__scene({ m: [[0, -13]] }); const lag = [], gap = []; let spr = 0;
     await window.__run(0.8, t => { if(S.b.ownedBy !== S.c) return false; if(t < 0.3) return;
       lag.push(S.U(S.b.x) - S.U(S.mates[0].x)); gap.push(Math.abs(S.mates[0].y - S.c.y) / MK); spr += S.mates[0].sprint ? 1 : 0; });
     out.run = { n: lag.length, lag: lag.reduce((s, x) => s + x, 0) / (lag.length || 1), gapMin: gap.length ? Math.min(...gap) : 0, spr: lag.length ? spr / lag.length : 0 }; }

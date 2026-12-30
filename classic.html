@@ -5749,7 +5749,7 @@
     return clamp(cwOverallX(role,st,p.style)-p.ovr,-0.49,p.star&&p.ovr>=99?30:0.49); }catch(e){ return 0; } }   // (a star's can be past the 99 it's kept as)
   const ovrShownOf=(p,r)=>ovrShown((r!=null?r:p.ovr)+ovrFrac(p),topMan(p));   // (his rating, or a rating of his -- in a spot, on the day -- as shown)
   const rangeShown=(r,p)=>p&&p.star?rangeShownOf(p,r):ovrShown(r[0])+'–'+ovrShown(r[1]);          // (a ceiling's range; p: whose, for a star's)
-  const rangeShownOf=(p,r)=>ovrShownOf(p,r[0])+'–'+ovrShownOf(p,r[1]);   // (a scout's range of his rating)
+  const rangeShownOf=(p,r)=>{ const a=ovrShownOf(p,r[0]), b=ovrShownOf(p,r[1]); return p&&p.star&&a===b?''+a:a+'–'+b; };   // (a scout's range of his rating; v392: a star whose two ends show the same, just the one number)
   const ovrDeltaShownOf=(p,dl)=>ovrShownOf(p)-ovrShownOf(p,p.ovr-dl);   // (a change in it, as the two ratings show)
   function ratingWhy(base,at,fc,today,cause,who){ let h=''; const S=r=>who?ovrShownOf(who,r):ovrShown(r);   // (who: whose -- his exact rating, v195)
     if(at!==base) h+='<div class="mgCardSub rWhy">'+S(base)+' → '+S(at)+' · '+fitWhy(fc)+'</div>';
@@ -6207,44 +6207,45 @@
   // he first went in under -- viking is Igor Hollinger, vander Van Veers. Names as on the sheet, the first and last
   // words capitalised.) (v229: every number two lower than the sheet had them -- STAT_DROP -- each rating two higher) (v231:
   // thirty of them as the sheet has them now) (v236: pk, his perks as given on the sheet, three at most;
-  // six of them with numbers changed there)
+  // six of them with numbers changed there) (v392: v is the game's own 1 to 10, in tenths, as the sheet has them now; all
+  // thirty-three as they were set there on 30 December)
   const STAR_KEYS=['speed','acceleration','agility','stamina','strength','ballControl','dribbling','passAcc','longPass','composure','crossing','heading',
     'slideTackle','tackle','interceptions','offIQ','defIQ','shotPower','curve','longShots','shotAcc','keeperSpd','gkReflex','gkReach','gkDiveRange','gkDistribution','gkHandling'];
   const STARS=[
-    {key:'petita',     name:'Messiah Petita',           ex:'CAT', career:'Catalunya Garnet',   pos:'ST', base:'falsenine',     age:24, sk:3, v:[15,19,18,12,9,19,20,19,17,18,15,4,2,4,2,18,4,14,17,16,19,5,5,5,5,7,5], pk:['untouchable','quickshot','widevision'], sheet:'pmwbapqn91ra'},
-    {key:'star',       name:'Christian Star',           ex:'ROY', career:'Madrid Royale',      pos:'ST', base:'complete',      age:26, sk:4, v:[17,16,13,15,14,17,16,14,13,14,10,17,2,3,2,20,3,19,14,17,17,5,5,5,5,7,5], pk:['apex','fox','clutch'], sheet:'pmwbatyor6e'},
-    {key:'magic',      name:'Luka Magic',               ex:'ROY', career:'Madrid Royale',      pos:'CM', base:'completemid',   age:27, sk:3, v:[12,14,14,17,11,17,16,17,16,16,15,9,10,11,12,15,13,11,15,11,12,5,5,5,5,7,5], pk:['whipped','widevision','pressres'], sheet:'pmwbbscej38i'},
-    {key:'donnatello', name:'Michaelangelo Donnatello', ex:'PAR', career:'Paris Eiffel',       pos:'ST', base:'advanced',      age:27, sk:4, v:[20,17,16,12,8,15,16,12,9,14,8,8,1,2,2,16,2,15,13,15,16,5,5,5,5,7,5], pk:['godspeed','biggame','quickshot'], sheet:'pmwbb3wfr3ws'},
-    {key:'cutinside',  name:'Le CutInside',             ex:'BOH', career:'Bohemia Munich',     pos:'W',  base:'invwinger',     age:28, sk:3, v:[15,17,16,14,8,14,17,14,11,14,8,9,3,3,4,15,6,13,17,19,14,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbc37wo6rr'},
-    {key:'madreen',    name:'Paul Madreen',             ex:'RED', career:'Milan Red',          pos:'CB', base:'widecb',        age:27, sk:2, v:[14,14,13,15,16,12,9,14,11,13,13,16,17,19,18,11,19,12,8,5,8,5,5,5,5,7,5], pk:['leader','interceptor','shotblock'], sheet:'pmwbba9bz1um'},
-    {key:'mancala',    name:'Mancala',                  ex:'ROY', career:'Madrid Royale',      pos:'FB', base:'wingback',      age:25, sk:5, v:[16,15,14,16,8,18,19,13,13,11,15,5,9,8,9,15,12,11,15,12,10,5,5,5,5,7,5], pk:['bendit','widevision'], sheet:'pmancala199'},
-    {key:'yemen',      name:'Yemen',                    ex:'CAT', career:'Catalunya Garnet',   pos:'W',  base:'invwinger',     age:26, sk:5, v:[16,18,15,12,8,16,17,15,14,14,14,11,1,2,2,14,8,13,15,16,15,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbccd1z5qg'},
-    {key:'nesta',      name:'Anders Nesta',             ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:28, sk:3, v:[11,13,15,18,11,16,17,19,17,19,14,5,8,9,9,17,11,10,14,11,12,5,5,5,5,7,5], pk:['tikitaka','touchpass','pressres'], sheet:'pmwbc5jz53sh'},
-    {key:'vander',     name:'Van Veers',                ex:'LIV', career:'Livermoore',         pos:'CB', base:'ballplayer',    age:27, sk:1, v:[14,9,6,14,18,12,8,12,14,12,5,18,15,18,16,9,19,12,10,8,8,5,5,5,5,7,5], pk:['aura','shotblock','clearhead'], sheet:'pmwbc92b44jf'},
-    {key:'viking',     name:'Igor Hollinger',           ex:'MCI', career:'Mancunian City',     pos:'ST', base:'poacher',       age:22, sk:1, v:[19,13,7,12,18,13,10,12,8,10,10,16,3,5,3,19,8,20,11,13,16,5,5,5,5,7,5], pk:['predator','fox','phantom'], sheet:'pmwbaytbv6af'},
-    {key:'bastion',    name:'Kyle da Bastion',          ex:'MCI', career:'Mancunian City',     pos:'CM', base:'mezzala',       age:27, sk:3, v:[14,12,11,16,12,16,14,16,17,14,17,10,6,10,9,16,10,15,18,15,13,5,5,5,5,7,5], pk:['whipped','bendit','widevision'], sheet:'pmwbbob961ry'},
-    {key:'needemeyer', name:'Needemeyer',               ex:'PAR', career:'Paris Eiffel',       pos:'W',  base:'wideforward',   age:25, sk:5, v:[15,16,16,11,7,18,20,16,13,16,13,5,2,1,2,15,3,14,15,15,14,5,5,5,5,7,5], pk:['joga','pressres'], sheet:'pmwbbf9q71st'},
-    {key:'bowling',    name:'Jobe Bowling',             ex:'DOR', career:'Dortmund Yellow',    pos:'CM', base:'boxtobox',      age:27, sk:3, v:[14,12,13,18,11,16,14,15,13,13,11,13,12,14,14,16,12,15,12,11,14,5,5,5,5,7,5], pk:['fox','phantom','biggame'], sheet:'pmwbbzsvib2'},
-    {key:'kone',       name:'Nagala Kone',              ex:'CHE', career:'Chaelsae',           pos:'DM', base:'ballwinner',    age:25, sk:1, v:[12,17,16,20,14,9,8,11,9,11,8,10,17,20,19,11,18,6,6,5,5,6,6,6,6,8,6], pk:['engine','interceptor','pest'], sheet:'pmwbbu6fn5a7'},
-    {key:'lebowski',   name:'Bobby Lebowski',           ex:'BOH', career:'Bohemia Munich',     pos:'ST', base:'complete',      age:27, sk:3, v:[12,11,11,15,14,15,13,14,11,14,9,16,7,7,8,17,6,17,14,15,17,5,5,5,5,7,5], pk:['holdup','fox','screamer'], sheet:'pmwbizk7q5t3'},
-    {key:'hendrinks',  name:'Torrent Hendrinks',        ex:'ARS', career:'Arsenio',            pos:'ST', base:'advanced',      age:28, sk:4, v:[18,17,15,14,10,15,16,14,8,12,12,12,3,2,3,15,6,15,12,14,16,5,5,5,5,7,5], pk:['quickshot','widevision'], sheet:'pmwbj5l8q114'},
-    {key:'kane',       name:'Ryan Kane',                ex:'MUN', career:'Mancunian United',   pos:'CM', base:'covermid',      age:27, sk:2, v:[13,12,11,18,15,15,12,15,14,14,11,11,14,18,17,12,17,10,9,12,8,5,5,5,5,7,5], pk:['pest','interceptor','shotblock'], sheet:'pmwbja5a31n6'},
-    {key:'celeste',    name:'Mo Celeste',               ex:'LIV', career:'Livermoore',         pos:'W',  base:'invwinger',     age:27, sk:3, v:[16,18,18,14,12,16,17,15,12,15,10,9,4,4,5,16,6,13,14,17,15,5,5,5,5,7,5], pk:['finesse','quickshot','biggame'], sheet:'pmwbjf8kg3vj'},
-    {key:'haggerd',    name:'Alan Haggerd',             ex:'CHE', career:'Chaelsae',           pos:'WM', base:'wideplaymaker', age:25, sk:4, v:[16,17,18,13,11,17,18,14,10,17,13,7,1,2,2,14,3,13,13,15,15,5,5,5,5,7,5], sheet:'pmwbjk77q62q'},
-    {key:'hyuk',       name:'Soo-min Hyuk',             ex:'TOT', career:'Tot in Haem Spurns', pos:'WM', base:'widemid',       age:27, sk:3, v:[16,13,12,16,11,13,14,15,10,13,13,9,8,9,7,14,8,14,14,15,14,5,5,5,5,7,5], pk:['quickshot','finesse'], sheet:'pmwbk7m2756k'},
-    {key:'sole',       name:'Peter Sole',               ex:'MUN', career:'Mancunian United',   pos:'DM', base:'deepcreator',   age:28, sk:3, v:[11,9,11,16,10,17,15,17,20,16,16,7,6,9,13,16,12,13,14,15,10,6,6,6,6,8,6], pk:['pressres','whipped','widevision'], sheet:'pmwbkcuq66zg'},
-    {key:'worra',      name:'Paul Worra',               ex:'ARS', career:'Arsenio',            pos:'DM', base:'anchor',        age:27, sk:2, v:[12,13,10,18,17,14,11,15,14,12,9,14,16,18,18,12,17,15,8,12,9,6,6,6,6,8,6], pk:['interceptor','shotblock','jumper'], sheet:'pmwbkrvhs1qp'},
-    {key:'greasy',     name:'Greasy Man',               ex:'ATH', career:'Madrid Athletics',   pos:'AM', base:'trequartista',  age:27, sk:3, v:[13,16,16,16,8,15,15,15,12,14,10,13,8,7,6,14,8,13,14,15,14,5,5,5,5,7,5], pk:['widevision','pressres'], sheet:'pmwbkwn1h4cw'},
-    {key:'zeevata',    name:'Paolo Zeevata',            ex:'JUV', career:'Bergamont Juvenile', pos:'FB', base:'wingback',      age:26, sk:2, v:[15,14,15,19,12,17,11,16,13,12,18,12,13,14,15,13,14,11,13,7,5,5,5,5,5,7,5], sheet:'pmwblak0555k'},
-    {key:'audi',       name:'Yanet Audi',               ex:'DOR', career:'Dortmund Yellow',    pos:'ST', base:'power',         age:22, sk:3, v:[19,15,11,14,11,14,12,11,9,11,8,13,2,1,1,13,3,17,12,11,14,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblgi8e36y'},
-    {key:'jolla',      name:'Paul Jolla',               ex:'JUV', career:'Bergamont Juvenile', pos:'ST', base:'falsenine',     age:21, sk:3, v:[13,16,15,12,7,16,14,14,12,14,10,9,2,2,3,13,4,13,13,15,11,5,5,5,5,7,5], pk:['finesse'], sheet:'pmwbljwtbxc'},
-    {key:'lamb',       name:'Tomas Lamb',               ex:'BOH', career:'Bohemia Munich',     pos:'FB', base:'invfb',         age:27, sk:2, v:[13,15,17,17,7,15,13,13,13,13,15,5,17,15,17,13,18,9,12,6,4,5,5,5,5,7,5], pk:['interceptor','pressres','hookslide'], sheet:'pmwbln68c3g7'},
-    {key:'ganga',      name:'Ruby Ganga',               ex:'RED', career:'Milan Red',          pos:'CM', base:'completemid',   age:29, sk:3, v:[14,14,13,16,14,16,14,16,15,14,15,15,13,13,12,15,12,16,14,14,13,5,5,5,5,7,5], pk:['jumper'], sheet:'pmwblwdv16ff'},
-    {key:'maddsen',    name:'Lorry Maddsen',            ex:'CEN', career:'Milan Centrale',     pos:'CB', base:'libero',        age:24, sk:3, v:[13,16,13,16,13,15,12,16,16,13,11,12,14,15,16,14,15,16,10,15,11,5,5,5,5,7,5], sheet:'pmwbm1waz3b8'},
-    {key:'parlor',     name:'Lorena Parlor',            ex:'JUV', career:'Bergamont Juvenile', pos:'DM', base:'deepcreator',   age:29, sk:3, v:[10,12,12,15,7,16,15,17,18,16,15,8,5,7,11,15,6,12,16,13,9,5,5,5,5,7,5], pk:['pressres','whipped'], sheet:'pmwbmhh552y1'},
-    {key:'zayn',       name:'Zacary Zayn',              ex:'ROY', career:'Madrid Royale',      pos:'AM', base:'playmaker',     age:26, sk:4, v:[13,17,15,13,11,20,16,16,17,18,16,11,3,4,8,19,6,14,18,15,11,5,5,5,5,7,5], pk:['maestro','pressres','whipped'], sheet:'pmwbmmu2027w'},
-    {key:'javier',     name:'Hernan Javier',            ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:29, sk:3, v:[12,13,16,17,9,19,16,19,16,19,15,8,6,8,10,19,8,10,14,11,13,5,5,5,5,7,5], pk:['tikitaka','touchpass','whipped'], sheet:'pmwbmri214y4'}];
-  const starStats=s=>{ const o={}; STAR_KEYS.forEach((k,i)=>{ o[k]=clamp(s.v[i]/2,1,10); }); return o; };   // (v231: a 1 on the sheet is the game's 1, as a 2 is -- the game's numbers run 1 to 10, as his career keeps them)
+    {key:'petita',     name:'Messiah Petita',           ex:'CAT', career:'Catalunya Garnet',   pos:'ST', base:'falsenine',     age:24, sk:3, v:[8.9,9.3,9.6,6.2,4.4,9.8,10,9.5,8.8,9.5,8.8,2.5,1.3,2.2,1.6,9.5,1.8,8.4,9,8.8,9.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['untouchable','quickshot','widevision'], sheet:'pmwbapqn91ra'},
+    {key:'star',       name:'Christian Star',           ex:'ROY', career:'Madrid Royale',      pos:'ST', base:'complete',      age:26, sk:4, v:[9.2,8.2,7.4,7.4,7.8,9.1,8.7,8.1,7.2,7.3,6.2,9,1,1.5,1,9.8,1.6,9.6,8.1,8.7,8.7,2.5,2.5,2.5,2.5,3.5,2.5], pk:['apex','fox','clutch'], sheet:'pmwbatyor6e'},
+    {key:'magic',      name:'Luka Magic',               ex:'ROY', career:'Madrid Royale',      pos:'CM', base:'completemid',   age:27, sk:3, v:[7.2,8,8.4,9.2,5.7,9,8.4,9,8.7,8.3,8,4.2,5.2,5.8,6.5,8,6.8,6.3,7.8,6.2,7,2.5,2.5,2.5,2.5,3.5,2.5], pk:['whipped','widevision','pressres'], sheet:'pmwbbscej38i'},
+    {key:'donnatello', name:'Michaelangelo Donnatello', ex:'PAR', career:'Paris Eiffel',       pos:'ST', base:'advanced',      age:27, sk:4, v:[10,8.8,8.2,6.2,5.1,8.6,8.6,8,7.4,7.4,5.3,4.2,1.5,1.3,1.7,8.8,1.4,8.4,7.4,8.2,8.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['godspeed','biggame','quickshot'], sheet:'pmwbb3wfr3ws'},
+    {key:'cutinside',  name:'Le CutInside',             ex:'BOH', career:'Bohemia Munich',     pos:'W',  base:'invwinger',     age:28, sk:3, v:[8.2,8.8,8.5,7.2,4.2,8.8,8.8,8.4,7.4,7.2,7.6,4.5,1.6,1.6,2.2,8,2.8,7.6,8.6,9,8,2.5,2.5,2.5,2.5,3.5,2.5], pk:['finesse','quickshot'], sheet:'pmwbc37wo6rr'},
+    {key:'madreen',    name:'Paul Madreen',             ex:'RED', career:'Milan Red',          pos:'CB', base:'widecb',        age:27, sk:2, v:[8.2,8.2,7.6,8.3,8.6,7.2,6.2,8.4,8.1,6.8,8,8,8.5,9.5,9,6,9.5,6.5,6.2,3.2,4.2,2.5,2.5,2.5,2.5,3.5,2.5], pk:['leader','interceptor','shotblock'], sheet:'pmwbba9bz1um'},
+    {key:'mancala',    name:'Mancala',                  ex:'ROY', career:'Madrid Royale',      pos:'FB', base:'wingback',      age:25, sk:5, v:[8.5,8.2,8,8.4,4.2,8.9,9,7.2,7.7,6.2,8.2,2.8,5.3,4.4,5.4,8.1,6.2,5.7,8,7.2,5.3,2.5,2.5,2.5,2.5,3.5,2.5], pk:['bendit','widevision'], sheet:'pmancala199'},
+    {key:'yemen',      name:'Yemen',                    ex:'CAT', career:'Catalunya Garnet',   pos:'W',  base:'invwinger',     age:26, sk:5, v:[8.6,8.8,8.6,6,3.6,8.8,9,8.2,7.8,7.5,8,5,1.4,1.6,1.7,8.2,3.2,7.2,8.1,8.4,7.9,2.5,2.5,2.5,2.5,3.5,2.5], pk:['finesse'], sheet:'pmwbccd1z5qg'},
+    {key:'nesta',      name:'Anders Nesta',             ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:28, sk:3, v:[7.2,8.2,8.2,9.1,5.2,9.3,8.9,9.6,9,9.4,8.4,2.8,4.2,5,5.4,9.2,5.3,6,8.2,7.2,7,2.5,2.5,2.5,2.5,3.5,2.5], pk:['tikitaka','touchpass','pressres'], sheet:'pmwbc5jz53sh'},
+    {key:'vander',     name:'Van Veers',                ex:'LIV', career:'Livermoore',         pos:'CB', base:'ballplayer',    age:27, sk:1, v:[7.8,7,5.2,7.4,9.2,7.6,5.1,7.4,8.2,5.6,2.6,9,7.8,9.1,8.6,4.5,9.4,6.2,5.2,4.3,3.8,2.5,2.5,2.5,2.5,3.5,2.5], pk:['aura','shotblock','clearhead'], sheet:'pmwbc92b44jf'},
+    {key:'viking',     name:'Igor Hollinger',           ex:'MCI', career:'Mancunian City',     pos:'ST', base:'poacher',       age:22, sk:1, v:[9.4,7,4.6,6.5,9.2,7.7,5.8,7.1,4.6,5.4,5.2,8.4,1.5,2.5,1.5,9.6,3.8,9.7,5.8,7.8,8.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['predator','fox','phantom'], sheet:'pmwbaytbv6af'},
+    {key:'bastion',    name:'Kyle da Bastion',          ex:'MCI', career:'Mancunian City',     pos:'CM', base:'mezzala',       age:27, sk:3, v:[7.4,7,6.7,8.5,6.4,8.8,7.8,9,9.5,7.4,9,5,3,5.3,4.5,8.8,5,8,9.3,8.2,7.3,2.5,2.5,2.5,2.5,3.5,2.5], pk:['whipped','bendit','widevision'], sheet:'pmwbbob961ry'},
+    {key:'needemeyer', name:'Needemeyer',               ex:'PAR', career:'Paris Eiffel',       pos:'W',  base:'wideforward',   age:25, sk:5, v:[8.2,8.8,9.2,5.8,3.6,9.2,10,8.4,8,8.2,7.2,3,1.3,1.2,1.5,8,1.5,7.3,7.8,7.8,8,2.5,2.5,2.5,2.5,3.5,2.5], pk:['joga','pressres','finesse'], sheet:'pmwbbf9q71st'},
+    {key:'bowling',    name:'Jobe Bowling',             ex:'DOR', career:'Dortmund Yellow',    pos:'CM', base:'boxtobox',      age:27, sk:3, v:[7.4,7.2,7.1,9.1,6.5,8.6,8.4,8.4,8,6.9,6.1,6.9,6.3,7.1,6.9,8.4,6.2,7.6,7,6.2,7.9,2.5,2.5,2.5,2.5,3.5,2.5], pk:['fox','phantom','biggame'], sheet:'pmwbbzsvib2'},
+    {key:'kone',       name:'Nagala Kone',              ex:'CHE', career:'Chaelsae',           pos:'DM', base:'ballwinner',    age:25, sk:1, v:[7,8.8,8.7,9.9,6.8,6.2,5.2,6.2,5.3,5.4,4.4,5.1,8.7,9.8,9.6,5.4,9.1,2.9,3.7,2.4,2.4,3,3,3,3,4,3], pk:['engine','interceptor','pest'], sheet:'pmwbbu6fn5a7'},
+    {key:'lebowski',   name:'Bobby Lebowski',           ex:'BOH', career:'Bohemia Munich',     pos:'ST', base:'complete',      age:27, sk:3, v:[7.4,7.3,7,8,8.1,8.6,8.1,8.2,7.5,7.2,5.6,8.6,3.2,3.2,3.7,8.6,3.1,8.9,7.8,7.9,8.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['holdup','fox','screamer'], sheet:'pmwbizk7q5t3'},
+    {key:'hendrinks',  name:'Torrent Hendrinks',        ex:'ARS', career:'Arsenio',            pos:'ST', base:'advanced',      age:28, sk:4, v:[9.7,9,8.6,7.2,5.3,8.8,8.9,8.2,7,6.7,7.4,6.4,2.6,1.6,2.2,8.5,3.4,8.4,7.6,8,8.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['quickshot','widevision'], sheet:'pmwbj5l8q114'},
+    {key:'kane',       name:'Ryan Kane',                ex:'MUN', career:'Mancunian United',   pos:'CM', base:'covermid',      age:27, sk:2, v:[7,8.2,8.2,9.2,8,8.2,7.8,8.3,8.1,7.4,5.8,5.9,7.3,9.1,8.9,6.5,8.6,5.2,5,6.4,4.3,2.5,2.5,2.5,2.5,3.5,2.5], pk:['pest','interceptor','shotblock'], sheet:'pmwbja5a31n6'},
+    {key:'celeste',    name:'Mo Celeste',               ex:'LIV', career:'Livermoore',         pos:'W',  base:'invwinger',     age:27, sk:3, v:[8.8,9.2,9.2,7,6,8.7,8.8,8.4,7.1,7.5,7.4,4.5,2,2,2.5,8.4,3,8.2,7.8,8.6,8.5,2.5,2.5,2.5,2.5,3.5,2.5], pk:['finesse','quickshot','biggame'], sheet:'pmwbjf8kg3vj'},
+    {key:'haggerd',    name:'Alan Haggerd',             ex:'CHE', career:'Chaelsae',           pos:'WM', base:'wideplaymaker', age:25, sk:4, v:[8.4,8.8,9.3,6.8,5.8,9,9.3,8.3,6.7,8.4,7.2,3.7,1.5,1.4,1.7,8,1.5,8.1,7,7.6,8,2.5,2.5,2.5,2.5,3.5,2.5], sheet:'pmwbjk77q62q'},
+    {key:'hyuk',       name:'Soo-min Hyuk',             ex:'TOT', career:'Tot in Haem Spurns', pos:'WM', base:'widemid',       age:27, sk:3, v:[8.8,7.9,7,8.4,5.8,8.2,8.2,8,7.4,6.6,7,5.4,3.7,4.2,3.7,7.3,3.8,7.5,7.8,8,7.2,2.5,2.5,2.5,2.5,3.5,2.5], pk:['quickshot','finesse'], sheet:'pmwbk7m2756k'},
+    {key:'sole',       name:'Peter Sole',               ex:'MUN', career:'Mancunian United',   pos:'DM', base:'deepcreator',   age:28, sk:3, v:[6.4,7,6.5,8.8,6.2,9,7.8,8.8,9.8,8.5,8.8,3.6,3.3,4.7,7,8.5,5.9,6.3,8.2,7.8,5,3,3,3,3,4,3], pk:['pressres','whipped','widevision'], sheet:'pmwbkcuq66zg'},
+    {key:'worra',      name:'Paul Worra',               ex:'ARS', career:'Arsenio',            pos:'DM', base:'anchor',        age:27, sk:2, v:[6.6,7.4,6.8,9.1,8.8,8.2,7.4,8.2,7.8,6,5.1,7.8,8.4,9.3,9.5,6.8,8.8,7.7,4.4,6.5,4.6,3,3,3,3,4,3], pk:['interceptor','shotblock','jumper'], sheet:'pmwbkrvhs1qp'},
+    {key:'greasy',     name:'Greasy Man',               ex:'ATH', career:'Madrid Athletics',   pos:'AM', base:'trequartista',  age:27, sk:3, v:[8,8.4,8.2,8.3,4.4,8.5,8.3,8.3,8,7.4,6.8,6.5,4,3.5,3,7.4,3.8,7.3,7.6,8,8.2,2.5,2.5,2.5,2.5,3.5,2.5], pk:['widevision','pressres'], sheet:'pmwbkwn1h4cw'},
+    {key:'zeevata',    name:'Paolo Zeevata',            ex:'JUV', career:'Bergamont Juvenile', pos:'FB', base:'wingback',      age:26, sk:2, v:[7.8,7.3,7.9,9.5,6,8.7,6,8.3,6.8,6.2,9.2,5.8,6.7,7.2,7.7,6.7,7.1,6,6.8,3.7,2.7,2.5,2.5,2.5,2.5,3.5,2.5], sheet:'pmwblak0555k'},
+    {key:'audi',       name:'Yanet Audi',               ex:'DOR', career:'Dortmund Yellow',    pos:'ST', base:'power',         age:22, sk:3, v:[9.6,7.7,6,7.2,6,7.8,7,7.2,6.4,5.5,4.4,7.4,1.8,1.3,1.4,7,1.5,8.6,6,5.8,7.2,2.5,2.5,2.5,2.5,3.5,2.5], pk:['jumper'], sheet:'pmwblgi8e36y'},
+    {key:'jolla',      name:'Paul Jolla',               ex:'JUV', career:'Bergamont Juvenile', pos:'ST', base:'falsenine',     age:21, sk:3, v:[7.3,8.1,8.2,6.4,4.3,8.4,7.9,8.2,7.6,7.2,7,4.8,1.4,1.3,1.9,7,1.9,7,8.2,7.9,7,2.5,2.5,2.5,2.5,3.5,2.5], pk:['finesse'], sheet:'pmwbljwtbxc'},
+    {key:'lamb',       name:'Tomas Lamb',               ex:'BOH', career:'Bohemia Munich',     pos:'FB', base:'invfb',         age:27, sk:2, v:[7,8.5,8.6,8.8,3.5,8.2,7.3,8.2,8.5,6.5,7.5,2.5,8.7,8,8.7,6.5,9.1,4.4,7,2.9,1.9,2.5,2.5,2.5,2.5,3.5,2.5], pk:['interceptor','pressres','hookslide'], sheet:'pmwbln68c3g7'},
+    {key:'ganga',      name:'Ruby Ganga',               ex:'RED', career:'Milan Red',          pos:'CM', base:'completemid',   age:29, sk:3, v:[8.1,7.9,7.8,8.6,7.8,8.7,8,8.5,8.1,7.2,7.4,7.8,7,6.8,6.5,7.8,6.9,8.2,7.6,7.6,7.6,2.5,2.5,2.5,2.5,3.5,2.5], pk:['jumper','interceptor','quickshot'], sheet:'pmwblwdv16ff'},
+    {key:'maddsen',    name:'Lorry Maddsen',            ex:'CEN', career:'Milan Centrale',     pos:'CB', base:'libero',        age:24, sk:3, v:[7.1,8.4,7,8.3,7.2,8,7,8.3,8.4,6.6,6,6.8,7.4,7.8,8.3,7.2,7.7,8.2,5.4,7.7,5.8,2.5,2.5,2.5,2.5,3.5,2.5], sheet:'pmwbm1waz3b8'},
+    {key:'parlor',     name:'Lorena Parlor',            ex:'JUV', career:'Bergamont Juvenile', pos:'DM', base:'deepcreator',   age:29, sk:3, v:[5.4,7,7.5,7.8,4,8.6,7.8,8.8,9.4,8.2,7.8,3.8,2.8,3.6,5.6,7.6,3.2,6.2,8.2,7,4.7,2.5,2.5,2.5,2.5,3.5,2.5], pk:['pressres','whipped','widevision'], sheet:'pmwbmhh552y1'},
+    {key:'zayn',       name:'Zacary Zayn',              ex:'ROY', career:'Madrid Royale',      pos:'AM', base:'playmaker',     age:26, sk:4, v:[8,8.5,8.3,7.5,6.5,9.8,9,9.1,9,9.1,8.3,5.8,1.6,2.2,4.3,9.6,3,7.5,9.3,8.1,7.3,2.5,2.5,2.5,2.5,3.5,2.5], pk:['maestro','pressres','whipped'], sheet:'pmwbmmu2027w'},
+    {key:'javier',     name:'Hernan Javier',            ex:'CAT', career:'Catalunya Garnet',   pos:'CM', base:'completemid',   age:29, sk:3, v:[7,7.6,8.2,8.7,4.4,9.6,8.6,9.8,8.9,9.6,8.2,4,3.1,4.4,5.3,9.7,3.9,5.2,7.6,6,6.8,2.5,2.5,2.5,2.5,3.5,2.5], pk:['tikitaka','touchpass','whipped'], sheet:'pmwbmri214y4'}];
+  const starStats=s=>{ const o={}; STAR_KEYS.forEach((k,i)=>{ o[k]=clamp(s.v[i],1,10); }); return o; };   // (v392: as they are on the sheet; halves of its 1 to 20 before)
   const CLUB_SURNAMES=['Abbott','Acosta','Adair','Ahlberg','Aiken','Albu','Alder','Amadi','Ambrose','Anand','Arden','Arnaud','Ashby',
     'Avila','Bailey','Baird','Banda','Barros','Bastian','Beaumont','Bekele','Belov','Bergen','Bishop','Blake','Bonnet','Booth','Borg',
     'Boyd','Brady','Brennan','Brock','Calder','Callahan','Campos','Carver','Castillo','Chao','Clay','Cobb','Colley','Conti','Cordero',
@@ -21986,7 +21987,7 @@
   const lineOn=(L,x)=>{ let i=1; while(i<L.length-1&&x>L[i][0]) i++; const a=L[i-1], b=L[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); };
   let PAY_WAS=false;   // (a career from before being brought up to date: its men still rated as they were)
   const rateNow=r=>Math.min(OVR_MAX,Math.round(lineOn(RATE_WAS,r))), payR=r=>PAY_WAS?r:lineOn(PAY_R,r), payB=r=>PAY_WAS?r:lineOn(PAY_B,r);   // (payB: back from payR)
-  const rateMax=p=>p&&p.star?99:OVR_MAX;
+  const rateMax=p=>p&&p.star?99:OVR_MAX, ovrTop=p=>p&&p.star?99:97;   // (v392: ovrTop, the most a rating's reckoned as when it's worked out again: a star's was cut to 97)
   // A LEAGUE'S BEST: men too good for it, at clubs that aren't yours -- [how many, from, to], in the ratings the game keeps
   const MG_TOP={1:[3,68,71],2:[2,75.5,78],3:[2,77.5,80]};
   function mgTopMen(d,fresh){ for(const t of [1,2,3]){ const [n,lo,hi]=MG_TOP[t], C=mgShuffle(d.div[t].filter(id=>id!==d.clubId).map(id=>d.world.clubs[id]).filter(Boolean)), have=C.reduce((a,c)=>a+c.players.filter(p=>!p.star&&p.ovr>=Math.floor(lo)).length,0);
@@ -22194,10 +22195,10 @@
     if(ovrStyleKey(p.role,p.style)) p.ovr=clamp(cwOverall(p.role,st,p.style),32,Math.max(rateMax(p),p.ovr));   // (v202: made by his line's weights and nudged to his rating by his playstyle's -- this is it, should the nudging have fallen short)
     p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,Math.max(rateMax(p),p.pot||0))); }
   // his rating set by hand (the board's signings, a test): every attribute that counts moved till it rates that
-  function mgSetOvr(p,v){ devInit(p); const st=devUnpack(p.at), w=OVR_W[p.role]||OVR_W.MID, ks=ovrMain(p.role).sort((a,b)=>w[b]-w[a]); v=clamp(Math.round(v),32,97);
+  function mgSetOvr(p,v){ devInit(p); const st=devUnpack(p.at), w=OVR_W[p.role]||OVR_W.MID, ks=ovrMain(p.role).sort((a,b)=>w[b]-w[a]); v=clamp(Math.round(v),32,ovrTop(p));
     for(let it=0; it<2000; it++){ const cur=cwOverall(p.role,st,p.style); if(cur===v) break; const up=cur<v, k=ks[it%ks.length]; st[k]=clamp(statR(st[k]+(up?STAT_STEP:-STAT_STEP)),1,10); }
     const cl=devUnpack(p.cl), bs=devUnpack(p.bs||p.at); for(const k of DEV_KEYS){ cl[k]=Math.max(cl[k],st[k]); bs[k]=Math.max(bs[k],st[k]); }
-    p.at=devPack(st); p.cl=devPack(cl); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99)); }
+    p.at=devPack(st); p.cl=devPack(cl); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,ovrTop(p)); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,99)); }
   // the age curves: how much of his growth an attribute still has in it, and what age takes off it each tick (in half points' worth of the meter: devTick puts them in tenths)
   function devAgeGrow(g,a){ if(g==='phy') return a<=21?1:a<=23?0.75:a<=26?0.35:a<=28?0.1:0;
     if(g==='tec') return a<=21?1:a<=24?0.8:a<=27?0.4:a<=30?0.15:a<=32?0.05:0;
@@ -22360,7 +22361,7 @@
   function potRange(p,w){ const pot=p.pot||p.ovr, off=(Math.imul(((p.id>>>0)||1)+977,2654435761)>>>0)%(2*w+1); let lo=pot-off, hi=lo+2*w;
     if(hi>99){ lo-=hi-99; hi=99; } lo=Math.max(lo,Math.min(p.ovr,pot));
     const R=potReach(p); if(R!=null) hi=Math.min(hi,Math.max(pot,p.ovr+R));   // (v155: AN HONEST POTENTIAL)
-    return [lo,Math.max(hi,lo+2)]; }
+    return [lo,Math.min(99,Math.max(hi,lo+2))]; }   // (v392: a star's no higher than 99 either)
   function potWYours(d,youth){ const best=(d.staff||[]).filter(c=>youth?c.k==='youth':c.k!=='youth').reduce((a,c)=>Math.max(a,c.r),0); return clamp(Math.round(6-0.4*best),2,6); }
   // as text: a range, the league (not short), or '?'. f: what mgFind says of him (mine, youth...); short: a list's
   function potTxt(d,p,f,short){ f=f||{}; const k=f.mine||f.youth?9:knOf(d,p);
@@ -23353,7 +23354,7 @@
     p.inj={k:kind,d:days,z}; delete p.injB; delete p.bx; delete p.pl;
     if((kind==='tear'||kind==='serious')&&(p.age||25)>=28){ devInit(p); const st=devUnpack(p.at), bs=devUnpack(p.bs||p.at), legs=['speed','acceleration','agility','stamina'];
       for(const k of legs.slice(0,kind==='serious'?3:1)){ st[k]=Math.max(1,st[k]-0.5); bs[k]=Math.min(bs[k],st[k]); }
-      p.at=devPack(st); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,97); p.decl=Math.min(0.12,(p.decl||0)+(kind==='serious'?0.06:0.03)); }
+      p.at=devPack(st); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,st,p.style),32,ovrTop(p)); p.decl=Math.min(0.12,(p.decl||0)+(kind==='serious'?0.06:0.03)); }
     if(!c&&d.roster.includes(p)) calNote(d,'hurt',p.name+' hurt: '+injWeeks(days));
     if(!c){ mgNews(d,p.name+' '+(broke?'has broken down: out':'is out')+' for '+injWeeks(days)+' ('+injSay(p.inj)+(how?', '+how:'')+').'); INJ_NOW.push({name:p.name,num:p.num,k:kind,z,d:days});
       if(d.roster.includes(p)){ wkLog(d).hurt.push({pid:p.id,k:kind,z,d:days,how:how||''}); p.ihn=p.ihn&&p.ihn.s===d.season?{s:d.season,n:p.ihn.n+1}:{s:d.season,n:1}; delete p.rst; if(broke) for(const m of d.med||[]) if(m.k==='phy'||m.k==='doc') m.br=(m.br||0)+1; }
@@ -25213,15 +25214,11 @@
   // (v201) the fifteen as v200 had them -- [their mark, their age] -- for a career from before v200: what its stars
   // were made from, so a change on the sheet since reaches it too
   const STAR_V200={petita:[2688104558,24],star:[1584668836,26],magic:[2676314957,27],donnatello:[1934127953,27],cutinside:[2054134932,28],madreen:[2035080193,27],mancala:[2894201377,25],yemen:[3197922913,26],nesta:[673072539,28],vander:[2856213436,27],viking:[677095746,22],bastion:[3580299892,27],needemeyer:[210436154,25],bowling:[3550882096,27],kone:[3147551869,25]};
-  // (v370) what their marks were with Final third composure among their numbers: one kept with it is the same star, and
-  // keeps what he's come on
-  const STAR_V369={petita:4275404931,star:1817898459,magic:3081013612,donnatello:1725791111,cutinside:69084618,madreen:2356328340,mancala:1919027907,yemen:2087808061,nesta:343512033,vander:1689083759,viking:262478498,bastion:136648250,needemeyer:2909875146,bowling:3036077421,kone:2071366870,lebowski:1902707693,hendrinks:37056210,kane:3167605066,celeste:3138089049,haggerd:500379279,hyuk:1662385486,sole:4245540037,worra:2418275601,greasy:344033632,zeevata:2102656339,audi:263560010,jolla:3221544340,lamb:1060497521,ganga:832495523,maddsen:633795359,parlor:22748345,zayn:1366645152,javier:1958928066};
   function mgStarSync(d){ const W=d.world; if(!W||!W.clubs) return;
     const clubs=Object.values(W.clubs), lists=[d.roster||[], d.youth||[], W.free||[], ...clubs.map(c=>c.players||[])];
     for(const s of STARS){ let L=null, p=null; for(const l of lists){ p=l.find(x=>x&&x.star===s.key)||null; if(p){ L=l; break; } } if(!p) continue;
       const sig=starSig(s);
       if(p.starSig==null){ const was=STAR_V200[s.key]; p.starSig=was?was[0]:sig; p.starAge=was?was[1]:s.age; p.sp=s.sk; if(p.starSig===sig) continue; }   // (from before v200: as v200 had him, then whatever's changed)
-      if(p.starSig===STAR_V369[s.key]) p.starSig=sig;
       if(p.starSig===sig) continue;
       const S=STYLES[s.base], st=starStats(s), ovr=clamp(cwOverall(S.role,st,s.base),32,99);
       Object.assign(p,{name:s.name, style:s.base, role:S.role, subRole:S.sub, uniq:true, sp:s.sk}); p.at=devPack(st); p.cl=p.at; p.bs=p.at; p.ovr=ovr; p.pot=ovr;
@@ -31176,7 +31173,7 @@
       return o; };
     const at=over(p.at), cl=over(p.cl||p.at,at), bs=devUnpack(p.bs||p.at); for(const x of OUT_KEYS) bs[x]=clamp(statR(bs[x]+(B[x]||0)-(A[x]||0)),at[x],cl[x]);
     p.style=k; p.subRole=STYLES[k].sub; p.at=devPack(at); p.cl=devPack(cl); p.bs=devPack(bs);
-    p.ovr=clamp(cwOverall(p.role,at,k),32,97); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,k),32,99)); }
+    p.ovr=clamp(cwOverall(p.role,at,k),32,ovrTop(p)); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,k),32,99)); }
   function mgStyDeal(d){ const W=d.world||{}, G={}, bid=new Set((d.bids||[]).map(b=>b.pid)), isNew=new Set(STY_V355);
     const put=(g,p)=>{ const S=p&&p.at&&!p.star&&p.role!=='GK'&&STYLES[p.style]; if(S&&S.role===p.role) ((G[g]=G[g]||{})[S.sub]=G[g][S.sub]||[]).push(p); };
     for(const c of Object.values(W.clubs||{})) if(c.id!==d.clubId) for(const p of c.players||[]) put(c.euro?'e':c.tier,p);
@@ -31302,11 +31299,11 @@
       d.w120=true; }   // (v120: every man's wage up as wages went up -- his deal's terms against the going rate kept)
     if(!d.w122){ const W=d.world||{};   // (v122: every man rated again on the new weights -- A MAN'S RATING -- his potential too)
       for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at) continue;
-        p.ovr=clamp(cwOverall(p.role,devUnpack(p.at)),32,97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl)),32,99)); }
+        p.ovr=clamp(cwOverall(p.role,devUnpack(p.at)),32,ovrTop(p)); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl)),32,99)); }
       d.w122=true; }
     if(!d.w144){ const W=d.world||{};   // (v144: rated again with pace the dearest -- PACE, THE DEAREST OF ALL -- his potential too)
       for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at) continue;
-        p.ovr=clamp(cwOverall(p.role,devUnpack(p.at)),32,97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl)),32,99)); }
+        p.ovr=clamp(cwOverall(p.role,devUnpack(p.at)),32,ovrTop(p)); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl)),32,99)); }
       d.w144=true; }
     if(!d.w202||d.wr!==OVR_RATE_V){ const W=d.world||{};   // (v202: rated again by his playstyle -- A MAN'S RATING BY HIS PLAYSTYLE -- his potential too; his stats as they were. v203: again, pace by playstyle)
       for(const p of [...(d.roster||[]),...(d.youth||[]),...(W.free||[]),...Object.values(W.clubs||{}).flatMap(c=>c.players||[])]){ if(!p||!p.at) continue;
@@ -31334,7 +31331,7 @@
         const at=paceLiftSt(devUnpack(p.at)); p.at=devPack(at);
         if(p.bs){ const bs=paceLiftSt(devUnpack(p.bs)); for(const k of STYLE_PACE_KEYS) bs[k]=Math.max(bs[k],at[k]); p.bs=devPack(bs); }
         if(p.cl){ const cl=paceLiftSt(devUnpack(p.cl)); for(const k of STYLE_PACE_KEYS) cl[k]=Math.max(cl[k],at[k]); p.cl=devPack(cl); }
-        p.ovr=clamp(cwOverall(p.role,at,p.style),32,97); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
+        p.ovr=clamp(cwOverall(p.role,at,p.style),32,ovrTop(p)); if(p.cl) p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,devUnpack(p.cl),p.style),32,99)); }
       d.pace267=true; }
     if(!d.sty365&&d.world){ d.sty365=true; const n=mgStyDeal(d);   // (v365, once: the playstyles of v355 and v356 dealt into a career from before them)
       if(n) mgNews(d,'New playstyles are in: '+n+' players at other clubs and among the free agents have one now.'); }
