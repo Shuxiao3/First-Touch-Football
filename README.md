@@ -687,6 +687,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A SHOT HELD TOO LONG STOPS HIM, AND THREE MOVES' STARS (v388).** Hold SHOOT past a full charge and he slows, and about a second
+  and a half after you pressed it he's stood still on one leg, the ball at his feet. The shot's still there when you let go.
+  A swipe shot charges the same way now, from when your thumb sets off: a quick flick is a soft shot, and for full power you
+  keep your thumb down as long as you'd hold SHOOT. The McGeady spin and heel to heel need 3 stars now, the sprint heel to heel and sprint fake shot 4. The McGeady spin takes
+  the ball further out to the side he spins to, and him with it.
 - **SKILL MOVES THAT WORK, AND THIRTEEN NEW ONES (v387).** A man who's fooled by a move stays fooled till it's over and a little
   after. Against an equal a move gets you past him about 35 times in a hundred at 5, 55 at 7 and 80 at 9 (20 moves, 52 goes of
   each); a better man on a worse one, more, and the other way round, not often. A harder move fools him more,
@@ -695,11 +700,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - The new moves (the way he's going is "ahead"): **step-over** 2 stars, out to one side and back, and he leaves the other way;
     **fake shot** 2, hold SHOOT and draw a stroke on SKILL the way he's to go, or slide one thumb off SHOOT onto SKILL and on;
     **Ronaldo chop** 3, ahead then back and out to one side; **nutmeg** 3, a stroke straight at a man close in front;
-    **McGeady spin** 4, ahead then to the side at a right angle; **heel to heel** 4, straight back then ahead;
+    **McGeady spin** 3, ahead then to the side at a right angle; **heel to heel** 3, straight back then ahead;
     **triple elastico** 5, an S with one more bend.
-  - At a sprint, with a star or more on top, the same drawings are the sprint versions: fake shot 3, chop 4, step-over 4,
-    elastico 5, McGeady spin 5, heel to heel 5. They hardly slow him.
-  - Straight back and ahead is the heel to heel now; a V that's open at all is still the V drag. With fewer than four stars it's
+  - At a sprint, with a star or more on top, the same drawings are the sprint versions: fake shot 4, chop 4, step-over 4,
+    heel to heel 4, elastico 5, McGeady spin 5. They hardly slow him.
+  - Straight back and ahead is the heel to heel now; a V that's open at all is still the V drag. With fewer than three stars it's
     the V drag either way, and with the ball up off your back pop it's still the rainbow.
 - **THE ROULETTE AND THE V DRAG, READ AS YOU DRAW THEM (v386).** A roulette is a circle or most of one: it needn't meet up. A V
   drag is a V however sharp or open, its corner round or not. Back and out ahead is always a V drag now, unless the ball's
@@ -5021,7 +5026,8 @@ his accuracy, and it grows evenly in between: the Swipe shot: off his line dials
 With the ball, swipe toward goal on the right half of the screen (off the
 buttons). The line the swipe sets off on, cast from your player, picks the spot on the goal line (point past a
 post and it goes for that corner; straight at the middle lets your player pick the better corner,
-as a shot off the SHOOT button does). How fast you flick it sets the power. **Bend the swipe to curl the
+as a shot off the SHOOT button does). It charges from when your thumb sets off, as holding
+SHOOT does, and goes with what it's charged when you lift it: a quick flick is a soft one, held on is full power (v388). **Bend the swipe to curl the
 shot**: it still goes for the spot you set off at (v374), the ball bows out the same way your swipe did and bends back
 onto it, so a curled shot still finds its target while starting out away from the keeper. The bigger the bow, the more
 spin, and your Curve stat sets how hard it bends. A tap, or a swipe back toward your own goal,
@@ -5264,7 +5270,7 @@ swipes.
 | KEEPER | `B` | On or off |
 | NEXT · TIME | `Q` · `Z` | A new ball after each shot or only on cue · 1×, ½×, ¼× |
 | ▶ NEW BALL | `R` | Reset now |
-| ⚙ TUNE | `T` | Shot power, accuracy, curve and long shots; the swipe's curl, the flick for full power and the bend for full spin; the keeper's reflexes, reach, diving and handling |
+| ⚙ TUNE | `T` | Shot power, accuracy, curve and long shots; the swipe's curl and the bend for full spin; the keeper's reflexes, reach, diving and handling |
 
 In both labs your player uses the dials (not their own stats), so what you tune is what you
 test, and like the Trap Lab the values are the game's settings.
@@ -5471,6 +5477,14 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v388: SHOOT held past a full charge.** `shotHoldPace` is his pace with SHOOT held: SHOT_HOLD of it till SHOT_PLANT[0] seconds in, then
+  smoothly down to none over SHOT_PLANT[1]. `skillSprinting(p,true)` goes by the sprint more than his pace, and a sprint fake shot
+  starts from SHOT_HOLD undone or 0.85 of his sprint, whichever's more, so one begun as SHOOT slows him is still the sprint one.
+  A swipe holds SHOOT for you: `swipeWind` sets `shootHeld` once it's gone SWIPE_GO px toward their goal (counting from when the
+  thumb first moved, `swipeTime`), so it fills at `shotFill`, slows him and shows as the button does; `readSwipe` takes the charge
+  from it, and `swipeOff` calls it off. The swipePow dial (how fast a flick was full power) is gone. How far across his body a
+  swipe is goes by the way he faced as it began.
+  - Tests: classic-swipecharge (new), classic-newmoves (SHOOT held on), classic-moves and classic-skill to the new stars.
 - **v387: selling a man, and thirteen moves off a table.** `skillSells` scores a move on each man near him: SOLD_AT, SOLD_LV by his
   level (Dribbling twice, Ball control, Agility), SOLD_EDGE by `skillEdge`, SOLD_MOVE by the stars the move needs, SOLD_STAR by
   those he has over, and SOLD_LUCK either way. At 1 or more the man's `soldT` runs to the move's end and SOLD_AFTER past it (a
