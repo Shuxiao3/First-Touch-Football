@@ -5535,6 +5535,9 @@ test, and like the Trap Lab the values are the game's settings.
   - The Premier Division has nobody coming up from below, and in ten seasons its men slipped three or four points. So each summer
     mgKeepTop brings its clubs' best nines back to MG_TOP9 (77.4, as a career begins): one club after another signs a man for
     the weakest of its nine till that's made up. Over ten seasons its middle man is 81 at the start and 81 at the end.
+  - A man's ceilings never rate more than his most (capCeil in devCeil and rateMine). What an unscouted man would ask is read back
+    from his wage on this scale (payB, the other way about from payR). And a man playing in your division already isn't
+    "dropping" to it, however good he is (mgWontCome): each division has a few too good for it.
   - Money goes by payR(rating), the old scale's rating of a man of the same standing, so a wage or a worth is what it was.
   - `d.m391`, in mgMigrate: rate391 puts an old career's men on the new scale (rateNow), stats and all, with one line in the
     news. Perks they have, they keep. PAY_WAS holds the old scale while the older migrations run.

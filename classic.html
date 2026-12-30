@@ -21982,10 +21982,10 @@
   // way about: what a man of a rating was, which is what he's paid and costs by -- so each league's money is what it was.
   const MG_LEVEL={1:57,2:64.6,3:70.4,4:76.8};
   const LV_BIAS={1:1,2:1,3:0.75,4:0.7}, LV_SD={1:3.2,2:3.2,3:2.4,4:2.1};   // (how far a club is from its league's level, and its men from the club's)
-  const RATE_WAS=[[32,32],[57,57],[65,64.6],[73,70.4],[79,75.2],[82.5,78],[86,80.4],[88.5,82],[92.5,83],[99,83]], PAY_R=[[32,32],[57,57],[64.6,65],[70.4,73],[75.2,79],[78,82.5],[80.4,86],[82,88],[83,89],[88,91],[99,99]];
+  const RATE_WAS=[[32,32],[57,57],[65,64.6],[73,70.4],[79,75.2],[82.5,78],[86,80.4],[88.5,82],[92.5,83],[99,83]], PAY_R=[[32,32],[57,57],[64.6,65],[70.4,73],[75.2,79],[78,82.5],[80.4,86],[82,88],[83,89],[88,91],[99,99]], PAY_B=PAY_R.map(([a,b])=>[b,a]);
   const lineOn=(L,x)=>{ let i=1; while(i<L.length-1&&x>L[i][0]) i++; const a=L[i-1], b=L[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); };
   let PAY_WAS=false;   // (a career from before being brought up to date: its men still rated as they were)
-  const rateNow=r=>Math.min(OVR_MAX,Math.round(lineOn(RATE_WAS,r))), payR=r=>PAY_WAS?r:lineOn(PAY_R,r);
+  const rateNow=r=>Math.min(OVR_MAX,Math.round(lineOn(RATE_WAS,r))), payR=r=>PAY_WAS?r:lineOn(PAY_R,r), payB=r=>PAY_WAS?r:lineOn(PAY_B,r);   // (payB: back from payR)
   const rateMax=p=>p&&p.star?99:OVR_MAX;
   // A LEAGUE'S BEST: men too good for it, at clubs that aren't yours -- [how many, from, to], in the ratings the game keeps
   const MG_TOP={1:[3,68,71],2:[2,75.5,78],3:[2,77.5,80]};
@@ -22183,7 +22183,11 @@
   function devCeil(p,st){ const rel=devRel(p), T=Math.max(p.pot||p.ovr,p.ovr);
     const at=lift=>{ const c={}; for(const k of DEV_KEYS) c[k]=Math.min(10,st[k]+lift*rel[k]+(DEV_MEN_EXTRA[k]||0)); return c; };
     let lo=0, hi=6; for(let i=0;i<18;i++){ const m=(lo+hi)/2; if(cwOverall(p.role,at(m),p.style)<T) lo=m; else hi=m; }   // (v202: as his playstyle rates them)
-    const c=at(hi); for(const k of DEV_KEYS) c[k]=Math.max(st[k],statR(c[k])); return c; }
+    const c=at(hi); for(const k of DEV_KEYS) c[k]=Math.max(st[k],statR(c[k])); return capCeil(p,st,c); }
+  // (v391) ...and no further than a man can get: ceilings that would rate more than his most (rateMax) come back toward what he is
+  function capCeil(p,st,c){ const top=Math.max(rateMax(p),p.ovr||0), at=f=>{ const o={}; for(const k of DEV_KEYS) o[k]=Math.max(st[k],statR(st[k]+f*(c[k]-st[k]))); return o; };
+    if(cwOverall(p.role,c,p.style)<=top) return c;
+    let lo=0, hi=1; for(let i=0;i<10;i++){ const m=(lo+hi)/2; if(cwOverall(p.role,at(m),p.style)<=top) lo=m; else hi=m; } return at(lo); }
   // a man as first seen: his attributes from his rating (as they always were), his ceilings, his hidden values
   function devInit(p){ if(!p||p.at) return; const st=mgDeriveStats(p);
     p.at=devPack(st); p.cl=devPack(devCeil(p,st)); p.bs=p.at; p.pg=''; p.pgT=1; p.mo=0; hvOf(p);
@@ -25517,7 +25521,8 @@
   const FREE_OVER=2, FREE_OVER_MAX=30, FREE_WAGE=2;   // (v358: FREE_WAGE, a free agent's wage twice what it was; the fee to sign is weeks of what it was)
   function mgFreeAsk(d,p){ const young=clamp((29-(p.age||25))/8,0,1), w0=mgDemand(d,p,false)*(1+1.5*young), over=Math.max(0,(p.ovr||0)-(MG_LEVEL[d.tier||1]-3));
     const wk=(young>0?12*young:0)+Math.min(FREE_OVER_MAX,over*FREE_OVER); return {wage:mgRound(w0*FREE_WAGE), fee:wk>0?mgRound(mgRound(w0)*wk):0}; }   // (nothing to sign is nothing: mgRound never goes under $10)
-  function mgWontCome(d,p){ const lt=mgLevelTier(p.ovr); return lt-d.tier>=2?p.name+' won’t drop down to '+lgThe(d.tier)+' — he’s a '+MG_LEAGUE[lt]+' player.':null; }
+  // (v391: one playing in your division already, or below it, isn't dropping anywhere -- each division has a few too good for it)
+  function mgWontCome(d,p){ const lt=mgLevelTier(p.ovr); return lt-d.tier>=2&&!Object.values((d.world&&d.world.clubs)||{}).some(c=>!c.euro&&c.id!==d.clubId&&(c.tier||9)<=d.tier&&(c.players||[]).includes(p))?p.name+' won’t drop down to '+lgThe(d.tier)+' — he’s a '+MG_LEAGUE[lt]+' player.':null; }
   // YOUR BIDS (v83): not a yes or no on the spot. A quarter over their price and they take it there and then; over it,
   // as often as not, though a club may sit on it to see who else comes in; from 85% of it up, they make you wait while
   // they hear the other offers, and answer on Monday: yes if they like yours, or the price they want -- more if another
@@ -28925,7 +28930,7 @@
   // what he'd ask: from his true rating once scouted, else (v151) from the rating his wage now says he has -- what a club
   // pays a man is no secret -- within 15% of what he signs for nineteen times in twenty. From the middle of his range, as
   // it was, about one time in five: off by up to twice either way, as unscouted ratings are
-  const ovrOfWage=w=>57+Math.log10(Math.max(200,w)/(2000*PAY_K))/0.064, mgSeenOvr=(d,p)=>p.wage>0?ovrOfWage(p.wage):mgSortOvr(d,p);   // (v229: 57, as mgWage has it -- two up with the ratings)
+  const ovrOfWage=w=>payB(57+Math.log10(Math.max(200,w)/(2000*PAY_K))/0.064), mgSeenOvr=(d,p)=>p.wage>0?ovrOfWage(p.wage):mgSortOvr(d,p);   // (v229: 57, as mgWage has it -- two up with the ratings)
   function mgDemandSeen(d,p,moving){ return mgKnown(d,p)?mgDemand(d,p,moving):mgDemand(d,{ovr:mgSeenOvr(d,p),age:p.age},moving); }
   function mgFreeAskSeen(d,p){ return mgKnown(d,p)?mgFreeAsk(d,p):mgFreeAsk(d,{ovr:mgSeenOvr(d,p),age:p.age}); }
   function mgTooBig(d,p){ return mgLevelTier(p.ovr)-d.tier>=2?'<span class="mgTag bad">WON’T COME</span>':''; }
@@ -31211,7 +31216,7 @@
       let a=0, b=4; for(let i=0;i<20;i++){ const m=(a+b)/2; if(cwOverallX(p.role,mv(m),p.style)>T) a=m; else b=m; } const q=mv(b);
       for(let i=0;i<300;i++){ const c=cwOverall(p.role,q,p.style); if(c===T) break; const k=ks[i%ks.length]; q[k]=clamp(statR(q[k]+(c<T?STAT_STEP:-STAT_STEP)),lo(k),10); } return q; };
     const at=T<p.ovr?to(at0,T):at0, cl=Tp<p.pot||T<p.ovr?to(cl0,Math.max(T,Tp),at):cl0, bs={}; for(const k of DEV_KEYS){ cl[k]=Math.max(cl[k],at[k]); bs[k]=clamp(statR(bs0[k]-at0[k]+at[k]),at[k],Math.max(cl[k],at[k])); }
-    p.at=devPack(at); p.cl=devPack(cl); p.bs=devPack(bs); p.ovr=clamp(cwOverall(p.role,at,p.style),32,OVR_MAX); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,OVR_MAX));
+    p.ovr=clamp(cwOverall(p.role,at,p.style),32,OVR_MAX); { const c=capCeil(p,at,cl); for(const k of DEV_KEYS){ cl[k]=c[k]; bs[k]=Math.min(bs[k],c[k]); } } p.at=devPack(at); p.cl=devPack(cl); p.bs=devPack(bs); p.pot=Math.max(p.ovr,clamp(cwOverall(p.role,cl,p.style),32,OVR_MAX));
     const now=careerPerks(p); for(const k of had) if(!now.includes(k)) p.pkl=(p.pkl||[]).concat(k); }
   function rate391(d){ const W=d.world; if(!W) return; const AI=[...(W.free||[]),...Object.values(W.clubs||{}).filter(c=>c.id!==d.clubId).flatMap(c=>c.players||[])], out=p=>p.loan&&p.loan.from===d.clubId;
     const mine=new Set([...(d.roster||[]).filter(p=>!p.loan),...(d.youth||[]),...(((d.ac||{}).int||{}).list||[]).map(x=>x.p),...AI.filter(out)]);

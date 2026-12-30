@@ -663,14 +663,14 @@ ok(ring.on && /YOUR PHONE IS RINGING/.test(ring.text) && /THE CHAIRMAN/.test(cal
 await games(1); const s1b = await story(); await games(1); const s2 = await story();
 const vet = await page.evaluate(() => { const M = __MG, d = M.d, p = d.roster.find(x => x.id === d.story.vetId); return p && { age: p.age, ovr: p.ovr, role: p.role, wage: p.wage, fair: M.mgDemand(d, p, false), until: p.until, season: d.season, n: d.roster.length }; });
 await page.click('#storyModal [data-st="ok"]'); await page.waitForTimeout(60); const s3 = await story();
-ok(!s1b.on && s2.on && /HOMETOWN HERO/.test(s2.text) && vet && vet.ovr >= 72 && vet.ovr <= 81 && vet.age >= 33 && vet.age <= 35 && vet.role !== 'GK' && vet.wage < vet.fair / 3 && vet.until === vet.season + 1 && !s3.on,
+ok(!s1b.on && s2.on && /HOMETOWN HERO/.test(s2.text) && vet && vet.ovr >= 68 && vet.ovr <= 78 && vet.age >= 33 && vet.age <= 35 && vet.role !== 'GK' && vet.wage < vet.fair / 3 && vet.until === vet.season + 1 && !s3.on,
   'then a veteran comes home: ' + (vet ? vet.age + ', rated ' + vet.ovr + ', ' + vet.role + ' (never a keeper), on ' + money(vet.wage) + '/wk (he\'d ask ' + money(vet.fair) + ')' : 'nobody') + ' -- "' + s2.text.slice(0, 90) + '..."');
 await games(2); const s4 = await story(); await games(1); const s5 = await story();
 await page.click('#storyModal [data-st="pos"][data-v="WNG"]'); await page.waitForTimeout(40); await page.click('#storyModal [data-st="sty"][data-v="invwinger"]'); await page.waitForTimeout(40);
 const s6 = await story(); s6.text = await page.$eval('#storyModal [data-st="sty"][data-v="invwinger"]', e => e.dataset.tip || '');   // (v322: what the style does, a hold on it)
 await page.click('#storyModal [data-st="sign"]'); await page.waitForTimeout(60); const s7 = await story();
 const kid = await page.evaluate(() => { const d = __MG.d, p = d.roster.find(x => x.id === d.story.kidId); return p && { age: p.age, ovr: p.ovr, pot: p.pot, role: p.role, sub: p.subRole, style: p.style, story: d.story.kid }; });
-ok(!s4.on && s5.on && /WONDERKID/.test(s5.text) && /Cuts inside from the flank/.test(s6.text) && !s7.on && kid && kid.age === 16 && kid.ovr >= 61 && kid.ovr <= 72 && kid.pot >= 87 && kid.pot <= 93
+ok(!s4.on && s5.on && /WONDERKID/.test(s5.text) && /Cuts inside from the flank/.test(s6.text) && !s7.on && kid && kid.age === 16 && kid.ovr >= 60 && kid.ovr <= 71 && kid.pot >= 81 && kid.pot <= 83
    && kid.role === 'ATT' && kid.sub === 'WNG' && kid.style === 'invwinger' && kid.story === 2,   // (v143: an inverted winger -- the inside forward's gone)
   'after the 5th, a wonderkid asks to join; WNG and INVERTED WINGER picked, he signs: ' + (kid ? kid.age + ', rated ' + kid.ovr + ', a ceiling of ' + kid.pot + ', ' + kid.sub + ' ' + kid.style : 'nobody'));
 
