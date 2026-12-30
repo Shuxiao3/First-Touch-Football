@@ -4705,6 +4705,7 @@
     lobCheck: {val:0.5,min:0.1,max:1,step:0.05,label:'Chip over a man: pace kept on landing',hint:'Your chip over a man on the run checks up where it drops (backspin): this is the share of its pace it keeps through that first bounce. 1 = no check-up at all. (A long pass\'s backspin goes by Long passing: v167.)'},
     // swipe shots (tune them live in the Shooting Lab)
     swipeCurl:{val:2,min:0,max:4,step:0.1,label:'Swipe shot: curl ×',hint:'How hard a fully bent swipe curls the ball. The Curve stat scales it again.'},
+    swipePow: {val:3.2,min:1.4,max:6,step:0.1,label:'Swipe shot: flick for full power',hint:'How fast a flick (in screen widths per second, over its quickest 70 ms) gives a full-power shot. Lower = full power comes easier.'},
     swipeBow: {val:0.30,min:0.12,max:0.6,step:0.01,label:'Swipe shot: bend for full spin',hint:'How far a swipe has to bow off its straight line (as a share of its length) for full spin. A bow under about a quarter of this is read as straight, so a thumb\'s natural arc does not curl it.'},
     gatherR:  {val:20,min:14,max:60,step:1,label:'Trap: gather radius',hint:'The same for every player. A trap comes off you at this radius, measured from your middle. Your trap reach (Ball control) is where you can first meet the ball and where you take it back afterwards, but a big reach never sends a touch further away.'},
   };
@@ -5082,7 +5083,7 @@
     traplab:  ['ballControl','ftPush','ftAimLo','ftAimHi','ftWtLo','ftWtHi','cone1','cone5','cone10','coneCore','turnTouch','coneSpread','awayAngle','reachLo','reachHi','airKeepGood','airKeepBad','trapKeepGood','trapKeepBad','trapPop','gatherR','aiTouch','aiReact','bodyTurn','pedalSide','pedalBack','carryGap','carryIn','dribTouch'],   // (v212: the first touch as a match has it; v303: and where the ball sits as he goes with it)
     passlab:  ['oneTouchErr','oneTouchMax','turnPassErr','thruPace','passAcc','longPass','passLoft','passPace','passDtap','passDrag','thruLead','loftHang','lobCheck','ballControl','aiTouch','aiReact'],
     dribblelab:['skSpinDist','skCroqDist','skCutPop','skRainbowDist','skRainbowH','skSpinT','skCroqT','skCutT','skRainbowT','ftPush','dribbling','dribBack','ballFollow','carryGap','carryIn','agility','tackle'],
-    shootlab: ['shotPower','shotAcc','curve','longShots','swipeCurl','swipeBow','swipeFree','swipeCross','blockReach','blockIQ','gkReflex','gkReach','gkDiveRange','gkHandling'],
+    shootlab: ['shotPower','shotAcc','curve','longShots','swipeCurl','swipePow','swipeBow','swipeFree','swipeCross','blockReach','blockIQ','gkReflex','gkReach','gkDiveRange','gkHandling'],
     crosslab: ['crossing','curve','heading','offIQ','defIQ','gkReach','keeperSpd']
   };
   // pin the IQ dials to the top of the settings panel
@@ -7298,7 +7299,7 @@
       if(t.identifier===shootTouchId&&skillTouchId===null&&fakeReady()&&(controlled.stars||1)>=SKILL_STARS.fake&&overBtn(btns.skill,t)){ shootTouchId=null; skillTouchId=t.identifier; skillGStart(t.clientX,t.clientY); skillG.mouse=false; skillG.fake=true; }   // (v387: slid off SHOOT onto SKILL -- the fake shot's stroke from there)
       if(t.identifier===skillTouchId) skillGMove(t.clientX,t.clientY);
       if(otTouch&&t.identifier===otTouch.id) otSwipe(t);
-      if(swipe&&t.identifier===trapTouchId){ swipePoint(swipe,t,evT(e)); swipeWind(swipe); }
+      if(swipe&&t.identifier===trapTouchId) swipePoint(swipe,t,evT(e));
       else if(t.identifier===trapTouchId) trapDragMove(t);
       if(passDown&&passDown.pts&&t.identifier===kickTouchId){ passDown.lx=t.clientX; passDown.ly=t.clientY; swipePoint(passDown,t,evT(e)); }
       if(adHold&&adHold.src==='touch'&&t.identifier===adHold.id&&!adHold.moved&&!adLong(adHold)&&Math.hypot(t.clientX-adHold.x,t.clientY-adHold.y)>=18) adHold.moved=true;   // (a swipe off SWITCH: a switch that way, not a hold)
@@ -7308,11 +7309,11 @@
   function endT(e){for(const t of e.changedTouches){
     { const ts=tapStart[t.identifier]; delete tapStart[t.identifier];
       if(ts&&ts.q&&e.type!=='touchcancel'&&touchLive()&&performance.now()-ts.t<280&&Math.hypot(t.clientX-ts.x,t.clientY-ts.y)<14&&touchPass(ts.q)){
-        if(t.identifier===trapTouchId){ trapTouchId=null; trapHeld=false; swipeOff(swipe); swipe=null; }   // it was a pass, not a swipe
+        if(t.identifier===trapTouchId){ trapTouchId=null; trapHeld=false; swipe=null; }   // it was a pass, not a swipe
       } }
     if(t.identifier===padId){padId=null;pdx=pdy=0;pad.style.display='none';padSprint=padSprintOn=false;padK=1;pad.classList.remove('sprint','walk');if(controlled)controlled.sprint=false;}
     if(t.identifier===trapTouchId){trapTouchId=null;trapHeld=false;
-      if(swipe){ const s=swipe; swipe=null; if(e.type!=='touchcancel'&&touchLive()){ swipePoint(s,t,evT(e)); swipeWind(s); swipeRelease(s); } else { swipeOff(s); if(swipeTrail) swipeTrail.endT=performance.now(); } }}
+      if(swipe){ const s=swipe; swipe=null; if(e.type!=='touchcancel'&&touchLive()){ swipePoint(s,t,evT(e)); swipeRelease(s); } else if(swipeTrail) swipeTrail.endT=performance.now(); }}
     if(t.identifier===clearTouchId){clearTouchId=null; if(e.type!=='touchcancel'&&touchLive()) clearRelease(); else { clearHeld=false; clearFeet=false; clearCharge=0; }}
     if(t.identifier===skillTouchId){skillTouchId=null; const fk=skillG&&skillG.fake; if(e.type!=='touchcancel'&&touchLive()) skillGMove(t.clientX,t.clientY); skillGEnd(e.type==='touchcancel'||!touchLive()); if(fk){ shootHeld=false; shootCharge=0; windUp=null; shootOff=false; }}
     if(otTouch&&t.identifier===otTouch.id){ if(e.type!=='touchcancel'&&touchLive()) otSwipe(t); otTouch=null; }
@@ -7333,25 +7334,11 @@
     const o=s.pts[0], q=s.pts[s.pts.length-1];
     if((!swipeTrail||swipeTrail.pts!==s.pts)&&Math.hypot(q.x-o.x,q.y-o.y)>8) swipeTrail={pts:s.pts,w:s.w,h:s.h,endT:0,shot:false,kind:s.kind||'shot'};
   }
-  // (v388) A SWIPE WINDS UP AS THE BUTTON DOES: from when the thumb sets off toward their goal he's charging a shot, as with
-  // SHOOT held -- it fills as quickly, and slows him the same -- and it goes with what he'd charged when the thumb's lifted.
-  // (Before, it was how fast the flick was: nearly always full, and at once.)
-  const SWIPE_GO=12, SHOT_FILL=0.57;                           // (px it's gone before it's a swipe; seconds to a full charge)
-  const shotFill=p=>SHOT_FILL/(hasPk(p,'quickshot')?1+PK('quickshot').charge/100:1);   // (v234: Quickshot)
-  function swipeTime(s){ let i=1; const a=s.pts[0], n=s.pts.length; while(i<n-1&&Math.hypot(s.pts[i].x-a.x,s.pts[i].y-a.y)<=4) i++;   // (how long since it set off: a thumb that's only resting there isn't charging)
-    return Math.max(0,s.pts[n-1].t-Math.max(s.pts[i-1].t,s.pts[i].t-20))/1000; }
-  function swipeWind(s){
-    if(s.on||shootHeld||!swipeable()) return;
-    const a=s.pts[0], b=s.pts[s.pts.length-1], L=Math.hypot(b.x-a.x,b.y-a.y), atk=atkOf(controlled.team);
-    if(L<SWIPE_GO||atk*(b.x-a.x)/L<0.25) return;                     // (not toward their goal, so far)
-    s.f0=controlled.facing&&{x:controlled.facing.x,y:controlled.facing.y};
-    if(myLooseBall()) gatherForAction();
-    s.on=true; shootOff=false; shootHeld=true; shotWind(); shootCharge=clamp(swipeTime(s)/shotFill(controlled),0,1);
-  }
-  function swipeOff(s){ if(s&&s.on&&shootHeld){ shootHeld=false; shootCharge=0; windUp=null; } if(s) s.on=false; }   // (no shot after all)
+  const SHOT_FILL=0.57, shotFill=p=>SHOT_FILL/(hasPk(p,'quickshot')?1+PK('quickshot').charge/100:1);   // (seconds SHOOT's held to a full charge; v234: Quickshot)
   // Read a finished swipe as a shot, or null if it wasn't one:
   //   the line it sets off on, cast from the man, picks the spot on their goal line it points at (swipeLead: a straight one,
-  //   from its start to its end), how long it's been since it set off sets the power (v388), and how far the path BOWS off the line from its
+  //   from its start to its end), the speed of the flick sets the power (v393: as it was before v388, when it
+  //   charged by the time, as SHOOT does), and how far the path BOWS off the line from its
   //   start to its end sets the spin -- the ball bows out the same way and curls back onto the spot.
   // bow (sagitta / length): a quarter of the full-spin bow is a dead zone (a thumb's natural arc), full spin at the swipeBow dial
   const SWIPE_OVER=1.18, SWIPE_WIDE=0.65;   // (v374: 1.15 and 0.7 before, a bit too harsh)
@@ -7407,16 +7394,22 @@
     if(Math.abs(bow)>SWIPE_BENT[0]){ const h0=Math.atan2(dy,dx), w=swipeLead(s.pts,bow)-h0, k=clamp((Math.abs(bow)-SWIPE_BENT[0])/(SWIPE_BENT[1]-SWIPE_BENT[0]),0,1), h=h0+Math.atan2(Math.sin(w),Math.cos(w))*k;
       if(atk*Math.cos(h)>=0.25&&atk*dx>=0){ ux=Math.cos(h); uy=Math.sin(h); bent=1; } }
     if(!bent&&atk*dx/L<0.25) return null;                             // not toward their goal
-    const charge=s.on?shootCharge:clamp(swipeTime(s)/shotFill(controlled),0,1);
+    let vmax=0;                                                       // the flick: fastest ~70 ms of it
+    for(let i=1,j=0;i<s.pts.length;i++){
+      while(j+1<i && s.pts[i].t-s.pts[j+1].t>=70) j++;
+      const q=s.pts[i], o=s.pts[j];
+      vmax=Math.max(vmax, Math.hypot(q.x-o.x,q.y-o.y)/Math.max(30,q.t-o.t));
+    }
+    const v=vmax*1000/s.w;                                            // screen widths per second
+    const charge=clamp((v-0.6)/Math.max(0.3,P.swipePow.val-0.6),0,1);
     const kx=W/s.w, ky=H/s.h, aim=bent?swipeAim(ux*kx,uy*ky,dx*kx,dy*ky):swipeAim(dx*kx,dy*ky);
     const b1=P.swipeBow.val, b0=b1*0.27, k=clamp((Math.abs(bow)-b0)/(b1-b0),0,1);
-    return {aim,charge,spin:-Math.sign(bow)*k,bow,f0:s.f0,dir:screenDirToPitch(ux*kx,uy*ky,controlled.y,controlled.x)};   // bowed left -> it curls back right (spin -1), and vice versa
+    return {aim,charge,spin:-Math.sign(bow)*k,bow,v,dir:screenDirToPitch(ux*kx,uy*ky,controlled.y,controlled.x)};   // bowed left -> it curls back right (spin -1), and vice versa
   }
   function swipeRelease(s){
     const tr=(swipeTrail&&swipeTrail.pts===s.pts)?swipeTrail:null;
     if(tr) tr.endT=performance.now();
-    if(s.on&&!shootHeld){ shootOff=false; return; }                   // (called off: a fake shot, or the ball gone from him)
-    const sw=readSwipe(s); swipeOff(s);
+    const sw=readSwipe(s);
     if(!sw) return;
     if(tr) tr.shot=true;
     swipeShot=Object.assign(sw,{t:0.4});
@@ -7435,14 +7428,14 @@
   function swipeShoot(sw){
     const p=controlled, atk=atkOf(p.team);
     if(ball.ownedBy===p){ ball.x=p.x+atk*(p.r+ball.r+4); ball.y=p.y; }   // strike it from in front, as a held K shot does
-    shootAt(p,atk,sw.aim,sw.charge,0,undefined,sw.spin,sw.dir?swipeAcross(p,sw.dir,sw.f0):0);
+    shootAt(p,atk,sw.aim,sw.charge,0,undefined,sw.spin,sw.dir?swipeAcross(p,sw.dir):0);
     ball.dribbler=null; ball.dribbleGrace=0;
     curveArmed=!!sw.kb; curveT=sw.kb?1.1:0; trapping=0; shootHeld=false; shootCharge=0; windUp=null;   // (a K shot can still be bent)
   }
   // ACROSS HIS BODY: a swipe that way, off the way he's facing -- 0 within the free angle, up to 1 turned right round (150
   // degrees). It costs the shot pace and accuracy (shootAt).
-  function swipeAcross(p,u,f0){                                      // (f0: the way he faced as it began -- winding up turns him to their goal)
-    const f=f0||p.facing||{x:atkOf(p.team),y:0}, th=Math.acos(clamp(f.x*u.x+f.y*u.y,-1,1))*180/Math.PI, fr=P.swipeFree.val;
+  function swipeAcross(p,u){
+    const f=p.facing||{x:atkOf(p.team),y:0}, th=Math.acos(clamp(f.x*u.x+f.y*u.y,-1,1))*180/Math.PI, fr=P.swipeFree.val;
     return clamp((th-fr)/Math.max(1,150-fr),0,1)*P.swipeCross.val;
   }
   // DIRECTIONAL FIRST TOUCH: while your finger drags TRAP, an arrow under you shows the way the touch will go; once
@@ -8810,7 +8803,7 @@
     trapKeepGood:'Pace kept · perfect',trapKeepBad:'Pace kept · botched',trapPop:'Bounce pop ×',trapLock:'Re-press lockout',gatherR:'Gather radius',aiTouch:'First-touch spread',aiReact:'AI reaction',
     ftPush:'Directional · push',ftErr:'Directional · aim error',ftAimLo:'Directional · aim at Ball control 1',ftAimHi:'Directional · aim at Ball control 10',ftWtLo:'Directional · weight at Ball control 1',ftWtHi:'Directional · weight at Ball control 10',   // (v217)ftTurn:'Directional · turn difficulty',ftWin:'Directional · drag window',ftDrag:'Directional · drag to aim',
     passAcc:'Short passing',longPass:'Long passing',passLoft:'Pass loft',passPace:'Pass pace',passDtap:'Cross double-tap',passDrag:'Drag for a through ball',thruLead:'Through-ball lead',loftHang:'Long ball hang time',lobCheck:'Chip check-up',
-    shotPower:'Shot power',shotAcc:'Shot accuracy',curve:'Curve',longShots:'Long shots',swipeCurl:'Swipe curl',swipeBow:'Bend for full spin',
+    shotPower:'Shot power',shotAcc:'Shot accuracy',curve:'Curve',longShots:'Long shots',swipeCurl:'Swipe curl',swipePow:'Flick for full power',swipeBow:'Bend for full spin',
     gkReflex:'Keeper reflexes',gkReach:'Keeper reach',gkDiveRange:'Keeper diving',gkHandling:'Keeper handling',
     skCutPop:'Knock-on · push',oneTouchErr:'One-touch · worst spray',oneTouchMax:'One-touch · longest',turnPassErr:'Turn-and-pass · worst spray',skRainbowDist:'Rainbow · lead',skRainbowH:'Rainbow · height',skRainbowT:'Rainbow · wind-up',
     skSpinDist:'Spin · distance',skCroqDist:'Croqueta · distance',skSpinT:'Spin · time',skCroqT:'Croqueta · time',skCutT:'Knock-on · time',
@@ -8853,6 +8846,7 @@
     curve:'Your curve (1 to 10): how hard a shot bends when you bend the swipe.',
     longShots:'Your long shots (1 to 10): how well shots from distance hold their pace and line.',
     swipeCurl:'How hard a fully bent swipe curls it. Your curve scales it again.',
+    swipePow:'How fast a flick has to be for full power, in screen widths per second. Lower = easier.',
     swipeBow:'How far a swipe has to bow for full spin. A quarter of this reads as straight.',
     gkReflex:'Their keeper\'s reflexes (1 to 10): how soon they react to the strike.',
     gkReach:'Their keeper\'s reach (1 to 10): how far they get to a shot without diving.',
@@ -8882,6 +8876,7 @@
     if(k==='passDrag') return Math.round(v)+' px';
     if(k==='thruLead'||k==='loftHang'||k==='swipeCurl'||k==='passLoft'||k==='passPace') return v.toFixed(2)+'×';
     if(k==='lobCheck') return Math.round(v*100)+'%';
+    if(k==='swipePow') return v.toFixed(1)+' /s';
     if(k==='swipeBow') return Math.round(v*100)+'% of its length';
     if(['passAcc','longPass','shotPower','shotAcc','curve','longShots','gkReflex','gkReach','gkDiveRange','gkHandling'].includes(k)) return v.toFixed(1);
     if(k==='gatherR') return v+' (reach '+Math.round(controlROf({stats:{}}))+')';
