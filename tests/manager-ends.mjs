@@ -55,7 +55,7 @@ r = await K(`(()=>{ const d=CAREER.data, L=Object.values(d.world.clubs).filter(c
 ok(r.same && r.low && r.high && r.bowl && r.boards && r.kinds >= 12, 'the other ' + r.n + ' clubs\' grounds have their own ends, corners and terraces (' + r.kinds + ' sorts), the same every time, with every board they have');
 
 // --- THE PICTURE -----------------------------------------------------------------------------------------------------------------------
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); hubToMenu(); return 1; })()`); await page.waitForTimeout(200);
+await K(`(()=>{ const d=window.__d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); hubToMenu(); return 1; })()`); await page.waitForTimeout(200);
 await page.click('#smItems [data-act="exhibition"]', { timeout: 5000 }); await page.waitForSelector('#exhPanel.show', { timeout: 5000 }); await page.click('#exhGo'); await page.waitForTimeout(900);
 await K(`(()=>{ paused=true; window.__pix=(cam,x0,y0,x1,y1)=>{ camX=cam; PITCH.cfg.now=1000; PITCH.draw(); const k=PXK; return cv.getContext('2d').getImageData(Math.round(x0*k),Math.round(y0*k),Math.round((x1-x0)*k),Math.round((y1-y0)*k)).data; }; window.__diff=(a,b)=>{ let n=0; for(let i=0;i<a.length;i+=4) if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]) n++; return n/(a.length/4); }; return 1; })()`);
 const EXH = await page.evaluate(() => ({ ends: Object.values(PITCH.cfg.ends).map(e => [e.lv, e.cor, e.on.length, e.boards.length]) }));
@@ -107,6 +107,50 @@ for(const lv of [4, 5]) { const o = r[lv], n = lv === 4 ? 'covered' : 'grand';
   ok(o.jump.every(v => v <= 12), n + ': its wall runs round to the far stand without a break');
   ok(o.over === 0 && o.board == null, n + ': nobody over the roof, and the far side\'s boards clear of it'); }
 ok(r.open, 'a corner that isn\'t filled in is as it was: a gap, and the trees');
+
+// --- WHOSE GROUND IT IS (v396) -----------------------------------------------------------------------------------------------------------
+// every club's ground is its own: its colours, what's behind it, how its grass is cut, its roofs, its name; yours like nobody's
+r = await K(`(()=>{ const d=__d, y=yourLook(d), L=Object.values(d.world.clubs).filter(c=>c.id!==d.clubId), A=L.map(c=>groundOfClub(c,y).look), out={ n:L.length, y, uniq:new Set(A.map(l=>[l.main,l.trim,l.back,l.mow,l.roof].join())).size,
+    like:A.filter(l=>l.back===y.back||l.mow===y.mow).length, near:A.filter(l=>kitApart(l.main,y.main)<.25&&kitApart(l.trim,y.main)>.35).length, kit:L.every((c,i)=>c.home.slice(0,2).sort().join()===[A[i].main,A[i].trim].sort().join()), name:L.every((c,i)=>A[i].name===c.name), again:JSON.stringify(L.map(c=>groundOfClub(c,y).look))===JSON.stringify(A),
+    backs:new Set(A.map(l=>l.back)).size, mows:new Set(A.map(l=>l.mow)).size, mine:groundOfYours(d).look };
+  // in its colours, at every level: how much of its far side is its first colour (or near it), against another club's
+  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), LK=(main,trim,o)=>Object.assign({main,trim,name:'Dunmore',back:'hills',mow:'across',roof:'#3a3d49'},o), share=(g,h)=>{ PITCH.setGround(g); const c=PITCH.cfg.strip, D=c.getContext('2d').getImageData(0,0,c.width,c.height).data, m=hx(h); let n=0; for(let i=0;i<D.length;i+=4) if(D[i+3]&&Math.hypot(D[i]-m[0],D[i+1]-m[1],D[i+2]-m[2])<60) n++; return n/(D.length/4); };
+  out.dress=[1,2,3,4,5].map(lvl=>[share({lvl,look:LK('#7a1eb4','#f4d23c')},'#7a1eb4'),share({lvl,look:LK('#d3232e','#ffffff')},'#7a1eb4')]);
+  // the crowd that came is the crowd that came, whoever's it is
+  const n=l=>{ PITCH.setGround({lvl:4,name:'x',fill:.6,look:l}); return PITCH.cfg.crowd.here; }; out.crowd=[n(null),n(LK('#d3232e','#ffffff'))];
+  // the Stadium page's little picture of yours leaves the match's ground alone; the grass is cut the way it says, and back again
+  const G={lvl:4,look:LK('#d3232e','#ffffff')}, band=()=>{ const a=__pix(FW/2,W*.3,140,W*.7,H-20); return a; }; PITCH.setGround(G); const was=band(), sk=PITCH.cfg.skin, bk=PITCH.cfg.back; const pic=PITCH.picture(Object.assign({},G,{look:LK('#17824a','#ffffff',{back:'city',mow:'rings'})}),190); out.pic=pic.length>2000&&PITCH.cfg.skin===sk&&PITCH.cfg.back===bk&&__diff(was,band())===0;
+  out.mow=['stripes','checks','across','rings','wide','slant','diamonds'].map(mow=>{ PITCH.setGround({lvl:4,look:LK('#d3232e','#ffffff',{mow})}); return __diff(was,band()); }); PITCH.setGround(G); out.same=__diff(was,band());
+  out.view=['harbour','town','hills','works','city','castle','woods'].map(back=>{ PITCH.setGround({lvl:1,look:LK('#d3232e','#ffffff',{back})}); return Array.from(__pix(camMin,0,16,W*.3,60)); }).map((a,i,all)=>i?__diff(a,all[i-1]):1);
+  // away from a career it's your side's; with no club to it, as it always was
+  setTeamsFromClubs(); out.exh=[PITCH.cfg.skin&&PITCH.cfg.skin.k.name,clubById(EXH.play.you).name]; PITCH.setGround(null); out.none=PITCH.cfg.skin===null&&PITCH.cfg.back===null; return out; })()`);
+info(JSON.stringify(r));
+ok(r.uniq > r.n * 0.9 && r.backs >= 6 && r.mows >= 6 && r.kit && r.name && r.again, 'the ' + r.n + ' other clubs\' grounds are in their own colours and under their own names, ' + r.uniq + ' looks among them, the same every time');
+ok(r.like === 0 && r.near === 0 && JSON.stringify(r.mine) === JSON.stringify(r.y), 'none has your ground\'s view or its grass, nor its colour when it has another to be in');
+ok(r.dress.every(([a, b]) => a > 0.06 && b < 0.01) && r.crowd[0] === r.crowd[1], 'its seats, its walls and its supporters are in its colours at every level (' + r.dress.map(v => Math.round(v[0] * 100) + '%').join(', ') + ' of the far side), as many of them as came');
+ok(r.mow.filter(v => v > 0.1).length === 6 && r.mow[2] === 0 && r.same === 0 && r.view.every(v => v > 0.2), 'seven ways of cutting the grass and seven views past the stand, each different');
+ok(r.pic, 'the Stadium page\'s picture doesn\'t change the ground a match is on');
+ok(r.exh[0] === r.exh[1] && r.none, 'an exhibition is at your side\'s ground (' + r.exh[0] + ')');
+
+// --- A TERRACE IS A WALL (v396) ---------------------------------------------------------------------------------------------------------
+// one steep bank from the front wall to a roof over its back, nine rows of people standing close; round a filled-in corner it comes down to the far stand
+r = await K(`(()=>{ const out={}, B=n=>Array.from({length:n},(_,i)=>({name:'Board '+i,short:'B'+i,col:['#111111','#f0f0f0']})), look={main:'#7a1eb4',trim:'#f4d23c',name:'Granby',back:'hills',mow:'stripes',roof:'#3a3d49'}, E=(lv,terr,fill=1)=>({lv,terr,fill,corner:fill,boards:B(3),boards2:[]});
+  const G=(lv,terr,c,fill)=>({lvl:lv,name:'x',look,cor:{NW:c,NE:c},far:B(4),far2:[],boards:B(4),ends:{W:E(lv,terr,fill),E:E(lv,terr,fill)}}), fit=fitStage; fitStage=()=>{}; setView(2556,1179); PITCH.resize&&PITCH.resize();
+  const near=e=>e.on.filter(s=>s.y>=140&&s.y<1400), top=e=>Math.max(...e.on.map(s=>s.z)), wall=(cam,x0,x1)=>{ const a=__pix(cam,x0,40,x1,330), m=[122,30,180], t=[244,210,60]; let n=0; for(let i=0;i<a.length;i+=4) if(Math.hypot(a[i]-m[0],a[i+1]-m[1],a[i+2]-m[2])<70||Math.hypot(a[i]-t[0],a[i+1]-t[1],a[i+2]-t[2])<70) n++; return n/(a.length/4); };
+  for(const [k,lv,c] of [['3',3,0],['4',4,1],['4 open',4,0],['5',5,1]]){ const o=out[k]={}; PITCH.setGround(G(lv,0,c)); const s=PITCH.cfg.ends.W, sn=near(s).length, sz=top(s); PITCH.setGround(G(lv,1,c)); const w=PITCH.cfg.ends.W, e=PITCH.cfg.ends.E;
+    o.is=!s.terr&&w.terr&&e.terr; o.rows=new Set(near(w).map(q=>q.k)).size; o.more=near(w).length/sn; o.up=top(w)-sz; o.steep=(top(w)-Math.min(...w.on.map(q=>q.z)))/(8*20); o.both=Math.abs(w.on.length-e.on.length); o.flags=w.on.filter(q=>q.fl!=null).length;
+    if(c){ const bend=w.on.filter(q=>q.s<108); o.round=[0,1,2,3,4,5,6,7,8].every(r=>{ const L=bend.filter(q=>q.k===r).map(q=>Math.hypot(q.x-92,q.y-108)); return L.length>4&&Math.max(...L)-Math.min(...L)<1; }); }
+    // on both sides, in the club's colours; nobody over the roof; half full they're behind the goal, not spread thin
+    o.seen=[wall(camMin,0,W*.08),wall(camMax,W*.92,W)]; const roof=f=>{ PITCH.setGround(G(lv,1,c,f)); return __pix(camMin,0,0,W*.012,60); }; o.over=__diff(roof(0),roof(1));
+    PITCH.setGround(G(lv,1,c,.4)); const h=PITCH.cfg.ends.W, mid=h.on.filter(q=>Math.abs(q.y-YC)<300).length, side=h.on.filter(q=>q.y>YC+420).length; o.goal=[h.here/h.n,mid,side]; }
+  PITCH.setGround(G(2,1,0)); out.two=PITCH.cfg.ends.W.terr; fitStage=fit; fit(); return out; })()`);
+info(JSON.stringify(r));
+for(const k of ['3', '4', '4 open', '5']) { const o = r[k], n = 'level ' + k;
+  ok(o.is && o.rows === 9 && o.more > 1.8 && o.up > 30 && o.steep > 0.7 && o.both < 12 && o.flags > 10, n + ': a terrace is one bank of nine rows, ' + o.more.toFixed(1) + ' times the people of its seats, ' + Math.round(o.up) + ' higher, ' + o.flags + ' flags over them');
+  ok(o.seen.every(v => v > 0.3) && o.over === 0, n + ': a wall of the club\'s colours behind both goals (' + o.seen.map(v => Math.round(v * 100) + '%').join(', ') + '), nobody over its roof');
+  if(o.round != null) ok(o.round, n + ': its rows go round the corner, all nine');
+  ok(Math.abs(o.goal[0] - 0.4) < 0.02 && o.goal[1] > o.goal[2] * 2.5, n + ': 40% full, they stand together behind the goal (' + o.goal[1] + ' there, ' + o.goal[2] + ' off to its side)'); }
+ok(r.two === false, 'a bleacher at level 2 has its seats, whatever it\'s told');
 
 rep.finish() && process.exitCode === undefined && (process.exitCode = 1);
 await browser.close();

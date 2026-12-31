@@ -9,10 +9,13 @@ than the men on the pitch and the back rows a touch dimmer, a few with their arm
 
     the stand with every seat taken      -> PITCH_ART
     the stand with nobody in it          -> PITCH_ART_EMPTY
-    whose pixel is whose                 -> PITCH_ART_FANS   (a fan's number in the red and green of each of his pixels)
+    whose pixel is whose                 -> PITCH_ART_FANS   (a fan's number in the red and green of each of his pixels, and
+                                            (v396) in the blue which of them are his shirt, so a match can put the home
+                                            club's on him: 32 times its tone, 1 dark to 3 light, and how dim his row is)
 
     supporters turned to the right      -> PITCH_ART_SIDE   (v390: SIDE_N of them in a row, for the stands behind the goals, and
                                             (v395) the same people facing you in a second row, for the corners;
+                                            (v396) and which pixels of both are shirt, in two more: 80, 160, 240 by tone;
                                             the right-hand one has them the other way round. Their stands are drawn by the
                                             game itself, in perspective: see THE ENDS in classic.html)
 
@@ -89,8 +92,10 @@ BODY = ['....snnns....', '.Vv.SSssz.Vv.', '.AA.ssszz.AA.']           # his shoul
 BODY_UP = ['.Vv.snnns.Vv.', '....SSssz....', '....ssszz....']        # arms up: his hands beside his head
 FAN_H, FAN_W = 13, 15
 
-def small_fan(R, dim=1.0, turned=False):
-    """one supporter, 13 rows by 15: a head in the players' colouring, his shoulders, his hands (turned: to the right)"""
+SHIRT = {'S': 3, 'V': 3, 's': 2, 'v': 2, 'z': 1}                     # a shirt's pixels: how light each is
+def small_fan(R, dim=1.0, turned=False, shirt=None):
+    """one supporter, 13 rows by 15: a head in the players' colouring, his shoulders, his hands (turned: to the right).
+    shirt: an array to be given his shirt's pixels, by tone"""
     woman = R.random() < 0.42
     style = R.choice(['flong', 'fbob', 'fpony', 'flong'] if woman else ['crop', 'crop', 'mop', 'spiky', 'afro', 'bald', 'mop'])
     tone = min(6, int(R.random() * R.random() * 7.6 + R.random() * 1.4))
@@ -116,6 +121,7 @@ def small_fan(R, dim=1.0, turned=False):
     for y in range(FAN_H):
         for x in range(13):
             if g[y][x] != '.': img[y, x + 1] = (*col[g[y][x]], 255)
+            if shirt is not None: shirt[y, x + 1] = SHIRT.get(g[y][x], 0)
     a = img[:, :, 3] > 0
     for y in range(FAN_H):                               # the outline round him
         for x in range(FAN_W):
@@ -136,18 +142,21 @@ class Stand:
     def __init__(self, base):
         self.full, self.empty = base.copy(), base.copy()
         self.ids = np.zeros((base.size[1], base.size[0]), np.int32); self.n = 0; self.m = EXTRA
+        self.shirt = np.zeros_like(self.ids)
     def rect(self, box, fill):                          # something in front of the crowd (a wall, a post): on both, nobody's
         for im in (self.full, self.empty): ImageDraw.Draw(im).rectangle(box, fill=fill)
-        x0, y0, x1, y1 = box; self.ids[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0
+        x0, y0, x1, y1 = box; self.ids[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0; self.shirt[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0
     def line(self, xy, fill):
         for im in (self.full, self.empty): ImageDraw.Draw(im).line(xy, fill=fill)
-    def fan(self, spr, x, y, extra=False):              # (extra: in a part some grounds have and some don't, numbered from EXTRA)
+    def fan(self, R, dim, x, y, extra=False):              # (extra: in a part some grounds have and some don't, numbered from EXTRA)
         if extra: self.m += 1; n = self.m
         else: self.n += 1; n = self.n
+        tone = np.zeros((FAN_H, FAN_W), np.int32); spr = small_fan(R, dim, shirt=tone)
         self.full.alpha_composite(Image.fromarray(spr, 'RGBA'), (x, y))
         a = spr[:, :, 3] > 0; H, W = self.ids.shape
         ys, xs = np.nonzero(a); ys, xs = ys + y, xs + x; k = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
         self.ids[ys[k], xs[k]] = n                       # (a fan in front over the one behind)
+        t = tone[a][k]; self.shirt[ys[k], xs[k]] = np.where(t > 0, t * 32 + round((dim - 0.8) * 100), 0)
 
 def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0):
     """n rows of steps between x0 and x1, the back row's top at y0, a supporter in every seat (the back rows first, so the
@@ -161,12 +170,12 @@ def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0):
         top = y0 + k * pitch; dim = 0.86 + 0.14 * (k + 1) / n
         x = m0 + 2 + (7 if k % 2 else 0); e = x - 14
         while x < m1 - FAN_W:
-            st.fan(small_fan(R, dim), x, top + pitch - FAN_H)
+            st.fan(R, dim, x, top + pitch - FAN_H)
             x += 14 + R.choice([0, 0, 1])
         while ext and x < x1 - FAN_W:
-            st.fan(small_fan(R2, dim), x, top + pitch - FAN_H, True); x += 14 + R2.choice([0, 0, 1])
+            st.fan(R2, dim, x, top + pitch - FAN_H, True); x += 14 + R2.choice([0, 0, 1])
         while ext and e > x0:
-            st.fan(small_fan(R2, dim), e, top + pitch - FAN_H, True); e -= 14 + R2.choice([0, 0, 1])
+            st.fan(R2, dim, e, top + pitch - FAN_H, True); e -= 14 + R2.choice([0, 0, 1])
     if wall:
         y, h, c1, c2 = wall
         st.rect([x0, y, x1 - 1, y + h - 1], c1); st.line([(x0, y), (x1 - 1, y)], c2); st.line([(x0, y + h - 1), (x1 - 1, y + h - 1)], (49, 56, 82))
@@ -206,15 +215,18 @@ def layers(level):
         rows_into(st, R, 0, W, 56, 1, 16, 'conc')        # and the lower
     m = np.zeros((st.ids.shape[0], st.ids.shape[1], 4), np.uint8)
     on = st.ids > 0
-    m[on, 0] = st.ids[on] >> 8; m[on, 1] = st.ids[on] & 255; m[on, 3] = 255
+    m[on, 0] = st.ids[on] >> 8; m[on, 1] = st.ids[on] & 255; m[on, 2] = st.shirt[on]; m[on, 3] = 255
     return st.full, st.empty, Image.fromarray(m, 'RGBA'), int(len(np.unique(st.ids[on])))
 
 def side_fans():
-    """SIDE_N supporters turned to the right, in a row, and the same ones facing you in the next"""
-    out = Image.new('RGBA', (SIDE_N * FAN_W, FAN_H * 2))
+    """SIDE_N supporters turned to the right, in a row, and the same ones facing you in the next; then their shirts"""
+    out = Image.new('RGBA', (SIDE_N * FAN_W, FAN_H * 4))
     for row, turned in enumerate((True, False)):
         R = random.Random(23)
-        for i in range(SIDE_N): out.paste(Image.fromarray(small_fan(R, 1.0, turned), 'RGBA'), (i * FAN_W, row * FAN_H))
+        for i in range(SIDE_N):
+            tone = np.zeros((FAN_H, FAN_W), np.int32); out.paste(Image.fromarray(small_fan(R, 1.0, turned, tone), 'RGBA'), (i * FAN_W, row * FAN_H))
+            m = np.zeros((FAN_H, FAN_W, 4), np.uint8); m[:, :, 0] = tone * 80; m[tone > 0, 3] = 255
+            out.paste(Image.fromarray(m, 'RGBA'), (i * FAN_W, (row + 2) * FAN_H))
     return out
 
 def data_url(im):

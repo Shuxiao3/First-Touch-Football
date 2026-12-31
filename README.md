@@ -687,6 +687,15 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **WHOSE GROUND IS IT? (v396).** Every club's ground is its own now, and yours is like nobody else's.
+  - **In the club's colours:** its seats, its walls, its flags and many of the shirts in the crowd, with its name and crest shields
+    over the North Stand. Sell the stand's name and the sponsor's plates go up either side of the club's.
+  - **Its own view, grass and roof:** a harbour, a town, hills, a works, a city, a castle or woods behind it; the grass cut one of seven
+    ways; its roofs in one of seven colours. No other club has your view, your cut of grass or your roof.
+  - An exhibition is at your side's ground.
+- **A TERRACE IS A WALL (v396).** Make the East or the West a terrace, from the Park up, and it's one steep bank of standing fans in
+  the club's colours, right up to a roof of its own: scarves up, woolly hats, flags. It runs round a filled corner too. When it isn't
+  full they stand together behind the goal, and it thins out to the sides. Other clubs with a terrace have theirs.
 - **CORNERS THAT TURN (v395).** A filled corner is a corner now, not the end stand run on till it nearly met the North Stand: its
   rows go round a bend from behind the goal till they face you, with their own ways up between the blocks, the wall and the
   track curving round in front and the roof over the top, and they land on the North Stand row for row. The covered ground's
@@ -5547,6 +5556,21 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v396: whose ground it is, and the wall.** Only how a ground looks has changed: its parts, its seats and its money are as they were.
+  - `clubLook(c, yours)` gives {main, trim, name, back, mow, roof}: the club's shirt colours, and a view (`LOOK_BACK`), a cut of grass
+    (`LOOK_MOW`) and a roof (`LOOK_ROOF`) picked by its name, so they're the same every time. Given yours, it never picks your view,
+    cut or roof, and changes its two colours round if the first is too like yours. groundOfYours and groundOfClub carry it as
+    `look`; setTeamsFromClubs uses your side's. A ground with no look is drawn as before, tan and grey (the labs).
+  - `lookOf` turns a look into the inks a ground's drawn in. `dress` repaints the far strip: seats and walls by what they were, and
+    shirts by the fan map (its blue channel marks them now, dark to light: `tools/clips/make_stand_layers.py`). PITCH_ART_SIDE has two
+    more rows for the same in the supporters at the ends. `namePanel` puts up the name, the shields, the plates and the flags.
+  - `backdrop` draws what's behind (`SCENES`, the last two kept); `cutGrass` the mowing (`MOWS`), only when it changes.
+  - A terrace at level 3 on is a `bank` in endModel: nine rows, 20 deep and 15 high each, under a roof of its own, and round a filled
+    corner it comes down to the far stand's height (`zf`). endsSet fills it from behind the goal out. Its people and flags are
+    `TERRACE_ART`, made by `tools/sprites/make_terrace_art.py`; clubArt puts a club's colours on them.
+  - PITCH.picture, the Stadium page's, puts the match's ground back as it was.
+  - A frame takes what it took. Setting a ground takes about 20 ms more, once a match.
+  - Tests: manager-ends has every club's look against yours, the colours at each level, the seven views and cuts, and the wall.
 - **v395: the corners.**
   - An end with `cor` runs along s: the goal line's y down to CY, then a quarter circle of CR (190) about (CX, CY) for its front
     wall, and wider for each row back, to the far stand. atS(side, u, s) is the place on the pitch, turnOf(s) how far round it's
@@ -5556,7 +5580,7 @@ test, and like the Trap Lab the values are the game's settings.
     size on some screens: round the bend the heights and the wall's foot go over to the strip's own (FARK, FARY), and a face can
     bring its own heights at the far end ([u, z, u, z, colour, far z, far z]).
   - draw() cuts the far strip at the seams, with strip 0 (sky and trees, no stand) beyond them. The far boards keep clear.
-  - Rows past the fourth and the terrace's rails stop where the bend starts: they'd stand up over the corner's roof.
+  - Rows past the fourth stop where the bend starts: they'd stand up over the corner's roof. (v396: a terrace's go all the way round.)
   - PITCH_ART_SIDE has a second row, the same 64 people facing you, for the seats past half way round.
   - 4c starts a whole number of planks further out than 4 does, so the middle of the stand is the same picture either way.
   - Tests: manager-ends has the bend, the wall's run to the far stand, nobody over the roof, the boards, and an open corner.
