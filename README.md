@@ -687,6 +687,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **CORNERS THAT TURN (v395).** A filled corner is a corner now, not the end stand run on till it nearly met the North Stand: its
+  rows go round a bend from behind the goal till they face you, with their own ways up between the blocks, the wall and the
+  track curving round in front and the roof over the top, and they land on the North Stand row for row. The covered ground's
+  roof is in panels round it, and the grand stadium's boxes and white roof run round in one piece. The people in the corner turn
+  with their seats: side on by the goal, facing you by the North Stand. Behind it there's sky and trees. An open corner is as
+  it was.
 - **NEW KEEPERS (v394).** The keepers are the artist's men now, in big gloves, each with one of the three heads and his own hair,
   skin, eyes and boots, on the pitch, in replays and in the menus.
   - **Running and walking** are the artist's own drawings with only the gloves added.
@@ -3075,7 +3081,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     tones and hair, a few with their arms up. They're smaller than the men on the pitch, as they're further off, and
     quieter in colour (the back rows a touch dimmer), so they don't take the eye off the game: 111 in the first
     bleacher (163 with its extension), 334 in the second (417 with its extra row), 249 under the covered stand and in the
-    timber stand (294 with its corners), and 440 over the grand stadium's two tiers. The strips are drawn at twice the stand's pixels for it.
+    timber stand (325 on the strip the corners are cut into), and 440 over the grand stadium's two tiers. The strips are drawn at twice the stand's pixels for it.
   - The strips come from `python3 tools/sprites/make_pitch_art.py --embed-classic`, then
     `python3 tools/clips/make_stand_layers.py`, which seats the supporters. `PITCH.enable(false)` in the console puts
     the old vector pitch back.
@@ -5541,6 +5547,19 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v395: the corners.**
+  - An end with `cor` runs along s: the goal line's y down to CY, then a quarter circle of CR (190) about (CX, CY) for its front
+    wall, and wider for each row back, to the far stand. atS(side, u, s) is the place on the pitch, turnOf(s) how far round it's
+    gone (0 to 1). bendOf(E, u) keeps, for the camera where it is, which s is at each column, so face() can fill it a column at
+    a time like the straight; seamAt(side) is the column where the bend meets the far strip.
+  - downAt gives the row on the screen. The far strip is drawn in whole dots, so it's a little bigger or smaller than its true
+    size on some screens: round the bend the heights and the wall's foot go over to the strip's own (FARK, FARY), and a face can
+    bring its own heights at the far end ([u, z, u, z, colour, far z, far z]).
+  - draw() cuts the far strip at the seams, with strip 0 (sky and trees, no stand) beyond them. The far boards keep clear.
+  - Rows past the fourth and the terrace's rails stop where the bend starts: they'd stand up over the corner's roof.
+  - PITCH_ART_SIDE has a second row, the same 64 people facing you, for the seats past half way round.
+  - 4c starts a whole number of planks further out than 4 does, so the middle of the stand is the same picture either way.
+  - Tests: manager-ends has the bend, the wall's run to the far stand, nobody over the roof, the boards, and an open corner.
 - **v394: the keepers from the artist's men.** `KEEPER_ART` (a picture a head) and `KEEPER_AT` (by head and drawing, [x, y, w, h, ox, oy]:
   where it is in the picture, and its corner from the ground between his feet) take the place of KEEPER_SHEET and its palette. Made by
   `tools/sprites/make_keeper_moves.py`: see **Sprites**.
@@ -5594,7 +5613,7 @@ test, and like the Trap Lab the values are the game's settings.
     pitch's own perspective (endModel, face). What's behind its supporters goes in the ground's picture (or on `ebuf`, over the
     far stand), what's in front of them (wall, rails, posts, roof, boards) on `kbuf` with the goal's back, and the supporters
     (PITCH_ART_SIDE, 64 of them turned to the pitch) are laid between. endsSet() seats them once a ground.
-  - A filled corner runs the end on to EFAR, row by row onto the far stand's rows. farIm picks the far strip: 1, 1x, 2, 2x, 3,
+  - A filled corner ran the end on to EFAR, row by row onto the far stand's rows, till v395 (see it). farIm picks the far strip: 1, 1x, 2, 2x, 3,
     4 (stops at the corner flags), 4c (runs on past both; half of it for one corner), 5. make_pitch_art.py draws them all.
   - It takes about a millisecond more with an end in view.
   - Tests: manager-ends (new). manager-boards goes by where the boards stand.

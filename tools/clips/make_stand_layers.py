@@ -11,7 +11,8 @@ than the men on the pitch and the back rows a touch dimmer, a few with their arm
     the stand with nobody in it          -> PITCH_ART_EMPTY
     whose pixel is whose                 -> PITCH_ART_FANS   (a fan's number in the red and green of each of his pixels)
 
-    supporters turned to the right      -> PITCH_ART_SIDE   (v390: SIDE_N of them in a row, for the stands behind the goals;
+    supporters turned to the right      -> PITCH_ART_SIDE   (v390: SIDE_N of them in a row, for the stands behind the goals, and
+                                            (v395) the same people facing you in a second row, for the corners;
                                             the right-hand one has them the other way round. Their stands are drawn by the
                                             game itself, in perspective: see THE ENDS in classic.html)
 
@@ -183,6 +184,7 @@ def base(level):
 
 def layers(level):
     """(full strip, empty strip, fan map, how many fans) for one ground, all doubled"""
+    if level == '0': return base(level), None, None, 0   # (v395: only the trees)
     st, R = Stand(base(level)), random.Random(5 + int(level[0]))
     sx = lambda wx: round(P.sx(wx)) * Z
     white = (70, 6, (240, 240, 244), (255, 255, 255))
@@ -208,9 +210,11 @@ def layers(level):
     return st.full, st.empty, Image.fromarray(m, 'RGBA'), int(len(np.unique(st.ids[on])))
 
 def side_fans():
-    """SIDE_N supporters turned to the right, in a row"""
-    R = random.Random(23); out = Image.new('RGBA', (SIDE_N * FAN_W, FAN_H))
-    for i in range(SIDE_N): out.paste(Image.fromarray(small_fan(R, 1.0, True), 'RGBA'), (i * FAN_W, 0))
+    """SIDE_N supporters turned to the right, in a row, and the same ones facing you in the next"""
+    out = Image.new('RGBA', (SIDE_N * FAN_W, FAN_H * 2))
+    for row, turned in enumerate((True, False)):
+        R = random.Random(23)
+        for i in range(SIDE_N): out.paste(Image.fromarray(small_fan(R, 1.0, turned), 'RGBA'), (i * FAN_W, row * FAN_H))
     return out
 
 def data_url(im):
@@ -239,6 +243,7 @@ def sheet(all_layers, path):
     """the five, every seat taken over half of them taken, to look at"""
     rows = []
     for lv, (full, empty, fans, n) in all_layers.items():
+        if not n: continue
         half = np.array(full).copy(); e = np.array(empty); ids = np.array(fans)
         fid = ids[:, :, 0].astype(int) << 8 | ids[:, :, 1]; gone = (ids[:, :, 3] > 0) & ((fid * 2654435761 % 4294967296) / 4294967296 >= 0.5)
         half[gone] = e[gone]
@@ -257,7 +262,8 @@ if __name__ == '__main__':
     got = {}
     for lv in P.LEVELS:
         full, empty, fans, n = got[lv] = layers(lv)
-        art['PITCH_ART'][str(lv)], art['PITCH_ART_EMPTY'][str(lv)], art['PITCH_ART_FANS'][str(lv)] = data_url(full), data_url(empty), data_url(fans)
+        art['PITCH_ART'][str(lv)] = data_url(full)
+        if n: art['PITCH_ART_EMPTY'][str(lv)], art['PITCH_ART_FANS'][str(lv)] = data_url(empty), data_url(fans)
         print('level', lv, 'fans', n, 'strip', full.size)
     if '--sheet' in sys.argv:
         sheet(got, sys.argv[sys.argv.index('--sheet') + 1]); print('wrote', sys.argv[sys.argv.index('--sheet') + 1])

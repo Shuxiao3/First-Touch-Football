@@ -65,7 +65,8 @@ r = await K(`(()=>{ const out={}, E=(lv,o)=>Object.assign({lv,fill:1,boards:[],b
   const pic=(g,cam)=>{ PITCH.setGround(g); return __pix(cam,0,0,W,HH0); }; const HH0=H;
   // the pitch between the lines and the far side's middle: the same with or without them
   const mid=g=>{ PITCH.setGround(g); return __pix(camMin,W*.45,112,W,H); }; out.pitch=__diff(mid(none),mid(both));
-  out.left=__diff(pic(none,camMin),pic(both,camMin)); out.right=__diff(pic(none,camMax),pic(both,camMax)); out.middle=__diff(pic(none,FW/2),pic(both,FW/2));
+  const half=g=>{ PITCH.setGround(Object.assign({},g,{fill:1})); return __pix(FW/2,W*.15,0,W*.85,H); };   // (v395: from halfway, a corner's bend is just in at each edge; and full, as the same share of a longer stand seats a few others)
+  out.left=__diff(pic(none,camMin),pic(both,camMin)); out.right=__diff(pic(none,camMax),pic(both,camMax)); out.middle=__diff(half(none),half(both));
   out.crowd=__diff(pic(empty,camMin),pic(both,camMin));
   // nothing left behind: to an end and away again, and round the levels, the same picture
   const a=pic(both,FW*.3); pic(both,camMin); pic(both,camMax); out.back=__diff(a,pic(both,FW*.3)); pic({lvl:5,cor:{NW:1,NE:1},ends:{W:E(5),E:E(5)},boards:[]},camMin); out.again=__diff(a,pic(both,FW*.3));
@@ -79,6 +80,33 @@ ok(r.crowd > 0.01, 'its supporters are in it');
 ok(r.back === 0 && r.again === 0, 'nothing\'s left behind as the camera goes there and back, or from one ground to the next');
 ok(r.post.every(v => v > 0.8), 'the goal stands in front of them');
 ok(r.ms[1] < r.ms[0] + 25, 'and they don\'t hold the match up');
+
+// --- THE CORNERS (v395) ----------------------------------------------------------------------------------------------------------------
+// a filled corner turns: its rows go round a bend from behind the goal to face the camera, its wall and its roof with them, and it
+// lands on the far stand with nothing of that stand left showing behind it; nobody's sat over the roof; the boards are clear of it
+r = await K(`(()=>{ const out={}, B=n=>Array.from({length:n},(_,i)=>({name:'Board '+i,short:'B'+i,col:['#111111','#f0f0f0']})), E=(lv,o)=>Object.assign({lv,fill:1,boards:B(3),boards2:[]},o);
+  const G=(lv,f,cor,n=6)=>({lvl:lv,name:'x',fill:f,cor,far:B(n),far2:[],boards:B(n),ends:{W:E(lv,{fill:f}),E:E(lv,{fill:f})}}), two={NW:1,NE:1}, fit=fitStage; fitStage=()=>{}; setView(2556,1179); PITCH.resize&&PITCH.resize();
+  for(const lv of [4,5]){ const o=out[lv]={}; PITCH.setGround(G(lv,1,two)); const e=PITCH.cfg.ends.W, bend=e.on.filter(s=>s.s<108), row=k=>bend.filter(s=>s.k===k), Q=[];
+    // each row's on its own circle, about the same middle, and turns from the side to the front
+    for(const k of [0,1,2]){ const L=row(k), d=L.map(s=>Math.hypot(s.x-92,s.y-108)); Q.push(L.length>4&&Math.max(...d)-Math.min(...d)<1&&L.some(s=>s.front)&&L.some(s=>!s.front)&&Math.max(...L.map(s=>s.x))-Math.min(...L.map(s=>s.x))>120); }
+    o.round=Q.every(Boolean); o.straight=e.on.filter(s=>s.y>=108).every(s=>Math.abs(s.x+98+s.u)<1e-6&&!s.front); o.n=bend.length;
+    const x=PITCH.cfg.ends.E.on.filter(s=>s.s<108); o.mirror=x.length===bend.length&&x.every(s=>s.x>FW-400);
+    // from the camera: the wall's foot runs on without a jump, all the way to the far stand, on both sides (the last dot of the track before the grass, a column at a time)
+    const foot=(cam,side)=>{ camX=cam; PITCH.cfg.now=1000; PITCH.draw(); const w=cv.width, a=cv.getContext('2d').getImageData(0,0,w,Math.round(cv.height*.5)), P=[], pave=[226,226,211]; for(let i=0;i<w*.45;i+=3){ const X=side<0?i:w-1-i; let y=-1; for(let j=0;j<a.height;j++){ const q=(j*w+X)*4; if(a.data[q]===pave[0]&&a.data[q+1]===pave[1]&&a.data[q+2]===pave[2]) y=j; } P.push(y); } return P; };
+    const L=foot(camMin,-1), R=foot(camMax,1), jump=P=>{ const q=P.map((y,i)=>[y,i]).filter(p=>p[0]>0); let m=0, up=0; for(let i=1;i<q.length;i++) if(q[i][1]===q[i-1][1]+1&&q[i][1]>P.length*.42){ m=Math.max(m,Math.abs(q[i][0]-q[i-1][0])); } return m; };
+    o.jump=[jump(L),jump(R)];
+    // over the roofs, all along: the same picture whether it's full or empty
+    const above=f=>{ PITCH.setGround(G(lv,f,two)); camX=camMin; PITCH.draw(); return cv.getContext('2d').getImageData(0,0,Math.round(cv.width*.3),17).data; }; o.over=__diff(above(0),above(1));
+    // the boards along the far side start past the corner
+    for(const cam of [camMin,FW/2-100]) for(const n of [4,6]){ const g=G(lv,1,two,n); PITCH.setGround(g); const M=__M; const x0=M.x0+(FW-2625)/2+PITCH.boardsAt(g)[0][0]/M.k; if(!(x0>=92)) o.board=x0; } }
+  // an open corner is as it was: the end stops short, with the trees past it
+  PITCH.setGround(G(4,1,{NW:0,NE:1})); const w=PITCH.cfg.ends.W; out.open=!w.cor&&w.on.every(s=>s.y>=24&&!s.front)&&PITCH.cfg.ends.E.cor; fitStage=fit; fit(); return out; })()`  .replace('__M', 'PITCH_ART_META'));
+info(JSON.stringify(r));
+for(const lv of [4, 5]) { const o = r[lv], n = lv === 4 ? 'covered' : 'grand';
+  ok(o.round && o.straight && o.mirror, n + ': a filled corner\'s rows go round a bend, ' + o.n + ' supporters on it, side on by the goal and facing you by the far stand; the same on the other side');
+  ok(o.jump.every(v => v <= 12), n + ': its wall runs round to the far stand without a break');
+  ok(o.over === 0 && o.board == null, n + ': nobody over the roof, and the far side\'s boards clear of it'); }
+ok(r.open, 'a corner that isn\'t filled in is as it was: a gap, and the trees');
 
 rep.finish() && process.exitCode === undefined && (process.exitCode = 1);
 await browser.close();
