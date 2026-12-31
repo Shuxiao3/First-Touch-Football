@@ -3,7 +3,7 @@
 // Before, the game was drawn 540 rows high and stretched to the screen: some dots came out two of the screen's across and
 // the next three. The men and the ball (v382) are a little smaller the further off they are, evenly, with no step in it,
 // and still every dot of one is as wide as the next. Read off the picture itself, on five screens. The stands behind the
-// goals (v390) are in the grass's dots, their supporters sized as the men are. The men in the menus keep to whole dots.
+// goals (v390) are in the grass's dots, the corners' bends too (v395), their supporters sized as the men are. The men in the menus keep to whole dots.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ camX=v; }, draw:()=>draw(), proj, pxMan, upAt, ART_K, get SIDE(){ return PITCH_ART_META.side; }, MAN_FAR, MAN_NEAR, GOAL_H, HORIZON, FW, FH, YC, W:()=>W, ball:()=>ball, players:()=>players, keepers:()=>keepers, stop:()=>{ paused=true; restartT=0; restartInfo=null; scoredT=0; gkHold=null; }};\n  const LAB_TITLE=');
+patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ camX=v; }, draw:()=>draw(), proj, pxMan, upAt, ART_K, upFar:FAR_SCALE+(NEAR_SCALE-FAR_SCALE)/VIEW_D*-82, get SIDE(){ return PITCH_ART_META.side; }, MAN_FAR, MAN_NEAR, GOAL_H, HORIZON, FW, FH, YC, W:()=>W, ball:()=>ball, players:()=>players, keepers:()=>keepers, stop:()=>{ paused=true; restartT=0; restartInfo=null; scoredT=0; gkHold=null; }};\n  const LAB_TITLE=');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-pixels-')), 'classic.html');
 writeFileSync(copy, src);
 
@@ -41,8 +41,10 @@ const run = async ([w, h, dpr]) => {
     out.edge = (() => { const y = Math.floor(T.proj(0, T.FH).y * K / D) * D; let best = 0; for(let q = y - 3 * D; q <= y + 3 * D; q += D){ if(q < 0 || q >= H) continue; let n = 0; for(let x = 0; x < W; x++){ const v = P[q * W + x]; if((v & 255) === 0xf4 && (v >>> 8 & 255) === 0xfb) n++; } best = Math.max(best, n); } return [best, W]; })();   // (the near touchline, from one side of the screen to the other)
     // THE FAR STAND: its supporters' dots, half of its own, square too, wherever the camera has it (above the boards: grass shows
     // between two of those). On a screen where half a dot of its isn't whole they're blended, every one alike: 1 here
-    const top = Math.round(40 * K), sq = B % 1 ? 1 : B; out.stand = []; for(const cam of [T.FW / 2, T.FW / 2 + 131, T.FW / 2 - 77]){ T.cam(cam); P = grab(); let best = null; const mid = T.W() / 2, L = Math.max(0, Math.ceil((mid - (cam + 40) * 0.5) * K / sq) * sq), Rt = Math.min(W, Math.floor((mid + (T.FW + 40 - cam) * 0.5) * K));   // (v390: between the ends, where it's the far stand)
+    const top = Math.round(40 * K), sq = B % 1 ? 1 : B; out.stand = []; for(const cam of [T.FW / 2, T.FW / 2 + 131, T.FW / 2 - 77]){ T.cam(cam); P = grab(); let best = null; const mid = T.W() / 2, z = T.upFar, at = x => (mid + (x - cam) * z) * K, L = Math.max(0, Math.ceil((at(92) + D) / sq) * sq), Rt = Math.min(W, Math.floor(at(T.FW - 92) - D));   // (v395: between the corners' bends, where it's the far stand)
       for(let oy = 0; oy < sq; oy++) for(let ox = 0; ox < sq; ox++){ const q = uneven(P, sq, L + ox, top + oy, Rt, Math.round(62 * K)); if(!best || q[0] < best[0]) best = q; } out.stand.push(best); }
+    // (v395) A CORNER'S BEND: its roof and its rows in the grass's dots, right up to the far stand's picture (the trees behind it are in that picture's)
+    out.bend = [T.FW / 2 - 560, T.FW / 2 - 700].map(cam => { T.cam(cam); P = grab(); const end = Math.floor((T.W() / 2 + (92 - cam) * T.upFar) * K / D) * D - D; return uneven(P, D, end - Math.round(90 * K / D) * D, Math.round(36 * K / D) * D, end, Math.round(62 * K)); });
     T.cam(T.FW - 200); P = grab(); out.goal = uneven(P, D, 0, y0, W, H); { const was = P; ends.forEach((E, i) => { E.on = on[i]; }); P = grab(); let n = 0; for(let i = y0 * W; i < P.length; i++) if(P[i] !== was[i]) n++; out.behind = n; }
     // A MAN and THE BALL, far off to near: how big each comes out, off what changes on the picture when he's put there (his
     // stamina bar left out), against the size he should have there
@@ -74,6 +76,7 @@ for(const r of R){
   ok(r.ground[0] === 0 && r.goal[0] === 0 && r.ground[1] > 5000, t + 'the grass, the lines, the goal and the stand behind it in squares of ' + r.D + ', every one of them (' + r.ground[1] + ' looked at' + (r.ground[0] + r.goal[0] ? ', ' + (r.ground[0] + r.goal[0]) + ' uneven' : '') + ')');
   ok(r.edge[0] === r.edge[1], t + 'the near touchline runs the whole way across (' + r.edge.join(' of ') + ')');
   ok(r.stand.every(s => s[0] === 0 && s[1] > 500), t + 'the far stand\'s supporters in squares of ' + (r.B % 1 ? 1 : r.B) + ', wherever the camera is (' + r.stand.map(s => s[0]).join(', ') + ' uneven)');
+  ok(r.bend.every(s => s[0] === 0 && s[1] > 500), t + 'a filled corner\'s bend in the grass\'s own squares of ' + r.D + ' (' + r.bend.map(s => s[0] + ' of ' + s[1]).join(', ') + ' uneven)');
   ok(r.behind > 2000 && r.fans.every((d, i) => d[2] - d[1] < (d[0] < 1.5 ? 0.5 : 0.4) && Math.abs((d[1] + d[2]) / 2 - d[0]) < 0.25 && (!i || d[0] > r.fans[i - 1][0])), t + 'the supporters behind a goal a little bigger the nearer they are, and every dot of one as wide as the next (' + r.fans.map(d => d[1].toFixed(2) + ' to ' + d[2].toFixed(2)).join('; ') + '; ' + r.behind + ' dots of the picture are theirs)');
   const like = (L, i, d) => L.every(m => Math.abs(m[i] - L[0][i]) < d), up = (L, i) => L.every((m, j) => !j || m[i] >= L[j - 1][i]);
   ok(like(r.men, 0, 1.3) && like(r.men, 1, 1.3) && up(r.men, 2) && r.men[6][2] > r.men[0][2] * 1.2 && r.men[6][2] < r.men[0][2] * 1.5, t + 'a man grows evenly from the far side to the near one, and only a little (' + r.men.map(m => m[2]).join(', ') + ' dots of the screen high)');
