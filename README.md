@@ -687,6 +687,10 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE GRAND STADIUM IS TALL (v397).** The biggest ground looks like one now: three tiers along the North Stand, boxes under the
+  middle one, stairways up between the blocks and smaller faces the higher you look, and the same three tiers round the corners and
+  behind both goals, rising off the top of the screen. The pitch starts a little lower on the screen there to make room; the players
+  are the same size, and every other ground is as it was.
 - **WHOSE GROUND IS IT? (v396).** Every club's ground is its own now, and yours is like nobody else's.
   - **In the club's colours:** its seats, its walls, its flags and many of the shirts in the crowd, with its name and crest shields
     over the North Stand. Sell the stand's name and the sponsor's plates go up either side of the club's.
@@ -694,7 +698,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     ways; its roofs in one of seven colours. No other club has your view, your cut of grass or your roof.
   - An exhibition is at your side's ground.
 - **A TERRACE IS A WALL (v396).** Make the East or the West a terrace, from the Park up, and it's one steep bank of standing fans in
-  the club's colours, right up to a roof of its own: scarves up, woolly hats, flags. It runs round a filled corner too. When it isn't
+  the club's colours, right up to a roof of its own. (v397) No scarves, hats or arms in the air: plain rows of people in the club's
+  shirts, and a few flags spread out over them. It runs round a filled corner too, and at a grand stadium it's as tall as the seats. When it isn't
   full they stand together behind the goal, and it thins out to the sides. Other clubs with a terrace have theirs.
 - **CORNERS THAT TURN (v395).** A filled corner is a corner now, not the end stand run on till it nearly met the North Stand: its
   rows go round a bend from behind the goal till they face you, with their own ways up between the blocks, the wall and the
@@ -5556,6 +5561,23 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v397: calmer terraces, and a tall grand stadium.** Only how they look has changed.
+  - `HORIZON`, the far touchline's place down the screen, is a `let` now: 100, or `HIGH_AT` (144) at a ground whose far strip is taller
+    than the others'. `sight()`, first thing in PITCH's compose, sets it and what's worked out from it (`DY`, the grass's `rows`, the
+    ends' `SHEETS`). proj, screenDirToPitch and the rest read it as they go, so a swipe or a pass goes where it's drawn. The near side
+    (`NEAR_Y`) and the men's sizes don't move.
+  - `PITCH_ART_META.lift` is how many rows more a level's strip has over the top of the usual 43: 29 at level 5. The boards, the track
+    and the wall are still the strip's last rows, so everything there counts from `cfg.lift` rows down; `picture`, `dress`, `boardsTurn`
+    and `draw` take it into account.
+  - The far side: `level5` in `tools/sprites/make_pitch_art.py` (its tiers' rows are the constants over it) and `tier_into` in
+    `tools/clips/make_stand_layers.py`, with two smaller supporters for the middle tier and the upper (`SMALL`).
+  - The ends: `TIER5` in endModel is the same three tiers, a row there meeting the row it is over here round the bend. A supporter up
+    there is drawn at `sc` of his size. A terrace is fifteen rows at that level, nine elsewhere; each step is 18 high, not 15, for more
+    of their shirts to show.
+  - `TERRACE_ART` again (`tools/sprites/make_terrace_art.py`): a head and a chest each, arms down, and four plain flags. The flags go
+    every third row, one to so many along it, in place of one man in nineteen, so no two are ever together.
+  - A frame at a grand stadium's end takes about 1 to 2 ms more, and setting one about 25 ms more, once a match.
+  - Tests: manager-ends has the tiers, the height, where the pitch starts, a swipe there, and the flags; classic-pitch the taller strip.
 - **v396: whose ground it is, and the wall.** Only how a ground looks has changed: its parts, its seats and its money are as they were.
   - `clubLook(c, yours)` gives {main, trim, name, back, mow, roof}: the club's shirt colours, and a view (`LOOK_BACK`), a cut of grass
     (`LOOK_MOW`) and a roof (`LOOK_ROOF`) picked by its name, so they're the same every time. Given yours, it never picks your view,
@@ -5565,7 +5587,7 @@ test, and like the Trap Lab the values are the game's settings.
     shirts by the fan map (its blue channel marks them now, dark to light: `tools/clips/make_stand_layers.py`). PITCH_ART_SIDE has two
     more rows for the same in the supporters at the ends. `namePanel` puts up the name, the shields, the plates and the flags.
   - `backdrop` draws what's behind (`SCENES`, the last two kept); `cutGrass` the mowing (`MOWS`), only when it changes.
-  - A terrace at level 3 on is a `bank` in endModel: nine rows, 20 deep and 15 high each, under a roof of its own, and round a filled
+  - A terrace at level 3 on is a `bank` in endModel: nine rows, 20 deep and 15 high each (18 since v397), under a roof of its own, and round a filled
     corner it comes down to the far stand's height (`zf`). endsSet fills it from behind the goal out. Its people and flags are
     `TERRACE_ART`, made by `tools/sprites/make_terrace_art.py`; clubArt puts a club's colours on them.
   - PITCH.picture, the Stadium page's, puts the match's ground back as it was.

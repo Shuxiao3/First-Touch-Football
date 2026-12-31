@@ -132,6 +132,33 @@ def small_fan(R, dim=1.0, turned=False, shirt=None):
     f[:, :, :3] = (f[:, :, :3] * 0.86 + grey * 0.14) * dim     # quieter than the players
     return f.astype(np.uint8)
 
+# (v397) further up a big stand they're smaller: the middle tier's (9 by 10, drawn as the ones below it are) and the upper's (7 by 8)
+SMALL = {2: dict(face=['...aaaa..', '..aaaaaa.', '.aaaaaaa.', '.aaaaaab.', '.aapapab.', '.aaaaaab.', '..aaaab..', '..SnnsZ..', '.SSssszZ.', '.SSssszZ.'],
+                 hair={'crop': {0: '...112...', 1: '..11223..', 2: '.1222223.', 3: '.2.....3.'}, 'mop': {0: '...112...', 1: '..11223..', 2: '.1222223.', 3: '.2222233.', 4: '.2.....3.'}, 'bald': {},
+                       'long': {0: '...112...', 1: '..11223..', 2: '.1222223.', 3: '.22...33.', 4: '.2.....3.', 5: '.2.....3.', 6: '.22...33.'}}),
+         3: dict(face=['..aaa..', '.aaaaa.', '.aaaab.', '.apapb.', '.aaaab.', '..SsZ..', '.SSssZ.', '.SSssZ.'],
+                 hair={'crop': {0: '..112..', 1: '.11223.'}, 'mop': {0: '..112..', 1: '.11223.', 2: '.2...3.'}, 'bald': {}, 'long': {0: '..112..', 1: '.11223.', 2: '.2...3.', 3: '.2...3.', 4: '.2...3.'}})}
+def tier_fan(R, tier, dim, shirt):
+    """one supporter of a tier further up, as small_fan: his cell, and his shirt's pixels by tone"""
+    woman = R.random() < 0.42; style = 'long' if woman else R.choice(['crop', 'crop', 'mop', 'mop', 'bald'])
+    tone = min(6, int(R.random() * R.random() * 7.6 + R.random() * 1.4)); T = SMALL[tier]
+    hair = R.choice(['black', 'black', 'darkbrown'] if tone >= 4 else ['darkbrown', 'brown', 'chestnut', 'lightbrown', 'dirtyblonde', 'blonde', 'black', 'ginger', 'grey'])
+    sk = [hexrgb(h) for h in SKIN[tone]]; hr = ramp_of(HAIR[hair], 0.12); sh = ramp_of(R.choice(SHIRTS), 0.16)
+    g = [list(r) for r in T['face']]; fh, fw = len(g), len(g[0])
+    for j, row in T['hair'][style].items():
+        for i, ch in enumerate(row):
+            if ch != '.': g[j][i] = ch
+    col = {'a': sk[3], 'b': sk[2], 'n': sk[1], 'p': (58, 40, 38), '1': hr[3], '2': hr[2], '3': hr[1], 'S': sh[3], 's': sh[2], 'Z': sh[1], 'z': sh[1]}
+    img = np.zeros((fh + 1, fw + 2, 4), np.uint8); a = np.zeros((fh + 1, fw + 2), bool)
+    for y in range(fh):
+        for x in range(fw):
+            if g[y][x] != '.': img[y + 1, x + 1] = (*col[g[y][x]], 255); a[y + 1, x + 1] = True; shirt[y + 1, x + 1] = {'S': 3, 's': 2, 'z': 1, 'Z': 1}.get(g[y][x], 0)
+    for y in range(fh + 1):
+        for x in range(fw + 2):
+            if not a[y, x] and any(0 <= y + dy <= fh and 0 <= x + dx < fw + 2 and a[y + dy, x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))): img[y, x] = (*OUT, 255)
+    f = img.astype(float); grey = np.array([150, 150, 150.0]); f[:, :, :3] = (f[:, :, :3] * 0.86 + grey * 0.14) * dim
+    return f.astype(np.uint8)
+
 # ---------------------------------------------------------------------------------------------- the stands
 STEPS = {'timber': ((214, 200, 168), (196, 182, 150), (160, 146, 120)), 'metal': ((204, 210, 220), (176, 184, 198), (120, 128, 146)),
          'conc': ((200, 200, 204), (180, 180, 186), (134, 134, 146))}
@@ -148,10 +175,11 @@ class Stand:
         x0, y0, x1, y1 = box; self.ids[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0; self.shirt[max(0, y0):y1 + 1, max(0, x0):x1 + 1] = 0
     def line(self, xy, fill):
         for im in (self.full, self.empty): ImageDraw.Draw(im).line(xy, fill=fill)
-    def fan(self, R, dim, x, y, extra=False):              # (extra: in a part some grounds have and some don't, numbered from EXTRA)
+    def fan(self, R, dim, x, y, extra=False, tier=1):              # (extra: in a part some grounds have and some don't, numbered from EXTRA)
         if extra: self.m += 1; n = self.m
         else: self.n += 1; n = self.n
-        tone = np.zeros((FAN_H, FAN_W), np.int32); spr = small_fan(R, dim, shirt=tone)
+        h, w = (FAN_H, FAN_W) if tier < 2 else (len(SMALL[tier]['face']) + 1, len(SMALL[tier]['face'][0]) + 2)
+        tone = np.zeros((h, w), np.int32); spr = small_fan(R, dim, shirt=tone) if tier < 2 else tier_fan(R, tier, dim, tone)
         self.full.alpha_composite(Image.fromarray(spr, 'RGBA'), (x, y))
         a = spr[:, :, 3] > 0; H, W = self.ids.shape
         ys, xs = np.nonzero(a); ys, xs = ys + y, xs + x; k = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
@@ -180,16 +208,35 @@ def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0):
         y, h, c1, c2 = wall
         st.rect([x0, y, x1 - 1, y + h - 1], c1); st.line([(x0, y), (x1 - 1, y)], c2); st.line([(x0, y + h - 1), (x1 - 1, y + h - 1)], (49, 56, 82))
 
+def tier_into(st, R, y0, n, pitch, tier, dims, ways=False):
+    """(v397) a tier of the grand stadium, as rows_into, all the way along: its blocks divided by stairways, nobody on those
+    (ways: a way in at the foot of every other one)"""
+    W = P.SW * Z; pal = STEPS['conc']; gap = P.STAIR * Z; sw = 8; w, h = {1: (14, 13), 2: (12, 11), 3: (9, 9)}[tier]; mid = W // 2
+    stairs = [x for x in range(mid % gap - gap // 2, W + gap, gap)]
+    for k in range(n):
+        top = y0 + k * pitch
+        st.rect([0, top, W - 1, top + pitch - 1], pal[1] if k % 2 else pal[0]); st.line([(0, top), (W - 1, top)], pal[2])
+    for i, x in enumerate(stairs):
+        st.rect([x - sw // 2, y0, x + sw // 2 - 1, y0 + n * pitch - 1], pal[2])
+        for y in range(y0, y0 + n * pitch, 4): st.rect([x - sw // 2 + 1, y, x + sw // 2 - 2, y + 1], pal[0])
+    for k in range(n):
+        base = y0 + (k + 1) * pitch; dim = dims[0] + (dims[1] - dims[0]) * k / max(1, n - 1)
+        for i in range(len(stairs) - 1):
+            a, b = stairs[i] + sw // 2, stairs[i + 1] - sw // 2; m = int((b - a - 2 - (w // 2 if k % 2 else 0)) // w); x = a + ((b - a) - m * w) // 2 + (w // 4 if k % 2 else -(w // 4)) - 1
+            for j in range(m): st.fan(R, dim, x + j * w, base - h, tier=tier)
+    if ways:
+        for x in stairs[::2]: st.rect([x - 9, y0 + n * pitch - 13, x + 8, y0 + n * pitch - 1], (240, 240, 244)); st.rect([x - 7, y0 + n * pitch - 11, x + 6, y0 + n * pitch - 1], (49, 56, 82))
+
 def base(level):
     """the stand as make_pitch_art draws it, its own little fans left out, doubled"""
     fan = P.fan; P.fan = lambda *a, **k: None
     try:
-        cv = P.Canvas(P.SW, P.SH); P.DRAW[level](cv, random.Random(11 + int(level[0])))
+        cv = P.Canvas(P.SW, P.SH + P.LIFT.get(level, 0)); P.DRAW[level](cv, random.Random(11 + int(level[0])))
     finally:
         P.fan = fan
-    for x in range(P.SW):                                # row 42: clear (the game draws the boards and their shadow)
-        cv.px[x, 42] = (0, 0, 0, 0)
-    return cv.im.convert('RGBA').resize((P.SW * Z, P.SH * Z), Image.NEAREST)
+    for x in range(P.SW):                                # its last row: clear (the game draws the boards and their shadow)
+        cv.px[x, cv.h - 1] = (0, 0, 0, 0)
+    return cv.im.convert('RGBA').resize((P.SW * Z, cv.h * Z), Image.NEAREST)
 
 def layers(level):
     """(full strip, empty strip, fan map, how many fans) for one ground, all doubled"""
@@ -210,9 +257,9 @@ def layers(level):
     elif level[0] == '4':
         rows_into(st, R, a, b, 30, 3, 13, 'timber', ext=sx(M + P.HALF_C) - b if level == '4c' else 0)
     else:
-        W = P.SW * Z
-        rows_into(st, R, 0, W, 16, 2, 13, 'conc')        # the upper tier
-        rows_into(st, R, 0, W, 56, 1, 16, 'conc')        # and the lower
+        tier_into(st, R, P.UPPER[0] * Z, 4, 8, 3, (.80, .84))              # (v397) the upper tier, in the roof's shade
+        tier_into(st, R, P.MIDDLE[0] * Z, 3, 10, 2, (.86, .91), True)       # the middle one
+        tier_into(st, R, P.LOWER[0] * Z, 3, 12, 1, (.94, 1.0))              # and the lower
     m = np.zeros((st.ids.shape[0], st.ids.shape[1], 4), np.uint8)
     on = st.ids > 0
     m[on, 0] = st.ids[on] >> 8; m[on, 1] = st.ids[on] & 255; m[on, 2] = st.shirt[on]; m[on, 3] = 255
@@ -244,7 +291,7 @@ def embed(html_path, art):
                 v = art[k]
                 if k == 'PITCH_ART_META':                # (the meta as it was, with the strips' scale in it)
                     v = json.loads(re.match(r'\s*const PITCH_ART_META = (\{.*\});\s*$', line).group(1)); v['px'] = Z
-                    v['boards'] = P.meta({})['boards']; v['side'] = [SIDE_N, FAN_W, FAN_H]
+                    v['boards'] = P.meta({})['boards']; v['side'] = [SIDE_N, FAN_W, FAN_H]; v['lift'] = P.LIFT; v['panels']['5']['y'] = P.BOXES[0] + 1
                 lines[i] = lead + 'const %s = %s;' % (k, json.dumps(v, separators=(',', ':')))
                 hits.add(k)
     assert hits == set(art), 'not found in %s: %s' % (html_path, sorted(set(art) - hits))

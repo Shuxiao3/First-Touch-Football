@@ -56,7 +56,7 @@ ok([1, 3, 5].every(k => parseInt(r.offTop.slice(k, k + 2), 16) < 60), 'switched 
 ok(['#2b7445', '#31814d', '#235c38'].includes(r.offTurf), '...and its dark green bands (' + r.offTurf + ')');
 // THE STANDS: a name on a panel off the top of the strip, or on one shorter than the letters, is cut
 const meta = JSON.parse(src.match(/const PITCH_ART_META = (\{.*\});/)[1]);
-const badPanel = Object.entries(meta.panels).filter(([, p]) => !(p.y >= 0 && p.h >= 5 && p.y + p.h <= meta.h && p.x >= 0 && p.x + p.w <= meta.w));
+const badPanel = Object.entries(meta.panels).filter(([l, p]) => !(p.y >= 0 && p.h >= 5 && p.y + p.h <= meta.h + (meta.lift[l] || 0) && p.x >= 0 && p.x + p.w <= meta.w));
 ok(Object.keys(meta.panels).length === 5 && !badPanel.length, 'every level\'s name panel is inside its strip and five rows tall, the letters\' height ('
   + (badPanel.map(([l, p]) => 'level ' + l + ': ' + JSON.stringify(p)).join('; ') || 'all five') + ')');
 const pics = await page.evaluate(() => [1, 2, 3, 4, 5].map(l => PITCH.picture({ lvl: l, boards: [], stand: 'North Stand' }, 190).length));
@@ -71,7 +71,7 @@ const st = await page.evaluate(() => { const C = PITCH.cfg, out = [];
     out.push({ l, w: [C.strips[l].width, C.empty[l].width, C.fans[l].width], h: [C.strips[l].height, C.empty[l].height, C.fans[l].height], off, fans: ids.size, cr: C.crowd }); }
   PITCH.setGround(null); return out; });
 info('the stands\' supporters: ' + st.map(s => 'level ' + s.l + ' ' + s.fans + ' (half full: ' + (s.cr && s.cr.here) + ')').join(', '));
-ok(meta.px === 2 && st.every(s => s.w.every(w => w === meta.w * 2) && s.h.every(h => h === meta.h * 2)), 'every stand drawn at twice its pixels, full, empty and the fans\' map alike (' + meta.w * 2 + ' by ' + meta.h * 2 + ')');
+ok(meta.px === 2 && st.every(s => s.w.every(w => w === meta.w * 2) && s.h.every(h => h === (meta.h + (meta.lift[s.l] || 0)) * 2)), 'every stand drawn at twice its pixels, full, empty and the fans\' map alike (' + meta.w * 2 + ' by ' + meta.h * 2 + ', the grand stadium\'s ' + (meta.h + meta.lift[5]) * 2 + ')');
 ok(st.every(s => s.off === 0 && s.fans >= 100), 'each full stand is the empty one but for its supporters, ' + st.map(s => s.fans).join(', ') + ' of them -- nothing in front of them (a wall, a post) belongs to anybody');
 ok(st.every(s => s.cr && s.cr.fans === s.fans && s.cr.here === Math.round(s.fans / 2)), 'half a gate fills exactly half the seats: ' + st.map(s => s.cr && s.cr.here + ' of ' + s.cr.fans).join(', '));
 // A TWENTIETH WIDER (v125, nine a side): a real pitch's markings at 22.5 px to its metre (25, the men's, at first) on one

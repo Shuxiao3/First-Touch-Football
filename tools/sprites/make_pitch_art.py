@@ -38,6 +38,7 @@ K = 0.262                     # strip px per game px (half size, at the stand's 
 X0, X1 = -700, FW + 700       # the world x the strip spans (the camera never sees past these)
 SW = round((X1 - X0) * K)
 SH = 43                       # rows 0..41 opaque, row 42 the boards' shadow
+LIFT = {'5': 29}               # (v397) how many rows more a level has over the top of those: the grand stadium's third tier and its roof
 HALF = 1150                   # how far the stands of levels 2 to 4 run either side of halfway: to the corner flags (v390)
 HALF_C = 1504                 # ...and the timber stand with its corners filled in, on behind the bends (the game cuts it where they start)
 BOARDS = (130, FW - 130)      # where boards can go (the game puts them up): between the stands behind the goals
@@ -385,40 +386,29 @@ def level4(cv, R, half=HALF):
     return panel(cv, mid - 70, 1, 140, 7)
 
 
+# (v397) the grand stadium's far side, in rows from its strip's top: its roof's edge, then its three tiers (from, to), the
+# ribbon under the upper one, and the boxes under the middle one. tools/clips/make_stand_layers.py seats it, and the ends
+# in classic.html (TIER5) meet it round the corners row by row
+UPPER, RIBBON, MIDDLE, BOXES, LOWER, WALL = (6, 22), (22, 25), (25, 40), (40, 47), (47, 65), (65, 68)
+STAIR = 62                     # a stairway up through a tier every so many, a way in at the foot of every other one in the middle tier
+
+
 def level5(cv, R):
-    """two tiers the full width: the upper under a white truss roof, boxes between them, the lower down to the wall"""
-    sky(cv)
-    # the roof: a white truss, the lights along its edge
-    for x in range(SW):
-        cv.put(x, 0, C['navy']); cv.put(x, 1, C['white']); cv.put(x, 2, C['alL']); cv.put(x, 5, C['white']); cv.put(x, 6, C['navy'])
-        for y in (3, 4):
-            cv.put(x, y, C['white'] if (x + y) % 6 in (0, 1) else C['alD'])
-    for x in range(4, SW, 16):
-        cv.rect(x, 7, 4, 2, C['navy']); cv.rect(x + 1, 7, 2, 1, C['skyL'])
-    # the upper tier: three rows of fans, steep
-    for r in range(3):
-        ry = 9 + r * 4
-        cv.rect(0, ry, SW, 4, C['plankM']); cv.hline(0, SW - 1, ry + 3, C['plankD'])
-        for x in range(1 + r % 2, SW - 2, 3):
-            if R.random() < 0.9:
-                fan(cv, R, x, ry - 1)
-    for x in range(SW):
-        cv.px[x, 9] = shade(cv.px[x, 9], 0.7); cv.px[x, 10] = shade(cv.px[x, 10], 0.85)
-    # the boxes: dark glass in a white band (the name goes on it)
-    cv.rect(0, 21, SW, 7, C['white']); cv.hline(0, SW - 1, 21, C['navy']); cv.hline(0, SW - 1, 27, C['navy'])
+    """three tiers the full width and off the top of the screen: the upper under the roof's edge, a lit ribbon along its foot,
+    the middle over a run of boxes, the lower down to the wall; stairways up through them, block by block"""
+    cv.rect(0, 0, SW, 6, C['navy']); cv.rect(0, 0, SW, 4, C['alD']); cv.hline(0, SW - 1, 0, C['navy']); cv.hline(0, SW - 1, 1, C['white']); cv.hline(0, SW - 1, 3, C['white'])
+    for x in range(6, SW, 18):                            # the lights under the roof
+        cv.rect(x, 4, 5, 1, C['skyL'])
+    for (y0, y1), c, d in ((UPPER, 'plankM', 'plankD'), (MIDDLE, 'plankM', 'plankD'), (LOWER, 'plankM', 'plankD')):
+        cv.rect(0, y0, SW, y1 - y0, C[c])
+    cv.rect(0, RIBBON[0], SW, 3, C['alD']); cv.hline(0, SW - 1, RIBBON[0], C['navy']); cv.hline(0, SW - 1, RIBBON[1] - 1, C['navy'])
+    y = BOXES[0]; cv.rect(0, y, SW, 7, C['white']); cv.hline(0, SW - 1, y, C['navy']); cv.hline(0, SW - 1, y + 6, C['navy'])
     for x in range(2, SW - 6, 9):
-        cv.rect(x, 23, 7, 3, C['glass']); cv.put(x, 23, C['glassL']); cv.put(x + 1, 23, C['glassL'])
-    # the lower tier: two rows down to a padded wall
-    for r in range(2):
-        ry = 28 + r * 4
-        cv.rect(0, ry, SW, 4, C['plankM']); cv.hline(0, SW - 1, ry + 3, C['plankD'])
-        for x in range(2 - r % 2, SW - 2, 3):
-            if R.random() < 0.92:
-                fan(cv, R, x, ry - 1)
-    cv.rect(0, 36, SW, 3, C['greyD']); cv.hline(0, SW - 1, 36, C['greyL']); cv.hline(0, SW - 1, 38, C['navy'])
-    track(cv)
+        cv.rect(x, y + 2, 7, 3, C['glass']); cv.put(x, y + 2, C['glassL']); cv.put(x + 1, y + 2, C['glassL'])
+    y = WALL[0]; cv.rect(0, y, SW, 3, C['greyD']); cv.hline(0, SW - 1, y, C['greyL']); cv.hline(0, SW - 1, y + 2, C['navy'])
+    y = WALL[1]; cv.rect(0, y, SW, 3, C['pave']); cv.hline(0, SW - 1, y, C['paveM']); cv.hline(0, SW - 1, y + 2, C['paveD'])
     mid = SW // 2
-    return panel(cv, mid - 80, 21, 160, 7, fill='white')
+    return panel(cv, mid - 80, BOXES[0], 160, 7, fill='white')
 
 
 C_HEX = {'white': '#f8f8f8'}
@@ -427,10 +417,10 @@ DRAW = {'0': level0, '1': level1, '1x': lambda cv, R: level1(cv, R, 760), '2': l
 
 
 def build(level='4'):
-    cv = Canvas(SW, SH)
+    cv = Canvas(SW, SH + LIFT.get(level, 0))
     pn = DRAW[level](cv, random.Random(11 + int(level[0])))
-    for x in range(SW):                                # row 42: clear (the game draws the boards and their shadow)
-        cv.px[x, 42] = (0, 0, 0, 0)
+    for x in range(SW):                                # its last row: clear (the game draws the boards and their shadow)
+        cv.px[x, cv.h - 1] = (0, 0, 0, 0)
     return cv.im, pn
 
 
@@ -448,7 +438,7 @@ def preview(strip, path):
 
 def meta(panels):
     """where the strips sit, where boards can go, and each level's name panel"""
-    return {'x0': X0, 'k': K, 'w': SW, 'h': SH, 'opaque': SH - 1, 'boards': [round(sx(BOARDS[0]), 1), round(sx(BOARDS[1]), 1)],
+    return {'x0': X0, 'k': K, 'w': SW, 'h': SH, 'opaque': SH - 1, 'lift': LIFT, 'boards': [round(sx(BOARDS[0]), 1), round(sx(BOARDS[1]), 1)],
             'board': round(200 * K, 2), 'panels': {k: v for k, v in panels.items() if len(k) == 1 and v}}
 
 
