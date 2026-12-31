@@ -67,7 +67,7 @@ ok(g.walkTop > 0.8, 'the walk is drawn at a running pace too, short of a sprint 
 ok(g.sprint.walk === 0 && g.sprint.run >= g.sprint.runNot * 3, 'the run is drawn for a sprint (or in the air, or a skill move\'s feet), and nobody sprinting is drawn walking');
 ok(g.hairs >= 3, 'their hair colours differ (' + g.hairs + ' colours)');
 
-// (v380) THE ARTIST'S HEADS (three; v335-v379 the one head on everyone): one a man, always his own, a fair mix of them; on
+// (v380) THE ARTIST'S HEADS (five since v398, three before; v335-v379 the one head on everyone): one a man, always his own, a fair mix of them; on
 // every cell a man is drawn from, whole, nothing cut at the cell's edge; hair, skin and eyes all his (no drawn colour
 // left); in the menus the whole head shows, a keeper's his own too
 const h = await page.evaluate(async () => {
@@ -98,13 +98,13 @@ const h = await page.evaluate(async () => {
   return out;
 });
 info('heads over 3,000 career men: ' + JSON.stringify(h.n) + '; tops in the menus ' + h.tops.join(' ') + ', keepers ' + h.gk.join(' '));
-ok(h.art && h.styles.length === 3 && h.styles.every(s => h.n[s] > 800) && h.stable, 'three heads of the artist\'s, about a third of the men each, and each man always his own');
+ok(h.art && h.styles.length === 5 && h.styles.every(s => h.n[s] > 500 && h.n[s] < 700) && h.stable, 'five heads of the artist\'s, about a fifth of the men each, and each man always his own');
 ok(h.cells > 300 && !h.cut.length, 'each head on every cell a man is drawn from, whole (' + h.cells + ' cells)' + (h.cut.length ? ' -- ' + h.cut.slice(0, 4).join('; ') : ''));
-ok(h.left.every(n => n === 0), 'hair, shaved hair, skin, lids and eyes all take his own colours on all three (' + h.left.join(', ') + ' pixels left as drawn)');
+ok(h.left.every(n => n === 0), 'hair, shaved hair, skin, lids and eyes all take his own colours on every one (' + h.left.join(', ') + ' pixels left as drawn)');
 ok(h.pics.every(p => p.size === '20,28,20,18' && p.man.split('/')[0] === p.man.split('/')[1] && p.face), 'the menus\' pictures hold each head whole, the widest too (the man\'s pixels shown: ' + h.pics.map(p => p.man).join(', ') + ')');
-ok(new Set(h.tops).size === 3 && h.gk.every((t, i) => t === h.tops[i]), 'a keeper in the menus has his own head, as on the pitch (v394; the first on every one before)');
+ok(new Set(h.tops).size >= 3 && h.gk.every((t, i) => t === h.tops[i]), 'a keeper in the menus has his own head, as on the pitch (v394; the first on every one before)');
 
-// (v394) THE KEEPERS, from the artist's men in big gloves: a drawing for everything one does, the same on each of the three
+// (v394) THE KEEPERS, from the artist's men in big gloves: a drawing for everything one does, the same on each of the
 // heads; his run and his walk the artist's own, dot for dot, with only the gloves added; never a drawing asked for that isn't there
 const k = await page.evaluate(async () => {
   const T = window.__T, S = window.SPRITE, KA = T.keeperAt(), C = 32, out = { heads: Object.keys(KA), same: true, cells: 0, dots: 0, off: [], glove: 0, asked: {}, none: [] };
@@ -129,8 +129,8 @@ const k = await page.evaluate(async () => {
   for(let i = 0; i < 40; i++){ await new Promise(r => setTimeout(r, 100)); for(const kp of T.keepers()){ const r = kp._rp; if(!r) continue; out.asked[r[0]] = 1; if(!KA.one[r[0]]) out.none.push(r[0]); } }
   return out; });
 info('the keepers: ' + k.names + ' drawings a head; run and walk against the artist\'s: ' + k.cells + ' frames, ' + k.dots + ' dots the same, ' + k.glove + ' in or by the gloves; in the match: ' + Object.keys(k.asked).join(' '));
-ok(k.heads.length === 3 && k.same && !k.missing.length, 'v394: a drawing for everything a keeper does, on each of the three heads (' + k.names + ')' + (k.missing.length ? ' -- missing ' + k.missing.slice(0, 5).join(', ') : ''));
-ok(k.cells === 120 && !k.off.length && k.dots > k.glove * 4, 'v394: his run and his walk are the artist\'s own, dot for dot, with only the gloves added' + (k.off.length ? ' -- ' + k.off.join('; ') : ''));
+ok(k.heads.length === 5 && k.same && !k.missing.length, 'v394: a drawing for everything a keeper does, on each of the five heads (' + k.names + ')' + (k.missing.length ? ' -- missing ' + k.missing.slice(0, 5).join(', ') : ''));
+ok(k.cells === 40 * k.heads.length && !k.off.length && k.dots > k.glove * 4, 'v394: his run and his walk are the artist\'s own, dot for dot, with only the gloves added' + (k.off.length ? ' -- ' + k.off.join('; ') : ''));
 ok(Object.keys(k.asked).length > 1 && !k.none.length, 'v394: and in the match, never a drawing that isn\'t there');
 
 process.exitCode = rep.finish();

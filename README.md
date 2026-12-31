@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE MORE LOYAL, THE MORE FLAGS (v398).** The flags in the stands go by the home fans' loyalty: none at the bottom, a few at the
+  usual 35, and a stand full of them near 100, on every side of the ground, seats or a terrace. The ones that were there stay as more
+  go up. Your ground has yours; another club's goes by where it stands in the table.
+- **FIVE HEADS (v398).** The artist drew two more: one shaved at the back and sides with a short crop on top, one long with a top
+  knot. About a fifth of the men have each, keepers and coaches too. Three men in five keep the head they had, and nobody's hair,
+  skin, eyes or boots have changed.
+- **WHOLE BOARDS BY THE CORNERS (v398).** Away from a career, the first board on the far side was cut in half where a corner's bend
+  begins, and now and then so was a flag. They stand clear of it now, as a career's boards did already.
 - **THE GRAND STADIUM IS TALL (v397).** The biggest ground looks like one now: three tiers along the North Stand, boxes under the
   middle one, stairways up between the blocks and smaller faces the higher you look, and the same three tiers round the corners and
   behind both goals, rising off the top of the screen. The pitch starts a little lower on the screen there to make room; the players
@@ -699,7 +707,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - An exhibition is at your side's ground.
 - **A TERRACE IS A WALL (v396).** Make the East or the West a terrace, from the Park up, and it's one steep bank of standing fans in
   the club's colours, right up to a roof of its own. (v397) No scarves, hats or arms in the air: plain rows of people in the club's
-  shirts, and a few flags spread out over them. It runs round a filled corner too, and at a grand stadium it's as tall as the seats. When it isn't
+  shirts, and flags spread out over them (v398: how many goes by the loyalty). It runs round a filled corner too, and at a grand stadium it's as tall as the seats. When it isn't
   full they stand together behind the goal, and it thins out to the sides. Other clubs with a terrace have theirs.
 - **CORNERS THAT TURN (v395).** A filled corner is a corner now, not the end stand run on till it nearly met the North Stand: its
   rows go round a bend from behind the goal till they face you, with their own ways up between the blocks, the wall and the
@@ -707,8 +715,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   roof is in panels round it, and the grand stadium's boxes and white roof run round in one piece. The people in the corner turn
   with their seats: side on by the goal, facing you by the North Stand. Behind it there's sky and trees. An open corner is as
   it was.
-- **NEW KEEPERS (v394).** The keepers are the artist's men now, in big gloves, each with one of the three heads and his own hair,
-  skin, eyes and boots, on the pitch, in replays and in the menus.
+- **NEW KEEPERS (v394).** The keepers are the artist's men now, in big gloves, each with one of the artist's heads (five since v398) and his own
+  hair, skin, eyes and boots, on the pitch, in replays and in the menus.
   - **Running and walking** are the artist's own drawings with only the gloves added.
   - **Everything else is new:** set on his toes, side-stepping, diving high or low either way, landing, getting up, catching or punching
     a cross, going down big, throwing, kicking and walking with the ball in his arms. His arms and legs are never longer than the
@@ -837,7 +845,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **THREE HEADS (v380).** The outfield men have one of three heads now, about a third of them each: the artist's first one
   and the two new ones. A man keeps the same head for good, at every club, on the pitch, in replays and in every menu, with
   his own hair, skin and eye colours on it. The head shaved at the back and sides shows his own skin through the short hair.
-  Keepers kept the head they had till v394.
+  Keepers kept the head they had till v394. (v398: there are five.)
 - **A DAY AT A TIME (v379).** The hub's button is NEXT DAY, and it's one day, whatever the week. It used to go half a week, or
   a whole one.
   - **You see it go by.** The month's calendar comes up over the cards and your crest hops to the next square. Beside it the
@@ -5561,6 +5569,21 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v398: five heads, flags by loyalty, whole boards by the corners.** Only how things look has changed.
+  - Heads: `assets/sprites/artist/` has head4_ and head5_ (walk and run sheets). `HEADS` in add_artist_moves.py has all five;
+    `NEAR_BLACK` takes head five's few dots a shade off black as the outline they're part of. make_keeper_moves.py draws them on the
+    keepers as it did the others (`keeper_moves_four.png`, `_five.png`). `makeLook` still draws the first pick from his seed among the
+    first three; then a draw of its own (`head|` and his seed) gives a fifth of the men head four and a fifth head five, so the rest
+    keep the one they had.
+  - Flags: a ground has `loy` (groundOfYours: loyOf; another club's: `clubLoy`, 25 at the foot of its table to 45 at the top, 35 till
+    it has played, and abroad; none given, 35). `flagShare` is what share of the places for a flag have one: none at 8 or less, 29% at
+    35, all at 100. A place's turn goes up by `GOLD` from the last one's, so any share of them is spread evenly along the row, and a
+    larger share has all of a smaller one's. The far stand's places are `FLAG_GAP` apart (namePanel); the grand stadium's top and
+    bottom tiers have theirs from the usual loyalty up (`FLAG_MORE`). The ends' (endsSet) are in every third row of a terrace, every
+    other row of open seats, and the front two rows of a covered stand, where the roof doesn't hide them.
+  - `bendIn` is how far along the far side a filled corner's bend starts: boardsAt had it for a career's boards, and the game's own
+    boards (composeFor) and the flags keep clear of it too.
+  - Tests: classic-sprites (five heads, the keepers' too), manager-ends (the flags at seven loyalties at each kind of ground).
 - **v397: calmer terraces, and a tall grand stadium.** Only how they look has changed.
   - `HORIZON`, the far touchline's place down the screen, is a `let` now: 100, or `HIGH_AT` (144) at a ground whose far strip is taller
     than the others'. `sight()`, first thing in PITCH's compose, sets it and what's worked out from it (`DY`, the grass's `rows`, the
@@ -9311,12 +9334,12 @@ python3 tools/sprites/make_ball.py --embed-classic           # the ball: six 9x9
 Two more steps put the artist's drawings (`assets/sprites/artist/`) in Football Classic, on top of those:
 
 ```sh
-python3 tools/sprites/add_artist_moves.py --embed-classic   # the field men's run, walk, standing and three heads (v334, v380)
+python3 tools/sprites/add_artist_moves.py --embed-classic   # the field men's run, walk, standing and five heads (v334, v380, v398)
 python3 tools/sprites/make_keeper_moves.py --embed-classic  # the keepers (v394): KEEPER_ART and KEEPER_AT
 ```
 
-`make_keeper_moves.py` draws the keepers from the artist's men: 156 drawings a head in `assets/sprites/keeper_moves_one.png`,
-`_two.png` and `_three.png`, where each is in `keeper_moves.json`, and all of the first head's in `keeper_moves_preview.png`. The run and
+`make_keeper_moves.py` draws the keepers from the artist's men: 156 drawings a head in `assets/sprites/keeper_moves_one.png`
+to `_five.png`, where each is in `keeper_moves.json`, and all of the first head's in `keeper_moves_preview.png`. The run and
 the walk are the artist's own cells with a glove put on each hand (`HANDS` says where, frame by frame), and the tool stops if any other
 dot differs. The rest are put together a dot at a time, and it stops if an arm or a leg comes out longer than the artist's (`ARM`,
 `LEG`). The old keepers' sheet above is `index.html`'s now.

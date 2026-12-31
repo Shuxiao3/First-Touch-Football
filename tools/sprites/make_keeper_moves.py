@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """First Touch Football -- the goalkeepers, drawn from the artist's players (v394).
 
-A keeper is one of the artist's men in big gloves: the artist's three heads, bodies, run and walk, and the moves a keeper needs
+A keeper is one of the artist's men in big gloves: the artist's five heads, bodies, run and walk, and the moves a keeper needs
 that the artist hasn't drawn, put together here a dot at a time in the same way (their heads and colours, a black line round the
 body, two tones a colour).
 
@@ -676,7 +676,7 @@ def preview(sheets, at, path, z=3):
         r, g, b = [v / 255 for v in AM.hex_rgb(h)]
         a, l, s = colorsys.rgb_to_hls(r, g, b)
         return [tuple(round(255 * v) for v in colorsys.hls_to_rgb(a, min(1, max(0, q)), s)) for q in (l - .3, l - .14, l, l + .15)]
-    looks = [('#f2e14c', '#6c462e'), ('#3fbf6a', '#2a2426'), ('#ff8a3c', '#dcbc70')]
+    looks = [('#f2e14c', '#6c462e'), ('#3fbf6a', '#2a2426'), ('#ff8a3c', '#dcbc70'), ('#58c8e8', '#2a2426'), ('#e87ab8', '#b8522a')]
     names = [n for n in at['one'] if n not in ('step.S.0',)]
     cols, w, h = 20, 46, 44
     img = Image.new('RGBA', (cols * w, len(sheets) * -(-len(names) // cols) * h), (92, 188, 124, 255))

@@ -17,13 +17,13 @@ swap as they always have: the navy is the shirt, the greys the boots, the skin t
 badge the trim. The artist drew the shorts in the shirt's navy, so here the navy below the waist (WAIST: rows
 under the chin, by move and way) is made the shorts, until the art comes with shorts of its own.
 
-The artist's heads (v335 one for everyone, v380 three: HEADS) take the hairstyles' place. Each is its sheet's first
+The artist's heads (v335 one for everyone, v380 three, v398 five: HEADS) take the hairstyles' place. Each is its sheet's first
 frame in the five ways (the walk's; the run's is the same drawing), kept in player_heads_artist.png, a row a head, the
 views turned as the hairstyles' are (S, SE, E, NE, N), and PLAYER_PARTS says where each sits against a cell's box, so
 its chin lands on the cell's chin: the artist's chin pixel in the artist's rows, and in the generated ones 7 right of
 the box and 14 down (8 right when the head is turned to face right). A head's hair, skin, eyelid and iris take the
-drawn ramps, so a man's hair, skin and eyes still swap; the eye's white stays white (EYE_WHITE, in no ramp), and head
-3's shaved back and sides are a colour of their own ('fade'), which the game mixes from his hair and his skin. The
+drawn ramps, so a man's hair, skin and eyes still swap; the eye's white stays white (EYE_WHITE, in no ramp), and heads
+3's and 4's shaved back and sides are a colour of their own ('fade'), which the game mixes from his hair and his skin. The
 body has no head; 'artHeads' tells the game that the styles are these, one a man.
 
     python3 tools/sprites/make_player_sheet.py --parts        # the generated parts, first
@@ -66,12 +66,14 @@ ARTIST = {                                      # the artist's colour -> (materi
     (0x78, 0x40, 0x40): ('skin', 0), (0xde, 0xa4, 0x7b): ('skin', 2), (0xff, 0xd5, 0xbd): ('skin', 3),
 }
 KEEP = {(0, 0, 0)}                              # the outline stays black
-# the heads (v335, v380): the hair is the drawn hair ramp already; the lid, the eye's white and the iris (a brown of the
-# hair's beside the lid or the white: head 1's the middle one, 2's and 3's the dark one) are found by colour
-HEADS = [('one', 'walk_head.png'), ('two', 'head2_walk.png'), ('three', 'head3_walk.png')]
+# the heads (v335, v380, v398): the hair is the drawn hair ramp already; the lid, the eye's white and the iris (a brown of the
+# hair's beside the lid or the white: head 1's the middle one, the others' the dark one) are found by colour
+HEADS = [('one', 'walk_head.png'), ('two', 'head2_walk.png'), ('three', 'head3_walk.png'),
+         ('four', 'head4_walk.png'), ('five', 'head5_walk.png')]
 HAIR = {(0x46, 0x2c, 0x24): 1, (0x6c, 0x46, 0x2e): 2, (0x9c, 0x68, 0x40): 3}
 LID, WHITES = (0xc1, 0xc5, 0xe2), {(0xff, 0xff, 0xff), (0xf9, 0xfd, 0xff)}
 FADE = (0x91, 0x74, 0x5e)                       # shaved hair, in no ramp but its own
+NEAR_BLACK = 0x18                               # (v398) head 5's outline has a few dots a shade off black: they're the outline too
 EYE_WHITE = '#fcfcfc'
 HEAD_W, HEAD_H = 20, 20                         # a view's cell in player_heads_artist.png
 
@@ -123,7 +125,9 @@ def recolour_head(cell, drawn):
             c = col(x, y)
             if c is None or c in KEEP:
                 continue
-            if c in HAIR:
+            if max(c) < NEAR_BLACK:
+                to = '#000000'
+            elif c in HAIR:
                 to = drawn['iris'][0] if HAIR[c] < 3 and eye(x, y) else drawn['hair'][HAIR[c]]
             elif c in ARTIST:
                 mat, i = ARTIST[c]
@@ -261,7 +265,8 @@ def preview(body, atlas, parts, path, z=3):
         return out
 
     looks = [('#d4202a', '#ffffff', '#ffffff', '#6c462e', '#e0a078'), ('#f2d13a', '#1d2a5c', '#1d2a5c', '#2a2426', '#9c683e'),
-             ('#2f6bd6', '#ffffff', '#ffffff', '#dcbc70', '#e0a078')]
+             ('#2f6bd6', '#ffffff', '#ffffff', '#dcbc70', '#e0a078'), ('#1c8a4a', '#ffffff', '#1c2440', '#1e1a1c', '#6e4428'),
+             ('#8e2fd0', '#ffffff', '#ffffff', '#b8522a', '#f0c0a0')]
     blocks = [('stand', STAND_ROW, 1), ('walk', WALK_ROW, 4), ('run', RUN_ROW, 4), ('shoot', 16, 2), ('pass', 24, 2),
               ('slide', 32, 2), ('old stand', 0, 1)]
     width = sum(n for _, _, n in blocks) * CELL + (len(blocks) - 1) * 8

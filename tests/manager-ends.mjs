@@ -154,6 +154,20 @@ for(const k of ['3', '4', '4 open', '5']) { const o = r[k], n = 'level ' + k;
   if(o.round != null) ok(o.round, n + ': its rows go round the corner, all ' + rows);
   ok(Math.abs(o.goal[0] - 0.4) < 0.02 && o.goal[1] > o.goal[2] * 2.5, n + ': 40% full, they stand together behind the goal (' + o.goal[1] + ' there, ' + o.goal[2] + ' off to its side)'); }
 ok(r.two === false, 'a bleacher at level 2 has its seats, whatever it\'s told');
+// --- THE MORE LOYAL, THE MORE FLAGS (v398): on the far stand and both ends, seats or a terrace; the ones there stay as more go up; and no board or flag of the far side's where a corner's bend takes over
+r = await K(`(()=>{ const d=__d, out={g:{}}, B=n=>Array.from({length:n},(_,i)=>({name:'Board '+i,short:'B'+i,col:['#111111','#f0f0f0']})), look={main:'#7a1eb4',trim:'#f4d23c',name:'Granby',back:'hills',mow:'stripes',roof:'#3a3d49'};
+  for(const [lv,terr] of [[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1]]){ const at=[], E=()=>({lv,terr,fill:.9,corner:.9,boards:B(2),boards2:[]});
+    for(const loy of [0,20,35,50,70,100,null]){ const c=lv>3?1:0, g={lvl:lv,fill:.9,name:'x',look,cor:{NW:c,NE:c},far:B(4),far2:[],boards:B(4),ends:{W:E(),E:E()}}; if(loy!=null) g.loy=loy; PITCH.setGround(g); const e=PITCH.cfg.ends, F=[e.W,e.E].map(k=>new Set(k.on.filter(q=>q.fl!=null).map(q=>q.id))); at.push({loy,far:PITCH.cfg.flags,ends:F[0].size+F[1].size,F}); }
+    out.g[lv+(terr?' terrace':' seats')]={ at:at.map(a=>[a.loy,a.far,a.ends]), stay:at.slice(0,5).every((a,i)=>a.F.every((s,k)=>[...s].every(id=>at[i+1].F[k].has(id)))) }; }
+  const keep=d.loy; out.yours=[12,64].map(y=>{ d.loy=y; return groundOfYours(d).loy; }); d.loy=keep;
+  const t=d.tier||1, lg=d.lg[t], any=lg.ids.find(id=>id!==d.clubId); out.start=clubLoy(d,d.world.clubs[any]);   // (nobody's played: the usual)
+  d.lg[t]=JSON.parse(JSON.stringify(lg)); for(const day of d.lg[t].fx.slice(0,7)) for(const m of day) if(m[2]==null){ m[2]=lg.ids.indexOf(m[0])%4; m[3]=lg.ids.indexOf(m[1])%3; }
+  const T=mgTable(d,t), C=T.map((r,i)=>[i,clubLoy(d,d.world.clubs[r.id])]); d.lg[t]=lg; out.theirs=[C[C.length-1][1],C[0][1],C.every((v,i)=>!i||v[1]<C[i-1][1])];
+  setMatchGround(null); return out; })()`);
+for(const k in r.g) { const o = r.g[k], v = Object.fromEntries(o.at.map(a => [a[0], a]));
+  ok(v[0][1] === 0 && v[0][2] === 0 && v[20][1] + v[20][2] > 0 && [1, 2].every(i => v[20][i] <= v[35][i] && v[35][i] < v[70][i] && v[70][i] < v[100][i]) && v[100][1] >= v[35][1] * 2.5 && v[100][2] >= v[35][2] * 2.5, 'level ' + k + ': more flags the more loyal they are (loyalty, far stand, ends: ' + o.at.map(a => (a[0] ?? 'none given') + ', ' + a[1] + ', ' + a[2]).join('; ') + ')');
+  ok(o.stay && v[null][1] === v[35][1] && v[null][2] === v[35][2], 'level ' + k + ': the flags that were there stay as more go up; none given, as at 35'); }
+ok(r.yours.join() === '12,64' && r.start === 35 && r.theirs[0] === 25 && r.theirs[1] === 45 && r.theirs[2], 'your ground has your loyalty, another club\'s goes by its place in the table, the usual till it has played (' + r.theirs.slice(0, 2).map(v => v.toFixed(1)).join(' to ') + ')');
 // ...and they're people standing there: a head and a chest each, nothing held up, nothing on them (v397)
 r = await K(`(()=>{ const im=PITCH.cfg.terr.fans, c=document.createElement('canvas'); c.width=im.width; c.height=im.height; const x=c.getContext('2d'); x.drawImage(im,0,0); const D=x.getImageData(0,0,c.width,c.height).data, w=im.width/64, h=im.height; let wide=0, tall=0; for(let k=0;k<64;k++){ let a=99,b=-1,t=99; for(let i=0;i<w;i++) for(let j=0;j<h;j++) if(D[(j*c.width+k*w+i)*4+3]){ a=Math.min(a,i); b=Math.max(b,i); t=Math.min(t,j); } wide=Math.max(wide,b-a+1); tall=Math.max(tall,h-t); } return { wide, tall, w, h }; })()`);
 ok(r.wide <= 13 && r.tall <= 16, 'they stand with their arms down: none wider than ' + r.wide + ' dots or taller than ' + r.tall + ', no scarves over their heads');
