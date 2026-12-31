@@ -6617,9 +6617,9 @@
   function setMatchGround(g,venue,look){ MATCH_GROUND=g||null; MATCH_LOOK=look||null; VENUE=venue||''; try{ PITCH.setGround(MATCH_GROUND,MATCH_LOOK); }catch(e){} }
   // (v396) A CLUB'S GROUND IS ITS OWN: its shirt's two colours (main, trim), its name, and by its name, the same every time,
   // what's behind it (back), how its grass is cut (mow) and its roofs. yours: your own ground's look -- a club's never has the same
-  // view or grass, and if you're both in the same colour it takes its other one, so you always know which one you're at
+  // view, grass or roof, and if you're both in the same colour it takes its other one, so you always know which one you're at
   const LOOK_BACK=['harbour','town','hills','works','city','castle','woods'], LOOK_MOW=['stripes','checks','across','rings','wide','slant','diamonds'], LOOK_ROOF=['#3a3d49','#a9523f','#5d6f62','#6f7f92','#8a5a3c','#3f6a8c','#b4b9c4'];
-  function clubLook(c,yours){ const R=rng32(hashStr('look|'+(c.name||c.id||''))), K=c.home||['#d43434','#ffffff'], pick=(A,no)=>{ const i=Math.floor(R()*A.length); return no(A[i])?A[(i+1+Math.floor(R()*(A.length-1)))%A.length]:A[i]; }; let [main,trim]=K;
+  function clubLook(c,yours){ const R=rng32(hashStr('look|'+(c.name||c.id||''))), K=c.home||['#d43434','#ffffff'], pick=(A,no)=>{ const v=A[Math.floor(R()*A.length)], ok=no(v)?A.filter(x=>!no(x)):[v]; return ok[Math.floor(R()*ok.length)]||v; }; let [main,trim]=K;
     if(yours&&kitApart(main,yours.main)<0.5&&kitApart(trim,yours.main)>kitApart(main,yours.main)+0.15) [main,trim]=[trim,main];
     return {main, trim, name:c.name||'', back:pick(LOOK_BACK,b=>yours&&b===yours.back), mow:pick(LOOK_MOW,m=>yours&&m===yours.mow), roof:pick(LOOK_ROOF,h=>kitApart(h,main)<0.3||yours&&h===yours.roof)}; }
   function teamKit(t){ return (TEAM[t]&&TEAM[t].kit)||null; }
