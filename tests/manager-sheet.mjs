@@ -317,8 +317,8 @@ await page.click('#bpBody .shI [data-cti="wmove"][data-v="run"]'); await page.wa
   await K(`(()=>{ const d=CAREER.data, o=${keep}; d.formation=o.f; d.formDef=o.fd; d.lineup=null; ensureLineup(d); d.width=o.w; d.style=o.s; d.ti=o.ti; tacPhase=o.ph; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100); }
 
 // --- THE FITNESS WARNING'S BUTTON --------------------------------------------------------------------------------------------------
-const fw = await K(`/TO TEAM SHEET/.test(String(fitWarnShow))`);
-ok(fw, 'the fitness warning\'s way back: TO TEAM SHEET');
+const fw = await K(`/\['sel','TEAM SHEET'\]/.test(String(fitWarnShow))`);
+ok(fw, 'the fitness warning\'s way back: TEAM SHEET');
 
 process.exitCode = rep.finish();
 await browser.close();

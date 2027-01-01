@@ -50,8 +50,8 @@ r = await K(`(()=>{ const d=CAREER.data, keep=d.tm; d.tm=MOR0; const sq0=careerL
 info('the side\'s mood on the day: ' + JSON.stringify(r));
 ok(r.mid.o === 0 && r.hi.o >= 0.3 && r.hi.o <= 0.7 && r.lo.o <= -0.75 && r.lo.o >= -1.8 && r.lo.o <= -1.5 * r.hi.o && r.hi.s > r.mid.s && r.mid.s > r.lo.s && r.hi.st > r.mid.st && r.lo.st < r.mid.st,
   'the dressing room\'s mood on match day: ' + r.lo.o + ' on each man\'s rating at 1 (v170: 0.6 off a stat at 3 and under, v297 0.5, where it was a quarter, as much as a buoyant one gives; half as much again as a buoyant one gives, at least), 0 at 6.5, +' + r.b8.o + ' at 8 (buoyant), +' + r.hi.o + ' at 10 -- in a simulated game (the side ' + r.lo.s + ' / ' + r.mid.s + ' / ' + r.hi.s + ') and one you play (his composure ' + r.lo.st + ' / ' + r.mid.st + ' / ' + r.hi.st + ')');
-r = await K(`(()=>{ const d=CAREER.data; while(d.phase!=='league'||!mgNextGame(d)) mgForward(d); d.tm=8.6; const g=mgNextGame(d); d.wday='sat'; pileMatchday(d); const x=d.pile.list.find(y=>y.k==='table'); const [t,L]=pileBody(d,x); d.wday='mon'; return L.join(' | ').replace(/<[^>]+>/g,''); })()`);
-ok(/ON THE DAY\+0\.\d/.test(r) && /The dressing room: buoyant, on each man’s rating today/.test(r), 'the matchday\'s paper says it, the number first (v176): "' + (r.match(/ON THE DAY[^|]*/) || [''])[0].trim() + '", "' + (r.match(/The dressing room[^|]*/) || [''])[0].trim() + '"');
+r = await K(`(()=>{ const d=CAREER.data; d.tm=8.6; const V=ofSay(d,{k:'mor',tm0:8.0,tm1:8.6,up:[],down:[],out:[],settled:[]}); return { t:V.t, v:V.F.map(f=>f.l+' '+f.v).join(' | '), a:V.B.map(x=>x.t).join() }; })()`);
+ok(/lads are flying/.test(r.t) && /MOOD 8\.6 \(\+0\.6\)/.test(r.v) && /SQUAD/.test(r.a), 'your captain tells you how they are (v408): "' + r.t + '", ' + r.v);
 
 // --- A MAN SETTLING IN ---------------------------------------------------------------------------------------------------------------
 // (v201: the first computer club with a man of 21 or under -- a world's first club, Mancunian City with its two stars, can have none)

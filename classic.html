@@ -255,11 +255,10 @@
   .cfMsg{ color:var(--ink2); font-size:13px; line-height:1.55; margin-bottom:6px; }
   .cfBtns,.mkBtns{ display:flex; gap:8px; margin-top:14px; }
   .stCard{ max-width:560px; gap:7px; }
-  .pileCard{ max-width:540px; gap:8px; }
   /* THE PRESS ROOM (v406): the whole screen, in the men's own pixels. --d: one of their dots; every box an ink line a dot
      wide with its corners cut, lit along the top and dark along the foot, its words in the pixel font */
-  #pressModal{ padding:0; background:#0b0f1e; --d:4px; --e:min(var(--d),4px); --prS:max(env(safe-area-inset-left),env(safe-area-inset-right)); --prX:max(14px,var(--prS)); }
-  #pressModal .prCard{ position:absolute; inset:0; width:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:none; display:block; overflow:hidden; font:16px/20px 'FTC Dot','Roboto Condensed',sans-serif; color:#fff; letter-spacing:.8px; }
+  :is(#pressModal, #pileModal){ padding:0; background:#0b0f1e; --d:4px; --e:min(var(--d),4px); --prS:max(env(safe-area-inset-left),env(safe-area-inset-right)); --prX:max(14px,var(--prS)); }
+  :is(#pressModal, #pileModal) .prCard{ position:absolute; inset:0; width:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:none; display:block; overflow:hidden; font:16px/20px 'FTC Dot','Roboto Condensed',sans-serif; color:#fff; letter-spacing:.8px; }
   .prScene{ position:absolute; left:0; top:0; image-rendering:pixelated; }
   .prBox, .prBtn, .prBub, .prFx{ --in:#0b0f1e; box-shadow:0 calc(-1*var(--e)) 0 0 var(--in), 0 var(--e) 0 0 var(--in), calc(-1*var(--e)) 0 0 0 var(--in), var(--e) 0 0 0 var(--in), inset 0 var(--e) 0 0 var(--hi), inset 0 calc(-1*var(--e)) 0 0 var(--lo); background:var(--bg0); }
   .prBtn{ --bg0:#3f6fd6; --hi:#7fa8f5; --lo:#2b4fa5; margin:0; border:0; border-radius:0; padding:6px 14px 7px; font:inherit; letter-spacing:inherit; color:#fff; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; text-shadow:0 1px 0 rgb(11 15 30 / .55); }
@@ -276,48 +275,44 @@
   .prFx{ --bg0:#1a2344; --hi:#33406b; --lo:#121a33; display:flex; align-items:center; gap:10px; min-width:0; padding:0 14px; } .prFx b{ flex:0 1 auto; min-width:0; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .prFx em{ margin-left:auto; font-style:normal; color:#a3b3d8; white-space:nowrap; } .prFx .hic{ flex:none; width:22px; height:22px; } .prFc{ flex:none; width:34px; height:34px; image-rendering:pixelated; } .prFx.up em{ color:#7fe08c; } .prFx.dn em{ color:#ff8f82; } .prFx.no{ grid-column:1/-1; } .prFx.no b{ color:#a3b3d8; }
   .prAr{ flex:none; width:14px; height:12px; background:#7fe08c; clip-path:polygon(42% 0,58% 0,58% 17%,72% 17%,72% 34%,86% 34%,86% 50%,100% 50%,100% 67%,0 67%,0 50%,14% 50%,14% 34%,28% 34%,28% 17%,42% 17%); } .prFx.dn .prAr{ background:#ff6d5e; transform:scaleY(-1); }
   .prBtn.prNext{ flex:none; --bg0:#ff9c40; --hi:#ffc98d; --lo:#c9661a; color:#2a1200; text-shadow:none; height:48px; min-width:150px; padding:0 20px; display:flex; align-items:center; justify-content:center; gap:12px; } .prBtn.prNext:active{ --bg0:#e8842b; } .prGo{ width:10px; height:16px; background:#2a1200; clip-path:polygon(0 0,25% 0,25% 12.5%,50% 12.5%,50% 25%,75% 25%,75% 37.5%,100% 37.5%,100% 62.5%,75% 62.5%,75% 75%,50% 75%,50% 87.5%,25% 87.5%,25% 100%,0 100%); }
-  @media (max-height:350px){ .prAns, .prOut{ height:98px; bottom:max(11px,calc(env(safe-area-inset-bottom) + 5px)); } .prTop{ top:max(8px,env(safe-area-inset-top)); } .prBub{ padding:6px 12px 7px; max-width:66%; } #pressModal .prCard{ line-height:19px; } .prBtn{ padding:4px 11px 5px; } }
-  @media (min-height:600px){ #pressModal .prCard{ font-size:24px; line-height:30px; } .prAns, .prOut{ height:172px; bottom:26px; } .prTop{ top:24px; } .prSc b{ font-size:24px; line-height:34px; } .prSc{ height:34px; } .prSc img{ width:36px; height:39px; } .prBtn.prSkip{ height:42px; } .prBub{ padding:16px 22px 18px; } .prBtn.prNext{ height:76px; min-width:200px; } .prFc{ width:56px; height:56px; } .prFx .hic{ width:32px; height:32px; } .prPips i{ width:12px; height:12px; } }
-  .plHead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font:11px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); }
-  .plHead b{ color:var(--acc); font-weight:400; } .plUp{ color:var(--good); } .plDn{ color:var(--bad); }
-  .plX{ font:13px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); background:none; border:1px solid var(--well); border-radius:8px; padding:2px 9px; cursor:pointer; }
-  .plPaper{ background:#f3efe2; color:#2a2a33; border:1px solid #cfc7ae; padding:11px 14px 10px; margin:0 10px 10px 0; min-height:0; overflow:hidden; }
-  .plPaper.more{ box-shadow:5px 5px 0 #d9d1b6, 6px 6px 0 #b9b195; } .plPaper.many{ box-shadow:5px 5px 0 #d9d1b6, 6px 6px 0 #b9b195, 10px 10px 0 #cfc7ae, 11px 11px 0 #a9a185; }
-  .plStamp{ display:flex; justify-content:space-between; gap:8px; font:10px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1.5px; color:#a82028; border-bottom:1px dashed #cfc7ae; padding-bottom:4px; margin-bottom:7px; }
-  .plStamp i{ font-style:normal; color:#7a7262; } .plStamp .new{ color:#0e7a3c; }
-  .plTitle{ font:14px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; line-height:1.3; margin-bottom:6px; }
-  .plLine{ font-size:12px; line-height:1.45; } .plLine b{ color:#1f2340; } .plLine .up{ color:#0e7a3c; } .plLine .dn{ color:#a82028; } .plLine .dim{ color:#7a7262; }
-  .plRow{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; line-height:1.35; padding:3px 0; border-top:1px dotted #d9d1b6; }
-  /* A PAPER'S FACTS (v176, J4): its numbers first, a chip each, label over value */
-  .plFacts{ display:flex; flex-wrap:wrap; gap:4px; margin:1px 0 6px; }
-  .plF{ display:inline-flex; flex-direction:column; min-width:0; padding:2px 7px 3px; border-radius:3px; background:#e6dfc9; box-shadow:inset 0 -1px 0 #cfc7ae; }
-  .plF i{ font:7px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:1px; color:#7a7262; } .plF b{ font:12px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; white-space:nowrap; }
-  .plF b.up{ color:#0e7a3c; } .plF b.dn{ color:#a82028; }
-  .plRow button{ font:11px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; background:#fffdf6; border:1px solid #b9b195; border-radius:6px; padding:3px 8px; cursor:pointer; }
-  .plRowBtns{ display:flex; gap:6px; flex:0 0 auto; }
-  .plYrs{ display:inline-flex; align-items:center; gap:6px; margin-top:6px; font:11px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; }
-  .plYrs button{ font:12px 'Roboto Condensed','FTC Dot',sans-serif; width:26px; height:24px; color:#1f2340; background:#fffdf6; border:1px solid #b9b195; border-radius:6px; cursor:pointer; }
+  @media (max-height:350px){ .prAns, .prOut{ height:98px; bottom:max(11px,calc(env(safe-area-inset-bottom) + 5px)); } .prTop{ top:max(8px,env(safe-area-inset-top)); } .prBub{ padding:6px 12px 7px; max-width:66%; } :is(#pressModal, #pileModal) .prCard{ line-height:19px; } .prBtn{ padding:4px 11px 5px; } }
+  @media (min-height:600px){ :is(#pressModal, #pileModal) .prCard{ font-size:24px; line-height:30px; } .prAns, .prOut{ height:172px; bottom:26px; } .prTop{ top:24px; } .prSc b{ font-size:24px; line-height:34px; } .prSc{ height:34px; } .prSc img{ width:36px; height:39px; } .prBtn.prSkip{ height:42px; } .prBub{ padding:16px 22px 18px; } .prBtn.prNext{ height:76px; min-width:200px; } .prFc{ width:56px; height:56px; } .prFx .hic{ width:32px; height:32px; } .prPips i{ width:12px; height:12px; } }
+  /* YOUR OFFICE (v408): the press room's boxes, buttons and bubble in a room of your own. Along the foot two rows, the height
+     of the press's: what you need to know, a box each, its name over its figure; then the answers, the main one orange. A
+     figure that can be set has − and + on either side of it */
+  .ofFoot{ position:absolute; z-index:3; left:calc(var(--prX) + var(--e)); right:calc(var(--prX) + var(--e)); bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px)); height:106px; display:flex; flex-direction:column; justify-content:flex-end; gap:calc(6px + var(--e)); transition:transform .26s steps(7); }
+  .ofFoot.dn{ transform:translateY(150px); } .ofFoot.cool{ pointer-events:none; } .prBub.hid{ visibility:hidden; }
+  .ofF, .ofB{ flex:0 0 calc(50% - 5px); min-height:0; display:flex; gap:calc(8px + 2*var(--e)); } .ofF > *, .ofB > *{ flex:1 1 0; min-width:0; }
+  .ofF .prFx{ margin:0; border:0; border-radius:0; padding:0 12px; font:inherit; letter-spacing:inherit; color:#fff; text-align:left; gap:10px; } .ofF button.prFx{ cursor:pointer; -webkit-tap-highlight-color:transparent; } .ofF button.prFx:active{ --bg0:#121a33; } .ofF button.prFx:focus-visible, .ofHit:focus-visible{ outline:2px solid #ffd84a; outline-offset:5px; }
+  .ofF > :only-child, .ofB > :only-child{ flex:0 1 50%; margin:0 auto!important; }
+  .ofT{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; } .ofT > *{ flex:none; margin:0!important; font-style:normal; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ofT em{ color:#a3b3d8; } .ofF .up .ofT em, .ofT em.up, .ofNm.up .ofT b{ color:#7fe08c; } .ofF .dn .ofT em, .ofT em.dn, .ofNm.dn .ofT b{ color:#ff8f82; } .ofF .wn .ofT em, .ofT em.wn, .ofNm.wn .ofT b{ color:#ffd84a; } .ofF .ofNm .ofT em{ color:#a3b3d8!important; }
+  .ofF .ofNm .ofCl em{ color:#fff!important; } .ofCl em:only-child{ white-space:normal; line-height:1.15; } .ofCr{ flex:none; width:24px; height:26px; image-rendering:pixelated; } .ofCh{ justify-content:center; text-align:center; } .ofCh b{ white-space:normal!important; line-height:1.1; }
+  .ofF .ofSw{ padding:0 10px; gap:6px; } .ofSw .hic{ color:#a3b3d8; } .ofSw .ofT:last-child{ text-align:right; } .ofF .ofSw.on{ --bg0:#1f5638; --hi:#3c8a5c; --lo:#133c26; } .ofSw.on .hic{ color:#fff; }
+  .ofF .ofStp, .ofSt{ display:flex; align-items:stretch; gap:calc(2*var(--e)); } .ofF .ofStp{ padding:0; gap:0; } .ofStp > b{ flex:1; align-self:center; text-align:center; white-space:nowrap; } .ofB > .ofSt{ flex:1.75 1 0; } .ofSt > .prBtn:not(.ofPm){ flex:1; min-width:0; } .ofF > .ofStp{ flex:0 0 auto; min-width:170px; }
+  .prBtn.ofPm{ flex:none; width:42px; padding:0; position:relative; display:block; } .ofPm i::before, .ofPm .pl::after{ content:''; position:absolute; left:50%; top:50%; width:12px; height:4px; margin:-2px 0 0 -6px; background:#fff; } .ofPm .pl::after{ width:4px; height:12px; margin:-6px 0 0 -2px; } .ofB .ofSt:has(.ofP) .ofPm{ --bg0:#c9661a; --hi:#ff9c40; --lo:#8f450c; }
+  .ofB .prBtn:not(.ofPm){ display:flex; align-items:center; justify-content:center; gap:10px; padding:0 10px; text-align:center; white-space:nowrap; } .ofB .prBtn b{ font-weight:400; } .ofB .prBtn.sm{ flex-direction:column; gap:0; } .ofB .prBtn.sm > *{ line-height:1.1; } .ofB .prBtn.sm:not(:has(b)){ white-space:normal; line-height:1.1; }
+  .ofB .ofP{ --bg0:#ff9c40; --hi:#ffc98d; --lo:#c9661a; color:#2a1200; text-shadow:none; } .ofB .ofP:active{ --bg0:#e8842b; } .ofB .ofL{ --bg0:#2a3763; --hi:#4a5a8e; --lo:#1b2547; flex:0 1 auto; min-width:92px; }
+  @media (hover:hover){ .ofB .ofP:hover{ --bg0:#ffab5c; } .ofB .ofL:hover{ --bg0:#35457a; } }
+  .ofHit{ position:absolute; z-index:1; margin:0; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; } .ofHit:disabled{ pointer-events:none; }
+  .ofN{ padding:0 12px; height:28px; display:flex; align-items:center; } .prTop .prSkip{ position:relative; }
+  .ofPop{ position:absolute; z-index:4; transform:translateX(-50%); font-size:24px; line-height:1; padding:8px 12px; color:#7fe08c; background:#1a2344; box-shadow:0 0 0 var(--e) #0b0f1e; white-space:nowrap; pointer-events:none; animation:ofPop 1.4s steps(28) both; } .ofPop.dn{ color:#ff8f82; }
+  @keyframes ofPop{ 0%{ transform:translate(-50%,14px); opacity:0; } 12%{ transform:translate(-50%,0); opacity:1; } 75%{ transform:translate(-50%,-6px); opacity:1; } 100%{ transform:translate(-50%,-14px); opacity:0; } }
+  :is(#pressModal, #pileModal) .ofNote{ font-family:'FTC Dot','Roboto Condensed',sans-serif; letter-spacing:.8px; }
+  .ofNote{ position:absolute; z-index:5; left:50%; top:max(11px,calc(env(safe-area-inset-top) + 5px)); transform:translateX(-50%); width:max-content; max-width:calc(100% - 250px); padding:5px 14px 6px; font-size:16px; line-height:22px; text-align:center; pointer-events:none; }
+  @media (prefers-reduced-motion:reduce){ .ofFoot{ transition:none; } .ofPop{ animation-timing-function:step-end; } }
+  @media (max-width:700px){ .ofF .prFx{ padding:0 8px; gap:7px; } .ofF .ofStp{ padding:0; gap:0; } .ofF > .ofStp{ min-width:128px; } .prBtn.ofPm{ width:36px; } .ofB .prBtn:not(.ofPm){ padding:0 6px; } .ofB .ofL{ min-width:64px; } .ofF .prFc{ width:28px; height:28px; } .ofF, .ofB{ gap:calc(4px + 2*var(--e)); } }
+  @media (max-height:350px){ .ofFoot{ height:98px; bottom:max(11px,calc(env(safe-area-inset-bottom) + 5px)); } }
+  @media (min-height:600px){ .ofFoot{ height:172px; bottom:26px; } .ofFoot.dn{ transform:translateY(230px); } .ofN{ height:42px; padding:0 16px; } .prBtn.ofPm{ width:60px; } .ofPm i::before{ width:18px; height:6px; margin:-3px 0 0 -9px; } .ofPm .pl::after{ width:6px; height:18px; margin:-9px 0 0 -3px; } .ofCr{ width:36px; height:39px; } .ofF > .ofStp{ min-width:250px; } .ofB .ofL{ min-width:140px; } .ofNote{ top:24px; font-size:24px; line-height:30px; } .ofPop{ font-size:32px; } }
+  /* ...and before you go on with people still at the door, or kick off with tired men: them, standing there */
+  #paperWarn{ background:rgb(9 13 26 / .8); --e:4px; }
+  #paperWarn .pwCard{ width:auto; max-width:min(720px,calc(100vw - 48px)); min-width:min(420px,calc(100vw - 48px)); margin:auto; padding:16px 18px 18px; display:flex; flex-direction:column; gap:14px; overflow:visible; border:0; border-radius:0; background:#1a2344; box-shadow:0 -4px 0 #0b0f1e,0 4px 0 #0b0f1e,-4px 0 0 #0b0f1e,4px 0 0 #0b0f1e,inset 0 4px 0 #33406b,inset 0 -4px 0 #121a33; font:16px/20px 'FTC Dot','Roboto Condensed',sans-serif; letter-spacing:.8px; color:#fff; }
+  .pwT{ text-align:center; } .pwB{ display:flex; gap:16px; } .pwB .prBtn{ flex:1; height:46px; padding:0 12px; display:flex; align-items:center; justify-content:center; gap:12px; text-align:center; white-space:nowrap; } .pwB .ofP{ --bg0:#ff9c40; --hi:#ffc98d; --lo:#c9661a; color:#2a1200; text-shadow:none; } .pwB .ofP:active{ --bg0:#e8842b; }
+  .pwRow{ display:flex; justify-content:center; align-items:flex-start; gap:10px; padding:12px 10px 10px; background:linear-gradient(#34426e 0 44px,#503a2b 44px 70px,#1f1a1c 70px 74px,#936c49 74px); background-size:100% 116px; background-repeat:no-repeat; box-shadow:0 0 0 4px #0b0f1e; }
+  .pwM{ position:relative; flex:0 1 96px; min-width:0; display:flex; flex-direction:column; align-items:center; margin:0; padding:0; border:0; background:none; font:inherit; letter-spacing:inherit; color:#fff; } button.pwM{ cursor:pointer; } .pwM img{ width:66px; height:93px; image-rendering:pixelated; } .pwM .chMk, .pwM > svg{ position:absolute; z-index:1; top:-6px; left:50%; margin-left:-9px; width:18px; height:18px; right:auto; }
+  .pwN{ flex:0 0 auto; align-self:center; font-size:32px; line-height:1; } .pwM > b, .pwM > em, .pwM > span{ max-width:100%; font-weight:400; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pwRow:has(.fw){ padding-bottom:0; background-color:#1a2344; gap:18px; } .pwM.fw{ flex:0 1 172px; } .pwM.fw img{ margin-bottom:12px; } .pwM .dn{ color:#ff8f82; } .pwM .wn{ color:#ffd84a; } .pwM.fw > span{ display:flex; align-items:center; gap:6px; color:#7fe08c; } .pwM.fw > span.no{ color:#a3b3d8; } .pwM .hic{ flex:none; width:16px; height:16px; }
+  @media (min-height:600px){ #paperWarn .pwCard{ font-size:16px; } }
   .mgPop b{ color:var(--acc); font-weight:400; }
-  .plMor{ display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:0 12px; margin:3px 0 5px; }
-  .plMor span{ display:grid; grid-template-columns:minmax(0,1fr) auto 32px; gap:5px; align-items:baseline; font-size:11px; line-height:1.5; border-top:1px dotted #d9d1b6; }
-  .plMor i{ font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .plMor span.out i{ color:#a82028; }
-  .plMor b{ font:11px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; } .plMor b.up,.plMor em.up{ color:#0e7a3c; } .plMor b.dn,.plMor em.dn{ color:#a82028; }
-  .plMor em{ font-style:normal; font-size:10px; text-align:right; color:#7a7262; }
-  .plTbl{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; margin:3px 0 5px; }
-  .plTr{ display:grid; grid-template-columns:16px 10px minmax(0,1fr) 30px 24px; gap:3px; align-items:baseline; font:11px 'Roboto Condensed','FTC Dot',sans-serif; line-height:1.55; color:#2a2a33; border-top:1px dotted #d9d1b6; border-left:3px solid transparent; padding-left:3px; }
-  .plTr span:nth-child(4){ text-align:right; color:#7a7262; } .plTr b{ text-align:right; color:#1f2340; font-weight:400; }
-  .plTr.zu{ border-left-color:#0e7a3c; } .plTr.zp{ border-left-color:#c9a227; } .plTr.zd{ border-left-color:#a82028; }
-  .plTr.you{ background:#e2d9b8; color:#1f2340; } .plTr.opp span:nth-child(3){ color:#a82028; }
-  .plTr .mv{ font-size:8px; } .plTr .mv.up{ color:#0e7a3c; } .plTr .mv.dn{ color:#a82028; }
-  .plBtns{ display:flex; flex-wrap:wrap; gap:8px; } .plBtns .pauseBtn{ flex:1; min-width:110px; font-size:14px; padding:11px 6px; }
-  /* (v241) THE PAPERS LEFT UNREAD: what's still on the desk, a row each, the ones that need an answer marked */
-  .pwRows{ display:flex; flex-direction:column; margin:2px 0 4px; }
-  .pwRow{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:4px 0; border-top:1px dotted #d9d1b6; font-size:12px; line-height:1.35; }
-  .pwRow i{ font:10px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:1.5px; color:#a82028; white-space:nowrap; }
-  .pwRow b{ font-weight:400; color:#1f2340; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  .pwRow.more b{ color:#7a7262; }
-  .pwRow em{ font:10px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:1px; color:#7a7262; white-space:nowrap; } .pwRow em.dec{ color:#a82028; }
-  .plBtns .pauseBtn.late{ flex:0 0 auto; min-width:0; padding:11px 12px; color:var(--dim); }
   .stTitle{ font:15px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--acc); }
   .stMsg{ font-size:12px; line-height:1.4; color:var(--ink); }
   .stMsg b{ color:var(--acc); }
@@ -866,11 +861,9 @@
   :root[data-text="large"] :is(#bpBody,.bpX), :root[data-text="large"] #bpFoot{ zoom:1.15; }   /* (v158: TEXT SIZE, LARGE -- a building's screens a size up, and their buttons with them; the pages fit what's left) */
   .ptk.armed{ outline:2px dashed var(--acc); outline-offset:3px; }   /* (v158: A TAP TO SWAP) */
   .tSwap{ display:block; margin:6px 0 0 auto; padding:3px 8px; } .mgCardOvr + .tSwap{ margin-top:4px; }
-  /* (v158) BIGGER PLACES TO TAP: a ✕ (the papers') takes a tap from round it too, as
+  /* (v158) BIGGER PLACES TO TAP: a ✕ takes a tap from round it too, as
      they look -- only outside a box that pages: there a wider place runs past its foot -- and a bid's quick figures
      are a size up */
-  .plX{ position:relative; }
-  .plX::after{ content:''; position:absolute; inset:-9px; }
   .mgQuick .mgMini{ padding:5px 8px; }
   .cpStats{ flex:1 4 auto; min-width:0; display:flex; overflow:hidden; }
   .cpStats .chPanel{ flex:1 1 auto; }
@@ -2445,68 +2438,6 @@
     .amFund{ padding:11px 12px 10px; } .amCard{ padding:8px 9px 0; } .amBank{ padding:0 12px 0 10px; gap:10px; } .amCoin{ width:38px; height:38px; } .amCoin .hic{ width:26px; height:26px; } .amTag{ width:112px; } .amTag b{ font-size:21px; height:22px; } }
   @media (max-height:370px){ #moneyModal{ --mnTop:calc(max(4px, env(safe-area-inset-top)) + 32px); } #moneyModal .mnCard{ gap:6px; } .amHead{ height:24px; } .amHead .mnTitle{ font-size:18px; line-height:24px; } .amRes{ height:20px; } .amRow{ height:21px; } .amGate{ height:47px; } }
   @media (max-height:350px){ .amGr{ padding:8px; } .amWho{ padding-top:7px; gap:5px; } .amRow{ height:20px; } .amRows{ gap:2px; } .amGate{ height:42px; } .amGate b{ font-size:22px; } .amSad b{ font-size:15px; } .amFund{ padding-top:9px; } .amCard{ height:74px; padding-top:5px; } .amBank{ height:92px; } #moneyModal .amFoot .tplBtn{ height:32px; min-height:32px; } .amAfter{ height:32px; } }
-  /* (v248) THE PAPERS AS THEIR TEMPLATE, over the hub darkened: the cutting on top from the third column (4 in) nine
-     columns wide less 12, 60 down to 54 over the foot, tilted 0.6 degrees, its foot torn, pinned at the middle of its top;
-     the next three under it, each 20 further right and 16 higher, only their stamps showing; the sticky note 96 x 80 at the
-     left, 124 under the header's top, tilted 5 degrees, in marker; the slips 34 high along the cutting's foot, right to its
-     right edge, 12 apart, each taped, the main one last, red, with a red line along its foot. The cutting's words: its
-     paper's name in red over a dashed line, the headline at 17, the facts in chips, the lines at 13, the moods three across */
-  #pileModal, #paperWarn{ background:rgb(9 13 26 / .8); --plX:calc(var(--tplL) + var(--tplC) * 2 + 20px); --plW:calc(var(--tplC) * 9 + 52px);
-    --plT:calc(var(--tplT) + 52px); --plB:calc(var(--tplB) + 54px); }
-  #pileModal .pileCard, #paperWarn .pileCard{ position:absolute; inset:0; width:auto; max-width:none; max-height:none; margin:0; padding:0; background:none; box-shadow:none; border:0; border-radius:0; overflow:visible; display:block; }
-  .plUnder{ position:absolute; height:200px; box-sizing:border-box; padding:4px 12px; background:#f3efe2; box-shadow:0 2px 0 #b9b195, 0 6px 14px rgb(0 0 0 / .45); pointer-events:none; }
-  .plUnder span{ display:block; font:700 10px/16px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.15em; color:#a82028; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .plUnder.u1{ left:calc(var(--plX) + 20px); top:calc(var(--plT) - 18px); width:calc(var(--plW) - 20px); transform:rotate(-.4deg); }
-  .plUnder.u2{ left:calc(var(--plX) + 40px); top:calc(var(--plT) - 34px); width:calc(var(--plW) - 20px); transform:rotate(.3deg); }
-  .plUnder.u3{ left:calc(var(--plX) + 60px); top:calc(var(--plT) - 50px); width:calc(var(--plW) - 20px); transform:rotate(-.3deg); }
-  .plSheet{ position:absolute; left:var(--plX); width:var(--plW); top:var(--plT); bottom:var(--plB); transform:rotate(-.6deg); filter:drop-shadow(0 2px 0 #b9b195) drop-shadow(0 6px 7px rgb(0 0 0 / .45)); }
-  #pileModal .plPaper, #paperWarn .plPaper{ position:absolute; inset:0; margin:0; border:0; padding:10px 16px 14px; box-sizing:border-box; overflow:hidden; background:#f3efe2; color:#2a2a33; box-shadow:none;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),97% 100%,94% calc(100% - 5.5px),91% 100%,88% calc(100% - 5.5px),85% 100%,82% calc(100% - 5.5px),79% 100%,76% calc(100% - 5.5px),73% 100%,70% calc(100% - 5.5px),67% 100%,64% calc(100% - 5.5px),61% 100%,58% calc(100% - 5.5px),55% 100%,52% calc(100% - 5.5px),49% 100%,46% calc(100% - 5.5px),43% 100%,40% calc(100% - 5.5px),37% 100%,34% calc(100% - 5.5px),31% 100%,28% calc(100% - 5.5px),25% 100%,22% calc(100% - 5.5px),19% 100%,16% calc(100% - 5.5px),13% 100%,10% calc(100% - 5.5px),7% 100%,4% calc(100% - 5.5px),1% 100%,0 calc(100% - 4px)); }
-  .plPin{ position:absolute; left:calc(var(--plX) + var(--plW) / 2 - 8px); top:calc(var(--plT) - 6px); width:16px; height:16px; border-radius:50%; pointer-events:none;
-    background:radial-gradient(circle at 35% 35%, #ffd27a, #c97a10 60%, #7a4300); box-shadow:0 2px 3px rgb(0 0 0 / .5); }
-  #pileModal .plStamp, #paperWarn .plStamp{ align-items:center; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.15em; padding-bottom:5px; margin-bottom:8px; }
-  #pileModal .plStamp i, #paperWarn .plStamp i{ letter-spacing:.1em; }
-  #pileModal .plTitle, #paperWarn .plTitle{ font:700 17px/1.25 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; margin-bottom:7px; }
-  #pileModal .plFacts{ margin:0 0 7px; }
-  #pileModal .plF{ padding:2px 8px 3px; } #pileModal .plF i{ font:700 10px/1.3 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.08em; } #pileModal .plF b{ font:700 13px/1.2 'Roboto Condensed','FTC Dot',sans-serif; }
-  #pileModal .plLine, #paperWarn .plLine{ font-size:13px; line-height:1.45; } #pileModal .plLine .dim, #paperWarn .plLine .dim{ font-size:12px; }
-  #pileModal .plMor{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 14px; margin:0 0 5px; }
-  #pileModal .plMor span{ grid-template-columns:minmax(0,1fr) 30px 34px; gap:4px; font-size:12px; line-height:1.5; border-top-color:#d1c8ab; }
-  #pileModal .plMor b{ font:700 12px/1.5 'Roboto Condensed','FTC Dot',sans-serif; text-align:right; } #pileModal .plMor em{ font-size:11px; }
-  #pileModal .plFit{ grid-auto-flow:column; grid-template-rows:repeat(3,auto); } #pileModal .plFit span.in i{ color:#0e7a3c; font-weight:700; } #pileModal .plFit em{ font:700 9px/1.5 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.06em; }   /* (v308: THE FITNESS REPORT -- a man brought in; WORN) */
-  #paperWarn .pwRow{ grid-template-columns:132px minmax(0,1fr) auto; gap:8px; padding:5px 0; border-top-color:#d1c8ab; font-size:13px; }
-  #paperWarn .pwRow i{ min-width:0; overflow:hidden; text-overflow:ellipsis; font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.14em; } #paperWarn .pwRow b{ font-weight:700; }
-  #paperWarn .pwRow em{ font:700 10px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.1em; }
-  #paperWarn .pwRow.fw{ grid-template-columns:78px minmax(0,1fr) auto; } #paperWarn .pwRow.fw i{ color:#1f2340; } #paperWarn .pwRow.fw i .dn{ color:#a82028; } #paperWarn .pwRow.fw i .wn{ color:#9a5a00; }   /* (v310: BEFORE KICK-OFF -- a man, his fitness: red when tired) */
-  #paperWarn .pwRow.fw em.up{ color:#0e7a3c; } #paperWarn .pwRow.fw .dim{ color:#7a7262; font-weight:400; }
-  /* a cutting with more on it than fits: set closer, and closer again */
-  #pileModal .plPaper.dense .plTitle, #paperWarn .plPaper.dense .plTitle{ font-size:15px; margin-bottom:5px; }
-  #pileModal .plPaper.dense .plLine{ font-size:12px; line-height:1.35; } #pileModal .plPaper.dense .plMor span{ font-size:11px; line-height:1.35; } #pileModal .plPaper.dense .plMor b{ font-size:11px; line-height:1.35; }
-  #pileModal .plPaper.dense .plFacts{ margin-bottom:5px; } #pileModal .plPaper.dense .plRow{ padding:2px 0; } #pileModal .plPaper.dense .plStamp{ margin-bottom:6px; }
-  #pileModal .plPaper.denser .plTitle{ font-size:14px; margin-bottom:4px; } #pileModal .plPaper.denser .plLine{ font-size:11px; line-height:1.3; }
-  #pileModal .plPaper.denser .plMor span, #pileModal .plPaper.denser .plMor b{ font-size:10.5px; line-height:1.3; } #pileModal .plPaper.denser .plF b{ font-size:12px; } #pileModal .plPaper.denser .plF i{ font-size:9px; }
-  #pileModal .plPaper.denser .plTr{ line-height:1.22; } #pileModal .plPaper.denser .plTbl{ margin:2px 0 3px; } #pileModal .plPaper.denser .plFacts{ margin-bottom:4px; } #pileModal .plPaper.denser .plStamp{ margin-bottom:5px; }
-  #pileModal .plPaper.scroll, #paperWarn .plPaper.scroll{ overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; } #pileModal .plPaper.scroll::-webkit-scrollbar{ display:none; }   /* (and if even that won't fit: it scrolls) */ #pileModal .plPaper.denser .plRow{ font-size:11px; padding:1px 0; } #pileModal .plPaper.denser .plYrs{ margin-top:3px; }
-  /* the slips */
-  .plSlips{ position:absolute; left:var(--tplL); width:calc(var(--plX) + var(--plW) - var(--tplL)); bottom:calc(var(--tplB) + 8px); height:34px; display:flex; justify-content:flex-end; align-items:stretch; gap:12px; }
-  .plSlips .plBtns{ display:flex; flex-direction:row-reverse; flex-wrap:nowrap; gap:12px; }
-  #pileModal .plSlip, #paperWarn .plSlip{ --r:-.8deg; position:relative; z-index:0; flex:0 0 auto; min-width:84px; height:34px; min-height:34px; margin:0; padding:0 20px; border:0; border-radius:0;
-    display:flex; align-items:center; justify-content:center; gap:6px; background:none; box-shadow:none; text-shadow:none; color:#1f2340;
-    font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap;
-    transform:rotate(var(--r)); filter:drop-shadow(0 3px 3px rgb(0 0 0 / .45)); }
-  #pileModal .plSlip::before, #paperWarn .plSlip::before{ content:''; position:absolute; inset:0; z-index:-1; background:#f3efe2;
-    clip-path:polygon(0 0,100% 0,98% 18%,100% 36%,98% 54%,100% 72%,98% 90%,100% 100%,0 100%,2% 82%,0 64%,2% 46%,0 28%,2% 10%); }
-  #pileModal .plSlip::after, #paperWarn .plSlip::after{ content:''; position:absolute; left:50%; top:-5px; width:32px; height:10px; margin-left:-16px; background:rgb(236 228 196 / .62);
-    box-shadow:0 0 0 1px rgb(185 177 149 / .35); transform:rotate(calc(var(--r) * -3)); pointer-events:none; }
-  #pileModal .plSlip.main, #paperWarn .plSlip.main{ min-width:116px; color:#a82028; font-size:14px; letter-spacing:.14em; }
-  #pileModal .plSlip.main::before, #paperWarn .plSlip.main::before{ box-shadow:inset 0 -3px 0 #a82028; }
-  #pileModal .plSlip .hic, #paperWarn .plSlip .hic{ width:13px; height:13px; }
-  #pileModal .plBtns .plSlip:nth-child(2), #paperWarn .plBtns .plSlip:nth-child(2){ --r:.6deg; } #pileModal .plBtns .plSlip:nth-child(3){ --r:-1.2deg; } #pileModal .plBtns .plSlip:nth-child(4){ --r:.5deg; }
-  #pileModal .plSlip.plClose{ --r:.8deg; }
-  #pileModal .plSlip:hover, #paperWarn .plSlip:hover{ filter:drop-shadow(0 3px 3px rgb(0 0 0 / .45)) brightness(1.04); border:0; background:none; }
-  #pileModal .plSlip:active, #paperWarn .plSlip:active{ filter:drop-shadow(0 1px 2px rgb(0 0 0 / .45)); box-shadow:none; transform:rotate(var(--r)) translateY(2px); background:none; color:#1f2340; }
-  #pileModal .plSlip.main:active, #paperWarn .plSlip.main:active{ color:#a82028; }
-  @media (max-width:720px){ .plSlips, .plSlips .plBtns{ gap:8px; } #pileModal .plSlip, #paperWarn .plSlip{ padding:0 12px; min-width:72px; } #pileModal .plSlip.main, #paperWarn .plSlip.main{ min-width:96px; } }
   /* (v249) THE STORY CARDS AS THEIR TEMPLATES: a box from the third column to the tenth, 76 down and 224 high -- the face
      96 square in a well 16 in, the title at 16 and what's said 128 in, the button four columns wide 16 in from the foot and
      the right. The wonderkid's from the second column to the eleventh, under the header to the foot: his face 80, his
@@ -3453,14 +3384,6 @@
   :is(#bpBody,.bpX) .mkNone .tplPanel{ height:48px; min-width:60%; font-size:12px; }
   :is(#bpBody,.bpX) .mkNone span{ font:400 11px/14px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--dim); }
   :is(#bpBody,.bpX) .mkBox .mgOffer, :is(#bpBody,.bpX) .mkBox .mgBidRow{ flex:none; margin:0; border-radius:var(--rS); background:var(--win); box-shadow:none; }
-  /* (v309) PUT DOWN: the transfer papers you've put down with LATER, a slip of newsprint each -- its stamp and headline -- with READ IT */
-  :is(#bpBody,.bpX) .mkBox .mgOffer.mkDown{ display:flex; align-items:center; gap:12px; padding:8px 8px 8px 12px; background:#f3efe2; color:#2a2a33; }
-  :is(#bpBody,.bpX) .mkDown .mkDownTx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
-  :is(#bpBody,.bpX) .mkDown .mkDownTx i{ font:700 9px/12px 'Roboto Condensed','FTC Dot',sans-serif; font-style:normal; letter-spacing:.12em; color:#a82028; }
-  :is(#bpBody,.bpX) .mkDown .mkDownTx b{ font:700 13px/16px 'Roboto Condensed','FTC Dot',sans-serif; color:#1f2340; }
-  :is(#bpBody,.bpX) .mkDown .mkDownTx b *{ color:inherit; }
-  :is(#bpBody,.bpX) .mkDown .mgBtns{ flex:none; margin:0; }
-  :is(#bpBody,.bpX) .mkDown .mgBtn{ min-width:96px; }
   .bpTab[data-n]::after{ content:attr(data-n); display:inline-block; min-width:14px; margin-left:6px; padding:0 3px; border-radius:3px; background:var(--warn); color:#1b1206; font:700 10px/14px 'Roboto Condensed','FTC Dot',sans-serif; text-align:center; }
   /* (v256) TRAINING'S SELECTION as its template: three boxes, five, four and three columns -- the nine; the bench over the
      men not taken, three to a page; the quick subs with how they work. Every bar 28 high (26 on a short phone), 2 apart */
@@ -4063,7 +3986,7 @@
   :is(#bpBody,.bpX) .m7Rs{ flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:46px; gap:6px; padding:1px; } :is(#bpBody,.bpX) .m7Ro{ min-width:0; min-height:0; padding:0 10px; border:0; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; align-items:center; gap:2px 6px; border-radius:var(--r); background:var(--row); box-shadow:0 2px 0 0 var(--well); color:var(--ink); font-family:'Roboto Condensed','FTC Dot',sans-serif; text-align:left; cursor:pointer; } :is(#bpBody,.bpX) .m7Ro b{ font-size:15px; } :is(#bpBody,.bpX) .m7Ro i{ grid-row:2; grid-column:1/-1; font-style:normal; font-size:12px; color:var(--dim); white-space:nowrap; } :is(#bpBody,.bpX) .m7Ro em{ grid-row:1; grid-column:2; font-style:normal; font-size:12px; font-weight:700; } :is(#bpBody,.bpX) .m7Ro em.good{ color:var(--good); } :is(#bpBody,.bpX) .m7Ro em.bad{ color:#ff8d80; } :is(#bpBody,.bpX) .m7Ro.on{ background:var(--acc); cursor:default; } :is(#bpBody,.bpX) .m7Ro.on b, :is(#bpBody,.bpX) .m7Ro.on i{ color:var(--accInk); } :is(#bpBody,.bpX) .m7Ro:disabled:not(.on){ opacity:.5; }
   :is(#bpBody,.bpX) .m7Cs{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } :is(#bpBody,.bpX) .m7Cs > span{ flex:none; height:32px; padding:0 11px; border-radius:var(--r); background:var(--well); font:700 13px/32px 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   :is(#bpBody,.bpX) .laCard .m7Tk, :is(#bpBody,.bpX) .laCard .m7Tk b{ color:var(--accInk); } :is(#bpBody,.bpX) .m7Tk{ height:38px; min-height:38px; display:flex; align-items:center; justify-content:center; gap:9px; } :is(#bpBody,.bpX) .m7Tk > span{ display:flex; gap:4px; } :is(#bpBody,.bpX) .m7Tk .hic, :is(#bpBody,.bpX) .m7Tk .hic svg{ width:15px; height:15px; } :is(#bpBody,.bpX) .m7Tk .hic{ opacity:.3; } :is(#bpBody,.bpX) .m7Tk .hic.on{ opacity:1; } :is(#bpBody,.bpX) .m7Tk em{ font-style:normal; font-size:12px; }
-  .bBadge{ gap:4px; } .bBadge:not(:empty){ display:flex; } .bBadge svg.tk{ width:22px; }
+  .bBadge{ gap:4px; } .bBadge:not(:empty){ display:flex; flex-direction:column-reverse; align-items:flex-end; } .bBadge svg.tk{ width:22px; }   /* (v408: one under the other: beside each other they ran over SQUAD) */
   .momWho{ position:absolute; left:7px; top:7px; right:7px; display:flex; flex-wrap:wrap; gap:5px; } .momWho > button{ height:24px; padding:0 8px; border:0; display:inline-flex; align-items:center; gap:4px; border-radius:5px; background:var(--win); box-shadow:0 0 0 2px var(--ol); color:var(--ink); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; cursor:pointer; } .momWho .hic, .momWho .hic svg{ width:10px; height:10px; } .momWho .hic{ color:var(--acc); }
   #cardPop{ background:rgba(11,15,30,.82); z-index:160; } .cpBox{ width:min(820px,calc(100vw - 24px)); height:min(360px,calc(100vh - 20px)); display:flex; flex-direction:column; } .cpBox > .mgPanes{ flex:1; min-height:0; } .cpBox.sm{ width:300px; } .cpBox.sm > .laR{ flex:1; min-height:0; padding:12px; display:flex; flex-direction:column; border-radius:10px; background:var(--win); box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--rim), inset 0 0 0 4px #7f93c4; } .cpBox.sm .laCard{ flex:1; min-height:0; display:flex; flex-direction:column; gap:7px; }
   #capModal{ background:rgba(11,15,30,.78); } .capCard{ width:min(640px,calc(100vw - 24px)); max-width:640px; height:min(360px,calc(100vh - 16px)); padding:10px 12px; gap:8px; box-sizing:border-box; display:flex; flex-direction:column; background:var(--win); border-radius:10px; box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--rim), inset 0 0 0 4px #7f93c4; font-family:'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); text-align:left; } .capCard :is(i, em, u, s){ font-style:normal; text-decoration:none; }
@@ -4256,7 +4179,7 @@
     <div class="chGame">
       <button class="chNextB" id="chNextB" data-hub="game"></button>
       <div class="cpDay" id="cpDay" aria-hidden="true"><canvas id="cpDayCv"></canvas><div class="cpDayT" id="cpDayT"></div></div>
-      <div class="chFoot"><button class="chMenuBtn cpPapers" data-hub="papers" aria-label="the papers"><i class="hic" data-ic="news"></i><span class="cpMark" id="cpPapersN"></span></button><div class="chBottom" id="chBottom"></div></div>
+      <div class="chFoot"><button class="chMenuBtn cpPapers" data-hub="papers" aria-label="your office"><i class="hic" data-ic="office"></i><span class="cpMark" id="cpPapersN"></span></button><div class="chBottom" id="chBottom"></div></div>
     </div>
     <nav class="cpBldgs" id="chCampus" aria-label="The club's pages">
       <button class="bldg" data-bldg="squad"><span class="bn">SQUAD</span><i class="hic" data-ic="squad"></i><span class="bBadge"></span></button>
@@ -4427,8 +4350,8 @@
 <div id="ioModal" class="pauseOv"><div class="pauseCard ioCard"></div></div>
 <div id="mgrMaker" class="pauseOv tplPageOv"><div class="pauseCard mkCard"></div></div>
 <div id="storyModal" class="pauseOv"><div class="pauseCard stCard"></div></div>
-<div id="pileModal" class="pauseOv"><div class="pauseCard pileCard"></div></div>
-<div id="paperWarn" class="pauseOv"><div class="pauseCard pileCard pwCard"></div></div>
+<div id="pileModal" class="pauseOv"><div class="pauseCard prCard ofCard"></div></div>
+<div id="paperWarn" class="pauseOv"><div class="pauseCard pwCard"></div></div>
 <div id="xplTip" role="tooltip"></div>
 <div id="pressModal" class="pauseOv"><div class="pauseCard prCard"></div></div>
 <div id="trainModal" class="pauseOv"><div class="pauseCard momCard" role="dialog" aria-label="At training"></div></div>
@@ -20960,14 +20883,20 @@
       return c; }
     // (v406) a man who isn't in a kit, standing, the eight ways across (E, then clockwise): a reporter, the manager. kit: his
     // jacket, its trim, his trousers, which come down to his shoes: the skin of his legs takes their colour, and the shoes are black
-    function stand(who,kit){ if(!cfg.ready||!cfg.body) return null; const L=Object.assign({},lookOf(who),{boots:'black'}), src=composeLook(L.style,L.ovs), c=document.createElement('canvas'), x=c.getContext('2d'); c.width=CELL*8; c.height=CELL;
-      const b=bake(Object.assign({},kitSwaps(kit),lookSwaps(L)),0,ANIM.idle.row*CELL,CELL,8*CELL,src,PARTS.drawn); for(let i=0;i<8;i++) x.drawImage(b,0,i*CELL,CELL,CELL,i*CELL,0,CELL,CELL);
+    function stand(who,kit){ if(!cfg.ready||!cfg.body) return null; const L=Object.assign({},lookOf(who),kit.pl?null:{boots:'black'}), src=composeLook(L.style,L.ovs), c=document.createElement('canvas'), x=c.getContext('2d'); c.width=CELL*8; c.height=CELL;
+      const b=bake(Object.assign({},kitSwaps(kit),lookSwaps(L)),0,ANIM.idle.row*CELL,CELL,8*CELL,src,PARTS.drawn); for(let i=0;i<8;i++) x.drawImage(b,0,i*CELL,CELL,CELL,i*CELL,0,CELL,CELL); if(kit.pl) return c;   // (v408: pl, a player in his kit)
       const sk=lookSwaps(L).skin.map(v=>v.join()), t=/^#(..)(..)(..)/.exec(kit[2]).slice(1).map(v=>parseInt(v,16)), y0=24, im=x.getImageData(0,y0,c.width,CELL-y0), D=im.data;
       for(let k=0;k<D.length;k+=4){ const u=(k/4)%CELL; if(u>9&&u<22&&D[k+3]&&sk.includes(D[k]+','+D[k+1]+','+D[k+2])){ const f=sk.indexOf(D[k]+','+D[k+1]+','+D[k+2])?1:.75; for(let j=0;j<3;j++) D[k+j]=t[j]*f|0; } }
       x.putImageData(im,0,y0); return c; }
+    // (v408) ...and walking: four frames across, the eight ways down
+    function stride(who,kit){ if(!cfg.ready||!cfg.body) return null; const L=Object.assign({},lookOf(who),kit.pl?null:{boots:'black'}), src=composeLook(L.style,L.ovs), c=document.createElement('canvas'), x=c.getContext('2d'); c.width=CELL*4; c.height=CELL*8;
+      x.drawImage(bake(Object.assign({},kitSwaps(kit),lookSwaps(L)),0,ANIM.walk.row*CELL,4*CELL,8*CELL,src,PARTS.drawn),0,0); if(kit.pl) return c;
+      const sk=lookSwaps(L).skin.map(v=>v.join()), t=/^#(..)(..)(..)/.exec(kit[2]).slice(1).map(v=>parseInt(v,16)), im=x.getImageData(0,0,c.width,c.height), D=im.data;
+      for(let k=0;k<D.length;k+=4){ const u=(k/4)%CELL, v=((k/4/c.width)|0)%CELL; if(v>=24&&u>9&&u<22&&D[k+3]&&sk.includes(D[k]+','+D[k+1]+','+D[k+2])){ const f=sk.indexOf(D[k]+','+D[k+1]+','+D[k+2])?1:.75; for(let j=0;j<3;j++) D[k+j]=t[j]*f|0; } }
+      x.putImageData(im,0,0); return c; }
     return { get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, get keeperReady(){return cfg.gk.ready;},
              enable(v){cfg.enabled=(v!==false);}, disable(){cfg.enabled=false;},
-             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, strip, stand, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
+             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, strip, stand, stride, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
              flush(){ cfg.looks={}; cfg.gk.looks={}; } };
   })();
   SPRITE.loadParts(PLAYER_BODY,PLAYER_HEADS); SPRITE.loadKeepers(KEEPER_ART); SPRITE.enable();   // art is embedded -> on by default
@@ -23340,7 +23269,7 @@
     const men=R.reduce((a,p)=>a+(p.mor??MOR0),0)/R.length, tm=d.tm??MOR0;
     d.tm=clamp(Math.round((tm+(roomLevel(d,men)-tm)*ROOM_PULL)*100)/100,1,10); }
   // A WORD WITH HIM (v103; v70's check-ins before): an unhappy man asks to see you, in the Monday papers (two at most a
-  // week: see THE MONDAY PAPERS). Talk to him and you hear how he's feeling and why, his fitness, the coaches' word on
+  // week: see THE WEEK'S NEWS). Talk to him and you hear how he's feeling and why, his fitness, the coaches' word on
   // how he's coming on, and a little more of his character; it lifts him a little (more if he needs it) -> the lines
   const talkFret=(d,p)=>(p.until||0)<=d.season&&!(p.fut>(d.weeks||0));   // (his contract's last season, and you've not talked about his future -- v286)
   function mgWhy(d,p){ const h=hvOf(p), m=p.mor??MOR0, lu=ensureLineup(d), inXI=[lu.gk,...lu.atk].some(ri=>d.roster[ri]===p);
@@ -24547,7 +24476,7 @@
   function mgPlayGame(d,score,logs,stay){
     mgToGame(d);   // (from any other day: on to the next matchday)
     const g=mgNextGame(d); if(!g) return null; d.gwk=yrWeek(d);
-    if(d.pile&&(d.pile.day||'mon')!=='mon') d.pile=null;   // (the matchday's paper: the game's on now)
+    if(d.pile&&(d.pile.day||'mon')!=='mon') d.pile=null;   // (the morning's: the game's on now)
     if(!score) mgFitXI(d);   // (a simulated game: nobody hurt in your nine -- a live one's was made fit at kick-off)
     const posBefore=mgPos(d), loyBefore=loyOf(d), budBefore=d.budget, yours=score?{score,logs}:null; INJ_NOW.length=0; RAT_NOW.length=0;
     const mine=g.kind==='league'?mgMatchday(d,yours):g.kind==='cup'?mgMidweek(d,yours):mgPlayoffRound(d,yours);
@@ -24627,7 +24556,7 @@
     const wind=cnt?wkWindfall(d):null, comm=cnt?wkCommunity(d):null, loans=wkLoans(d), bbo=wkBuyback(d);   // (THE WEEK'S EVENTS)
     const shirts=shirtWeek(d,cnt);            // (the club shop's week: the shirts sold, put by; v354: in the bank on the month's last Monday)
     cvNote(d);                                // (v366: what the club's worth, on the record)
-    pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts});       // (and it's all on your desk: THE MONDAY PAPERS)
+    pileBuild(d,{dev,wind,comm,loans,dd,bb,bbo,shirts});       // (and it's all at your door: THE WEEK'S NEWS)
     postOut(d); }                             // (v379: but what somebody rings about comes on a day of its own)
   // (v379) THE POST. What the week brings from outside -- a club's bid for one of yours, a sponsor's offer, a youngster on
   // offer, a loan either way, the town asking something -- is settled on its Monday, as it always was, but reaches you on
@@ -24655,15 +24584,15 @@
   // future, the lad he's taken on, a target, a coach he won't work with -- waits for him to come back
   function wkHold(d){ delete d.mom; for(const p of d.roster){ if(p.cAsk) p.cAsk.wk=(p.cAsk.wk||0)+1; if(p.ment) p.ment.until++; if(p.noc) p.noc.w++; if(p.tgt) p.tgt.w++; if(p.chal) p.chal.w++;
       for(const k of ['cNot','fut','jolt']) if(p[k]!=null) p[k]++; } }
-  // ===== THE MONDAY PAPERS (v103) =====================================================================================
-  // Each Monday the week's papers are on your desk, a pile to go through (d.pile): how the dressing room is and how it's
+  // ===== THE WEEK'S NEWS (v103; on paper till v407, brought to your office by whoever it's from since v408: see YOUR OFFICE) ====
+  // Each Monday there's a pile of it to go through (d.pile): how the dressing room is and how it's
   // moved since last week; what needs deciding -- a club's bid for one of yours, a club's answer to one of your bids, a
   // sponsor's offer, a man who's come on and wants a new deal, one who wants to leave, one who wants a word; and the
-  // reports -- the physio's, the coaches' (every third week), the scouts', the next game's, the week's money, bids
+  // reports -- the physio's, the coaches' (every third week), the scouts', a derby's, the money's when it's going, bids
   // that fell through and sponsors' deals that ran out. A decision stays in the pile till you make it or it's gone (an
   // offer lapses, a bid's off) -- next Monday's pile has it again if it's still there; LATER puts it to the bottom (v309: a transfer's, down in Transfers). What
   // you decide there is decided as it would be in the market, the stadium or the clubhouse.
-  const PILE_ORDER=['mor','deadline','potm','poty','gold','windfall','perk','offer','bid','bboffer','loanout','loanin','sponsor','contract','ending','out','word','comm','bbback','bbend','cup','derby','bidoff','spend','loanback','phys','dev','scout','next','shirts','money','table'];
+  const PILE_ORDER=['mor','deadline','potm','poty','gold','windfall','perk','offer','bid','bboffer','loanout','loanin','sponsor','contract','ending','out','word','comm','bbback','bbend','cup','derby','bidoff','spend','loanback','phys','dev','scout','shirts','money'];
   function wkLog(d){ const L=d.wkLog=d.wkLog||{}; for(const k of ['hurt','back','bidoff','cup','loanback','perk']) L[k]=L[k]||[]; return L; }   // (what happens between Mondays, for the next pile)
   // (v348) A WORD NOW AND THEN: one man at most, and none the week after one asked (v103-v347: the two unhappiest under 5,
   // every week); he's under 4.5 (unhappy, or unsettled and near it), and he doesn't ask again for WORD_GAP weeks after he
@@ -24672,15 +24601,18 @@
   const wordWeek=d=>d.wordWk==null||(d.weeks||0)-d.wordWk>=2;
   function wordDue(d,p){ const m=p.mor??MOR0, w=d.weeks||0; if(m>=WORD_UNDER) return false;
     const last=Math.max(p.wordWk??-99,p.talkWk??-99); return w-last>=WORD_GAP||(p.wordMor!=null&&m<=p.wordMor-1); }
+  // how many weeks till the money's gone, at the last four's rate: null when it isn't going, or is more than eight off
+  function mgBroke(d){ const A=d.ledger||[], w=A[0]?A[0].week:0, Q=A.filter(x=>x.season===d.season&&x.week>w-4), n=Q.length?w-Q[Q.length-1].week+1:0, net=Q.reduce((a,x)=>a+(x.income||0)-(x.wages||0),0)/(n||1), k=net<0?Math.floor(d.budget/-net):99; return n>=3&&k<=8?Math.max(0,k):null; }
   function pileBuild(d,ev){ const L=[], add=(k,o)=>L.push(Object.assign({id:(d.pileSeq=(d.pileSeq||0)+1),k},o||{})), R=d.roster, lg=wkLog(d), was=d.pileMor||{}, out0=new Set(d.pileOut||[]), hol=holSum(d);   // (v377, hol: the men away -- only what's happened, and often no papers at all)
-    // the dressing room: the side's mood, last Monday's and now; who's moved most; who wants out, and who's settled
+    // the dressing room: the side's mood, last Monday's and now; who's moved most; who's settled
     const mv=R.map(p=>[p.id,Math.round(((p.mor??MOR0)-(was[p.id]??(p.mor??MOR0)))*10)/10]);
+    // (v408: only when there's something in it: the room's moved, it's low, or someone has settled. One who wants out comes himself)
     if(!hol) add('mor',{tm0:d.pileTm??(d.tm??MOR0), tm1:d.tm??MOR0, up:mv.filter(x=>x[1]>=0.3).sort((a,b)=>b[1]-a[1]).slice(0,3), down:mv.filter(x=>x[1]<=-0.3).sort((a,b)=>a[1]-b[1]).slice(0,3),
-      out:R.filter(p=>p.wantsOut&&!out0.has(p.id)).map(p=>p.id), settled:[...out0].filter(id=>{ const p=R.find(x=>x.id===id); return p&&!p.wantsOut; }),
-      all:R.map(p=>[p.id,Math.round((p.mor??MOR0)*10)/10,(mv.find(x=>x[0]===p.id)||[0,0])[1]]).sort((a,b)=>b[1]-a[1])});   // (v105: every man, his mood and how it's moved)
+      settled:[...out0].filter(id=>{ const p=R.find(x=>x.id===id); return p&&!p.wantsOut; })});   // (every man's is on Squad's Mood)
+    { const m=L[0]; if(m&&!m.settled.length&&Math.abs(m.tm1-m.tm0)<0.3&&m.tm1>=5) L.pop(); }
     if(ev&&ev.dd) add('deadline',ev.dd);
     // to decide
-    const down=new Set(laterLeft(d).map(x=>x.k+':'+(x.k==='offer'?x.oid:x.pid)));   // (v309: put down, it waits in Transfers)
+    const down=new Set(laterLeft(d).map(x=>x.k+':'+(x.k==='offer'?x.oid:x.pid)));   // (v309: told to wait, it's in Transfers)
     for(const o of d.offers||[]) if(R.some(p=>p.id===o.pid)&&!down.has('offer:'+o.id)) add('offer',{oid:o.id, fresh:(o.wk??-1)===d.wkN});
     for(const B of d.bids||[]) if((B.st==='yes'||B.st==='more')&&!down.has('bid:'+B.pid)) add('bid',{pid:B.pid, fresh:B.aw===d.weeks});
     for(const o of d.spOff||[]) if(spOpen(d,o.k)) add('sponsor',{oid:o.id, fresh:o.at===d.weeks});   // (v402: a rival's, for a taken place, waits on the Sponsors page)
@@ -24699,29 +24631,30 @@
     if(lg.potm) add('potm',lg.potm); if(lg.poty) add('poty',lg.poty); if(lg.gold) add('gold',lg.gold); if(ev&&ev.wind) add('windfall',ev.wind);
     for(const c of lg.cup) add('cup',c); for(const x of lg.loanback) add('loanback',x);
     for(const g of d.spGone||[]) add('spend',{name:g.name, place:g.k});
-    if(!hol&&(lg.hurt.length||lg.back.length||R.some(hurtNow))) add('phys',{hurt:lg.hurt.slice(), back:lg.back.slice()});
+    if(!hol&&(lg.hurt.length||lg.back.length)) add('phys',{hurt:lg.hurt.slice(), back:lg.back.slice()});
     if(ev&&ev.dev&&(ev.dev.up.length||ev.dev.down.length)) add('dev',ev.dev);
-    if(!hol){ const g=mgNextGame(d); if(g&&g.opp!=null) add(isDerby(d,g.opp)?'derby':'next',{opp:g.opp, label:g.label, home:g.home}); }
+    if(!hol){ const g=mgNextGame(d); if(g&&g.opp!=null&&isDerby(d,g.opp)) add('derby',{opp:g.opp, label:g.label, home:g.home}); }   // (v103-v407, any game: the hub's box has it)
     if(!hol&&ev&&ev.shirts&&ev.shirts.wk>0) add('shirts',ev.shirts);
-    if(!hol){ const W=(d.ledger||[]).filter(x=>x.week>(d.pileWeek??-1)); if(W.length) add('money',{inc:W.reduce((a,x)=>a+(x.income||0),0), wages:W.reduce((a,x)=>a+(x.wages||0),0), budget:Math.round(d.budget)}); }
+    if(!hol){ const W=(d.ledger||[]).filter(x=>x.week>(d.pileWeek??-1)); if(W.length) add('money',{inc:W.reduce((a,x)=>a+(x.income||0),0), wages:W.reduce((a,x)=>a+(x.wages||0),0), budget:Math.round(d.budget), left:mgBroke(d)}); if(W.length&&d.budget>=0&&L[L.length-1].left==null) L.pop(); }   // (v408: in the red, or on the way there)
     L.sort((a,b)=>PILE_ORDER.indexOf(a.k)-PILE_ORDER.indexOf(b.k));
     if(hol){ d.pile=L.length?{w:d.weeks||0, day:'mon', list:L, opened:false}:null; d.spGone=[]; d.wkLog={hurt:lg.hurt, back:lg.back}; wkLog(d); return; }   // (v377: the rest kept for pre-season's first)
     d.pile={w:d.weeks||0, day:'mon', list:L, opened:false}; d.pileTm0=d.pileTm??(d.tm??MOR0);
     d.pileTm=d.tm??MOR0; d.pileMor=Object.fromEntries(R.map(p=>[p.id,p.mor??MOR0])); d.pileOut=R.filter(p=>p.wantsOut).map(p=>p.id);
     d.pileWeek=d.ledger&&d.ledger[0]?d.ledger[0].week:(d.pileWeek??-1); d.spGone=[]; d.wkLog={}; wkLog(d); }
-  // (v309) PUT DOWN: LATER on a transfer paper (a club's bid for one of yours, a club's answer to yours, a youngster on a
-  // buyback clause, a loan either way) takes it off the pile and puts it down in Transfers (d.later), at the top of its
-  // Offers tab, while what it's about stands. READ IT there opens it again as it was, with its buttons (all but LATER);
-  // answered there, it's gone. A bid or an answer you've put down isn't in next Monday's pile again: it's waiting in
-  // Transfers. (With no phone built yet there's no Transfers to keep it, and LATER puts it to the bottom of the pile, as
-  // every LATER did before v309, and as LATER on any other paper still does.)
+  // (v309) TOLD TO WAIT: LATER on a transfer (a club's bid for one of yours, a club's answer to yours, a youngster on a
+  // buyback clause, a loan either way) takes it off the pile and keeps it in Transfers (d.later), under SELL's WAITING,
+  // while what it's about stands. CALL IN there has him back in, with all his answers but LATER; answered there, it's
+  // gone. A bid or an answer that waits there isn't in next Monday's pile again. (With no phone built yet there's no
+  // Transfers to keep it, and LATER puts it to the bottom of the pile, as every LATER did before v309, and as it still
+  // does for anyone else.)
   const LATER_KINDS=new Set(['offer','bid','bboffer','loanout','loanin']);
   const laterLeft=d=>(d.later=(d.later||[]).filter(x=>pileLive(d,x)));
   const trayPaper=d=>MGUI.trayX==null?null:laterLeft(d).find(x=>x.id===MGUI.trayX)||null;
-  function trayOpen(d,id){ const m=document.getElementById('pileModal'); MGUI.trayX=id; MGUI.years=2; if(!trayPaper(d)){ MGUI.trayX=null; return; } pilePaint(d); m.classList.add('on'); }
+  function trayOpen(d,id){ const m=document.getElementById('pileModal'); MGUI.trayX=id; MGUI.years=2; if(!trayPaper(d)){ MGUI.trayX=null; return; } ofA=null; m.classList.add('on'); pilePaint(d); }
   function trayShut(){ pileHide(); if(curBldg&&document.getElementById('bldgPanel').classList.contains('show')) paintBuilding(); }
-  // a paper still to deal with: not done, and what it's about still there (an offer taken in the market's gone from here too)
-  function pileLive(d,x){ if(x.done) return false;
+  // one still to deal with: not done, and what it's about still there (an offer taken in the market's gone from here too)
+  function pileLive(d,x){ if(x.done||x.k==='next'||x.k==='table') return false;   // (v408: those two, from a save before it)
+    if(x.k==='fit') return !!(x.sw&&x.sw.length||fitPlan(d).length);   // (v408: nobody tired, nobody comes)
     if(x.k==='offer') return (d.offers||[]).some(o=>o.id===x.oid);
     if(x.k==='deadline') return mgWindowOpen(d);   // (v379: it shuts that night)
     if(x.k==='bid'){ const B=mgBidOf(d,x.pid); return !!B&&(B.st==='yes'||B.st==='more'); }
@@ -24735,16 +24668,11 @@
     return true; }
   // what's left on the desk: today's pile (a Monday's, or a matchday morning's) -- not one from another day
   const pileLeft=d=>d.pile&&d.pile.w===(d.weeks||0)&&(d.pile.day||'mon')===(d.wday||'mon')&&d.phase!=='review'?d.pile.list.filter(x=>pileLive(d,x)):[];
-  // THE MATCHDAY PAPER (v105): the morning of each of your games (a Wednesday's cup tie, a Saturday's league or playoff
-  // game), the table on its own small pile -- where everyone is, who's gone up or down since the last league round,
-  // the places that go up, to the playoffs and down -- and today's game
-  function pileMatchday(d){ const g=mgNextGame(d); if(!g||!d.lg||!d.lg[d.tier]) return;
-    const T=mgTable(d,d.tier), now=Object.fromEntries(T.map((r,i)=>[r.id,i+1]));
-    if(!d.tbl||d.tbl.s!==d.season||d.tbl.md!==d.md){ d.tbl0=d.tbl&&d.tbl.s===d.season?d.tbl:null; d.tbl={s:d.season, md:d.md, pos:now}; }   // (the round's moves: against the last round's table)
-    const was=(d.tbl0&&d.tbl0.pos)||{}, rows=T.map((r,i)=>({id:r.id, p:r.p, gd:r.gf-r.ga, pts:r.pts, mv:was[r.id]?was[r.id]-(i+1):0}));
-    d.pile={w:d.weeks||0, day:d.wday, list:[{id:(d.pileSeq=(d.pileSeq||0)+1), k:'table', rows, tier:d.tier, opp:g.opp, label:g.label, home:g.home, kind:g.kind},
-      {id:(d.pileSeq=d.pileSeq+1), k:'fit', sw:[]}], opened:false}; }   // (v308: THE FITNESS REPORT, under the table)
-  // (v308) THE FITNESS REPORT: the morning of each of your games, under the table, a paper on your nine's legs -- each
+  // THE MORNING OF A GAME (v105): each of your games (a Wednesday's cup tie, a Saturday's league or playoff game) has a
+  // small pile of its own: whoever's fitness man sees a man to rest. (v105-v407 the league table came first: it moves
+  // after every game now, and the hub's box has who you play)
+  function pileMatchday(d){ if(!mgNextGame(d)) return; delete d.tbl; delete d.tbl0; d.pile={w:d.weeks||0, day:d.wday, list:[{id:(d.pileSeq=(d.pileSeq||0)+1), k:'fit', sw:[]}], opened:false}; }
+  // (v308) THE FITNESS REPORT: the morning of each of your games, the fitness man on your nine's legs -- each
   // man's fitness (what he starts the game with in his legs) and his wear, the side's and the bench's, read as it is now
   // (a change in Selection shows). For each man short of his best (under FIT_OK, the worst first) the best man for his
   // spot on the day among the men not in the nine at least FIT_GAIN fresher and not hurt: his rating at that spot, as
@@ -25180,7 +25108,7 @@
       if(!hol&&d.mom&&isMon(d)&&!window.__momOff) return {k:'mom'};
     }while(++n<YR_D); return null; }
   function runSay(d,x){ const f=x.pid!=null?mgFind(d,x.pid):null, nm=f&&f.p?f.p.name:'';
-    return daySay(dayN(d))+': '+(POST_K.has(x.k)?postSay(d,x).replace(/^(A|The)\b/,t=>t.toLowerCase()):x.k==='bid'?'an answer to your bid'+(nm?' for '+nm:''):x.k==='phys'?'a man hurt in training':x.k==='deadline'?'the transfer window shuts tonight':x.k==='contract'?(nm||'a man')+' wants a new deal':x.k==='out'?(nm||'a man')+' wants to leave':x.k==='word'?(nm||'a man')+' wants a word':x.k==='scout'?(x.chk?'a closer look is in':'your scouts have someone for you'):'something in the papers')+'.'; }
+    return daySay(dayN(d))+': '+(POST_K.has(x.k)?postSay(d,x).replace(/^(A|The)\b/,t=>t.toLowerCase()):x.k==='bid'?'an answer to your bid'+(nm?' for '+nm:''):x.k==='phys'?'a man hurt in training':x.k==='deadline'?'the transfer window shuts tonight':x.k==='contract'?(nm||'a man')+' wants a new deal':x.k==='out'?(nm||'a man')+' wants to leave':x.k==='word'?(nm||'a man')+' wants a word':x.k==='scout'?(x.chk?'a closer look is in':'your scouts have someone for you'):'someone to see you')+'.'; }
   // the evening of your game (v379): the rest of the week still to come (d.gd), unless the season's over
   function mgAfterGame(d,g){ d.shp=0; if(g.kind==='cup') (d.pw=d.pw||[]).push('game'); if(d.phase==='review') return; d.gd=d.dow=g.kind==='cup'?2:5; d.wday='mon'; }
   // which week of the year it is, and its day: 'Week 5 of 52 · Sat 17 Oct', 'Pre-season · week 50 of 52 · Mon 24 Aug'...
@@ -25362,8 +25290,9 @@
       if(rate&&S.ph.length&&Math.random()<rate*dt){ const k=S.ph[Math.floor(Math.random()*S.ph.length)]; S.flash.push({x:k.x+7, y:k.y-19, t:.14}); }
       prDraw(g,S,stop); me.raf=requestAnimationFrame(tick); };
     if(stop) S.talk=0; prDraw(g,S,stop); if(!stop) me.raf=requestAnimationFrame(tick); }
+  const PR_TAIL='<svg class="prTl" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0f1e" d="M0 0h9v2h-1v2h-1v2h-1v1h-3v-1h-1v-2h-1v-2h-1z"/><path fill="#f6f8ff" d="M1 0h7v1h-1v2h-1v2h-1v1h-1v-1h-1v-2h-1v-2h-1z"/></svg>';
   // what's said comes a letter at a time (all of it there from the start, so the lines don't move)
-  function prType(k){ const q=document.querySelector('#pressModal .prBub p'); if(!q||!q.firstChild) return; const s=q.dataset.s, n=Math.ceil(s.length*clamp(k,0,1)); q.firstChild.textContent=s.slice(0,n); q.lastChild.textContent=s.slice(n); }
+  function prType(k,m){ const q=document.querySelector('#'+(m||'pressModal')+' .prBub p'); if(!q||!q.firstChild) return; const s=q.dataset.s, n=Math.ceil(s.length*clamp(k,0,1)); q.firstChild.textContent=s.slice(0,n); q.lastChild.textContent=s.slice(n); }
   // what came of an answer, a chip each: the team's mood, the fans, a man's mood, what the fans think of him
   function prFx(d,P){ const L=P.last, X=L.fx||[], who=id=>d.roster.find(p=>p.id===id), kit=careerKit(d), face=p=>p?faceImg({lookKey:p.id},p.role==='GK'?keeperKit(kit):kit,'prFc'):'';
     const chip=(ic,t,up,n,tip)=>'<div class="prFx '+(up?'up':'dn')+'"'+tipAt(tip,t)+'>'+ic+'<b>'+mgEsc(t)+'</b><em>'+(n||'')+'</em><i class="prAr" aria-label="'+(up?'up':'down')+'"></i></div>', hi=n=>'<i class="hic" data-ic="'+n+'"></i>';
@@ -25372,11 +25301,10 @@
   function pressPaint(d){ const P=d.press, M=document.getElementById('pressModal'), card=M.querySelector('.prCard'); if(!P||!card) return; if(!P.last&&!P.qs[P.i]) return;
     const L=P.last, q=L?null:P.qs[P.i], said=L?L.a:q.q, n=P.qs.length, at=L?P.i-1:P.i, them=P.opp!=null?crestFor(d.world.clubs[P.opp]||{name:mgNameOf(d,P.opp)}):null, kit=careerKit(d), us=crestFor({name:d.clubName,crest:d.crest,colors:kit}), sc=String(P.score||'').split('–'), L0=[us,them]; if(P.home===false){ L0.reverse(); sc.reverse(); }
     const pic=c=>'<img src="'+prCrest(c,12,13).toDataURL()+'" alt="">';
-    const tail='<svg class="prTl" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0f1e" d="M0 0h9v2h-1v2h-1v2h-1v1h-3v-1h-1v-2h-1v-2h-1z"/><path fill="#f6f8ff" d="M1 0h7v1h-1v2h-1v2h-1v1h-1v-1h-1v-2h-1v-2h-1z"/></svg>';
     M.classList.add('pr2'); card.innerHTML='<canvas class="prScene" aria-hidden="true"></canvas>'
       +'<div class="prTop"><span class="prBox prSc '+P.res+'" aria-label="'+mgEsc(P.label+' '+P.score)+'">'+(them?pic(L0[0]):'')+'<b>'+mgEsc(sc.join('–'))+'</b>'+(them?pic(L0[1]):'')+'</span><span class="prPips" aria-label="question '+(at+1)+' of '+n+'">'+P.qs.map((_,i)=>'<i class="'+(i<at||L&&i===at?'did':i===at?'on':'')+'"></i>').join('')+'</span>'
       +(L?'':'<button class="prBtn prSkip" data-pr="skip">SKIP</button>')+'</div>'
-      +'<div class="prBub '+(L?'you':'q')+'"><p data-s="'+mgEsc(said)+'"><span></span><span class="prTo"></span></p>'+tail+'</div>'
+      +'<div class="prBub '+(L?'you':'q')+'"><p data-s="'+mgEsc(said)+'"><span></span><span class="prTo"></span></p>'+PR_TAIL+'</div>'
       +(L?'<div class="prOut"><div class="prFxs">'+prFx(d,P)+'</div><button class="prBtn prNext" data-pr="next">NEXT<i class="prGo"></i></button></div>'
         :'<div class="prAns">'+q.a.map((a,i)=>'<button class="prBtn" data-pr="ans" data-i="'+i+'">'+mgEsc(a.t)+'</button>').join('')+'</div>');
     tpIcons(card); const p=card.querySelector('.prBub p'); p.dataset.s=said; p.firstChild.textContent=said;
@@ -25393,305 +25321,229 @@
     const a=b.dataset.pr;
     if(a==='ans'){ pressAnswer(d,+b.dataset.i); mgSave(d); pressPaint(d); return; }
     if(a==='next'){ d.press.last=null; if(d.press.i<d.press.qs.length){ mgSave(d); pressPaint(d); return; } }
-    d.press=null; prAnim=null; mgSave(d); document.getElementById('pressModal').classList.remove('on'); renderHub(); });   // (done, or the assistant sent: on to the papers)
+    d.press=null; prAnim=null; mgSave(d); document.getElementById('pressModal').classList.remove('on'); renderHub(); });   // (done, or the assistant sent: on to your office)
 
-  // ---- THE MONDAY PAPERS, on the desk: the pile opens by itself on a Monday -- after the phone, the hometown hero or the
-  // wonderkid, never over the day going by -- a paper at a time; ✕ leaves the rest for later (PAPERS, on the hub) ----
-  const PILE_STAMP={mor:'THE DRESSING ROOM', offer:'A BID FOR ONE OF YOURS', bid:'YOUR BID', sponsor:'A SPONSOR CALLS', contract:'A NEW DEAL', ending:'DEALS RUNNING OUT', gold:'THE LEAGUE', out:'HE WANTS TO LEAVE',
-    word:'A WORD', bidoff:'YOUR BID', spend:'SPONSORS', phys:'THE PHYSIO', dev:'THE COACHES', perk:'THE COACHES', scout:'THE SCOUTS', next:'NEXT UP', money:'THE WEEK’S MONEY',
-    potm:'THE LEAGUE', poty:'THE LEAGUE', windfall:'GOOD NEWS', comm:'THE COMMUNITY', cup:'THE CUP DRAW', derby:'DERBY WEEK', loanout:'A LOAN', loanin:'A LOAN', loanback:'BACK FROM LOAN',
-    deadline:'DEADLINE DAY', bboffer:'A BUYBACK DEAL', bbback:'THE BUYBACK CLAUSE', bbend:'THE BUYBACK CLAUSE', shirts:'THE CLUB SHOP', table:'MATCHDAY', fit:'THE FITNESS REPORT'};
-  const pileStamp=(d,x)=>x.k==='perk'?(x.ok?'LEARNED':'DIDN’T TAKE'):x.k==='offer'&&((d.offers||[]).find(o=>o.id===x.oid)||{}).dd?'A DEADLINE-DAY BID':x.k==='table'&&x.kind==='cup'?'CUP DAY':x.k==='table'&&x.kind==='playoff'?'PLAYOFF DAY':PILE_STAMP[x.k];
-  // the table, for the matchday paper: two columns, the places that go up (green), to the playoffs (gold) and down
-  // (red) marked down the side; who's moved since the last round; yours shaded, today's opponents in red
-  function pileTable(d,x){ const R=x.rows, n=R.length, t=x.tier, half=Math.ceil(n/2), none=R.every(r=>!r.p);   // (none: the season's first day)
-    const zone=i=>t<4&&i<2?' zu':t<4&&i<PO_LAST?' zp':t>1&&i>=n-3?' zd':'';
-    const row=(r,i)=>'<div class="plTr'+zone(i)+(r.id===d.clubId?' you':r.id===x.opp?' opp':'')+'"><span>'+(none?'–':i+1)+'</span><span class="mv'+(r.mv>0?' up':r.mv<0?' dn':'')+'">'+(r.mv>0?'▲':r.mv<0?'▼':'')+'</span>'
-      +'<span>'+mgEsc(clubCode(d,r.id))+'</span><span>'+(r.gd>0?'+':'')+r.gd+'</span><b>'+r.pts+'</b></div>';
-    return '<div class="plTbl"><div>'+R.slice(0,half).map((r,i)=>row(r,i)).join('')+'</div><div>'+R.slice(half).map((r,i)=>row(r,i+half)).join('')+'</div></div>'; }
-  // where you stand, in a line: off the top, the top two, the playoffs, the drop
-  function pileGaps(d,x){ const R=x.rows, n=R.length, t=x.tier, me=R.findIndex(r=>r.id===d.clubId); if(me<0||!R[me].p) return '';
-    const pts=R[me].pts, gap=i=>Math.abs(pts-R[i].pts), pp=v=>v+' point'+(v===1?'':'s'), off=(i,what)=>gap(i)?pp(gap(i))+' off '+what:'level on points with '+what, L=[];
-    if(me===0) L.push('<span class="up">Top of the league</span>'+(gap(1)?', '+pp(gap(1))+' clear':', on goal difference')); else L.push(off(0,'the top'));
-    if(t<4){ if(me>0&&me<2) L.push('<span class="up">in the top two</span>: up as it stands'); else if(me>=2&&me<PO_LAST) L.push('in the playoff places, '+off(1,'the top two')); else if(me>=PO_LAST) L.push(off(PO_LAST-1,'the playoffs')); }
-    if(t>1){ if(me>=n-3) L.push('<span class="dn">in the drop zone</span>, '+(gap(n-4)?pp(gap(n-4))+' from safety':'level with safety')); else if(me>=n-6) L.push(gap(n-3)?pp(gap(n-3))+' above the drop':'level on points with the drop zone'); }
-    return L.join(' · '); }
-  function pileShow(d,force){ const m=document.getElementById('pileModal'); if(!m||MGUI.trayX!=null) return; const left=pileLeft(d);   // (v309: not over a put-down paper read again)
-    if(!left.length){ m.classList.remove('on'); return; }
-    if(m.classList.contains('on')){ d.pile.opened=true; pilePaint(d); return; }   // (a new pile under one already open: seen)
-    if(mgUpElse('pileModal')||(!force&&MGUI.money)) return;   // (v148: one at a time -- after THE MONEY too)
-    if(!force&&((d.pile.day||'mon')==='mon'||d.pile.opened||MGUI.noPile||document.getElementById('storyModal').classList.contains('on')||(d.press&&d.press.qs.length))) return;   // (a Monday's waits for you -- PAPERS, off to the side; a matchday's after the press)
-    d.pile.opened=true; MGUI.years=2; pilePaint(d); m.classList.add('on'); }
-  function pileHide(){ const m=document.getElementById('pileModal'); if(m) m.classList.remove('on'); MGUI.seq=null; MGUI.trayX=null; }   // (v148: the papers are the run's last)
-  // (v241) THE PAPERS LEFT UNREAD: on with papers still on the desk, a word first -- what's still there, a row each, the ones
-  // that need an answer marked. READ THEM opens the pile; CONTINUE WITHOUT READING (v272; GO ON ANYWAY before) goes on (a decision left waits in next Monday's
-  // papers while it stands, as before); a tap off it leaves things as they were. -> whether it's shown
-  const PW_ROWS=4, PILE_READ=new Set(['next','fsel','frest','pkagain']);   // (v308: the fitness report's REST ALL and TO SELECTION answer nothing)
-  function paperWarnShow(d){ const m=document.getElementById('paperWarn'), left=pileLeft(d); if(!m||!left.length) return false;
-    const rows=left.map(x=>{ const [title,,B]=pileBody(d,x); return { st:pileStamp(d,x), t:String(title).replace(/<[^>]*>/g,''), dec:B.some(([,a])=>!PILE_READ.has(a)) }; }), nd=rows.filter(r=>r.dec).length;
-    const shown=rows.filter(r=>r.dec).concat(rows.filter(r=>!r.dec)).slice(0,PW_ROWS), more=rows.length-shown.length, moreDec=nd-shown.filter(r=>r.dec).length;   // (those that need an answer first; four at most, so it fits a phone held sideways)
-    const card=m.querySelector('.pwCard');   // (v248: a cutting on top of the pile, the papers left under it (v348: no note counting them), READ THEM and CONTINUE WITHOUT READING on slips -- v272)
-    card.innerHTML=plUnder(rows.map(r=>r.st))
-      +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE YOU GO ON</span></div>'
-      +'<div class="plTitle'+(nd?' tipQ"'+tipAt('A decision you leave waits in next Monday’s papers, while it stands.','LEFT UNREAD'):'"')+'>You haven’t read '+(left.length===1?'one of this week’s papers':left.length+' of this week’s papers')+'</div>'
-      +'<div class="pwRows">'+shown.map(r=>'<div class="pwRow"><i>'+r.st+'</i><b>'+r.t+'</b><em'+(r.dec?' class="dec"':'')+'>'+(r.dec?'NEEDS AN ANSWER':'TO READ')+'</em></div>').join('')
-      +(more?'<div class="pwRow more"><i></i><b>and '+more+' more</b><em'+(moreDec?' class="dec"':'')+'>'+(moreDec?moreDec+' NEED'+(moreDec>1?'':'S')+' AN ANSWER':'TO READ')+'</em></div>':'')+'</div>'
-      +'</div></div><i class="plPin"></i>'   // (v322: what a decision left does, the title's hold tip)
-      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="go">'+plSlipTx('CONTINUE WITHOUT READING ▶')+'</button><button class="pauseBtn plSlip" data-pw="read">READ THEM</button></div></div>';   // (v272: READ THEM on the left, CONTINUE WITHOUT READING on the right -- GO ON ANYWAY before)
-    m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
-  // (v310) BEFORE KICK-OFF: PLAY MATCH or SIMULATE with a man of your nine under FIT_OK, a word first, on the cutting the
-  // papers left unread have: a row a man, the least fit first (his position and fitness, worn, and the best man for his
-  // place today among those not in the nine, as the fitness report has him: fitPlan). TO SELECTION goes back to Gameplan's
-  // Selection to change them; PLAY ANYWAY (SIMULATE ANYWAY) goes on; a tap off it leaves things as they were. -> whether it's shown
-  const FW_NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
-  function fitWarnShow(d,how){ const m=document.getElementById('paperWarn'); if(!m||!mgNextGame(d)) return false;
-    const plan=fitPlan(d), n=plan.length; if(!n) return false;
-    const pc=c=>Math.round(c*100)+'%', shown=plan.slice(0,PW_ROWS), more=n-shown.length, card=m.querySelector('.pwCard');
-    card.innerHTML='<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>BEFORE KICK-OFF</span></div>'
-      +'<div class="plTitle tipQ"'+tipAt('A man short of his best plays below his rating today, and tires sooner.','UNDER '+pc(FIT_OK))+'>'+(FW_NW[n]||n)+' of your nine '+(n>1?'are':'is')+' under '+pc(FIT_OK)+'</div>'
-      +'<div class="pwRows">'+shown.map(({p,q})=>'<div class="pwRow fw" data-pid="'+p.id+'"><i>'+natPos(p)+' · <span class="'+(condOf(p)<FIT_TIRED?'dn':'wn')+'">'+pc(condOf(p))+'</span></i>'
-          +'<b>'+mgEsc(p.name)+(wearOf(p)>=WEAR_SHOW?' <span class="dim">· worn</span>':'')+'</b>'
-          +'<em'+(q?' class="up"':'')+'>'+(q?'IN: '+mgEsc(surname(q.name)).toUpperCase()+' '+pc(condOf(q)):'NOBODY FRESHER')+'</em></div>').join('')
-      +(more?'<div class="pwRow fw more"><i></i><b>and '+more+' more</b><em></em></div>':'')+'</div>'
-      +'</div></div><i class="plPin"></i>'   // (v322: what it costs, the title's hold tip)
-      +'<div class="plSlips"><div class="plBtns"><button class="pauseBtn plSlip main" data-pw="'+(how==='sim'?'sim':'play')+'">'+plSlipTx((how==='sim'?'SIMULATE':'PLAY')+' ANYWAY ▶')+'</button><button class="pauseBtn plSlip" data-pw="sel">TO TEAM SHEET</button></div></div>';
-    m.classList.add('on'); tpIcons(card); pileFit(card); return true; }
-  const pileNm=(d,pid)=>{ const p=d.roster.find(q=>q.id===pid); return p?mgEsc(p.name):'—'; };
-  const pileDelta=v=>(v>0?'<span class="up">+':'<span class="dn">')+v.toFixed(1)+'</span>';
-  const pileOffer=(d,p)=>'<div class="plYrs">OR OFFER <button data-pile="ofr" data-dir="-1" data-pid="'+p.id+'">−</button><b>'+money(cOfferOf(d,p))+' A WEEK</b><button data-pile="ofr" data-dir="1" data-pid="'+p.id+'">+</button></div>';
-  const pileYears=(d,lbl)=>'<div class="plYrs">'+lbl+' <button data-pile="yrs" data-dir="-1">−</button><b>'+(MGUI.years||2)+' SEASON'+((MGUI.years||2)>1?'S':'')+'</b><button data-pile="yrs" data-dir="1">+</button></div>';
-  // A PAPER'S FACTS (v176, the handoff's J4): a factual paper leads with its numbers, a chip each, under its headline,
-  // and its words after them say no number the headline or the strip shows (the narrative ones -- a man who wants a word,
-  // one who wants to leave, a deal run out -- are the game's voice, and stay words)
-  const plF=F=>{ F=F.filter(Boolean); return F.length?'<div class="plFacts">'+F.map(([l,v,c])=>'<span class="plF"><i>'+l+'</i><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></span>').join('')+'</div>':''; };   // (nothing to show: no strip)
-  const plWk=(v,u)=>money(v)+(u||'/WK');
-  // one paper: [its title, its lines, its buttons ([label, action, wide?])]
-  function pileBody(d,x){ const L=[], B=[], next=()=>B.push(['NEXT ▶','next']), later=()=>B.push(['LATER','later',0]);
-    const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
+  // ===== YOUR OFFICE (v408; THE MONDAY PAPERS, v103 to v407, a pile of cuttings) ======================================
+  // Whoever has something for you walks in and tells you, one at a time, in the press room's own dots: the other club's man
+  // with a bid, the player himself with what's on his mind, the physio, a sponsor in his firm's colour. He comes through the
+  // door to your desk, says it in a line, and his answers slide up with what you need to know over them, a box each; you
+  // answer and he walks out past the next one, who's been waiting at the door. The dots along the top: how many want you
+  // today. A tap while he's walking and he's there at once; a tap on him, or on a man in a box, and it's his card. HUB leaves
+  // the rest waiting. A Monday's wait for you (the door, by the week's button); a matchday's come in by themselves.
+  // What they bring and what each answer does is d.pile's, as it was with the papers (see THE WEEK'S NEWS).
+  const ofTint=(c,k)=>{ const v=parseInt(crestHex6(c).slice(1),16); return '#'+[16,8,0].map(s=>clamp(Math.round((v>>s&255)*k+(k>1?(k-1)*40:0)),0,255).toString(16).padStart(2,'0')).join(''); };
+  const ofM=v=>{ const a=Math.abs(v), s=v<0?'−':''; return a<1e5?s+money(a):s+(a<1e6?'$'+(+(a/1e3).toFixed(1))+'K':'$'+(+(a/1e6).toFixed(a<1e7?2:1))+'M'); }, ofYr=n=>n+(n>1?' YRS':' YR');   // (a figure that fits a box: $24,000, $124.5K, $1.25M)
+  const ofKit=(d,p)=>{ const c=careerKit(d), k=p.role==='GK'?keeperKit(c):c; return Object.assign([k[0],k[1],k[2]],{pl:1}); };
+  // who brings it: his look, what he's in, and whose card he has
+  function ofWho(d,x){ const look=yourLook(d), R=d.roster, man=p=>p&&{k:p.id,kit:ofKit(d,p),p}, co=(c,a)=>c&&{k:'coach'+c.id,kit:a||['#1c2440','#1c2440','#d2dbf2'],c}, WH=['#f4f7ff','#c9d3ea','#33415f'];
+    const asst={k:'asst|'+d.clubName,kit:[look.main,look.trim,'#1c2440']}, league={k:'league|'+d.tier,kit:PR_COAT[6]}, books={k:'books|'+d.clubName,kit:PR_COAT[4]}, club=id=>({k:'club|'+id,kit:PR_COAT[hashStr('club|'+id)%PR_COAT.length]});
+    const med=k=>co((d.med||[]).find(q=>q.k===k)||(d.med||[])[0],WH)||{k:'med|'+d.clubName,kit:WH}, P=x.pid!=null?R.find(q=>q.id===x.pid):null, T=trainers(d), best=T.slice().sort((a,b)=>b.r-a.r)[0], from=q=>q&&q.club?club(q.club.id):asst;
     switch(x.k){
-      case 'mor': { const tmNow=d.tm??x.tm1, dt=Math.round((tmNow-x.tm0)*10)/10;   // (v152: the side's mood now, as the papers' head has it -- not as it was when they came: a game or a word since moves it, and the head and this differed)
-        L.push(plF([['THIS WEEK',dt?(dt>0?'+':'')+dt.toFixed(1):'±0',dt>0?'up':dt<0?'dn':''],['MORALE',tmNow.toFixed(1)],x.out.length&&['WANT OUT',String(x.out.length),'dn'],x.settled.length&&['SETTLED',String(x.settled.length),'up']]));   // (v248: the morale as it is now, the head gone)   // (v176: the morale's in the head -- the strip the week's)
-        if(x.all&&x.all.length) L.push('<div class="plMor">'+x.all.map(([id,m,v])=>{ const p=d.roster.find(q=>q.id===id); if(!p) return '';   // (v105: every man, his mood, how it's moved)
-            const sn=surname(p.name), two=d.roster.some(q=>q!==p&&surname(q.name)===sn), nm=two?mgEsc(String(p.name).charAt(0))+'. '+sn:sn;   // (two of a name: the initial too)
-            return '<span'+(p.wantsOut?' class="out"':'')+' title="'+morWord(m)+'"><i>'+nm+(d.cap===id?' (C)':'')+'</i><b class="'+(m>=7?'up':m<5?'dn':'')+'">'+m.toFixed(1)+'</b>'
-              +'<em class="'+(v>0?'up':v<0?'dn':'')+'">'+(Math.abs(v)>=0.1?(v>0?'▲':'▼')+Math.abs(v).toFixed(1):'–')+'</em></span>'; }).join('')+'</div>');
-        else { if(x.up.length) L.push('Happier: '+x.up.map(([id,v])=>pileNm(d,id)+' '+pileDelta(v)).join(', '));
-          if(x.down.length) L.push('Less happy: '+x.down.map(([id,v])=>pileNm(d,id)+' '+pileDelta(v)).join(', ')); }
-        if(x.out.length) L.push('<span class="dn">Wants to leave: '+x.out.map(id=>pileNm(d,id)).join(', ')+'</span>');
-        if(x.settled.length) L.push('<span class="up">Settled, wants to stay: '+x.settled.map(id=>pileNm(d,id)).join(', ')+'</span>');
-        if(!x.up.length&&!x.down.length) L.push('<span class="dim">Nobody’s mood has moved much this week.</span>');
-        next(); return ['The dressing room is '+tmWord(x.tm1),L,B]; }
-      case 'deadline': { const o=x.big!=null?(d.offers||[]).find(y=>y.id===x.big):null, p=o&&d.roster.find(q=>q.id===o.pid), c=o&&d.world.clubs[o.club];
-        L.push(plF([['BIDS IN',String(x.n||0)],['PRICES','−'+Math.round((1-DD_ASK)*100)+'%','up'],p&&c&&['LATE BID',money(o.fee),'up']]));
-        L.push('The window shuts tonight: nobody comes or goes again till the summer.');
-        if(x.n) L.push('The clubs are desperate for your men today.');
-        if(p&&c) L.push('<span class="up">Late in: '+mgEsc(c.name)+' want '+mgEsc(p.name)+'.</span>');
-        L.push('The sellers have cut their prices, and any bid you make is answered today.');
-        if(lvOf(d,'market')) B.push(['TO THE MARKET','market']); next(); return ['Deadline day',L,B]; }
-      case 'bboffer': { const f=mgFind(d,x.pid), p=f.p, c=f.club;
-        L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · age '+p.age+' · '+(mgKnown(d,p)?'rated '+ovrShownOf(p):'rated '+rangeShownOf(p,mgRange(d,p)))+' · '+(x.why==='raw'?'too raw for their first team':'not doing it for them')+'</span><button data-pile="look" data-pid="'+p.id+'">LOOK</button></div>');
-        L.unshift(plF([['FEE',money(x.fee)],['WAGE',plWk(mgDemandSeen(d,p,true))],['BUYBACK',money(x.back),'dn'],['TILL','S'+x.until]]));
-        L.push('A fifth under their price.'+(d.roster.length>=MG_MAX?' <span class="dn">Your squad is full.</span>':''));
-        L.push('<span class="dn">The catch: a buyback clause. Till then they can have him back, and will if he comes on.</span>');
-        L.push(pileYears(d,'HIS CONTRACT')); B.push(['SIGN HIM','bbsign'],['NO THANKS','next']); later();
-        return [mgEsc(c.name)+' ('+LG_SHORT[c.tier]+') offer you '+mgEsc(p.name),L,B]; }
-      case 'bbback': L.push(plF([['IN THE BANK','+'+money(x.fee),'up'],['RATED',ovrShown(x.ovr0)+' → '+ovrShown(x.ovr)]])); L.push('He’s come on. The clause lets them, and they have.'); next();
-        return [mgEsc(x.club)+' take '+mgEsc(x.name)+' back',L,B];
-      case 'bbend': L.push('Nobody can take him off you now'+(x.club?': '+mgEsc(x.club)+' never used it.':'.')); next();
-        return ['The buyback clause on '+(P?mgEsc(P.name):'him')+' has run out',L,B];
-      case 'shirts': { const tops=(x.top||[]).map(([id,sh])=>{ const p=d.roster.find(q=>q.id===id); return p?mgEsc(p.name)+' <span class="dim">('+sh+'%)</span>':''; }).filter(Boolean);
-        L.push(plF([['THIS SEASON',money(x.season)]]));
-        if(tops.length) L.push('The best sellers: '+tops.join(', ')+'.');
-        L.push('<span class="dim">The more popular your men, the more shirts go (each man’s popularity is on his card).</span>');
-        next(); return ['The club shop: +'+money(x.wk)+' in shirts '+(x.mo?'this month':'this week'),L,B]; }
-      case 'table': { const me=x.rows.findIndex(r=>r.id===d.clubId), opp=d.world.clubs[x.opp], oi=x.rows.findIndex(r=>r.id===x.opp), mv=me>=0?x.rows[me].mv:0;
-        { const tv=tmOvr(d), tm=d.tm??MOR0; L.push(plF([oi>=0&&x.rows[oi].p&&['THEY\u2019RE',ordinal(oi+1).toUpperCase()],['ON THE DAY',Math.abs(tv)>=0.05?(tv>0?'+':'')+tv.toFixed(1):'±0',tv>=0.05?'up':tv<=-0.05?'dn':'']]));   // (v176: the numbers first -- the morale's in the head)
-          L.push('Today: '+mgEsc(x.label)+' · '+(x.home?'at home to ':'away at ')+'<b>'+mgEsc(opp?opp.name:'?')+'</b>'+(isDerby(d,x.opp)?' <span class="dn">· the derby</span>':''));
-          L.push('The dressing room: '+tmWord(tm)+(Math.abs(tv)>=0.05?', '+(tv>0?'on':'off')+' each man’s rating today':', no more or less on the day')+'.'); }   // (v155: THE DRESSING ROOM ON THE PITCH)
-        L.push(pileTable(d,x)); const gp=pileGaps(d,x); if(gp) L.push(gp+(mv?' · '+(mv>0?'<span class="up">up '+mv:'<span class="dn">down '+(-mv))+'</span> since the last round':'')+'.');
-        if(x.rows.every(r=>!r.p)){ next(); return ['The season starts today: everyone on nothing',L,B]; }
-        next(); return [(me>=0?ordinal(me+1)+' in '+lgThe(x.tier):MG_LEAGUE[x.tier])+(me>=0&&x.rows[me].p?', '+x.rows[me].pts+' point'+(x.rows[me].pts===1?'':'s'):''),L,B]; }
-      case 'fit': { const lu=ensureLineup(d), R=d.roster, nine=[lu.gk,...lu.atk].map(i=>R[i]).filter(Boolean), bench=lu.bench.slice(0,BENCH_N).map(i=>R[i]).filter(p=>p&&!p.inj);
-        const pc=c=>Math.round(c*100)+'%', avg=A=>A.length?A.reduce((t,p)=>t+condOf(p),0)/A.length:1, cls=c=>c<FIT_TIRED?'dn':c>=FIT_OK?'up':'', worn=p=>wearOf(p)>=WEAR_SHOW;
-        const nm=p=>{ const sn=surname(p.name); return d.roster.some(q=>q!==p&&surname(q.name)===sn)?String(p.name).charAt(0)+'. '+sn:sn; };
-        const tired=nine.filter(p=>condOf(p)<FIT_TIRED), short=nine.filter(p=>condOf(p)<FIT_OK), W=nine.filter(worn), plan=fitPlan(d), can=plan.filter(r=>r.q);
-        const sw=(x.sw||[]).filter(([o,n])=>nine.some(p=>p.id===n)&&!nine.some(p=>p.id===o)), byId=id=>d.roster.find(q=>q.id===id);
-        L.push(plF([['THE NINE',pc(avg(nine)),cls(avg(nine))],tired.length&&['TIRED',String(tired.length),'dn'],W.length&&['WORN',String(W.length),'dn'],bench.length&&['THE BENCH',pc(avg(bench)),cls(avg(bench))]]));
-        const LINE={GK:0,DEF:1,MID:2,ATT:3}, byLine=nine.map((p,i)=>[p,i]).sort((a,b)=>((LINE[a[0].role]??2)-(LINE[b[0].role]??2))||a[1]-b[1]).map(e=>e[0]);   // (keeper, the back, the middle, the front: down the columns)
-        L.push('<div class="plMor plFit">'+byLine.map(p=>'<span'+(sw.some(([,n])=>n===p.id)?' class="in"':'')+' title="'+mgEsc(p.name)+'"><i>'+natPos(p)+' '+mgEsc(nm(p))+'</i><b class="'+cls(condOf(p))+'">'+pc(condOf(p))+'</b>'
-          +'<em class="'+(worn(p)?'dn':'')+'">'+(worn(p)?'WORN':'')+'</em></span>').join('')+'</div>');
-        for(const {p,q,j} of plan.slice(0,FIT_ROWS)) L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' '+ovrShownOf(p,fitAt(d,p,j))+' · '+pc(condOf(p))+(worn(p)?' · worn':'')
-          +(q?' · rest him for <b>'+mgEsc(q.name)+'</b> · '+natPos(q)+' '+ovrShownOf(q,fitAt(d,q,j))+' · <span class="up">'+pc(condOf(q))+'</span>':' · <span class="dim">nobody fresher for his place</span>')+'</span>'
-          +(q?'<button data-pile="frest1" data-x="'+x.id+'" data-pid="'+p.id+'" data-in="'+q.id+'">REST HIM</button>':'')+'</div>');
-        if(plan.length>FIT_ROWS) L.push('<span class="dim">…and '+(plan.length-FIT_ROWS)+' more under '+pc(FIT_OK)+': Selection has them all.</span>');
-        for(const [o,n] of sw){ const P0=byId(o), P1=byId(n); if(P0&&P1) L.push('<div class="plRow"><span><span class="up">In:</span> <b>'+mgEsc(P1.name)+'</b> for '+mgEsc(P0.name)+'</span><button data-pile="fback" data-x="'+x.id+'" data-pid="'+n+'" data-in="'+o+'">PUT HIM BACK</button></div>'); }
-        if(!short.length) L.push('Everyone starts with his legs: nobody under '+pc(FIT_OK)+'.');
-        L.push('<span class="dim">Each man starts the game with that much in his legs. A game out clears half a man’s wear.</span>');
-        next(); B.push(['TO TEAM SHEET','fsel']); if(can.length>1) B.push(['REST ALL '+can.length,'frest']);
-        const NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'], n=tired.length||short.length;
-        return [tired.length?NW[n]+' of your nine '+(n>1?'are':'is')+' tired':short.length?NW[n]+' of your nine '+(n>1?'are':'is')+' short of '+(n>1?'their':'his')+' best':'Your nine are fresh for today',L,B]; }
-      case 'offer': { const o=d.offers.find(y=>y.id===x.oid), p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.club];
-        L.push(plF([['WORTH',money(mgValue(d,p))],d.listed&&d.listed[p.id]&&['LISTED',listShown(d,p)],['RATED',String(ovrShownOf(p))],['AGE',String(p.age)],['WAGE',plWk(p.wage)],['DEAL','S'+(p.until||d.season)]]));
-        L.push('<b>'+mgEsc(p.name)+'</b> · '+natPos(p));
-        if(p.hg) L.push('<span class="dim">From your academy: his agent takes a tenth -- '+money(o.fee-agentCut(p,o.fee))+' to the club.</span>');   // (v156)
-        if(p.wantsOut) L.push('<span class="dim">He wants to leave.</span>');
-        if(o.dd) L.push('<span class="dn">A deadline-day bid: it’s gone when the window shuts tonight.</span>');
-        if(o.firm) L.push('Their last word: take it, or they’re off.');
-        else L.push('<div class="plYrs">YOUR FIGURE <button data-pile="ofee" data-dir="-1" data-oid="'+o.id+'">−</button><b>'+money(ofFee(d,o))+'</b><button data-pile="ofee" data-dir="1" data-oid="'+o.id+'">+</button></div>');   // (v361: YOUR FIGURE BACK)
-        B.push(['ACCEPT','accept']); if(!o.firm) B.push(['COUNTER','ocounter']); B.push(['REJECT','reject']); later();
-        return [mgEsc(c?c.name:'A club')+(o.up?' raise their bid to ':' bid ')+money(o.fee)+' for '+mgEsc(p.name),L,B]; }
-      case 'bid': { const Bd=mgBidOf(d,x.pid), f=mgFind(d,x.pid), p=f.p, c=f.club;
-        L.push(plF([Bd.st==='yes'?['WAGE',plWk(mgDemand(d,p,true))]:['YOUR BID',money(Bd.fee)],['RATED',mgKnown(d,p)?String(ovrShownOf(p)):rangeShownOf(p,mgRange(d,p))],['AGE',String(p.age)]]));
-        L.push('<b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · '+mgEsc(c?c.name:''));
-        if(Bd.st==='yes'){ L.push('He’d sign for that.'+(d.roster.length>=MG_MAX?' <span class="dn">Your squad is full.</span>':''));
-          L.push(pileYears(d,'HIS CONTRACT')); B.push(['SIGN HIM','sign'],['WALK AWAY','walk']); later();
-          return [mgEsc(c?c.name:'They')+' accept your '+money(Bd.fee),L,B]; }
-        L.push(Bd.firm?'Their last word: meet it, or he stays.':Bd.rival?'Another club’s in for him: match it this week and he’s yours.':'They want more than you bid.');
-        if(!Bd.firm) L.push('<div class="plYrs">COUNTER <button data-pile="cfee" data-dir="-1" data-pid="'+p.id+'">−</button><b>'+money(mgCounterFee(d,Bd))+'</b><button data-pile="cfee" data-dir="1" data-pid="'+p.id+'">+</button></div>');   // (HAGGLING: mgCounter)
-        B.push(['MEET '+money(Bd.ask),'meet']); if(!Bd.firm) B.push(['COUNTER','counter']); B.push(['WALK AWAY','walk']); later();
-        return [mgEsc(c?c.name:'They')+' want '+money(Bd.ask)+' for '+mgEsc(p.name),L,B]; }
-      case 'sponsor': { const o=d.spOff.find(y=>y.id===x.oid), Z=SP_SIZES[o.sz]||SP_SIZES[0];
-        const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
-        L.push(plF([o.t?[SP_TERMS[o.t.k].n,SP_RISK[SP_TERMS[o.t.k].risk],o.t.k==='steady'?'up':'']:['A WEEK',money(o.wk),'up'],['TILL',spEndShort(u)],['FIRM',Z.n.toUpperCase()]]));
-        L.push(mgEsc(Z.what.charAt(0).toUpperCase()+Z.what.slice(1))+', and they’d like '+SP_PLACE[o.k]+(o.ground?': the ground would be <b>'+mgEsc(o.ground)+'</b>':'')+'.');
-        if(o.t) L.push('They’d pay '+spTermsBody(d,o,true)+'.');   // (v304: by results)
-        if(o.m) L.push('Bonus at the season’s end: '+dealMetTxt(o.m)+'.');
-        if(r) L.push('<b>'+mgEsc(r.x.sp.name)+'</b> have '+(o.k==='board'?'a board':SP_PLACE[o.k])+' now: signing ends their deal early, for '+money(spBreak(d,r.x))+'.');   // (v305: a rival's call)
-        L.push('<div class="plYrs">FOR <button data-pile="splen" data-dir="-1" data-oid="'+o.id+'">−</button><b>'+spYrsTxt(o.yrs)+'</b><button data-pile="splen" data-dir="1" data-oid="'+o.id+'">+</button> TO '+spEndLong(u).toUpperCase()+'</div>');   // (v305: its length, yours to set)
-        L.push('<span class="dim">The offer stands to '+((d.weeks||0)-o.at>=1?'the end of this week':'next Monday')+'.</span>');
-        B.push(['SIGN','spsign'],['NO THANKS','spno']); later();
-        return [spChip(o.sp)+' '+mgEsc(o.sp.name),L,B]; }
-      case 'contract': { const p=P, T=cTalkOf(d,p), ban=cTalkBan(d,p);
-        L.push(plF([['ON',plWk(p.wage)],['ASKS',plWk(mgRenewWage(d,p)),'dn'],['DEAL','S'+(p.until||d.season)]]));
-        L.push('<span class="dim">'+cGiveTxt(d,p)+' Say not now and he’ll mind, and ask again in eight weeks.</span>');
-        L.push(pileYears(d,'A NEW DEAL, FROM NEXT SEASON:'));
-        if(T) L.push('<b>He’ll sign for '+money(T.cnt)+' a week</b>, for '+T.y+' season'+(T.y>1?'s':'')+'.');
-        if(!ban) L.push(pileOffer(d,p));
-        B.push(T?['MEET IT','meetc']:['GIVE IT HIM','renew']); if(!ban) B.push(['OFFER','offer']); B.push(['NOT NOW','cnot']); later();
-        return [mgEsc(p.name)+' has come on, and wants a new deal',L,B]; }
-      case 'ending': { const E=mgEnding(d).filter(p=>(x.pids||[]).includes(p.id));
-        if(!E.length){ L.push('<span class="dim">All settled.</span>'); next(); return ['Deals running out',L,B]; }
-        for(const p of E.slice(0,4)) L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · '+p.age+' · '+(p.hometown?'on ':'asks ')+money(mgRenewWage(d,p))+'</span><span class="plRowBtns"><button data-pile="erenew" data-x="'+x.id+'" data-pid="'+p.id+'">RENEW</button><button data-pile="ego" data-x="'+x.id+'" data-pid="'+p.id+'">LET GO</button></span></div>');
-        if(E.length>4) L.push('<span class="dim">…and '+(E.length-4)+' more.</span>');
-        L.push(pileYears(d,'A NEW DEAL, FROM NEXT SEASON:'));
-        L.push('<span class="dim">Left alone, each goes on a free when the season ends. Or talk terms on his card.</span>');
-        B.push(['TALK TERMS','eterms']); later();
-        return [(E.length>1?E.length+' deals end':'A deal ends')+' with this season',L,B]; }
-      case 'gold': { const yours=['boot','glove'].some(k=>x[k]&&x[k].you);
-        { const F=[]; for(const [k,u] of [['boot','GOALS'],['glove','CLEAN SHEETS']]){ const g=x[k]; if(g) F.push([u,String(g.n)]); if(g&&g.you) F.push(['PRIZE',money(g.prize),'up'],['FANS','+'+g.fans,'up']); } L.push(plF(F)); }
-        for(const [k,t,u] of [['boot','The Golden Boot','goal'],['glove','The Golden Glove','clean sheet']]){ const g=x[k]; if(!g) continue;
-          L.push('<b>'+t+'</b>: '+mgEsc(g.name)+' · '+mgEsc(g.club));
-          if(g.you) L.push('<span class="up">Yours!</span> The league pays the prize, and the fans love it.'); }
-        next(); return [(yours?'Yours! ':'')+[x.boot&&'The Golden Boot',x.glove&&(x.boot?'the':'The')+' Golden Glove'].filter(Boolean).join(' and '),L,B]; }
-      case 'out': { const p=P;
-        if(x.res){ L.push(...x.res.map(t=>mgEsc(t))); next(); return [mgEsc(p.name),L,B]; }
-        L.push(morWord(p.mor??MOR0)+' · '+mgWhy(d,p)+(d.listed&&d.listed[p.id]?' · <b>on the transfer list</b>':''));
-        L.push('<span class="dim">Talk him round, or put him on the transfer list.</span>');
-        B.push(['TALK HIM ROUND','round']); if(lvOf(d,'market')&&!(d.listed&&d.listed[p.id])&&!mgNoSale(p)) B.push(['LIST HIM','list']); later();
-        return [mgEsc(p.name)+' wants to leave',L,B]; }
-      case 'word': { const p=P;
-        if(x.res){ L.push(...x.res.map(t=>mgEsc(t))); next(); return [mgEsc(p.name),L,B]; }
-        L.push('He’s '+morWord(p.mor??MOR0).toLowerCase()+': '+mgEsc(x.why)+'.');
-        B.push(['TALK TO HIM','talk'],['NOT NOW','next']); return [mgEsc(p.name)+' would like a word',L,B]; }
-      case 'bidoff': next(); return [mgEsc(x.txt),L,B];
-      case 'spend': L.push('<span class="dim">'+(x.place==='board'?'The board is free for someone else.':'It’s free for someone else.')+'</span>'); next();
-        return [mgEsc(x.name)+'’s deal for '+SP_PLACE[x.place]+' has run out',L,B];
-      case 'phys': { const hurt=new Set(x.hurt.map(h=>h.pid)), outs=d.roster.filter(hurtNow);
-        if(outs.length) L.push(plF(outs.map(p=>[surname(p.name).toUpperCase(),'OUT '+injShort(p.inj.d).toUpperCase(),'dn'])));   // (v176: who's out and how long, first)
-        for(const h of x.hurt){ const p=d.roster.find(q=>q.id===h.pid); if(p) L.push('<b>'+mgEsc(p.name)+'</b>: '+injSay(h)+(h.how?', '+mgEsc(h.how):'')+(p.inj?'':' · back already')); }
-        for(const id of x.back){ const p=d.roster.find(q=>q.id===id); if(p&&!p.inj) L.push('<span class="up">'+mgEsc(p.name)+' is fit again</span>'); }
-        for(const p of d.roster) if(hurtNow(p)&&!hurt.has(p.id)) L.push(mgEsc(p.name)+': '+injSay(p.inj));
-        const out=d.roster.filter(hurtNow).length; if(!L.length) L.push('No knocks, nobody in the treatment room.');
-        next(); return [out?out+' out injured'+(x.back.length?', '+x.back.length+' fit again':''):x.back.length?'Everyone’s fit again':'Everyone’s fit',L,B]; }
-      case 'dev': { const chip=([id,dl])=>{ const p=d.roster.find(q=>q.id===id); return p?(sd=>[surname(p.name).toUpperCase(),(sd>0?'+':'')+sd+' → '+ovrShownOf(p),dl>0?'up':'dn'])(ovrDeltaShownOf(p,dl)):null; };   // (v176: a chip a man, his change and his rating now)
-        if(x.up.length||x.down.length) L.push(plF(x.up.slice(0,6).map(chip).concat(x.down.slice(0,3).map(chip))));
-        if(x.up.length>6) L.push('<span class="dim">…and '+(x.up.length-6)+' more coming on.</span>');
-        if(!x.up.length&&!x.down.length) L.push('<span class="dim">Nobody’s moved a point.</span>');
-        next(); return ['The coaches’ report: who’s coming on',L,B]; }
-      case 'perk': { const nm=mgEsc(PERKS[x.pk].n), o=o1For(d,P.id), n=x.n||1; L.push(plF([['COACH',mgEsc(x.cn)],[n>1?'TRIES':'TRY',String(n)]]));   // (v367, ONE ON ONE; v368: half a season, and why it didn't take is never said)
-        L.push(x.ok?perkLine(x.pk):'Half a season, and it hasn’t stuck.'); if(!x.ok&&o&&o1Again(o)===x.pk) B.push(['TRY AGAIN','pkagain']);
-        next(); return [mgEsc(P.name)+(x.ok?' has learned '+nm:': '+nm+' didn’t take'),L,B]; }
-      case 'scout': { for(const id of x.pids.slice(0,4)){ const f=mgFind(d,id); if(!f||f.mine) continue; const p=f.p;   // (v384: who a scout has come across)
-          L.push('<div class="plRow"><span><b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · '+p.age+' · '+(f.club?mgEsc(f.club.name):'Free')+' · '+(mgKnown(d,p)?ovrShownOf(p):rangeShownOf(p,mgRange(d,p)))+'</span><button data-pile="find" data-pid="'+p.id+'">LOOK</button></div>'); }
-        if(!L.length) L.push('<span class="dim">'+(x.pids.length?'He’s gone elsewhere since.':'Nobody worth your time.')+'</span>');
-        next(); return [x.chk?'A closer look':mgEsc(x.by||'Your scout')+(x.n>1||x.by==='Your scouts'?' have':' has')+(x.pids.length>1?' found '+x.pids.length:' found one'),L,B]; }
-      case 'next': { const c=d.world.clubs[x.opp]; if(!c){ next(); return ['Your next game',L,B]; }
-        const row=d.lg&&d.lg[c.tier]?mgTable(d,c.tier).findIndex(r=>r.id===c.id):-1, fm=mgFormOf(d,c.id), top=(c.players||[]).slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0];
-        L.push(plF([row>=0&&d.md>0&&['THEY’RE',ordinal(row+1).toUpperCase()],fm&&['FORM',fm.split('').join(' ')],top&&(top.goals||0)>0&&['TOP SCORER',mgEsc(surname(top.name)).toUpperCase()+' '+top.goals]]));
-        L.push(mgEsc(x.label)+' · '+(x.home?'at home':'away')+(row>=0&&d.md>0?' · '+MG_LEAGUE[c.tier]:''));
-        next(); return [(x.home?'At home to ':'Away at ')+mgEsc(c.name),L,B]; }
-      case 'potm': case 'poty': { const ttl=x.k==='poty'?'Player of the Year':'Player of the Month';
-        L.push(plF([['RATED',x.avg.toFixed(1)],['GAMES',String(x.n)],x.g&&['GOALS',String(x.g)],x.you&&['PRIZE',money(x.prize),'up'],x.you&&['FANS','+'+x.fans,'up']]));
-        L.push(mgEsc(x.name)+' · '+mgEsc(x.club));
-        if(x.you) L.push('The league pays the club, and the fans love it.');
-        else if(x.best) L.push('<span class="dim">Your best: '+mgEsc(x.best.name)+', '+x.best.avg.toFixed(1)+'.</span>');
-        next(); return [(x.you?'Yours! ':'')+ttl+': '+mgEsc(x.name),L,B]; }
-      case 'windfall': L.push(plF([['IN THE BANK',money(d.budget)]])); L.push(mgEsc(x.txt)); next(); return [mgEsc(x.title)+': +'+money(x.amt),L,B];
-      case 'comm': { const c=COMMUNITY.find(y=>y.k===x.ck); if(!c){ next(); return ['The community',L,B]; }
-        L.push(plF([['LOYALTY','+'+commFans(d,c),'up'],x.cost&&['COSTS',money(x.cost),'dn']]));
-        L.push('Say yes and the fans think more of the club'+(c.tm?', and the dressing room enjoys it':'')+'.');
-        if(c.tire) L.push('<span class="dim">It takes a little out of your nine’s legs.</span>');
-        B.push(['YES','commyes'],['NOT THIS TIME','next']); return [mgEsc(c.t),L,B]; }
-      case 'cup': { const K=CUP[x.key];
-        if(x.out){ next(); return ['Out of the '+K.name+' in the '+K.rounds[x.r].toLowerCase(),L,B]; }
-        if(x.bye){ L.push('<span class="dim">The best clubs in it skip the first round.</span>'); next(); return [K.name+': a bye to the '+K.rounds[x.r].toLowerCase(),L,B]; }
-        if(x.group){ L.push('Drawn with '+x.group.map(id=>mgEsc(mgNameOf(d,id))).join(', ')+'.'); L.push('Six group games on Wednesdays; the top two go through to the quarter-finals.'); next(); return ['The '+CUP.cl.name+' group draw',L,B]; }
-        const wk=cupWeeks(d,x.key,x.r), two=wk.length>1; L.push(plF([['WIN IT',money(K.prize[x.r]),'up'],wk.length&&[two?'DATES':'DATE',wk.map(w=>daySay(wkN0(w,2),'s')).join(' and ')]]));
-        L.push((two?'Two games, '+(x.home?'away then at home':'at home then away')+'. Level over both, the side with more away goals goes through.':wk.length?'On a Wednesday.':'')+(isDerby(d,x.opp)?' <span class="dn">A derby!</span>':''));
-        next(); return [K.name+', '+K.rounds[x.r].toLowerCase()+': '+(two?'against ':x.home?'at home to ':'away at ')+mgEsc(mgNameOf(d,x.opp)),L,B]; }
-      case 'derby': { const c=d.world.clubs[x.opp]; if(!c){ next(); return ['Derby week',L,B]; } const R=d.derbyRec||{w:0,d:0,l:0};
-        const row=d.lg&&d.lg[c.tier]?mgTable(d,c.tier).findIndex(r=>r.id===c.id):-1, fm=mgFormOf(d,c.id);
-        L.push(plF([row>=0&&d.md>0&&['THEY’RE',ordinal(row+1).toUpperCase()],fm&&['FORM',fm.split('').join(' ')],R.w+R.d+R.l&&['WON',String(R.w),'up'],R.w+R.d+R.l&&['DRAWN',String(R.d)],R.w+R.d+R.l&&['LOST',String(R.l),'dn']]));
-        L.push('The town’s talking about nothing else. '+mgEsc(x.label)+', '+(x.home?'at home: every last fan will be there':'away'));
-        L.push('<span class="dim">A derby counts for more, in the dressing room and with the fans, win or lose.</span>');
-        next(); return ['Derby week: '+(x.home?'at home to ':'away at ')+mgEsc(c.name),L,B]; }
-      case 'loanout': { const p=P, c=d.world.clubs[x.cid];
-        L.push(plF([['OFF YOUR WAGES',plWk(p.wage),'up'],['RATED',String(ovrShownOf(p))],['AGE',String(p.age)]]));
-        L.push('<b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · '+morWord(p.mor??MOR0).toLowerCase());
-        L.push('To the end of the season, and they pay his wages. He plays there, and comes back when it’s over.');
-        B.push(['LET HIM GO','loanout'],['NO','next']); later(); return [mgEsc(c.name)+' ('+LG_SHORT[c.tier]+') want '+mgEsc(p.name)+' on loan',L,B]; }
-      case 'loanin': { const f=mgFind(d,x.pid), p=f.p, c=f.club;
-        L.push(plF([['UP FRONT',money(mgLoanFee(d,p))],['WAGE',plWk(mgRound(p.wage*x.share))],['SHARE',Math.round(x.share*100)+'%'],['RATED',mgKnown(d,p)?String(ovrShownOf(p)):rangeShownOf(p,mgRange(d,p))],['AGE',String(p.age)]]));
-        L.push('<b>'+mgEsc(p.name)+'</b> · '+natPos(p)+' · to the end of the season');
-        B.push(['TAKE HIM','loanin'],['NO THANKS','next']); later(); return [mgEsc(c.name)+' will lend you '+mgEsc(p.name),L,B]; }
-      case 'loanback': { const p=d.roster.find(q=>q.id===x.pid); L.push(plF([['GAMES',String(x.apps)],['GOALS',String(x.goals)]])); next();
-        return [(p?mgEsc(p.name):'He')+' is back from his loan at '+mgEsc(x.club),L,B]; }
-      case 'money': { const net=x.inc-x.wages;
-        L.push(plF([['IN',money(x.inc),'up'],['WAGES',money(x.wages),'dn'],['IN THE BANK',money(x.budget),x.budget<0?'dn':'']]));
-        if(x.budget<0) L.push('<span class="dn">In the red.</span>');
-        next(); return [(net>=0?'Up ':'Down ')+money(Math.abs(net))+' on the week',L,B]; }
+      case 'mor': return man(R.find(p=>p.id===d.cap))||asst;
+      case 'offer': { const o=(d.offers||[]).find(y=>y.id===x.oid); return o?club(o.club):asst; }
+      case 'bid': case 'bboffer': case 'loanin': return from(mgFind(d,x.pid));
+      case 'loanout': return club(x.cid); case 'bbback': return club(x.club);
+      case 'sponsor': { const o=(d.spOff||[]).find(y=>y.id===x.oid), c=o&&o.sp.col&&o.sp.col[0]; return {k:'firm|'+(o?o.sp.name:''),kit:c?[c,ofTint(c,.7),'#232a3d']:PR_COAT[2]}; }
+      case 'spend': return {k:'firm|'+x.name,kit:PR_COAT[2]};
+      case 'ending': return man(mgEnding(d).find(p=>(x.pids||[]).includes(p.id)))||asst;
+      case 'contract': case 'out': case 'word': case 'loanback': return man(P)||asst;
+      case 'perk': return co(T.find(c=>c.name===x.cn)||best)||asst; case 'dev': return co(best)||asst;
+      case 'scout': return co(scMen(d).find(s=>s.name===x.by)||scMen(d)[0])||asst;
+      case 'phys': return med('phy'); case 'fit': return med('sci');
+      case 'potm': case 'poty': return x.you&&man(P)||league;
+      case 'gold': { const g=['boot','glove'].map(k=>x[k]).find(q=>q&&q.you); return g&&man(R.find(p=>p.id===g.pid))||league; }
+      case 'cup': return league; case 'windfall': case 'shirts': case 'money': return books;
+      case 'comm': return {k:'town|'+x.ck,kit:{school:PR_COAT[5],charity:PR_COAT[0],ward:['#8fd0e8','#f4f7ff','#5d93b8'],kits:PR_COAT[2],open:[look.main,look.trim,'#3a4050'],food:['#3f9a5c','#2c7443','#33384a']}[x.ck]||PR_COAT[5]}; }
+    return asst; }
+  // what a man says for what's the matter with him (mgWhy has it about him)
+  const OF_WHY={'wants to leave':'I want to go.','at home with his family':'Being home’s done me good.','hates being injured':'I can’t stand being injured.','wants more games':'I need to play more.','his form gets to him':'I can’t buy a good game.','results get to him':'These results are getting to me.','his contract':'My contract’s nearly up.','loving his football':'I’m loving it here.','something on his mind':'I’ve not been myself.','all’s well':'All’s well with me.'};
+  const ofI=w=>OF_WHY[w]||(/^wants to be a /.test(w)?'I should be a '+w.slice(14)+'.':/ plays ahead of him$/.test(w)?w.replace(/ him$/,' me.'):capFirst(String(w))+'.');
+  const OF_MOOD={buoyant:'The lads are flying, boss.','in good heart':'The lads are in good spirits, boss.',settled:'The lads are fine, boss.',uneasy:'The lads are a bit edgy, boss.',low:'The lads are low, boss.'};
+  // one visit: t, what he says; F, the boxes: a man {p, v, c}, a figure {l, v, c, tip}, a figure to set {st, v}, a club or a firm {pic, l, v}, a swap {sw}; B, the answers:
+  // {t, a: the action, v: a figure on it, st: it can be set, − and +, late}, the main one first. key: which man, where one visit's several
+  function ofSay(d,x){ const F=[], B=[], R=d.roster, P=x.pid!=null?R.find(q=>q.id===x.pid):null, sn=p=>lastN(p.name), yrs={a:'yrs',v:ofYr(MGUI.years||2)}, full=R.length>=MG_MAX?' You’ll need to make room.':'';
+    const man=(p,v,c,o)=>F.push(Object.assign({p,v:v==null?'':v,c},o)), num=(l,v,c,tip)=>F.push({l,v,c,tip}), ans=(t,a,o)=>B.push(Object.assign({t,a},o)), later=()=>ans('LATER','later',{late:1}), ok=()=>ans('OK','next'), pos=p=>natPos(p)+' '+(R.includes(p)||mgKnown(d,p)?ovrShownOf(p):rangeShownOf(p,mgRange(d,p)));
+    const club=(id,l,v,c)=>{ const k=d.world.clubs[id]; F.push({pic:crestFor(k||{name:mgNameOf(d,id)}),l,v,c}); }, out=(t,o)=>Object.assign({t,F:F.slice(0,4),B},o), nm=id=>mgNameOf(d,id);
+    switch(x.k){
+      case 'mor': { const now=d.tm??x.tm1, dt=Math.round((now-x.tm0)*10)/10, Z=x.settled.map(id=>R.find(p=>p.id===id)).filter(Boolean), mv=(L,c)=>{ for(const [id,v] of L){ const p=R.find(q=>q.id===id); if(p&&!p.wantsOut&&!Z.includes(p)) return man(p,(v>0?'+':'−')+Math.abs(v).toFixed(1),c,{ar:1}); } };
+        num('MOOD',now.toFixed(1)+(dt?' ('+(dt>0?'+':'−')+Math.abs(dt).toFixed(1)+')':''),now>=7?'up':now<5?'dn':''); Z.slice(0,1).forEach(p=>man(p,'STAYING','up')); mv(x.down,'dn'); mv(x.up,'up');
+        ok(); ans('SQUAD','mood'); return out(Z.length?sn(Z[0])+' has settled down, boss. He’s staying.':OF_MOOD[tmWord(now)]); }
+      case 'deadline': { const o=x.big!=null?(d.offers||[]).find(y=>y.id===x.big):null, p=o&&R.find(q=>q.id===o.pid);
+        num('BIDS IN',String(x.n||0)); num('PRICES','−'+Math.round((1-DD_ASK)*100)+'%','up','The sellers have cut their prices, and any bid you make is answered today.'); if(p) man(p,ofM(o.fee),'up');
+        if(lvOf(d,'market')) ans('TRANSFERS','market'); ok(); return out('Deadline day, boss. The window shuts tonight.'); }
+      case 'offer': { const o=d.offers.find(y=>y.id===x.oid), p=R.find(q=>q.id===o.pid), w=mgValue(d,p), c=nm(o.club);
+        man(p,pos(p)); num('BID',ofM(o.fee),o.fee>=w?'up':'dn'); num('WORTH',ofM(w)); if(p.hg) num('TO THE CLUB',ofM(o.fee-agentCut(p,o.fee)),'','He’s from your academy: his agent takes a tenth.'); else if(d.listed&&d.listed[p.id]&&!(d.lnp&&d.lnp[p.id])) num('YOU ASKED',ofM(d.listed[p.id]));
+        ans('ACCEPT','accept'); if(!o.firm) ans('COUNTER','ocounter',{v:ofM(ofFee(d,o)),st:{a:'ofee',k:'data-oid="'+o.id+'"'}}); ans('REJECT','reject'); later();
+        return out(o.firm?'That’s our last word on '+p.name+'.':o.up?c+' have raised their bid for '+p.name+'.':c+' want '+p.name+(o.dd?', tonight.':'.')); }
+      case 'bid': { const Bd=mgBidOf(d,x.pid), f=mgFind(d,x.pid), p=f.p, c=f.club?f.club.name:'They'; man(p,pos(p));
+        if(Bd.st==='yes'){ num('FEE',ofM(Bd.fee)); num('WAGE',ofM(mgDemand(d,p,true))+'/WK'); ans('SIGN HIM','sign',{v:yrs.v,st:yrs}); ans('WALK AWAY','walk'); later(); return out(c+' say yes: '+p.name+' is yours.'+full); }
+        num('YOU BID',ofM(Bd.fee)); num('THEY WANT',ofM(Bd.ask),'dn'); ans('MEET IT','meet'); if(!Bd.firm) ans('COUNTER','counter',{v:ofM(mgCounterFee(d,Bd)),st:{a:'cfee',k:'data-pid="'+p.id+'"'}}); ans('WALK AWAY','walk'); later();
+        return out(Bd.firm?'Our last word on '+p.name+'. Meet it, or he stays.':Bd.rival?'Someone else is in for '+p.name+'. Match them this week and he’s yours.':c+' want more for '+p.name+'.'); }
+      case 'bboffer': { const f=mgFind(d,x.pid), p=f.p; man(p,pos(p)); num('FEE',ofM(x.fee)); num('WAGE',ofM(mgDemandSeen(d,p,true))+'/WK'); num('BUY BACK',ofM(x.back),'dn','Till the end of season '+x.until+' they can have him back for that, and will if he comes on.');
+        ans('SIGN HIM','bbsign',{v:yrs.v,st:yrs}); ans('NO THANKS','next'); later(); return out(f.club.name+' will sell you '+p.name+', with a buyback.'+full); }
+      case 'bbback': num('BANK','+'+ofM(x.fee),'up'); num('RATED',ovrShown(x.ovr0)+' → '+ovrShown(x.ovr)); ok(); return out('It’s in the deal: '+x.club+' are taking '+x.name+' back.');
+      case 'bbend': if(P) man(P,pos(P)); ok(); return out('The buyback on '+(P?P.name:'him')+' has run out, boss. He’s all ours.');
+      case 'loanout': man(P,pos(P)); num('OFF THE WAGES',ofM(P.wage)+'/WK','up'); ans('LEND HIM','loanout'); ans('NO','next'); later(); return out(nm(x.cid)+' want '+P.name+' on loan till the summer.');
+      case 'loanin': { const f=mgFind(d,x.pid), p=f.p; man(p,pos(p)); num('FEE',ofM(mgLoanFee(d,p))); num('WAGE',ofM(mgRound(p.wage*x.share))+'/WK'); ans('TAKE HIM','loanin'); ans('NO THANKS','next'); later(); return out(f.club.name+' will lend you '+p.name+' till the summer.'); }
+      case 'loanback': if(P) man(P,pos(P)); num('GAMES',String(x.apps)); num('GOALS',String(x.goals)); ok(); return out('I’m back from '+x.club+', boss.');
+      case 'sponsor': { const o=d.spOff.find(y=>y.id===x.oid), r=spOpen(d,o.k)?null:spRivalOf(d,o.k), T=o.t&&SP_TERMS[o.t.k], u=spUntil(d,o.yrs), yt=spYrsTxt(o.yrs);
+        F.push({chip:o.sp,v:''}); if(T) num('DEAL',SP_RISK[T.risk],T.risk?T.risk>1?'dn':'wn':'up',T.n); num('TILL',spEndShort(u),'',capFirst(spEndLong(u))); if(r) num('ENDS '+r.x.sp.short.toUpperCase(),'−'+ofM(spBreak(d,r.x)),'dn','Signing ends their deal early: that’s what it costs.'); else if(o.m) num('BONUS','','up','At the season’s end: '+dealMetTxt(o.m)); else if(o.ground) num('GROUND',o.ground);
+        ans('SIGN','spsign',{v:yt,st:{a:'splen',k:'data-oid="'+o.id+'"'}}); ans('NO THANKS','spno'); later(); return out(o.sp.name+'. We’d like '+SP_PLACE[o.k]+': '+spTermsBody(d,o,false)+'.'); }
+      case 'spend': ok(); return out(x.name+'. Our deal for '+(x.place==='board'?'the board':SP_PLACE[x.place])+' is up.');
+      case 'contract': { const p=P, T=cTalkOf(d,p), ban=cTalkBan(d,p); man(p,pos(p)); num('ON',ofM(p.wage)+'/WK'); num(T?'SETTLES':'ASKS',ofM(T?T.cnt:mgRenewWage(d,p))+'/WK','dn',cGiveTxt(d,p)+' Say not now and he’ll mind, and ask again in eight weeks.'); if(!T||!ban) F.push({st:yrs,v:yrs.v});
+        ans(T?'MEET IT':'GIVE IT HIM',T?'meetc':'renew'); if(!ban) ans('OFFER','offer',{v:ofM(cOfferOf(d,p))+'/WK',st:{a:'ofr',k:'data-pid="'+p.id+'"'}}); ans('NOT NOW','cnot'); later();
+        return out(T?'I’ll sign for '+ofM(T.cnt)+' a week, for '+T.y+' season'+(T.y>1?'s':'')+'.':'I’ve come on, boss. I want a new deal.'); }
+      case 'ending': { const E=mgEnding(d).filter(p=>(x.pids||[]).includes(p.id)), p=E[0]; if(!p){ ok(); return out('That’s the deals settled, boss.'); }
+        man(p,pos(p)); num('AGE',String(p.age)); num('ASKS',ofM(mgRenewWage(d,p))+'/WK','','Left alone, he goes on a free when the season ends.'); const a={pid:p.id}; ans('RENEW','erenew',Object.assign({v:yrs.v,st:yrs},a)); ans('TALK TERMS','eterms',a); ans('LET HIM GO','ego',a); later(); return out('My deal’s up this summer, boss.',{key:p.id,more:E.length-1}); }
+      case 'out': case 'word': { const p=P, m=p.mor??MOR0;
+        if(x.res){ const w0=x.m0!=null&&Math.abs(m-x.m0)>=.05?' ('+(m>x.m0?'+':'−')+Math.abs(m-x.m0).toFixed(1)+')':'', stay=x.stay||/wants to stay/.test(x.res[0]||''); man(p,pos(p)); num('MOOD',m.toFixed(1)+w0,m>=7?'up':m<5?'dn':'');
+          if(x.k==='word') for(const s of x.res.slice(1)){ const q=/^Fitness (\d+%)/.exec(s), tr=/^✓ (.+)/.exec(s); if(tr) num('NEW TRAIT',tr[1].toUpperCase(),'up'); else if(q) num('FITNESS',q[1]); else if(/in training$/.test(s)&&!/^Steady/.test(s)) num('TRAINING',s.replace(/ in training$/,'').toUpperCase(),/^Sharp/.test(s)?'up':'dn'); }
+          ok(); return out(x.k==='out'?(stay?'Alright, boss. I’ll stay.':'I hear you, boss. I still want to go.'):x.res[0]===TALK_AGAIN?'We’ve spoken already this week, boss.':'Thanks for the chat, boss.'); }
+        man(p,pos(p)); num('MOOD',m.toFixed(1),m>=7?'up':m<5?'dn':''); if(x.k==='word'){ ans('TALK TO HIM','talk'); ans('NOT NOW','next'); return out('Got a minute, boss? '+ofI(x.why)); }
+        if(d.listed&&d.listed[p.id]) num('FOR SALE',ofM(d.listed[p.id])); ans('TALK HIM ROUND','round'); if(lvOf(d,'market')&&!(d.listed&&d.listed[p.id])&&!mgNoSale(p)) ans('LIST HIM','list'); later(); return out('I want to leave, boss.'); }
+      case 'bidoff': ok(); return out(x.txt);
+      case 'perk': { const n=PERKS[x.pk].n, o=o1For(d,P.id); man(P,pos(P)); num('PERK',n.toUpperCase(),x.ok?'up':'dn',perkLine(x.pk).replace(/<[^>]*>/g,'')); if(!x.ok&&o&&o1Again(o)===x.pk) ans('TRY AGAIN','pkagain'); ok(); return out(x.ok?sn(P)+' has got '+n+' down, boss.':n+' hasn’t stuck with '+sn(P)+', boss.'); }
+      case 'dev': { const L=x.up.map(q=>[q,1]).concat(x.down.map(q=>[q,0])).map(([[id,v],u])=>{ const p=R.find(q=>q.id===id); return p&&{p,u,s:ovrDeltaShownOf(p,v)}; }).filter(Boolean), U=L.filter(q=>q.u), W=L.filter(q=>!q.u), S=U.slice(0,W.length?3:4).concat(W).slice(0,4);
+        for(const q of S) man(q.p,ovrShownOf(q.p)+' ('+(q.s>0?'+':q.s<0?'−':'')+Math.abs(q.s)+')',q.u?'up':'dn'); ok(); return out(U.length?sn(U[0].p)+(U.length>1?' and '+(U.length>2?'a few others':sn(U[1].p))+' are':' is')+' coming on, boss.':W.length?sn(W[0].p)+' is going backwards, boss.':'Nobody’s moved much, boss.'); }
+      case 'phys': { const H=x.hurt.map(h=>[h,R.find(q=>q.id===h.pid)]).filter(q=>q[1]), N=H.filter(q=>q[1].inj), K=x.back.map(id=>R.find(q=>q.id===id)).filter(p=>p&&!p.inj), O=R.filter(p=>hurtNow(p)&&!N.some(q=>q[1]===p)), wk=p=>injShort(p.inj.d).replace(/w$/,' WKS').replace(/^1 WKS/,'1 WK').replace(/d$/,' DAYS');
+        for(const [,p] of N.slice(0,3)) man(p,wk(p),'dn'); for(const p of K.slice(0,2)) man(p,'FIT','up'); for(const p of O) man(p,wk(p),'dn'); ok(); if(lvOf(d,'physio')&&(N.length||O.length)) ans('TREATMENT','beds');
+        return out(N.length?sn(N[0][1])+' has '+injSay(N[0][0])+', boss. Out for '+injWeeks(N[0][1].inj.d)+'.':K.length?K.slice(0,2).map(sn).join(' and ')+(K.length>1?' are':' is')+' fit again, boss.':H.length?sn(H[0][1])+' had '+injSay(H[0][0])+', boss. He’s fine now.':O.length?'The same ones out, boss.':'Everyone’s fit, boss.'); }
+      case 'fit': { const pl=fitPlan(d), can=pl.filter(r=>r.q), byId=id=>R.find(q=>q.id===id), lu=ensureLineup(d), nine=[lu.gk,...lu.atk].map(i=>R[i]).filter(Boolean), sw=(x.sw||[]).map(([o,n])=>[byId(o),byId(n)]).filter(([o,n])=>o&&n&&nine.includes(n)&&!nine.includes(o));
+        for(const [o,n] of sw) F.push({sw:[o,n],on:1}); for(const r of can) F.push({sw:[r.p,r.q]}); for(const r of pl) if(!r.q) man(r.p,Math.round(condOf(r.p)*100)+'%',condOf(r.p)<FIT_TIRED?'dn':'wn');
+        if(can.length>1) ans('REST ALL '+can.length,'frest'); ok(); ans('TEAM SHEET','fsel'); const n=pl.length;
+        return Object.assign(out(!n?'They’ve all got their legs today, boss.':n>1?FW_NW[n]+' of the nine are tired, boss.':sn(pl[0].p)+' is tired, boss.'),{F:F.slice(0,FIT_ROWS)}); }
+      case 'scout': { const L=x.pids.map(id=>mgFind(d,id)).filter(f=>f&&!f.mine).slice(0,4); for(const f of L) man(f.p,pos(f.p),'',{a:'find'}); if(L.length) ans('LOOK','find',{pid:L[0].p.id}); ok(); return out(!L.length?'He’s gone elsewhere since, boss.':x.chk?'I’ve had a closer look at '+L[0].p.name+', boss.':L.length>1?'I’ve found '+L.length+' for you, boss.':'I’ve found one for you, boss.'); }
+      case 'derby': { const row=d.lg&&d.lg[d.tier]?mgTable(d,d.tier).findIndex(r=>r.id===x.opp):-1, fm=mgFormOf(d,x.opp), Q=d.derbyRec||{w:0,d:0,l:0}; club(x.opp,nm(x.opp),row>=0&&d.md>0?ordinal(row+1).toUpperCase():''); if(fm) num('FORM',fm.split('').join(' ')); if(Q.w+Q.d+Q.l) num('DERBIES','W'+Q.w+' D'+Q.d+' L'+Q.l);
+        ok(); ans('TEAM SHEET','fsel'); return out('It’s derby week, boss. '+(x.home?nm(x.opp)+' at home.':'Away at '+nm(x.opp)+'.')); }
+      case 'potm': case 'poty': { const n=x.k==='poty'?'Player of the Year':'Player of the Month'; if(P) man(P,pos(P)); num('RATED',x.avg.toFixed(1)); if(x.you){ num('PRIZE','+'+ofM(x.prize),'up'); num('FANS','+'+x.fans.toLocaleString(),'up'); } else { if(x.g) num('GOALS',String(x.g)); if(x.best) num('YOUR BEST',lastN(x.best.name)+' '+x.best.avg.toFixed(1)); } ok(); return out(x.you&&P?'I’m '+n+', boss!':n+': '+x.name+', of '+x.club+'.'); }
+      case 'gold': { const N={boot:'Golden Boot',glove:'Golden Glove'}, L=['boot','glove'].filter(k=>x[k]), Y=L.filter(k=>x[k].you), y=Y[0], my=y&&R.find(p=>p.id===x[y].pid); for(const k of L) num(k==='boot'?'GOALS':'CLEAN SHEETS',String(x[k].n)); if(Y.length){ num('PRIZE','+'+ofM(Y.reduce((a,k)=>a+x[k].prize,0)),'up'); num('FANS','+'+Y.reduce((a,k)=>a+x[k].fans,0).toLocaleString(),'up'); }
+        ok(); return out(my?'I’ve won the '+N[y]+', boss!':L.map(k=>'The '+N[k]+': '+x[k].name+', of '+x[k].club+'.').join(' ')); }
+      case 'windfall': num('BANK','+'+ofM(x.amt),'up'); ok(); return out(x.txt);
+      case 'shirts': { for(const [id,sh] of (x.top||[]).slice(0,3)){ const p=R.find(q=>q.id===id); if(p) man(p,sh+'%'); } num('THIS SEASON',ofM(x.season)); ok(); return out('We’ve sold '+ofM(x.wk)+' of shirts this month, boss.'); }
+      case 'money': { num('BANK',ofM(x.budget),x.budget<0?'dn':''); num('IN','+'+ofM(x.inc),'up'); num('WAGES','−'+ofM(x.wages),'dn'); ok(); return out(x.budget<0?'We’re in the red, boss.':'The money’s going, boss. We’ve '+(x.left>1?x.left+' weeks left at this rate.':'a week left at this rate.')); }
+      case 'comm': { const c=COMMUNITY.find(y=>y.k===x.ck); if(!c){ ok(); return out('It can wait, boss.'); } num('LOYALTY','+'+commFans(d,c),'up'); if(c.tm) num('TEAM MOOD','+'+c.tm,'up'); if(x.cost) num('COSTS',ofM(x.cost),'dn'); if(c.tire) num('FITNESS','−'+Math.round(c.tire*100)+'%','dn'); ans('YES','commyes'); ans('NOT THIS TIME','next'); return out(c.t); }
+      case 'cup': { const K=CUP[x.key], rd=K.rounds[x.r]; if(x.group){ for(const id of x.group) club(id,nm(id),''); ok(); return out('Your '+K.name+' group, boss.'); } if(x.bye){ ok(); return out('You’ve a bye in the '+K.name+': straight to the '+rd.toLowerCase()+'.'); } if(x.out){ ok(); return out('You’re out of the '+K.name+'.'); }
+        const wk=cupWeeks(d,x.key,x.r), two=wk.length>1, D=isDerby(d,x.opp); club(x.opp,nm(x.opp),D?'DERBY':'',D?'dn':''); num('ROUND',rd.replace(/^round of /i,'Last ').toUpperCase()); if(wk.length) num(two?'DATES':'DATE',wk.map(w=>daySay(wkN0(w,2),'s')).join(' · ').toUpperCase()); num('WIN IT',ofM(K.prize[x.r]),'up'); ok();
+        return out('The '+K.name+' draw: '+(two?nm(x.opp)+', '+(x.home?'away then at home':'at home then away')+'.':x.home?nm(x.opp)+' at home.':'away at '+nm(x.opp)+'.')); }
     }
-    next(); return ['',L,B]; }
-  // (v248) THE PAPERS AS THEIR TEMPLATE: the cuttings pinned in a pile over the hub, darkened behind them -- the one you're
-  // reading on top (a fixed size, its foot torn, tilted a little), the next three under it with only their stamps showing;
-  // nothing else (v348: no sticky note counting them; v248-v347 one at the left, in marker); the answers on paper slips along the cutting's foot, taped down, the main one last and in red, PUT THEM
-  // DOWN first (the pile put away till PAPERS, as the ✕ did). No day, week or morale over them: the dressing room's
-  // cutting has the morale. (v176-v247: the week, the morale and N TO GO along the top of a card, the answers as buttons.)
-  // A cutting with more on it than fits sets closer (pileFit).
-  const plUnder=ls=>ls.slice(0,3).map((st,i)=>'<div class="plUnder u'+(i+1)+'"><span>'+st+'</span></div>').reverse().join('');
-  const plSlipTx=t=>/▶$/.test(t)?'<span>'+t.replace(/\s*▶$/,'')+'</span><i class="hic" data-ic="next"></i>':'<span>'+t+'</span>';
-  function pileFit(card){ const fit=()=>{ const p=card.querySelector('.plPaper'); if(!p||!p.getClientRects().length) return;
-      p.classList.remove('dense','denser','scroll'); if(p.scrollHeight>p.clientHeight+1){ p.classList.add('dense'); if(p.scrollHeight>p.clientHeight+1){ p.classList.add('denser'); if(p.scrollHeight>p.clientHeight+1) p.classList.add('scroll'); } } };
-    fit(); requestAnimationFrame(fit); }
-  function pilePaint(d){ const card=document.querySelector('#pileModal .pileCard'), tray=MGUI.trayX!=null, left=tray?[trayPaper(d)].filter(Boolean):pileLeft(d); if(!card) return;
-    if(!left.length){ if(tray) trayShut(); else pileHide(); return; }   // (v309: a put-down paper answered, or its deal gone: back to Transfers)
-    const x=left[0], [title,L,B0]=pileBody(d,x), B=tray?B0.filter(([,a])=>a!=='later'):B0;
-    const fresh=tray?'<i>PUT DOWN</i>':(x.k==='offer'||x.k==='sponsor')?(x.fresh?'<span class="new">NEW</span>':'<i>STILL WAITING</i>'):'';   // (v309: one put down, read again: no count of papers to go)
-    card.innerHTML=plUnder(left.slice(1).map(y=>pileStamp(d,y)))
-      +'<div class="plSheet"><div class="plPaper"><div class="plStamp"><span>'+pileStamp(d,x)+'</span>'+fresh+'</div>'
-      +'<div class="plTitle">'+title+'</div>'+L.map(t=>/^<div/.test(t)?t:'<div class="plLine">'+t+'</div>').join('')+'</div></div><i class="plPin"></i>'
-      +'<div class="plSlips"><button class="plSlip plClose" data-pile="close">BACK</button>'   // (v272: BACK -- PUT THEM DOWN, or PUT DOWN by more than one answer, before)
-      +'<div class="plBtns">'+B.map(([t,a,w],i)=>'<button class="pauseBtn plSlip'+(i?'':' main')+(w===0?' late':'')+'" data-pile="'+a+'" data-x="'+x.id+'">'+plSlipTx(t)+'</button>').join('')+'</div></div>';
-    tpIcons(card); pileFit(card); }
+    ok(); return out('Nothing to worry about, boss.'); }
+  // what of it waits for an answer, for the door's word as you go on
+  const PILE_READ=new Set(['next','fsel','frest','pkagain','mood','beds','find','market']), ofAsks=(d,x)=>ofSay(d,x).B.some(b=>!PILE_READ.has(b.a));
+  const LATER_N={offer:'BID',bid:'YOUR BID',bboffer:'BUYBACK',loanout:'LOAN',loanin:'LOAN'};
+  // --- the room: w by h px, his answers from top px down. As good as the league: a back office with a lino floor and a radiator,
+  // then boards and panelling, a wider window on the ground each time, and carpet in the Premier Division. On the shelf, what you've won
+  const ofFit=(w,h)=>{ const r=window.devicePixelRatio||1, k=Math.max(1,Math.round(Math.min(h/98,w/222)*r)); return {px:k/r, W:Math.ceil(w*r/k), H:Math.ceil(h*r/k)}; };   // (a dot, as the press room's; about 222 of them across at least)
+  function ofScene(d,w,h,top){ const {W,H,px}=ofFit(w,h), L=clamp(d.tier||1,1,4), Y=Math.round(top/px), look=yourLook(d), C0=look.main, C1=look.trim, ink='#0b0f1e', mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; }, bg=mk(), fg=mk(), b=bg.getContext('2d'), f=fg.getContext('2d'), R0=(g,x,y,a,e,q)=>{ g.fillStyle=q; g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(e)); };
+    const safe=Math.round(Math.max(0,(parseFloat(getComputedStyle(document.getElementById('pileModal')).getPropertyValue('--prS'))||0))/px), fy=Y-15, mx=Math.round(W*.745), ty=Y-12, hw=34, x0=mx-hw, cr=crestFor({name:d.clubName,crest:d.crest,colors:careerKit(d)});
+    const wall=[0,'#77806f','#3d4b73','#34426e','#26315c'][L], wn=[0,'#5f6758','#5b4636','#503a2b','#3b2b2a'][L];
+    R0(b,0,0,W,fy,wall); if(L>1) for(let x=6;x<W;x+=14) R0(b,x,0,1,fy-18,ofTint(wall,.93)); R0(b,0,fy-18,W,18,wn); R0(b,0,fy-19,W,1,ofTint(wn,1.4)); if(L>1) for(let x=9;x<W;x+=18){ R0(b,x,fy-15,12,11,ofTint(wn,.84)); R0(b,x,fy-15,12,1,ofTint(wn,1.18)); } R0(b,0,fy-2,W,2,'#1f1a1c');
+    if(L===1) for(let y=fy,j=0;y<H;y+=6,j++) for(let x=-(j%2)*12,i=0;x<W;x+=12,i++) R0(b,x,y,12,6,(i+j)%2?'#8f8a72':'#857f68');
+    else if(L===4){ R0(b,0,fy,W,H-fy,'#2b3a6c'); for(let y=fy+2,j=0;y<H;y+=5,j++) for(let x=(j%2)*5+2;x<W;x+=10) R0(b,x,y,1,1,'#4459a0'); }
+    else for(let y=fy,j=0;y<H;y+=4,j++){ R0(b,0,y,W,4,j%2?'#8a6443':'#936c49'); R0(b,0,y+3,W,1,'#77553a'); for(let x=(j*23)%41;x<W;x+=41) R0(b,x,y,1,4,'#77553a'); }
+    R0(b,0,fy,W,1,'rgb(0 0 0 / .3)');
+    // the door, open on the corridor, where the next ones wait
+    const dx=Math.round(W*.045)+safe, dw=34, dy=fy-47; R0(b,dx-3,dy-3,dw+6,50,ink); R0(b,dx-2,dy-2,dw+4,49,'#a98258'); R0(b,dx,dy,dw,47,'#dfc98f'); R0(b,dx,dy,dw,30,'#cdb67c'); R0(b,dx,dy+36,dw,11,'#8f7c5a'); R0(b,dx,dy+35,dw,1,ink); R0(b,dx+4,dy+3,9,10,'#8a6a3e'); R0(b,dx+5,dy+4,7,8,C0);
+    // a window on the ground
+    const bx=mx-35, by=Math.max(3,ty-52), ww=Math.min([0,30,46,58,72][L],bx-dx-dw-16), wh=[0,24,30,32,34][L], wx=Math.round((dx+dw+3+bx-ww)/2), wy=Math.max(3,fy-53);
+    if(ww>=20){ R0(b,wx-2,wy-2,ww+4,wh+4,ink); R0(b,wx-1,wy-1,ww+2,wh+2,'#d9dfee'); R0(b,wx,wy,ww,wh,'#7fb6ec'); R0(b,wx,wy+(wh*.3|0),ww,9,'#a9d2f4'); R0(b,wx+6,wy+4,11,2,'#eef6ff'); R0(b,wx+9,wy+3,5,1,'#eef6ff'); if(ww>38){ R0(b,wx+29,wy+7,9,2,'#eef6ff'); }
+      const gy=wy+wh-7, th=L===1?4:L+4; R0(b,wx,gy-th,ww,th,'#55617f'); R0(b,wx,gy-th-1,ww,1,'#dfe6f4'); for(let j=0;j*2<th-1;j++) for(let i=0;i<ww;i+=2) R0(b,wx+i+(j%2),gy-th+1+j*2,1,1,[C0,'#f0c8a0',C1,'#7a4a30'][(i*7+j*5)%4]); R0(b,wx,gy,ww,7,'#57b36a'); for(let i=0;i<ww;i+=12) R0(b,wx+i,gy,Math.min(6,ww-i),7,'#63c077'); R0(b,wx,gy+2,ww,1,'#dff5e3');
+      for(const q of [wx+3,wx+ww-4]){ R0(b,q,gy-th-11,1,11,'#39425c'); R0(b,q-2,gy-th-13,5,3,'#f6f8ff'); } for(let i=1;i<(L>2?3:2);i++) R0(b,wx+ww*i/(L>2?3:2)-1,wy,2,wh,'#d9dfee');
+      if(L===1) for(let i=0;i<9;i++) R0(b,wx+ww/2-13+i*3,fy-13,2,9,i%2?'#e6e2cf':'#d3ceb8'); }
+    // behind you: the board with the team on it, the crest, the shelf
+    R0(b,bx-1,by-1,30,22,ink); R0(b,bx,by,28,20,'#8a6a3e'); R0(b,bx+1,by+1,26,18,'#2f8a50'); R0(b,bx+13,by+1,1,18,'#cfeed8'); R0(b,bx+11,by+7,5,1,'#cfeed8'); R0(b,bx+11,by+12,5,1,'#cfeed8'); for(const [x,y] of [[4,9],[8,4],[8,9],[8,14],[15,6],[15,12],[20,4],[20,14],[23,9]]) R0(b,bx+x,by+y,2,2,'#ffd84a');
+    b.drawImage(prCrest(cr,22,25),mx+4,by-2);
+    { const sx=mx+31, sw=W-sx-3, won=ofWon(d), n=Math.max(1,Math.floor(sw/10));   // (right to the screen's edge, a phone's notch or not: it's well above it)
+      if(sw>=14) for(const [sh,won1] of [[by+20,won.slice(0,n)],[by+34,won.slice(n,2*n)]]){ if(sh>by+20&&!won1.length) break; R0(b,sx,sh,sw,2,L===1?'#8d8574':'#8a6a4c'); R0(b,sx,sh+2,sw,1,ink); let q=sx+1; for(const k of won1){ const [T,c]=OF_CUP[k]; T.forEach((r,j)=>[...r].forEach((o,i)=>{ if(o!=='.') R0(b,q+i,sh-T.length+j,1,1,o==='k'?'#1d1a26':c[+o]); })); q+=10; }
+        for(let i=0;q+2<sx+sw-1&&i<(won1.length?4:7);i++,q+=3) R0(b,q,sh-9+(i*5%3),2,9-(i*5%3),[C0,'#c0392b','#e9edf7','#2f5f4f','#e0b020','#7a6a42','#4b4b55'][i]); } }
+    // the desk, its phone, lamp and papers; your chair; a rug in the club's colours
+    R0(b,mx-9,ty-22,18,26,ink); R0(b,mx-8,ty-21,16,25,'#3a2a22'); R0(b,mx-8,ty-21,16,2,'#5a4336');
+    const tw=hw*2, dk=[0,['#b9a27c','#7b6a50','#8d7a5c'],['#c08a56','#7d5233','#96683f'],['#b87c48','#6f4629','#8a5c36'],['#8f5a3a','#4d2d20','#6a4230']][L]; R0(f,x0-1,ty-1,tw+2,H,ink); R0(f,x0,ty,tw,3,dk[0]); R0(f,x0,ty+3,tw,H,dk[1]); R0(f,x0,ty+3,tw,1,ofTint(dk[1],.7)); for(const q of [x0+5,x0+tw-25]){ R0(f,q,ty+8,20,H,ofTint(dk[1],.87)); R0(f,q,ty+8,20,1,dk[2]); R0(f,q+9,ty+13,3,1,'#ffd84a'); }
+    R0(f,x0+5,ty-4,11,4,ink); R0(f,x0+6,ty-3,9,3,'#c0392b'); R0(f,x0+5,ty-6,11,2,ink); R0(f,x0+6,ty-6,9,1,'#e05a4a'); R0(f,x0+tw-9,ty-1,7,1,ink); R0(f,x0+tw-6,ty-9,1,9,'#2b3148'); R0(f,x0+tw-11,ty-12,9,4,ink); R0(f,x0+tw-10,ty-11,7,3,'#3fae7a'); R0(f,x0+tw-10,ty-8,7,1,'#fff6c8');
+    R0(f,mx+8,ty-2,11,2,ink); R0(f,mx+9,ty-2,9,1,'#f4f6fb'); R0(f,mx+10,ty-3,7,1,'#dfe5f2'); if(L>1){ const rw=Math.min(54,x0-dx-10); R0(b,x0-rw-6,Y-3,rw,6,ofTint(C0,.8)); R0(b,x0-rw-6,Y-3,rw,1,C1); R0(b,x0-rw-6,Y+2,rw,1,C1); }
+    const you=SPRITE.stand({lookKey:'boss|'+d.clubName},L===1?['#33415f','#24304a','#1c2438']:['#232a42','#171d30','#171d30']); if(you) prShirt(you,C0);
+    return {W,H,px,Y,ty,fy,mx,hw,dx,dw,bg,fg,you,x0:dx+18,x1:x0-26}; }
+  // the little cups on it, dot for dot: a league's has a wide bowl, a cup's is tall with big ears (1 lit, 0 its colour, 2 its shade, k the foot)
+  const OF_CUP=(()=>{ const L=['.0000000.','010000020','0.10002.0','.0100020.','..10002..','...002...','....0....','...002...','..kkkkk..','..kkkkk..'], K=['..00000..','.0100020.','0.10002.0','0.10002.0','.0100020.','..10002..','...102...','....0....','...002...','..kkkkk..','.kkkkkkk.'],
+    gold=['#f2b632','#ffe98a','#a86c14'], silver=['#c6cfdf','#ffffff','#7c879e'], bronze=['#c47b45','#f3c08e','#7d4520']; return {cl:[K,silver],4:[L,gold],fashion:[K,gold],3:[L,silver],coco:[K,bronze],2:[L,bronze],1:[L,bronze]}; })();
+  // what's on the shelf: the leagues and the cups you've won, the biggest first
+  function ofWon(d){ const H=((d.manager||{}).history||[]), W=['cl',4,'fashion',3,'coco',2,1]; return W.filter(k=>H.some(h=>h.pos===1&&h.tier===k||(h.cups||[]).includes(k))); }
+  // --- him: who's in, how far he's come (e: the door 0, the desk 1), the one on his way out, and what he's saying a letter at a time
+  let ofA=null; const OF_MEN=new Map();
+  function ofMan(w){ const k=w.k+'|'+w.kit.join()+(w.kit.pl||''); let m=OF_MEN.get(k); if(!m){ if(OF_MEN.size>40) OF_MEN.clear(); m={s:SPRITE.stand({lookKey:w.k},w.kit),r:SPRITE.stride({lookKey:w.k},w.kit)}; if(m.s) OF_MEN.set(k,m); } return m; }
+  function ofDraw(A){ const g=A.g, S=A.S; if(!g) return; g.imageSmoothingEnabled=false; g.drawImage(S.bg,0,0);
+    const door=(c,x,y)=>{ if(!c) return; g.save(); g.beginPath(); g.rect(S.dx,0,S.dw,S.fy); g.clip(); g.drawImage(c,0,0,32,32,x-16,y-31,32,32); g.restore(); }, Q=A.next; if(Q[1]) door(Q[1].s,S.dx+10,S.fy-2); if(Q[0]) door(Q[0].s,S.dx+(Q[1]?25:18),S.fy);
+    const say=A.e>=1&&A.talk>0&&Math.floor(A.talk*9)%2; if(S.you) g.drawImage(S.you,(A.e>=1?3:4)*32,0,32,32,S.mx-16,S.ty-26,32,32); g.drawImage(S.fg,0,0);
+    const walk=(m,e,out)=>{ if(!m.r) return; const x=Math.round(S.x0+(S.x1-S.x0)*e), y=Math.round(S.fy+(S.Y+1-S.fy)*Math.min(1,e*2.2)), in0=x-16<S.dx+S.dw-20&&y<S.fy+3; g.save(); if(in0){ g.beginPath(); g.rect(S.dx,0,S.dw,S.H); g.clip(); } g.fillStyle='rgb(0 0 0 / .25)'; g.fillRect(x-7,y-1,14,3); g.drawImage(m.r,(Math.floor(Math.abs(x-S.x0)/5)%4)*32,(out?4:0)*32,32,32,x-16,y-30,32,32); g.restore(); };
+    if(A.out) walk(A.out.m,A.out.e,1); if(A.e<1){ if(A.wait<=0) walk(A.m,A.e,0); else door(A.m.s,S.dx+18,S.fy); } else if(A.m.s){ g.fillStyle='rgb(0 0 0 / .25)'; g.fillRect(S.x1-7,S.Y,14,3); g.drawImage(A.m.s,0,0,32,32,S.x1-16,S.Y-29-(say?1:0),32,32); } }
+  function ofHere(A){ const c=A.card, f=c.querySelector('.ofFoot'), b=c.querySelector('.prBub'); A.e=1; A.wait=0; b.classList.remove('hid'); const was=f.classList.contains('dn'); f.classList.remove('dn'); if(was&&!still()){ f.classList.add('cool'); setTimeout(()=>f.classList.remove('cool'),320); } c.querySelector('.ofHit').hidden=false; }   // (cool: a tap too many as he comes in can't answer for you)
+  function ofSkip(){ const A=ofA; if(!A||A.e>=1&&!(A.talk>0)) return; A.out=null; A.talk=0; if(A.e<1) ofHere(A); prType(1,'pileModal'); ofDraw(A); }
+  function ofRun(A){ if(ofA&&ofA.raf) cancelAnimationFrame(ofA.raf); ofA=A; let last=performance.now(); const S=A.S, T=Math.max(.6,(S.x1-S.x0)/66);
+    const tick=now=>{ if(ofA!==A) return; A.raf=0; const dt=Math.min(.05,(now-last)/1000); last=now; if(!A.cv.isConnected||!document.getElementById('pileModal').classList.contains('on')) return;
+      if(A.out){ A.out.e-=dt/T; if(A.out.e<=0) A.out=null; } if(A.wait>0) A.wait-=dt; else if(A.e<1){ A.e+=dt/T; if(A.e>=1) ofHere(A); } else if(A.talk>0){ A.talk=Math.max(0,A.talk-dt); prType(1-A.talk/A.talkN,'pileModal'); }
+      ofDraw(A); if(A.out||A.e<1||A.talk>0) A.raf=requestAnimationFrame(tick); };   // (nothing moving: nothing drawn)
+    ofDraw(A); if(A.out||A.e<1||A.talk>0) A.raf=requestAnimationFrame(tick); }
+  // --- what's over the desk
+  function ofBox(d,f){ const face=p=>faceImg({lookKey:p.id},d.roster.includes(p)?(p.role==='GK'?keeperKit(careerKit(d)):careerKit(d)):PITCH_KIT(d,p),'prFc'), at=p=>' data-pid="'+p.id+'"', c=f.c?' '+f.c:'';
+    if(f.st) return '<div class="prFx ofStp">'+ofStep1(f.st,-1)+'<b>'+f.v+'</b>'+ofStep1(f.st,1)+'</div>';
+    if(f.sw){ const [o,n]=f.sw, pc=p=>{ const v=condOf(p); return '<em class="'+(v<FIT_TIRED?'dn':v<FIT_OK?'wn':'up')+'">'+Math.round(v*100)+'%</em>'; }, a=f.on?[n,o]:[o,n]; return '<button class="prFx ofSw'+(f.on?' on':'')+'" data-pile="'+(f.on?'fback':'frest1')+'" data-pid="'+a[0].id+'" data-in="'+a[1].id+'" aria-label="'+mgEsc((f.on?'put '+o.name+' back':'rest '+o.name+' for '+n.name))+'"><span class="ofT"><b>'+mgEsc(lastN(a[0].name))+'</b>'+pc(a[0])+'</span><i class="hic" data-ic="sub"></i><span class="ofT"><b>'+mgEsc(lastN(a[1].name))+'</b>'+pc(a[1])+'</span></button>'; }
+    if(f.p) return '<button class="prFx ofMn'+c+'" data-pile="'+(f.a||'who')+'"'+at(f.p)+'>'+face(f.p)+'<span class="ofT"><b>'+mgEsc(lastN(f.p.name))+'</b><em>'+mgEsc(f.v)+'</em></span>'+(f.ar?'<i class="prAr"></i>':'')+'</button>';
+    if(f.chip) return '<div class="prFx ofCh" style="--bg0:'+f.chip.col[0]+';--hi:'+ofTint(f.chip.col[0],1.25)+';--lo:'+ofTint(f.chip.col[0],.72)+';color:'+f.chip.col[1]+'"><b>'+mgEsc(f.chip.name)+'</b></div>';
+    return '<div class="prFx ofNm'+c+'"'+(f.tip?tipAt(f.tip,String(f.l)):'')+'>'+(f.pic?'<img class="ofCr" src="'+prCrest(f.pic,12,13).toDataURL()+'" alt="">':'')+'<span class="ofT'+(f.pic?' ofCl':'')+'"><em>'+mgEsc(f.l)+'</em>'+(f.v!==''?'<b>'+mgEsc(f.v)+'</b>':'')+'</span>'+'</div>'; }
+  const PITCH_KIT=(d,p)=>{ const f=mgFind(d,p.id), c=f&&f.club, k=c&&c.home||['#8a94b0','#5b6688','#33384a']; return p.role==='GK'?keeperKit(k):k; };
+  const ofStep1=(s,dir)=>'<button class="prBtn ofPm" data-pile="'+s.a+'" data-dir="'+dir+'" '+(s.k||'')+' aria-label="'+(dir<0?'less':'more')+'"><i class="'+(dir<0?'mn':'pl')+'"></i></button>';
+  function ofBtn(x,b,i){ const one='<button class="prBtn'+(i?'':' ofP')+(b.late?' ofL':'')+'" data-pile="'+b.a+'" data-x="'+x.id+'"'+(b.pid!=null?' data-pid="'+b.pid+'"':'')+'><span>'+mgEsc(b.t)+'</span>'+(b.v?'<b>'+mgEsc(b.v)+'</b>':'')+'</button>'; return b.st?'<div class="ofSt">'+ofStep1(b.st,-1)+one+ofStep1(b.st,1)+'</div>':one; }
+  function pilePaint(d){ const M=document.getElementById('pileModal'), card=M.querySelector('.ofCard'), tray=MGUI.trayX!=null, left=tray?[trayPaper(d)].filter(Boolean):pileLeft(d); if(!card) return;
+    if(!left.length){ MGUI.ofPop=0; if(tray) trayShut(); else pileHide(); return; }   // (v309: one you'd told to wait, answered, or its deal gone: back to Transfers)
+    const x=left[0], V=ofSay(d,x), who=ofWho(d,x), key=x.id+(V.key!=null?':'+V.key:''), was=ofA&&M.classList.contains('on')&&ofA.card===card?ofA:null, same=was&&was.key===key;
+    if(tray) V.B=V.B.filter(b=>b.a!=='later'); V.B.forEach(b=>{ if(b.a==='later'&&!tray&&left.length<2&&!LATER_KINDS.has(x.k)) b.no=1; }); V.B=V.B.filter(b=>!b.no);
+    const done=tray?0:d.pile.list.filter(y=>y.done).length, more=tray?0:left.length-1+(V.more||0), pips=Math.min(14,done+1+more), at=Math.min(done,pips-1);
+    card.innerHTML='<canvas class="prScene" aria-hidden="true"></canvas><button class="ofHit" hidden data-pile="who"'+(who.p?' data-pid="'+who.p.id+'" aria-label="'+mgEsc(who.p.name)+'"':who.c?' data-co="'+who.c.id+'" aria-label="'+mgEsc(who.c.name)+'"':' disabled aria-hidden="true"')+'></button>'
+      +'<div class="prTop">'+(pips>1?'<span class="prBox ofN"><span class="prPips" aria-label="'+(at+1)+' of '+pips+'">'+Array.from({length:pips},(_,i)=>'<i class="'+(i<at?'did':i===at?'on':'')+'"></i>').join('')+'</span></span>':'')+'<button class="prBtn prSkip" data-pile="close">'+(tray?'BACK':'HUB')+'</button></div>'
+      +'<div class="prBub q hid"><p><span></span><span class="prTo"></span></p>'+PR_TAIL+'</div>'
+      +'<div class="ofFoot dn">'+(V.F.length?'<div class="ofF">'+V.F.map(f=>ofBox(d,f)).join('')+'</div>':'')+'<div class="ofB">'+V.B.map((b,i)=>ofBtn(x,b,i)).join('')+'</div></div>';
+    for(const e of card.querySelectorAll('[data-pile="frest1"],[data-pile="fback"]')) e.dataset.x=x.id; tpIcons(card); const p=card.querySelector('.prBub p'); p.dataset.s=V.t; p.firstChild.textContent=V.t;
+    const stop=still(), A={key,id:x.id,card,x,V,m:ofMan(who),next:left.slice(1,3).map(y=>ofMan(ofWho(d,y))),e:stop||same&&was.e>=1?1:same?was.e:0,wait:same?was.wait:0,talk:0,out:null,cv:card.querySelector('.prScene')}; if(V.more&&A.next.length<2) A.next.unshift(ofMan(ofWho(d,Object.assign({},x,{pids:x.pids.filter(id=>id!==V.key)})))); A.next.length=Math.min(2,A.next.length);
+    if(!stop){ if(!same&&was&&was.e>.2){ A.out={m:was.m,e:was.e}; A.wait=.3; } else if(same) A.out=was.out; if(!same||was.V.t!==V.t||was.talk>0) A.talk=A.talkN=same&&was.V.t===V.t?was.talk:clamp(V.t.length*.016,.3,1); }
+    ofLay(d,A); const pop=MGUI.ofPop; MGUI.ofPop=0; if(pop){ const q=document.createElement('div'); q.className='ofPop'+(pop<0?' dn':''); q.textContent=(pop>0?'+':'−')+ofM(Math.abs(pop)); q.style.left=Math.round(A.S.mx*A.S.px)+'px'; q.style.top=Math.round((A.S.ty-42)*A.S.px)+'px'; card.appendChild(q); setTimeout(()=>q.remove(),1400); } }
+  // laid out at the screen's size; the same room from one visit to the next
+  function ofLay(d,A){ const M=document.getElementById('pileModal'), card=A.card, w=card.clientWidth, h=card.clientHeight; if(!w) return; const foot=card.querySelector('.ofFoot'), top=foot.offsetTop, key=[w,h,top,d.tier,window.devicePixelRatio,SPRITE.ready,ofWon(d).join()].join('|');
+    let S=ofA&&ofA.S; if(!S||S.key!==key){ S=ofScene(d,w,h,top); S.key=key; } A.S=S; M.style.setProperty('--d',S.px+'px'); const cv=A.cv; cv.width=S.W; cv.height=S.H; cv.style.width=S.W*S.px+'px'; cv.style.height=S.H*S.px+'px'; A.g=cv.getContext('2d');
+    for(const b of card.querySelectorAll('.ofB .prBtn')) b.classList.toggle('sm',b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1);
+    const B=card.querySelector('.prBub'), x=(S.x1+1)*S.px, head=(S.Y-29)*S.px, lo=card.querySelector('.prTop').offsetLeft+S.px; B.style.bottom=Math.round(h-head+6*S.px)+'px'; B.style.maxWidth=Math.round(w*.64)+'px'; const bw=B.offsetWidth, l=clamp(x-bw*.45,lo,w-bw-lo); B.style.left=Math.round(l)+'px'; B.querySelector('.prTl').style.left=Math.round((clamp(x-l,18,bw-18))/S.px-4.5)*S.px+'px';
+    const H=card.querySelector('.ofHit'); H.style.cssText='left:'+Math.round((S.x1-11)*S.px)+'px;top:'+Math.round((S.Y-30)*S.px)+'px;width:'+Math.round(22*S.px)+'px;height:'+Math.round(31*S.px)+'px';
+    if(A.e>=1) ofHere(A); if(A.talk>0) prType(1-A.talk/A.talkN,'pileModal'); ofRun(A); }
+  addEventListener('resize',()=>{ const d=CAREER&&CAREER.data; if(d&&ofA&&ofA.card.isConnected&&document.getElementById('pileModal').classList.contains('on')) ofLay(d,ofA); });
+  function pileShow(d,force){ const m=document.getElementById('pileModal'); if(!m||MGUI.trayX!=null) return; const left=pileLeft(d);   // (v309: not over one called in from Transfers)
+    if(!left.length){ m.classList.remove('on'); return; }
+    if(m.classList.contains('on')){ d.pile.opened=true; if(!MGUI.ofHold&&(!ofA||ofA.id!==left[0].id)) pilePaint(d); return; }
+    if(mgUpElse('pileModal')||(!force&&MGUI.money)) return;   // (v148: one at a time -- after THE MONEY too)
+    if(!force&&((d.pile.day||'mon')==='mon'||d.pile.opened||MGUI.noPile||document.getElementById('storyModal').classList.contains('on')||(d.press&&d.press.qs.length))) return;   // (a Monday's wait for you, at the door; a matchday's come in after the press)
+    d.pile.opened=true; MGUI.years=2; ofA=null; m.classList.add('on'); pilePaint(d); }
+  function pileHide(){ const m=document.getElementById('pileModal'); if(m) m.classList.remove('on'); ofNote(); ofA=null; MGUI.seq=null; MGUI.trayX=null; }   // (v148: the run's last)
+  // (v241) SOMEONE STILL WAITING: on, with people still at the door, a word first -- them, standing there, an orange ! over each who needs an
+  // answer. SEE THEM has them in; GO ON goes on (an answer left waits for next Monday, while it stands); a tap off it leaves things as they were. -> whether it's shown
+  const PW_ROWS=4, FW_NW=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
+  const ofPic=w=>{ const m=ofMan(w); if(!m.s) return ''; if(!m.u){ const c=document.createElement('canvas'); c.width=22; c.height=31; c.getContext('2d').drawImage(m.s,69,0,22,31,0,0,22,31); m.u=c.toDataURL(); } return '<img src="'+m.u+'" alt="" draggable="false">'; };
+  function pwCard(t,row,B){ const m=document.getElementById('paperWarn'), c=m.querySelector('.pwCard'); c.innerHTML='<div class="pwT"'+(t[1]||'')+'>'+t[0]+'</div><div class="pwRow">'+row+'</div><div class="pwB">'+B.map(([a,s],i)=>'<button class="prBtn'+(i?' ofP':'')+'" data-pw="'+a+'">'+s+(i?'<i class="prGo"></i>':'')+'</button>').join('')+'</div>'; m.classList.add('on'); tpIcons(c); return true; }
+  function paperWarnShow(d){ const left=pileLeft(d), n=left.length; if(!document.getElementById('paperWarn')||!n) return false;
+    const L=left.map(x=>({w:ofWho(d,x),q:ofAsks(d,x)})).sort((a,b)=>b.q-a.q), nx=Math.max(3,Math.min(7,Math.floor((innerWidth-80)/84))), S=L.slice(0,n>nx?nx-1:nx);
+    return pwCard([n>1?(n<10?FW_NW[n]:n)+' people are waiting to see you':'Someone’s waiting to see you',tipAt('An answer you leave waits for next Monday, while it stands.','AT THE DOOR')],S.map(r=>'<span class="pwM'+(r.q?' dec':'')+'">'+(r.q?HUB_MARK:'')+ofPic(r.w)+'</span>').join('')+(n>S.length?'<span class="pwM pwN">+'+(n-S.length)+'</span>':''),[['read',n>1?'SEE THEM':'SEE HIM'],['go','GO ON']]); }
+  // (v310) BEFORE KICK-OFF: PLAY MATCH or SIMULATE with a man of your nine under FIT_OK, a word first: them, their legs under each,
+  // and the best man for his place today among those not in the nine (fitPlan). TEAM SHEET goes back to change them; PLAY (SIMULATE)
+  // goes on; a tap on a man, his card; a tap off it leaves things as they were. -> whether it's shown
+  function fitWarnShow(d,how){ if(!document.getElementById('paperWarn')||!mgNextGame(d)) return false; const plan=fitPlan(d), n=plan.length; if(!n) return false;
+    const pc=c=>Math.round(c*100)+'%', S=plan.slice(0,PW_ROWS);
+    return pwCard([(FW_NW[n]||n)+' of your nine '+(n>1?'are':'is')+' tired',tipAt('Under '+pc(FIT_OK)+': he plays below his rating today, and tires sooner.','TIRED')],S.map(({p,q})=>'<button class="pwM fw" data-pw="who" data-pid="'+p.id+'">'+ofPic({k:p.id,kit:ofKit(d,p)})+'<b>'+mgEsc(lastN(p.name))+'</b><em class="'+(condOf(p)<FIT_TIRED?'dn':'wn')+'">'+pc(condOf(p))+'</em>'+(q?'<span><i class="hic" data-ic="sub"></i>'+mgEsc(lastN(q.name))+' '+pc(condOf(q))+'</span>':'<span class="no">NOBODY FRESHER</span>')+'</button>').join('')+(n>S.length?'<span class="pwM pwN">+'+(n-S.length)+'</span>':''),[['sel','TEAM SHEET'],[how==='sim'?'sim':'play',how==='sim'?'SIMULATE':'PLAY']]); }
   document.getElementById('paperWarn').addEventListener('click',e=>{ const m=e.currentTarget, b=e.target.closest('[data-pw]'), d=CAREER&&CAREER.data;
-    if(!b){ if(e.target===m||e.target.classList.contains('pileCard')) m.classList.remove('on'); return; }   // (a tap off it: as it was)
-    m.classList.remove('on'); if(!d) return;
-    const w=b.dataset.pw; if(w==='read') pileShow(d,true);
+    if(!b){ if(e.target===m) m.classList.remove('on'); return; }   // (a tap off it: as it was)
+    const w=b.dataset.pw; if(w==='who'){ const p=d&&d.roster.find(q=>q.id===+b.dataset.pid); if(p) popMan(d,p); return; } m.classList.remove('on'); if(!d) return;
+    if(w==='read') pileShow(d,true);
     else if(w==='sel'){ curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); }   // (v310: BEFORE KICK-OFF, back to change them)
     else if(w==='play'||w==='sim') mgAct(w,{sure:'1'}); else mgAct(m.dataset.act==='week'?'week':'forward',{sure:'1'}); });
-  document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b||!d||(!d.pile&&MGUI.trayX==null)) return;
-    const a=b.dataset.pile; let err=null;
-    if(a==='close'&&MGUI.trayX!=null){ trayShut(); return; }   // (v309: a put-down paper, back to Transfers)
+  document.getElementById('pileModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pile]'), d=CAREER&&CAREER.data; if(!b){ ofSkip(); return; } if(!d||(!d.pile&&MGUI.trayX==null)) return;   // (a tap on the room: he's there at once)
+    const a=b.dataset.pile, bank=d.budget; let err=null;
+    if(a==='who'){ if(b.dataset.co!=null){ const id=b.dataset.co; popStaff(d,[...trainers(d),...scAll(d),...(d.med||[])].find(c=>String(c.id)===id)); } else { const f=mgFind(d,+b.dataset.pid); if(f) popMan(d,f.p); } return; }   // (his card, over it all)
+    if(a==='close'&&MGUI.trayX!=null){ trayShut(); return; }   // (v309: one you'd told to wait, called in from Transfers: back there)
     if(a==='close'){ d.pile.opened=true; pileHide(); renderHub(); return; }
     if(a==='yrs'){ MGUI.years=clamp((MGUI.years||2)+(+b.dataset.dir),1,4); pilePaint(d); return; }
     if(a==='ofr'){ const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) cOfferStep(d,q,+b.dataset.dir); pilePaint(d); return; }
@@ -25699,10 +25551,10 @@
     if(a==='ofee'){ const oq=(d.offers||[]).find(o=>o.id===+b.dataset.oid); if(oq) ofCtrStep(d,oq,+b.dataset.dir); pilePaint(d); return; }   // (v361: YOUR FIGURE BACK)
     if(a==='splen'){ const o=(d.spOff||[]).find(y=>y.id===+b.dataset.oid); if(o) spLenSet(o,o.yrs+0.5*(+b.dataset.dir)); pilePaint(d); return; }   // (v305)
     if(a==='find'){ const pid=+b.dataset.pid; pileHide(); curTab.scouting='Finds'; openBuilding('scouting'); MGUI.sel=scFind(d,pid)?pid:null; paintBuilding(); return; }   // (v384)
-    if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market=mkTab(d,pid); openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=(d.pile&&d.pile.list.find(y=>y.id===+b.dataset.x))||laterLeft(d).find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
     if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection; v311: the team sheet)
+    if(a==='mood'||a==='beds'){ x.done=true; mgSave(d); pileHide(); if(a==='mood') curTab.squad='Mood'; else curTab.physio='Treatment'; openBuilding(a==='mood'?'squad':'physio'); paintBuilding(); return; }   // (v408: to the page it's about)
     const P=x.pid!=null?d.roster.find(q=>q.id===x.pid):null;
     switch(a){
       case 'next': x.done=true; break;
@@ -25713,7 +25565,7 @@
       case 'frest': { let k=0; for(const {p,q} of fitPlan(d)) if(q&&!fitSwap(d,p.id,q.id)){ (x.sw||(x.sw=[])).push([p.id,q.id]); k++; }
         if(k) showNote(k+' fresh m'+(k>1?'en':'an')+' in.','var(--good)'); break; }
       case 'later': d.pile.list.splice(d.pile.list.indexOf(x),1);
-        if(LATER_KINDS.has(x.k)&&lvOf(d,'market')){ laterLeft(d).push(x); showNote('Put down. It waits for you in Transfers · Sell.','var(--good)'); }   // (v309: PUT DOWN)
+        if(LATER_KINDS.has(x.k)&&lvOf(d,'market')){ laterLeft(d).push(x); showNote('He’ll wait. Call him in from Transfers · Sell.','var(--good)'); }   // (v309: TOLD TO WAIT)
         else d.pile.list.push(x); break;   // (the rest, or a transfer with no phone yet to keep it on: to the bottom)
       case 'accept': err=mgAcceptOffer(d,x.oid); x.done=true; if(!err) showNote('Sold.','var(--good)'); break;
       case 'reject': { const msg=mgRejectOffer(d,x.oid); x.done=true; if(msg) showNote(msg,'var(--warn)'); break; }   // (v156: HE HEARS OF IT)
@@ -25734,19 +25586,20 @@
       case 'meetc': if(P){ const pre=signPre(d,P.id); err=mgMeetC(d,P.id); if(!err){ x.done=true; MGUI.offer=null; showNote(P.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } break;
       case 'erenew': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q){ const pre=signPre(d,q.id); err=mgRenew(d,d.roster.indexOf(q),MGUI.years||2); if(!err){ showNote(q.name+' has signed a new deal.','var(--good)'); signShow(d,pre,'renew'); } } if(!pileLive(d,x)) x.done=true; break; }
       case 'ego': { const q=d.roster.find(y=>y.id===+b.dataset.pid); if(q) mgLetGo(d,q); if(!pileLive(d,x)) x.done=true; break; }
-      case 'eterms': { const q=mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q?q.id:null; mgSide='sum'; if(q) MGUI.sqMode='deal'; paintBuilding(); return; }   // (to his card, a wage and a length to offer)
+      case 'eterms': { const q=mgEnding(d).find(y=>y.id===+b.dataset.pid)||mgEnding(d).find(y=>(x.pids||[]).includes(y.id)); pileHide(); curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=q?q.id:null; mgSide='sum'; if(q) MGUI.sqMode='deal'; paintBuilding(); return; }   // (to his card, a wage and a length to offer)
       case 'list': if(P&&lvOf(d,'market')&&!mgNoSale(P)){ d.listed[P.id]=mgValue(d,P); (d.lnp=d.lnp||{})[P.id]=1; P.mor=clamp((P.mor??MOR0)+0.5,1,10); mgNews(d,P.name+' is on the transfer list, as he wanted.'); } x.done=true; break;   // (what he asked for: it lifts him a little)
-      case 'round': if(P){ const m0=P.mor??MOR0; P.mor=clamp(Math.round((m0+1.2+hvOf(P).rs*0.06)*100)/100,1,10);   // (the steadier he is, the more he hears)
-          if(P.mor>=MOR_SETTLE){ delete P.wantsOut; mgNews(d,P.name+' has settled: he wants to stay.'); x.res=['You talked him round: he wants to stay.']; }
+      case 'round': if(P){ const m0=P.mor??MOR0; P.mor=clamp(Math.round((m0+1.2+hvOf(P).rs*0.06)*100)/100,1,10); x.m0=m0;   // (the steadier he is, the more he hears)
+          if(P.mor>=MOR_SETTLE){ delete P.wantsOut; mgNews(d,P.name+' has settled: he wants to stay.'); x.res=['You talked him round: he wants to stay.']; x.stay=1; }
           else x.res=['He heard you out. '+morWord(P.mor)+' — he still wants to go, for now.']; } else x.done=true; break;
-      case 'talk': if(P) x.res=mgTalk(d,P); else x.done=true; break;
+      case 'talk': if(P){ x.m0=P.mor??MOR0; x.res=mgTalk(d,P); } else x.done=true; break;
       case 'commyes': err=commDo(d,x); if(!err){ x.done=true; showNote('Done: the town will remember it.','var(--good)'); } break;
       case 'loanout': err=mgLoanOut(d,x.pid,x.cid); x.done=true; if(!err) showNote('He’s gone on loan.','var(--good)'); break;
       case 'loanin': { const pre=signPre(d,x.pid), lf=pre?mgLoanFee(d,mgFind(d,x.pid).p):0; err=mgLoanIn(d,x.pid,x.share); x.done=true; if(!err){ showNote('He joins on loan.','var(--good)'); signShow(d,pre,'loan',{fee:lf}); } break; }
       case 'bbsign': { const pre=signPre(d,x.pid); err=mgSignBB(d,x,MGUI.years||2); if(!err){ x.done=true; MGUI.years=2; showNote('Signed! He joins your squad, on a buyback clause.','var(--good)'); signShow(d,pre,'bb',{fee:x.fee}); } break; }
     }
     if(err) showNote(err,'var(--bad)');
-    mgSave(d); renderHub(); pilePaint(d); });
+    const got=Math.round(d.budget-bank); if(got) MGUI.ofPop=got;   // (v408: the money, over the desk)
+    mgSave(d); MGUI.ofHold=1; renderHub(); MGUI.ofHold=0; pilePaint(d); });
 
   // ---- playoffs (not in the top league): three clubs for one more place up. 4th v 5th, then the winner at 3rd's ground; that
   // game's winner goes up. d.po[t] = {seeds: [3rd, 4th, 5th], bye: 3rd, semis: [the first game], final, winner}. (v384; to
@@ -26021,7 +25874,7 @@
     const M=d.manager; M.history.push({season:d.season,club:d.clubName,tier:d.tier,pos,result:R.result}); if(pos===1) M.titles++; if(up) M.promotions++;
     const top=d.roster.slice().sort((a,b)=>(b.goals||0)-(a.goals||0))[0]; if(top&&top.goals) R.topScorer={name:top.name,goals:top.goals};
     R.cups=['coco','fashion','cl'].map(k=>[k,mgCupRun(d,k)]).filter(x=>x[1]); R.cupWin={};
-    for(const k of ['coco','fashion','cl']){ const C=d.cup&&d.cup.s===d.season&&d.cup[k]; if(C&&C.win) R.cupWin[k]=C.win; }
+    for(const k of ['coco','fashion','cl']){ const C=d.cup&&d.cup.s===d.season&&d.cup[k]; if(C&&C.win) R.cupWin[k]=C.win; } M.history[M.history.length-1].cups=Object.keys(R.cupWin).filter(k=>R.cupWin[k]===d.clubId);   // (v408: for the office's shelf)
     { const F0=fansOf(d), Y0=loyOf(d);   // (v281: THE FANS -- the global presence 8 for a title and 5 for a cup; promoted loyalty +5, relegated loyalty -8. v294: a title 15% more fans, a cup 8%, promoted 40% -- they were 10, 5 and 30 -- and the new ones less loyal: fansTo. v297: a title 10%, promoted 15%)
       if(pos===1) flAround(d,'League champions',()=>{ fanBump(d,FAN_TITLE); presHonour(d,8); }); for(const k in R.cupWin) if(R.cupWin[k]===d.clubId) flAround(d,(CUP[k]?CUP[k].name:'The cup')+' won',()=>{ fanBump(d,FAN_CUP); presHonour(d,5); });
       if(up) flAround(d,'Promoted',()=>{ fanBump(d,FAN_PROMO); loyBump(d,5); }); else if(down) flAround(d,'Relegated',()=>loyBump(d,-8));   // (v323: on the fans' record)
@@ -27352,7 +27205,7 @@
   // stadium. Each level holds more people, and has more boards round the pitch (1 at first, 16 at the last). Promotion
   // doesn't build anything: a bigger league brings more fans, not seats.
   // SPONSORS (v103) come to you -- nobody's heard of a new club. It starts with its one board bare and no offers; they
-  // come in the Monday papers (see THE MONDAY PAPERS), a firm calling about a place now and then (spOffers): first the
+  // come in the Monday papers (see THE WEEK'S NEWS), a firm calling about a place now and then (spOffers): first the
   // businesses round the corner -- a coffee shop, the tyre place, the bakery -- and the bigger the club gets (spStanding:
   // its league most of all, its fans, its ground, its place) the bigger the firms -- the town's, the region's, the
   // country's, the world's -- and the more they pay. Boards come with the stands; the shirt is open to sponsors once
@@ -28779,7 +28632,10 @@
     if(MGUI.selPick===k){ MGUI.selPick=null; rerenderOffice(); return; }
     const from=MGUI.selPick; MGUI.selPick=null; if(sheetMove(d,from,k)) mgSave(d); rerenderOffice(); }
   function rerenderOffice(){ if(curBldg==='plan'||curBldg==='squad'||curBldg==='scouting') paintBuilding(); }
-  function showNote(msg,color){ const el=document.getElementById('chNote'); if(!el)return; if(brOn()){ showNote._hid=[msg,color]; return; } el.textContent=msg; el.style.color=color||'var(--warn)'; el.style.display='block'; clearTimeout(showNote._t); showNote._t=setTimeout(()=>{ el.style.display='none'; },6000); }
+  // (v408: what went wrong is said in your office too, over the hub's while it's open; what went right shows there by itself)
+  function ofNote(msg,color){ const M=document.getElementById('pileModal'); let n=M.querySelector('.ofNote'); if(msg&&!M.classList.contains('on')) return; if(n) n.remove(); if(!msg) return;
+    n=document.createElement('div'); n.className='ofNote prBox'; n.setAttribute('role','status'); n.textContent=msg; n.style.color=color; M.appendChild(n); setTimeout(()=>n.remove(),4500); }
+  function showNote(msg,color){ const el=document.getElementById('chNote'); if(!el)return; if(color!=='var(--good)') ofNote(msg,color||'var(--warn)'); if(brOn()){ showNote._hid=[msg,color]; return; } el.textContent=msg; el.style.color=color||'var(--warn)'; el.style.display='block'; clearTimeout(showNote._t); showNote._t=setTimeout(()=>{ el.style.display='none'; },6000); }
   // ---- Stadium screen ----
   function spChip(sp){ return sp?'<span class="spChip" style="background:'+sp.col[0]+';color:'+sp.col[1]+'">'+mgEsc(sp.short)+'</span>':''; }
   // THE GROUND FROM ABOVE (v175, the handoff's J4; v281 the Stadium and Sponsors sheet's plan): the pitch, and round it
@@ -28798,7 +28654,7 @@
       :p.k==='away'?p.n+': '+AWAY_SEATS+' seats for the visitors’ fans, at the going rate.'
       :p.k==='box'?'The owner’s box, at the top of the North Stand: the club better known round the world (global presence +4).'
       :p.k==='roof'?'A roof over every seat. The game has no weather yet: it’s for the look of it.'
-      :p.k==='name'?'The ground’s name is open to sponsors: they call in the papers.'
+      :p.k==='name'?'The ground’s name is open to sponsors: they call at your office.'
       :p.seats?p.n+': '+p.seats.toLocaleString()+' more seats.':p.boards?p.n+': '+(p.boards>1?p.boards+' more ad boards':'one more ad board')+', '+AD_PER*p.boards+' more places a sponsor can take (two to a board).':p.n+'.';
     return w+(p.need&&!partHas(S,p)?' The next level needs it built.':'')+(p.w?' It comes with '+levelThe(p.lv)+'.':''); }
   // one part, a row: ✓ built, else its price and BUY (greyed with why it can't), or the level it comes with
@@ -28855,9 +28711,9 @@
     h+='<div class="sgRows2">'+row('seats','SEATS',has?(stTerr(S,id)?'<em>TERRACE</em>':'')+'<b>'+seats.toLocaleString()+'</b>':'<b class="warn">NOT BUILT</b>',has?capFirst(the)+': '+seats.toLocaleString()+' seats'+(cut.length?' ('+cut.join(' and ')+' among them)':'')+(stTerr(S,id)?', a terrace.':'.'):capFirst(the)+' isn’t built yet: its parts are below.')
       +row('fans','LAST CROWD',G&&has?'<b class="'+(pct>=95?'good':pct<50?'warn':'')+'">'+(lv<3?'':G.att.toLocaleString()+' · ')+pct+'%</b>':'<b>—</b>',G&&has?(lv<3?'The last home game: the ground '+pct+'% full.':'The last home game: '+G.att.toLocaleString()+' in '+the+', '+pct+'% of its '+G.cap.toLocaleString()+' seats to sell.'):'Nobody’s sat in '+the+' at a home game yet.')
       +(id!=='C'?row('sponsor','NAME',deal?spChip(deal.sp)+'<b>'+spAmtTxt(deal).toUpperCase()+' · '+spEndShort(deal.until)+'</b>':spOpen(d,id)?'<b class="good">FREE</b>':'<b class="warn">SECOND TIER</b>',
-      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till '+spEndLong(deal.until)+'.':spOpen(d,id)?'Its name is open to sponsors: they call in the papers (the Stadium’s Sponsors).':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
+      deal?deal.sp.name+' pay '+spTermsBody(d,deal,true)+' for its name, till '+spEndLong(deal.until)+'.':spOpen(d,id)?'Its name is open to sponsors: they call at your office.':'Its name is open to sponsors once it has its second tier (the Park, level 3, on).'):'')
       +row('ticket','AD PLACES','<div class="sgAds">'+ads.map(a=>spChip(a.sp)).join('')+Array.from({length:Math.max(0,AD_PER*nb-ads.length)},()=>'<span class="sgFree">FREE</span>').join('')+'</div><b>'+ads.length+' OF '+AD_PER*nb+'</b>',
-      'Ad boards along it: '+nb+', two sponsors to each: '+ads.length+' of the '+AD_PER*nb+' places taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+spTermsBody(d,a,false)).join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call in the papers. More come with its parts.')+'</div>';
+      'Ad boards along it: '+nb+', two sponsors to each: '+ads.length+' of the '+AD_PER*nb+' places taken'+(ads.length?' ('+ads.map(a=>a.sp.name+', '+spTermsBody(d,a,false)).join('; ')+')':'')+'. A bare one’s a place a sponsor can take: they call at your office. More come with its parts.')+'</div>';
     const P=PARTS.filter(p=>p.st===id&&p.lv<=Math.min(STAD_MAX,lv+1));
     h+='<div class="tplRows sgParts" data-pages="SG:stadium/'+id+'"><div class="sgLvHd fitKeep">ITS PARTS<em>'+(x?'$'+x.price+(lv<3?' A SEAT, THE GROUND':' A SEAT'):'')+'</em></div>'+P.map(p=>partRow(d,p)).join('')+'</div>';
     return h; }
@@ -28885,7 +28741,7 @@
         +'<button class="spSegB'+(view==='offers'?' on':'')+(off.length?' new':'')+'" data-stad="spview" data-v="offers"><i class="hic" data-ic="mail"></i>OFFERS · '+off.length+'</button></div>';
       if(view==='now'){
         h+='<div class="tplScroll plPane" data-pl="ST:stadium/Sponsors">';
-        if(!mine.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('Nobody sponsors the club yet: firms call in the papers about the places that are open, and their offers wait under OFFERS.')+'">NO SPONSORS YET</span></div>';
+        if(!mine.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('Nobody sponsors the club yet: firms call at your office about the places that are open, and their offers wait under OFFERS.')+'">NO SPONSORS YET</span></div>';
         for(const [k,lbl,x,key] of mine){ const q=MGUI.spEnd===key, c=spBreak(d,x), wl=Math.round(Math.max(0,x.until-spNowT(d))*MG_MD);   // (v305: END, then PAY to be sure)
           h+='<div class="spDeal fitWhole"><div class="spRow"><span class="k">'+lbl+'</span>'+spChip(x.sp)+'<span class="v">'+mgEsc(k==='ground'?x.ground:x.sp.name)+(k==='board'&&x.at?' <span class="sub">· '+mgEsc(standAlong(x.at))+'</span>':'')+'</span>'+tier(x,k)+'<span class="amt">'+spAmtTxt(x)+' · '+spEndShort(x.until)+'</span></div>'
           +(q?'<div class="spBonus spEndL spEndQ"><span>ENDING IT EARLY COSTS '+money(c).toUpperCase()+': '+Math.round(SP_BREAK*100)+'% OF ITS '+kPrice(x.wk||0)+' FEE FOR EACH OF THE '+wl+' LEAGUE WEEKS LEFT</span><button class="spMini spPay" data-stad="spendgo" data-key="'+key+'">PAY '+kPrice(c)+'</button><button class="spMini" data-stad="spendno">KEEP</button></div>'
@@ -28902,10 +28758,10 @@
         h+='</div><div class="plFade end"><b class="plMore"></b></div>';
       } else {
         h+='<div class="bpSect">WHO CALLS</div>';
-        h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you, in the papers: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
+        h+='<div class="spCall" data-xpl="'+xq('Sponsors come to you: right now it’s '+SP_SIZES[sz].many+' who call. The bigger the club gets (its league, its fans, its ground, its place) the bigger the firms, and the more they pay. Your standing: '+Math.round(st)+(nxt!=null?'; '+SP_SIZES[sz+1].many+' at '+nxt+'.':'.'))+'"><span class="clLbl" style="font-size:7px;letter-spacing:.9px">CALLING</span><span class="spT">'
           +SP_SIZES.map((z,i)=>'<span'+(i===sz?' class="on"':'')+'>'+z.n.toUpperCase()+'</span>').join('')+'</span><span>STANDING <b>'+Math.round(st)+'</b>'+(nxt!=null?' · <b>'+nxt+'</b> FOR '+SP_SIZES[sz+1].n.toUpperCase():'')+'</span></div>';   // (v175: the firms' sizes, the one calling lit, where you stand and the next one's mark -- J4)
         h+='<div class="tplScroll plPane" data-pl="ST:stadium/Offers">';   // (v305: the offers scroll under WHO CALLS; they went over pages)
-        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call in the papers about the places that are open, now and then (now and then a rival about one that’s taken), and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
+        if(!off.length) h+='<div class="spRow"><span class="v dim" data-xpl="'+xq('No offers waiting: firms call at your office about the places that are open, now and then (now and then a rival about one that’s taken), and an offer stands two weeks.')+'">NO OFFERS WAITING</span></div>';
         for(const o of off){ const u=spUntil(d,o.yrs), r=spOpen(d,o.k)?null:spRivalOf(d,o.k);
           h+='<div class="spDeal fitWhole"><div class="spRow">'+spChip(o.sp)+'<span class="v">'+mgEsc(o.sp.name)+' <span class="sub">'+mgEsc(SP_PLACE[o.k])+(o.ground?' · “'+mgEsc(o.ground)+'”':'')+'</span></span><span class="amt">'+spAmtTxt(o)+' · '+spEndShort(u)+'</span>'
           +'<button class="stadBtn" data-stad="spsign" data-id="'+o.id+'">SIGN</button><button class="stadBtn" data-stad="spno" data-id="'+o.id+'">NO</button></div>'
@@ -29139,7 +28995,7 @@
     A.T1=G?A.rest+.01:0; A.st1=F.L.map((l,i)=>(G?.8:.35)+(i?1.15+(i-1)*.9:0)); A.net=(A.st1[n-1]||0)+1.15; A.end=A.T1+A.net+.8;
     const ic=k=>'<i class="hic" data-ic="'+k+'"></i>', opp=G?mgNameOf(d,G.opp):'', nm=(id,t)=>{ const c=d.world.clubs[id]||{}; return '<span>'+mgEsc(t)+'</span><i>'+mgEsc(c.code||t)+'</i>'; };
     const chip=res?'<div class="amRes"><b style="color:'+res.col+'">'+res.word+'</b>'+(M.home?nm(d.clubId,d.clubName)+'<b class="sc">'+res.you+'–'+res.them+'</b>'+nm(res.opp,mgNameOf(d,res.opp)):nm(res.opp,mgNameOf(d,res.opp))+'<b class="sc">'+res.them+'–'+res.you+'</b>'+nm(d.clubId,d.clubName))+'</div>':'';
-    const SQ={result:'REPORT',players:'PLAYERS',gate:'STADIUM',money:'FUNDS',press:'PRESS',night:d.night&&d.night.k!=='lt'?'BRACKET':'TABLE',pile:'PAPERS'}, seq=(MGUI.seq||(G?['gate','money']:['money'])).filter(k=>SQ[k]);
+    const SQ={result:'REPORT',players:'PLAYERS',gate:'STADIUM',money:'FUNDS',press:'PRESS',night:d.night&&d.night.k!=='lt'?'BRACKET':'TABLE',pile:'OFFICE'}, seq=(MGUI.seq||(G?['gate','money']:['money'])).filter(k=>SQ[k]);
     const f=computeFinance(d), wk=weekNetNow(d,f), wks=wk<0&&F.to>0?Math.floor(F.to/-wk):null, aft=F.to<0?'IN THE RED':wks!=null&&wks<52?(wks<1?'less than a week':wks+(wks===1?' week':' weeks'))+' of money left':'', lo=M.fans||0;
     const rows=G?[['y','Your fans'],['n','Neutrals'],['t',opp+' fans'],['e','Empty seats']].map(([k,t])=>'<button class="amRow" data-who="'+k+'"><i style="background:'+(k==='e'?'var(--well);box-shadow:inset 0 0 0 1px #8091bf':AM_INK[k])+'"></i><span>'+mgEsc(t)+'</span><b></b><em></em></button>').join(''):'';
     const card=el.querySelector('.mnCard');
@@ -29626,7 +29482,7 @@
       if(id==='train'){ L.push([BLD_IC[id],TH_NM[id],false,'LEVEL '+c,by+' brings the training pitch to level '+c+' with it: training ×'+(0.58+0.07*c).toFixed(2)+'.']); continue; }   // (v285: nothing to buy)
       L.push([BLD_IC[id],TH_NM[id],!a,c===1?'LEVEL 1':'UP TO LEVEL '+c,
         a?by+' lets you build '+nm+' up to level '+c+lv+' (up to level '+a+' now).':by+' lets you put up '+nm+(c>1?' and build it up to level '+c:'')+'.']); }
-    if(k===2) L.push(['shirt','SHIRT SPONSOR',true,'ON OFFER',by+' opens the shirt to sponsors: their offers come in the Monday papers.']);
+    if(k===2) L.push(['shirt','SHIRT SPONSOR',true,'ON OFFER',by+' opens the shirt to sponsors: they call at your office.']);
     return L; }
   // (v274) THE LEVELS TAP: on the left each level a button, its cost under it (BUILT for one you have), no money
   // against the next (the bank's top right, in the head; v323: at the right of the name row above the levels); on the right what the level picked has -- the one you're at
@@ -29636,7 +29492,7 @@
     for(const id of TH_IDS){ const c=bldCapAt(id,k); if(!c) continue; const nm=id==='stadium'?'the stadium':BLD_NAME[id], lv=id==='stadium'&&STAD_LEVELS[c]?' ('+STAD_LEVELS[c].n.toLowerCase()+')':'';
       if(id==='train'){ L.push([BLD_IC[id],TH_NM[id],false,'LEVEL '+c,'The training pitch is at level '+c+' with clubhouse '+k+': training ×'+(0.58+0.07*c).toFixed(2)+'.']); continue; }   // (v285: it comes with the clubhouse)
       L.push([BLD_IC[id],TH_NM[id],false,c===1?'LEVEL 1':'UP TO LEVEL '+c,capFirst(nm)+' can go up to level '+c+lv+' with clubhouse '+k+'.']); }
-    if(k>=2) L.push(['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors: their offers come in the Monday papers.']);
+    if(k>=2) L.push(['shirt','SHIRT SPONSOR',false,'OPEN','The shirt is open to sponsors: they call at your office.']);
     return L; }
   function mgTownHall(d){ const L=Math.max(1,lvOf(d,'club')), mx=CLUB_LV.length-1, top=L>=mx, nx=L+1, b=Math.round(d.budget||0), why=top?null:bldBlock(d,'club');
     const sel=MGUI.thLv>=1&&MGUI.thLv<=mx?MGUI.thLv:L, S=CLUB_LV[sel];
@@ -30070,18 +29926,6 @@
     return mgTplPanes(mkWell(d,plCount(L.length,L.length===1?'FREE AGENT':'FREE AGENTS'),'Without a club: mostly old hands. The young ask more, and a fee to sign; so does a man good enough for your league.')+fl+(D?'':mkCols('WAGE',true,srt==='pot')),
       D?mkMenu(MGUI.drop,D[0],D[1]):r, card||mkPick0(d)); }   // (v171: what they are, a tap on the count)
   const mkNone=(t,x)=>'<div class="mkNone"><b class="tplPanel"'+(x?' data-xpl="'+xq(x)+'"':'')+'>'+t+'</b></div>';   // (J1: what it means a tap away)
-  function mgOffersTab(d){ const T=laterLeft(d), O=(d.offers||[]).filter(o=>d.roster.some(p=>p.id===o.pid)&&d.world.clubs[o.club]&&!T.some(x=>x.k==='offer'&&x.oid===o.id)), nb=(d.bids||[]).length;
-    let h='';
-    if(T.length){ h+='<div class="tplWell sqHead fitKeep mkDownHd"><i class="hic" data-ic="news"></i><span>PUT DOWN · '+T.length+'</span>'+(O.length?'':mkWin(d))+'</div>';   // (v309: the papers you put down with LATER)
-      for(const x of T){ const [title]=pileBody(d,x);
-        h+='<div class="mgOffer fitWhole mkDown"><div class="mkDownTx"><i>'+pileStamp(d,x)+'</i><b>'+title+'</b></div><div class="mgBtns"><button class="mgBtn go" data-mg="trayopen" data-x="'+x.id+'">READ IT</button></div></div>'; } }
-    if(O.length||!T.length) h+='<div class="tplWell sqHead fitKeep"><i class="hic" data-ic="bid"></i><span'+(nb?' class="tipQ"'+tipAt('Your own bids ('+nb+' out) are in Bids.','FOR YOUR MEN'):'')+'>FOR YOUR MEN</span>'+mkWin(d)+'</div>';
-    if(!O.length&&!T.length) h+=mkNone('NO OFFERS',Object.keys(d.listed||{}).length?'No club has bid for your listed men yet.':'Clubs bid for the men you put up for sale (Selling), and now and then for the ones you didn’t.');
-    for(const o of O){ const p=d.roster.find(x=>x.id===o.pid), c=d.world.clubs[o.club];
-      h+='<div class="mgOffer fitWhole"><div><b>'+mgEsc(c.name)+'</b> <span class="mgCardSub">('+MG_LEAGUE[c.tier]+')</span> bid <b style="color:var(--warn)">'+money(o.fee)+'</b> for <b>'+mgEsc(p.name)+'</b></div>'
-        +'<div class="mgCardSub">'+(p.subRole||p.role)+' · '+ovrShownOf(p)+' · age '+p.age+' · value '+money(mgValue(d,p))+(d.listed[p.id]&&!lnpOf(d,p)?' · you asked '+money(d.listed[p.id]):'')+(p.hg?' · academy: '+money(o.fee-agentCut(p,o.fee))+' after his agent':'')+'</div>'
-        +'<div class="mgBtns"><button class="mgBtn go" data-mg="accept" data-oid="'+o.id+'">ACCEPT</button><button class="mgBtn warn" data-mg="reject" data-oid="'+o.id+'">REJECT</button></div></div>'; }
-    return '<div class="mkOne tplPage"><div class="tplBox tplRows mkBox" data-pages="MKO:market/Offers">'+h+'</div></div>'; }
   // YOUR BIDS (v108): every bid you've placed -- the ones still out (waiting on Monday, agreed and to be signed, or a
   // price they've come back with: meet it or walk away, here or on his card), then how each one you've had ended, the
   // newest first (bidLog): signed, turned down at once, walked away, the window shut, he moved on, another club got him,
@@ -30404,13 +30248,13 @@
   function laBidCard(d,b,f){ const p=f.p, cap=capTag(d,p,f.club), P=laBidParts(d,b,f);
     return laCard(Object.assign(laHead(d,p,false,cap,p.age+' · '+mgEsc(f.club.name)),{body:laFB(laFace(d,p,false,cap),P.boxes),acts:P.acts})); }
 
-  // SELL: your men -- the offers for them, the ones on the list; the papers you put down (LATER)
+  // SELL: your men -- the offers for them, the ones on the list; whoever you told to wait (LATER)
   const laOffers=d=>{ const T=laterLeft(d); return (d.offers||[]).filter(o=>d.roster.some(p=>p.id===o.pid)&&d.world.clubs[o.club]&&!T.some(x=>x.k==='offer'&&x.oid===o.id)); };
   function laSell(d){ const O=laOffers(d), T=laterLeft(d), all=d.roster.filter(p=>!p.loan), v=(x=>x==='later'&&!T.length?'all':x)(['all','off','sale','later'].includes(MGUI.laSell)?MGUI.laSell:'all');
     const best=p=>O.filter(o=>o.pid===p.id).sort((a,b)=>b.fee-a.fee)[0]||null, fs=all.filter(p=>d.listed[p.id]||best(p));
-    const chips=laCh('laSell','all','ALL',v==='all',all.length)+laCh('laSell','off','OFFERS',v==='off',new Set(O.map(o=>o.pid)).size)+laCh('laSell','sale','FOR SALE',v==='sale',fs.length)+(T.length?laCh('laSell','later','PUT DOWN',v==='later',T.length):'');
-    if(v==='later'){ const rows=T.map(x=>{ const [title]=pileBody(d,x); return '<div class="mgRow laRow laDown"><span class="laNm"><b>'+title+'</b><i>'+pileStamp(d,x)+'</i></span><span class="laEnd">'+laBtn('READ IT','data-mg="trayopen" data-x="'+x.id+'"','pri')+'</span></div>'; }).join('');
-      return laPanes(laList({chips,key:'market/Sell/later',grid:'gDown',rows,empty:'NOTHING PUT DOWN'}),laEmpty('PUT DOWN FOR LATER')); }
+    const chips=laCh('laSell','all','ALL',v==='all',all.length)+laCh('laSell','off','OFFERS',v==='off',new Set(O.map(o=>o.pid)).size)+laCh('laSell','sale','FOR SALE',v==='sale',fs.length)+(T.length?laCh('laSell','later','WAITING',v==='later',T.length):'');
+    if(v==='later'){ const rows=T.map(x=>{ return '<div class="mgRow laRow laDown"><span class="laNm"><b>'+mgEsc(ofSay(d,x).t)+'</b><i>'+LATER_N[x.k]+'</i></span><span class="laEnd">'+laBtn('CALL IN','data-mg="trayopen" data-x="'+x.id+'"','pri')+'</span></div>'; }).join('');
+      return laPanes(laList({chips,key:'market/Sell/later',grid:'gDown',rows,empty:'NOBODY WAITING'}),laEmpty('TOLD TO WAIT')); }
     let L=v==='off'?all.filter(p=>best(p)):v==='sale'?fs:all.slice();
     const STO=p=>best(p)?0:d.listed[p.id]?1:mgNoSale(p)?3:2, so=laSoOf('Sell',{k:'',dir:1});
     const COLS=[{k:'pos',l:'POS',get:laOrd},{k:'name',l:'PLAYER',get:p=>p.name},laStarCol(p=>laStarN(d,p,true)),{k:'sty',l:'STYLE',cls:'laStyC',get:laStyN},
@@ -31789,7 +31633,7 @@
     { const n=R.filter(p=>p.cAsk).length; add('squad',n,pl(n,'man wants','men want')+' a new deal'); } { const n=holSum(d)?0:sqLow(d); add('squad',n,pl(n,'man is','men are')+' unhappy or '+(n===1?'wants':'want')+' to leave'); }
     add('train',!(d.staff||[]).length,'no coach yet');
     if(lvOf(d,'market')){ const off=mgWindowOpen(d)?(d.offers||[]).length:0, ans=(d.bids||[]).filter(B=>B.st==='yes'||B.st==='more').length, dn=laterLeft(d).filter(x=>x.k!=='offer'&&x.k!=='bid').length;
-      add('market',isDeadline(d),'the window shuts tonight'); add('market',off,pl(off,'bid','bids')+' for your men'); add('market',ans,pl(ans,'answer','answers')+' to your bids'); add('market',dn,pl(dn,'paper','papers')+' put down'); }
+      add('market',isDeadline(d),'the window shuts tonight'); add('market',off,pl(off,'bid','bids')+' for your men'); add('market',ans,pl(ans,'answer','answers')+' to your bids'); add('market',dn,pl(dn,'man','men')+' you told to wait'); }
     { const n=spFresh(d); add('stadium',n,pl(n,'sponsor’s offer','sponsors’ offers')+' waiting'); }
     if(lvOf(d,'physio')){ const n=R.filter(p=>isHurtIn(p)&&!p.inj.way).length; add('physio',n,pl(n,'hurt man','hurt men')+' to look at'); }
     if(lvOf(d,'scouting')){ const F=scFinds(d), n=F.filter(f=>f.isNew).length, r=F.filter(f=>f.rv).length; add('scouting',!scMen(d).length,'no scout yet'); add('scouting',n,pl(n,'man','men')+' to look at'); add('scouting',r,'another club after '+pl(r,'man','men')+' you’ve found'); }   // (v384)
@@ -31819,10 +31663,10 @@
       el.innerHTML='<span class="ngTop">'+(g.home?ic('home'):'')+'<span>'+[g.day,g.home?'':'Away',mgEsc(wh)].filter(Boolean).join(' · ')+(der?' · <span class="dby">Derby</span>':'')+'</span></span><span class="ngMid">'+A[0]+'<span class="ngV"><b>VS</b><span>'+(two?(g.leg===1?'1ST<br>LEG':F?'1ST<br>LEG':'2ND<br>LEG'):ic('leaguepos'))+'</span></span>'+A[1]+'</span>'; }
     el.setAttribute('aria-label',el.innerText.replace(/\s+/g,' ').trim()+': open the table');
     hubFit(el.querySelector('.ngTop'),13,9); el.querySelectorAll('.ngC b').forEach(x=>hubFit(x,innerHeight>=560?20:17,11)); }
-  // THE PAPERS' BUTTON (v106; v376 beside the week's): an orange "!" on it while there's something in them not looked at.
-  // A Monday's pile waits there for you; only a matchday's opens by itself
+  // YOUR OFFICE'S DOOR (v408; the papers' button, v106 on; v376 beside the week's): an orange "!" on it while someone's
+  // waiting. A Monday's wait there for you; only a matchday's come in by themselves
   function pilesBtn(d){ const b=document.querySelector('#careerHub .cpPapers'), m=document.getElementById('cpPapersN'); if(!b||!m) return; const n=pileLeft(d).length, k=n?'!':'';
-    b.classList.toggle('none',!n); b.setAttribute('aria-label','the papers'+(n?': '+n+' to look at':'')); if(m.dataset.k!==k){ m.innerHTML=k?HUB_MARK:''; m.classList.toggle('pop',!!k&&m.dataset.k!=null); m.dataset.k=k; } }
+    b.classList.toggle('none',!n); b.setAttribute('aria-label','your office'+(n?': '+n+' waiting':'')); if(m.dataset.k!==k){ m.innerHTML=k?HUB_MARK:''; m.classList.toggle('pop',!!k&&m.dataset.k!=null); m.dataset.k=k; } }
   // (v265: YOUR FIRST WEEK, v157-v264, a box of a new career's first steps on the campus, is gone)
   // (v244) THE HUB'S ICONS: the solid set from the icon sheet, one colour, the text's -- the top bar, the buildings (a
   // padlock in place of one not built yet), the boxes' titles and rows
@@ -31895,6 +31739,7 @@
     calendar:{"f":"<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"17\" rx=\"2.5\"/><rect x=\"6.8\" y=\"2\" width=\"2.6\" height=\"5\" rx=\"1\"/><rect x=\"14.6\" y=\"2\" width=\"2.6\" height=\"5\" rx=\"1\"/>","cf":"<rect x=\"5.5\" y=\"10\" width=\"13\" height=\"9\" rx=\"1\"/>"},
     seats:{"f":"<path d=\"M6 3h12a2 2 0 0 1 2 2v6H4V5a2 2 0 0 1 2-2z\"/><rect x=\"2.5\" y=\"12\" width=\"19\" height=\"4\" rx=\"1\"/><rect x=\"5\" y=\"16\" width=\"2.5\" height=\"5.5\"/><rect x=\"16.5\" y=\"16\" width=\"2.5\" height=\"5.5\"/>"},
     objective:{"f":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","cl":"<circle cx=\"12\" cy=\"12\" r=\"7\" stroke-width=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\" stroke-width=\"1.8\"/>"},
+    office:{"f":"<path d=\"M4 4.4L13.5 2v20L4 19.6z\"/>","cf":"<circle cx=\"10.6\" cy=\"12.2\" r=\"1.35\"/>","l":"<path d=\"M15.8 4.4h4v15.2h-4\" stroke-width=\"2.2\"/>"},   // (v408: a door, open)
     news:{"f":"<path d=\"M3 4h14v14.5a2.5 2.5 0 0 0 2.5 2.5H5.5A2.5 2.5 0 0 1 3 18.5z\"/><path d=\"M18 8h3v11a2 2 0 0 1-2 2 1.5 1.5 0 0 1-1-1.5z\"/>","cl":"<path d=\"M6.5 8h7M6.5 12h7M6.5 16h4.5\"/>"},
     mail:{"f":"<rect x=\"2\" y=\"4.5\" width=\"20\" height=\"15\" rx=\"2.5\"/>","cl":"<path d=\"M3 6.5l9 6.5 9-6.5\"/>"},
     phone:{"f":"<rect x=\"6\" y=\"1.5\" width=\"12\" height=\"21\" rx=\"3\"/>","cf":"<rect x=\"8\" y=\"4.5\" width=\"8\" height=\"12.5\" rx=\"1\"/><circle cx=\"12\" cy=\"19.5\" r=\"1.1\"/>"},
@@ -32436,7 +32281,7 @@
         if(a==='play') mgPlay(d); else mgSim(d); return;
       case 'week': case 'forward': { const again=calOn(); if(again) calEnd(true); if((d.wday||'mon')!=='mon'||d.phase==='review') return;   // (v379: a press with a day still going by: that one done, on with the next)
         const on=a==='week', soon=on||dowOf(d)===6||!d.gd&&(dowOf(d)===4&&(d.phase==='league'||d.phase==='playoffs')||dowOf(d)===1&&!!mgYourCupTie(d));   // (the papers stay on the desk till the next lot: a Monday's, or a matchday's)
-        if(!ds.sure&&!window.__pwOff&&soon&&paperWarnShow(d)){ calShut(); document.getElementById('paperWarn').dataset.act=a; return; }   // (v241: papers still unread -- a word first: paperWarnShow)
+        if(!ds.sure&&!window.__pwOff&&soon&&paperWarnShow(d)){ calShut(); document.getElementById('paperWarn').dataset.act=a; return; }   // (v241: someone still waiting -- a word first: paperWarnShow)
         const was=d.phase, hol=holSum(d), md=d.md, win=mgWindowOpen(d), from=absDay(d), days=[], had=new Set(pileLeft(d).map(x=>x.id)); let x=null;
         if(on){ const r=mgRunOn(d,days); x=r&&r.x; } else { mgDay(d); days.push(absDay(d)); if(dowOf(d)&&d.wday==='mon') x=pileLeft(d).find(y=>!had.has(y.id))||null; }
         mgSave(d); calRun(d,from,days.filter(v=>v>from),()=>{ renderHub();
@@ -32469,7 +32314,7 @@
         const fee=a==='meet'&&B0&&B0.ask?B0.ask:mgBidFee0(d,f.p,f.club), r=mgBid(d,pid,fee); MGUI.bid=null;
         if(r.ok){ MGUI.years=2; say(f.club.name+' accept '+money(fee)+'. Now agree his contract.','var(--good)'); }
         else if(r.wait){ say((r.raise?'New bid in, '+money(fee)+': ':'Bid in: ')+f.club.name+' will answer on Monday.','var(--warn)'); } else say(r.msg,r.more?'var(--warn)':'var(--bad)'); break; }
-      case 'trayopen': trayOpen(d,+ds.x); return;   // (v309: a put-down paper, opened again over Transfers)
+      case 'trayopen': trayOpen(d,+ds.x); return;   // (v309: one you told to wait, called in from Transfers)
       case 'bidgo': { const f=mgFind(d,pid); curTab.market=mkTab(d,pid); openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
       case 'walk': { const Bw=mgBidOf(d,pid), f=mgFind(d,pid); mgWalk(d,pid); MGUI.bid=null; say(Bw&&f&&f.club?'You walk away. '+f.club.name+' won’t talk about him again for '+NO_TALK_WK+' weeks.':'You walk away.',''); break; }   // (v361: NO TALKS)
       case 'yrs': MGUI.years=clamp((MGUI.years||2)+(+ds.dir),1,4); break;
@@ -32752,7 +32597,7 @@
     const h=e.target.closest('[data-hub]'); if(!h) return;
     if(h.dataset.hub==='menu') hubMenuOpen(); else if(h.dataset.hub==='bldgback') hideBldg(); else if(h.dataset.hub==='game') brOpen('lt',false);   // (v399: the next game's box: your league's table, the fixtures, the numbers and the cups a tap along. v376: its table or its bracket)
     else if(h.dataset.hub==='cal'){ const d=CAREER&&CAREER.data; if(d){ if(curBldg) hideBldg(); if(document.getElementById('calPane').classList.contains('on')) calShut(); else { brClose(); calOpen(d); } } }   // (v379: the day in the top bar)
-    else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nothing new in the papers.'); return; } pileShow(d,true); pilesBtn(d); } }
+    else if(h.dataset.hub==='papers'){ const d=CAREER&&CAREER.data; if(d){ if(!pileLeft(d).length){ showNote('Nobody’s waiting.'); return; } pileShow(d,true); pilesBtn(d); } }
     else if(h.dataset.hub==='news') openBuilding('news');   // (v244: the news box; v263: its own page)
     else if(h.dataset.hub==='fixtures') brOpen('fx',false);
     else if(h.dataset.hub==='overview'){ const f=e.target.closest('[data-ft]'); curTab.club=f?f.dataset.ft:'Club overview'; openBuilding('club'); }   // (v263: the club overview, THE CLUB -- now, its history, its records; v323 the Clubhouse's tab, the fans' rows theirs)

@@ -74,50 +74,41 @@ r = await K(`(()=>{ const d=CAREER.data, f=computeFinance(d), w=applyWeek(d,{hom
   try{ for(let i=0;i<SHIRT_MONTH;i++){ const b0=d.budget; sold.push(shirtSales(d).wk); mgWeekStart(d); gains.push(d.budget-b0); papers.push((d.pile&&d.pile.list.find(y=>y.k==='shirts'))||null);   /* (each Monday's papers a new pile) */ } } finally { Math.random=R; }
   const x=papers[SHIRT_MONTH-1], best=popTop(d,1)[0];
   return { game:w.income-w.gate-w.tv, pool:f.poolWk-f.shirtWk-f.broadcastWk, gains, none:papers.slice(0,-1).every(p=>!p), month:Math.round(sold.reduce((a,v)=>a+v,0)), wk:x&&x.wk, top:x&&x.top, best:best.id,
-    acc:d.shirtAcc, title:x&&pileBody(d,x)[0], want:x&&'The club shop: +'+money(x.wk)+' in shirts this month', ledger:(d.wl&&d.wl.L.shirts)||0 }; })()`);
+    acc:d.shirtAcc, title:x&&ofSay(d,x).t, want:x&&'We’ve sold '+ofM(x.wk)+' of shirts this month, boss.', ledger:(d.wl&&d.wl.L.shirts)||0 }; })()`);
 info('a month of shirts: ' + JSON.stringify({ gains: r.gains, month: r.month, wk: r.wk, ledger: r.ledger }));
 ok(r.game === r.pool && r.none && r.gains.slice(0, -1).every(g => g === 0) && r.wk > 0 && Math.abs(r.wk - r.month) <= r.month * 0.03 && r.gains[3] === r.wk && r.acc === 0 && r.ledger === r.wk,
   'the shirts aren\'t a matchday\'s money (a game pays the rest, the TV apart: ' + r.game + ') but the month\'s (v354): nothing in the bank for three Mondays, then the four weeks\' +' + r.wk + ' on the fourth (' + r.gains.join(', ') + ')');
 ok(r.title === r.want && r.top.length === 3 && r.top[0][0] === r.best && r.top[0][1] >= r.top[1][1] && r.top[1][1] >= r.top[2][1],
-  'THE CLUB SHOP in that Monday\'s papers ("' + r.title + '"): the best sellers, the most popular first (' + r.top.map(x => x[1] + '%').join(', ') + '), the season\'s shirts so far');
+  'the man from the club shop comes that Monday ("' + r.title + '"): the best sellers, the most popular first (' + r.top.map(x => x[1] + '%').join(', ') + '), the season\'s shirts so far');
 
 // --- THE MATCHDAY PAPER --------------------------------------------------------------------------------------------------------
 await aside();
 await page.emulateMedia({ reducedMotion: 'reduce' });
 for(let i = 0; i < 40 && !/PLAY/.test(await page.textContent('#chBottom')); i++){ await aside(); await page.click('#chBottom [data-mg="forward"]'); await page.waitForTimeout(60); }
-r = await K(`(()=>{ const d=CAREER.data, m=document.getElementById('pileModal'); return { wday:d.wday, md:d.md, kinds:pileLeft(d).map(x=>x.k), day:d.pile&&d.pile.day, modal:m.classList.contains('on'),
-  stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, rows:m.querySelectorAll('.plTr').length, you:m.querySelectorAll('.plTr.you').length, opp:m.querySelectorAll('.plTr.opp').length,
+r = await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ p.cond=1; delete p.wear; } renderHub(); return { wday:d.wday, md:d.md, kinds:pileLeft(d).map(x=>x.k), day:d.pile&&d.pile.day, modal:document.getElementById('pileModal').classList.contains('on'),
   btn:[...document.querySelectorAll('#chBottom button')].map(b=>b.getAttribute('aria-label')||b.textContent).join(' ') }; })()`);
-ok(r.wday === 'sat' && r.modal && r.kinds.join() === 'table,fit' && r.day === 'sat' && r.stamp === 'MATCHDAY' && r.rows === 14 && r.you === 1 && r.opp === 1 && /The season starts today/.test(r.title),
-  'the morning of the first game: the matchday paper opens by itself -- the table (' + r.rows + ' clubs, yours and today\'s opponents marked): "' + r.title + '", and under it the fitness report (v308)');
-ok(/PLAY/.test(r.btn) && /simulate/.test(r.btn) && !/PAPERS/.test(r.btn), 'and the hub has PLAY and SIMULATE, as before (' + r.btn.trim() + ')');
-await page.click('#pileModal .plBtns [data-pile="next"]'); await page.waitForTimeout(100);
-r = await K(`(()=>{ const m=document.getElementById('pileModal'); return { stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent }; })()`);
-ok(r.stamp === 'THE FITNESS REPORT' && r.title === 'Your nine are fresh for today', 'NEXT: the fitness report, "' + r.title + '" (all fresh on the first day: see manager-fitreport)');
-await page.click('#pileModal .plBtns [data-pile="next"]'); await page.waitForTimeout(100);
+ok(r.wday === 'sat' && !r.modal && r.kinds.length === 0 && r.day === 'sat', 'the morning of the first game, every man fresh: nobody comes in, nothing in the way (v408; the table and a fitness report v105-v407)');
+ok(/PLAY/.test(r.btn) && /simulate/.test(r.btn) && !/PAPERS|OFFICE/.test(r.btn), 'and the hub has PLAY and SIMULATE, as before (' + r.btn.trim() + ')');
+r = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d); d.roster[lu.atk[3]].cond=0.6; d.pile.opened=false; renderHub(); pileShow(d); const m=document.getElementById('pileModal'), V=pileLeft(d)[0]&&ofSay(d,pileLeft(d)[0]); return { kinds:pileLeft(d).map(x=>x.k), modal:m.classList.contains('on'), t:V&&V.t }; })()`);
+ok(r.kinds.join() === 'fit' && r.modal && /is tired, boss\.$/.test(r.t), 'one of the nine tired: the fitness man comes in by himself, "' + r.t + '" (see manager-fitreport)');
+await page.click('#pileModal .ofB [data-pile="next"]'); await page.waitForTimeout(100);
 r = await K(`(()=>{ const d=CAREER.data; return { left:pileLeft(d).length }; })()`);
-ok(!(await on('pileModal')) && r.left === 0, 'NEXT: read, and gone');
-r = await K(`(()=>{ const d=CAREER.data; mgPlayGame(d,null,null); d.press=null; const mon={kinds:pileLeft(d).map(x=>x.k), day:d.pile.day}; mgForward(d);
-  const x=pileLeft(d)[0], was=(d.tbl0&&d.tbl0.pos)||{}, mv=x.rows.every((r,i)=>r.mv===(was[r.id]?was[r.id]-(i+1):0)), me=x.rows.findIndex(r=>r.id===d.clubId), B=pileBody(d,x);
-  return { mon, k:x.k, mv, moved:x.rows.filter(r=>r.mv).length, title:B[0], gaps:pileGaps(d,x), want:ordinal(me+1)+' in '+MG_LEAGUE[d.tier]+', '+x.rows[me].pts+' point'+(x.rows[me].pts===1?'':'s'), cup:pileStamp(d,{k:'table',kind:'cup'}) }; })()`);
-ok(r.mon.kinds[0] === 'mor' && r.mon.day === 'mon' && r.k === 'table' && r.mv && r.moved > 0 && r.title === r.want && /off the top|Top of the league|level on points with the top/.test(r.gaps),
-  'a week on: the Monday pile, then the next matchday\'s table -- who\'s gone up or down since the last round (' + r.moved + ' clubs), "' + r.title + '", ' + r.gaps.replace(/<[^>]+>/g, ''));
-ok(r.cup === 'CUP DAY', 'a cup tie\'s morning has the table too, stamped ' + r.cup);
+ok(!(await on('pileModal')) && r.left === 0, 'OK: seen, and gone');
+r = await K(`(()=>{ const d=CAREER.data; mgPlayGame(d,null,null); d.press=null; const mon={kinds:pileLeft(d).map(x=>x.k), day:d.pile.day}; return { mon, saved:!!(d.tbl||d.tbl0) }; })()`);
+ok(r.mon.day === 'mon' && !r.mon.kinds.includes('table') && !r.mon.kinds.includes('next') && !r.saved, 'a week on: Monday\'s people (' + (r.mon.kinds.join(' ') || 'nobody') + '), no league table or next game among them: the hub\'s box has those (v408)');
 
-// --- THE DRESSING ROOM, EVERY MAN, EACH MONDAY -----------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; let n=0; do{ mgPlayGame(d,null,null); d.press=null; }while(d.wday!=='mon'&&n++<4); const x=pileLeft(d)[0]; d.pile.opened=false; renderHub(); pileShow(d,true);
-  const m=document.getElementById('pileModal'), S=[...m.querySelectorAll('.plMor span')];
-  return { k:x.k, all:x.all.length, n:d.roster.length, cells:S.length, sample:S.slice(0,3).map(s=>s.textContent), moods:x.all.every(([id,v])=>{ const p=d.roster.find(q=>q.id===id); return p&&Math.abs((p.mor??MOR0)-v)<0.051; }),
-    sorted:x.all.every((a,i)=>!i||x.all[i-1][1]>=a[1]) }; })()`);
-ok(r.k === 'mor' && r.all === r.n && r.cells === r.n && r.moods && r.sorted, 'each Monday the dressing room comes first, and every man in it: his mood and how it\'s moved (' + r.cells + ' of ' + r.n + ': ' + r.sample.join(' | ') + ')');
+// --- THE DRESSING ROOM: only when there's something in it -------------------------------------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, go=(a,b)=>{ d.pileTm=a; d.tm=b; for(const p of d.roster) delete p.wantsOut; pileBuild(d,{dev:null}); const x=pileLeft(d).find(y=>y.k==='mor'); return x?ofSay(d,x).t:''; }, k=d.tm;
+  const out={ same:go(6.5,6.6), up:go(6.5,7.2), low:go(4.2,4.1) }; d.tm=k; return out; })()`);
+ok(!r.same && r.up && r.low && r.up !== r.low, 'the dressing room: nobody comes while it\'s as it was; up, "' + r.up + '"; low, "' + r.low + '" (v408)');
 await aside();
 
 // --- DEADLINE DAY --------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; let n=0; while(!isDeadline(d)&&n++<90){ if(d.wday==='mon') mgForward(d); else { mgPlayGame(d,null,null); d.press=null; } } d.pile.opened=false; renderHub();
-  const L=pileLeft(d), x=L.find(y=>y.k==='deadline'), B=x&&pileBody(d,x);
-  return { phase:d.phase, kinds:L.map(y=>y.k), title:B&&B[0], text:B&&B[1].join(' '), warn:document.querySelector('#chCampus [data-bldg="market"]').title, btns:B&&B[2].map(b=>b[0]) }; })()`);
-ok(r.phase === 'winter' && r.kinds[0] === 'mor' && r.kinds[1] === 'deadline' && r.title === 'Deadline day' && /shuts tonight/.test(r.text) && /^the window shuts tonight/.test(r.warn) && r.btns.includes('TO THE MARKET'),
-  'the winter break\'s last Monday is DEADLINE DAY: its paper after the dressing room ("' + r.text.replace(/<[^>]+>/g, '').slice(0, 90) + '..."), on TRANSFERS too, its mark on the hub (v376), and TO THE MARKET');
+  const L=pileLeft(d), x=L.find(y=>y.k==='deadline'), B=x&&ofSay(d,x);
+  return { phase:d.phase, kinds:L.map(y=>y.k), first:L.filter(y=>y.k!=='mor')[0], title:B&&B.t, text:B&&B.F.map(f=>f.l+' '+f.v).join(' '), warn:document.querySelector('#chCampus [data-bldg="market"]').title, btns:B&&B.B.map(b=>b.t) }; })()`);
+ok(r.phase === 'winter' && r.first && r.first.k === 'deadline' && r.title === 'Deadline day, boss. The window shuts tonight.' && /PRICES −\d+%/.test(r.text) && /^the window shuts tonight/.test(r.warn) && r.btns.includes('TRANSFERS'),
+  'the winter break\'s last Monday is DEADLINE DAY: your assistant comes in with it ("' + r.title + '", ' + r.text + '), on TRANSFERS too, its mark on the hub (v376), and TRANSFERS to go there');
 await aside();
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).filter(c=>c.tier===d.tier).sort((a,b)=>b.players.length-a.players.length)[0], p=c.players.slice().sort((a,b)=>b.ovr-a.ovr)[0];
   const a1=mgAsk(d,p,c); d.phase='league'; const a0=mgAsk(d,p,c); d.phase='winter'; return { a0, a1, dd:DD_ASK }; })()`);
@@ -133,8 +124,8 @@ ok(r.length >= 3 && r.every(x => (x[0] === 'ok' && x[1] === 'yes') || (x[0] === 
 r = await K(`(()=>{ const d=CAREER.data, R=Math.random; let x; Math.random=()=>0.01; try{ x=ddDay(d); } finally { Math.random=R; }
   const o=(d.offers||[]).find(y=>y.id===x.big), p=o&&d.roster.find(q=>q.id===o.pid), c=o&&d.world.clubs[o.club], top=d.roster.filter(q=>!q.loan).sort((a,b)=>b.ovr-a.ovr).slice(0,3).map(q=>q.id);
   d.pile.list=d.pile.list.filter(y=>y.k!=='offer'); d.pile.list.push({id:++d.pileSeq,k:'offer',oid:o.id,fresh:true}); const y=d.pile.list[d.pile.list.length-1];
-  return { dd:o&&o.dd, ratio:o&&o.fee/mgValue(d,p), tier:c&&c.tier, mine:d.tier, top:!!p&&top.includes(p.id), stamp:pileStamp(d,y), text:pileBody(d,y)[1].join(' ') }; })()`);
-ok(r.dd && r.ratio >= 1.4 && r.tier > r.mine && r.top && r.stamp === 'A DEADLINE-DAY BID' && /gone when the window shuts/.test(r.text),
+  return { dd:o&&o.dd, ratio:o&&o.fee/mgValue(d,p), tier:c&&c.tier, mine:d.tier, top:!!p&&top.includes(p.id), stamp:ofSay(d,y).t }; })()`);
+ok(r.dd && r.ratio >= 1.4 && r.tier > r.mine && r.top && / want .+, tonight\.$/.test(r.stamp),
   'a bigger club comes in late for one of your best three, at ' + r.ratio.toFixed(2) + ' times his worth: "' + r.stamp + '"');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan&&q.role!=='GK'), R=Math.random, ask=mgValue(d,p); d.listed[p.id]=ask; const fee=prem=>{ d.offers=d.offers.filter(o=>o.pid!==p.id); Math.random=()=>0.3; try{ mgAiBids(d,1,prem); } finally { Math.random=R; } const o=d.offers.find(o=>o.pid===p.id); return o?o.fee:0; };
   const f1=fee(1), f2=fee(DD_BID); delete d.listed[p.id]; d.offers=d.offers.filter(o=>o.pid!==p.id); return { f1, f2 }; })()`);
@@ -148,8 +139,8 @@ ok(!!r && r.tier > r.mine && r.age <= 21 && !r.eight && r.o.fee === r.fee && r.o
   'a bigger club (' + (r && LG(r.tier)) + ') offers you a youngster it has no use for (' + (r && r.age) + ', out of its eight, ' + (r && r.o.why) + '): a fifth under its price (' + (r && r.o.fee) + '), back for twice that (' + (r && r.o.back) + ') to the end of next season');
 function LG(t){ return ['', 'Division 2', 'Division 1', 'the National Division', 'the Premier Division'][t] || t; }
 r = await K(`(()=>{ const d=CAREER.data, o=window.__bb; d.pile={w:d.weeks, day:d.wday, list:[Object.assign({id:++d.pileSeq,k:'bboffer'},o)], opened:false}; renderHub(); pileShow(d,true);
-  const m=document.getElementById('pileModal'); return { stamp:(m.querySelector('.plStamp span')||{}).textContent, title:(m.querySelector('.plTitle')||{}).textContent, text:m.querySelector('.plPaper').textContent, btns:[...m.querySelectorAll('.plBtns button')].map(b=>b.textContent) }; })()`);
-ok(r.stamp === 'A BUYBACK DEAL' && /offer you/.test(r.title) && /buyback clause/.test(r.text) && r.btns.join() === 'SIGN HIM,NO THANKS,LATER', 'its paper: "' + r.title + '", the catch spelt out, SIGN HIM / NO THANKS / LATER');
+  const m=document.getElementById('pileModal'); return { title:m.querySelector('.prBub p').dataset.s, text:m.querySelector('.ofF').textContent, btns:[...m.querySelectorAll('.ofB .prBtn:not(.ofPm)')].map(b=>b.dataset.pile) }; })()`);
+ok(/will sell you .+, with a buyback\./.test(r.title) && /BUY BACK/.test(r.text) && r.btns.join() === 'bbsign,next,later', 'their man: "' + r.title + '", what they\'d buy him back for, SIGN HIM / NO THANKS / LATER');
 await page.click('#pileModal [data-pile="bbsign"]'); await page.waitForTimeout(120);
 r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid); if(!p) return null; curTab.squad='Contracts'; openBuilding('squad'); MGUI.sel=p.id; mgSide='sum'; paintBuilding();
   const card=document.querySelector('#bpBody .laCard').innerHTML; hideBldg(); mgSide='rate'; return { bb:p.bb, card:/BUYBACK/.test(card)&&card.includes(money(o.back)) }; })()`);
@@ -157,7 +148,7 @@ ok(!!r && r.bb && r.bb.fee === (await K('window.__bb.back')) && r.card, 'SIGN HI
 r = await K(`(()=>{ const d=CAREER.data, o=window.__bb, p=d.roster.find(q=>q.id===o.pid), c=d.world.clubs[o.cid]; const quiet=bbCheck(d).length;   // (he hasn't come on: nothing)
   p.ovr=Math.max(p.bb.ovr0+4, MG_LEVEL[c.tier]-5); c.budget=Math.max(c.budget,o.back*2); while(c.players.length>=MG_MAX) c.players.pop();
   const n0=d.wkN; d.phase='summer'; d.day=1; d.wkN=1; const b0=d.budget, out=bbCheck(d); d.phase='winter'; d.day=2; d.wkN=n0; const x=out[0], back=c.players.includes(p);
-  return { quiet, k:x&&x.k, back, paid:d.budget-b0, want:o.back, gone:!d.roster.includes(p), title:x&&(d.pile.list.push(Object.assign({id:++d.pileSeq},x)), pileBody(d,d.pile.list[d.pile.list.length-1])[0]) }; })()`);
+  return { quiet, k:x&&x.k, back, paid:d.budget-b0, want:o.back, gone:!d.roster.includes(p), title:x&&(d.pile.list.push(Object.assign({id:++d.pileSeq},x)), ofSay(d,d.pile.list[d.pile.list.length-1]).t) }; })()`);
 ok(r.quiet === 0 && r.k === 'bbback' && r.back && r.gone && r.paid === r.want, 'a window\'s start: not come on, nothing; come on, and they use it -- he goes back, and ' + r.paid + ' comes in ("' + r.title + '")');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>!q.loan), c=mgAiClubs(d).find(c=>c.tier>d.tier); p.bb={cid:c.id, fee:1e5, until:d.season-1, ovr0:p.ovr}; d.day=1; const out=bbCheck(d), x=out.find(y=>y.pid===p.id);
   d.day=2; return { k:x&&x.k, kept:d.roster.includes(p), clause:!!p.bb }; })()`);

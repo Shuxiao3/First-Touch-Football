@@ -96,13 +96,11 @@ await K(`(()=>{ const d=CAREER.data; for(let n=talkNewIn(d);n>0;n--) mgWeekStart
 ok(/^2 TALKS/.test(await talks()) && (await K('talksLeft(CAREER.data)')) === 2, 'the next month, two talks left again');
 
 // --- ONE FIGURE FOR ONE THING ---------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data; hideBldg(); mgWeekStart(d); const was=d.tm; d.tm=Math.round((was+0.7)*100)/100;   // (a game or a word since the papers came: the side's mood moved)
-  d.pile.opened=false; pileShow(d,true); const H=document.querySelector('#pileModal .plPaper');   // (v248: nothing over the pile -- the morale's on the dressing room's cutting)
-  if(!H) return { why:{ left:pileLeft(d).length, up:['storyModal','matchReport','pressModal','moneyModal'].filter(k=>mgUpOn(k)), money:!!MGUI.money, press:!!(d.press&&d.press.qs&&d.press.qs.length) } };
-  let body=''; for(let k=0;k<12&&!body;k++){ const t=document.querySelector('#pileModal .plTitle').textContent, L=document.querySelector('#pileModal .plPaper').textContent; if(/^The dressing room is/.test(t)) body=L; else { const n=document.querySelector('#pileModal [data-pile="next"],#pileModal [data-pile="later"]'); if(!n) break; n.click(); } }
-  pileHide(); return { head:(body.match(/MORALE\\s*([0-9.]+)/)||[])[1], once:(body.match(/MORALE/g)||[]).length===1, body:!!body, again:/Team morale/.test(body), week:/THIS WEEK/.test(body), tm:d.tm.toFixed(1), was:was.toFixed(1) }; })()`);   // (v176: the figure said once)
-if(r.why) info('the papers would not open: ' + JSON.stringify(r.why));
-ok(r.head && r.head === r.tm && r.once && r.body && !r.again && r.week, 'the dressing room\'s cutting gives the side\'s mood as it is now (' + r.head + ', moved from ' + r.was + ' after the papers came), once, by the week\'s change (v248: it was over the pile)');
+r = await K(`(()=>{ const d=CAREER.data; hideBldg(); d.pileTm=Math.round(((d.tm??MOR0)-1)*100)/100; mgWeekStart(d); const was=d.tm; d.tm=Math.round((was+0.7)*100)/100;   // (the week's moved it, so he comes; a word since has moved it again)
+  const x=pileLeft(d).find(y=>y.k==='mor'); if(!x) return { none:pileLeft(d).map(y=>y.k) }; const V=ofSay(d,x), F=V.F.filter(f=>/MOOD/.test(f.l||''));
+  return { head:(String((F[0]||{}).v).match(/^([0-9.]+)/)||[])[1], once:F.length===1, t:V.t, v:(F[0]||{}).v, tm:d.tm.toFixed(1), was:was.toFixed(1) }; })()`);
+if(r.none) info('nobody came about the mood: ' + JSON.stringify(r.none));
+ok(r.head && r.head === r.tm && r.once && /, boss\./.test(r.t), 'the man who tells you about the dressing room has the side\'s mood as it is now (' + r.v + ', ' + r.was + ' when the week started), once (v408)');
 r = await K(`(()=>{ const d=CAREER.data, L=d.lg[d.tier], m=L.fx[Math.max(d.md+1,1)].find(x=>x[0]===d.clubId||x[1]===d.clubId), opp=m[0]===d.clubId?m[1]:m[0], c=d.world.clubs[opp];
   const row=lgFix(d).split('<div class="lgF').find(x=>x.includes('<span class="pl">')&&x.includes('>'+mgEsc(mgNameOf(d,opp))+'<')), pl=(row.match(/class="pl">([^<]*)</)||[])[1];
   const s0=mgStrength(d,opp); for(const p of c.players) p.cond=0.7; const s1=mgStrength(d,opp); for(const p of c.players) p.cond=1; return { pl, want:ordinal(mgTable(d,d.tier).findIndex(x=>x.id===opp)+1), s0:+s0.toFixed(1), s1:+s1.toFixed(1) }; })()`);

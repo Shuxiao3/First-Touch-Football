@@ -131,7 +131,7 @@ await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);
 const head = await page.textContent('#bpBody .laFN b');
 ok(/C$/.test(capShort.trim()) && !/captain/.test(short) && /C★*$/.test(head.trim()), 'his card says so, with the C by his name (v403: a band, not a word): in short "' + capShort.trim() + ' ' + short.trim() + '", in full ' + head.trim());
 
-// --- a word with him: the Monday papers, the unhappiest now and then (v348; the two unhappiest a week v103-v347) ---------------
+// --- a word with him, in your office on a Monday: the unhappiest now and then (v348; the two unhappiest a week v103-v347) ---------------
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await K(`(()=>{ const d=CAREER.data; d.phase='league'; d.wday='mon'; d.bids=[]; d.offers=[]; d.spOff=[]; for(const p of d.roster){ p.kt=0; p.mor=6.5; delete p.cAsk; delete p.wantsOut; }
   d.roster[2].hv=HV({ch:8,te:7}); d.roster[2].mor=3; d.roster[3].mor=4.6; d.roster[4].mor=4.2; d.roster[5].mor=4.9; pileBuild(d,{dev:null}); mgSave(d); renderHub(); return 1; })()`);
@@ -140,19 +140,18 @@ r = await K(`(()=>{ const d=CAREER.data, W=pileLeft(d).filter(x=>x.k==='word'), 
 info('the papers: ' + JSON.stringify(r));
 await page.click('#careerHub .cpPapers'); await page.waitForTimeout(150);
 ok(!r.modal && r.side && r.n === '!' && r.left > 0 && await K(`document.getElementById('pileModal').classList.contains('on')`) && r.words.length === 1 && r.words[0] === 2,
-  'a Monday: the papers wait off to the side (PAPERS, ' + r.left + ' of them, its mark on), open when pressed, and the unhappiest asks for a word -- ' + r.words.join(' and ') + ', the one alone (v348; v103-v347 the two unhappiest)');
+  'a Monday: the office waits behind its button (' + r.left + ' of them, its mark on), open when pressed, and the unhappiest asks for a word -- ' + r.words.join(' and ') + ', the one alone (v348; v103-v347 the two unhappiest)');
 const n2 = await K('CAREER.data.roster[2].name');
-for(let i = 0; i < 12; i++){   // (through the pile to his paper)
-  const top = await page.textContent('#pileModal .plPaper');
-  if(top.includes(n2 + ' would like a word')) break;
-  await page.click('#pileModal .plBtns [data-pile="next"], #pileModal .plBtns [data-pile="later"]'); await page.waitForTimeout(80); }
-const ask = await page.innerText('#pileModal .plPaper');
-await page.click('#pileModal .plBtns [data-pile="talk"]'); await page.waitForTimeout(120);
-const box = await page.innerText('#pileModal .plPaper');
+for(let i = 0; i < 12; i++){   // (the others first, till he's in)
+  if(/^Got a minute, boss\?/.test(await page.$eval('#pileModal .prBub p', e => e.dataset.s))) break;
+  await page.click('#pileModal .ofB [data-pile="next"], #pileModal .ofB [data-pile="later"]'); await page.waitForTimeout(80); }
+const ask = await page.innerText('#pileModal .ofCard');
+await page.click('#pileModal .ofB [data-pile="talk"]'); await page.waitForTimeout(120);
+const box = await page.innerText('#pileModal .ofCard');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster[2]; return { mor:p.mor, kt:p.kt }; })()`);
 info('a word: ' + JSON.stringify({ ask, box, r }));
-ok(/would like a word/.test(ask) && /Unhappy · /.test(box) && /Fitness \d+%/.test(box) && /in training/.test(box) && /✓ Natural Leader/.test(box) && r.mor === 3.8 && r.kt === 1,
-  'talking to an unhappy man: how he\'s feeling and why, his fitness, the coaches\' word, a trait out ("' + box.split('\n').slice(2).join(' / ') + '"); it lifts him (3 to ' + r.mor + ')');
+ok(/Got a minute, boss\?/.test(ask) && /MOOD\s*3\.0/.test(ask) && /Thanks for the chat, boss/.test(box) && /MOOD\s*3\.8 \(\+0\.8\)/.test(box) && /FITNESS\s*\d+%/.test(box) && /NEW TRAIT\s*NATURAL LEADER/.test(box) && r.mor === 3.8 && r.kt === 1,
+  'an unhappy man asks for a minute and says what\'s wrong; talked to, his mood and how it moved, his fitness, a trait out ("' + box.split('\n').filter(Boolean).join(' / ') + '"); it lifts him (3 to ' + r.mor + ')');
 r = await K(`(()=>{ const d=CAREER.data; d.wday='sat'; renderHub(); const sat={left:pileLeft(d).length, modal:document.getElementById('pileModal').classList.contains('on')}; d.wday='mon'; pileHide(); renderHub(); return sat; })()`);
 ok(r.left === 0 && !r.modal, 'not on a matchday: the papers are Monday\'s');
 // (v348) now and then: nobody the week after one asked; then the next unhappiest under 4.5 (4.6 and 4.9 never); the man you

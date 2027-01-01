@@ -687,6 +687,17 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **YOUR OFFICE (v408).** The Monday papers are gone. Whoever wants you comes to your office and tells you, in the press conference's style and the players' own
+  sprites. The open door by the hub's week button has them in, an orange ! on it while someone's waiting.
+  - **They walk in, say it, and wait for your answer:** another club's man with a bid, one of your own men, a sponsor, the physio, a coach. Whoever's next stands at
+    the door, a dot for each. What they say is a line; the figures are on your desk, and the answers are buttons, a figure you can set on the button itself.
+  - **A tap on a man** opens his card, yours or the one they're selling. A tap on the room and it's all said at once.
+  - **Nobody comes with nothing to say.** The captain comes when the dressing room's moved or it's low, the physio when someone's hurt or back, the bank when the money's
+    going. Your next game and the table don't come at all: the hub's box has them. The morning of a game, the fitness man comes only if one of the nine is tired.
+  - **LATER** sends a bid or a loan to wait in Transfers, under Sell's WAITING; CALL IN has him back. HUB leaves everyone at the door.
+  - **The room is your division's:** lino and a radiator in Division 2, up to panelling, carpet and a wide window on the ground in the Premier Division. What you've won
+    stands on the shelf, and on a second under it once there's more.
+  - Going on with people waiting, or a tired man in the nine, shows them standing there, with SEE THEM or TEAM SHEET on the left and going on on the right.
 - **A TUTORIAL (v407).** The first time you play a match, in a career or an exhibition, you learn to play first. It's on the pitch, with the match's own
   buttons, one thing at a time. TUTORIAL on the title page plays it again whenever you like.
   - **Fifteen short scenes:** move, sprint, pass, tap a man to pass, a through ball, first time, a skill move, a roulette, shoot, swipe to shoot, cross,
@@ -4220,50 +4231,24 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       name them on the DEAL side of a man's card (ARMBAND: C or VC). Named, he's lifted; an ambitious senior passed
       over minds. (C) and (VC) by their names.
     - **A word with him** (v103; v70's check-ins before; v150: once a week -- a second word the same week, "You've spoken
-      to him this week", does nothing. It lifted him every time, so his mood was yours to pump): in the Monday papers (below), the two unhappiest men who
-      aren't asking for something else each ask for a word. TALK TO HIM and it says how he's feeling and why (wants
-      more games, his form, the results, his contract...), his fitness, the coaches' word on how he's coming on, and
+      to him this week", does nothing. It lifted him every time, so his mood was yours to pump): in your office (below), now and then the unhappiest man who
+      isn't asking for something else asks for a word, and says what's wrong (wants more games, his form, the results,
+      his contract...). TALK TO HIM and it says how his mood moved, his fitness, how he's training, and
       brings out a trait; it lifts him a little, more if he's low. **From his card** (v152): the top of a man's
       PERSONALITY side is his mood and why, and TALK TO HIM, any of yours, any week -- after it, SPOKEN THIS WEEK, and
       what he said under it till the week's out. Before, only the two unhappiest each Monday could be spoken to: an
       unsettled man of yours had no remedy you could find.
-    - **The Monday papers** (v103). Each Monday the week's papers are on your desk, a pile to go through -- since v106
-      waiting off to the side for you: PAPERS on the campus's top bar, how many there are in an orange box on its
-      corner (it pops in when they come, and the button glows till you've opened them; v103 to v105 opened the pile by
-      itself over the hub, after the phone, the hometown hero or the wonderkid, never over the day going by) -- a paper
-      at a time, the side's morale and how it's moved over the pile. First the dressing room: its mood now and last
-      Monday, who's happier and who's less happy, who wants to leave and who's settled. Then what needs deciding,
-      each with its buttons: a club's bid for one of yours (ACCEPT, REJECT), a club's answer to your bid (SIGN HIM on
-      the seasons you set, or MEET their price, or WALK AWAY), a sponsor's offer (SIGN, NO THANKS -- see **Sponsors**),
-      a man who's come on and wants a new deal (GIVE IT HIM, OR OFFER less, NOT NOW -- see **Contract talks**), the
-      deals running out (v110: at the winter break, in the league's last four weeks and through the playoffs, your men
-      whose deals end with the season, each with RENEW and LET GO, and TALK TERMS to his card), one who wants to leave
-      (TALK HIM ROUND, LIST HIM), one who wants a word. Then the reports: bids of yours that fell through, sponsors'
-      deals that ran out, the physio's (who's hurt, how and for how long, who's fit again), the coaches' every third
-      week (who's coming on, who's going back), the scouts' (with a scouts' house and the window open: three men worth
-      a look, LOOK to go to him in the market), your next game (where, their place and form, their top scorer) and the
-      week's money. LATER puts a paper to the bottom; ✕ puts the pile aside, and PAPERS (with how many are left) opens
-      it again. **The numbers first (v176):** a factual paper leads with its facts, a chip each under its headline --
-      a bid's WORTH, RATED, AGE, WAGE and DEAL; a sponsor's A WEEK, TILL and FIRM; a new deal's ON and ASKS; the
-      physio's man by man, OUT 3W; the coaches' SMITH +2 → 61; the next game's THEY'RE 6TH, FORM and TOP SCORER; the
-      week's IN, WAGES and IN THE BANK -- and its words after them say no number the headline or the strip shows (the
-      dressing room's page has the week's change, the morale itself being in the pile's head). The ones that are the
-      game's voice -- a man who wants a word, one who wants to leave, a deal run out -- stay words. A decision you leave is in next Monday's pile while it stands (STILL WAITING): an offer for one of
-      yours or a sponsor's lapses after two weeks. What you decide there is decided as it would be anywhere else --
-      the market, the stadium, the clubhouse -- and done there instead, it's gone from the pile. Since v105 the
-      dressing room's paper is every man in it: the side's mood and how it's moved, then each man's mood and how far
-      it's moved since last Monday (the happiest first; one who wants out in red), then who wants to leave and who's
-      settled. And the club shop's paper comes before the week's money: the week's shirt sales, the three best sellers
-      and the season's shirts so far (see **Popularity** and **Shirt sales**). Since v152 the dressing room's paper
-      gives the side's mood now, as the pile's head does: it gave it as it was when the papers came, so after a game
-      or a word since, the two differed (6.3 and 6.5).
-    - **The matchday paper** (v105). The morning of each of your games -- a Saturday's league or playoff game, a
-      Wednesday's cup tie (CUP DAY) -- the table, on a small pile of its own that opens by itself over the hub: every
-      club's place, goal difference and points in two columns, who's gone up or down since the last round (▲ ▼), the
-      places that go up (green), to the playoffs (gold) and down (red) marked down the side, yours shaded and today's
-      opponents in red. Over it, where you stand ("5th in Division 2, 18 points"), today's game (where, and their
-      place), and in a line how far you are off the top, the top two, the playoffs or the drop. The season's first
-      day has everyone on nothing. NEXT and it's read; the table's in the Clubhouse's League tab too.
+    - **Your office** (v408; the Monday papers, v103 to v407, and where this file says "the papers" below, it's this). Each Monday whoever wants you waits at your office's
+      door: the door button by the hub's week button, an orange ! on it. They come in one at a time. First the captain on the dressing room, when the side's mood has
+      moved 0.3 or more since last Monday, is under 5, or a man has settled. Then what needs deciding, each with its buttons: a club's bid for one of yours
+      (ACCEPT, COUNTER, REJECT), a club's answer to your bid (SIGN HIM on the seasons you set, or MEET IT, COUNTER, WALK AWAY), a loan, a sponsor's offer (SIGN, NO THANKS -- see
+      **Sponsors**), a man who's come on and wants a new deal (GIVE IT HIM, OFFER less, NOT NOW -- see **Contract talks**), a man whose deal is running out (v110: at the winter
+      break, in the league's last four weeks and through the playoffs; RENEW, TALK TERMS, LET HIM GO), one who wants to leave (TALK HIM ROUND, LIST HIM), one who wants a word. Then the
+      reports: bids of yours that fell through, sponsors' deals that ran out, the physio (who's hurt, for how long, who's fit again), a coach every third week (who's coming
+      on, who's going back), your scout's finds, the club shop's monthly shirts, and the bank's woman when you're in the red or the money lasts eight weeks or less. LATER sends one
+      to the back, or a transfer to wait in Transfers (v309); HUB leaves them all at the door. A decision you leave is back next Monday while it stands: an offer for one of yours
+      or a sponsor's lapses after two weeks. What you decide there is decided as it would be anywhere else -- the market, the stadium, the clubhouse -- and done there
+      instead, he's gone from the door. The morning of each of your games the fitness man comes in by himself if one of your nine is under 85% (see v308).
     - **The hub** says when the dressing room is low or buoyant, and who wants to leave.
   - **The press conference** (v104). After each of your games, played or simulated, the press want a word -- its own
     screen (the whole of it since v406, see there), after the match report and before the money and the Monday papers -- in a press room drawn beside the
@@ -5671,6 +5656,19 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v408: your office.** Under YOUR OFFICE in the career's code; what there is to say each Monday is still `d.pile` (`pileBuild`, `pileLive`, `pileLeft`), and its actions are
+  what they were. `ofWho(d, x)` is who brings it (`{k, kit, p?, co?}`), `ofSay(d, x)` what he says: `{t, F, B}`, the line, the boxes (a man `{p, v, c}`, a figure `{l, v, c, tip}`, a figure
+  to set `{st, v}`, a club or firm `{pic | chip, l, v}`, a swap `{sw, on}`; four at most) and the answers (`{t, a, v, st, pid}`, the main one first; `a` is the button's `data-pile`).
+  `ofAsks(d, x)` is whether it needs one. A new kind of visit: add it in `pileBuild`, `PILE_ORDER`, `ofWho` and `ofSay`.
+  - `ofScene` draws the room once (by division, in the club's colours, `OF_CUP` the little cups of `ofWon`), `ofDraw` the men on it, `ofRun` the walk in, the talk and the walk out
+    (`ofA` is what's going on; nothing is drawn when nothing moves). `ofMan` takes the men from `SPRITE.stand` and `SPRITE.stride`. The page over it (`pilePaint`): `.ofCard`, `.prBub p` (all he
+    says in `data-s`), `.ofF`, `.ofB`, `.prTop`. `ofNote` shows over it what went wrong (an answer you can't afford).
+  - The kinds 'next' and 'table' are gone (`pileLive` lets an old save's go); 'fit' is live only with someone tired; 'mor', 'phys' and 'money' only come with something in them
+    (`mgBroke(d)`: how many weeks the money has, at the last four's rate).
+  - The shelf runs to the screen's edge, past a phone's safe area (`--prS`): it's above the notch. On the hub, SQUAD's two marks are one under the other (`.bBadge`).
+  - `paperWarnShow` and `fitWarnShow` are `pwCard`s: the men themselves (`ofPic`), the button that goes on last and orange. Cups won are kept in `M.history[].cups`.
+  - Tests: manager-office (manager-papers before). manager-contracts, -counter, -deadline, -events, -explain, -fitreport, -fitwarn, -honest, -later, -morale, -sheet, -signed and
+    -training go by the office.
 - **v407: the tutorial.** Under THE TUTORIAL, before HALF TIME. `TUT` holds it while it's on (`TUT.on`); `TUT_STEPS` are its scenes: `{k, w, s}` the key and the words,
   `btn` the buttons up (`lit` the one it's about), `set()` puts the men and the ball down, `step(dt)` answers 'ok', 'no' (again) or nothing, `hand()` is what the hand
   does (`{g: 'stick' | 'tap' | 'hold' | 'drag' | 'circle' | 'swipe', ...}`, on a button `b`, a man `p` or a place). `tutScene(nG, nR, keeper)` makes `players` that many men, everyone with the same

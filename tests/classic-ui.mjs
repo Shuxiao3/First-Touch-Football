@@ -205,7 +205,7 @@ for(const [w, h] of SIZES){
       const t = await pg.evaluate(async () => { await document.fonts.ready;
         const btns = [...document.querySelectorAll('#smItems .smBtn')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect();
           return { t: b.textContent.replace('▶', '').trim(), l: r.left, w: r.width, top: r.top, bottom: r.bottom, sel: b.classList.contains('sel'), font: getComputedStyle(b).fontFamily }; });
-        let ftc = 0; for(const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; } for(const r of rs) if(r.selectorText && r.style && /^\s*['"]?FTC Dot/.test(r.style.fontFamily || '') && !/^#pressModal/.test(r.selectorText)) ftc++; }   // (style rules: the pixel font's own @font-face is there for the symbols; the press room is all in pixels, v406)
+        let ftc = 0; for(const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; } for(const r of rs) if(r.selectorText && r.style && /^\s*['"]?FTC Dot/.test(r.style.fontFamily || '') && !/^(#pressModal|#paperWarn|:is\(#pressModal, #pileModal\))/.test(r.selectorText)) ftc++; }   // (style rules: the pixel font's own @font-face is there for the symbols; the press room, v406, and your office, v408, are all in pixels)
         return { btns, ftc, rc: document.fonts.check('600 14px "Roboto Condensed"'), labs: [...document.querySelectorAll('#smItems [data-act$="lab"], #smItems [data-act="skills"]')].filter(b => b.offsetParent).length }; });
       await c.close();
       const bt = t.btns, gaps = bt.slice(1).map((x, i) => Math.round(x.top - bt[i].bottom)), lit = bt.find(x => x.sel);

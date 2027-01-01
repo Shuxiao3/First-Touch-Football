@@ -113,18 +113,18 @@ const v2 = await view();
 await page.tap('#signModal [data-sg="done"]'); await page.waitForTimeout(150);
 ok(/NEXT \(1 OF 2\)/.test(t1) && v2.on && v2.B.some(b => b.t === 'DONE') && !(await isOn()), 'two at once: one after the other -- "' + t1.split('|')[1] + '", then DONE');
 
-// --- OVER THE PAPERS: a loan ---------------------------------------------------------------------------------------------------------
+// --- OVER THE OFFICE: a loan ---------------------------------------------------------------------------------------------------------
 const lp = await K(`(()=>{ const d=CAREER.data, R=Math.random; Math.random=()=>0.01; const L=wkLoans(d); Math.random=R; d.wday='mon'; MGUI.noPile=false; pileBuild(d,{dev:null, loans:L}); d.pile.opened=false; renderHub(); pileShow(d,true); return L.map(x=>x.k).join(' '); })()`);
 await page.waitForTimeout(150);
 let loanTxt = '';
-for(let i = 0; i < 14 && await K(`document.getElementById('pileModal').classList.contains('on')`); i++){ const t = await page.innerText('#pileModal .plPaper'); if(/will lend you/.test(t)){ loanTxt = t; break; }
-  const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.tap(); await page.waitForTimeout(100); }
+for(let i = 0; i < 14 && await K(`document.getElementById('pileModal').classList.contains('on')`); i++){ const t = await page.$eval('#pileModal .prBub p', e => e.dataset.s); if(/will lend you/.test(t)){ loanTxt = t; break; }
+  const b = await page.$('#pileModal .ofB [data-pile="next"]') || await page.$('#pileModal .ofB [data-pile="later"]'); if(!b) break; await b.tap(); await page.waitForTimeout(100); }
 if(loanTxt){ await page.tap('#pileModal [data-pile="loanin"]'); await page.waitForTimeout(300); }
 v = await view();
 const papersUnder = await K(`document.getElementById('pileModal').classList.contains('on')`);
 info('on loan: ' + JSON.stringify(v.facts));
 ok(/loanin/.test(lp) && !!loanTxt && v.on && v.title === 'ON LOAN' && !!v.facts['ON LOAN FROM'] && /^\$/.test(v.facts['LOAN FEE'] || '') && /% of it\)/.test(v.facts['HIS WAGE'] || '') && papersUnder,
-  'from the papers, a loan: ON LOAN over them -- from ' + v.facts['ON LOAN FROM'] + ', ' + v.facts['LOAN FEE'] + ' up front, ' + v.facts['HIS WAGE']);
+  'in your office, a loan: ON LOAN over it -- from ' + v.facts['ON LOAN FROM'] + ', ' + v.facts['LOAN FEE'] + ' up front, ' + v.facts['HIS WAGE']);
 await page.tap('#signModal [data-sg="done"]'); await page.waitForTimeout(150);
 ok(!(await isOn()) && await K(`document.getElementById('pileModal').classList.contains('on')`), 'DONE: back to the papers, where you were');
 await K(`(()=>{ MGUI.noPile=true; pileHide(); return 1; })()`);

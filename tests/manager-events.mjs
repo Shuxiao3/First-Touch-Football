@@ -44,8 +44,8 @@ ok(Math.abs(r.b - r.a * 1.6) < 0.02 && r.turn === 1 && r.lturn < 1 && Math.abs(r
 // --- THE PRESS CONFERENCE: after the derby, before the papers ---------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; for(let i=0;i<3;i++) mgForward(d); d.rival=mgNextGame(d).opp; d.derbyRec={w:0,d:0,l:0}; pileBuild(d,{dev:null}); d.pile.opened=true; mgSave(d); renderHub(); return 1; })()`);
 r = await K(`(()=>{ const d=CAREER.data; return pileLeft(d).map(x=>x.k); })()`);
-const dbyPaper = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='derby'); return x?pileBody(d,x)[0]+' / '+pileBody(d,x)[1].join(' / '):''; })()`);
-ok(r.includes('derby') && !r.includes('next') && /^Derby week: (at home to|away at) /.test(dbyPaper) && /talking about nothing else/.test(dbyPaper), 'the derby\'s week: the papers build it up ("' + dbyPaper.slice(0, 80) + '...")');
+const dbyPaper = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='derby'); return x?ofSay(d,x).t+' / '+ofSay(d,x).F.map(f=>f.l+' '+f.v).join(' / '):''; })()`);
+ok(r.includes('derby') && !r.includes('next') && /^It’s derby week, boss\. (.+ at home\.|Away at .+\.) /.test(dbyPaper), 'the derby\'s week: your assistant comes in about it ("' + dbyPaper.slice(0, 90) + '")');
 const before = await K(`(()=>{ const d=CAREER.data; return { tm:d.tm, fans:d.loy }; })()`);
 await K(`(()=>{ const d=CAREER.data; d.pile=null; mgSim(d); return 1; })()`); await page.waitForTimeout(150);
 const pq = await page.innerText('#pressModal .prCard').catch(() => '');
@@ -75,8 +75,8 @@ ok(s0.q >= 1 && r.tm === s0.tm && r.fans === s0.fans && r.press === null && !(aw
 r = await K(`(()=>{ const d=CAREER.data, R=Math.random; Math.random=()=>0.05; const b0=d.budget, w=wkWindfall(d); Math.random=R; return { w, b0, b1:d.budget, range:WINDFALL_AMT[d.tier] }; })()`);
 ok(r.w && r.b1 - r.b0 === r.w.amt && r.w.amt >= r.range[0] && r.w.amt <= r.range[1] && r.w.txt.includes('$'), 'a windfall: ' + (r.w && r.w.title) + ' -- "' + (r.w && r.w.txt) + '", in the bank at once');
 await K(`(()=>{ const d=CAREER.data; d.budget=50000; pileBuild(d,{dev:null, comm:{ck:'kits', cost:600}}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`); await page.waitForTimeout(120);
-for(let i = 0; i < 12 && !/THE COMMUNITY/.test(await page.innerText('#pileModal .plStamp').catch(() => '')); i++){ const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
-const commTxt = await page.innerText('#pileModal .plPaper').catch(() => '');
+for(let i = 0; i < 12 && !/youth club/.test(await page.innerText('#pileModal .ofCard').catch(() => '')); i++){ const b = await page.$('#pileModal .ofB [data-pile="next"]') || await page.$('#pileModal .ofB [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
+const commTxt = await page.innerText('#pileModal .ofCard').catch(() => '');
 const c0 = await K(`(()=>{ const d=CAREER.data, c=COMMUNITY.find(c=>c.k==='kits'); return { b:d.budget, f:d.loy, n:commFans(d,c), want:c.fans*loyGain(d.loy) }; })()`);
 await page.click('#pileModal [data-pile="commyes"]'); await page.waitForTimeout(80);
 r = await K(`(()=>{ const d=CAREER.data; return { b:d.budget, f:d.loy }; })()`);
@@ -86,12 +86,12 @@ await K('pileHide()');
 
 // --- THE CUPS' DRAWS, in the papers ---------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, other=d.div[2][0]; d.div[2][0]=d.clubId; d.div[1][d.div[1].indexOf(d.clubId)]=other; d.world.clubs[other].tier=1; d.world.clubs[d.clubId].tier=2; d.tier=2;
-  mgNewFixtures(d); d.wkLog={}; mgCupsStart(d); d.md=0; d.phase='league'; pileBuild(d,{dev:null}); const x=pileLeft(d).find(y=>y.k==='cup'); return x?[pileBody(d,x)[0], pileBody(d,x)[1].join(' / ')]:null; })()`);
-ok(r && (/^Coco Cup, first round: (at home to|away at) /.test(r[0]) && /DATE<\/i><b>14 Oct</.test(r[1]) && /WIN IT<\/i><b class="up">\$50,000</.test(r[1]) || /^Coco Cup: a bye to the round of 32/.test(r[0])),
+  mgNewFixtures(d); d.wkLog={}; mgCupsStart(d); d.md=0; d.phase='league'; pileBuild(d,{dev:null}); const x=pileLeft(d).find(y=>y.k==='cup'); return x?[ofSay(d,x).t, ofSay(d,x).F.map(f=>f.l+' '+f.v).join(' / ')]:null; })()`);
+ok(r && (/^The Coco Cup draw: (.+ at home|away at .+)\.$/.test(r[0]) && /DATE 14 OCT/.test(r[1]) && /WIN IT \$50,?0?0?0?K?/.test(r[1]) || /^You’ve a bye in the Coco Cup: straight to the round of 32/.test(r[0])),
   'a Division 1 season: the Coco Cup\'s first-round draw in the papers ("' + (r && r[0]) + '", ' + (r && r[1]) + ')');
 r = await K(`(()=>{ const d=CAREER.data; d.wkLog={}; let n=0; while(n++<40){ if(d.wday==='mon'){ mgForward(d); continue; } const g=mgNextGame(d); if(!g) break; mgPlayGame(d,null,null); d.press=null; if(g.kind==='cup'){ const s=mgNextGame(d); if(s){ mgPlayGame(d,null,null); d.press=null; } break; } }   // (the cup's Wednesday, then Saturday: the papers on Monday)
-  const L=(d.pile&&d.pile.list||[]).filter(x=>x.k==='cup').map(x=>pileBody(d,x)[0]); return { L, md:d.md }; })()`);
-ok(r.L.length >= 1 && r.L.every(t => /^Coco Cup, (round of \d+|quarter-final|semi-final|final): (at home to|away at) |^Out of the Coco Cup in the /.test(t)), 'after the first round, the next draw or the exit in the papers (' + r.L.join('; ') + ')');
+  const L=(d.pile&&d.pile.list||[]).filter(x=>x.k==='cup').map(x=>ofSay(d,x).t); return { L, md:d.md }; })()`);
+ok(r.L.length >= 1 && r.L.every(t => /^The Coco Cup draw: |^You’re out of the Coco Cup\./.test(t)), 'after the first round, the next draw or the exit in the papers (' + r.L.join('; ') + ')');
 
 // --- LOANS ----------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; d.phase='summer'; d.day=20; d.wday='mon'; d.budget=200000;
@@ -127,18 +127,18 @@ r = await K(`(()=>{ const d=CAREER.data; d.phase='league'; d.md=26; d.wkLog={}; 
 ok(r.linHome && r.linWage && !r.linLoan && r.loutMine && !r.loutLoan && r.loans.length === 2 && r.back === 1,
   'the season\'s end: everyone on loan goes home -- theirs on his full wage, yours back in the squad -- in the review, and yours in the next papers');
 await K(`(()=>{ const d=CAREER.data; mgNewSeason(d); return 1; })()`);
-r = await K(`(()=>{ const d=CAREER.data; return { back:pileLeft(d).filter(x=>x.k==='loanback').map(x=>pileBody(d,x)[0]), rival:d.div[d.tier].includes(d.rival) }; })()`);
-ok(r.back.length === 1 && /is back from his loan at /.test(r.back[0]) && r.rival, 'the new season\'s first papers: "' + r.back[0] + '"; and a rival in the league you\'re in now');
+r = await K(`(()=>{ const d=CAREER.data; return { back:pileLeft(d).filter(x=>x.k==='loanback').map(x=>ofSay(d,x).t), rival:d.div[d.tier].includes(d.rival) }; })()`);
+ok(r.back.length === 1 && /^I’m back from .+, boss\./.test(r.back[0]) && r.rival, 'the new season\'s first papers: "' + r.back[0] + '"; and a rival in the league you\'re in now');
 // the market: LOAN HIM on another club's man; the papers' loan calls
 r = await K(`(()=>{ const d=CAREER.data, R=Math.random; d.budget=Math.max(d.budget,20e6); Math.random=()=>0.01; const L=wkLoans(d); Math.random=R; d.wday='mon'; pileBuild(d,{dev:null, loans:L}); d.pile.opened=false; renderHub(); pileShow(d,true);   // (v150: the money for a loan's fee
   return L.map(x=>x.k).join(' '); })()`);
 await page.waitForTimeout(120);
 let loanTxt = '';
-for(let i = 0; i < 14 && await on('pileModal'); i++){ const t = await page.innerText('#pileModal .plPaper'); if(/will lend you/.test(t)){ loanTxt = t; break; } const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
+for(let i = 0; i < 14 && await on('pileModal'); i++){ const t = await page.innerText('#pileModal .ofCard'); if(/will lend you/.test(t)){ loanTxt = t; break; } const b = await page.$('#pileModal .ofB [data-pile="next"]') || await page.$('#pileModal .ofB [data-pile="later"]'); if(!b) break; await b.click(); await page.waitForTimeout(60); }
 const n0 = await K('CAREER.data.roster.length');
 if(loanTxt) await page.click('#pileModal [data-pile="loanin"]'); await page.waitForTimeout(80);
 const n1 = await K('CAREER.data.roster.length');
-ok(/loanin/.test(r) && /UP FRONT\s*\$[\d,]+/.test(loanTxt) && /SHARE\s*\d+%/.test(loanTxt) && /WAGE\s*\$[\d,]+\/WK/.test(loanTxt) && n1 === n0 + 1,   /* (v176: the numbers first, a chip each) */ 'the papers: a club will lend you a man ("' + loanTxt.split('\n')[1] + '") -- v150: for a fee up front and a share of his wage -- and TAKE HIM brings him in');
+ok(/loanin/.test(r) && /FEE\s*\$[\d,.]+K?/.test(loanTxt) && /WAGE\s*\$[\d,.]+K?\/WK/.test(loanTxt) && n1 === n0 + 1,   /* (v176: the numbers first, a chip each) */ 'a club\'s man in your office: they\'ll lend you one ("' + loanTxt.split('\n').filter(Boolean).slice(1, 3).join(' ') + '") -- v150: for a fee up front and a share of his wage -- and TAKE HIM brings him in');
 await K('pileHide()');
 r = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(c=>c.tier===d.tier&&c.players.length>MG_MIN+2), e8=mgRegulars(c), p=c.players.find(x=>!e8.includes(x)&&x.role!=='GK'&&!mgLoanWhy(d,x,c));
   curTab.market='Buy'; openBuilding('market'); MGUI.tier=c.tier; paintBuilding(); window.__ask=p.id; return p.name; })()`);
@@ -159,7 +159,7 @@ ok(r.you && r.name && r.prize === r.want[0] && r.fans === r.want[1] && r.mor ===
   'the Player of the Month, yours (8.2 over four games): the league pays the club ' + r.prize + ', 1% more fans (+' + r.fans + '), and he\'s lifted');
 r = await K(`(()=>{ const d=CAREER.data; for(const id of d.div[d.tier]) for(const p of mgPlayersOf(d,id)){ p.rn=4; p.rs=24; p.goals=0; } d.potm={s:d.season, snap:{}};
   const q=mgPlayersOf(d,d.div[d.tier].find(id=>id!==d.clubId))[1]; q.rs=31; d.wkLog={}; const b0=d.budget; mgPotm(d); const x=d.wkLog.potm; pileBuild(d,{dev:null}); const p=pileLeft(d).find(y=>y.k==='potm');
-  return { you:x.you, paid:d.budget-b0, best:x.best, title:p&&pileBody(d,p)[0] }; })()`);
+  return { you:x.you, paid:d.budget-b0, best:x.best, title:p&&ofSay(d,p).t }; })()`);
 ok(!r.you && r.paid === 0 && r.best && /^Player of the Month: /.test(r.title), 'another club\'s: the papers say who ("' + r.title + '") and your best (' + r.best.name + ', ' + r.best.avg + '), and nothing\'s paid');
 await K('pileHide()');
 r = await K(`(()=>{ const d=CAREER.data; for(const id of d.div[d.tier]) for(const p of mgPlayersOf(d,id)){ p.rn=12; p.rs=72; } const me=d.roster.find(p=>!p.loan); me.rn=20; me.rs=170; me.mor=6;

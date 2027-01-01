@@ -122,10 +122,10 @@ const dc = await K(`(()=>{ const {o,p,c,d}=(${mk})(0,2); mgRejectOffer(d,o.id); 
 ok(dc.left === 12, 'their bid declined: that club won\'t come back for him for 12 weeks');
 
 // --- THE PAPERS: the offer's page has your figure and COUNTER --------------------------------------------------------------------------
-const pp = await K(`(()=>{ const {o,d}=(${mk})(0,2); const [t,L,B]=pileBody(d,{k:'offer',oid:o.id,id:999}); o.firm=true; const [,L2,B2]=pileBody(d,{k:'offer',oid:o.id,id:999}); d.offers=d.offers.filter(x=>x!==o);
-  return { t, fig:L.some(x=>/YOUR FIGURE/.test(x)), B:B.map(b=>b[1]), B2:B2.map(b=>b[1]), last:L2.some(x=>/last word/.test(x)) }; })()`);
+const pp = await K(`(()=>{ const {o,d}=(${mk})(0,2); const V=ofSay(d,{k:'offer',oid:o.id,id:999}); o.firm=true; const V2=ofSay(d,{k:'offer',oid:o.id,id:999}); d.offers=d.offers.filter(x=>x!==o);
+  return { t:V.t, fig:V.B.some(b=>b.a==='ocounter'&&b.st&&b.st.a==='ofee'&&/^\\$/.test(b.v)), B:V.B.map(b=>b.a), B2:V2.B.map(b=>b.a), last:/last word/.test(V2.t) }; })()`);
 info('papers: ' + JSON.stringify(pp));
-ok(pp.fig && pp.B.join(',').startsWith('accept,ocounter,reject') && !pp.B2.includes('ocounter') && pp.last, 'the Monday papers\' page for a bid: YOUR FIGURE with − and +, ACCEPT, COUNTER, REJECT; their last word, no COUNTER');
+ok(pp.fig && pp.B.join(',').startsWith('accept,ocounter,reject') && !pp.B2.includes('ocounter') && pp.last, 'their man in your office (v408): ACCEPT, COUNTER with your figure on it and − and +, REJECT; their last word, no COUNTER');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

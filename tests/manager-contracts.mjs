@@ -24,9 +24,9 @@ writeFileSync(copy, src);
 const { browser, page, rep } = await open({ url: 'file://' + copy, papers: true });
 const { ok, info } = rep;
 const K = s => page.evaluate(s => window.__K.ev(s), s);
-const top = () => page.innerText('#pileModal .plPaper').catch(() => '');
-// through the pile (NEXT, or LATER for a decision) till the paper on top says `re` -- each click waits for the page to turn
-const toPaper = async re => { for(let i = 0; i < 16; i++){ const t = await top(); if(re.test(t)) return true; const b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) return false; await b.click();
+const top = () => page.innerText('#pileModal .ofCard').catch(() => '');
+// through the visits (OK, or LATER for a decision) till the one in says `re` -- each click waits for the next man
+const toPaper = async re => { for(let i = 0; i < 16; i++){ const t = await top(); if(re.test(t)) return true; const b = await page.$('#pileModal .ofB [data-pile="next"]') || await page.$('#pileModal .ofB [data-pile="later"]'); if(!b) return false; await b.click();
   for(let w = 0; w < 30 && (await top()) === t; w++) await page.waitForTimeout(50); } return false; };
 const click = async sel => { await page.click(sel); await page.waitForTimeout(90); };
 let r;
@@ -132,24 +132,24 @@ await click('#bpBody .laActs [data-k="sqMode"][data-v="deal"]'); const s4 = awai
 ok(s4.btns === 'OFFER,CANCEL' && s5.btns === 'OFFER#,CANCEL' && s5.no === 'He won’t talk terms for 4 weeks.', 'RENEW till then: his ask still signs him; a penny under it, OFFER greyed ("' + s5.no + '")');
 await K(`(()=>{ hideBldg(); return 1; })()`).catch(() => {});
 
-// --- ON HIS PAPER: a man asking, OR OFFER on the paper; a figure, MEET IT ----------------------------------------------------
+// --- IN YOUR OFFICE: a man asking, OFFER with a figure on it; then MEET IT ----------------------------------------------------
 await K(`(()=>{ const d=CAREER.data, R=d.roster.filter(q=>q.role!=='GK'&&!q.loan), p=PLAIN(R[7],{age:27,goals:19}); p.cAsk={wage:mgRenewWage(d,p),wk:d.weeks||0}; window.ASKER=p.id;
   d.offers=[]; d.spOff=[]; d.bids=[]; d.wday='mon'; d.phase='league'; d.md=5; MGUI.offer=null; MGUI.years=2; pileBuild(d,{dev:null}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true); return 1; })()`);
 await page.waitForTimeout(120);
-const onIt = await toPaper(/wants a new deal/);
-const p0 = await top();
-const btns0 = await page.$$eval('#pileModal .plBtns button', ns => ns.map(n => n.textContent.trim()));
+const onIt = await toPaper(/I want a new deal/);
+const p0 = await top(), tip0 = await page.$$eval('#pileModal .ofF [data-tip]', ns => ns.map(n => n.dataset.tip).join(' '));
+const btns0 = await page.$$eval('#pileModal .ofB .prBtn:not(.ofPm)', ns => ns.map(n => n.querySelector('span').textContent.trim()));
 await click('#pileModal [data-pile="ofr"][data-dir="-1"]');
 const p1 = await top();
-await click('#pileModal .plBtns [data-pile="offer"]');
-const p2 = await top(), btns2 = await page.$$eval('#pileModal .plBtns button', ns => ns.map(n => n.textContent.trim()));
-await click('#pileModal .plBtns [data-pile="meetc"]');
+await click('#pileModal .ofB .prBtn:not(.ofPm)[data-pile="offer"]');
+const p2 = await top(), btns2 = await page.$$eval('#pileModal .ofB .prBtn:not(.ofPm)', ns => ns.map(n => n.querySelector('span').textContent.trim()));
+await click('#pileModal .ofB [data-pile="meetc"]');
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.id===ASKER); return { wage:p.wage, ask:mgRenewWage(d,p), asking:!!p.cAsk, live:pileLeft(d).some(x=>x.k==='contract'&&x.pid===p.id) }; })()`);
 info('his paper: ' + JSON.stringify({ p0: p0.split('\n').slice(0, 4), btns0, p2: p2.split('\n').slice(-3), btns2 }));
-ok(onIt && /OR OFFER/.test(p0) && /won’t go far under it/.test(p0) && btns0.join() === 'GIVE IT HIM,OFFER,NOT NOW,LATER' && p1 !== p0,
-  'his paper (A NEW DEAL): what he asks, a word on how far he\'d go ("After a season like his, he won’t go far under it."), OR OFFER − / +; GIVE IT HIM, OFFER, NOT NOW');
-ok(/He’ll sign for \$[\d,]+ a week/.test(p2) && btns2[0] === 'MEET IT' && !r.asking && !r.live && r.wage < r.ask,
-  'OFFER a step under: "He’ll sign for $..." and MEET IT in place of GIVE IT HIM; met, he\'s signed ($' + r.wage + ' of $' + r.ask + ') and the paper\'s done');
+ok(onIt && /ASKS/.test(p0) && /OFFER/.test(p0) && /won’t go far under it/.test(tip0) && /^GIVE IT HIM,OFFER,NOT NOW(,LATER)?$/.test(btns0.join()) && p1 !== p0,
+  'he comes in and asks (v408): what he\'s on, what he asks (how far he\'d go on a press and hold), OFFER with − and +; GIVE IT HIM, OFFER, NOT NOW');
+ok(/I’ll sign for \$[\d,.]+K? a week/.test(p2) && btns2[0] === 'MEET IT' && !r.asking && !r.live && r.wage < r.ask,
+  'OFFER a step under: "I’ll sign for $..." and MEET IT in place of GIVE IT HIM; met, he\'s signed ($' + r.wage + ' of $' + r.ask + ') and off he goes');
 
 // --- DEALS RUNNING OUT ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, due={}; const wk0=d.wkN; for(const [ph,md,wk] of [['summer',0,1],['summer',0,20],['summer',0,21],['league',10],['winter',7],['winter',13],['league',21],['league',22],['playoffs',26]]){ d.phase=ph; d.md=md; d.day=wk||1; due[ph+md+(wk?'w'+wk:'')]=pileEndingDue(d); } d.wkN=wk0; d.day=1;   // (v153: the season's first Monday too; v377: pre-season's, the men back)
@@ -158,24 +158,24 @@ r = await K(`(()=>{ const d=CAREER.data, due={}; const wk0=d.wkN; for(const [ph,
   d.offers=[]; d.spOff=[]; d.bids=[]; d.phase='league'; d.md=22; d.wday='mon'; MGUI.years=2; pileBuild(d,{dev:null}); d.pile.opened=false; mgSave(d); renderHub(); pileShow(d,true);
   return { due, n:pileLeft(d).filter(x=>x.k==='ending').length }; })()`);
 await page.waitForTimeout(120);
-const onEnd = await toPaper(/DEALS RUNNING OUT/);
+const onEnd = await toPaper(/My deal’s up this summer/);
 const e0 = await top();
-const rows0 = await page.$$eval('#pileModal .plRow', ns => ns.length), eb = await page.$$eval('#pileModal .plBtns button', ns => ns.map(n => n.textContent.trim()));
+const pips0 = await page.$$eval('#pileModal .prPips i', ns => ns.length), who0 = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='ending'); return ofSay(d,x).key; })()`), eb = await page.$$eval('#pileModal .ofB .prBtn:not(.ofPm)', ns => ns.map(n => n.querySelector('span').textContent.trim()));
 const ends = await K('ENDS');
-info('deals running out: ' + JSON.stringify({ due: r.due, n: r.n, onEnd, e0: e0.split('\n').slice(0, 5), rows0 }));
-ok(!r.due.summer0w1 && r.due.summer0w20 && !r.due.summer0w21 && !r.due.winter7 && r.due.winter13 && r.due.league22 && r.due.playoffs26 && !r.due.league10 && !r.due.league21 && onEnd && /3 deals end with this season/.test(e0) && rows0 === 3 && eb.includes('TALK TERMS'),
-  'DEALS RUNNING OUT: on the season\'s first Monday (v153), at the winter break, in the league\'s last four weeks and the playoffs (not between) -- "3 deals end with this season", a row each with RENEW and LET GO, and TALK TERMS');
+info('deals running out: ' + JSON.stringify({ due: r.due, n: r.n, onEnd, e0: e0.split('\n').slice(0, 5), pips0 }));
+ok(!r.due.summer0w1 && r.due.summer0w20 && !r.due.summer0w21 && !r.due.winter7 && r.due.winter13 && r.due.league22 && r.due.playoffs26 && !r.due.league10 && !r.due.league21 && onEnd && who0 === ends[0] && pips0 >= 3 && eb.slice(0, 3).join() === 'RENEW,TALK TERMS,LET HIM GO',
+  'DEALS RUNNING OUT: on the season\'s first Monday (v153), at the winter break, in the league\'s last four weeks and the playoffs (not between) -- each of the three comes in on his own (v408), with RENEW, TALK TERMS and LET HIM GO');
 await click(`#pileModal [data-pile="erenew"][data-pid="${ends[0]}"]`);
 await click(`#pileModal [data-pile="ego"][data-pid="${ends[1]}"]`);
-const e1 = await top(), rows1 = await page.$$eval('#pileModal .plRow', ns => ns.length);
+const e1 = await top(), who1 = await K(`(()=>{ const d=CAREER.data, x=pileLeft(d).find(y=>y.k==='ending'); return ofSay(d,x).key; })()`);
 r = await K(`(()=>{ const d=CAREER.data, a=d.roster.find(p=>p.id===ENDS[0]), b=d.roster.find(p=>p.id===ENDS[1]); return { renewed:a.until-d.season, wage:a.wage, ask:mgRenewWage(d,a), gone:b.cGo===d.season, news:d.news.slice(0,3).map(n=>n.t), left:mgEnding(d).map(p=>p.id) }; })()`);
-ok(r.renewed === 2 && r.wage === r.ask && r.gone && r.news.some(t => /will leave when his deal ends/.test(t)) && rows1 === 1 && /A deal ends with this season/.test(e1) && r.left.length === 1 && r.left[0] === ends[2],
-  'RENEW: a new deal at what he asks, two seasons on; LET GO: he\'ll leave when his deal ends (the news says so); each off the paper, one left');
-await click('#pileModal .plBtns [data-pile="eterms"]');
+ok(r.renewed === 2 && r.wage === r.ask && r.gone && r.news.some(t => /will leave when his deal ends/.test(t)) && who1 === ends[2] && /My deal’s up this summer/.test(e1) && r.left.length === 1 && r.left[0] === ends[2],
+  'RENEW: a new deal at what he asks, two seasons on; LET HIM GO: he\'ll leave when his deal ends (the news says so); the last of the three is in now');
+await click('#pileModal .ofB [data-pile="eterms"]');
 await page.waitForSelector('#bldgPanel.show', { timeout: 2000 });
 r = await K(`(()=>{ const d=CAREER.data; return { sel:MGUI.sel, bld:curBldg, tab:curTab.squad, card:document.getElementById('bpBody').textContent, ofr:!!document.querySelector('#bpBody [data-mg="ofr"]'), live:pileLeft(d).some(x=>x.k==='ending') }; })()`);
 ok(r.sel === ends[2] && r.bld === 'squad' && r.tab === 'Contracts' && r.ofr && /WAGE A WEEK/.test(r.card) && /LENGTH/.test(r.card) && r.live,
-  'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), a wage and a length to offer (v366); the paper waits for him');
+  'TALK TERMS: to his card in the Squad\'s Contracts (v274; Finances\' v263-v273), a wage and a length to offer (v366); he\'s still to be seen');
 // CUT on the Contracts tab (v314; v353 on him in short, beside RENEW and OFFER LESS): a word first, then he goes, half his deal paid off
 r = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(q=>q.role!=='GK'&&!q.loan&&q.id!==ENDS[2]&&!q.cTalk); d.budget=Math.max(d.budget,1e6); return { pid:p.id, name:p.name, cost:mgReleaseCost(d,p), ask:money(mgRenewWage(d,p)), b0:d.budget, n0:d.roster.length }; })()`);
 await click('#bpBody .laActs [data-k="sqMode"][data-v=""]'); await click(`#bpBody .laRow[data-pid="${r.pid}"]`);
@@ -199,8 +199,8 @@ await page.waitForTimeout(120);
 const onGold = await toPaper(/Golden Boot/);
 const g0 = await top();
 ok(r.aw === r.name && r.you && r.prize === r.exp && r.db >= r.prize && r.fans > 0 && /The league pays .+ for .+’s Golden Boot\./.test(r.news) && r.ev.includes('D2 Golden Boot')
-  && onGold && /THE LEAGUE/.test(g0) && /Yours!/.test(g0) && /The Golden Boot/.test(g0) && new RegExp(r.name).test(g0) && /GOALS\s*99/.test(g0) && /PRIZE\s*\$/.test(g0),   // (v176: the numbers first, a chip each)
-  'the Golden Boot, one of yours (99 goals): the league pays twice a Player of the Month\'s prize ($' + r.prize + ') and the fans come (+' + r.fans + '); on his record, in the news, and on the summer\'s first paper (THE LEAGUE: "Yours! The Golden Boot ...")');
+  && onGold && /I’ve won the Golden Boot, boss!/.test(g0) && /GOALS\s*99/.test(g0) && /PRIZE\s*\+\$/.test(g0),
+  'the Golden Boot, one of yours (99 goals): the league pays twice a Player of the Month\'s prize ($' + r.prize + ') and the fans come (+' + r.fans + '); on his record, in the news, and he comes to tell you himself ("I’ve won the Golden Boot, boss!")');
 
 // --- on a phone held sideways: the new papers fit (a man mid-talks, five deals running out, the summer's gold) ------------------
 await page.setViewportSize({ width: 844, height: 390 });
@@ -213,15 +213,15 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster.filter(q=>q.role!=='GK'&&!q.
 await page.waitForTimeout(150);
 const fits = [], seen = [];
 for(let i = 0; i < 10 && await page.evaluate(() => document.getElementById('pileModal').classList.contains('on')); i++){
-  const f = await page.evaluate(() => { const c = document.querySelector('#pileModal .pileCard').getBoundingClientRect(), bs = [...document.querySelectorAll('#pileModal .plBtns button, #pileModal .plPaper button')].map(b => b.getBoundingClientRect());
-    return { k: (document.querySelector('#pileModal .plPaper').innerText.split('\n')[0] || '').trim(), ok: c.top >= 0 && c.bottom <= innerHeight && bs.every(b => b.bottom <= innerHeight && b.right <= innerWidth && b.width > 0) }; });
+  const f = await page.evaluate(() => { const c = document.querySelector('#pileModal .ofCard').getBoundingClientRect(), bs = [...document.querySelectorAll('#pileModal .ofB button, #pileModal .ofF > *, #pileModal .prTop button, #pileModal .prBub')].map(b => b.getBoundingClientRect());
+    return { k: document.querySelector('#pileModal .prBub p').dataset.s, ok: c.top >= 0 && c.bottom <= innerHeight && bs.every(b => b.top >= 0 && b.left >= 0 && b.bottom <= innerHeight && b.right <= innerWidth && b.width > 0) }; });
   fits.push(f.ok); seen.push(f.k);
-  const t = await top(), b = await page.$('#pileModal .plBtns [data-pile="next"]') || await page.$('#pileModal .plBtns [data-pile="later"]'); if(!b) break; await b.click();
+  const t = await top(), b = await page.$('#pileModal .ofB [data-pile="next"]') || await page.$('#pileModal .ofB [data-pile="later"]'); if(!b) break; await b.click();
   for(let w = 0; w < 30 && (await top()) === t; w++) await page.waitForTimeout(50);
   if(seen.length > 1 && seen[0] === f.k && i > 0) break; }
 info('on a phone held sideways: ' + JSON.stringify({ pile: r, seen, fits }));
-ok(['A NEW DEAL', 'DEALS RUNNING OUT', 'THE LEAGUE'].every(k => seen.includes(k)) && fits.every(Boolean),
-  'on a phone held sideways (844x390): his paper mid-talks, five deals running out (four rows and "…and 1 more"), the Golden Boot and Glove -- each paper and every button on the screen');
+ok([/^I’ll sign for /, /^My deal’s up this summer/, /^I’ve won the Golden Boot/].every(k => seen.some(s => k.test(s))) && fits.every(Boolean),
+  'on a phone held sideways (844x390): a man mid-talks, five deals running out, the Golden Boot and Glove -- what each says, its boxes and every button on the screen');
 await page.setViewportSize({ width: 1280, height: 720 });
 
 process.exitCode = rep.finish() ? 1 : 0;
