@@ -114,12 +114,13 @@ const fund = await K(`(()=>{ const d=CAREER.data, c=document.querySelector('#mon
 await page.click('#moneyModal [data-mn="go"]'); await page.waitForTimeout(250);
 // --- the press conference, in its room -----------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, cv=document.querySelector('#pressModal .prScene'); if(!cv) return null; const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, cols=new Set();
-  for(let i=0;i<px.length;i+=16) cols.add(px[i]<<16|px[i+1]<<8|px[i+2]); return { room:d.press&&d.press.room, tier:d.tier, cols:cols.size, w:cv.width, h:cv.height, money:document.getElementById('moneyModal').classList.contains('on') }; })()`);
-ok(await on('pressModal') && r && r.room === r.tier && r.cols > 12 && r.w === 128 && r.h === 80 && !r.money,
-  'then the press conference, the last of the run (v265), in a press room drawn for the league (room ' + (r && r.room) + ', ' + (r && r.cols) + ' colours); the money gone before it');
-r = await K(`(()=>{ const n=l=>{ const S=prScene(l,['#c0392b','#fff'],7); return { men:S.men.length, cams:S.cams.filter(c=>!c.tv).length, tv:S.cams.filter(c=>c.tv).length }; }; return [1,2,3,4,5].map(n); })()`);
+  for(let i=0;i<px.length;i+=16) cols.add(px[i]<<16|px[i+1]<<8|px[i+2]); return { room:d.press&&d.press.room, tier:d.tier, cols:cols.size, fit:(c=>{ const F=prFit(c.clientWidth,c.clientHeight); return cv.width>=F.W && cv.width%F.W===0 && F.W>=100; })(document.querySelector('#pressModal .prCard')), w:cv.width, h:cv.height, money:document.getElementById('moneyModal').classList.contains('on') }; })()`);
+ok(await on('pressModal') && r && r.room === r.tier && r.cols > 12 && r.fit && !r.money,
+  'then the press conference, the last of the run (v265), in a press room drawn for the league (room ' + (r && r.room) + ', ' + (r && r.cols) + ' colours, ' + (r && r.w) + ' by ' + (r && r.h) + '); the money gone before it');
+r = await K(`(()=>{ const d=CAREER.data, n=l=>{ const S=prScene(d,Object.assign({},d.press,{room:l}),852,393,262); return { men:S.men.length, cams:S.ph.length, tv:S.cams.length }; };   // (v406: the room drawn with the game's own men)
+   return [1,2,3,4,5].map(n); })()`);
 info('the rooms: ' + JSON.stringify(r));
-ok(r[0].men <= 2 && r[0].cams + r[0].tv === 0 && r[1].men > r[0].men && r[2].tv === 1 && r[3].men >= 12 && r[3].cams >= 4 && r[4].men === r[3].men,
+ok(r[0].men <= 2 && r[0].cams + r[0].tv === 0 && r[1].men > r[0].men && r[2].tv === 1 && r[3].men >= 8 && r[3].cams === 2 && r[4].men === r[3].men,
   'the room grows with the league: Division 2 a reporter or two and no cameras; Division 1 more; the National Division a TV camera; the Premier Division (and a Continental Champions Cup night) ' + r[3].men + ' of them and ' + r[3].cams + ' photographers');
 
 await page.click('#pressModal [data-pr="skip"]'); await page.waitForTimeout(400);

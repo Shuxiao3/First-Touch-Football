@@ -52,16 +52,16 @@ const pq = await page.innerText('#pressModal .prCard').catch(() => '');
 r = await K(`(()=>{ const d=CAREER.data; return { derby:!!(d.press&&d.press.derby), n:d.press&&d.press.qs.length, first:d.press&&d.press.qs[0].q, key:d.press&&d.press.qs[0].key, pile:document.getElementById('pileModal').classList.contains('on'), rec:d.derbyRec,
   fx:d.press&&d.press.qs[0].a[0].fx, tm:d.tm, fans:d.loy }; })()`);
 info('the press after the derby: ' + JSON.stringify({ r, pq: pq.split('\n').slice(0, 3) }));
-ok(await on('pressModal') && !r.pile && r.derby && /THE PRESS CONFERENCE/.test(pq) && /THE DERBY/.test(pq) && /^derby(Win|Draw|Loss)$/.test(r.key) && r.rec.w + r.rec.d + r.rec.l === 1,
+ok(await on('pressModal') && !r.pile && r.derby && (await page.getAttribute('#pressModal .prBub.q p', 'data-s')) === r.first && /^derby(Win|Draw|Loss)$/.test(r.key) && r.rec.w + r.rec.d + r.rec.l === 1,
   'after the game, the press conference -- the papers wait -- and the derby\'s question first ("' + r.first + '"); the derby\'s result kept');
 const tm0 = r.tm, fans0 = r.fans, fx = r.fx;
 await page.click('#pressModal [data-pr="ans"] >> nth=0'); await page.waitForTimeout(100);
-const said = await page.innerText('#pressModal .prSaid').catch(() => '');
+const said = (await page.getAttribute('#pressModal .prBub.you p', 'data-s').catch(() => '')) || '', moved = await page.$$eval('#pressModal .prFx', E => E.length).catch(() => 0);   // (v406: your answer in your bubble, a box for each thing it changed)
 r = await K(`(()=>{ const d=CAREER.data, v=${fx.tm || 0}, t=${tm0}, w=v>0?v*PRESS_TM:v;   // (v291: half of a lift, and by the room's headroom -- tmAdd)
   const n=Math.round(${fx.fans || 0}*5)/10;   // (v296: a gain less the further above 35 the loyalty is -- loyGain)
   return { tm:d.tm, fans:d.loy, i:d.press.i, want:clamp(Math.round((t+(w>0?w*morHead(t):w*morFloor(t)))*100)/100,1,10), lw:n>0?n*loyGain(${fans0}):n }; })()`);
-ok(Math.abs(r.tm - r.want) < 0.011 && Math.abs((r.fans - fans0) - r.lw) < 0.011 && /^You said “/.test(said),
-  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', half a lift and less the happier the room is, loyalty ' + fans0 + ' -> ' + r.fans + ', half its figure in points, a gain less above 35), and the paper says how it went down ("' + said.slice(0, 70) + '...")');
+ok(Math.abs(r.tm - r.want) < 0.011 && Math.abs((r.fans - fans0) - r.lw) < 0.011 && said.length > 3 && moved === Object.keys(fx).length,
+  'an answer moves what it says it does (' + JSON.stringify(fx) + ': morale ' + tm0 + ' -> ' + r.tm + ', half a lift and less the happier the room is, loyalty ' + fans0 + ' -> ' + r.fans + ', half its figure in points, a gain less above 35), and a box for each (v406) ("' + said.slice(0, 70) + '...")');
 for(let i = 0; i < 6 && await on('pressModal'); i++){ const b = await page.$('#pressModal [data-pr="next"]') || await page.$('#pressModal [data-pr="ans"]'); await b.click(); await page.waitForTimeout(80); }
 r = await K(`(()=>{ const d=CAREER.data, left=pileLeft(d).length, press=d.press; while(dowOf(d)) mgDay(d); renderHub(); const b=document.querySelector('#careerHub .cpPapers'); return { press, pile:document.getElementById('pileModal').classList.contains('on'), side:!!b&&getComputedStyle(b).display!=='none', left, mon:pileLeft(d).length }; })()`);
 ok(!(await on('pressModal')) && r.press === null && !r.pile && r.left === 0 && r.mon > 0 && r.side, 'that\'s all: the press conference over; the Monday papers come on Monday (v379), off to the side (PAPERS, ' + r.mon + ')');
