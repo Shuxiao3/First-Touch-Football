@@ -29,6 +29,7 @@ export function reporter(){
 // at half-time (no break: HALF-TIME's PLAY ON), without the tips over the pitch, the controls card taken as seen --
 // unless it sets them itself (manager-flow.mjs is theirs).
 export const STAR = () => { if(window.__rpOff === undefined) window.__rpOff = true;   // (v322: no goal replays -- a test of them, classic-replay.mjs, turns them on)
+  if(window.__tutOff === undefined) window.__tutOff = true;   // (v407: no tutorial before a first match on a phone's page; open() does the same for pages without this)
   if(window.__ftOff === undefined) window.__ftOff = true;   // (v348: no moment on the pitch at full time -- a test of it, classic-fulltime.mjs, turns it on)
   try{ const o = JSON.parse(localStorage.getItem('ftc_prefs') || '{}') || {}; let ch = false;
   if(!o.diff || o.dk !== 1){ o.diff = o.diff || 'star'; o.dk = 1; ch = true; } if(o.ht == null){ o.ht = 'on'; ch = true; } if(o.tips == null){ o.tips = 0; ch = true; } if(o.seenCtl == null){ o.seenCtl = 1; ch = true; }
@@ -71,6 +72,9 @@ export async function pileAside(page, { moments, nights } = {}){
 
 export async function open({ fastFrames = false, url = GAME, papers, signs, fitWarn, moments, nights, post } = {}){
   const browser = await chromium.launch();
+  // (v407) no tutorial before a first match, on a page a test makes for itself either (a phone's): tut: true for a test of it
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async ({ tut, ...o } = {}) => { const c = await newContext(o); if(!tut) await c.addInitScript(() => { window.__tutOff = true; }); return c; };
   const page = await browser.newPage({ viewport: { width: 1100, height: 1000 } });
   await page.addInitScript(STAR);
   const career = /(^|[\/\\])manager-[^\/\\]*$/.test(process.argv[1] || '');

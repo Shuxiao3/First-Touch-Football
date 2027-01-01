@@ -205,7 +205,7 @@ for(const [w, h] of SIZES){
       const t = await pg.evaluate(async () => { await document.fonts.ready;
         const btns = [...document.querySelectorAll('#smItems .smBtn')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect();
           return { t: b.textContent.replace('▶', '').trim(), l: r.left, w: r.width, top: r.top, bottom: r.bottom, sel: b.classList.contains('sel'), font: getComputedStyle(b).fontFamily }; });
-        let ftc = 0; for(const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; } for(const r of rs) if(r.selectorText && r.style && /^\s*['"]?FTC Dot/.test(r.style.fontFamily || '')) ftc++; }   // (style rules: the pixel font's own @font-face is there for the symbols)
+        let ftc = 0; for(const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; } for(const r of rs) if(r.selectorText && r.style && /^\s*['"]?FTC Dot/.test(r.style.fontFamily || '') && !/^#pressModal/.test(r.selectorText)) ftc++; }   // (style rules: the pixel font's own @font-face is there for the symbols; the press room is all in pixels, v406)
         return { btns, ftc, rc: document.fonts.check('600 14px "Roboto Condensed"'), labs: [...document.querySelectorAll('#smItems [data-act$="lab"], #smItems [data-act="skills"]')].filter(b => b.offsetParent).length }; });
       await c.close();
       const bt = t.btns, gaps = bt.slice(1).map((x, i) => Math.round(x.top - bt[i].bottom)), lit = bt.find(x => x.sel);
@@ -573,7 +573,7 @@ for(const [w, h] of SIZES){
 
 // A FINGER (v312: on the Gameplan's pitch; v311 the team sheet's rows, the tactics pitch's men before): touch a man and move, and he's up at once --
 // no hold (a quick tap pops up his card) -- on a real touch
-{ const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+{ const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await ctx.addInitScript(() => { window.__tutOff = true; });   // (v407: the match, not the tutorial before a first one)
   const page = await ctx.newPage(); await pileAside(page); page.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
   await page.goto('file://' + copy); await page.waitForTimeout(700); await newCareer(page); await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { const d = window.__MG.d; d.lv.train = 4; window.__MG.mgSave(d); });
@@ -839,7 +839,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
 // stand over its bottom-right corner, the stick starts anywhere on the left, and the HUD (v228: as the Studio's match
 // screen has it) is the clock and the score on the left; SUBS, the way you're kicking, THEIR MAN, your man's window and
 // the menu on the right -- and the buttons where it puts them, PASS the biggest
-{ const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+{ const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); await ctx.addInitScript(() => { window.__tutOff = true; });   // (v407: the match, not the tutorial before a first one)
   const page = await ctx.newPage(); await pileAside(page); page.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
   await page.goto('file://' + copy); await page.waitForTimeout(700);
   await page.tap('#smItems [data-act="exhibition"]'); await page.waitForTimeout(250); await page.tap('#exhGo'); await page.waitForTimeout(1200);

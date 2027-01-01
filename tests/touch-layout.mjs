@@ -15,6 +15,7 @@ const rep = reporter(), ok = rep.ok, info = rep.info;
 // ---- a phone ----
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+await ctx.addInitScript(() => { window.__tutOff = true; });   // (v407: the match, not the tutorial before a first one)
 const ph = await ctx.newPage();
 ph.on('pageerror', e => rep.errs.push('PAGEERROR: ' + e.message));
 await ph.goto(GAME); await ph.waitForTimeout(700);

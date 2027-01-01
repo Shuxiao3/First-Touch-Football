@@ -687,6 +687,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A TUTORIAL (v407).** The first time you play a match, in a career or an exhibition, you learn to play first. It's on the pitch, with the match's own
+  buttons, one thing at a time. TUTORIAL on the title page plays it again whenever you like.
+  - **Fifteen short scenes:** move, sprint, pass, tap a man to pass, a through ball, first time, a skill move, a roulette, shoot, swipe to shoot, cross,
+    finish a cross, switch, close him down, slide. A word or two says what to do and a pixel hand shows how: where to press, how long, what to draw.
+  - **Only what you need is on the screen:** the button you're learning lights up, and the ones you've had join it. Do it and it turns green and goes on.
+    Miss and the scene sets itself up again. NEXT leaves one out; SKIP goes straight to the match.
+  - After it come all the controls on one card, if you haven't seen it, then your match. Nothing in the tutorial counts: no goals, no stamina, no injuries.
 - **THE PRESS CONFERENCE IN PIXELS (v406).** The press conference fills the screen, drawn with the players' own sprites and in their pixels: reporters
   on their chairs, the one asking on his feet, you behind the table in a suit and a tie in the club's colour.
   - **Said out loud:** the question types itself out in a bubble over whoever asks, and your answer over you. Four answers as pixel buttons, SKIP in the
@@ -5664,6 +5671,16 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v407: the tutorial.** Under THE TUTORIAL, before HALF TIME. `TUT` holds it while it's on (`TUT.on`); `TUT_STEPS` are its scenes: `{k, w, s}` the key and the words,
+  `btn` the buttons up (`lit` the one it's about), `set()` puts the men and the ball down, `step(dt)` answers 'ok', 'no' (again) or nothing, `hand()` is what the hand
+  does (`{g: 'stick' | 'tap' | 'hold' | 'drag' | 'circle' | 'swipe', ...}`, on a button `b`, a man `p` or a place). `tutScene(nG, nR, keeper)` makes `players` that many men, everyone with the same
+  stats, the keepers on the bench unless it wants theirs; `TUT.all` keeps the real sixteen for `tutEnd`. `tutActor(p, dt)` moves the men who aren't yours.
+  - It runs in the match itself (the loop, the touches, the buttons, the ball), with the clock, the outs, the goals, the replays, the tips, the pause
+    and the quick subs asking `TUT.on` first. `#stageWrap.tutMode` hides the score and the buttons not in `data-tb`.
+  - `tutDue()`: a screen you touch, `PREFS.tut` not set, no `window.__tutOff` (the harness sets it, on every page `open()`'s browser makes: `newContext({ tut: true })` for one without) and no `__aiAll`. `tutFirst(go)` plays it, then the
+    HOW TO PLAY card if `PREFS.seenCtl` isn't set, then `go()`. `kickOffExhibition(pre, true)` is the title page's, and ends back there.
+  - The title page: TUTORIAL and SETTINGS share a row (`.smTwo`), so the column is as tall as it was. Without a touch screen there's no TUTORIAL.
+  - Tests: classic-tutorial (new): all fifteen done with fingers on a phone page.
 - **v406: the press room in the men's own pixels.** Under THE PRESS ROOM in the career's code. `prScene(d, P, w, h, top)` draws the room once (kept
   until the game asked about, the room or the screen changes): a canvas of the artist's dots, about 98 down the screen (`prFit`), each a whole number of the
   screen's own pixels; `prDraw` puts the men on it, `prRun` runs it (talking, blinking camera light, flashes; `still()` draws one frame). `P.room` 1 to 5 is
