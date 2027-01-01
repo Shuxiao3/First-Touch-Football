@@ -106,9 +106,20 @@ ok(r.id && r.now > r.was, 'asked about ' + r.name + '\'s injury, "' + r.a + '": 
 await K(`(()=>{ const d=CAREER.data; d.press=null; d.pile=null; d.pressLastT=null; mgSim(d); return 1; })()`); await page.waitForTimeout(200);
 for(let i = 0; i < 6; i++){ if(await page.evaluate(() => document.getElementById('pressModal').classList.contains('on'))) break;
   await page.evaluate(() => { for(const id of ['matchReport','storyModal','moneyModal']){ const el = document.getElementById(id); if(el) el.querySelectorAll('button').forEach(bt => { if(/NEXT|CONTINUE|DONE|OK|CLOSE|▶/.test(bt.textContent) && bt.offsetParent) bt.click(); }); } }); await page.waitForTimeout(200); }
-r = await page.evaluate(() => { const m = document.getElementById('pressModal'), c = m.querySelector('.prCard'); return { on: m.classList.contains('on'), head: (m.querySelector('.prQ i') || {}).textContent, n: m.querySelectorAll('[data-pr="ans"]').length, fits: c.scrollHeight <= c.clientHeight + 1 }; });
-r.qs = await K(`(()=>{ const d=CAREER.data; return d.press?d.press.qs.length:0; })()`);
-ok(r.on && /^QUESTION 1 OF [23]/.test(r.head) && r.n === 4 && r.fits, 'after a game on the screen: ' + r.head + ', four answers, all of it in the card (' + r.qs + ' questions)');
+r = await page.evaluate(() => { const m = document.getElementById('pressModal'), c = m.querySelector('.prCard'); const v = document.documentElement, q = m.querySelector('.prBub.q'), b = [...m.querySelectorAll('.prBtn')].map(x => x.getBoundingClientRect()), cv = m.querySelector('canvas.prScene');
+  return { on: m.classList.contains('on'), ask: q ? q.textContent : '', pips: m.querySelectorAll('.prPips i').length, n: m.querySelectorAll('[data-pr="ans"]').length, skip: !!m.querySelector('[data-pr="skip"]'),
+    full: c.clientWidth >= v.clientWidth - 1 && c.clientHeight >= v.clientHeight - 1, scene: !!cv && cv.getBoundingClientRect().width >= v.clientWidth - 1 && cv.width < v.clientWidth / 2,
+    fits: b.every(r => r.left >= 0 && r.top >= 0 && r.right <= v.clientWidth && r.bottom <= v.clientHeight) && [...m.querySelectorAll('.prAns .prBtn')].every(x => x.scrollHeight <= x.clientHeight + 1 && x.scrollWidth <= x.clientWidth + 1) }; });
+r.q0 = await K(`(()=>{ const d=CAREER.data; return d.press?d.press.qs[0].q:''; })()`); r.qs = await K(`(()=>{ const d=CAREER.data; return d.press?d.press.qs.length:0; })()`);
+ok(r.on && r.n === 4 && r.skip && r.full && r.scene && r.fits && r.pips === r.qs && r.qs >= 2 && r.ask.includes(r.q0), 'v406: after a game the press room is the whole screen, drawn in big dots, a reporter\'s bubble asking "' + r.q0 + '", ' + r.pips + ' dots for ' + r.qs + ' questions, four answers and SKIP, nothing off the screen or cut' + (r.on && r.fits && r.full ? '' : ' -- ' + JSON.stringify(r)));
+// (v406) an answer: your bubble, what came of it as chips that say why on a hold, NEXT, and then the next question
+await page.evaluate(() => document.querySelector('#pressModal [data-pr="ans"]').click()); await page.waitForTimeout(150);
+r = await page.evaluate(() => { const m = document.getElementById('pressModal'); return { you: (m.querySelector('.prBub.you') || {}).textContent, fx: m.querySelectorAll('.prFx').length, no: !!m.querySelector('.prFx.no'), next: !!m.querySelector('[data-pr="next"]'), ans: m.querySelectorAll('[data-pr="ans"]').length, skip: !!m.querySelector('[data-pr="skip"]') }; });
+Object.assign(r, await K(`(()=>{ const L=CAREER.data.press.last; return { a:L.a, k:(L.fx||[]).length, said:L.said.length }; })()`));
+ok(r.you && r.you.includes(r.a) && r.next && !r.ans && !r.skip && (r.k ? r.fx === r.k && r.said === r.k : r.no), 'v406: answered, "' + r.a + '" over you, ' + (r.k ? r.k + ' thing' + (r.k > 1 ? 's' : '') + ' it changed, each a chip' : 'and nobody minded') + ', and NEXT');
+await page.evaluate(() => document.querySelector('#pressModal [data-pr="next"]').click()); await page.waitForTimeout(150);
+r = await page.evaluate(() => { const m = document.getElementById('pressModal'); return { on: m.classList.contains('on'), ask: (m.querySelector('.prBub.q') || {}).textContent, did: m.querySelectorAll('.prPips .did').length, n: m.querySelectorAll('[data-pr="ans"]').length }; }); r.q1 = await K(`CAREER.data.press?CAREER.data.press.qs[1].q:''`);
+ok(r.on && r.did === 1 && r.n === 4 && r.q1 && r.ask.includes(r.q1), 'v406: NEXT, and the second question is asked ("' + r.q1 + '"), the first dot done');
 
 process.exitCode = rep.finish();
 await browser.close();

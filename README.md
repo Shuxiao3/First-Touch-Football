@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE PRESS CONFERENCE IN PIXELS (v406).** The press conference fills the screen, drawn with the players' own sprites and in their pixels: reporters
+  on their chairs, the one asking on his feet, you behind the table in a suit and a tie in the club's colour.
+  - **Said out loud:** the question types itself out in a bubble over whoever asks, and your answer over you. Four answers as pixel buttons, SKIP in the
+    corner, the score with both crests on top and a dot for each question.
+  - **What it changed** is a box each: TEAM MOOD, LOYALTY, or the man himself with his face, and an arrow up or down. Hold one for the words.
+  - **The room grows with your division:** a back room with a folding table and two reporters in Division 2; a banner, framed shirts and a cloth in
+    Division 1; the sponsors' wall, with your crest and your real sponsors, and a TV camera in the National Division; photographers with flashes in the
+    Premier Division; and a Champions Cup night has its own wall of stars and cups. With reduced motion nothing flashes or types.
 - **SEASON'S END, ONE PAGE EACH (v405).** After the season review's own pages, each thing the season decided has the screen to itself, and it moves:
   the Continental Champions Cup's winners, the Premier Division's champions, who goes up and down between it and the National Division, the Fashion
   Cup, the Coco Cup, then the champions and the ups and downs of every division down to Division 2.
@@ -4251,7 +4259,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       day has everyone on nothing. NEXT and it's read; the table's in the Clubhouse's League tab too.
     - **The hub** says when the dressing room is low or buoyant, and who wants to leave.
   - **The press conference** (v104). After each of your games, played or simulated, the press want a word -- its own
-    screen, after the match report and before the money and the Monday papers -- in a press room drawn beside the
+    screen (the whole of it since v406, see there), after the match report and before the money and the Monday papers -- in a press room drawn beside the
     questions as big as the club's league (v106): Division 2's a back room -- a painted wall with a damp patch, a small
     window, a calendar, a folding table, one microphone, a plastic cup, two reporters; Division 1 a banner in the club's
     colours, a cloth on the table, two microphones, four reporters with their hands up; the National Division the sponsors'
@@ -4269,7 +4277,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     answers each (three before), and each moves something a little: the dressing room ("All of them. The lads were
     brilliant."), a man ("He's the best I've worked with."), the fans ("This one's for the fans."), sometimes one up and
     another down ("I'm sorry. We owe them one.": the fans like it, the dressing room doesn't). After each, what came of
-    it. SEND THE ASSISTANT and nothing's said, nothing moves.
+    it. SKIP (v406; before, SEND THE ASSISTANT) and nothing's said, nothing moves.
   - **The week's events** (v104), in the Monday papers:
     - **Windfalls**, about one Monday in ten (not in a career's first weeks): money nobody planned on -- a will, a
       council grant, the supporters' lottery win, an insurance payout, the TV picking your game, a benefactor, a
@@ -5656,6 +5664,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v406: the press room in the men's own pixels.** Under THE PRESS ROOM in the career's code. `prScene(d, P, w, h, top)` draws the room once (kept
+  until the game asked about, the room or the screen changes): a canvas of the artist's dots, about 98 down the screen (`prFit`), each a whole number of the
+  screen's own pixels; `prDraw` puts the men on it, `prRun` runs it (talking, blinking camera light, flashes; `still()` draws one frame). `P.room` 1 to 5 is
+  the level (5: a Champions Cup night). Who's there comes from the game asked about, so the same faces stay for all its questions. The page over it
+  (`pressPaint`) is words in the pixel font: `.prTop`, `.prBub.q` or `.you` (placed over who's talking by `prLay`, typed out by `prType`), `.prAns` or `.prOut`.
+  `--d` is one dot, and the boxes' edges are made of it. `--prS` is the bigger of the two side safe areas, used on both sides.
+  - `SPRITE.stand(who, kit)`: a man standing, his eight ways in a row, in [jacket, trim, trousers], the skin of his legs coloured as trousers and his
+    shoes black. Yours is `'boss|' + clubName`, with `prShirt` painting the shirt and tie.
+  - `pressMake` adds `opp` and `home` (the crests, home side first), and `pressAnswer` adds `last.fx`, `[{k: 'tm' | 'fans' | 'mor' | 'pop', v, id}]` in the order
+    of `last.said`. An old save's press conference without them still opens, without crests.
+  - `tests/manager-press.mjs` goes through a question, an answer and the next question on the screen. `[data-pr]` `ans`, `next` and `skip` are as before.
 - **v405: season's end, a picture at a time.** Under SEASON'S END in the career's code, before rvFoot. `seList(d)`: the pictures, out of `d.review`
   (`cupWin`, `moves`): `{k:'win', id, t, lv, me}` or `{k:'move', t, up, down}` (t: the upper division). `MGUI.rvS`: which is on (null: the review's own
   pages); `rvnext`, `rvback` and `rvskip` move it, `rvFoot` draws the buttons and calls `seShow`, which puts `#rvStage` in `#bldgPanel` (`.rvOn`) and runs it;

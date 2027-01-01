@@ -256,18 +256,28 @@
   .cfBtns,.mkBtns{ display:flex; gap:8px; margin-top:14px; }
   .stCard{ max-width:560px; gap:7px; }
   .pileCard{ max-width:540px; gap:8px; }
-  .prCard{ max-width:800px; gap:8px; }
-  .prBody{ display:flex; gap:12px; align-items:flex-start; min-height:0; } .prQA{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:8px; }
-  .prScene{ flex:none; width:256px; height:160px; image-rendering:pixelated; border-radius:6px; box-shadow:var(--pxOut); background:#11131a; }
-  @media (max-height:420px){ .prScene{ width:224px; height:140px; } }
-  @media (max-width:640px){ .prBody{ flex-direction:column; align-items:stretch; } .prScene{ width:192px; height:120px; align-self:center; } }
-  .prHead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font:11px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); }
-  .prScore{ font-weight:400; } .prScore.W{ color:var(--good); } .prScore.L{ color:var(--bad); } .prScore.D{ color:var(--warn); }
-  .prQ{ font-size:14px; line-height:1.4; color:var(--ink); padding:9px 12px; border-left:3px solid var(--acc); background:rgb(var(--accRGB) / .06); }
-  .prQ i{ display:block; font:10px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); font-style:normal; margin-bottom:3px; }
-  .prAns{ display:flex; flex-direction:column; gap:6px; } .prAns .pauseBtn{ font-size:13px; padding:9px 12px; text-align:left; letter-spacing:0; }
-  .prSaid{ font-size:12px; line-height:1.5; color:var(--ink2); } .prSaid b{ color:var(--acc); font-weight:400; }
-  .prSkip{ align-self:flex-end; font:11px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); background:none; border:none; cursor:pointer; text-decoration:underline; padding:2px 0; }
+  /* THE PRESS ROOM (v406): the whole screen, in the men's own pixels. --d: one of their dots; every box an ink line a dot
+     wide with its corners cut, lit along the top and dark along the foot, its words in the pixel font */
+  #pressModal{ padding:0; background:#0b0f1e; --d:4px; --e:min(var(--d),4px); --prS:max(env(safe-area-inset-left),env(safe-area-inset-right)); --prX:max(14px,var(--prS)); }
+  #pressModal .prCard{ position:absolute; inset:0; width:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:none; display:block; overflow:hidden; font:16px/20px 'FTC Dot','Roboto Condensed',sans-serif; color:#fff; letter-spacing:.8px; }
+  .prScene{ position:absolute; left:0; top:0; image-rendering:pixelated; }
+  .prBox, .prBtn, .prBub, .prFx{ --in:#0b0f1e; box-shadow:0 calc(-1*var(--e)) 0 0 var(--in), 0 var(--e) 0 0 var(--in), calc(-1*var(--e)) 0 0 0 var(--in), var(--e) 0 0 0 var(--in), inset 0 var(--e) 0 0 var(--hi), inset 0 calc(-1*var(--e)) 0 0 var(--lo); background:var(--bg0); }
+  .prBtn{ --bg0:#3f6fd6; --hi:#7fa8f5; --lo:#2b4fa5; margin:0; border:0; border-radius:0; padding:6px 14px 7px; font:inherit; letter-spacing:inherit; color:#fff; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; text-shadow:0 1px 0 rgb(11 15 30 / .55); }
+  @media (hover:hover){ .prBtn:hover{ --bg0:#4f7fe6; } } .prBtn:active{ --bg0:#345fbb; --hi:#2b4fa5; --lo:#5d8ae8; } .prBtn:focus-visible{ outline:2px solid #ffd84a; outline-offset:5px; }
+  .prTop{ position:absolute; z-index:3; left:var(--prX); right:var(--prX); top:max(11px,calc(env(safe-area-inset-top) + 5px)); display:flex; align-items:center; gap:16px; }
+  .prBox{ --bg0:#1a2344; --hi:#33406b; --lo:#121a33; } .prSc{ display:flex; align-items:center; gap:9px; padding:3px 10px; height:22px; } .prSc b{ font-weight:400; font-size:16px; line-height:22px; } .prSc.W b{ color:#7fe08c; } .prSc.L b{ color:#ff8f82; } .prSc.D b{ color:#ffd84a; } .prSc img{ width:24px; height:26px; image-rendering:pixelated; }
+  .prPips{ display:flex; gap:10px; } .prPips i{ width:8px; height:8px; background:#3c4a78; box-shadow:0 -3px 0 #0b0f1e,0 3px 0 #0b0f1e,-3px 0 0 #0b0f1e,3px 0 0 #0b0f1e; } .prPips i.did{ background:#7fe08c; } .prPips i.on{ background:#ffd84a; }
+  .prBtn.prSkip{ margin-left:auto; --bg0:#2a3763; --hi:#4a5a8e; --lo:#1b2547; padding:3px 12px; height:28px; } .prSkip::after{ content:''; position:absolute; right:-10px; top:-12px; width:96px; height:52px; }
+  .prBub{ position:absolute; z-index:2; --bg0:#f6f8ff; --hi:#fff; --lo:#cdd6ec; max-width:min(62%,620px); min-width:120px; padding:9px 14px 10px; box-sizing:border-box; color:#141a30; width:max-content; } .prBub p{ margin:0; } .prTo{ opacity:0; }
+  .prTl{ position:absolute; top:100%; width:calc(9*var(--d)); height:calc(7*var(--d)); margin-top:0; display:block; }
+  .prAns, .prOut{ position:absolute; z-index:3; left:calc(var(--prX) + var(--e)); right:calc(var(--prX) + var(--e)); bottom:max(14px,calc(env(safe-area-inset-bottom) + 6px)); height:106px; }
+  .prAns{ display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:calc(6px + var(--e)) calc(8px + 2*var(--e)); } .prAns .prBtn{ min-width:0; display:flex; align-items:center; overflow:hidden; padding-top:3px; padding-bottom:4px; } .prLong .prAns .prBtn{ font-size:.82em; line-height:1.1; letter-spacing:.3px; padding-top:2px; padding-bottom:3px; }
+  .prOut{ display:flex; align-items:flex-end; gap:20px; } .prFxs{ flex:1; min-width:0; height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:calc(50% - 5px); align-content:end; gap:calc(6px + var(--e)) calc(8px + 2*var(--e)); }
+  .prFx{ --bg0:#1a2344; --hi:#33406b; --lo:#121a33; display:flex; align-items:center; gap:10px; min-width:0; padding:0 14px; } .prFx b{ flex:0 1 auto; min-width:0; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .prFx em{ margin-left:auto; font-style:normal; color:#a3b3d8; white-space:nowrap; } .prFx .hic{ flex:none; width:22px; height:22px; } .prFc{ flex:none; width:34px; height:34px; image-rendering:pixelated; } .prFx.up em{ color:#7fe08c; } .prFx.dn em{ color:#ff8f82; } .prFx.no{ grid-column:1/-1; } .prFx.no b{ color:#a3b3d8; }
+  .prAr{ flex:none; width:14px; height:12px; background:#7fe08c; clip-path:polygon(42% 0,58% 0,58% 17%,72% 17%,72% 34%,86% 34%,86% 50%,100% 50%,100% 67%,0 67%,0 50%,14% 50%,14% 34%,28% 34%,28% 17%,42% 17%); } .prFx.dn .prAr{ background:#ff6d5e; transform:scaleY(-1); }
+  .prBtn.prNext{ flex:none; --bg0:#ff9c40; --hi:#ffc98d; --lo:#c9661a; color:#2a1200; text-shadow:none; height:48px; min-width:150px; padding:0 20px; display:flex; align-items:center; justify-content:center; gap:12px; } .prBtn.prNext:active{ --bg0:#e8842b; } .prGo{ width:10px; height:16px; background:#2a1200; clip-path:polygon(0 0,25% 0,25% 12.5%,50% 12.5%,50% 25%,75% 25%,75% 37.5%,100% 37.5%,100% 62.5%,75% 62.5%,75% 75%,50% 75%,50% 87.5%,25% 87.5%,25% 100%,0 100%); }
+  @media (max-height:350px){ .prAns, .prOut{ height:98px; bottom:max(11px,calc(env(safe-area-inset-bottom) + 5px)); } .prTop{ top:max(8px,env(safe-area-inset-top)); } .prBub{ padding:6px 12px 7px; max-width:66%; } #pressModal .prCard{ line-height:19px; } .prBtn{ padding:4px 11px 5px; } }
+  @media (min-height:600px){ #pressModal .prCard{ font-size:24px; line-height:30px; } .prAns, .prOut{ height:172px; bottom:26px; } .prTop{ top:24px; } .prSc b{ font-size:24px; line-height:34px; } .prSc{ height:34px; } .prSc img{ width:36px; height:39px; } .prBtn.prSkip{ height:42px; } .prBub{ padding:16px 22px 18px; } .prBtn.prNext{ height:76px; min-width:200px; } .prFc{ width:56px; height:56px; } .prFx .hic{ width:32px; height:32px; } .prPips i{ width:12px; height:12px; } }
   .plHead{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font:11px 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:1px; color:var(--dim); }
   .plHead b{ color:var(--acc); font-weight:400; } .plUp{ color:var(--good); } .plDn{ color:var(--bad); }
   .plX{ font:13px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink2); background:none; border:1px solid var(--well); border-radius:8px; padding:2px 9px; cursor:pointer; }
@@ -20204,7 +20214,7 @@
         im.onload=()=>{ into[k]=im; if(++n===want) made(); };
         im.onerror=()=>{ if(into===cfg.strips) cfg.ready=false; else if(++n===want) made(); }; im.src=src[k]; } }
     layers2();
-    return { draw, front, resize, cfg, setGround, fanSheet, endBoardsAt, boardsAt, boardAt, boardSays, bdTxt, boardRows:[BD_Y,BD_Y+BD_H], picture, px3, px3w, STAND_FILL, get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, enable(v){ cfg.enabled=(v!==false); },
+    return { draw, front, resize, cfg, setGround, fanSheet, endBoardsAt, boardsAt, boardAt, boardSays, bdTxt, boardRows:[BD_Y,BD_Y+BD_H], picture, px3, px3w, px5, px5w, STAND_FILL, get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, enable(v){ cfg.enabled=(v!==false); },
       get dot(){ return PXA; },   // (v381: the screen's dots to one of the pitch's)
       get standDot(){ return cfg.dot; }, get standBig(){ return cfg.big; },
       get standMid(){ const M=PITCH_ART_META; return M.x0+STAND_OFF+M.w/2/M.k; } };   // (the pitch x the far stand's middle is over)
@@ -20913,9 +20923,16 @@
       const src=composeLook(L.style,L.ovs), sw=Object.assign({},kitSwaps(kit),lookSwaps(L)), sp=kit[3]?logoSpots(src,L.style+'+'+L.ovs.join('+')):null; c.width=CELL*4; c.height=CELL*9;
       for(const [row,n,h,y] of [[ANIM.run.row,4,8,0],[ANIM.idle.row+2,1,1,8]]){ const b=bake(sw,0,row*CELL,n*CELL,h*CELL,src,PARTS.drawn); if(sp) paintLogo(b,sp,kit[3],kit[4],0,row*CELL); x.drawImage(b,0,y*CELL); }
       return c; }
+    // (v406) a man who isn't in a kit, standing, the eight ways across (E, then clockwise): a reporter, the manager. kit: his
+    // jacket, its trim, his trousers, which come down to his shoes: the skin of his legs takes their colour, and the shoes are black
+    function stand(who,kit){ if(!cfg.ready||!cfg.body) return null; const L=Object.assign({},lookOf(who),{boots:'black'}), src=composeLook(L.style,L.ovs), c=document.createElement('canvas'), x=c.getContext('2d'); c.width=CELL*8; c.height=CELL;
+      const b=bake(Object.assign({},kitSwaps(kit),lookSwaps(L)),0,ANIM.idle.row*CELL,CELL,8*CELL,src,PARTS.drawn); for(let i=0;i<8;i++) x.drawImage(b,0,i*CELL,CELL,CELL,i*CELL,0,CELL,CELL);
+      const sk=lookSwaps(L).skin.map(v=>v.join()), t=/^#(..)(..)(..)/.exec(kit[2]).slice(1).map(v=>parseInt(v,16)), y0=24, im=x.getImageData(0,y0,c.width,CELL-y0), D=im.data;
+      for(let k=0;k<D.length;k+=4){ const u=(k/4)%CELL; if(u>9&&u<22&&D[k+3]&&sk.includes(D[k]+','+D[k+1]+','+D[k+2])){ const f=sk.indexOf(D[k]+','+D[k+1]+','+D[k+2])?1:.75; for(let j=0;j<3;j++) D[k+j]=t[j]*f|0; } }
+      x.putImageData(im,0,y0); return c; }
     return { get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, get keeperReady(){return cfg.gk.ready;},
              enable(v){cfg.enabled=(v!==false);}, disable(){cfg.enabled=false;},
-             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, strip, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
+             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, strip, stand, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
              flush(){ cfg.looks={}; cfg.gk.looks={}; } };
   })();
   SPRITE.loadParts(PLAYER_BODY,PLAYER_HEADS); SPRITE.loadKeepers(KEEPER_ART); SPRITE.enable();   // art is embedded -> on by default
@@ -24774,7 +24791,7 @@
   // table, the derby next, a cup tie next, a big game next, the window open, the next game). Each situation has its
   // own questions, put more than one way (PRESS_BANK), and none is asked the same way twice running (d.pressLast).
   // An answer moves the dressing room (tm), the man's mood (mor) or popularity (pop), or the fans (fans: half of it in
-  // loyalty points) a little; each of the four a different trade. SEND THE ASSISTANT and nothing's said, nothing moves.
+  // loyalty points) a little; each of the four a different trade. SKIP and nothing's said, nothing moves.
   // (Before v293: two questions, three answers, one way of asking each.)
   // {opp} today's opponents, {club} yours, {s} the score (yours first), {you} {them} the goals, {cup} the cup, {name}
   // the man, {age} his age, {n} the run, {next} the next opponents, {stage} the playoff round
@@ -24950,20 +24967,20 @@
     if(d.phase==='league'&&mgWindowOpen(d)&&d.lv&&d.lv.market) T.push(['window',{}]);
     if(nx&&nx.opp!=null) T.push(['next',{next:mgNameOf(d,nx.opp)}]);
     if(T.length){ const t=T.find(x=>x[0]!==d.pressLastT)||T[0]; d.pressLastT=t[0]; Q.push(pressAsk(d,t[0],Object.assign({},V,t[1]))); }
-    return {label:g.label+' · '+(m.home?'vs ':'@ ')+opp, score:m.you+'–'+m.them, res:m.win?'W':m.draw?'D':'L', derby:!!m.derby, qs:Q, i:0, last:null,
+    return {label:g.label+' · '+(m.home?'vs ':'@ ')+opp, score:m.you+'–'+m.them, res:m.win?'W':m.draw?'D':'L', derby:!!m.derby, opp:m.opp, home:m.home!==false, qs:Q, i:0, last:null,
       room:cup&&m.cup==='cl'?5:d.tier}; }   // (THE PRESS ROOM: the league's, or a Continental Champions Cup night's)
   const PRESS_UPSET=8;   // (a side this much stronger or weaker on the day (mgXiStr): a giant-killing, a shock, a big game next -- a new career's
   // side starts 1 to 12 below its league's, so at 5 most of its wins were giant-killings)
   // (v291: what the room likes to hear is worth half what it was, by its headroom -- a friendly answer after every game
   // took it to the top on its own)
   const PRESS_TM=0.5;
-  function pressAnswer(d,ai){ const P=d.press, q=P&&P.qs[P.i], a=q&&q.a[ai]; if(!a) return null; const fx=a.fx||{}, out=[];
-    if(fx.tm){ tmAdd(d,fx.tm>0?fx.tm*PRESS_TM:fx.tm); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
-    if(fx.fans){ const n=flAround(d,'The press conference',()=>loyBump(d,Math.round(fx.fans*5)/10)); out.push(fx.fans>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points; v296: what it came to)
-    if(fx.mor){ const p=d.roster.find(q=>q.id===fx.mor[0]); if(p){ p.mor=clamp(Math.round(((p.mor??MOR0)+fx.mor[1])*100)/100,1,10); out.push(p.name+(fx.mor[1]>0?' was chuffed.':' read it, and wasn’t happy.')); } }
-    if(fx.pop){ const p=d.roster.find(q=>q.id===fx.pop[0]); if(p){ popBump(d,p,fx.pop[1],fx.pop[1]>0?fx.pop[1]/2:0); out.push(fx.pop[1]>0?'The fans think even more of '+p.name+' (popularity '+popOf(d,p)+').':'The fans took note: '+p.name+'’s popularity is down to '+popOf(d,p)+'.'); } }
+  function pressAnswer(d,ai){ const P=d.press, q=P&&P.qs[P.i], a=q&&q.a[ai]; if(!a) return null; const fx=a.fx||{}, out=[], X=[];   // (X, v406: the same as facts, for the chips)
+    if(fx.tm){ tmAdd(d,fx.tm>0?fx.tm*PRESS_TM:fx.tm); X.push({k:'tm',v:fx.tm}); out.push(fx.tm>0?'The dressing room liked that.':'The dressing room didn’t like that.'); }
+    if(fx.fans){ const n=flAround(d,'The press conference',()=>loyBump(d,Math.round(fx.fans*5)/10)); X.push({k:'fans',v:n||fx.fans/100}); out.push(fx.fans>0?'The fans loved it (loyalty +'+n+').':'The fans weren’t impressed (loyalty '+n+').'); }   // (v281: half its figure in loyalty points; v296: what it came to)
+    if(fx.mor){ const p=d.roster.find(q=>q.id===fx.mor[0]); if(p){ p.mor=clamp(Math.round(((p.mor??MOR0)+fx.mor[1])*100)/100,1,10); X.push({k:'mor',id:p.id,v:fx.mor[1]}); out.push(p.name+(fx.mor[1]>0?' was chuffed.':' read it, and wasn’t happy.')); } }
+    if(fx.pop){ const p=d.roster.find(q=>q.id===fx.pop[0]); if(p){ popBump(d,p,fx.pop[1],fx.pop[1]>0?fx.pop[1]/2:0); X.push({k:'pop',id:p.id,v:fx.pop[1]}); out.push(fx.pop[1]>0?'The fans think even more of '+p.name+' (popularity '+popOf(d,p)+').':'The fans took note: '+p.name+'’s popularity is down to '+popOf(d,p)+'.'); } }
     if(!out.length) out.push('Nobody took much notice.');
-    P.last={q:q.q, a:a.t, said:out}; P.i++; return out; }
+    P.last={q:q.q, a:a.t, said:out, fx:X}; P.i++; return out; }
 
   // the days go by: everyone gets his legs back
   function mgDays(d,n,I){ mgRest(d,n,I?planPass(d,I):null); injHeal(d,n); }   // (v367, I: which of the plan's days they are -- planPass)
@@ -25110,91 +25127,119 @@
   function mgSeqTag(k){ return ''; }   // (v148-v241: · N OF 5 after each card's title, the queue's place; v242: gone)
   // would the papers open by themselves after this game (a matchday's pile, not yet opened)?
   function mgPileDue(d){ return !!(d.pile&&(d.pile.day||'mon')!=='mon'&&!d.pile.opened&&pileLeft(d).length); }
-  // THE PRESS ROOM (v106): a little scene beside the questions, as big as the club's league. League 2's a back room --
-  // a painted wall with a damp patch, a small window, a calendar, a folding table, one microphone, a plastic cup, a
-  // reporter or two. League 1: a banner in the club's colours, a cloth on the table, two microphones, four of them,
-  // hands up. The Championship: the sponsors' wall, a name plate, three microphones, a TV camera at the side, half a
-  // dozen of them and now and then a flash. The Premium League -- and any Champions League night, under its stars --
-  // the full room: the board of sponsors, a long table, a row of microphones, rows of reporters, photographers at the
-  // front and the cameras going off all the time. Drawn at 128 by 80 and scaled up, pixel for pixel; the flashes are
-  // small, and still, with reduced motion.
-  const PR_W=128, PR_H=80, PR_SKIN=['#f1c9a5','#e0ac83','#c68a5e','#9a643e','#6e4426'], PR_HAIR=['#2b211c','#4a3426','#7a5230','#c9a25a','#9a9a9a','#1b1b22','#b5462e'];
+  // THE PRESS ROOM (v406; v106 to v405 a little card of its own drawing): the whole screen, drawn with the game's own men, a dot
+  // a dot of theirs. The reporters on the left, the one asking on his feet with what he asks over him; you behind the table on
+  // the right, then what you said over you, and what came of it. As big as the club's league: League 2's a back room -- a
+  // trestle table, one microphone, two of them. Then the club's banner and a cloth on the table, four of them; a sponsors'
+  // wall, a TV camera and six; the full room, ten and photographers; and the same under the stars on a Champions Cup night.
+  // The flashes are few and small, and none with reduced motion
+  const PR_COAT=[['#3b4a63','#2c3850','#232a3d'],['#5a4636','#43342a','#2b2f3d'],['#2f5f4f','#23473c','#28303e'],['#6b3a4a','#4b2834','#2b3148'],['#4b4b55','#35353f','#26262e'],['#7a6a42','#5c4f30','#33384a'],['#37618c','#274868','#232a3d'],['#8a8f9c','#686d7a','#30364a']];
   let prAnim=null;
-  function prScene(lvl,kit,seed){ let z=seed||7; const rnd=()=>((z=(Math.imul(z,1103515245)+12345)>>>0)/4294967296);
-    const S={lvl, kit:kit&&kit.length?kit:['#c0392b','#ffffff'], men:[], cams:[], flash:[], t:0};
-    const row=(n,y,sz,x0,x1,hand)=>{ for(let i=0;i<n;i++){ const x=Math.round(x0+(n<2?(x1-x0)/2:(x1-x0)*i/(n-1))+(rnd()-0.5)*4);
-      S.men.push({x, y:y+Math.round(rnd()*2), sz, skin:PR_SKIN[Math.floor(rnd()*PR_SKIN.length)], hair:PR_HAIR[Math.floor(rnd()*PR_HAIR.length)], coat:['#3b4a63','#5a4636','#2f5f4f','#6b3a4a','#4b4b55','#7a6a42'][Math.floor(rnd()*6)],
-        hand:hand&&rnd()<0.45, pad:rnd()<0.4}); } };
-    if(lvl<=1){ row(2,64,1,22,104,false); }
-    else if(lvl===2){ row(4,63,1,14,114,true); }
-    else if(lvl===3){ row(6,63,1,10,118,true); S.cams.push({x:116,y:34,tv:1}); }
-    else { row(7,59,0,8,120,true); row(6,66,1,14,114,false); for(let i=0;i<4;i++) S.cams.push({x:12+i*34+Math.round(rnd()*8), y:54+Math.round(rnd()*3)}); S.cams.push({x:6,y:30,tv:1},{x:122,y:30,tv:1}); }
-    return S; }
-  function prDraw(c,S){ const L=S.lvl, K=S.kit, R=(x,y,w,h,col)=>{ c.fillStyle=col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
-    // the wall behind
-    if(L<=1){ R(0,0,PR_W,PR_H,'#cdbd92'); R(0,44,PR_W,36,'#b6a679'); R(0,43,PR_W,1,'#8d7f5c');
-      R(12,8,24,16,'#86aecb'); R(12,8,24,1,'#5f6c75'); R(12,23,24,1,'#5f6c75'); R(12,8,1,16,'#5f6c75'); R(35,8,1,16,'#5f6c75'); R(23,8,1,16,'#5f6c75');
-      R(96,9,14,12,'#ece6d3'); R(96,9,14,3,'#b3412f'); for(let i=0;i<3;i++) R(98+i*4,14,2,1,'#9a9080');
-      R(74,26,10,7,'#b9a87c'); R(77,31,6,4,'#ad9c70'); }                                   // (a damp patch)
-    else if(L===2){ R(0,0,PR_W,PR_H,'#46506a'); R(0,46,PR_W,34,'#3c455c');
-      R(30,5,68,30,K[0]); R(30,5,68,3,K[1]); R(30,32,68,3,K[1]); R(58,12,12,15,K[1]); R(60,14,8,11,K[0]); }   // (the club's banner, its crest a block)
-    else if(L===3){ R(0,0,PR_W,PR_H,'#e6eaf0');
-      for(let y=2;y<44;y+=9) for(let x=(y/9)%2?4:-6;x<PR_W;x+=20){ R(x,y,12,5,(x+y)%3?K[0]:'#2c3653'); R(x+1,y+1,10,1,'#ffffff'); }
-      R(0,44,PR_W,36,'#c7ced8'); }
-    else if(L===4){ R(0,0,PR_W,PR_H,'#f4f6fa');
-      for(let y=1;y<46;y+=8) for(let x=(y/8)%2?2:-8;x<PR_W;x+=18){ R(x,y,13,5,['#3d1f6e','#e31b5f',K[0],'#0d6b4f'][Math.abs(x+y)%4]); R(x+2,y+2,9,1,'#ffffff'); }
-      R(0,46,PR_W,34,'#d9dee7'); }
-    else { R(0,0,PR_W,PR_H,'#0b1640'); for(let i=0;i<34;i++){ const x=(i*37)%PR_W, y=(i*23)%44; R(x,y,1,1,'#dfe6ff'); if(i%3===0){ R(x-1,y,3,1,'#9fb3ff'); R(x,y-1,1,3,'#9fb3ff'); } }
-      R(0,46,PR_W,34,'#16224f'); }
-    // the manager, behind the table: his head, his hair, his suit, the club's tie
-    const mx=64, blink=Math.floor(S.t*1000)%3200<120;
-    R(mx-9,37,18,15,'#232a3d'); R(mx-11,40,22,12,'#232a3d'); R(mx-2,37,4,5,'#f2f2f2'); R(mx-1,38,2,10,K[0]);
-    R(mx-4,27,8,9,'#e8b896'); R(mx-4,26,8,3,'#3a2a20'); R(mx-5,27,1,4,'#3a2a20'); R(mx+4,27,1,4,'#3a2a20');
-    if(!blink){ R(mx-3,31,1,1,'#1d1d24'); R(mx+2,31,1,1,'#1d1d24'); } R(mx-1,34,2,1,'#b4806a');
-    R(mx-12,49,4,2,'#e8b896'); R(mx+8,49,4,2,'#e8b896');
-    // the table
-    if(L<=1){ R(34,50,60,3,'#9c7448'); R(34,53,60,1,'#6e5030'); R(38,54,2,14,'#55585f'); R(88,54,2,14,'#55585f'); R(80,45,3,5,'#f4f4f4'); R(80,45,3,1,'#cfcfcf'); }
-    else if(L===2){ R(26,50,76,3,'#7a5a3a'); R(26,53,76,11,K[0]); R(26,53,76,1,K[1]); }
-    else { const x0=L>=4?6:20, w=L>=4?116:88; R(x0,50,w,3,'#ffffff'); R(x0,53,w,13,L===5?'#16224f':'#2c3653'); R(x0,53,w,1,K[0]);
-      R(mx-7,52,14,4,'#ffffff'); R(mx-5,53,10,1,'#2c3653'); R(mx+16,44,2,6,'#7fb8e8'); R(mx+16,43,2,1,'#e8eef5'); }
-    // the microphones: one, two, three, a row
-    const mics=L<=1?[[mx+1,'#2a2a2a']]:L===2?[[mx-3,'#2a2a2a'],[mx+3,'#c0392b']]:L===3?[[mx-4,'#2a2a2a'],[mx,'#2e6fd8'],[mx+4,'#c0392b']]
-      :[[mx-8,'#2a2a2a'],[mx-5,'#e0b020'],[mx-2,'#c0392b'],[mx+1,'#2e6fd8'],[mx+4,'#20a060'],[mx+7,'#e8e8e8']];
-    for(const [x,col] of mics){ R(x,44,1,6,'#3a3a40'); R(x-1,42,3,3,col); }
-    // the cameras: a TV one at the side, the photographers' at the front
-    for(const k of S.cams){ if(k.tv){ R(k.x-1,k.y+6,2,18,'#3a3a40'); R(k.x-4,k.y,9,6,'#1f2128'); R(k.x+(k.x<64?5:-6),k.y+2,2,2,'#4a6a9a'); }
-      else { R(k.x-3,k.y,7,5,'#15161b'); R(k.x-1,k.y+1,3,3,'#3d5a85'); R(k.x-2,k.y-1,2,1,'#15161b'); } }
-    // the reporters, from behind: shoulders, a head, now and then a hand up or a notepad
-    for(const m of S.men){ const s=m.sz?1:0.8, hw=Math.round(5*s), sw=Math.round(16*s), y=m.y;
-      R(m.x-sw/2,y+hw*2-1,sw,PR_H,m.coat); R(m.x-hw,y,hw*2,hw*2,m.hair); R(m.x-hw,y+hw*2-2,hw*2,2,m.skin);
-      if(m.hand){ const up=Math.sin(S.t*2+m.x)>0.2; if(up){ R(m.x+hw,y-6,2,8,m.coat); R(m.x+hw,y-8,2,2,m.skin); } }
-      else if(m.pad){ R(m.x-hw-4,y+3,4,5,'#f4f1e6'); } }
-    // the flashes: a little star at a camera, the room lit a touch
-    for(const f of S.flash){ const k=Math.max(0,f.t/0.12); c.globalAlpha=0.16*k; R(0,0,PR_W,PR_H,'#ffffff'); c.globalAlpha=k;
-      R(f.x-4,f.y+2,9,1,'#ffffff'); R(f.x,f.y-2,1,9,'#ffffff'); R(f.x-1,f.y+1,3,3,'#ffffff'); c.globalAlpha=1; } }
+  const prFit=(w,h)=>{ const r=window.devicePixelRatio||1, k=Math.max(1,Math.round(Math.min(h/98,w/140)*r)); return {px:k/r, W:Math.ceil(w*r/k), H:Math.ceil(h*r/k)}; };   // (a dot: a whole number of the screen's own, about 98 of them down it)
+  // a crest brought down to w by h dots
+  function prCrest(cr,w,h){ const c=document.createElement('canvas'), g=c.getContext('2d'); c.width=w; c.height=h; if(cr) crestDown(cr,w,h).forEach((q,i)=>{ if(q){ g.fillStyle=q; g.fillRect(i%w,i/w|0,1,1); } }); return c; }
+  // the room for this game: w by h px, its answers from top px down. All that doesn't move is drawn once (bg, and fg: what's in front of you)
+  function prScene(d,P,w,h,top){ const F=prFit(w,h), {W,H,px}=F, Y=Math.round(top/px), L=P.room||d.tier||1, R=rng32(hashStr('press|'+P.label+'|'+P.score)), kit=careerKit(d), look=yourLook(d), C0=look.main, C1=look.trim, cr=crestFor({name:d.clubName,crest:d.crest,colors:kit});
+    const mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; }, bg=mk(), fg=mk(), b=bg.getContext('2d'), f=fg.getContext('2d'), R0=(g,x,y,a,e,q)=>{ g.fillStyle=q; g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(e)); };
+    const mx=Math.round(W*.745), fy=Y-15, ty=Y-14, hw=L>=3?37:L===2?33:29, ink='#0b0f1e', tint=(c,k)=>{ const v=parseInt(crestHex6(c).slice(1),16); return '#'+[16,8,0].map(s=>clamp(Math.round((v>>s&255)*k+(k>1?(k-1)*40:0)),0,255).toString(16).padStart(2,'0')).join(''); };
+    // --- the walls and the floor ---
+    const wall=[0,'#c9b98e','#56637f','#3c4768','#2b3558','#0c1540'][L], low=[0,'#a8946a','#47526c','#323c5a','#232c4a','#0a1134'][L], flr=[0,['#8f7c5a','#84724f'],['#3a4560','#354059'],['#39456a','#343f62'],['#28325a','#242d52'],['#141d4c','#111944']][L];
+    R0(b,0,0,W,fy,wall); R0(b,0,fy-16,W,16,low); R0(b,0,fy-17,W,1,L===1?'#8d7c56':tint(low,1.35)); R0(b,0,fy-2,W,2,ink);
+    for(let y=fy,j=0;y<H;y+=6,j++) for(let x=-(j%2)*12,i=0;x<W;x+=12,i++) R0(b,x,y,12,6,flr[(i+j)%2]);
+    R0(b,0,fy,W,1,'rgb(0 0 0 / .25)');
+    if(L===1){                                            // the back room: a window on the evening, a radiator, a calendar, damp in the corner
+      const wx=Math.round(W*.2); R0(b,wx,fy-43,30,22,'#6b5a3a'); R0(b,wx+2,fy-41,26,18,'#3d5f8f'); R0(b,wx+2,fy-33,26,10,'#e0935a'); R0(b,wx+2,fy-28,26,5,'#6a4a58'); R0(b,wx+14,fy-41,2,18,'#6b5a3a'); R0(b,wx+2,fy-32,26,1,'#6b5a3a');
+      for(let i=0;i<9;i++) R0(b,wx+1+i*3,fy-13,2,9,i%2?'#efe7d2':'#dfd5ba');
+      const cx=Math.round(W*.49); R0(b,cx,fy-38,13,16,ink); R0(b,cx+1,fy-37,11,14,'#f4efe0'); R0(b,cx+1,fy-37,11,4,'#c0392b'); for(let i=0;i<12;i++) R0(b,cx+2+(i%4)*2.5,fy-31+(i/4|0)*3,1,1,'#8d8574');
+      for(const [x,y,a] of [[W-20,0,20],[W-14,3,14],[W-9,6,9],[W-4,9,4]]) R0(b,x,y,a,3,'#b7a67a'); }
+    if(L===2){ for(const [x,c] of [[.09,C0],[.25,'#c9d3ea']]){ const q=Math.round(W*x); R0(b,q,fy-44,22,24,ink); R0(b,q+1,fy-43,20,22,'#8a6a3e'); R0(b,q+3,fy-41,16,18,'#e9edf7'); R0(b,q+5,fy-38,12,4,c); R0(b,q+7,fy-38,8,13,c); } }   // (two old shirts in frames)
+    if(L>=3&&L<5) for(let x=Math.round(W*.02);x<mx-hw-16;x+=26){ R0(b,x,0,1,fy-17,tint(wall,.82)); }                                     // (panels)
+    if(L===5) for(let i=0;i<70;i++){ const x=R()*W|0, y=R()*(fy-20)|0, s=R()<.2; R0(b,x,y,1,1,s?'#ffffff':'#8fa6e8'); if(s){ R0(b,x-1,y,3,1,'#8fa6e8'); R0(b,x,y-1,1,3,'#8fa6e8'); R0(b,x,y,1,1,'#ffffff'); } }
+    // --- what's behind you: the club's cloth pinned up, its banner, or the sponsors' wall ---
+    const deals=Object.values(stadOf(d).deals||{}).filter(q=>q&&q.col), names=[...new Map(deals.map(q=>[q.name,q])).values()], bt=Math.max(2,ty-58), bb=ty+6;
+    if(L<=2){ const bw=L===1?38:50, x=mx-bw/2, y=L===1?ty-45:bt, e=L===1?27:bb-y; R0(b,x-1,y-1,bw+2,e+2,ink); R0(b,x,y,bw,e,C0); R0(b,x,y,bw,3,C1); R0(b,x,y+e-3,bw,3,C1); R0(b,x,y+3,bw,1,tint(C0,1.25)); R0(b,x+bw-2,y+3,2,e-6,tint(C0,.8));
+      if(L===1) for(const q of [x+1,x+bw-3]) R0(b,q,y+1,2,2,'#ffd84a'); else { R0(b,x-3,y-4,bw+6,3,ink); R0(b,x-2,y-3,bw+4,1,'#9fb0d6'); }
+      const s=L===1?[16,18]:[24,27]; b.drawImage(prCrest(cr,...s),Math.round(mx-s[0]/2),Math.round(y+(L===1?4:5))); }
+    else { const x0=L===3?mx-hw-8:mx-hw-20, x1=Math.min(W,L===3?mx+hw+8:W), y=L===3?bt:0, pan=L===5?'#101b52':L===4?'#eef2fb':'#dfe6f4', cell=32, rh=19, sm=prCrest(cr,13,15);
+      R0(b,x0-1,y,x1-x0+2,bb-y,ink); R0(b,x0,y+(y?1:0),x1-x0,bb-y-1,pan); b.save(); b.beginPath(); b.rect(x0,y+(y?1:0),x1-x0,bb-y-1); b.clip();
+      for(let j=-1;y+j*rh<bb;j++) for(let i=-3;i<8;i++){ const cx=mx+i*cell+(j&1?cell/2:0), cy=y+j*rh+12; if(Math.abs(cx-mx)<9&&cy>ty-34) continue; if((i+(j>>1))%2===0||!names.length&&L!==5){ if(names.length||(i&1)===0) b.drawImage(sm,Math.round(cx-6),cy-7); else { R0(b,cx-9,cy-1,18,1,C0); R0(b,cx-6,cy+1,12,1,C1); } }
+          else if(L===5){ const T=seTrophy('cl',['#9fb3ff','#ffffff']).c; b.drawImage(T,Math.round(cx-6),cy-9,13,Math.round(13*T.height/T.width)); }
+          else { const q=names[(i*3+j*5+60)%names.length], t=PITCH.bdTxt(q.short||q.name).slice(0,11), tw=PITCH.px3w(t); R0(b,cx-tw/2-2,cy-4,tw+4,9,q.col[0]); PITCH.px3(b,Math.round(cx-tw/2),cy-2,t,q.col[1]); } }
+      b.restore(); R0(b,x0,y,x1-x0,bb-y,'rgb(16 24 54 / .13)'); if(L>=4){ R0(b,x0,bb-3,x1-x0,1,C0); R0(b,x0,bb-2,x1-x0,1,C1); R0(b,x0-3,0,2,bb,'#4a5a8e'); } else for(const q of [x0+3,x1-6]) R0(b,q,bb-1,3,5,'#6b7aa4'); }
+    if(L>=3){ b.globalAlpha=.09; for(let i=0;i<3;i++){ const q=9+i*7; b.fillStyle='#fff6d0'; for(let y=0;y<bb;y+=3) b.fillRect(Math.round(mx-q*(.35+y/bb*.9)),y,Math.round(q*2*(.35+y/bb*.9)),3); } b.globalAlpha=1; }   // (the lights on you)
+    // --- the stage, and in front of you: the table, its microphones ---
+    const S0=L>=3?mx-hw-9:0; if(L>=3){ R0(b,S0,Y-4,W-S0,H-Y+4,L===5?'#0d1540':'#1c2547'); R0(b,S0,Y-4,W-S0,1,tint(C0,1.1)); R0(b,S0-1,Y-4,1,H-Y+4,ink); }
+    const x0=mx-hw, tw=hw*2;
+    if(L===1){ R0(f,x0-1,ty-1,tw+2,6,ink); R0(f,x0,ty,tw,2,'#c99a62'); R0(f,x0,ty+2,tw,2,'#9c7040'); for(const q of [x0+4,x0+tw-7]){ R0(f,q-1,ty+5,5,H,ink); R0(f,q,ty+5,3,H,'#6b7280'); R0(f,q,ty+5,1,H,'#98a1b3'); } }
+    else { const c=L>=3?'#1a2344':C0, e=H-ty; R0(f,x0-1,ty-1,tw+2,e,ink); R0(f,x0,ty,tw,3,L>=3?'#e4eaf8':'#f4f6fb'); R0(f,x0,ty+3,tw,e,c); R0(f,x0,ty+3,tw,1,C1); R0(f,x0+tw-2,ty+4,2,e,tint(c,.75)); if(L===2) for(let x=x0+6;x<x0+tw-2;x+=9) R0(f,x,ty+4,1,e,tint(c,.86));
+      const nm=PITCH.bdTxt(d.clubName), sh=PITCH.bdTxt(clubCode(d,d.clubId)), T=[[PITCH.px5,PITCH.px5w,nm],[PITCH.px3,PITCH.px3w,nm],[PITCH.px5,PITCH.px5w,sh]].find(q=>q[1](q[2])<=tw-6); if(T&&L>=3) T[0](f,Math.round(mx-T[1](T[2])/2),ty+(T[0]===PITCH.px5?5:6),T[2],C1&&kitLum(C1)>.35?C1:'#ffffff'); }
+    const mic=(x,c)=>{ R0(f,x,ty-4,1,5,'#1b1f2c'); R0(f,x-1,ty-7,3,3,ink); R0(f,x-1,ty-7,2,2,c); }, MC=['#5b6478','#c0392b','#2e6fd8','#e0b020','#20a060','#e8e8e8'], MX=[0,[0],[-3,2],[-5,-1,3],[-9,-5,-1,3,7],[-9,-5,-1,3,7]][L]; MX.forEach((x,i)=>mic(mx+x-(L>1?0:5),MC[i]));
+    if(L===1){ R0(f,mx+14,ty-4,5,5,ink); R0(f,mx+15,ty-3,3,3,'#f4f4f4'); } else { R0(f,mx+18,ty-7,4,8,ink); R0(f,mx+19,ty-5,2,5,'#8fd0f5'); R0(f,mx+19,ty-6,2,1,'#e8eef5'); R0(f,mx+25,ty-4,4,5,ink); R0(f,mx+26,ty-3,2,3,'#dfe9f7'); }
+    // --- the men: you, and the press ---
+    const you=SPRITE.stand({lookKey:'boss|'+d.clubName},L===1?['#33415f','#24304a','#1c2438']:['#232a42','#171d30','#171d30']); if(you) prShirt(you,C0);
+    const far=[0,2,3,3,5,5][L], near=[0,0,1,3,5,5][L], sl=7, sr=S0?S0-6:mx-hw-4, side=Math.max(0,(parseFloat(getComputedStyle(document.getElementById('pressModal')).getPropertyValue('--prS'))||0)/px), a0=Math.max(sl+6,side+8), a1=sr-(L>=3?20:10), men=[], used=new Set();
+    const man=(x,row,i)=>{ let k; do k='press'+(R()*400|0); while(used.has(k)); used.add(k); return {x:Math.round(x), row, s:SPRITE.stand({lookKey:k},PR_COAT[R()*PR_COAT.length|0]), way:row==='far'?7:R()<.35?6:7, t:R()*9, pad:R()<.4, up:0}; };
+    const fit=(n,gap)=>Math.max(1,Math.min(n,Math.floor((a1-a0)/gap)+1)), nf=fit(far,19), nn=near?fit(near,19):0, xs=(n,o)=>!n?[]:n<2?[a0+(a1-a0)*.5+o]:Array.from({length:n},(_,i)=>a0+(a1-a0)*i/(n-1)+o);
+    xs(nf,0).forEach((x,i)=>men.push(man(x,'far',i))); xs(nn,nn<2?-12:-9).forEach((x,i)=>men.push(man(x+(nn<2?0:0),'near',i)));
+    const cams=[], ph=[]; if(L>=3) cams.push({x:sr-4,y:fy+1,s:SPRITE.stand({lookKey:'cam'+(R()*99|0)},PR_COAT[4])});
+    if(L>=4) for(let i=a1-a0<66?1:0;i<2;i++) ph.push({x:Math.round(a0+(a1-a0)*(i?.5:0)+5), y:fy+3, s:SPRITE.stand({lookKey:'snap'+(R()*99|0)},PR_COAT[i?2:0])});
+    return {W,H,px,Y,L,bg,fg,mx,hw,fy,ty,you,men,cams,ph,flash:[],t:0,t0:0,key:'',R}; }
+  // a shirt and the club's tie on him, where he faces you (S, and a little either way)
+  function prShirt(c,tie){ const g=c.getContext('2d'), P=(x,y,w,h,q)=>{ g.fillStyle=q; g.fillRect(x,y,w,h); }; for(const [w,x] of [[2,14],[3,12],[1,16]]){ const o=w*32+x; P(o,21,4,1,'#f4f6fb'); P(o+(w===3?0:1),22,w===2?2:3,2,'#dfe5f2'); P(o+1,21,2,4,tie); } }
+  // one of the press, sitting: what's above his waist, lower, and the back of his chair; or on his feet
+  function prMan(g,S,m,t,asks,still){ const base=m.row==='far'?S.Y-2:S.Y+9, k=asks?Math.min(1,S.t0/.22):m.up>0?m.up:0; m.up=asks?k:Math.max(0,m.up-.06); const u=still?asks?1:0:k, bob=still?0:asks&&S.talk>0?Math.floor(S.talk*9)%2:Math.sin(t*1.7+m.t*3)>.93?1:0, y=base-30+Math.round(6*(1-u))+(asks?-bob:bob), x=m.x-16;
+    g.drawImage(m.s,m.way*32,0,32,u>.5?32:27,x,y,32,u>.5?32:27);
+    const cy=base-6, W=(a,b,w,h,q)=>{ g.fillStyle=q; g.fillRect(m.x+a,cy+b,w,h); }; W(-7,0,14,11,'#0b0f1e'); W(-6,1,12,9,S.L===1?'#8a4f2c':'#33406b'); W(-6,1,12,1,S.L===1?'#b5713f':'#5568a3'); W(-6,8,12,2,S.L===1?'#6d3c20':'#273257'); W(-6,11,2,14,'#0b0f1e'); W(4,11,2,14,'#0b0f1e');
+    if(m.pad&&!asks&&m.row==='far'){ const s=still?0:Math.floor(t*5+m.t)%3; g.fillStyle='#0b0f1e'; g.fillRect(m.x+8,y+21,7,7); g.fillStyle='#f4efe0'; g.fillRect(m.x+9,y+22,5,5); g.fillStyle='#7f8aa8'; g.fillRect(m.x+10,y+23,3,1); g.fillRect(m.x+10,y+25,1+s,1); } }
+  function prDraw(g,S,still){ const t=S.t, R0=(x,y,a,b,q)=>{ g.fillStyle=q; g.fillRect(Math.round(x),Math.round(y),a,b); }; g.drawImage(S.bg,0,0);
+    const sh=(x,y)=>R0(x-7,y-1,14,3,'rgb(0 0 0 / .22)');
+    for(const p of S.ph){ if(!p.s) continue; sh(p.x,p.y); g.drawImage(p.s,0,0,32,32,p.x-16,p.y-30,32,32); R0(p.x+2,p.y-18,9,7,'#0b0f1e'); R0(p.x+3,p.y-17,7,5,'#3a4050'); R0(p.x+9,p.y-16,3,3,'#0b0f1e'); R0(p.x+10,p.y-15,1,1,'#7fb8e8'); R0(p.x+4,p.y-20,4,2,'#0b0f1e'); }
+    for(const c of S.cams){ sh(c.x,c.y+2); if(c.s) g.drawImage(c.s,0,0,32,32,c.x-22,c.y-28,32,32); R0(c.x+3,c.y-12,1,14,'#0b0f1e'); R0(c.x+1,c.y-4,1,6,'#0b0f1e'); R0(c.x+6,c.y-4,1,6,'#0b0f1e'); R0(c.x-3,c.y-21,13,9,'#0b0f1e'); R0(c.x-2,c.y-20,11,7,'#39415a'); R0(c.x-2,c.y-20,11,1,'#5b6688'); R0(c.x+9,c.y-19,4,5,'#0b0f1e'); R0(c.x+10,c.y-18,2,3,'#7fb8e8'); if(still||Math.floor(t*1.4)%2) R0(c.x,c.y-18,2,2,'#ff4d3d'); }
+    const say=S.say==='you', bob=!still&&say&&S.talk>0?Math.floor(S.talk*9)%2:0; if(S.you) g.drawImage(S.you,(say?2:3)*32,0,32,32,S.mx-16,S.ty+4-30-bob,32,32);
+    g.drawImage(S.fg,0,0);
+    const A=S.say==='you'?null:S.men[S.ask]; for(const row of ['far','near']) for(const m of S.men) if(m.row===row&&m.s) prMan(g,S,m,t,m===A,still);
+    for(const f of S.flash){ const k=Math.max(0,f.t/.14); g.globalAlpha=.08*k; R0(0,0,S.W,S.H,'#ffffff'); g.globalAlpha=k; R0(f.x-6,f.y,13,1,'#ffffff'); R0(f.x,f.y-6,1,13,'#ffffff'); R0(f.x-3,f.y-1,7,3,'#fff6d0'); R0(f.x-1,f.y-3,3,7,'#fff6d0'); R0(f.x-1,f.y-1,3,3,'#ffffff'); g.globalAlpha=1; } }
   function prRun(cv,S){ if(prAnim&&prAnim.raf) cancelAnimationFrame(prAnim.raf); const me={S, raf:0}; prAnim=me;   // (one loop at a time: the newest)
-    const c=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion: reduce)').matches, rate=still?0:S.lvl>=5?3.2:S.lvl===4?2.6:S.lvl===3?0.5:0; let last=performance.now();
-    const tick=now=>{ if(prAnim!==me) return; const dt=Math.min(0.05,(now-last)/1000); last=now;
+    cv.width=S.W; cv.height=S.H; cv.style.width=S.W*S.px+'px'; cv.style.height=S.H*S.px+'px'; const g=cv.getContext('2d'), stop=still(), rate=stop?0:S.L>=4?1.3:0; let last=performance.now(); g.imageSmoothingEnabled=false;
+    if(S.say==='you'&&!stop&&S.ph.length) S.flash.push({x:S.ph[0].x+7,y:S.ph[0].y-19,t:.14});
+    const tick=now=>{ if(prAnim!==me) return; const dt=Math.min(.05,(now-last)/1000); last=now;
       if(!cv.isConnected||!document.getElementById('pressModal').classList.contains('on')){ me.raf=0; return; }
-      S.t+=dt; for(const f of S.flash) f.t-=dt; S.flash=S.flash.filter(f=>f.t>0);
-      if(rate&&S.cams.length&&Math.random()<rate*dt){ const k=S.cams[Math.floor(Math.random()*S.cams.length)]; S.flash.push({x:k.x, y:k.y, t:0.12}); }
-      prDraw(c,S); me.raf=requestAnimationFrame(tick); };
-    prDraw(c,S); me.raf=requestAnimationFrame(tick); }
-  function pressPaint(d){ const P=d.press, card=document.querySelector('#pressModal .prCard'); if(!P||!card) return;
-    let h='<div class="prHead"><span>THE PRESS CONFERENCE'+mgSeqTag('press')+'</span><span>'+mgEsc(P.label.toUpperCase())+' <b class="prScore '+P.res+'">'+P.score+'</b></span></div><div class="prBody"><canvas class="prScene" width="'+PR_W+'" height="'+PR_H+'" aria-hidden="true"></canvas><div class="prQA">';
-    if(P.last) h+='<div class="prQ"><i>THEY ASKED</i>“'+mgEsc(P.last.q)+'”</div><div class="prSaid">You said <b>“'+mgEsc(P.last.a)+'”</b> — '+P.last.said.map(mgEsc).join(' ')+'</div>'
-      +'<div class="plBtns"><button class="pauseBtn" data-pr="next">'+(P.i<P.qs.length?'NEXT QUESTION ▶':'THAT’S ALL ▶')+'</button></div>';
-    else { const q=P.qs[P.i]; h+='<div class="prQ"><i>QUESTION '+(P.i+1)+' OF '+P.qs.length+(P.derby?' · THE DERBY':'')+'</i>“'+mgEsc(q.q)+'”</div>'
-      +'<div class="prAns">'+q.a.map((a,i)=>'<button class="pauseBtn" data-pr="ans" data-i="'+i+'">'+mgEsc(a.t)+'</button>').join('')+'</div>'
-      +'<button class="prSkip" data-pr="skip">SEND THE ASSISTANT</button>'; }
-    card.innerHTML=h+'</div></div>';
-    const cv=card.querySelector('.prScene'), lvl=P.room||d.tier||1;   // (THE PRESS ROOM)
-    if(cv){ if(!prAnim||!prAnim.S||prAnim.S.key!==P.label+lvl){ const S=prScene(lvl,careerKit(d),hashStr(P.label)); S.key=P.label+lvl; prAnim={S,raf:0}; } prRun(cv,prAnim.S); } }
+      S.t+=dt; S.t0+=dt; if(S.talk>0){ S.talk=Math.max(0,S.talk-dt); prType(1-S.talk/S.talkN); } for(const f of S.flash) f.t-=dt; S.flash=S.flash.filter(f=>f.t>0);
+      if(rate&&S.ph.length&&Math.random()<rate*dt){ const k=S.ph[Math.floor(Math.random()*S.ph.length)]; S.flash.push({x:k.x+7, y:k.y-19, t:.14}); }
+      prDraw(g,S,stop); me.raf=requestAnimationFrame(tick); };
+    if(stop) S.talk=0; prDraw(g,S,stop); if(!stop) me.raf=requestAnimationFrame(tick); }
+  // what's said comes a letter at a time (all of it there from the start, so the lines don't move)
+  function prType(k){ const q=document.querySelector('#pressModal .prBub p'); if(!q||!q.firstChild) return; const s=q.dataset.s, n=Math.ceil(s.length*clamp(k,0,1)); q.firstChild.textContent=s.slice(0,n); q.lastChild.textContent=s.slice(n); }
+  // what came of an answer, a chip each: the team's mood, the fans, a man's mood, what the fans think of him
+  function prFx(d,P){ const L=P.last, X=L.fx||[], who=id=>d.roster.find(p=>p.id===id), kit=careerKit(d), face=p=>p?faceImg({lookKey:p.id},p.role==='GK'?keeperKit(kit):kit,'prFc'):'';
+    const chip=(ic,t,up,n,tip)=>'<div class="prFx '+(up?'up':'dn')+'"'+tipAt(tip,t)+'>'+ic+'<b>'+mgEsc(t)+'</b><em>'+(n||'')+'</em><i class="prAr" aria-label="'+(up?'up':'down')+'"></i></div>', hi=n=>'<i class="hic" data-ic="'+n+'"></i>';
+    const h=X.map((x,i)=>{ const p=x.id!=null?who(x.id):null, tip=(L.said||[])[i]||''; return x.k==='tm'?chip(hi('squad'),'TEAM MOOD',x.v>0,'',tip):x.k==='fans'?chip(hi('fans'),'LOYALTY',x.v>0,(x.v>0?'+':'')+x.v,tip):x.k==='mor'?chip(face(p),p?lastN(p.name):'',x.v>0,'MOOD',tip):chip(face(p),p?lastN(p.name):'',x.v>0,'FANS',tip); }).join('');
+    return h||'<div class="prFx no"><b>'+mgEsc((L.said||[])[0]||'NO REACTION')+'</b></div>'; }
+  function pressPaint(d){ const P=d.press, M=document.getElementById('pressModal'), card=M.querySelector('.prCard'); if(!P||!card) return; if(!P.last&&!P.qs[P.i]) return;
+    const L=P.last, q=L?null:P.qs[P.i], said=L?L.a:q.q, n=P.qs.length, at=L?P.i-1:P.i, them=P.opp!=null?crestFor(d.world.clubs[P.opp]||{name:mgNameOf(d,P.opp)}):null, kit=careerKit(d), us=crestFor({name:d.clubName,crest:d.crest,colors:kit}), sc=String(P.score||'').split('–'), L0=[us,them]; if(P.home===false){ L0.reverse(); sc.reverse(); }
+    const pic=c=>'<img src="'+prCrest(c,12,13).toDataURL()+'" alt="">';
+    const tail='<svg class="prTl" viewBox="0 0 9 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0f1e" d="M0 0h9v2h-1v2h-1v2h-1v1h-3v-1h-1v-2h-1v-2h-1z"/><path fill="#f6f8ff" d="M1 0h7v1h-1v2h-1v2h-1v1h-1v-1h-1v-2h-1v-2h-1z"/></svg>';
+    M.classList.add('pr2'); card.innerHTML='<canvas class="prScene" aria-hidden="true"></canvas>'
+      +'<div class="prTop"><span class="prBox prSc '+P.res+'" aria-label="'+mgEsc(P.label+' '+P.score)+'">'+(them?pic(L0[0]):'')+'<b>'+mgEsc(sc.join('–'))+'</b>'+(them?pic(L0[1]):'')+'</span><span class="prPips" aria-label="question '+(at+1)+' of '+n+'">'+P.qs.map((_,i)=>'<i class="'+(i<at||L&&i===at?'did':i===at?'on':'')+'"></i>').join('')+'</span>'
+      +(L?'':'<button class="prBtn prSkip" data-pr="skip">SKIP</button>')+'</div>'
+      +'<div class="prBub '+(L?'you':'q')+'"><p data-s="'+mgEsc(said)+'"><span></span><span class="prTo"></span></p>'+tail+'</div>'
+      +(L?'<div class="prOut"><div class="prFxs">'+prFx(d,P)+'</div><button class="prBtn prNext" data-pr="next">NEXT<i class="prGo"></i></button></div>'
+        :'<div class="prAns">'+q.a.map((a,i)=>'<button class="prBtn" data-pr="ans" data-i="'+i+'">'+mgEsc(a.t)+'</button>').join('')+'</div>');
+    tpIcons(card); const p=card.querySelector('.prBub p'); p.dataset.s=said; p.firstChild.textContent=said;
+    M.classList.add('on'); prLay(d); }
+  // the room laid out at the screen's size; the same room from one question to the next
+  function prLay(d){ const P=d.press, M=document.getElementById('pressModal'), card=M.querySelector('.prCard'), cv=card&&card.querySelector('.prScene'); if(!P||!cv||!card.clientWidth) return; const w=card.clientWidth, h=card.clientHeight, foot=card.querySelector('.prAns, .prOut'), top=foot.offsetTop-card.clientTop, key=[P.label,P.score,P.room,w,h,top,window.devicePixelRatio,SPRITE.ready].join('|');
+    let S=prAnim&&prAnim.S; if(!S||S.key!==key){ S=prScene(d,P,w,h,top); S.key=key; } const L=P.last, at=L?P.i-1:P.i, far=S.men.filter(m=>m.row==='far'), s=card.querySelector('.prBub'), now=at+(L?'a':'q');
+    S.ask=S.men.indexOf(far[far.length<3?at%far.length:at%2?far.length-2+(far.length<4?1:0):1]); S.say=L?'you':'ask'; if(S.now!==now){ S.now=now; S.t0=0; S.talkN=S.talk=still()?0:clamp(s.querySelector('p').dataset.s.length*.018,.35,1.3); if(S.talk) prType(0); }
+    M.style.setProperty('--d',S.px+'px'); card.classList.remove('prLong'); if(!L&&[...card.querySelectorAll('.prAns .prBtn')].some(q=>q.scrollHeight>q.clientHeight+1)) card.classList.add('prLong'); const x=(L?S.mx:S.men[S.ask]?S.men[S.ask].x+1:S.W/4)*S.px, feet=L?S.ty+4:S.Y-2, head=(feet-30)*S.px; s.style.bottom=Math.round(h-head+6*S.px)+'px';
+    const lo=s.parentNode.querySelector('.prTop').offsetLeft+S.px, hi=L?w-lo:Math.max(w*.56,(S.mx-S.hw-3)*S.px); s.style.maxWidth=Math.round(Math.min(hi-lo,L?w*.6:1e4))+'px'; const bw=s.offsetWidth, l=clamp(x-bw*(L?.62:.38),lo,hi-bw); s.style.left=Math.round(l)+'px'; s.querySelector('.prTl').style.left=Math.round((clamp(x-l,18,bw-18))/S.px-4.5)*S.px+'px';
+    prRun(cv,S); }
+  addEventListener('resize',()=>{ const d=CAREER&&CAREER.data; if(d&&d.press&&document.getElementById('pressModal').classList.contains('on')) prLay(d); });
   document.getElementById('pressModal').addEventListener('click',e=>{ const b=e.target.closest('[data-pr]'), d=CAREER&&CAREER.data; if(!b||!d||!d.press) return;
     const a=b.dataset.pr;
     if(a==='ans'){ pressAnswer(d,+b.dataset.i); mgSave(d); pressPaint(d); return; }
     if(a==='next'){ d.press.last=null; if(d.press.i<d.press.qs.length){ mgSave(d); pressPaint(d); return; } }
-    d.press=null; mgSave(d); document.getElementById('pressModal').classList.remove('on'); renderHub(); });   // (done, or the assistant sent: on to the papers)
+    d.press=null; prAnim=null; mgSave(d); document.getElementById('pressModal').classList.remove('on'); renderHub(); });   // (done, or the assistant sent: on to the papers)
 
   // ---- THE MONDAY PAPERS, on the desk: the pile opens by itself on a Monday -- after the phone, the hometown hero or the
   // wonderkid, never over the day going by -- a paper at a time; ✕ leaves the rest for later (PAPERS, on the hub) ----
