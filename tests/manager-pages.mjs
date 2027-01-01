@@ -120,7 +120,7 @@ r = await sq();
 await page.click(`#bpBody .laRows .laRow[data-pid="${r.pid3}"]`); await page.waitForTimeout(150);
 const deal = await sq();
 info('CONTRACTS: ' + JSON.stringify({ chips: r.chips, chip: r.chip, on: r.on, deal: { on: deal.on, card: deal.card, acts: deal.acts } }));
-ok(r.rows === r.n && r.chip === r.want && deal.on.join() === String(r.pid3) && r.name3.endsWith(deal.card.split(' ').pop()) && deal.acts === 'RENEW / CUT / LIST',
+ok(r.rows === r.n && r.chip === r.want && deal.on.join() === String(r.pid3) && r.name3.endsWith(deal.card.split(' ').pop().replace(/(?<=[a-z])V?C$/, '')) && deal.acts === 'RENEW / CUT / LIST',
   'Contracts: the squad, every man (' + r.n + '), the wage bill by the title here too; a man tapped: his row lit and his deal in the card, ' + deal.acts + ' (v366; the wage on the button v353-v365)');
 await back();
 

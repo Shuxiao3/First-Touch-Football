@@ -687,6 +687,29 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **PHYSIO: THE RISK ADDS UP (v404).** AT RISK's card is a sum: a full game, INJURIES (his weak spot and what he's had this season), just back, his
+  age, and only when they count, tired, playing hurt, strapped, massaged. Add up the column and you have the number on top.
+  - **Two buttons, STRAP HIM and MASSAGE.** Easing him back, the light week and REST HIM are gone: who plays and how long is the Gameplan's. A man just
+    back is simply likelier to go again, two and a half times at first, wearing off over three weeks. A massage now lowers his risk for the week too.
+  - **The higher the division, the more get hurt,** the game being faster. What an average man risks in a game, all in:
+
+    | | No staff | All rated 5 | All rated 8 |
+    | --- | --- | --- | --- |
+    | Division 2 | 1.8% | 1.1% | 0.9% |
+    | Division 1 | 2.1% | 1.4% | 1.0% |
+    | National Division | 2.5% | 1.6% | 1.2% |
+    | Premier Division | 2.9% | 1.9% | 1.4% |
+
+    (It was 2.0%, 1.4% and 1.1% in all four.) The computer's clubs have their own physios, better ones higher up: about 1.6% everywhere.
+- **PHYSIO: IT'S ALL IN WHO YOU HIRE (v404).** Six things each, all of them better the better he is. His card swipes: what he does, what he's good
+  with, his character.
+  - **Physio:** injuries heal quicker, less risk in every game, fewer bad ones, fitter the day he's back, better strapping, more from a bed.
+  - **Masseur:** legs back sooner each day and at half-time, more massages and better ones, knocks gone quicker, a happier man after one.
+  - **Fitness scientist:** less tired after a game and during it, fewer hurt in training, less risk for the tired and for men past 30, whose legs also go slower.
+  - **Doctor:** torn muscles and worse heal quicker, comebacks are safer, old injuries count for less, so does playing hurt, specialists cost less,
+    and a bad injury takes pace off an older man less often.
+  - **REPLACE** shows three others beside the man you have, his numbers next to theirs, green where they're better. Yours goes only when you hire one.
+  - Three new characters: by the numbers, a hard man, up to date.
 - **FIND A PLAYER FASTER (v403).** In Transfers, POSITION opens a list of all nine positions. Pick one and a second list has only that position's
   playstyles. Each says how many there are. The division is a name with a button either side: Division 2, Division 1, National Division, Premier Division.
 - **BUY FROM THE CHAMPIONS CUP (v403).** One press past the Premier Division are the Champions Cup's clubs, whether you're in it or not.
@@ -989,35 +1012,31 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     wide, and goes a bit less wide.
 - **THE PHYSIO (v373).** The building has four tabs, as the other club pages have: TREATMENT, AT RISK, STAFF, BUILDING.
   About as many men get hurt as before; what's new is what you can do about it. A man you say nothing about just rests.
+  (v404 changed a good deal of this, above: no easing back, two things to do AT RISK, staff who do more.)
   - **What he's done, and his weak spot.** An injury is somewhere now: a hamstring strain, a knee ligament, bruised
     ribs (eight parts, four grades). About a man in four has a weak spot, the less durable more often: he's 1.75 times
     as likely to be hurt, there most of the time. The same place twice running becomes one, and a torn muscle or worse
     does half the time.
-  - **TREATMENT.** Your beds along the top, then HURT and EASING BACK. It opens on the first man you haven't decided
+  - **TREATMENT.** Your beds along the top, then HURT (and EASING BACK, until v404). It opens on the first man you haven't decided
     about; the tab counts them. His card has the one thing that's wrong, lit on a body, and four ways back, each with
     how long and what his injury risk is in his first full game back:
 
     | | How long | His injury risk when he's back |
     | --- | --- | --- |
     | Rest | as it says | x2.5 for three weeks, as it always was |
-    | A bed (one a level of the building) | a quarter off | x3.3 |
+    | A bed (one a level of the building) | a sixth off, up to a third with a good physio (v404) | x3.3 |
     | A specialist ($1,500, $3,500, $8,000 or $20,000 for each week he has left, by division; a second tap pays) | half | x1.7 |
     | Play him (inside five weeks, nothing serious) | he's in the side now, and heals slower | 8% a game, and 9% more for each week he's short |
 
     Change your mind when you like; his comeback goes by how he spent the days. A man who's played on it is short of
     fitness (about 80% at most with a few days left, 68% with five weeks), and if it goes it's the same place, no lighter, and longer.
-  - **EASING BACK.** For three weeks after, tap 0, 30, 60 or 90 minutes of the next game. It's your real side and one of
-    your three planned subs, by itself on the hour. Half an hour or an hour of a game takes five days off the risky ones.
   - **AT RISK.** The whole team, worst first, the hurt at the foot: FITNESS on the day of the next game, DOING, INJURY
-    RISK. A man's card adds it up: a full game, his fitness, just back, his age, his weak spot (yellow on the body: hold
-    the picture for "Bad hamstring"). Four things to do about it, each with what it takes off:
+    RISK. A man's card adds it up, his weak spot yellow on the body. Two things to do about it, each with what it takes off:
 
     | | |
     | --- | --- |
-    | STRAP HIM | two fifths off his risk, 3% off his pace, till you take it off |
-    | LIGHT WEEK | from Monday: a day off's rest every day, hardly a risk in training, no growth this week |
-    | MASSAGE | some fitness there and then (6% from a masseur rated 5), so worth most on the morning of a game; he has 1 to 5 of them a week, by his rating |
-    | REST HIM | out of the side for the next game, then back in it by himself |
+    | STRAP HIM | a fifth off his risk, half or more with a good physio (v404), 3% off his pace, till you take it off |
+    | MASSAGE | 8 to 50% off his risk for the week, by your masseur (v404), and some fitness there and then (6% from one rated 5); he has 1 to 5 of them a week, by his rating |
 
     Most men are at 1 to 3% a game; tired, old and just back, 5 to 7%.
   - **STAFF.** One man a post, a wage each, rated 1 to 10 like the coaches, great at some things and poor at others:
@@ -1026,7 +1045,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     comebacks safer). Careful, in a hurry, a talker or old school, each worth something and costing something. Three to
     pick from for a post, new ones every six weeks; four weeks' wages to let one go. All four posts start empty.
   - **HE SAYS HE'S FINE.** One of your best, hurt, one to three and a half weeks from right, wants to play on Saturday.
-    Let him; the last half hour, strapped; leave it to your physio (who's right more often the better he is: he's back
+    Let him; the bench, strapped (v404: it was the last half hour); leave it to your physio (who's right more often the better he is: he's back
     now, or a week longer); or not this week. It comes up on a Monday, as Training's decisions do.
 - **SHOTS, SAVES AND COMING OUT, FROM THE LABS (v372).** Picked in the shot lab, for everyone, yours and theirs:
 
@@ -5582,8 +5601,8 @@ test, and like the Trap Lab the values are the game's settings.
   - WHERE: p.inj = {k, d, z}; INJ_Z names a place at each of the four grades, injSay / injNm say it (an old save's, without
     z, by its grade alone; injAt gives it one, always the same). p.ws a weak spot once one's been made ('' none), else
     weakOf's by his seed and durability; p.lz the last place, p.bz where he's just back from.
-  - THE RISK: injRisk = injBase (INJ_GAME, 0.0145, by durability and staff) x fitness x comeback (p.bx, INJ_BX 2.5) x age x
-    weak spot (INJ_WEAK 1.75), + plRisk if he's playing on one, x STRAP_R (0.6). INJ_GAME was 0.017 and INJ_TRAIN 0.002
+  - THE RISK: injRisk = injBase (INJ_GAME, by durability and staff) x fitness x comeback (p.bx, INJ_BX 2.5) x age x
+    weak spot (INJ_WEAK 1.75), + plRisk if he's playing on one, x the strapping (v404: see there for what it is now). INJ_GAME was 0.017 and INJ_TRAIN 0.002
     (0.0017): a quarter of them have a weak spot now, and a season hurts as many: 352 computer men and 10 of yours over
     the same seasons before, 350 and 9 after.
     riskSteps gives the same sum a step at a time, rounded so the steps add up, for the next game's morning (condAt runs
@@ -5591,13 +5610,10 @@ test, and like the Trap Lab the values are the game's settings.
   - WAYS: x.way on the injury, x.d always the days it takes resting; wayRate takes them off quicker; wayPass keeps the
     days so far and their risk (x.h, x.hb), so p.bx is what they come to. x.sp: a specialist's paid for. p.pl is the
     injury of a man who's playing, in place of p.inj, so all that asks "is he hurt" leaves him alone; plCap holds his legs.
-  - EASING: ezNow reads the side and qpPlans; ezSet writes them (a planned sub with ez:1, auto at 60). A simulated game
-    shares it by ezShare. physGame takes EZ_OFF days off p.injB, and what he misses goes to p.wrs, so it isn't held
-    against you. p.rst is a man you rested, put back by physAfter; p.oq who took a hurt man's place.
+  - (v404: easing back, p.rst, p.lw and p.lwn went.) p.oq is who took a hurt man's place; what he misses goes to p.wrs, so it isn't held against you.
   - THE STAFF: d.med, d.mcand; medRisk, medHeal, medBx, medTrain, condDay, medWear are where they count, yours only.
     Wages with the coaches' in the ledger.
-  - THE WEEK: mgWeekStart runs physWeek after planWeek; p.lw 1 this week, 2 the week just done (injTraining), p.lwn light
-    weeks since devTick last looked (o1Grow: a third of his three weeks' growth each).
+  - THE WEEK: mgWeekStart runs physWeek after planWeek.
   - PAGES: PH_TAB in renderBuildingBody (phTreat, phRisk, phStaff, phBuild), phDo for every tap (data-mg="ph"), MGUI.ph the
     man, post and candidate picked. mgPhysioBody is gone. A greyed button here is aria-disabled, not disabled: a tap on
     it says why. MOM_CAN.fine, scene 'clinic'.
@@ -5632,6 +5648,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v404: Physio: a risk that adds up, and staff who do everything.**
+  - The risk, in order: `injBase` (`INJ_GAME` 0.0152 x `INJ_TIER` [1, 1.2, 1.4, 1.65] by the club's division x durability x `medRisk`) x `injPast`
+    (the weak spot's 0.75 and `INJ_PAST` 0.12 for each injury this season, p.ihn) x `injBx` (wears off over `INJ_BACK` days) x `injAge` x `injFitX`
+    (only under `INJ_LOW`, 90%), + `plRisk`, x the strapping, x `rubOff` (this week's massage, p.rb {w, g, r}). `riskSteps(d, p, {strap, rub, g})` gives
+    the same as {S: {any, past, back, age, fit, pl, strap, rub}, all, f} in tenths that add up, and tries a strapping or a massage he hasn't had.
+  - `MEDF` is what a man in the room makes of things, 0 to 1; `medF(d, post, key)` reads it for whoever has the post, or nobody. `medFx(m)` is the six
+    lines of his card, from the same functions: [name, number, good?, hold text, how good]. Change a rule and its line follows.
+  - `medHire(d, id, swap)`: with swap the man in the post is paid off as the new one comes. `phHiring(d)` is the page (`MGUI.ph.hr` the post, `.cand` who's
+    picked, `.sure`), `swCard('phS' | 'phH' | 'popM', medFaces(m, now))` the card.
+  - Gone: ezNow, ezSet, ezShare, physAfter, STRAP_R, p.lw, p.lwn, p.rst, p.ezp and a planned sub's ez. `d.fm404` clears them from an old save once.
+  - Tests: manager-physio is rewritten for it.
 - **v403: Transfers: positions, divisions and the Champions Cup; free agents a page of their own.**
   - The top row: `laDd(k, t, set)` is a button that opens a list (`data-mg="mdrop"`, `MGUI.drop`), `laDdP(k, opts, cur)` the list over the rows with a
     `.laDdX` behind it that shuts it, `laStep(k, opts, cur)` a name with a button either side. What's picked: `MGUI.laPo` (one of `LA_PO`, or ALL),

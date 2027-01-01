@@ -88,7 +88,7 @@ const cp0 = await K(`(()=>{ const d=CAREER.data, wk=[2,10,24].map(w=>capHit(Obje
 const q0 = await capUI(ID[1]), tm1 = await K('CAREER.data.tm');
 ok(await K('CAREER.data.cap') === ID[1] && cp0.free && cp0.hit === 0 && q0 === '' && tm1 >= cp0.tm - 0.001, 'CAPTAINS, before the season: the armband is his, nothing asked and nothing lost (' + JSON.stringify(cp0) + ')');
 await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(150); r = await page0();
-ok(r.on.join() === String(ID[1]) && / · captain/.test(r.sub), 'and his card says so ("' + r.sub + '")');
+const capNm = await page.textContent('#bpBody .laR .laCard .a7Nm b'); ok(r.on.join() === String(ID[1]) && /C$/.test(capNm.trim()) && !/captain/.test(r.sub), 'and his card says so, a C by his name (v403) ("' + capNm.trim() + ' ' + r.sub + '")');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 
 // --- THE COUNT FOLLOWS THEM ------------------------------------------------------------------------------------------------------

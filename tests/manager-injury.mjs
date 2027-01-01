@@ -37,7 +37,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 
 // --- the risk ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=(f)=>{ const p=XP(); f(p); return injRisk(d,p,1,null); };
-  const base=R(p=>{}), tired=R(p=>p.cond=0.6), old=R(p=>p.age=33), frail=R(p=>p.hv='jjjjcjjjj'), hardy=R(p=>p.hv='jjjjrjjjj'), back=R(p=>p.injB=10);
+  const base=R(p=>{}), tired=R(p=>p.cond=0.6), old=R(p=>p.age=33), frail=R(p=>p.hv='jjjjcjjjj'), hardy=R(p=>p.hv='jjjjrjjjj'), back=R(p=>p.injB=21);
   d.med=[PHY()]; const phys=R(p=>{}); d.med=[]; INJ_OFF=true; const off=R(p=>{}); INJ_OFF=false;
   return { base, tired, old, frail, hardy, back, phys, off }; })()`);
 info('the risk a game: ' + JSON.stringify(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +(v * 100).toFixed(2) + '%']))));

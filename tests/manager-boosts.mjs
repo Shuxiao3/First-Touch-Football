@@ -41,28 +41,30 @@ await mood(8.2, 8.6, [.5, .5, 0, .5]);
 const pid = await K(`(()=>{ const d=CAREER.data; return d.roster.filter((p,i)=>ensureLineup(d).atk.includes(i)&&p.role!=='GK').sort((a,b)=>mgStats(b).stamina-mgStats(a).stamina)[0].id; })()`);
 const want = ks => K(`bstV(bstOf(CAREER.data,CAREER.data.roster.find(p=>p.id===${JSON.stringify(pid)})),${JSON.stringify(ks)})`);
 const chip = x => x ? (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1) : '';
+// (v403) SELL shows his stats as they are: nothing on them, held or not, in short or in full -- a man's for sale on what he is
 await K(`(()=>{ curTab.market='Sell'; openBuilding('market'); MGUI.sel=${JSON.stringify(pid)}; MGUI.face=0; mgSide='sum'; paintBuilding(); return 1; })()`); await page.waitForTimeout(120); await shot('1-side');
 const web = await page.$$eval('#bpBody .laWeb g[data-cat]', gs => gs.map(g => [g.dataset.cat, (g.querySelector('.bstS text') || {}).textContent || '']));
 const SIXK = await K(`SIX.map(g=>g[2])`); const webWant = []; for(let i = 0; i < 6; i++) webWant.push(chip(await want(SIXK[i])));
-ok(web.length === 6 && web.every(([c, t]) => t === webWant[+c]) && webWant.some(Boolean), 'Transfers, your man: the web has what\'s on each skill beside its number ' + JSON.stringify(web));
+ok(web.length === 6 && web.every(([, t]) => !t) && webWant.some(Boolean), 'Transfers, your man to sell: his own stats, nothing on them (v403) ' + JSON.stringify(web));
 ok(!/mood|crowd|captain/i.test(await page.innerText('#bpBody .laCard')), '...and nothing on the card about why');
 const hold = async sel => { const b = await (await page.$(sel)).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(560); };
 await hold('#bpBody .laWeb [data-cat="1"]'); await shot('2-side-held');
 const held = await page.evaluate(() => { const h = document.querySelector('#bpBody .laHold'), r = h.getBoundingClientRect(); return { on: !h.hidden, t: h.innerText, in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
 await page.mouse.up(); await page.waitForTimeout(80);
-ok(held.on && /His mood: content/.test(held.t) && /Team mood: buoyant/.test(held.t) && /good results/.test(held.t) && held.in, 'held: his skill\'s parts, and under them what makes it, all on the screen ' + JSON.stringify(held.t.replace(/\s+/g, ' ')));
+ok(held.on && !/mood|results/i.test(held.t) && held.in, 'held: his skill\'s parts as they are, all on the screen ' + JSON.stringify(held.t.replace(/\s+/g, ' ')));
 
-await K(`(()=>{ mgSide='rate'; paintBuilding(); return 1; })()`); await page.waitForTimeout(100); await shot('3-full');
+await K(`(()=>{ mgSide='rate'; paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
+ok(await page.$('#bpBody .laFull') && !await page.$('#bpBody .laFull .bst'), '...and his card in full there the same');
+await K(`(()=>{ curTab.squad='Mood'; openBuilding('squad'); MGUI.sel=${JSON.stringify(pid)}; mgSide='rate'; paintBuilding(); return 1; })()`); await page.waitForTimeout(120); await shot('3-full');
 const full = await page.$$eval('#bpBody .laFull .laBlkR', L => L.map(e => [(e.querySelector('.lg') || e.querySelector('span')).textContent, (e.querySelector('.bst') || {}).textContent || '']));
 const fw = await K(`(()=>{ const d=CAREER.data,p=d.roster.find(q=>q.id===${JSON.stringify(pid)}),B=bstOf(d,p); return SIX.flatMap(g=>g[2]).map(k=>[STAT_LABEL[k]||k,bstV(B,[k])]); })()`);
-ok(full.length === fw.length && full.every(([n, t]) => fw.some(([m, x]) => m === n && chip(x) === t)), 'his card in full: beside every stat, and none where nothing\'s on it ' + full.filter(x => x[1]).map(x => x.join(' ')).join(', '));
+ok(full.length === fw.length && full.every(([n, t]) => fw.some(([m, x]) => m === n && chip(x) === t)), 'the Squad page, his card in full: beside every stat, and none where nothing\'s on it ' + full.filter(x => x[1]).map(x => x.join(' ')).join(', '));
 await page.evaluate(() => { const e = [...document.querySelectorAll('#bpBody .laFull .laBlkR')].find(x => /Stamina/.test(x.textContent)); e.id = 'tSta'; }); await hold('#tSta'); await shot('4-full-held');
 const tip = await page.evaluate(() => { const t = document.querySelector('.hTip'); return { h: t.querySelector('b').textContent, r: [...t.querySelectorAll('.hTr')].map(e => [e.querySelector('span').textContent, e.querySelector('i').textContent]), w: [...t.querySelectorAll('.hTw')].map(e => e.textContent) }; }); await page.mouse.up(); await page.waitForTimeout(80);
 const sum = tip.r.reduce((a, [, v]) => a + parseFloat(v.replace('−', '-')), 0);
 ok(/^STAMINA \+/.test(tip.h) && tip.r.length >= 2 && Math.abs(sum - parseFloat(tip.h.split('+')[1])) <= 0.06 && tip.w.some(x => /good results/.test(x)), 'STAMINA held: each part with its number, adding up to the +x, and under it why ' + JSON.stringify(tip));
 await K('holdTipHide()');
 
-await K(`(()=>{ curTab.squad='Mood'; openBuilding('squad'); MGUI.sel=${JSON.stringify(pid)}; mgSide='rate'; paintBuilding(); return 1; })()`); await page.waitForTimeout(120); await shot('5-squad');
 const sq = await page.$$eval('#bpBody .laFull .laBlkH', L => L.map(e => (e.querySelector('.bst') || {}).textContent || ''));
 ok(sq.length === 6 && sq.every((t, i) => t === webWant[i]), 'the Squad page\'s card in full: on the same six ' + JSON.stringify(sq));
 

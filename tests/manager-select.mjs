@@ -105,10 +105,9 @@ const want = await K(`(()=>{ const d=CAREER.data, t=mkDivOf(d), nm=id=>d.world.c
 const r0 = await buyRows(), noTeam = !(await page.$('#bpBody [data-mg="mdrop"][data-k="mclub"]'));
 ok(r0.length > 0 && r0.every(t => want.names.some(n => t.endsWith(' · ' + n))) && !r0.some(t => t.endsWith(' · ' + want.mine)) && noTeam,
   'BUY (v353): every club in the division\'s men (' + r0.length + ' rows, the club under each name), none of yours; no TEAM menu');
-await page.click('#bpBody [data-mg="mdrop"][data-k="tier"]'); await page.waitForTimeout(100);   // (v274: DIVISION a menu, not a stepper)
-await page.click('#bpBody .mkMenu [data-mg="filt"][data-k="tier"]:not(.on) >> nth=0'); await page.waitForTimeout(150);
+await page.click('#bpBody .laStB[data-k="tier"]:not([disabled]) >> nth=0'); await page.waitForTimeout(150);   // (v403: a button either side of the division; v274-v402 a menu)
 const r1 = await buyRows(), t1 = await K('mkDivOf(CAREER.data)'), n1 = await K(`(()=>{ const d=CAREER.data; return d.div[mkDivOf(d)].map(id=>d.world.clubs[id].name); })()`);
-ok(t1 !== want.t && r1.length > 0 && r1.every(t => n1.some(n => t.endsWith(' · ' + n))), 'another division from its menu: its clubs\' men (division ' + t1 + ', ' + r1.length + ' rows)');
+ok(t1 !== want.t && r1.length > 0 && r1.every(t => n1.some(n => t.endsWith(' · ' + n))), 'another division, from the button beside it: its clubs\' men (division ' + t1 + ', ' + r1.length + ' rows)');
 
 process.exitCode = rep.finish();
 await browser.close();
