@@ -72,6 +72,18 @@ await page.click('#chBottom [data-mg="week"]'); await page.waitForTimeout(2900);
 r = await K(`(()=>{ const d=CAREER.data; return { offer:d.offers.some(o=>o.id===9999), left:pileLeft(d).map(x=>x.k).join(), cal:(d.cal||[]).filter(x=>x[0]===absDay(d)).map(x=>x[1]).join() }; })()`);
 ok(/^Wed 14 Oct/.test(h.top) && r.offer && /offer/.test(r.left) && /offer/.test(r.cal) && note.includes(bid), 'a bid on the Wednesday stops them there: ' + h.top + ', "' + note + '", in the papers and on the calendar');
 
+// --- THE SKY BESIDE IT (v409): the Stadium page's ground, by day and by night ----------------------------------------------------------------------
+{ const s = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), keep=JSON.stringify(d.stadium), el=document.getElementById('cpDay'), cv=document.getElementById('cpDayCv'), g=cv.getContext('2d'), out={}; el.classList.add('on');
+    const at=th=>{ daySky(d,cv,el)(th,5000); return g.getImageData(0,0,cv.width,cv.height).data; }, lum=(p,x0,y0,x1,y1)=>{ let t=0, n=0; for(let y=Math.round(y0*cv.height);y<y1*cv.height;y++) for(let x=Math.round(x0*cv.width);x<x1*cv.width;x++){ const i=(y*cv.width+x)*4; t+=p[i]*.3+p[i+1]*.59+p[i+2]*.11; n++; } return Math.round(t/n); }, diff=(a,b)=>{ let n=0; for(let i=0;i<a.length;i+=4) if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]) n++; return n; };
+    const all=lv=>{ S.lvl=lv; S.work=[]; S.got={}; for(const p of PARTS) if(p.lv<=lv&&p.k!=='terr') S.got[p.id]=1; };
+    out.lv=[1,2,3,4,5].map(lv=>{ all(lv); const a=at(0), b=at(Math.PI), c=at(Math.PI/2), w=parseFloat(cv.style.width)*devicePixelRatio/cv.width; return { noon:lum(a,0,0,1,1), night:lum(b,0,0,1,1), pitch:lum(b,.42,.52,.58,.66), sky:lum(b,0,0,1,.15), set:diff(a,c)/cv.width/cv.height, dot:+w.toFixed(3), covers:cv.width*w>=el.clientWidth*devicePixelRatio-.01&&cv.height*w>=el.clientHeight*devicePixelRatio-.01 }; });
+    all(2); const full=at(0); for(const p of PARTS) if(p.st==='E') delete S.got[p.id]; const less=at(0); out.built=diff(full,less); S.work=[{k:'part',id:'E2',from:absDay(d)-7,to:absDay(d)+7}]; out.work=diff(less,at(0));
+    d.stadium=JSON.parse(keep); el.classList.remove('on'); return out; })()`);
+  info(JSON.stringify(s));
+  ok(s.lv.every(x => x.night < x.noon * .62 && x.sky < 45 && x.set > .6) && s.lv[0].pitch < 70 && s.lv.slice(1).every(x => x.pitch > s.lv[0].pitch * 1.6),
+    'the ground from the air by day and by night at every level: ' + s.lv.map(x => x.noon + '/' + x.night).join(', ') + ' bright; floodlights on the pitch from level 2 (' + s.lv.map(x => x.pitch).join(', ') + ')');
+  ok(s.lv.every(x => x.covers && Math.abs(x.dot - Math.round(x.dot)) < .01) && s.built > 300 && s.work > 100, 'a dot is a whole number of the screen\'s (' + s.lv.map(x => x.dot).join(', ') + '), the box full; a stand that\'s built shows (' + s.built + ' dots of it), and builders at work (' + s.work + ')'); }
+
 // --- THE CALENDAR ANY TIME ---------------------------------------------------------------------------------------------------------------------
 await to(`d=>d.phase==='league'&&d.md===8&&dowOf(d)===2`);
 await page.click('[data-hub="cal"]'); await page.waitForTimeout(150);

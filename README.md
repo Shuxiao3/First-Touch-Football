@@ -687,6 +687,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **DAY AND NIGHT OVER YOUR OWN GROUND (v409).** NEXT DAY shows the ground as the Stadium page draws it, from the air, with a strip of sky over it. It's yours
+  as it stands: what you've built, your colours and name, and the cranes where the builders are.
+  - **The light moves.** Shadows swing round and stretch as the sun goes down, the sky turns, the moon and stars come out, and it all goes back the other way.
+  - **Night is lit.** Windows come on one by one, then the street lamps, and cars have their headlights on. From level 2 the floodlights flicker on over the pitch:
+    four masts at first, along the roof's edge in the big grounds. At level 1 it's two lamps and the dark.
+  - **Your part of the world is behind it:** the harbour with its lighthouse and a boat, hills, woods, a castle, the works' chimneys, a town or a city.
 - **YOUR OFFICE (v408).** The Monday papers are gone. Whoever wants you comes to your office and tells you, in the press conference's style and the players' own
   sprites. The open door by the hub's week button has them in, an orange ! on it while someone's waiting.
   - **They walk in, say it, and wait for your answer:** another club's man with a bid, one of your own men, a sponsor, the physio, a coach. Whoever's next stands at
@@ -969,8 +975,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
 - **A DAY AT A TIME (v379).** The hub's button is NEXT DAY, and it's one day, whatever the week. It used to go half a week, or
   a whole one.
   - **You see it go by.** The month's calendar comes up over the cards and your crest hops to the next square. Beside it the
-    sun goes down behind your stadium, the moon crosses, and the sun comes up on the new date. It takes about two seconds, and
-    a tap ends it. Press NEXT DAY again and that day's done and the next is under way.
+    sun goes down over your ground, the moon crosses, and the sun comes up on the new date. It takes about two and a half
+    seconds, and a tap ends it. Press NEXT DAY again and that day's done and the next is under way.
   - **What's on the calendar.** Your games by the other club's crest, a house for a home one and a cup for a cup night, with
     the score once they're played; this week's training; bids, sponsors, loans and the town on the day they came; men hurt, and
     the day they should be back; men in and out; the coaches' report, the shirt money, the window shutting and pre-season. Hold
@@ -5656,6 +5662,16 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v409: the day going by, over the ground from the air.**
+  - `AIR.day(A, up, rows, cr)` takes a ground made by `airView` (what the Stadium page shows) and the rows of sky over it, and gives `draw(g, th, now)`: th is the
+    time of day (noon 0, sunset PI/2, midnight PI), now the clock that cars, water and clouds go by. All that can be is worked out once: each dot's own colour, whose
+    square it's on, how high the sun must be to reach it with the sun left or right, and which lamps light it. A frame is then a table lookup a dot.
+  - `raise` (every square lifted, its top then its south side) is shared with the Stadium page's `paint`. `dayAt(th)` gives the light and the sky, `DAY_C` by the
+    sun's height and `DAWN_C` in the morning. `horizon(back, ...)` draws what's behind, by the club's backdrop.
+  - `dayFit(w, h, lvl)` picks whole screen dots, as `airFit` does, and the sky's share. `dayMake` keeps the last two; `dayWarm`, from `renderHub`, makes the
+    next one while the hub's idle, so the first press doesn't wait on a slow phone. `daySky(d, cv, el)` sizes the canvas and returns the draw.
+  - Out: the campus stadiums (`CAMPUS.stadium`, ten pictures of `CAMPUS_ART`, `CAMPUS_META.stad`). `CAMPUS` is the buildings' previews only.
+  - Tests: manager-day (the light, the floodlights, what's built, whole dots), manager-career.
 - **v408: your office.** Under YOUR OFFICE in the career's code; what there is to say each Monday is still `d.pile` (`pileBuild`, `pileLive`, `pileLeft`), and its actions are
   what they were. `ofWho(d, x)` is who brings it (`{k, kit, p?, co?}`), `ofSay(d, x)` what he says: `{t, F, B}`, the line, the boxes (a man `{p, v, c}`, a figure `{l, v, c, tip}`, a figure
   to set `{st, v}`, a club or firm `{pic | chip, l, v}`, a swap `{sw, on}`; four at most) and the answers (`{t, a, v, st, pid}`, the main one first; `a` is the button's `data-pile`).
@@ -6038,7 +6054,7 @@ test, and like the Trap Lab the values are the game's settings.
   - postOut holds the week's bids, sponsors, loans and town requests in d.post till their day; postIn delivers them.
     window.__postMon has them all on Monday (the harness sets it unless post: true). winShut shuts the window.
   - d.cal is what happened and when: [day, kind, text or game], the last 100. calGames and calEvents make a month of it with
-    what's to come; calPaint draws it, calRun plays the days going by with daySky, and calOpen is the calendar at rest.
+    what's to come; calPaint draws it, calRun plays the days going by with daySky (v409), and calOpen is the calendar at rest.
   - Tests: manager-day (new). toMatchday(page) in the harness runs the days on to the next game.
 - **v378: the match's boards.**
   - groundOfYours(d) pairs the ads as the Stadium does (boardPairs: a stand's ads two by two), sold boards in the middle of
@@ -9575,14 +9591,15 @@ The campus comes in pieces, so the game can draw the one a club has:
 - `campus_inside.png`, the stadium's inside as far as it shows over its walls: the apron and the near half of the
   pitch.
 - `campus_stadium_1.png` to `_5.png`, the stadium at each level from outside, the whole of it (768 by 232, its foot 222
-  rows down): the campus shows the bottom of it along its top, the day's end all of it against the sky.
-  `campus_lights_1.png` to `_5.png` are what's lit on each at night (floodlights, windows, the doors' lamps).
+  rows down), along the campus's top. `campus_lights_1.png` to `_5.png` are what's lit on each at night (floodlights,
+  windows, the doors' lamps). The game stopped carrying the stadiums in v409: the day going by has the Stadium page's
+  ground instead, so only the lawn and the sheet below are in `classic.html`.
 - `campus_sprites.png`, everything else: the four clubhouses (the garden set's shed, let go; the log cabin; the
   clapboard clubhouse; the hall), the four training pitches, the physio's clinic, the scouts' house, the academy, the
   plots, and the thirty decorations.
 
 `CAMPUS_META` says where each goes, what a decoration mustn't be put down on (each piece's footprint), and where the
-game writes on them: the ground's name, the club's crest and its three letters. `campus_start.png` is a new career's
+game writes on them: the club's crest and its three letters. `campus_start.png` is a new career's
 campus, `campus_full.png` one with everything built and a few decorations out, and `campus_levels.png` the five
 stadiums and the four clubhouses. The tilesets aren't in the repo, so rebuilding needs them:
 

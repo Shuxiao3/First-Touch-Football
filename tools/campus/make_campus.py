@@ -19,7 +19,8 @@ roped-off plot till it's built. The pieces:
     campus_lawn.png        a 64 x 64 tile of lawn, all over
     campus_inside.png      the stadium's inside, as far as it shows over its walls (the pitch and its apron)
     campus_stadium_N.png   the stadium at level N, outside only (768 x SH, its foot at row SF): the campus shows the
-                           bottom of it, the NEXT DAY scene all of it against the sky
+                           bottom of it (the NEXT DAY scene had all of it against the sky till v409; the game
+                           doesn't carry these, nor the inside and the lights, any more)
     campus_lights_N.png    what's lit at night on it (lamps, windows)
     campus_sprites.png     every other piece: the clubhouses, the training pitches, the buildings, their plots, and the
                            decorations the club can buy and put where it likes
@@ -951,6 +952,9 @@ def compose(stads, sprites, meta, o):
 def embed(html_path, pngs, meta):
     """write the pictures into classic.html: CAMPUS_ART (data URLs) and CAMPUS_META lines"""
     src = open(html_path, encoding='utf-8').read()
+    # (v409: the lawn and the sheet only; the day going by has the Stadium page's ground now, so the stadiums stay files)
+    pngs = {k: pngs[k] for k in ('lawn', 'sprites')}
+    meta = {k: v for k, v in meta.items() if k != 'stad'}
     art = {str(k): 'data:image/png;base64,' + base64.b64encode(open(v, 'rb').read()).decode() for k, v in pngs.items()}
     want = {'const CAMPUS_ART = ': 'const CAMPUS_ART = ' + json.dumps(art, separators=(',', ':')) + ';',
             'const CAMPUS_META = ': 'const CAMPUS_META = ' + json.dumps(meta, separators=(',', ':')) + ';'}
