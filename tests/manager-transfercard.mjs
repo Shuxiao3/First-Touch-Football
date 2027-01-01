@@ -32,7 +32,7 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 // --- BUY: ranges, potential, armbands ----------------------------------------------------------------------------------------------
 const m = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), cc=clubCaps(d,c), L=c.players.filter(p=>p.id!==cc.C&&p.id!==cc.VC);
   d.kn=d.kn||{}; delete d.kn[L[0].id]; d.kn[L[1].id]=1; d.kn[L[2].id]=2; d.kn[L[3].id]=3; delete d.kn[cc.C]; delete d.kn[cc.VC];
-  MGUI.laRole='ALL'; MGUI.laFree=0; MGUI.laSty='ALL'; MGUI.soBuy={k:'name',dir:1}; MGUI.tier=d.tier; MGUI.sel=null; mgSide='sum'; curTab.market='Buy'; openBuilding('market'); paintBuilding();
+  MGUI.laPo='ALL'; MGUI.laSty='ALL'; MGUI.soBuy={k:'name',dir:1}; MGUI.tier=d.tier; MGUI.sel=null; mgSide='sum'; curTab.market='Buy'; openBuilding('market'); paintBuilding();
   return { club:c.id, C:cc.C, VC:cc.VC, k0:L[0].id, k1:L[1].id, k2:L[2].id, k3:L[3].id, lead:[cc.C,cc.VC].map(id=>leadOf(c.players.find(p=>p.id===id),d)), most:Math.max(...L.map(p=>leadOf(p,d))) }; })()`);
 await page.waitForTimeout(100);
 const row = id => page.evaluate(id => { const r = document.querySelector(`#bpBody .laRow[data-pid="${id}"]`); if(!r) return null; const n = r.querySelector('.laNum.rt');
@@ -152,8 +152,13 @@ const cap = await K(`(()=>{ const d=CAREER.data, R=d.roster.filter(x=>!mgNoSale(
   d.tm=6; out.tm0=d.tm; const r=Math.random; Math.random=()=>0.99; let why; try{ why=mgAcceptOffer(d,d.offerSeq); } finally{ Math.random=r; }
   out.why=why||''; out.tm1=d.tm; out.gone=!d.roster.some(x=>x.id===p.id); out.news=d.news.some(n=>/The dressing room feels it: /.test(n.t)&&n.t.includes(p.name)); return out; })()`);
 info('the captain sold: ' + JSON.stringify(cap));
-ok(cap.gone && cap.news && cap.tm1 < cap.tm0 && cap.late > cap.early && cap.vice > 0 && cap.vice < cap.cost && cap.none === 0 && cap.note === 'IF HE GOES: TEAM MOOD −' + cap.cost.toFixed(1),
-  'your captain sold: the room feels it -- team mood ' + cap.tm0 + ' -> ' + cap.tm1 + ' (' + cap.cost + '; early in the season ' + cap.early + ', late ' + cap.late + '; his vice ' + cap.vice + ', anyone else nothing), and his card says so first (' + cap.note + ')');
+ok(cap.gone && cap.news && cap.tm1 < cap.tm0 && cap.late > cap.early && cap.vice > 0 && cap.vice < cap.cost && cap.none === 0 && cap.note === '',
+  'your captain sold: the room feels it -- team mood ' + cap.tm0 + ' -> ' + cap.tm1 + ' (' + cap.cost + '; early in the season ' + cap.early + ', late ' + cap.late + '; his vice ' + cap.vice + ', anyone else nothing)');
+// ...and a word before you list, sell or ask a price for him (v403): what goes, never how much
+const vc = await K(`(()=>{ const d=CAREER.data, p=d.roster.filter(x=>!mgNoSale(x)&&!x.loan)[1]; d.vice=p.id; d.cap=d.roster.find(x=>x.id!==p.id).id; capMark(d); delete d.listed[p.id]; d.offers=[]; MGUI.laSell='all'; curTab.market='Sell'; openBuilding('market'); MGUI.laPr=null; MGUI.sel=p.id; mgSide='sum'; paintBuilding(); return p.id; })()`); await page.waitForTimeout(80);
+const askL = async yes => { await page.click('#bpBody [data-mg="list"]'); await page.waitForTimeout(80); const t = await page.evaluate(() => [...document.querySelectorAll('.show, .on')].map(e => e.innerText || '').find(t => /vice-captain\. ?/.test(t)) || ''); await page.click(yes ? 'button:visible:text-is("List him")' : 'button:visible:text-is("Cancel")'); await page.waitForTimeout(100); return { t: t.replace(/\s+/g, ' ').trim(), on: await K(`!!CAREER.data.listed[${vc}]`) }; };
+const w1 = await askL(false), w2 = await askL(true);
+ok(/He’s your vice-captain\. If he goes, the team’s mood takes a hit\./.test(w1.t) && !/\d/.test(w1.t) && !w1.on && w2.on, 'pressing LIST for your captain or his vice asks first, and never says how much (' + w1.t + '): CANCEL, and he isn\'t listed; LIST HIM, and he is');
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

@@ -50,7 +50,7 @@ ok(a0.join(',') === 'NEW BID,WITHDRAW' && /has to be more/.test(low) && /NEW BID
 await K(`(()=>{ const d=CAREER.data, B=mgBidOf(d,${b0.pid}); if(B) B.st='wait'; mgSide='sum'; paintBuilding(); return 1; })()`); await page.waitForTimeout(60);
 await page.click('#bpBody .laCard .laActs > button[data-mg="walk"]'); await page.waitForTimeout(100);
 const w = await K(`(()=>{ const d=CAREER.data, c=d.world.clubs[${JSON.stringify(b0.club)}], f=mgFind(d,${b0.pid});
-  MGUI.sel=${b0.pid}; MGUI.laRole='ALL'; MGUI.laFree=0; MGUI.laSty='ALL'; MGUI.tier=d.tier; curTab.market='Buy'; mgSide='sum'; paintBuilding();
+  MGUI.sel=${b0.pid}; MGUI.laPo='ALL'; MGUI.laSty='ALL'; MGUI.tier=d.tier; curTab.market='Buy'; mgSide='sum'; paintBuilding();
   const row=document.querySelector('#bpBody .laRow[data-pid="${b0.pid}"]');
   return { left:ntLeft(d,c.id,${b0.pid}), bid:mgBid(d,${b0.pid},mgAsk(d,f.p,c)*2).msg||'', loan:mgLoanWhy(d,f.p,c)||'', log:(d.bidLog[0]||{}).out, row:row?row.textContent:'', bids:d.bids.filter(b=>b.pid===${b0.pid}).length }; })()`);
 await page.waitForTimeout(60);
@@ -89,7 +89,7 @@ await page.click('#bpBody [data-mg="ctrstep"][data-dir="1"]'); await page.waitFo
 const f1 = await K(`ofFee(CAREER.data,CAREER.data.offers.find(o=>o.id===${s0.oid}))`);
 const a3 = await acts();
 info('the counter panel: ' + JSON.stringify({ a2, chips, f0, f1, a3, pan: pan0.split('\n').slice(0, 14).join(' / ') }));
-ok(a2.join(',') === 'ACCEPT ' + await K(`kPrice(${s0.fee})`) + ',COUNTER,DECLINE' && /YOUR FIGURE/.test(pan0) && /\+15% ON THEIR BID/.test(pan0) && chips.length === 4 && chips[0] === '+10%'
+ok(a2.join(',') === 'ACCEPT ' + await K(`kPrice(${s0.fee})`) + ',COUNTER,DECLINE' && / BID\s*\$/.test(pan0) && /YOU ASK/.test(pan0) && /\+15%/.test(pan0) && chips.length === 4 && chips[0] === '+10%'
    && f0 === await K(`mgRoundF(${s0.fee}*1.15)`) && f1 > f0 && a3[0] === 'CANCEL' && /^ASK /.test(a3[1]),
   'an offer for one of yours: ACCEPT, COUNTER, DECLINE; COUNTER puts your figure over his card -- 15% on their bid to start, − and +, four quick figures, CANCEL and ASK');
 // their top is 20% on their bid: 1.15 and a step is within it -- he's sold, at your figure

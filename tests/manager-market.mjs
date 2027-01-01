@@ -69,8 +69,8 @@ const l15 = await K('MGUI.list&&MGUI.list.price'), l15t = await page.innerText('
 await page.click('#bpBody .laPrice [data-mg="liststep"][data-dir="1"]'); await page.waitForTimeout(60);
 const lUp = await K('MGUI.list&&MGUI.list.price'), lUpT = await page.innerText('#bpBody .laCard');
 const lStep = await K(`mgRound(${l15}+Math.max(10,${lp}*0.1))`);
-ok(near(l15, lp * 1.5) && /\+50% OVER HIS WORTH/.test(l15t) && /LIST AT \$/.test(l15t) && lUp === lStep && lUpT.includes(await K(`money(${lUp})`)),
-  'a price to list him at the same way (v360: SET HIS PRICE): +50% of his worth ($' + l15.toLocaleString() + '), then + a tenth of his worth ($' + lUp.toLocaleString() + '); LIST AT on his card. (v151-v359: a figure typed too)');
+ok(near(l15, lp * 1.5) && /WORTH\s*\$/.test(l15t) && /YOUR PRICE/.test(l15t) && /\+50%/.test(l15t) && /LIST AT \$/.test(l15t) && lUp === lStep && lUpT.includes(await K(`money(${lUp})`)),
+  'a price to list him at the same way (v360: SET PRICE; v403: his WORTH in a box of its own, YOUR PRICE under it): +50% of his worth ($' + l15.toLocaleString() + '), then + a tenth of his worth ($' + lUp.toLocaleString() + '); LIST AT on his card. (v151-v359: a figure typed too)');
 await K(`(()=>{ hideBldg(); return 1; })()`);
 
 // --- THE WEEK'S MONEY ----------------------------------------------------------------------------------------------------------------

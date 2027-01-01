@@ -687,6 +687,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **FIND A PLAYER FASTER (v403).** In Transfers, POSITION opens a list of all nine positions. Pick one and a second list has only that position's
+  playstyles. Each says how many there are. The division is a name with a button either side: Division 2, Division 1, National Division, Premier Division.
+- **BUY FROM THE CHAMPIONS CUP (v403).** One press past the Premier Division are the Champions Cup's clubs, whether you're in it or not.
+- **FREE AGENTS HAVE THEIR OWN PAGE (v403),** after SELL. A decent one is on his own for a reason: he's lazy, explosive, out for the money, or made of glass,
+  and it says so in red. He asks for two to five times a normal wage, the more the better he is, and he can't be sold on.
+- **SELLING IS CLEARER (v403).** His card shows his own stats, no plus or minus. SET PRICE has his worth in a box above your price, and COUNTER their bid above
+  yours. Listing or selling your captain or vice-captain asks you first: the team's mood takes a hit.
 - **BUILDING TAKES TIME (v402).** Pay and the builders go in: an ad board or a terrace a week, a stand two to four, a corner or the owner's box five,
   a roof eight. A whole new level takes 4, 7, 10 and then 13 weeks for the grand stadium. Your seats stay open meanwhile. One job at a time on each stand.
 - **YOUR GROUND FROM THE AIR (v402).** The Stadium page shows the whole ground, with cranes and scaffolding where the builders are. Tap a stand for
@@ -5625,6 +5632,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v403: Transfers: positions, divisions and the Champions Cup; free agents a page of their own.**
+  - The top row: `laDd(k, t, set)` is a button that opens a list (`data-mg="mdrop"`, `MGUI.drop`), `laDdP(k, opts, cur)` the list over the rows with a
+    `.laDdX` behind it that shuts it, `laStep(k, opts, cur)` a name with a button either side. What's picked: `MGUI.laPo` (one of `LA_PO`, or ALL),
+    `MGUI.laSty`, `MGUI.tier` (1 to 4, or 'cl'). A new position clears the style. If `MGUI.sel` doesn't play the position picked, the position goes
+    back to ALL (a link to a man opens on him), so a test that picks a position clears `MGUI.sel` first.
+  - The Champions Cup's clubs: `mkCLIds(d)`, this season's `d.cup.cl.in`, or `d.world.euro` before the draw.
+  - Free agents: `faQ(p)` is how decent he is, 0 to 1. `freeMind(p)` pulls two or three of his traits down and marks him `p.fb`; it runs on every new free
+    agent and on a man a club lets go. Old saves once (`d.fm403`). `faMul(p)`, 2 to 5, times his wage in `mgFreeAsk`. `faBad(p)` are the words
+    in red: everybody knows them, no scouting needed.
+  - `laHead`, `laFull` and `laHoldHtml` show base stats on Transfers. The plus and minus are on the Gameplan's card and the match's (`shCardHtml`, `mtCardHtml`).
+  - `capWarn(d, p, a, ds, yes)` is the question about a captain, before 'list', 'accept' and 'ctrgo'.
 - **v402: the ground is built over weeks, drawn from the air; more sponsors calling.**
   - Jobs: `S.work` (S = `stadOf(d)`) holds {k: 'part' | 'terr' | 'lvl', id | st | lv, from, to} in days. `partWks(p)`, `WK_PT` and `WK_LV` are the weeks,
     `workAdd` starts one (the money goes then), `workDay(d)`, at both ends of `mgDay`, finishes those that are due: the seats, the news, and an entry

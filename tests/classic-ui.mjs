@@ -788,7 +788,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     M.mgMarketOpen(d); M.bldUp(d, 'academy'); M.acSettle(d); M.bldUp(d, 'scouting'); d.lv.train = 4; d.budget = 1e6; M.mgSave(d); M.renderHub(); });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await walk('squad', 'Contracts', [R[0], R[3], R[5]]);   // (v263: the squad's Finances' Contracts; v274: the Squad's)
-  await walk('market', 'Sell', [R[3], R[5]]); await walk('market', 'Buy'); await walk('market', 'Buy', null, 'laFree'); await walk('academy', 'Lads');   // (v353: SELL, BUY and its FREE AGENTS chip -- SELLING, SEARCH and FREE AGENTS before)
+  await walk('market', 'Sell', [R[3], R[5]]); await walk('market', 'Buy'); await walk('market', 'Free agents'); await walk('academy', 'Lads');   // (v353: SELL and BUY -- SELLING and SEARCH before; v403: FREE AGENTS a page again)
   ok(views.length >= 28 && !bad.length, w + 'x' + h + ': a man\'s card in a building never goes over pages, any of its four sides, its tabs along its foot (28 px and taller, every label whole), no long text on it, no fact cut short; and in short (v353) his head, boxes and buttons whole in its box, its body not scrolling (' + views.length + ' views: the squad, selling with three bids, the market, free agents, the academy)' + (bad.length ? ' -- ' + bad.slice(0, 2).join(' | ') : ''));
   if(w === 640){   // (v353) LAYOUT A ON THE NARROWEST PHONE: every tab of the clubhouse, the squad, the stadium and the market on the screen, nothing scrolling but a list, nothing out of its box or cut
     const lab = [];

@@ -59,7 +59,7 @@ ok(new RegExp('^New playstyles are in: ' + r.n + ' players').test(r.news), 'the 
 
 // --- they're there to be found: Transfers' STYLE filter --------------------------------------------------------------------------------------
 await K(`(()=>{ const d=window.__D; d.story={vet:2,kid:2,phone:2}; for(const id in d.world.clubs) CAREER.data.world.clubs[id]=d.world.clubs[id]; CAREER.data.world.free=d.world.free; CAREER.data.story=d.story; mgMarketOpen(CAREER.data); mgSave(CAREER.data); renderHub(); openBuilding('market'); return 1; })()`);
-const styles = await K(`(()=>{ const out=new Set(); for(const t of [1,2,3,4]){ MGUI.tier=t; MGUI.drop='laSty'; paintBuilding(); for(const b of document.querySelectorAll('#bpBody [data-pick], #bpBody .laDropL button, #bpBody button')){ const s=b.textContent.trim(); if(/·\\s*\\d+$/.test(s)) out.add(s.replace(/\\s*·\\s*\\d+$/,'')); } } MGUI.drop=null; return [...out]; })()`);
+const styles = await K(`(()=>{ const out=new Set(); for(const t of [1,2,3,4]) for(const k of ['CM','WNG','DM']){ MGUI.tier=t; MGUI.sel=null; MGUI.laPo=k; MGUI.drop='laSty'; paintBuilding(); for(const b of document.querySelectorAll('#bpBody .laDdP[data-k="laSty"] .laDdO:not(:disabled) > b')) out.add(b.textContent.trim().toUpperCase()); } MGUI.drop=null; return [...out]; })()`);
 ok(['HOLDING MIDFIELDER', 'WIDE FORWARD', 'COMPLETE DM', 'DOUBLE PIVOT'].every(s => styles.includes(s)), 'Transfers\' STYLE filter lists them (' + styles.length + ' styles)');
 
 process.exitCode = rep.finish();

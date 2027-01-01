@@ -556,12 +556,13 @@ ok(!tapped.on && !tapped.cal && tapped.day === D1 + 1 && !escd.on && !escd.cal &
 // nobody wanted them -- eight under their leagues' mid-table, Division 2's or Division 1's -- and a man who'd walk into
 // most sides in your league wants FREE_OVER weeks of his wage to sign for every point over its mid-table less three;
 // and nobody bids for a man you've signed on a free. v358: FREE_WAGE, the wage twice that (the fee weeks of the old one),
-// and a man signed on a free can't be sold (mgNoSale) -------------------------------------------------------------------
+// and a man signed on a free can't be sold (mgNoSale). v403: up to three times it the better he is (faQ: some of it from
+// 51, all of it at 57), five times at most, and a character to match: two or three of his traits at their worst ----------
 await create('Free Town');
 const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
 r = await page.evaluate(() => { const M = __MG, d = M.d, F = d.world.free, out = { n: F.length, old: F.filter(p => p.age >= 29).length };
   out.room = Math.max(0, ...F.filter(p => p.age <= 24).map(p => p.pot - p.ovr));
-  const man = (age, ovr) => ({ ovr: ovr || 54, age, role: 'MID' }), ask = (age, ovr) => Object.assign(M.mgFreeAsk(d, man(age, ovr)), { fair: M.mgDemand(d, man(age, ovr), false) });
+  const man = (age, ovr) => ({ ovr: ovr || 54, age, role: 'MID' }), ask = (age, ovr) => Object.assign(M.mgFreeAsk(d, man(age, ovr)), { fair: M.mgDemand(d, man(age, ovr), false), y: 1 + 1.5 * Math.max(0, Math.min(1, (29 - age) / 8)) });
   Object.assign(out, { a21: ask(21), a25: ask(25), a29: ask(29), a33: ask(33), o60: ask(29, 60), o64: ask(29, 64), o72: ask(29, 72), y60: ask(25, 60), tier: d.tier, fo: M.FREE_OVER, foMax: M.FREE_OVER_MAX, fw: M.FREE_WAGE });   // (v229: two up with the ratings)
   // (the generator: 3000 men as summers bring them, against Division 2's mid-table)
   const G = []; for(let i = 0; i < 3000; i++) G.push(M.mgNewFreeAgent(d).ovr); G.sort((a, b) => a - b);
@@ -578,19 +579,18 @@ info('free agents: ' + JSON.stringify(r));
 ok(r.old >= r.n / 2 && r.room <= 4, 'the free agents: ' + r.old + ' of ' + r.n + ' are 29 or over, and none at 24 or under has more than 4 to grow into');
 ok(r.gen.med <= 48 && r.gen.q95 <= 58 && r.gen.atLv < 0.07 && r.gen.at62 < 0.01,
   'nobody wanted them: of 3000 free agents the middle man is rated ' + r.gen.med + ', one in twenty ' + r.gen.q95 + ' or more, ' + (r.gen.atLv * 100).toFixed(1) + '% at Division 2\'s mid-table (57) or over and ' + (r.gen.at62 * 100).toFixed(1) + '% at 62 (v177: 52, 67, a third and one in seven -- v229: every rating two up)');
-const wks = a => a.fee / (a.wage / r.fw), x2 = (a, k) => Math.abs(a.wage / a.fair - k * r.fw) < 0.06;   // (v358: the fee in weeks of the wage before FREE_WAGE)
-ok(r.tier === 1 && Math.abs(wks(r.o60) - 6 * r.fo) < 0.6 && Math.abs(wks(r.o64) - 10 * r.fo) < 0.6 && Math.abs(wks(r.o72) - r.foMax) < 0.6 && 18 * r.fo > r.foMax && r.fw === 2 && x2(r.o60, 1) && Math.abs(wks(r.y60) - (6 + 6 * r.fo)) < 0.8,
-  'one who\'d walk into most sides in Division 2 wants a fee to sign at any age, two weeks\' wage for every point over 54: a 60 of 29 ' + money(r.o60.fee) + ' (' + wks(r.o60).toFixed(1) + ' weeks of his old wage; now ' + money(r.o60.wage) + ', twice his ' + money(r.o60.fair) + '), a 64 ' + wks(r.o64).toFixed(1) + ' weeks, a 72 thirty at most (' + wks(r.o72).toFixed(1) + '); at 25 on top of the young man\'s six (' + wks(r.y60).toFixed(1) + ')');
-ok(x2(r.a21, 2.5) && Math.abs(wks(r.a21) - 12) < 0.7 && x2(r.a25, 1.75) && Math.abs(wks(r.a25) - 6) < 0.4   // (v149: the fee rounded to $10,000 at that size)
-   && x2(r.a29, 1) && !r.a29.fee && x2(r.a33, 1) && !r.a33.fee,
-  'what they ask (a 54 in Division 2; v358, twice what they did): at 21 ' + money(r.a21.wage) + '/wk and ' + money(r.a21.fee) + ' to sign (his wage ' + money(r.a21.fair) + '); at 25 ' + money(r.a25.wage) + ' and ' + money(r.a25.fee) + '; at 29 and 33 twice his wage (' + money(r.a29.wage) + ') and nothing to sign');
+const wks = a => a.fee / (a.fair * a.y), x2 = (a, k) => Math.abs(a.wage / a.fair - k * r.fw) < 0.06;   // (v358: the fee in weeks of the wage before FREE_WAGE)
+ok(r.tier === 1 && Math.abs(wks(r.o60) - 6 * r.fo) < 0.6 && Math.abs(wks(r.o64) - 10 * r.fo) < 0.6 && Math.abs(wks(r.o72) - r.foMax) < 0.6 && 18 * r.fo > r.foMax && r.fw === 2 && x2(r.o60, 1.5) && Math.abs(wks(r.y60) - (6 + 6 * r.fo)) < 0.8,
+  'one who\'d walk into most sides in Division 2 wants a fee to sign at any age, two weeks\' wage for every point over 54: a 60 of 29 ' + money(r.o60.fee) + ' (' + wks(r.o60).toFixed(1) + ' weeks of his old wage; now ' + money(r.o60.wage) + ', three times his ' + money(r.o60.fair) + '), a 64 ' + wks(r.o64).toFixed(1) + ' weeks, a 72 thirty at most (' + wks(r.o72).toFixed(1) + '); at 25 on top of the young man\'s six (' + wks(r.y60).toFixed(1) + ')');
+ok(x2(r.a21, 2.5) && Math.abs(wks(r.a21) - 12) < 0.7 && x2(r.a25, 2.1875) && Math.abs(wks(r.a25) - 6) < 0.4   // (v149: the fee rounded to $10,000 at that size)
+   && x2(r.a29, 1.25) && !r.a29.fee && x2(r.a33, 1.25) && !r.a33.fee,
+  'what they ask (a 54 in Division 2; v358, twice what they did; v403, two and a half times, five at most): at 21 ' + money(r.a21.wage) + '/wk and ' + money(r.a21.fee) + ' to sign (his wage ' + money(r.a21.fair) + '); at 25 ' + money(r.a25.wage) + ' and ' + money(r.a25.fee) + '; at 29 and 33 two and a half times his wage (' + money(r.a29.wage) + ') and nothing to sign');
 ok(r.young[0] === 23 && r.young[1] <= 55 && r.young[2] === 1 && r.vet[0] === 32 && r.vet[1] < r.vet[3] && r.vet[1] < 60 && r.vet[2] === 1,
   'a season without a club (little training, no games): the young man doesn\'t grow (55 to ' + r.young[1] + '), the old one loses more than he would at a club (60 to ' + r.vet[1] + '; at a club ' + r.vet[3] + ')');
 ok(!r.star.free && r.star.club, 'a 21-year-old with a future let go: ' + r.star.club + ' have him the same day');
 // signing a young one: his card says what he wants a week and to sign; SIGN HIM pays the fee
 await page.evaluate(() => { const M = __MG, d = M.d; d.budget = 250000; M.mgMarketOpen(d); M.mgSave(d); });
-await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
-if(!(await page.$('#bpBody .laChip.on[data-k="laFree"]'))){ await page.click('#bpBody .laChip[data-k="laFree"]'); await page.waitForTimeout(80); }   // (v353: BUY's FREE AGENTS chip; their own tab before)
+await page.click('#chCampus [data-bldg="market"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80);   // (v403: their own page again; BUY's chip since v353)
 const fa = await page.evaluate(() => { const M = __MG, d = M.d;
   const p = d.world.free.find(q => q.age >= 21 && q.age <= 26) || Object.assign(d.world.free[0], { age: 23 });
   Object.assign(p, { ovr: 58, pot: 59 }); M.MGUI.sel = p.id;   // (v229: 58, 56 before -- every rating two up)

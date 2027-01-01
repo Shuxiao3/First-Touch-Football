@@ -194,62 +194,68 @@ ok(/NEW BID/.test(newBid) && /THEY WANT/.test(cardH) && /COUNTER/.test(cardH) &&
    && cardH2.B && cardH2.B.st === 'more' && cardH2.B.ask < r3.ask && cardH2.B.fee === stepped && /come down/.test(cardH2.msg),
   'on his card: NEW BID, then THEY WANT, and COUNTER with a fee between (' + stepped + ' after a +): they come down there and then ("' + cardH2.msg + '")');
 await K(`(()=>{ const d=CAREER.data; d.bids=d.bids.filter(b=>b.pid!==${r3.id}); MGUI.sel=null; return 1; })()`);
-// BUY'S FILTERS (v116; v353: layout A; v360: the columns' heads sort it, a STYLE menu): a chip for each line -- ALL, GK,
-// DEF, MID, ATT -- and FREE AGENTS; on the right the division's menu and ALL STYLES (each style in the list, with how many);
-// a tap on a column's head sorts by it, again the other way. (v116-v352: a man's own POSITION, DM or STK, and TYPE, his
+// BUY'S FILTERS (v116; v353: layout A; v360: the columns' heads sort it; v403: POSITION, a drop-down with each position and
+// how many, then that position's playstyles in another; the divisions and the Champions Cup one at a time, a button either
+// side; FREE AGENTS a page of its own); a tap on a column's head sorts by it, again the other way. (v116-v352: a man's own POSITION, DM or STK, and TYPE, his
 // archetype, in chips: layout A has neither; v353-v359: SORT's menu -- rating, potential, the price either way, age either way)
 await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
-await K(`(()=>{ const d=CAREER.data; d.budget=20000; Object.assign(MGUI,{laRole:'ALL',laFree:0,laSty:'ALL',soBuy:null,drop:null,sel:null}); mgRerender(); return 1; })()`); await page.waitForTimeout(60);
+await K(`(()=>{ const d=CAREER.data; d.budget=20000; Object.assign(MGUI,{laPo:'ALL',laSty:'ALL',soBuy:null,drop:null,sel:null}); mgRerender(); return 1; })()`); await page.waitForTimeout(60);
 const rows = () => page.evaluate(() => [...document.querySelectorAll('#bpBody .mgPaneL .laRow')].map(r => ({ id: +r.dataset.pid, pos: r.querySelector('.laPos').textContent, amt: r.querySelector('.laAmt').textContent, ovr: r.querySelector('.laNum b').textContent, pt: (r.querySelector('.laPot') || {}).textContent || '', sty: (r.querySelector('.laSty') || {}).textContent || '' })));
 // (each row's man as the game has him: his line, his name, his style, the price or wage the list sorts on and shows, his potential as the list sorts it)
-const facts = L => K(`(()=>{ const d=CAREER.data; return ${JSON.stringify(L.map(x => x.id))}.map(id=>{ const f=mgFind(d,id), pr=f.club?mgAsk(d,f.p,f.club):mgFreeAskSeen(d,f.p).wage; return { role:f.p.role, name:f.p.name, style:f.p.style, pr, shown:kPrice(pr)+(f.club?'':'/wk'), pot:laPot(d,f.p,f.club?{club:f.club}:{free:true})[2] }; }); })()`);
+const facts = L => K(`(()=>{ const d=CAREER.data; return ${JSON.stringify(L.map(x => x.id))}.map(id=>{ const f=mgFind(d,id), pr=f.club?mgAsk(d,f.p,f.club):mgFreeAskSeen(d,f.p).wage; return { po:natPos(f.p), name:f.p.name, style:f.p.style, pr, shown:kPrice(pr), pot:laPot(d,f.p,f.club?{club:f.club}:{free:true})[2] }; }); })()`);
 const listed = async () => { const L = await rows(); return { L, F: await facts(L) }; };
-const pick = async (k, v) => { await page.click(`#bpBody [data-mg="mdrop"][data-k="${k}"]`); await page.waitForTimeout(60); const opts = await page.$$eval('#bpBody .mkMenu [data-mg="filt"]', ns => ns.map(n => n.textContent));
-  const vals = await page.$$eval(`#bpBody .mkMenu [data-mg="filt"][data-k="${k}"]`, ns => ns.map(n => n.dataset.v)); const v1 = typeof v === 'function' ? v(vals) : v;
-  await page.click(`#bpBody .mkMenu [data-mg="filt"][data-k="${k}"][data-v="${v1}"]`); await page.waitForTimeout(80); return { opts, v: v1 }; };
+const pick = async (k, v) => { await page.click(`#bpBody [data-mg="mdrop"][data-k="${k}"]`); await page.waitForTimeout(60); const opts = await page.$$eval('#bpBody .laDdP [data-mg="filt"]', ns => ns.map(n => n.textContent.trim()));
+  const vals = await page.$$eval(`#bpBody .laDdP [data-mg="filt"][data-k="${k}"]`, ns => ns.map(n => n.dataset.v)); const v1 = typeof v === 'function' ? v(vals) : v;
+  await page.click(`#bpBody .laDdP [data-mg="filt"][data-k="${k}"][data-v="${v1}"]`); await page.waitForTimeout(80); return { opts, v: v1 }; };
 const heads = () => page.$$eval('#bpBody .laCols .laHead', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')));
 const head = async k => { await page.click(`#bpBody .laCols [data-mg="lasort"][data-k="${k}"]`); await page.waitForTimeout(80); return heads(); };
 const chips = () => page.$$eval('#bpBody .laTop .laChip', ns => ns.map(n => n.textContent + (n.classList.contains('on') ? '*' : '')));
-const chip = async (k, v) => { await page.click(`#bpBody .laTop .laChip[data-k="${k}"]` + (v != null ? `[data-v="${v}"]` : '')); await page.waitForTimeout(80); };
+const step = async i => { await page.click(`#bpBody .laStep .laStB >> nth=${i}`); await page.waitForTimeout(80); return page.evaluate(() => ({ n: document.querySelector('#bpBody .laStep > b').textContent, off: [...document.querySelectorAll('#bpBody .laStB')].map(b => b.disabled) })); };
 const all0 = await rows(), chips0 = await chips(), heads0 = await heads();
-await chip('laRole', 'MID'); const mid = await listed(), chipsMid = await chips();
-await chip('laRole', 'GK'); const gk = await listed();
-await chip('laRole', 'ALL'); const allAgain = await rows();
+const pMid = await pick('laPo', 'CM'), mid = await listed(), chipsMid = await chips();
+await pick('laPo', 'GK'); const gk = await listed();
+await pick('laPo', 'ALL'); const allAgain = await rows();
+const div0 = await K('CAREER.data.tier'), ladder = []; for(let i = 0; i < 4; i++) ladder.push(await step(1));
+const cl = await listed(), clN = await K(`(()=>{ const d=CAREER.data, I=mkCLIds(d); return { n:I.reduce((a,id)=>a+d.world.clubs[id].players.length,0), abroad:I.filter(id=>d.world.clubs[id].euro).length, mine:mkInCL(d) }; })()`);
+const clMan = await K(`(()=>{ const d=CAREER.data, B=d.budget, c=mkCLIds(d).map(i=>d.world.clubs[i]).find(c=>c.euro), p=c.players.find(p=>!mgWontCome(d,p))||Object.assign(c.players[0],{}); d.budget=1e9; const ask=mgAsk(d,p,c); d.budget=B; return { club:c.name, ask, shown:mkDivFor(d,c) }; })()`);
+for(let i = 0; i < 4; i++) await step(0);
 const hDear = await head('pr'); const dear = await listed();
 const hCheap = await head('pr'); const cheap = await listed();
 const hName = await head('name'); const az = (await listed()).F.map(f => f.name);
 await K(`(()=>{ const d=CAREER.data, L=mgAiClubs(d).filter(c=>c.tier===(MGUI.tier||d.tier)).flatMap(c=>c.players); for(const p of L.slice(0,4)){ d.kn=d.kn||{}; d.kn[p.id]=2; } return 1; })()`);
 await head('pot'); const pot = await rows(), potKnown = (await facts(pot)).map(f => f.pot);
-const sty = await pick('laSty', vs => vs.find(v => v !== 'ALL')); const styL = await listed(), styDrop = await page.textContent('#bpBody [data-mg="mdrop"][data-k="laSty"]');
-await pick('laSty', 'ALL'); const hBack = await head('r'); const back = await rows();
+await pick('laPo', 'CB'); const cbs = await rows(); const sty = await pick('laSty', vs => vs.find(v => v !== 'ALL')); const styL = await listed(), styDrop = await page.textContent('#bpBody [data-mg="mdrop"][data-k="laSty"]');
+await pick('laPo', 'ALL'); const noSty = !(await page.$('#bpBody [data-mg="mdrop"][data-k="laSty"]')); const hBack = await head('r'); const back = await rows();
 const asc = a => a.every((v, i) => !i || a[i - 1] <= v), desc = a => a.every((v, i) => !i || a[i - 1] >= v);
 info('BUY\'s filters: ' + JSON.stringify({ all: all0.length, mid: mid.L.length, gk: gk.L.length, chips0, chipsMid, heads0, hDear, cheap: cheap.F.slice(0, 4).map(f => f.pr), dear: dear.F.slice(0, 4).map(f => f.pr), az: az.slice(0, 4), pot: pot.slice(0, 5).map(r => r.ovr + ' ' + r.pt), sty: sty.opts.slice(0, 3), styN: styL.L.length }));
-ok(String(chips0) === 'ALL*,GK,DEF,MID,ATT,FREE AGENTS' && mid.L.length > 0 && mid.L.length < all0.length && mid.F.every(f => f.role === 'MID') && String(chipsMid) === 'ALL,GK,DEF,MID*,ATT,FREE AGENTS'
-   && gk.L.length > 0 && gk.F.every(f => f.role === 'GK') && allAgain.length === all0.length,
-  'a chip for each line (ALL GK DEF MID ATT): MID, and only midfielders (' + mid.L.length + ' of ' + all0.length + '); GK, only keepers (' + gk.L.length + '); ALL, everyone again');
+ok(String(chips0) === 'POSITION▾,◀,▶' && pMid.opts.length === 10 && /^All positions/.test(pMid.opts[0]) && pMid.opts[5] === 'CMCentral mid' + mid.L.length && mid.L.length > 0 && mid.L.length < all0.length && mid.F.every(f => f.po === 'CM') && String(chipsMid) === 'CM▾*,ALL STYLES▾,◀,▶'
+   && gk.L.length > 0 && gk.F.every(f => f.po === 'GK') && allAgain.length === all0.length,
+  'POSITION (v403): the nine, each with how many; Central mid, and only them (' + mid.L.length + ' of ' + all0.length + '), their styles beside it; Goalkeeper, only keepers (' + gk.L.length + '); All positions, everyone again');
+ok(div0 === 1 && ladder.map(x => x.n).join() === 'DIVISION 1,NATIONAL DIVISION,PREMIER DIVISION,CHAMPIONS CUP' && ladder[3].off.join() === 'false,true' && !clN.mine && clN.abroad >= 12 && cl.L.length === clN.n && clMan.ask > 0 && clMan.shown === 'cl',
+  'the divisions, a button either side (v403): from Division 2 up to the Champions Cup, in it or not, all its clubs\' men to buy (' + cl.L.length + ' at ' + clN.abroad + ' clubs abroad and the ones from here; ' + clMan.club + ' ask ' + clMan.ask + ')');
 ok(String(heads0) === 'POS,PLAYER,SKILL,STYLE,RATING ▼*,POTENTIAL,PRICE' && String(hDear) === 'POS,PLAYER,SKILL,STYLE,RATING,POTENTIAL,PRICE ▼*' && /PRICE ▲\*/.test(String(hCheap)) && /PLAYER ▲\*/.test(String(hName))
    && desc(dear.F.map(f => f.pr)) && asc(cheap.F.map(f => f.pr)) && cheap.F.every((f, i) => f.shown === cheap.L[i].amt) && cheap.L.length === all0.length
    && az.every((n, i) => !i || az[i - 1].localeCompare(n) <= 0) && /RATING ▼\*/.test(String(hBack)) && back.length === all0.length,
   'the heads sort it (v360): RATING ▼ to start; PRICE dearest first, again cheapest (the PRICE column what they ask); PLAYER A to Z; RATING again (' + hDear + ')');
-ok(sty.opts[0] === 'ALL STYLES' && sty.opts.length > 2 && sty.opts.slice(1).every(o => / · \d+$/.test(o)) && styL.L.length > 0 && styL.L.length < all0.length && styL.F.every(f => f.style === sty.v)
-   && styL.L.every(r => r.sty && r.sty === styL.L[0].sty) && sty.opts.some(o => o === styDrop.replace(' ▾', '') + ' · ' + styL.L.length),
-  'ALL STYLES (v360): each style in the list with how many; one picked, only men of that style (' + styDrop + ', ' + styL.L.length + ')');
-// ...and FREE AGENTS has them too (v117), its column the wage he'd ask (v353: a chip of BUY's; it was a tab of its own)
-await chip('laFree');
-const faChips = await chips(), faTier = !!(await page.$('#bpBody [data-mg="mdrop"][data-k="tier"]'));
+ok(sty.opts[0] === 'All styles' + cbs.length && sty.opts.length > 2 && sty.opts.every(o => /\d+$/.test(o)) && styL.L.length > 0 && styL.L.length < cbs.length && styL.F.every(f => f.style === sty.v && f.po === 'CB')
+   && styL.L.every(r => r.sty && r.sty === styL.L[0].sty) && sty.opts.some(o => o.toUpperCase() === styDrop.replace('▾', '') + styL.L.length) && noSty,
+  'a position\'s playstyles (v403; every style there is since v360): only its own, each with how many; one picked, only men of that style (' + styDrop + ', ' + styL.L.length + ' of ' + cbs.length + ' centre-backs)');
+// ...and FREE AGENTS has them too (v117), its column the wage he'd ask (v403: a page of its own, after SELL; a chip of BUY's since v353)
+await page.click('#bldgPanel .bpTab:text-is("Free agents")'); await page.waitForTimeout(80); await pick('laPo', 'ALL');
+const faChips = await chips(), faTier = !!(await page.$('#bpBody .laStep')), tabsN = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent.replace(/\d+$/, '').trim()));
 const faHeads = await head('pr'); const fa3 = await listed(); await head('pr'); const fa4 = (await listed()).F.map(f => f.pr);
-await chip('laRole', 'DEF'); const fa5 = await listed(); await chip('laRole', 'ALL'); await head('r');
+const f5 = await pick('laPo', 'CB'); const fa5 = await listed(); await pick('laPo', 'ALL'); await head('r');
 const faAll = await K('CAREER.data.world.free.length'), faFoot = await page.textContent('#bpBody .laFoot').catch(() => '');
 info('free agents, sorted: ' + JSON.stringify({ n: faAll, chips: faChips, heads: faHeads, wageDown: fa3.F.slice(0, 3).map(f => f.pr), wageUp: fa4.slice(0, 3), def: fa5.L.length, foot: faFoot }));
-ok(String(faChips) === 'ALL*,GK,DEF,MID,ATT,FREE AGENTS*' && !faTier && /WAGE ▼\*/.test(String(faHeads)) && fa3.L.length === faAll
-   && desc(fa3.F.map(f => f.pr)) && fa3.F.every((f, i) => f.shown === fa3.L[i].amt) && asc(fa4) && fa5.L.length > 0 && fa5.L.length < faAll && fa5.F.every(f => f.role === 'DEF') && faFoot === faAll + ' FREE AGENTS',
-  'FREE AGENTS: the chips and heads too, no division -- the wage he asks either way (in its WAGE column), DEF only defenders (' + fa5.L.length + ' of ' + faAll + '); its foot, ' + faFoot);
-await chip('laFree');
+ok(String(tabsN) === 'Buy,Bids,Sell,Free agents' && String(faChips) === 'POSITION▾' && !faTier && /WAGE ▼\*/.test(String(faHeads)) && fa3.L.length === faAll
+   && desc(fa3.F.map(f => f.pr)) && fa3.F.every((f, i) => f.shown === fa3.L[i].amt) && asc(fa4) && fa5.L.length > 0 && fa5.L.length < faAll && fa5.F.every(f => f.po === 'CB') && faFoot === faAll + ' FREE AGENTS',
+   'FREE AGENTS, a page after SELL (v403): POSITION and the heads too, no division -- the wage he asks either way (in its WAGE column), Centre-back only centre-backs (' + fa5.L.length + ' of ' + faAll + '); its foot, ' + faFoot);
+await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
 ok(potKnown.slice(0, 4).every(v => v > 0) && desc(potKnown.filter(v => v > 0)) && potKnown.slice(4).every(v => v < 0) && /^\d+(–\d+)?$/.test(pot[0].pt) && pot.slice(-1)[0].pt === '?',
   'POTENTIAL\'s head: the men your scouts know, best first (' + pot[0].pt + '; v171-v352 a POT column, v353-v359 under the rating); the rest after, a ? for theirs');
 // the Bids tab's history (v108; v353: THIS SEASON, a chip of BIDS; v360: PAST): the one you signed, and the one you walked away from -- and the season's count
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
-await chip('laBids', 'season');
+await page.click('#bpBody .laTop .laChip[data-k="laBids"][data-v="season"]'); await page.waitForTimeout(80);
 const hist = await K(`(()=>{ const d=CAREER.data, L=d.bidLog||[], R=[...document.querySelectorAll('#bpBody .laRow')].map(e=>e.textContent), row=n=>R.find(t=>t.includes(n))||'';
   return { log:L.slice(0,4).map(e=>e.name+':'+e.out), n:L.filter(e=>e.season===(d.season||1)).length, rows:R.length, chip:document.querySelector('#bpBody .laChip[data-k="laBids"][data-v="season"]').textContent,
     txt:document.getElementById('bpBody').textContent, signed:row(${JSON.stringify(r.name)}), walked:row(${JSON.stringify(r2.name)}) }; })()`);

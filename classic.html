@@ -3545,6 +3545,13 @@
   :is(#bpBody,.bpX) .laChip{ flex:none; height:28px; padding:0 9px; border:0; border-radius:var(--r); background:var(--row); color:var(--ink2); box-shadow:0 0 0 2px var(--ol); font:700 12px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; white-space:nowrap; cursor:pointer; }
   :is(#bpBody,.bpX) .laChip b{ font-weight:700; color:inherit; }
   :is(#bpBody,.bpX) .laChip.on{ background:var(--fillAcc); color:var(--accInk); }
+  /* (v403) a drop-down: its button (what it's on, lit), the list hanging under it over the rows; a name with a button either side */
+  :is(#bpBody,.bpX) .laL:has(> .laDdP){ position:relative; } :is(#bpBody,.bpX) .laDdX{ position:absolute; z-index:4; inset:38px 0 0; border:0; background:rgba(11,15,30,.5); }
+  :is(#bpBody,.bpX) .laDdB{ display:flex; align-items:center; gap:6px; min-width:0; } :is(#bpBody,.bpX) .laDdB > span{ overflow:hidden; text-overflow:ellipsis; } :is(#bpBody,.bpX) .laDdB > i{ font-style:normal; font-size:10px; } :is(#bpBody,.bpX) .laDdB.open{ box-shadow:0 0 0 2px var(--acc); } :is(#bpBody,.bpX) .laDdB[data-k="laSty"]{ flex:0 1 auto; }
+  :is(#bpBody,.bpX) .laDdP{ position:absolute; z-index:5; top:40px; left:6px; width:min(360px,calc(100% - 12px)); max-height:calc(100% - 46px); overflow-y:auto; scrollbar-width:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:34px; gap:4px; padding:6px; box-sizing:border-box; border-radius:var(--r); background:var(--well); box-shadow:0 0 0 2px var(--ol), 0 6px 0 0 rgba(0,0,0,.35); } :is(#bpBody,.bpX) .laDdP::-webkit-scrollbar{ display:none; }
+  :is(#bpBody,.bpX) .laDdO{ min-width:0; display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:8px; padding:0 9px 0 5px; border:0; border-radius:var(--rS); background:var(--row); color:var(--ink); font:600 13px/1 'Roboto Condensed','FTC Dot',sans-serif; text-align:left; cursor:pointer; } :is(#bpBody,.bpX) .laDdP[data-k="laSty"] .laDdO{ grid-template-columns:minmax(0,1fr) auto; padding-left:9px; }
+  :is(#bpBody,.bpX) .laDdO > b{ font-weight:600; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } :is(#bpBody,.bpX) .laDdO > em{ font-style:normal; font-size:12px; color:var(--dim); } :is(#bpBody,.bpX) .laDdO.on{ background:var(--fillAcc); color:var(--accInk); } :is(#bpBody,.bpX) .laDdO.on > em{ color:inherit; } :is(#bpBody,.bpX) .laDdO:disabled{ opacity:.4; cursor:default; }
+  :is(#bpBody,.bpX) .laStep{ flex:none; display:flex; align-items:center; gap:4px; } :is(#bpBody,.bpX) .laStep > b{ width:122px; color:var(--ink); font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; text-align:center; white-space:nowrap; } :is(#bpBody,.bpX) .laStep > .laStB{ width:32px; padding:0; font-size:12px; } :is(#bpBody,.bpX) .laStep > .laStB:disabled{ opacity:.35; cursor:default; }
   :is(#bpBody,.bpX) .laRight{ margin-left:auto; display:flex; align-items:center; gap:6px; min-width:0; }
   :is(#bpBody,.bpX) .laDrop{ height:28px; padding:0 4px; border:0; background:none; color:var(--dim); font:600 12px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; cursor:pointer; }
   :is(#bpBody,.bpX) .laDrop.on{ color:var(--acc); }
@@ -3688,7 +3695,10 @@
   :is(#bpBody,.bpX) .laPrRow > .laPm{ height:38px; min-height:38px; padding:0; font:700 20px/1 'Roboto Condensed','FTC Dot',sans-serif; }
   :is(#bpBody,.bpX) .laPrV{ min-width:0; display:flex; flex-direction:column; align-items:center; line-height:1.05; } :is(#bpBody,.bpX) .laPrV > b{ font-size:24px; font-weight:700; white-space:nowrap; } :is(#bpBody,.bpX) .laPrV > i{ font-style:normal; font-size:10px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
   :is(#bpBody,.bpX) .laPrQ{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; } :is(#bpBody,.bpX) .laPrQ > .laChip{ min-width:0; height:26px; padding:0 2px; font-size:11px; }
-  :is(#bpBody,.bpX) .laPrSay{ margin:0; font-size:11px; line-height:1.25; color:var(--ink2); }
+  /* (v403) what he's worth, or what they've bid: its own box, over the price you set; what's wrong with a free agent */
+  :is(#bpBody,.bpX) .laPrW{ flex:none; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; height:32px; min-height:0; margin-bottom:6px; padding:0 11px; } :is(#bpBody,.bpX) .laPrW > i{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; } :is(#bpBody,.bpX) .laPrW > b{ font-size:18px; }
+  :is(#bpBody,.bpX) .laPrice{ justify-content:space-evenly; }
+  :is(#bpBody,.bpX) .faBad{ flex:none; padding:4px 6px; border-radius:5px; background:var(--bad); color:#fff; font:700 10px/1.25 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.03em; } :is(#bpBody,.bpX) .faBad > b{ font-weight:700; color:inherit; white-space:nowrap; }
   /* his card in full: across the page */
   :is(#bpBody,.bpX) .laFullPg{ grid-template-columns:minmax(0,1fr); }
   :is(#bpBody,.bpX) .laFull{ padding:7px 9px 8px !important; gap:7px; font-family:'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
@@ -23672,7 +23682,7 @@
       {n:'Tell him to calm down',fx:[['P',p.id,-0.3],['P',c.id,0.2]],r:'The older men nodded.'}]}; },
     rival:(d,m)=>{ const f=scFind(d,m.pid), F=mgFind(d,m.pid), k=d.world.clubs[m.cid], s=momCo(d,m.co); if(!f||!F||F.mine||!k||!s) return null; const p=F.p, N=momN(p), S=momN(s), cl=mgEsc(k.name), kn=scK(d,f,p), n=kn.filter(v=>v>0).length, W=['nothing','one thing','two things','three things','all there is'], low=[1,2,3,0].find(i=>kn[i]<[3,scLv(s),scLv(s),3][i]), pr=F.club?mgAsk(d,p,F.club):mgFreeAsk(d,p).fee;
       return {t:cl+' are watching '+N+' too',s:'Their man sat two seats from '+S+'. You know '+W[n]+(n&&n<4?' about him.':n?' about him.':' about him yet.'),men:[p],co:s,scene:'stand',away:F.club?F.club.id:null,o:[
-      {n:'Bid now',fx:[['X',F.club?'THEY WANT':'TO SIGN',pr?money(pr):'Nothing',0]],r:S+' can’t sit still.',then:()=>{ curTab.market='Search'; openBuilding('market'); MGUI.sel=p.id; mgSide='sum'; if(F.club) MGUI.tier=mkDivFor(d,F.club); paintBuilding(); }},
+      {n:'Bid now',fx:[['X',F.club?'THEY WANT':'TO SIGN',pr?money(pr):'Nothing',0]],r:S+' can’t sit still.',then:()=>{ curTab.market=mkTab(d,p.id); openBuilding('market'); MGUI.sel=p.id; mgSide='sum'; if(F.club) MGUI.tier=mkDivFor(d,F.club); paintBuilding(); }},
       low!=null?{n:'One more look first',risk:0.6,fx:[['X',SC_PART[low].toUpperCase(),'▲▲',1]],r:S+' has seen what he needed to.',done:()=>{ f.k[low]=[3,scLv(s),scLv(s),3][low]; f.isNew=1; scTell(d,f,p); },no:{fx:[['X',cl.toUpperCase(),'GOT HIM',-1]],r:'He was gone by Tuesday.',done:()=>scLose(d,f,F,k)}}
         :{n:'Wait for the price to drop',risk:0.4,fx:[['X','THE PRICE','−10%',1]],r:cl+' have looked elsewhere.',done:()=>{ delete f.rv; f.cool=(d.weeks||0)+5; if(p.mk) delete p.mk; },no:{fx:[['X',cl.toUpperCase(),'GOT HIM',-1]],r:'He was gone by Tuesday.',done:()=>scLose(d,f,F,k)}},
       {n:'Have a word with him',fx:[['X','HIS WAGE','−10%',1]].concat(F.club?[['X','THE PRICE','+10%',-1]]:[]),r:'He’d love to come.'+(F.club?' His club have heard about it.':''),done:()=>{ p.wrd=d.season||1; if(Math.random()<0.6){ delete f.rv; f.cool=(d.weeks||0)+4; } }},
@@ -24022,12 +24032,22 @@
   // mid-table now. (v178: it was four under, give or take four, a point and a half a year, and a sixth of them from the
   // Championship -- a third of them at League 2's mid-table or over, up to 65 and more, against a new career's nine of
   // 50, and all for a wage)
+  // WHY NOBODY HAS HIM (v403): a man out of contract who could still do a job (a rating of 51, Division 2's fringes, some of it;
+  // 57, its middle, all of it) has a character to match: two or three of these at their worst, his temper or his work
+  // always one of them. His last club knew; so does everyone (p.fb: said on his card, scouted or not). Yours you let go
+  // are as you knew them
+  const FA_BAD=['pro','te','lo','ad','rs','du'], faQ=p=>clamp(((p.ovr||0)-51)/6,0,1);
+  function freeMind(p){ if(!p||p.fb) return; p.fb=1; const q=faQ(p); if(!q) return; const h=hvOf(p), r=cwMul(cwHash((p.seed>>>0)||1,'free'));
+    const one=r()<0.5?'pro':'te', B=[one].concat(FA_BAD.filter(k=>k!==one).map(k=>[r(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,q<0.5?1:2));
+    p.hv=HV_KEYS.map(k=>{ const v=h[k]; if(!B.includes(k)) return devEnc(v); const w=1+r()*1.5; return devEnc(Math.round(Math.min(v,v+(w-v)*Math.max(q,0.5))*2)/2); }).join(''); }
+  const faWord=k=>(k==='ad'?'settles ':'')+HV_WORDS[k][1][0];
+  const faBad=p=>p.fb&&faQ(p)?FA_BAD.filter(k=>hvLvl(hvOf(p)[k])===0).slice(0,3):[];   // (the ones everyone knows, three at most)
   function mgNewFreeAgent(d){ const old=Math.random()<0.75, lv=mgPick([1,1,1,1,2,2]), peak=MG_LEVEL[lv]-8+mgGauss()*3;
     const age=old?29+Math.floor(Math.random()*7):19+Math.floor(Math.random()*10), v=old?peak-(age-29)*2-Math.random()*2:peak-3-Math.random()*4;
-    const p=mgNewPlayer(d,mgPick(MG_ROLES),v,age,{until:0,pot:old?null:v+Math.random()*3}); p.idle=0; return p; }
+    const p=mgNewPlayer(d,mgPick(MG_ROLES),v,age,{until:0,pot:old?null:v+Math.random()*3}); p.idle=0; freeMind(p); return p; }
   // out of contract, released or let go: a season's clock starts on him -- unless he's young with a future, and a club
   // has him the same day (mgSnapUp; `from`: not the club that let him go)
-  function mgToFree(d,p,from){ p.until=0; p.idle=0; delete p.fs; d.world.free.push(p); mgSnapUp(d,p,from); }
+  function mgToFree(d,p,from){ p.until=0; p.idle=0; delete p.fs; d.world.free.push(p); if(!mgSnapUp(d,p,from)&&from) freeMind(p); }
   // NO YOUNG MAN WITH A FUTURE IS LEFT WITHOUT A CLUB: one of 24 or under whose ceiling is 5 or more above him is signed
   // by a club at his ceiling's level (or one either side) with room for him. -> true if one did
   function mgSnapUp(d,p,from){ if(p.age>24||(p.pot||p.ovr)-p.ovr<5) return false;
@@ -25449,7 +25469,7 @@
     if(a==='ofee'){ const oq=(d.offers||[]).find(o=>o.id===+b.dataset.oid); if(oq) ofCtrStep(d,oq,+b.dataset.dir); pilePaint(d); return; }   // (v361: YOUR FIGURE BACK)
     if(a==='splen'){ const o=(d.spOff||[]).find(y=>y.id===+b.dataset.oid); if(o) spLenSet(o,o.yrs+0.5*(+b.dataset.dir)); pilePaint(d); return; }   // (v305)
     if(a==='find'){ const pid=+b.dataset.pid; pileHide(); curTab.scouting='Finds'; openBuilding('scouting'); MGUI.sel=scFind(d,pid)?pid:null; paintBuilding(); return; }   // (v384)
-    if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
+    if(a==='look'){ const pid=+b.dataset.pid, f=mgFind(d,pid); pileHide(); curTab.market=mkTab(d,pid); openBuilding('market'); MGUI.sel=pid; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
     const x=(d.pile&&d.pile.list.find(y=>y.id===+b.dataset.x))||laterLeft(d).find(y=>y.id===+b.dataset.x); if(!x) return;
     if(a==='market'){ x.done=true; mgSave(d); pileHide(); curTab.market='Search'; openBuilding('market'); paintBuilding(); return; }   // (DEADLINE DAY: to the market)
     if(a==='fsel'){ x.done=true; mgSave(d); pileHide(); curTab.plan='Team sheet'; openBuilding('plan'); paintBuilding(); return; }   // (v308: the fitness report, to Selection; v311: the team sheet)
@@ -25921,9 +25941,11 @@
   // in your league knows it (v178): FREE_OVER weeks of his wage to sign for every point he's over its mid-table less
   // three (MG_LEVEL: over 54 in League 2 -- a man of 60, 12 weeks; one of 64, 20; FREE_OVER_MAX at most; v229: two up), at any age, on
   // top of the young man's -- a released man of 62 is a signing, not a gift. -> {wage, fee}
-  const FREE_OVER=2, FREE_OVER_MAX=30, FREE_WAGE=2;   // (v358: FREE_WAGE, a free agent's wage twice what it was; the fee to sign is weeks of what it was)
+  // (v403: the better he is the further over what he's worth, up to three times a normal wage by FREE_WAGE and faQ, before
+  // the young man's own; never more than FREE_MAX times it)
+  const FREE_OVER=2, FREE_OVER_MAX=30, FREE_WAGE=2, FREE_MAX=5, faMul=p=>Math.min(FREE_MAX,(1+1.5*clamp((29-(p.age||25))/8,0,1))*(FREE_WAGE+faQ(p)));   // (v358: FREE_WAGE, a free agent's wage twice what it was; the fee to sign is weeks of what it was)
   function mgFreeAsk(d,p){ const young=clamp((29-(p.age||25))/8,0,1), w0=mgDemand(d,p,false)*(1+1.5*young), over=Math.max(0,(p.ovr||0)-(MG_LEVEL[d.tier||1]-3));
-    const wk=(young>0?12*young:0)+Math.min(FREE_OVER_MAX,over*FREE_OVER); return {wage:mgRound(w0*FREE_WAGE), fee:wk>0?mgRound(mgRound(w0)*wk):0}; }   // (nothing to sign is nothing: mgRound never goes under $10)
+    const wk=(young>0?12*young:0)+Math.min(FREE_OVER_MAX,over*FREE_OVER); return {wage:mgRound(mgDemand(d,p,false)*faMul(p)), fee:wk>0?mgRound(mgRound(w0)*wk):0}; }   // (nothing to sign is nothing: mgRound never goes under $10)
   // (v391: one playing in your division already, or below it, isn't dropping anywhere -- each division has a few too good for it)
   function mgWontCome(d,p){ const lt=mgLevelTier(p.ovr); return lt-d.tier>=2&&!Object.values((d.world&&d.world.clubs)||{}).some(c=>!c.euro&&c.id!==d.clubId&&(c.tier||9)<=d.tier&&(c.players||[]).includes(p))?p.name+' won’t drop down to '+lgThe(d.tier)+' — he’s a '+MG_LEAGUE[lt]+' player.':null; }
   // YOUR BIDS (v83): not a yes or no on the spot. A quarter over their price and they take it there and then; over it,
@@ -29174,7 +29196,7 @@
     plan:    {title:'GAMEPLAN', sub:'your formation and tactics, who you take and your subs', tabs:['Team sheet','Tactics','Scouting']},   // (v311: a team sheet and the instructions; v315 TACTICS, the plan with them)   // (v285: FORMATION and TACTICS one tab again)   // (v274: Training's Tactics and Selection, a page of their own)
     train:   {title:'TRAINING', sub:'your coaches, the week’s plan and who’s getting better', tabs:['Coaches','Hire','Plan','One on one','Report']},   // (v367: the A7 mockups)   // (v269: Staff its tab again; v274: its Tactics and Selection to GAMEPLAN; v285: the pitch's tab gone -- it comes with the clubhouse)
     squad:   {title:'SQUAD', sub:'how your players feel, and their contracts', tabs:['Mood','Contracts']},   // (v269: on the rail in STAFF's place; v274: Contracts its tab, from Finances)
-    market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Buy','Bids','Sell']},   // (v353: layout A -- the free agents a chip of BUY, the offers and the papers put down in SELL)
+    market:  {title:'TRANSFERS', sub:'buy, sell and sign free agents, on your phone', tabs:['Buy','Bids','Sell','Free agents']},   // (v353: layout A -- the offers and the papers put down in SELL; v403: the free agents a page of their own again, a chip of BUY since v353)
     physio:  {title:'PHYSIO', sub:'who’s hurt, who could be next, and the people who look after them', tabs:['Treatment','At risk','Staff','Building']},   // (v373: the A7 mockups; it was the building alone)
     scouting:{title:'SCOUTING', sub:'your scouts, who they’ve found and your next opponents', tabs:['Scouts','Finds','Next game','Building']},   // (v384: the A7 mockups)
     academy: {title:'ACADEMY', sub:'your own youngsters, their games and the people who bring them on', tabs:['Lads','Intake','Games','Staff','Graduates','Building']},   // (v384: the A7 mockups)
@@ -29509,7 +29531,7 @@
   // ctx: 'sale' on the market's Selling list (his deal side is selling him), else his contract; 'squad' in the clubhouse's
   // Squad tab (◀ TEAM in its tabs: back to the little pitch)
   function mgCard(d,pid,ctx){ const f=mgFind(d,pid); if(!f) return '';
-    const sumOk=ctx==='squad'||ctx==='sale'?!!f.mine:ctx==='buy'?!!f.club&&!f.mine&&!f.club.euro:ctx==='free'?!!f.free:ctx==='youth'?!!f.youth:false;   // (v257: the market's men in short too)
+    const sumOk=ctx==='squad'||ctx==='sale'?!!f.mine:ctx==='buy'?!!f.club&&!f.mine:ctx==='free'?!!f.free:ctx==='youth'?!!f.youth:false;   // (v257: the market's men in short too)
     if(mgSide==='sum'&&!sumOk) mgSide='rate'; if(mgSide==='sum') return ctx==='squad'?sqSum(d,f.p):mkSum(d,f,ctx);   // (v252: the squad's man in short)
     if(ctx==='mood'&&!MG_SIDES_MOOD.some(x=>x[0]===mgSide)) mgSide='mind';
     const p=f.p, known=f.mine||f.youth||mgKnown(d,p), sty=styleOf(p), pop=popOf(d,p,f.club);
@@ -29520,13 +29542,13 @@
       +'<div class="mgCardSub">'+natPos(p)+(sty?' · '+nbsp(sty.name):'')+' · age\u00a0'+p.age+' · '+(laStarN(d,p,known)?laStarRow(d,p,known):laStar(d,p))+'</div>'
       +posRowHtml(p)
       +(where?'<div class="mgCardSub">'+mgEsc(where)+'</div>':'')+(wont?'<div class="mgCardSub" style="color:var(--bad)">won’t drop to '+lgThe(d.tier)+'</div>':'')+'</div>'
-      +'<div class="cardEnd"><div class="mgCardOvr">'+(known?ovrShownOf(p):mgOvrTxt(d,p))+(f.mine||f.youth?trendHtml(p):'')+(f.mine?bstRate(bstOf(d,p),p):'')+'</div><div class="mgCardSub" style="text-align:right">'+potCardTxt(d,p,f)+'</div><div class="mgCardSub mgPop" style="text-align:right" data-xpl="'+mgEsc(popWord(pop).replace(/^./,c=>c.toUpperCase())+'. '+XPL.pop)+'">popularity <b>'+pop+'</b></div></div></div>';   // (POPULARITY: how the fans see him)
+      +'<div class="cardEnd"><div class="mgCardOvr">'+(known?ovrShownOf(p):mgOvrTxt(d,p))+(f.mine||f.youth?trendHtml(p):'')+(f.mine&&ctx!=='sale'?bstRate(bstOf(d,p),p):'')+'</div><div class="mgCardSub" style="text-align:right">'+potCardTxt(d,p,f)+'</div><div class="mgCardSub mgPop" style="text-align:right" data-xpl="'+mgEsc(popWord(pop).replace(/^./,c=>c.toUpperCase())+'. '+XPL.pop)+'">popularity <b>'+pop+'</b></div></div></div>';   // (POPULARITY: how the fans see him)
     if(p.inj&&(f.mine||known)) h+='<div class="mgCardSub" style="color:var(--bad)">'+(atHome(p)?'AWAY · ':'✚ INJURED · ')+injSay(p.inj)+' · '+injWeeks(p.inj.d)+'</div>';
     if(f.mine&&mgSide==='rate'){ const tr=traitsOf(p,d).slice(0,p.kt||0); if(tr.length) h+='<div class="mgTraits">'+tr.slice(0,3).map(t=>'<span class="trTag" title="'+mgEsc(t.up+' · '+t.down)+'">'+t.n+'</span>').join('')+'</div>'; }
     if(mgSide==='rate') h+=perkChips(careerPerks(p));   // (v234: his perks, anyone's -- they're what he does on the pitch)
     if(mgSide==='career') h+=mgCareerSide(d,p,f);
     else if(mgSide==='mind') h+=mgMindSide(d,p,f);
-    else if(mgSide==='rate') h+=known?sixHtml(mgStats(p),p.role,f.mine?bstOf(d,p):null)+(f.mine&&!sixOpen?'<div class="mgFacts">'+mgFact('GAMES · GOALS',(p.apps||0)+' · '+(p.goals||0))+((p.role==='GK'||p.role==='DEF')?mgFact('ASSISTS · CS',(p.as||0)+' · '+(p.cs||0)):mgFact('ASSISTS',String(p.as||0)))   // (his season, in short facts: a card's text stays short)
+    else if(mgSide==='rate') h+=known?sixHtml(mgStats(p),p.role,f.mine&&ctx!=='sale'?bstOf(d,p):null)+(f.mine&&!sixOpen?'<div class="mgFacts">'+mgFact('GAMES · GOALS',(p.apps||0)+' · '+(p.goals||0))+((p.role==='GK'||p.role==='DEF')?mgFact('ASSISTS · CS',(p.as||0)+' · '+(p.cs||0)):mgFact('ASSISTS',String(p.as||0)))   // (his season, in short facts: a card's text stays short)
         +mgFact('RATING · FORM',p.rn||p.fm!=null?(p.rn?(p.rs/p.rn).toFixed(1):'none')+' · '+(p.fm!=null?p.fm.toFixed(1):'none'):'none yet',p.fm!=null&&p.fm>=7.2?'var(--good)':p.fm!=null&&p.fm<5.8?'var(--bad)':'')
         +'</div>':f.mine||f.youth?'':mgScoutFacts(d,p,f))
       :mgSixUnknown(p)+mgScoutBtn(d,p,f.club||null);
@@ -29733,10 +29755,12 @@
   // else on your own), POS and TEAM, from the left; SORT an icon on the right, its menu as the others; a position
   // picked, its types a row of chips under them, none lit till one's tapped (IN BUDGET gone)
   const mkInCL=d=>{ const C=d.cup; return !!(C&&!C.off&&C.s===d.season&&C.cl&&C.cl.in.includes(d.clubId)); };
-  const mkDivOpts=d=>[1,2,3,4].map(t=>[t,MG_LEAGUE[t].toUpperCase()]).concat(mkInCL(d)?[['cl',CUP.cl.name.toUpperCase(),undefined,'CHAMPIONS CUP']]:[]);
-  const mkDivIds=(d,t)=>t==='cl'?(mkInCL(d)?d.cup.cl.in:[]):(d.div[t]||[]);
-  const mkDivFor=(d,c)=>c.tier>=1&&c.tier<=4&&(d.div[c.tier]||[]).includes(c.id)?c.tier:mkInCL(d)&&d.cup.cl.in.includes(c.id)?'cl':c.tier;   // (v274: the list a man's club is in: a club from abroad, the Champions Cup's)
-  const mkDivOf=d=>MGUI.tier!=null&&(MGUI.tier==='cl'?mkInCL(d):MGUI.tier>=1&&MGUI.tier<=4)?MGUI.tier:mkInCL(d)?'cl':d.tier;
+  // (v403) the Champions Cup's clubs to buy from in any season, yours in it or not: this season's sixteen, or the ones from abroad till it's drawn
+  const mkCLIds=d=>{ const C=d.cup; return C&&!C.off&&C.s===d.season&&C.cl&&C.cl.in||((d.world||{}).euro||[]); };
+  const mkDivOpts=d=>[1,2,3,4].map(t=>[t,MG_LEAGUE[t].toUpperCase()]).concat(mkCLIds(d).length?[['cl',CUP.cl.name.toUpperCase(),undefined,'CHAMPIONS CUP']]:[]);
+  const mkDivIds=(d,t)=>t==='cl'?mkCLIds(d):(d.div[t]||[]);
+  const mkDivFor=(d,c)=>c.tier>=1&&c.tier<=4&&(d.div[c.tier]||[]).includes(c.id)?c.tier:mkCLIds(d).includes(c.id)?'cl':c.tier;   // (v274: the list a man's club is in: a club from abroad, the Champions Cup's)
+  const mkDivOf=d=>MGUI.tier!=null&&(MGUI.tier==='cl'?mkCLIds(d).length:MGUI.tier>=1&&MGUI.tier<=4)?MGUI.tier:mkInCL(d)?'cl':d.tier;
   const mkSortBtn=(opts,cur)=>{ const o=opts.find(x=>x[0]===cur)||opts[0]; return '<button class="tbDrop mkDrop mkSort'+(MGUI.drop==='sort'?' on':'')+'" data-mg="mdrop" data-k="sort" aria-label="sort: '+o[1]+'"><i class="hic" data-ic="sort"></i></button>'; };
   const mkTypes=(pos,arch)=>pos==='ALL'?'':'<div class="mkTypes">'+mkArchOpts(pos).slice(1).map(x=>'<button class="mgChip'+(x[0]===arch?' on':'')+'" data-mg="filt" data-k="arch" data-v="'+(x[0]===arch?'ALL':x[0])+'">'+mgEsc(x[1]).toUpperCase()+'</button>').join('')+'</div>';
   function mkDrop(key,label,opts,cur){ const o=opts.find(x=>String(x[0])===String(cur))||opts[0];
@@ -29869,10 +29893,10 @@
   // the Squad MOOD and CONTRACTS; the Clubhouse CLUB (the bank, the fans, loyalty and global presence), BUILDING and
   // RECORDS. (v257-v352: Search, Bids, Free agents, Offers, Selling; Ticket, Stands, Sponsors; Mood, Contracts;
   // Clubhouse, Club overview, Fans, Global presence, Loyalty)
-  const LA_OLD={Search:'Buy','Free agents':'Buy',Offers:'Sell',Selling:'Sell',Ticket:'Tickets',Stands:'Ground',Clubhouse:'Building','Club overview':'Club',Fans:'Club',Loyalty:'Club','Global presence':'Club',
+  const LA_OLD={Search:'Buy',Offers:'Sell',Selling:'Sell',Ticket:'Tickets',Stands:'Ground',Clubhouse:'Building','Club overview':'Club',Fans:'Club',Loyalty:'Club','Global presence':'Club',
     Reports:'Finds',Assignments:'Scouts',Network:'Building',Prospects:'Lads',Coach:'Staff',Facilities:'Building'};
   const LA_CLK={Fans:'f',Loyalty:'l','Global presence':'p'};   // (v366: its tile, open)
-  function laTab(id){ const t=curTab[id]; if(!t||!LA_OLD[t]) return; if(t==='Free agents') MGUI.laFree=1; else if(t==='Search') MGUI.laFree=0;
+  function laTab(id){ const t=curTab[id]; if(!t||!LA_OLD[t]) return;
     if(LA_CLK[t]) MGUI.clK=LA_CLK[t]; if(t==='Offers') MGUI.laSell='off'; curTab[id]=LA_OLD[t]; }
   // the head's chip: [text, colour] or null
   function laChip(d,id){ if(BLD_LV[id]&&!lvOf(d,id)) return ['NOT BUILT',''];   // (v383)
@@ -29902,7 +29926,7 @@
   const laNum=(a,b,c)=>'<span class="laNum"><b'+(c?' style="color:'+c+'"':'')+'>'+a+'</b>'+(b?'<i>'+b+'</i>':'')+'</span>';
   const laRow=(on,attrs,cells,cls)=>'<button class="mgRow laRow'+(on?' on':'')+(cls?' '+cls:'')+'" '+attrs+'>'+cells+'</button>';
   // a list: its chips and sort, its columns' heads (o.grid, the columns' class), its rows (N MORE at the foot), or a menu in their place
-  function laList(o){ return '<div class="laTop fitKeep">'+(o.chips||'')+(o.right?'<span class="laRight">'+o.right+'</span>':'')+'</div>'
+  function laList(o){ return '<div class="laTop fitKeep">'+(o.chips||'')+(o.right?'<span class="laRight">'+o.right+'</span>':'')+'</div>'+(o.dd||'')   // (v403: dd, a drop-down hanging over the list)
       +(o.menu?'<div class="mgPaneScroll laMenu">'+o.menu+'</div>'
       :(o.heads?'<div class="laCols '+o.grid+'">'+o.heads+'</div>':o.cols?'<div class="laCols '+o.grid+'">'+o.cols.map(c=>'<span>'+c+'</span>').join('')+'</div>':'')   // (v360: heads that sort -- laHeads)
       +'<div class="mgPaneScroll plPane laScroll" data-pl="LA:'+o.key+'"><div class="laRows '+o.grid+'">'+(o.rows||'')+'</div>'+(o.rows?'':'<div class="laNone">'+(o.empty||'NOTHING HERE')+'</div>')+(o.foot||'')+'</div><div class="plFade end"><b class="plMore"></b></div>'); }
@@ -29942,7 +29966,15 @@
   // his potential a ?, then the league he could reach (one report), then a range (two). A club's captain and vice wear a
   // C and a VC by their name. His card: his six as a web, as bars, and his personality -- a swipe (or a tap) to the next, a
   // skill held for its parts -- three boxes beside it and its buttons; his name tapped, his card in full across the page
-  const LA_BUYR=[['ALL','ALL'],['GK','GK'],['DEF','DEF'],['MID','MID'],['ATT','ATT']];
+  // (v403) THE LIST'S FILTERS, drop-downs hanging from their buttons: POSITION (each with how many), then that position's
+  // playstyles; the divisions one at a time, a button either side of the name. (v353-v402: ALL GK DEF MID ATT in chips, every
+  // style there is in one menu, the division another)
+  const LA_PO=[['GK','Goalkeeper','gk'],['CB','Centre-back','def'],['FB','Full-back','def'],['DM','Defensive mid','mid'],['CM','Central mid','mid'],['AM','Attacking mid','mid'],['WM','Wide mid','mid'],['WNG','Winger','att'],['STK','Striker','att']];
+  const mkTab=(d,pid)=>{ const f=mgFind(d,pid); return f&&f.free?'Free agents':'Buy'; };   // (the page a man to sign is on)
+  const laDd=(k,t,set)=>'<button class="laChip laDdB'+(set?' on':'')+(MGUI.drop===k?' open':'')+'" data-mg="mdrop" data-k="'+k+'"><span>'+t+'</span><i>▾</i></button>';
+  const laDdP=(k,opts,cur)=>'<button class="laDdX" data-mg="mdrop" data-k="'+k+'" aria-label="close"></button><div class="laDdP fitKeep" data-k="'+k+'">'+opts.map(o=>'<button class="laDdO'+(o[0]===cur?' on':'')+'" data-mg="filt" data-k="'+k+'" data-v="'+o[0]+'"'+(o[2]===0?' disabled':'')+'>'+(o[3]||'')+'<b>'+o[1]+'</b><em>'+(o[2]==null?'':o[2])+'</em></button>').join('')+'</div>';
+  const laStep=(k,opts,cur)=>{ const i=Math.max(0,opts.findIndex(o=>o[0]===cur)), b=(j,ic,l)=>'<button class="laChip laStB" data-mg="filt" data-k="'+k+'" data-v="'+(opts[j]||[''])[0]+'"'+(opts[j]?'':' disabled')+' aria-label="'+l+'">'+ic+'</button>';
+    return '<span class="laStep">'+b(i-1,'◀','the division below')+'<b>'+(opts[i][3]||opts[i][1])+'</b>'+b(i+1,'▶','the division above')+'</span>'; };
   const laDivShort=t=>t==='cl'?'CHAMPIONS CUP':MG_LEAGUE[t].toUpperCase();   // (v399: by name; 'DIV 1' was Division 2)
   const laBidLive=(d,b)=>{ const f=mgFind(d,b.pid); return f&&f.club&&!f.mine?f:null; };
   const LA_ORD={GK:0,CB:1,FB:2,DM:3,CM:4,WM:5,AM:6,WNG:7,STK:8}, laOrd=p=>LA_ORD[p.subRole||p.role]??9;
@@ -29979,6 +30011,9 @@
     return d.roster.includes(p)?(d.cap===p.id?'C':d.vice===p.id?'VC':''):''; }
   // YOUR CAPTAIN SOLD: the room feels it -- the later in the season the more, the longer he's worn it and been here, the
   // louder his voice (a Natural Leader more); less if the room didn't rate him, half for the vice; never nothing
+  // (v403) a word before he's listed, sold or asked a price for: what losing the armband does, not how much. -> true, asked
+  function capWarn(d,p,a,ds,yes){ const t=d.cap===p.id?'captain':d.vice===p.id?'vice-captain':''; if(!t) return false;
+    showConfirm('He’s your '+t+'. If he goes, the team’s mood takes a hit.',()=>mgAct(a,Object.assign({},ds,{sure:1})),{yes}); return true; }
   function capGoCost(d,p){ const t=d.cap===p.id?'C':d.vice===p.id?'VC':''; if(!t) return 0; const S=d.season||1;
     const b=0.3+0.15*Math.min(4,p.capS!=null?Math.max(0,S-p.capS):0)+0.1*Math.min(5,p.since!=null?Math.max(0,S-p.since):0)+0.1*hvLvl(hvOf(p).ch)+(hasTrait(p,d,'leader')?0.2:0);
     const wk=d.phase==='summer'?0:d.phase==='league'||d.phase==='winter'?(d.md||0)/MG_MD:1, liked=capLiked(d,p)?1:talkToxic(d,p)?0.4:0.7;
@@ -29998,14 +30033,14 @@
   // at 82,75, 47 to its edge; each of its six's names is a place to hold
   const LA_NINE=['te','pro','lr','am','lo','ch','rs','du','ad'], CAP_GUESS={ch:'a leader?',te:'calm?'};
   // what your scouts can tell of his character: the two that stand out most after a second report, four after a third (as hvSay)
-  function laNineKnown(d,p,mine){ if(mine) return new Set(LA_NINE); const k=knOf(d,p); if(k<2) return new Set(); const h=hvOf(p);
-    return new Set(Object.keys(HV_SAY).map(x=>[x,Math.abs(h[x]-5.5)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,k>=3?4:2).map(x=>x[0])); }
+  function laNineKnown(d,p,mine){ if(mine) return new Set(LA_NINE); const k=knOf(d,p), bad=faBad(p); if(k<2) return new Set(bad); const h=hvOf(p);   // (v403: bad, what everyone knows of a free agent)
+    return new Set(bad.concat(Object.keys(HV_SAY).map(x=>[x,Math.abs(h[x]-5.5)]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,k>=3?4:2).map(x=>x[0]))); }
   const laWord=(p,x)=>{ const l=hvLvl(hvOf(p)[x]); return [HV_WORDS[x][1][l],HV_PLAIN[x]?'var(--ink)':HV_COL[l]]; };
   function laMindNote(d,p,mine,k){ if(mine) return traitsOf(p,d).slice(0,p.kt||0).length?'':'No traits have come out yet.';
     if(k>=3) return 'All your scouts can tell.'; if(!lvOf(d,'scouting')) return 'A scouts’ house would tell you more.'; const L=scTop(d); if(!L) return 'A scout would tell you more.';
     if(L<=k) return 'A better scout would tell more.'; return k>=2?'Scout him again for the rest.':'Scout him to learn his character.'; }
   const laSixV=(st,ks)=>ks.reduce((a,x)=>a+(+st[x]||0),0)/ks.length, laPct=v=>((clamp(v,1,10)-1)/9*100).toFixed(0);
-  function laFace(d,p,mine,cap){ const k=mine?9:knOf(d,p), kn=k>=1, G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, fc=clamp(MGUI.face|0,0,2), B=mine?bstOf(d,p):null, BV=G.map(g=>bstV(B,g[2]));   // (v364: what's on top of each skill)
+  function laFace(d,p,mine,cap,sell){ const k=mine?9:knOf(d,p), kn=k>=1, G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, fc=clamp(MGUI.face|0,0,2), B=mine&&!sell?bstOf(d,p):null, BV=G.map(g=>bstV(B,g[2]));   // (v364: what's on top of each skill)
     const V=G.map(g=>st?laSixV(st,g[2]):0), col=v=>kn?sixCol(v):'var(--dim)';
     const PT=(i,v)=>{ const a=Math.PI*2*i/6; return [82+47*v/10*Math.sin(a),75-47*v/10*Math.cos(a)]; }, poly=A=>A.map((v,i)=>PT(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
     const LAB=[[82,'middle',10,22],[128,'start',47,59],[128,'start',95,107],[82,'middle',145,135],[36,'end',95,107],[36,'end',47,59]];
@@ -30032,7 +30067,7 @@
     S.left=Math.round(Math.max(8,x)-z.left)+'px'; S.top=Math.round(Math.max(6,y)-z.top)+'px'; }
   // a skill held: its parts
   function laHoldHtml(d,pid,i){ const f=mgFind(d,pid); if(!f) return ''; const p=f.p, kn=!!f.mine||!!f.youth||knOf(d,p)>=1, g=(p.role==='GK'?SIX_GK:SIX)[i]; if(!g) return '';
-    const st=kn?mgStats(p):null, v=st?laSixV(st,g[2]):0, col=x=>kn?sixCol(x):'var(--dim)', B=f.mine?bstOf(d,p):null, bv=bstV(B,g[2]), why=bv?bstWhy(B,g[2]):[], c=ks=>bstEm(bstV(B,ks),1);   // (v364: what's on top of each, and under them what makes it)
+    const st=kn?mgStats(p):null, v=st?laSixV(st,g[2]):0, col=x=>kn?sixCol(x):'var(--dim)', B=f.mine&&curBldg!=='market'?bstOf(d,p):null, bv=bstV(B,g[2]), why=bv?bstWhy(B,g[2]):[], c=ks=>bstEm(bstV(B,ks),1);   // (v364: what's on top of each, and under them what makes it)
     return '<div class="laHoldHd"><b>'+g[1].toUpperCase()+'</b><b style="color:'+col(v)+'">'+(kn?v.toFixed(1):'?')+c(g[2])+'</b></div>'
       +g[2].map(x=>{ const a=st?+st[x]||0:0; return '<div class="laHoldR"><span>'+(STAT_LABEL[x]||x)+'</span><b style="color:'+col(a)+'">'+(kn?a.toFixed(1):'?')+c([x])+'</b><s><u style="width:'+(kn?laPct(a):0)+'%;background:'+col(a)+'"></u></s></div>'; }).join('')
       +(why.length?'<div class="laHoldB">'+why.map(([l,x,sub])=>{ const k=x>0?'up':'dn'; return sub?'<div class="hTw"><i class="'+k+'">'+(x>0?'▲':'▼')+'</i><span>'+l+'</span></div>':'<div class="hTr"><span>'+l+'</span><i class="'+k+'">'+bstN(x,2)+'</i></div>'; }).join('')+'</div>':'')
@@ -30043,49 +30078,51 @@
   const laNote=t=>'<div class="laWarnN">'+t+'</div>';
   const laPotBox=po=>laVBox(po[3],po[4]||po[0],po[1]);
   // the card's head: his position, his name (his armband, a tap: his card in full), his style, age and club; his rating or its range
-  const laHead=(d,p,mine,cap,where)=>{ const k=mine?9:knOf(d,p), kn=k>=1, sty=laStyN(p);
+  // (v403: sell, on the SELL page -- his stats and his rating as they are, no + or - from the week)
+  const laHead=(d,p,mine,cap,where,sell)=>{ const k=mine?9:knOf(d,p), kn=k>=1, sty=laStyN(p);
     return {go:'data-mside="rate"',pos:laPos(p),name:mgEsc(p.name)+capBand(cap)+'<i class="hic" data-ic="next"></i>',sub:(sty?'<em class="laStyT">'+mgEsc(sty)+'</em> · ':'')+where,stars:laStarRow(d,p,mine),
-      big:kn?ovrShownOf(p)+(mine?trendHtml(p)+bstRate(bstOf(d,p),p):''):mgOvrTxt(d,p),bigC:kn?'':'var(--acc)',bigP:mine?'':laPips(k),bigL:kn?'RATING':'RATING RANGE'}; };
+      big:kn?ovrShownOf(p)+(mine&&!sell?trendHtml(p)+bstRate(bstOf(d,p),p):''):mgOvrTxt(d,p),bigC:kn?'':'var(--acc)',bigP:mine?'':laPips(k),bigL:kn?'RATING':'RATING RANGE'}; };
 
-  // BUY: everyone in a division (or the free agents), the best first
-  function laBuy(d){ const fs=MGUI.sel!=null?mgFind(d,MGUI.sel):null;   // (a man picked from the papers or a bid: his list, whatever was showing)
-    if(fs&&fs.free&&!MGUI.laFree) MGUI.laFree=1; else if(fs&&fs.club&&!fs.mine&&MGUI.laFree) MGUI.laFree=0;
-    if(fs&&(fs.free||fs.club&&!fs.mine)&&MGUI.laRole&&MGUI.laRole!=='ALL'&&fs.p.role!==MGUI.laRole) MGUI.laRole='ALL';
-    const free=!!MGUI.laFree, role=MGUI.laRole||'ALL', t=mkDivOf(d), divs=mkDivOpts(d), bud=Math.round(d.budget||0);
-    const chips=LA_BUYR.map(([k,l])=>laCh('laRole',k,l,role===k)).join('')+laCh('laFree',free?0:1,'FREE<span class="laLong"> AGENTS</span>',free);
-    let L=[];
-    if(free) L=d.world.free.filter(p=>role==='ALL'||p.role===role).map(p=>[p,null,mgFreeAskSeen(d,p).wage]);
-    else for(const id of mkDivIds(d,t)){ if(id===d.clubId) continue; const c=d.world.clubs[id]; if(!c) continue; for(const p of c.players) if(role==='ALL'||p.role===role) L.push([p,c,mgAsk(d,p,c)]); }
-    if(fs&&fs.p.style&&MGUI.laSty&&MGUI.laSty!=='ALL'&&fs.p.style!==MGUI.laSty&&L.some(x=>x[0]===fs.p)) MGUI.laSty='ALL';
-    // ALL STYLES: the styles in the list, each with how many
-    const sty={}; for(const [p] of L) if(p.style&&STYLES[p.style]) sty[p.style]=(sty[p.style]||0)+1;
-    const st=MGUI.laSty&&sty[MGUI.laSty]?MGUI.laSty:'ALL'; if(st!=='ALL') L=L.filter(x=>x[0].style===st);
-    const styOpts=[['ALL','ALL STYLES']].concat(Object.keys(sty).sort((a,b)=>STYLES[a].name.localeCompare(STYLES[b].name)).map(k=>[k,STYLES[k].name.toUpperCase()+' · '+sty[k]]));
-    const right=(free?'':laDrop('tier',laDivShort(t)))+laDrop('laSty',st==='ALL'?'ALL STYLES':STYLES[st].name.toUpperCase());
-    const D={tier:free?null:[divs,t],laSty:[styOpts,st]}[MGUI.drop];
-    const so=laSoOf('Buy',{k:'r',dir:-1});
+  // BUY: everyone in a division, the best first; FREE AGENTS (v403: a page of their own), the men without a club
+  function laBuy(d,free){ const fs=MGUI.sel!=null?mgFind(d,MGUI.sel):null, here=fs&&(free?fs.free:fs.club&&!fs.mine);   // (a man picked from the papers or a bid: his list, whatever was showing)
+    if(here&&MGUI.laPo&&MGUI.laPo!=='ALL'&&natPos(fs.p)!==MGUI.laPo) MGUI.laPo=MGUI.laSty='ALL';
+    const t=mkDivOf(d), divs=mkDivOpts(d), bud=Math.round(d.budget||0), all=[];
+    if(free) for(const p of d.world.free) all.push([p,null,mgFreeAskSeen(d,p).wage]);
+    else for(const id of mkDivIds(d,t)){ if(id===d.clubId) continue; const c=d.world.clubs[id]; if(!c) continue; for(const p of c.players) all.push([p,c,mgAsk(d,p,c)]); }
+    const po=LA_PO.some(x=>x[0]===MGUI.laPo)?MGUI.laPo:'ALL', pn={}; for(const x of all){ const k=natPos(x[0]); pn[k]=(pn[k]||0)+1; }
+    let L=po==='ALL'?all:all.filter(x=>natPos(x[0])===po);
+    // his position picked, its playstyles, each with how many
+    const SK=po==='ALL'?[]:Object.keys(STYLES).filter(k=>STYLES[k].sub===po), sn={}, np=L.length; for(const [p] of L) sn[p.style]=(sn[p.style]||0)+1;
+    if(here&&MGUI.laSty&&MGUI.laSty!=='ALL'&&fs.p.style!==MGUI.laSty) MGUI.laSty='ALL';
+    const st=SK.includes(MGUI.laSty)?MGUI.laSty:'ALL'; if(st!=='ALL') L=L.filter(x=>x[0].style===st);
+    const chips=laDd('laPo',po==='ALL'?'POSITION':po,po!=='ALL')+(po==='ALL'?'':laDd('laSty',st==='ALL'?'ALL STYLES':STYLES[st].name.toUpperCase(),st!=='ALL'));
+    const dd=MGUI.drop==='laPo'?laDdP('laPo',[['ALL','All positions',all.length,'<span></span>']].concat(LA_PO.map(([k,n,c])=>[k,n,pn[k]||0,'<span class="laPos '+c+'">'+k+'</span>'])),po)
+      :MGUI.drop==='laSty'&&po!=='ALL'?laDdP('laSty',[['ALL','All styles',np]].concat(SK.map(k=>[k,STYLES[k].name,sn[k]||0])),st):'';
+    const right=free?'':laStep('tier',divs,t);
+    const so=laSoOf(free?'Free':'Buy',{k:'r',dir:-1});
     const COLS=[{k:'pos',l:'POS',get:x=>laOrd(x[0])},{k:'name',l:'PLAYER',get:x=>x[0].name},laStarCol(x=>laStarN(d,x[0])),{k:'sty',l:'STYLE',cls:'laStyC',get:x=>laStyN(x[0])},
       {k:'r',l:'RATING',al:'c',num:1,get:x=>mgSortOvr(d,x[0])},{k:'pot',l:'POTENTIAL',al:'c',num:1,get:x=>laPot(d,x[0],x[1]?{club:x[1]}:{free:true})[2]},{k:'pr',l:free?'WAGE':'PRICE',al:'r',num:1,get:x=>x[2]}];
-    laSortBy(L,COLS,so,(a,b)=>mgSortOvr(d,b[0])-mgSortOvr(d,a[0])||b[0].id-a[0].id); if(!D) laAuto(L.map(x=>x[0].id));
+    laSortBy(L,COLS,so,(a,b)=>mgSortOvr(d,b[0])-mgSortOvr(d,a[0])||b[0].id-a[0].id); if(!dd) laAuto(L.map(x=>x[0].id));
+    const B2=p=>{ const B=faBad(p); return B.length?' · <em class="bad">'+B.map(faWord).join(', ')+'</em>':''; };   // (v403: what's wrong with him, for the free agents)
     const rows=L.map(([p,c,pr])=>{ const B=c?mgBidOf(d,p.id):null, po=laPot(d,p,c?{club:c}:{free:true});
       const bt=B?(B.st==='yes'?'<em class="good">AGREED</em> · ':B.st==='wait'?'<em>BID IN</em> · ':'<em class="warn">THEY WANT MORE</em> · '):c&&ntLeft(d,c.id,p.id)?'<em class="bad">NO TALKS</em> · ':'';   // (v361: NO TALKS; the word first, where a narrow screen can't cut it)
-      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+capBand(capTag(d,p,c)),bt+p.age+' · '+(c?mgEsc(c.name):'free agent'))+laStar(d,p)+laSty(p)
+      return laRow(laSel(d,p.id),'data-mg="sel" data-pid="'+p.id+'"',laPos(p)+laNm(mgEsc(p.name)+capBand(capTag(d,p,c)),bt+p.age+(c?' · '+mgEsc(c.name):B2(p)))+laStar(d,p)+laSty(p)
         +laRt(d,p,false)+'<span class="laPot" style="color:'+po[1]+'">'+po[0]+'</span>'
-        +'<span class="laAmt'+(c&&pr>bud?' bad':'')+(c?'':' wk')+'">'+kPrice(pr)+(c?'':'/wk')+'</span>'); }).join('');
-    const n=L.length, foot=laFoot(free?n+' FREE AGENT'+(n===1?'':'S'):st!=='ALL'||role!=='ALL'?n+' PLAYER'+(n===1?'':'S'):'<span>ORANGE: A RANGE TILL HE’S SCOUTED</span> · <span>BARS: SCOUT REPORTS</span> · <span>'+n+' PLAYERS</span>');   // (three labels, a line or two)
+        +'<span class="laAmt'+(c&&pr>bud?' bad':'')+(c?'':' wk')+'">'+kPrice(pr)+'</span>'); }).join('');
+    const n=L.length, foot=laFoot(free?n+' FREE AGENT'+(n===1?'':'S'):po!=='ALL'?n+' PLAYER'+(n===1?'':'S'):'<span>ORANGE: A RANGE TILL HE’S SCOUTED</span> · <span>BARS: SCOUT REPORTS</span> · <span>'+n+' PLAYERS</span>');   // (three labels, a line or two)
     const f=MGUI.sel?mgFind(d,MGUI.sel):null, ok=f&&(free?f.free:(f.club&&!f.mine));
-    if(ok&&!D&&mgSide!=='sum'&&mgSide!=='deal') return laFull(d,f,laBuyParts(d,f));
+    if(ok&&!dd&&mgSide!=='sum'&&mgSide!=='deal') return laFull(d,f,laBuyParts(d,f));
     const card=ok?(mgSide==='sum'?laBuyCard(d,f):mgCard(d,MGUI.sel,free?'free':'buy')):laEmpty('TAP A PLAYER');
-    return laPanes(laList({chips,right,key:'market/Buy',grid:'gBuy',heads:laHeads('Buy',COLS,so),rows,foot,
-      menu:D?laMenu(MGUI.drop,D[0],D[1]):null,empty:free?'NO FREE AGENTS':'NOBODY FITS'}),card); }
+    return laPanes(laList({chips,right,dd,key:'market/'+(free?'Free':'Buy'),grid:'gBuy',heads:laHeads(free?'Free':'Buy',COLS,so),rows,foot,empty:free&&!all.length?'NO FREE AGENTS':'NOBODY FITS'}),card); }
   // a man to buy (or sign): his boxes in short and in full, his buttons
   function laBuyParts(d,f){ const p=f.p, c=f.club, k=knOf(d,p), kn=k>=1, cap=capTag(d,p,c), bud=Math.round(d.budget||0), Ls=scTop(d);
     const po=laPot(d,p,c?{club:c}:{free:true}), w=mgValue(d,p);
     const worth=kn?laVBox('WORTH',money(w)):laVBox('WORTH','?','var(--dim)');
     const there=scChkBy(d,p.id), scout=there?laBtn('SCOUTING · '+scAway(d,there.job.to-absDay(d)).toUpperCase(),'','',there.name+' is looking into him.'):Ls>k&&k<3?laBtn('SCOUT','data-mg="scout" data-pid="'+p.id+'"','',scHome(d).length?null:'Your scouts are busy.'):'';
-    if(f.free){ const a=mgFreeAskSeen(d,p), fee=laVBox('TO SIGN',a.fee?(kn?'':'~')+money(a.fee):'Nothing',a.fee>bud?'var(--bad)':'');
-      return {boxes:[fee,laVBox(kn?'WAGE':'WAGE (GUESS)',(kn?'':'~')+money(a.wage)+'/wk'),laPotBox(po)],note:laNote('SIGNED ON A FREE, HE CAN’T BE SOLD'),
-        full:[fee,laVBox('WAGE',(kn?'':'~')+money(a.wage)+'/wk','','TWICE A NORMAL WAGE'),worth,laVBox('ONCE SIGNED','CAN’T BE SOLD','var(--warn)')],acts:laBtn('SIGN HIM','data-mside="deal"','pri')+scout}; }
+    if(f.free){ const a=mgFreeAskSeen(d,p), times=(Math.round(faMul(kn?p:{ovr:mgSeenOvr(d,p),age:p.age})*2)/2)+'× A NORMAL WAGE', B=faBad(p);   // (v403: how far over; and the worst of him)
+      const bad=B.length?'<div class="faBad">'+B.map(k=>'<b>'+faWord(k).toUpperCase()+'</b>').join(' · ')+'</div>':'', fee=laVBox('TO SIGN',a.fee?(kn?'':'~')+money(a.fee):'Nothing',a.fee>bud?'var(--bad)':'');
+      return {boxes:[fee,laVBox(kn?'WAGE':'WAGE (GUESS)',(kn?'':'~')+money(a.wage)+'/wk','',times)],note:bad+laNote('CAN’T BE SOLD'),
+        full:[fee,laVBox('WAGE',(kn?'':'~')+money(a.wage)+'/wk','',times),worth,laVBox('ONCE SIGNED','CAN’T BE SOLD','var(--warn)')],acts:laBtn('SIGN HIM','data-mside="deal"','pri')+scout}; }
     const ask=mgAsk(d,p,c), B=mgBidOf(d,p.id), more=B&&B.st==='more', fig=more?B.ask:ask;
     const askB=laVBox(more?'THEY WANT':'ASKING',money(fig),fig>bud?'var(--bad)':more?'var(--warn)':'',capSub(cap)), wage=(kn?'':'~')+money(mgDemandSeen(d,p,true))+'/wk';
     let acts; const walk=laBtn('WALK AWAY','data-mg="walk" data-pid="'+p.id+'"');
@@ -30097,7 +30134,7 @@
     else acts=laBtn('MAKE A BID','data-mside="deal"','pri')+scout;
     return {boxes:[askB,laVBox(kn?'WAGE':'WAGE (GUESS)',wage),laPotBox(po)],full:[askB,kn?laVBox('WORTH',money(w),ask>w*1.3?'var(--bad)':ask<w*0.9?'var(--good)':''):worth,laVBox(kn?'WAGE HE WANTS':'WAGE (GUESS)',wage),laVBox('CONTRACT','to season '+(p.until||d.season))],acts}; }
   function laBuyCard(d,f){ const p=f.p, c=f.club, cap=capTag(d,p,c), P=laBuyParts(d,f);
-    return laCard(Object.assign(laHead(d,p,false,cap,p.age+' · '+(c?mgEsc(c.name):'free agent')),{body:laFB(laFace(d,p,false,cap),P.boxes,P.note),acts:P.acts})); }
+    return laCard(Object.assign(laHead(d,p,false,cap,p.age+(c?' · '+mgEsc(c.name):'')),{body:laFB(laFace(d,p,false,cap),P.boxes,P.note),acts:P.acts})); }
 
   // BIDS: yours still open (their answers), and this season's that are done
   const BID_TAG={signed:'good',no:'bad'};
@@ -30156,63 +30193,62 @@
     const away=mgAiClubs(d).flatMap(c=>c.players.filter(p=>p.loan&&p.loan.from===d.clubId).map(p=>surname(p.name)+' at '+mgEsc(c.code||c.name)));
     const foot=laFoot(L.length+' OF YOUR '+all.length)+(away.length?'<div class="laNote">On loan: '+away.join(', ')+'</div>':'');
     const sel=MGUI.sel&&d.roster.find(p=>p.id===MGUI.sel&&!p.loan);
-    if(sel&&mgSide!=='sum'&&mgSide!=='deal') return laFull(d,{p:sel,mine:true},laSaleParts(d,sel,O));
+    if(sel&&mgSide!=='sum'&&mgSide!=='deal') return laFull(d,{p:sel,mine:true},laSaleParts(d,sel,O),true);
     const card=sel?(mgSide==='sum'?laSellCard(d,sel,O):mgCard(d,MGUI.sel,'sale')):laEmpty('TAP A PLAYER');
     return laPanes(laList({chips,key:'market/Sell/'+v,grid:'gSell',heads:laHeads('Sell',COLS,so),rows,foot,empty:v==='off'?'NO OFFERS':v==='sale'?'NOBODY FOR SALE':'NOBODY'}),card); }
   // one of yours to sell: an offer (ACCEPT it or not), your price (a new one, or off the list), listed with no price
   // (clubs name it), or not for sale (LIST HIM, or SET PRICE)
   function laSaleParts(d,p,O0){ const O=(O0||laOffers(d)).filter(o=>o.pid===p.id).sort((a,b)=>b.fee-a.fee), w=mgValue(d,p), L=d.listed[p.id], np=lnpOf(d,p), cap=capTag(d,p,null);
     const worth=laVBox('WORTH',money(w)), pot=laPotBox(laPot(d,p,{mine:true})), wage=laVBox('WAGE',money(p.wage)+'/wk'), deal=laVBox('CONTRACT','to season '+(p.until||d.season),(p.until||0)<=d.season?'var(--warn)':'');
-    const go=cap&&(O.length||L)?laNote('IF HE GOES: TEAM MOOD −'+capGoCost(d,p).toFixed(1)):'';
     const off=laBtn('TAKE OFF','data-mg="unlist" data-pid="'+p.id+'"'), price=t=>laBtn(t,'data-mg="lapr" data-pid="'+p.id+'"');
     if(mgNoSale(p)) return {boxes:[wage,worth,pot],note:laNote(noSaleTag(p)),full:[laVBox('FOR SALE','never','var(--dim)',noSaleTag(p)),worth,wage,deal],acts:laBtn('CAN’T BE SOLD','','',mgNoSale(p))};
     if(O.length){ const i=((MGUI.offI||0)%O.length+O.length)%O.length, o=O[i], c=d.world.clubs[o.club];
       const first=laVBox(mgEsc(c.name.split(' ')[0].toUpperCase())+' OFFER',money(o.fee),'var(--warn)',o.firm?'THEIR LAST WORD':o.up?'RAISED':O.length>1?'OFFER '+(i+1)+' OF '+O.length:'',c.name+' · '+MG_LEAGUE[c.tier]);
       const nx=O.length>1?'<button class="laNext" data-mg="la" data-k="offI" data-v="'+(i+1)+'">NEXT OFFER ▸</button>':'';
       const ctr=o.firm?'':laBtn('COUNTER','data-mg="ctr" data-oid="'+o.id+'" data-pid="'+p.id+'"'), no=laBtn('DECLINE','data-mg="reject" data-oid="'+o.id+'"');   // (v361: YOUR FIGURE BACK)
-      return {boxes:[first,L?laVBox(np?'LISTED':'YOUR PRICE',np?'no price':money(L)):worth,pot],note:go+nx,full:[first,worth,wage,deal],
+      return {boxes:[first,L?laVBox(np?'LISTED':'YOUR PRICE',np?'no price':money(L)):worth,pot],note:nx,full:[first,worth,wage,deal],
         acts:laBtn('ACCEPT '+kPrice(o.fee),'data-mg="accept" data-oid="'+o.id+'"','pri')+ctr+no,
         facts:laBtn('ACCEPT '+kPrice(o.fee),'data-mg="accept" data-oid="'+o.id+'"','pri')+ctr+no}; }
-    if(L&&!np){ const b=laVBox('YOUR PRICE',money(L),'var(--warn)'); return {boxes:[b,worth,pot],note:go,full:[b,worth,wage,deal],acts:price('NEW PRICE')+off}; }
-    if(L){ const b=laVBox('LISTED','no price','','CLUBS NAME IT'); return {boxes:[b,worth,pot],note:go,full:[b,worth,wage,deal],acts:price('SET PRICE')+off}; }
+    if(L&&!np){ const b=laVBox('YOUR PRICE',money(L),'var(--warn)'); return {boxes:[b,worth,pot],full:[b,worth,wage,deal],acts:price('NEW PRICE')+off}; }
+    if(L){ const b=laVBox('LISTED','no price','','CLUBS NAME IT'); return {boxes:[b,worth,pot],full:[b,worth,wage,deal],acts:price('SET PRICE')+off}; }
     const b=laVBox('FOR SALE','not listed','var(--dim)');
     return {boxes:[b,worth,pot],full:[b,worth,wage,deal],acts:laBtn('LIST HIM','data-mg="list" data-np="1" data-pid="'+p.id+'"','pri')+price('SET PRICE')}; }
-  // SET HIS PRICE, over the card's body: a tenth of his worth a step, a third of it at least; his worth and three marks above it
+  // SET HIS PRICE, over the card's body (v403: his worth in a box of its own, the price under it): a tenth of his worth a
+  // step, a third of it at least; his worth and three marks above it
   const LA_QUICK=[[1,'HIS WORTH'],[1.25,'+25%'],[1.5,'+50%'],[2,'TWICE']];
-  function laPricing(d,p){ const w=mgValue(d,p), cap=capTag(d,p,null), L=d.listed[p.id], pr=MGUI.list&&MGUI.list.pid===p.id?MGUI.list.price:L&&!lnpOf(d,p)?L:w;
+  const laPrBox=(l,v)=>'<div class="laBox laPrW"><i>'+l+'</i><b>'+v+'</b></div>';
+  function laPricing(d,p){ const w=mgValue(d,p), L=d.listed[p.id], pr=MGUI.list&&MGUI.list.pid===p.id?MGUI.list.price:L&&!lnpOf(d,p)?L:w;
     const qk=LA_QUICK.find(([k])=>mgRound(w*k)===pr), pct=Math.round(((qk?qk[0]:pr/w)-1)*100);
     const col=pct>30?'var(--acc)':pct>0?'var(--warn)':'var(--good)';
-    const say=pct>30?'Clubs see your price. This high, few will bid it.':pct>0?'Clubs see your price. A little over, some still bid it.':'Clubs see your price. At his worth or under, they come quickly.';
-    const body='<div class="laPrice"><div class="laPrHd"><b>SET HIS PRICE</b><i>WORTH '+money(w)+'</i></div>'
-      +'<div class="laPrRow"><button class="tplBtn laBtn laPm" data-mg="liststep" data-dir="-1" data-pid="'+p.id+'" aria-label="lower">−</button><span class="laPrV"><b>'+money(pr)+'</b><i style="color:'+col+'">'+(pct===0?'HIS WORTH':pct>0?'+'+pct+'% OVER HIS WORTH':'−'+(-pct)+'% UNDER HIS WORTH')+'</i></span>'
+    const body=laPrBox('WORTH',money(w))+'<div class="laPrice"><div class="laPrHd"><b>YOUR PRICE</b></div>'
+      +'<div class="laPrRow"><button class="tplBtn laBtn laPm" data-mg="liststep" data-dir="-1" data-pid="'+p.id+'" aria-label="lower">−</button><span class="laPrV"><b>'+money(pr)+'</b><i style="color:'+col+'">'+(pct===0?'HIS WORTH':pct>0?'+'+pct+'%':'−'+(-pct)+'%')+'</i></span>'
       +'<button class="tplBtn laBtn laPm" data-mg="liststep" data-dir="1" data-pid="'+p.id+'" aria-label="higher">+</button></div>'
-      +'<div class="laPrQ">'+LA_QUICK.map(([k,l])=>'<button class="laChip'+(qk&&qk[0]===k?' on':'')+'" data-mg="listset" data-pid="'+p.id+'" data-k="'+k+'">'+l+'</button>').join('')+'</div>'
-      +'<p class="laPrSay">'+say+'</p>'+(cap?laNote('IF HE GOES: TEAM MOOD −'+capGoCost(d,p).toFixed(1)):'')+'</div>';
+      +'<div class="laPrQ">'+LA_QUICK.map(([k,l])=>'<button class="laChip'+(qk&&qk[0]===k?' on':'')+'" data-mg="listset" data-pid="'+p.id+'" data-k="'+k+'">'+l+'</button>').join('')+'</div></div>';
     return {body,acts:laBtn('CANCEL','data-mg="laprx"')+laBtn('LIST AT '+kPrice(pr),'data-mg="list" data-pid="'+p.id+'"','pri')}; }
-  // (v361) YOUR FIGURE BACK, over the card's body: their bid, your figure (a step of 2.5% of it), four quick figures; ASK
+  // (v361) YOUR FIGURE BACK, over the card's body: their bid (v403: in a box of its own), yours under it (a step of 2.5% of
+  // it), four quick figures; ASK
   function laCounter(d,p,o){ const c=d.world.clubs[o.club], w=mgValue(d,p), L=d.listed[p.id], np=lnpOf(d,p), fee=ofFee(d,o), pct=Math.round((fee/o.fee-1)*100);
     const Q=[[mgRoundF(o.fee*1.1),'+10%'],[mgRoundF(o.fee*1.25),'+25%'],[mgRoundF(o.fee*1.5),'+50%'],L&&!np&&L>o.fee?[mgRoundF(L),'YOUR PRICE']:w>o.fee?[mgRoundF(w),'HIS WORTH']:[mgRoundF(o.fee*1.75),'+75%']];
-    const body='<div class="laPrice"><div class="laPrHd"><b>YOUR FIGURE</b><i>'+mgEsc(c.name.split(' ')[0].toUpperCase())+' BID '+money(o.fee)+'</i></div>'
-      +'<div class="laPrRow"><button class="tplBtn laBtn laPm" data-mg="ctrstep" data-dir="-1" data-oid="'+o.id+'" aria-label="lower">−</button><span class="laPrV"><b>'+money(fee)+'</b><i style="color:'+(pct>40?'var(--bad)':pct>20?'var(--warn)':'var(--good)')+'">+'+pct+'% ON THEIR BID</i></span>'
+    const body=laPrBox(mgEsc(c.name.toUpperCase())+' BID',money(o.fee))+'<div class="laPrice"><div class="laPrHd"><b>YOU ASK</b></div>'
+      +'<div class="laPrRow"><button class="tplBtn laBtn laPm" data-mg="ctrstep" data-dir="-1" data-oid="'+o.id+'" aria-label="lower">−</button><span class="laPrV"><b>'+money(fee)+'</b><i style="color:'+(pct>40?'var(--bad)':pct>20?'var(--warn)':'var(--good)')+'">+'+pct+'%</i></span>'
       +'<button class="tplBtn laBtn laPm" data-mg="ctrstep" data-dir="1" data-oid="'+o.id+'" aria-label="higher">+</button></div>'
-      +'<div class="laPrQ">'+Q.map(([v,l])=>'<button class="laChip'+(v===fee?' on':'')+'" data-mg="ctrset" data-oid="'+o.id+'" data-v="'+v+'">'+l+'</button>').join('')+'</div>'
-      +'<p class="laPrSay">If they’ll pay it, he’s sold. If not, they come up part of the way. Ask too much and they pull out.</p></div>';
+      +'<div class="laPrQ">'+Q.map(([v,l])=>'<button class="laChip'+(v===fee?' on':'')+'" data-mg="ctrset" data-oid="'+o.id+'" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>';
     return {body,acts:laBtn('CANCEL','data-mg="ctrx"')+laBtn('ASK '+kPrice(fee),'data-mg="ctrgo" data-oid="'+o.id+'"','pri')}; }
-  function laSellCard(d,p,O0){ const left=mgLeft(d,p), ends=(p.until||0)<=d.season, cap=capTag(d,p,null), H=laHead(d,p,true,cap,p.age+' · '+(ends?'deal ends':left+(left>1?' yrs':' yr')+' left'));
+  function laSellCard(d,p,O0){ const left=mgLeft(d,p), ends=(p.until||0)<=d.season, cap=capTag(d,p,null), H=laHead(d,p,true,cap,p.age+' · '+(ends?'deal ends':left+(left>1?' yrs':' yr')+' left'),true);
     const O=(O0||laOffers(d)).filter(o=>o.pid===p.id);
     const oc=MGUI.ctr&&O.find(o=>o.id===MGUI.ctr.oid&&!o.firm); if(oc){ const Q=laCounter(d,p,oc); return laCard(Object.assign(H,{body:Q.body,acts:Q.acts})); }
     if(MGUI.pricing===p.id&&!mgNoSale(p)&&!O.length){ const Q=laPricing(d,p); return laCard(Object.assign(H,{body:Q.body,acts:Q.acts})); }
-    const P=laSaleParts(d,p,O0); return laCard(Object.assign(H,{body:laFB(laFace(d,p,true,cap),P.boxes,P.note),acts:P.acts})); }
+    const P=laSaleParts(d,p,O0); return laCard(Object.assign(H,{body:laFB(laFace(d,p,true,cap,true),P.boxes,P.note),acts:P.acts})); }
 
   // HIS CARD IN FULL, his name tapped on BUY, BIDS or SELL: all a buyer wants across the page -- his picture, the spots he
   // plays and his perks, his personality as far as it's known; his six in their parts; what he costs, his last seasons and
   // the buttons. Nothing of this week (his fitness, mood and form are his club's business). BACK: him in short
   const LA_SHORT={interceptions:'Intercept',gkDistribution:'Distrib.',gkHandling:'Handling',gkReflex:'Reflexes',gkDiveRange:'Diving',gkReach:'Reach'};   // (v364: a small phone's words, where the +x needs the room)
-  function laFull(d,f,P){ const p=f.p, mine=!!f.mine, c=f.club, k=mine?9:knOf(d,p), kn=k>=1, cap=capTag(d,p,c), G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, col=v=>kn?sixCol(v):'var(--dim)', B=mine?bstOf(d,p):null;
+  function laFull(d,f,P,sell){ const p=f.p, mine=!!f.mine, c=f.club, k=mine?9:knOf(d,p), kn=k>=1, cap=capTag(d,p,c), G=p.role==='GK'?SIX_GK:SIX, st=kn?mgStats(p):null, col=v=>kn?sixCol(v):'var(--dim)', B=mine&&!sell?bstOf(d,p):null;
     const kit=mine?careerKit(d):c?c.home:null, sty=laStyN(p), po=laPot(d,p,mine?{mine:true}:c?{club:c}:{free:true});
     const where=mine?mgEsc(d.clubName):f.free?'free agent':mgEsc(c.name)+' · '+(c.euro?'abroad':MG_LEAGUE[c.tier]);
     const left=mgLeft(d,p), hd=(l,v,cl,x)=>'<div class="laFHb"><i>'+l+'</i><b'+(cl?' style="color:'+cl+'"':'')+'>'+v+'</b>'+(x||'')+'</div>';
-    const heads=hd(kn?'RATING':'RATING RANGE',kn?ovrShownOf(p)+(mine?trendHtml(p)+bstRate(B,p):''):mgOvrTxt(d,p),kn?'':'var(--acc)')+hd(po[3],po[4]||po[0],po[1])
+    const heads=hd(kn?'RATING':'RATING RANGE',kn?ovrShownOf(p)+(mine&&!sell?trendHtml(p)+bstRate(B,p):''):mgOvrTxt(d,p),kn?'':'var(--acc)')+hd(po[3],po[4]||po[0],po[1])
       +(f.youth?hd('AGE',p.age):mine?hd('CONTRACT',(p.until||0)<=d.season?'ENDS':left+(left>1?' YRS':' YR')):hd('SCOUTED',k>=1?Math.floor(k)+' OF 3':'NOT YET',k>=1?'':'var(--dim)',laPips(k)));
     const K=laNineKnown(d,p,mine); let keys=LA_NINE.filter(x=>K.has(x)); if(mine) keys=keys.filter(x=>hvLvl(hvOf(p)[x])!==2).slice(0,5);   // (yours: what stands out)
     let words=keys.map(x=>[HV_WORDS[x][0]].concat(laWord(p,x)));
@@ -30271,7 +30307,7 @@
         ['FOR EVERYONE','<div class="m7Bs">'+T('talk','talk','TEAM TALK','Every man a little lift, more in a bad run. Once in two weeks.')+T('meal','meal','MEAL','Every man’s mood +0.2, and the men who clash get closer. Once in four weeks.',mc)
           +T('off','dayoff','DAY OFF','Every man’s mood up and fitness +3%, for a little less training. Once in three weeks.')+T('win','bonus','WIN BONUS','Paid only if the next game’s won: a lift now, and another when they win it.',wc)
           +m7Big('armband','CAPTAINS','data-mg="caps"',(C?mgEsc(surname(C.name)):'')+(V?' · '+mgEsc(surname(V.name)):''),null,'Your captain and vice-captain. Changing them is free before the season starts.','','wide')+'</div>'],
-        ['WHO SETS IT','<div class="m7Two one">'+pull('LIFTING IT','good',P.up)+pull('DRAGGING IT','bad',P.down)+'</div>'+(capsClash(d)?'<div class="m7Say bad">Your captains don’t get on</div>':'')]]),'m7'); }
+        ['WHO SETS IT','<div class="m7Two one">'+pull('LIFTING IT','good',P.up)+pull('DRAGGING IT','bad',P.down)+'</div>'+(capsClash(d)?'<div class="m7Say bad">Your captains clash</div>':'')]]),'m7'); }
   // (v401) a thing to do, as a big button: what it is, and what it costs or when it can be done again
   const wksIn=w=>'IN '+w+' WEEK'+(w>1?'S':''), m7Big=(ic,n,attrs,s,why,xpl,on,cls)=>'<button class="tplBtn m7Bg'+(on?' on':'')+(cls?' '+cls:'')+'" '+attrs+(why?' disabled':'')+(why||xpl?' data-xpl="'+xq(why||xpl)+'"':'')+'><i class="hic" data-ic="'+ic+'"></i><span><b>'+n+'</b>'+(s?'<em>'+s+'</em>':'')+'</span></button>';
   // HIM (v401: a card that turns) -- his mood and its six weeks, and why; his role, yours to set, and what he's played
@@ -30279,7 +30315,7 @@
   // under them all, with the talks you have left
   const M7_TILES=[['bonus','bonus','BONUS'],['off','dayoff','TIME OFF'],['pair','pair','PAIR UP'],['work','work','TRAINING']];
   const M7_SUB={talk:'TALK',bonus:'A BONUS',off:'TIME OFF',pair:'PAIR HIM WITH',work:'TRAINING'};
-  const m7Head=(d,p,big,c,l)=>a7Head({back:a7Back('sel'),pos:laPos(p),go:'data-mside="rate"',name:mgEsc(p.name)+'<i class="hic" data-ic="next"></i>',sub:[p.age,MGUI.sel&&curTab.squad==='Contracts'?mgEsc(laStyN(p)):'',d.cap===p.id?'captain':d.vice===p.id?'vice-captain':'',p.loan?'on loan':'',p.sqr&&curTab.squad!=='Contracts'?ROLE_N[p.sqr.k].toLowerCase():''].filter(Boolean).join(' · '),big,bigC:c,bigL:l});
+  const m7Head=(d,p,big,c,l)=>a7Head({back:a7Back('sel'),pos:laPos(p),go:'data-mside="rate"',name:mgEsc(p.name)+capBand(capTag(d,p,null))+'<i class="hic" data-ic="next"></i>',sub:[p.age,MGUI.sel&&curTab.squad==='Contracts'?mgEsc(laStyN(p)):'',p.loan?'on loan':'',p.sqr&&curTab.squad!=='Contracts'?ROLE_N[p.sqr.k].toLowerCase():''].filter(Boolean).join(' · '),big,bigC:c,bigL:l});
   function m7Who(d,p){ const T=traitsOf(p,d).slice(0,p.kt||0), h=hvOf(p), W=LA_NINE.filter(x=>hvLvl(h[x])!==2).sort((a,b)=>Math.abs(hvLvl(h[b])-2)-Math.abs(hvLvl(h[a])-2));
     const words=W.map(x=>{ const i=hvLvl(h[x]), t=HV_WORDS[x][1][i]; return [x==='lr'?'Learns '+t:x==='ad'?'Settles '+t:capFirst(t),HV_PLAIN[x]?'var(--ink2)':HV_COL[i],HV_DOES[x].replace(' -- ',': ')]; });
     return T.slice(0,2).map(t=>[t.n,'#ffbf80',capFirst(t.up)+', but '+t.down+'.']).concat(words).slice(0,5); }
@@ -30324,7 +30360,7 @@
     const po=laPotBox2(d,p), md=laBox('MOOD',m.toFixed(1)+' '+morWord(m),morCol(m));
     if(p.loan) return card(many([now,laBox('ON LOAN',mgEsc(clubCode(d,p.loan.from)),'var(--warn)'),laBox('BACK','Season’s end'),md,po]));
     const ask=mgRenewWage(d,p), T=cTalkOf(d,p), ban=cTalkBan(d,p), mode=MGUI.sqMode, on=!!(d.listed&&d.listed[p.id]), wants=laBox(T?'HE’LL SIGN FOR':'WANTS',money(T?T.cnt:ask)+'/wk','var(--warn)'), pid='data-pid="'+p.id+'"', noT=ban?'He won’t talk terms for '+ban+' week'+(ban>1?'s':'')+'.':null;
-    if(mode==='cut'){ const why=mgCanLose(d,d.roster.indexOf(p)); return card('<div class="m7Q">Cut '+mgEsc(p.name)+'?</div>'+many([laBox('PAY HIM OFF',money(mgReleaseCost(d,p)),'var(--bad)'),laBox('SAVES',money(p.wage)+'/wk','var(--good)')])+(d.cap===p.id||d.vice===p.id?laNote('IF HE GOES: TEAM MOOD −'+capGoCost(d,p).toFixed(1)):''),laBtn('CUT HIM','data-mg="release" data-cut="1" data-now="1" '+pid,'pri',why)+laBtn('KEEP HIM','data-mg="la" data-k="sqMode" data-v=""')); }
+    if(mode==='cut'){ const why=mgCanLose(d,d.roster.indexOf(p)); return card('<div class="m7Q">Cut '+mgEsc(p.name)+'?</div>'+many([laBox('PAY HIM OFF',money(mgReleaseCost(d,p)),'var(--bad)'),laBox('SAVES',money(p.wage)+'/wk','var(--good)')])+(d.cap===p.id||d.vice===p.id?laNote('IF HE GOES, THE TEAM’S MOOD TAKES A HIT'):''),laBtn('CUT HIM','data-mg="release" data-cut="1" data-now="1" '+pid,'pri',why)+laBtn('KEEP HIM','data-mg="la" data-k="sqMode" data-v=""')); }
     if(mode==='deal'){ const off=Math.min(cOfferOf(d,p),ask), st=(l,v,a,lo,hi)=>'<div class="m7St"><b>'+l+'</b><button class="tplBtn a7Pm" '+a+' data-dir="-1"'+(lo?' disabled':'')+' aria-label="less">−</button><strong>'+v+'</strong><button class="tplBtn a7Pm" '+a+' data-dir="1"'+(hi?' disabled':'')+' aria-label="more">+</button></div>';
       return card(many([now,wants])+st('WAGE A WEEK',money(off),'data-mg="ofr" '+pid,off<=mgRound(ask*0.5),off>=ask)+st('LENGTH',y+(y>1?' years':' year'),'data-mg="yrs"',y<=1,y>=4)+(ban?'<div class="laLine">'+laTag('NO TALKS · '+ban+' WK','bad',noT)+'</div>':''),
         (T?laBtn('MEET '+kPrice(T.cnt),'data-mg="meetc" '+pid,'pri'):laBtn('OFFER','data-mg="'+(off<ask?'offer':'renew')+'" '+pid,'pri',off<ask?noT:null))+laBtn('CANCEL','data-mg="la" data-k="sqMode" data-v=""')); }
@@ -31222,7 +31258,7 @@
     if(a==='want'){ const s=scHome(d).sort((x,y)=>y.eye[scGr(v)]-x.eye[scGr(v)])[0]||scMen(d)[0]; curTab.scouting='Scouts'; U.hr=null; if(s){ U.s=s.id; (MGUI.sw=MGUI.sw||{}).sct=0; scLook(s).pos=v; say(lastN(s.name)+' is looking for one.','var(--good)'); } }
     if(a==='pt') U.pt=U.pt===n?null:n; if(a==='chk'){ err=scCheck(d,MGUI.sel,n); if(!err){ const s=scChkBy(d,MGUI.sel); U.pt=null; say((s?lastN(s.name):'Your scout')+' is on to it: '+phWk(s?scDays(s):7)+'.','var(--good)'); } }
     if(a==='w'){ const f=scFind(d,n); if(f){ if(f.w) delete f.w; else f.w=1; } } if(a==='cmp') U.cmp=v?1:0; if(a==='vs') U.vs=n;
-    if(a==='bid'){ const B=mgBidOf(d,n); curTab.market='Buy'; openBuilding('market'); MGUI.sel=n; mgSide='sum'; if(B) curTab.market='Bids'; }
+    if(a==='bid'){ const B=mgBidOf(d,n); curTab.market=mkTab(d,n); openBuilding('market'); MGUI.sel=n; mgSide='sum'; if(B) curTab.market='Bids'; }
     if(err) say(err); }
 
   // ===== THE ACADEMY, its pages (v384: the A7 mockups) ===============================================================
@@ -31928,6 +31964,7 @@
     if(!d.fs358){ const fx=p=>{ const t=(d.tx||[]).find(x=>x.dir==='in'&&x.name===p.name); return t&&t.club==='free agent'; };   // (v358, once: the men you signed on a free -- marked (v178), or by the transfers' log -- are never sold: off the list, their bids gone, no asking out)
       for(const p of d.roster||[]) if(!p.loan&&!p.hometown&&(p.fa!=null||fx(p))){ p.fs=1; delete p.wantsOut; if(d.listed) delete d.listed[p.id]; d.offers=(d.offers||[]).filter(o=>o.pid!==p.id); }
       d.fs358=true; }
+    if(!d.fm403){ for(const p of (d.world&&d.world.free)||[]) freeMind(p); d.fm403=true; }   // (v403, once: the free agents' characters -- WHY NOBODY HAS HIM)
     if(!d.tk362){ if(d.ticketPrice!=null) d.ticketPrice=Math.min(d.ticketPrice,Math.round(seatMost(d,'B'))); for(const id in d.seats) if(id!=='away') d.seats[id]=Math.min(d.seats[id],Math.round(seatMost(d,id))); d.tk362=true; }   // (v362, once: a price over the most a fan pays comes down to it, so the next home game isn't empty)
     if(!d.fa178){ for(const p of d.roster||[]) if(p.fa==null&&!p.loan){ const t=(d.tx||[]).find(x=>x.dir==='in'&&x.name===p.name); if(t&&t.club==='free agent') p.fa=t.ovr; } d.fa178=true; }   // (v178, once: the men you signed on a free, by the transfers' log -- his last arrival, and what he was then: see mgFaKept)
     { const v=d.story&&d.story.vetId!=null&&(d.roster||[]).find(p=>p.id===d.story.vetId); if(v&&!v.hometown){ v.hometown=true; delete v.cAsk; } }   // (v109: the hometown hero, from before)
@@ -32010,7 +32047,7 @@
   function openBuilding(id){ const b=MG_BLDGS[id]; if(!b) return;
     if(id==='market'&&CAREER&&CAREER.data&&!lvOf(CAREER.data,'market')){ const d=CAREER.data; (d.story=d.story||{vet:2,kid:2}).phone=1; MGUI.phoneStep=1; renderHub(); return; }   // (v399: TRANSFERS before you've answered the phone is the phone, picked up; v383-v398 a page of what it would open)
     brClose(true); calShut(); curBldg=id; document.getElementById('careerHub').classList.toggle('barUp',BAR_BLDGS.has(id)); statViewRi=null; MGUI.selPick=null; TARM=null; benchHold=false;   // (v323: back on the team sheet, sorted)
-    Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now',laRole:'ALL',part:null,gSt:null,tkSt:null,spSel:null,spO:null,spEnd:null,offI:0,sqSub:null,sqSay:null,sqMode:null,offer:null,clK:null,clAn:null,thLv:null,tr:null,ph:null,sc:null,ac:null});   // (the Search's filters stay as you left them; none of its drop-downs open)
+    Object.assign(MGUI,{sel:null,bid:null,deal:null,list:null,msg:'',tier:null,role:'ALL',noPile:false,drop:null,stand:null,spView:'now',laPo:'ALL',laSty:'ALL',part:null,gSt:null,tkSt:null,spSel:null,spO:null,spEnd:null,offI:0,sqSub:null,sqSay:null,sqMode:null,offer:null,clK:null,clAn:null,thLv:null,tr:null,ph:null,sc:null,ac:null});   // (the Search's filters stay as you left them; none of its drop-downs open)
     laTab(id);   // (v353: a tab of before layout A, as it is now)
     document.getElementById('bpTitle').innerHTML=b.title;
     if(b.tabs&&!curTab[id]) curTab[id]=b.tabs[0];
@@ -32062,7 +32099,7 @@
     else if(id==='train') h+=(TR_TAB[t]||trCoaches)(d);   // (v367: its five tabs)   // (v269: Staff its tab again; v274: the pitch and the coaches; v285: the coaches alone)
     else if(id==='squad') h+=t==='Contracts'?laContracts(d):laMood(d);   // (v353: layout A)   // (v269; v274: its Contracts, Finances' before)
     else if(id==='physio') h+=(PH_TAB[t]||phTreat)(d);   // (v373: its four tabs)
-    else if(id==='market') h+=t==='Bids'?laBids(d):t==='Sell'?laSell(d):laBuy(d);   // (v353: layout A)
+    else if(id==='market') h+=t==='Bids'?laBids(d):t==='Sell'?laSell(d):laBuy(d,t==='Free agents');   // (v353: layout A; v403: FREE AGENTS)
     else if(id==='scouting') h+=(SC_TAB[t]||scScouts)(d);   // (v384: their A7 pages)
     else if(id==='academy') h+=(AC_TAB[t]||acLads)(d);
     else if(id==='stadium'){ if(stadNote){ MGUI.msg=stadNote; MGUI.msgCol='var(--warn)'; stadNote=''; } h+=t==='Tickets'?laTickets(d):t==='Sponsors'?laSponsors(d):laGround(d); }   // (v353: layout A; its word, if it has one, the toast along the foot)
@@ -32110,7 +32147,7 @@
         if(r.ok){ MGUI.years=2; say(f.club.name+' accept '+money(fee)+'. Now agree his contract.','var(--good)'); }
         else if(r.wait){ say((r.raise?'New bid in, '+money(fee)+': ':'Bid in: ')+f.club.name+' will answer on Monday.','var(--warn)'); } else say(r.msg,r.more?'var(--warn)':'var(--bad)'); break; }
       case 'trayopen': trayOpen(d,+ds.x); return;   // (v309: a put-down paper, opened again over Transfers)
-      case 'bidgo': { const f=mgFind(d,pid); curTab.market='Search'; openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
+      case 'bidgo': { const f=mgFind(d,pid); curTab.market=mkTab(d,pid); openBuilding('market'); MGUI.sel=pid; mgSide='sum'; if(f&&f.club) MGUI.tier=mkDivFor(d,f.club); paintBuilding(); return; }
       case 'walk': { const Bw=mgBidOf(d,pid), f=mgFind(d,pid); mgWalk(d,pid); MGUI.bid=null; say(Bw&&f&&f.club?'You walk away. '+f.club.name+' won’t talk about him again for '+NO_TALK_WK+' weeks.':'You walk away.',''); break; }   // (v361: NO TALKS)
       case 'yrs': MGUI.years=clamp((MGUI.years||2)+(+ds.dir),1,4); break;
       case 'sign': { const B=mgBidOf(d,pid); if(!B||B.st!=='yes') break; const pre=signPre(d,pid), err=mgSignDeal(d,pid,B.fee,MGUI.years||2); MGUI.bid=null;
@@ -32138,7 +32175,9 @@
         MGUI.list={pid,price:Math.max(mgRound(v*0.3),mgRoundF(want))}; break; }
       case 'liststep': { const p=d.roster.find(x=>x.id===pid); if(!p) break; const v=mgValue(d,p), cur=MGUI.list&&MGUI.list.pid===pid?MGUI.list.price:v;
         MGUI.list={pid,price:Math.max(mgRound(v*0.3),mgRound(cur+(+ds.dir)*Math.max(10,v*0.1)))}; break; }
-      case 'list': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(mgNoSale(p)){ say(mgNoSale(p),'var(--warn)'); break; } if(!lvOf(d,'market')){ say('You’re not on the transfer market yet.','var(--bad)'); break; } if(!d.listed[pid]) (d.lsNew=d.lsNew||{})[pid]=1; d.lnp=d.lnp||{};   // (v366: he minds once a game's been played with him still on it -- listBite)
+      case 'list': { const p=d.roster.find(x=>x.id===pid); if(!p) break; if(mgNoSale(p)){ say(mgNoSale(p),'var(--warn)'); break; } if(!lvOf(d,'market')){ say('You’re not on the transfer market yet.','var(--bad)'); break; }
+        if(!ds.sure&&!d.listed[pid]&&capWarn(d,p,a,ds,'List him')) return;   // (v403: your captain, a word first)
+        if(!d.listed[pid]) (d.lsNew=d.lsNew||{})[pid]=1; d.lnp=d.lnp||{};   // (v366: he minds once a game's been played with him still on it -- listBite)
         if(ds.np==='1'){ d.listed[pid]=mgValue(d,p); d.lnp[pid]=1; say(p.name+' is on the transfer list: clubs name their price.','var(--good)'); }   // (v360: LIST HIM, no price)
         else { d.listed[pid]=MGUI.list&&MGUI.list.pid===pid?MGUI.list.price:mgValue(d,p); delete d.lnp[pid]; say(p.name+' is on the transfer list at '+money(d.listed[pid])+'.','var(--good)'); }
         MGUI.pricing=null; MGUI.list=null; break; }
@@ -32148,7 +32187,7 @@
       case 'ctrstep': { const o=(d.offers||[]).find(x=>x.id===+ds.oid); if(o) ofCtrStep(d,o,+ds.dir); break; }
       case 'ctrset': { const o=(d.offers||[]).find(x=>x.id===+ds.oid); if(o&&+ds.v>0) MGUI.ctr={oid:o.id, fee:Math.max(o.fee+ofStep(o),mgRoundF(+ds.v))}; break; }
       case 'ctrx': MGUI.ctr=null; break;
-      case 'ctrgo': { const o=(d.offers||[]).find(x=>x.id===+ds.oid); if(!o) break; const c=d.world.clubs[o.club], r=mgOfferCounter(d,o.id,ofFee(d,o)); MGUI.ctr=null;
+      case 'ctrgo': { const o=(d.offers||[]).find(x=>x.id===+ds.oid); if(!o) break; const pC=d.roster.find(x=>x.id===o.pid); if(!ds.sure&&pC&&capWarn(d,pC,a,ds,'Ask them')) return; const c=d.world.clubs[o.club], r=mgOfferCounter(d,o.id,ofFee(d,o)); MGUI.ctr=null;
         if(r.ok){ MGUI.sel=null; say((c?c.name:'They')+' pay '+money(r.fee)+'. Sold.','var(--good)'); } else say(r.msg,r.more?'var(--warn)':'var(--bad)'); break; }
       case 'lasort': { const t=ds.t, k=ds.k, s0=MGUI['so'+t]; MGUI['so'+t]=s0&&s0.k===k?{k,dir:-s0.dir}:{k,dir:ds.n==='1'?-1:1}; MGUI.drop=null; fitForget('LA:'+curBldg+'/'); break; }   // (v360: a column's head)
       case 'unlist': delete d.listed[pid]; if(d.lsNew) delete d.lsNew[pid]; if(d.lnp) delete d.lnp[pid]; MGUI.pricing=null; say('Taken off the transfer list.'); break;
@@ -32157,12 +32196,13 @@
         if(ds.now){ const err=mgRelease(d,i); if(!err){ MGUI.sel=null; MGUI.sqMode=null; } say(err||p.name+' has been cut.',err?'var(--bad)':'var(--good)'); break; }   // (v366: asked on his card already)
         showConfirm((cut?'Cut ':'Release ')+p.name+'? Paying off his contract costs '+money(mgReleaseCost(d,p))+'.',()=>{ const err=mgRelease(d,d.roster.findIndex(x=>x.id===pid)); if(!err) MGUI.sel=null; say(err||p.name+(cut?' has been cut.':' has been released.'),err?'var(--bad)':'var(--good)'); mgRerender(); },{yes:cut?'Cut':'Release',danger:true});
         return; }
-      case 'accept': { const err=mgAcceptOffer(d,+ds.oid); say(err||'Sold.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
+      case 'accept': { const oA=(d.offers||[]).find(x=>x.id===+ds.oid), pA=oA&&d.roster.find(x=>x.id===oA.pid); if(!ds.sure&&pA&&capWarn(d,pA,a,ds,'Sell him')) return;
+        const err=mgAcceptOffer(d,+ds.oid); say(err||'Sold.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
       case 'loanask': { const f0=mgFind(d,pid), pre=signPre(d,pid), lf=f0?mgLoanFee(d,f0.p):0, err=mgLoanIn(d,pid); say(err||'He joins on loan, to the end of the season.',err?'var(--bad)':'var(--good)'); if(!err){ MGUI.sel=null; signShow(d,pre,'loan',{fee:lf}); } break; }
       case 'reject': { const msg=mgRejectOffer(d,+ds.oid); if(msg) say(msg); break; }   // (v156: HE HEARS OF IT)
       case 'promote': { const err=mgPromoteYouth(d,pid); say(err||'Promoted to the first team.',err?'var(--bad)':'var(--good)'); if(!err) MGUI.sel=null; break; }
       case 'ryouth': mgReleaseYouth(d,pid); MGUI.sel=null; break;
-      case 'filt': MGUI[ds.k]=ds.k==='tier'&&ds.v==='cl'?'cl':ds.k==='tier'?+ds.v:ds.v; if(ds.k==='mpos') MGUI.arch='ALL'; if(ds.k==='tier') MGUI.mclub='ALL'; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); fitForget('LA:'+curBldg+'/');   // (v274: the Champions Cup a division; a new position, its types from none)
+      case 'filt': MGUI[ds.k]=ds.k==='tier'&&ds.v==='cl'?'cl':ds.k==='tier'?+ds.v:ds.v; if(ds.k==='mpos') MGUI.arch='ALL'; if(ds.k==='laPo') MGUI.laSty='ALL'; if(ds.k==='tier') MGUI.mclub='ALL'; MGUI.sel=null; MGUI.drop=null; fitForget('L:'+curBldg+'/'); fitForget('LA:'+curBldg+'/');   // (v274: the Champions Cup a division; a new position, its types from none)
         if(ds.k==='arch'&&STYLES[ds.v]) MGUI.mpos=STYLES[ds.v].sub;                                    // (a type is a position's)
         if(ds.k==='mpos'&&ds.v!=='ALL'&&STYLES[MGUI.arch]&&STYLES[MGUI.arch].sub!==ds.v) MGUI.arch='ALL';   // (a position: only its own types)
         if(ds.k==='mpos'&&ds.v==='GK') MGUI.arch='ALL';
@@ -32179,7 +32219,7 @@
       // (v353) LAYOUT A: a chip, a row, a tile (la: what's picked or shown, MGUI[k]), a button to another page's tab (lago), START HIM
       case 'la': { const k=ds.k; if(!k) break; const v=ds.v; if(k==='clK') MGUI.clAn={at:Date.now(), i:Math.max(0,CL_T.findIndex(x=>x[0]===(v||MGUI.clK)))};   // (v366: a tile opening, or folding back)
         MGUI[k]=v==null||v===''?null:/^-?\d+(\.\d+)?$/.test(v)?+v:v;
-        if(/^la(Role|Free|Bids|Sell|Mood|Deal|Rec|Sp)$/.test(k)){ MGUI.sel=null; MGUI.drop=null; MGUI.offI=0; fitForget('LA:'+curBldg+'/'); }
+        if(/^la(Bids|Sell|Mood|Deal|Rec|Sp)$/.test(k)){ MGUI.sel=null; MGUI.drop=null; MGUI.offI=0; fitForget('LA:'+curBldg+'/'); }
         if(/^la(SellS|DealS)$/.test(k)) fitForget('LA:'+curBldg+'/');
         if(k==='sel'){ MGUI.sqSub=null; MGUI.sqSay=null; MGUI.sqMode=null; mgSide='sum'; } if(k==='sqSub') MGUI.sqSay=null; if(k==='sqMode'){ MGUI.offer=null; MGUI.years=2; }
         if(k==='spSel'){ MGUI.spO=null; MGUI.spEnd=null; } if(k==='gSt'){ MGUI.part=null; (MGUI.sw=MGUI.sw||{}).gs=0; } if(k==='part'&&ds.st) MGUI.gSt=ds.st; break; }
@@ -32634,7 +32674,7 @@
     const d={ v:MG_SAVE_V, kind:'manager', slot:o.slot, created:Date.now(), updated:Date.now(),
       manager:{name:o.manager,titles:0,promotions:0,history:[]}, clubName:o.clubName, colors:o.colors,
       tier:1, season:1, phase:'summer', day:MG_OUT-MG_WINDOW.summer+1, md:0, week:0, wkN:0, weeks:0, tw:0, y52:true, wday:'mon',   // (v377: from pre-season, week 50; tw the weeks that count, y52 on the 52-week year)
-      budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, tk362:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
+      budget:MG_START_BANK, capacity:STAD_START, stadium:{lvl:1,ads:[],deals:{},got:{},v281:1}, spOff:[], firstSeason:1, ticketPrice:null, tk108:true, pop161:true, st163:true, st229:true, fa178:true, fs358:true, fm403:true, tk362:true, seats:{}, fans:Math.round(FAN_USUAL[1]*FAN_START), loy:LOY0, ly296:true, pres:PRES_USUAL[1], streak:0,
       formation:formOKAtk(o.form,'3-3-2'), width:{atk:1,def:1}, style:'neutral', seven:true, eight:true,   // (v282: the shape you picked in the maker)
       listed:{}, offers:[], offerSeq:0, bidMemo:{}, kn:{}, rec:{}, scoutLvl:1, academy:1, youth:[], news:[], tx:[], ledger:[],
       lv:{club:1,train:1,physio:0,market:0,scouting:0,academy:0}, top:1, story:{vet:0,kid:0,phone:0}, w120:true, w122:true, w144:true, w149:true, m349:true, m350:true, m354:true, m359:true, m376:true, w202:true, wr:OVR_RATE_V, pace267:true, sty365:true, m391:true, m399:true, m400:true };   // (budget: $350,000 since v271, $250,000 before; pace267: made off pace's floor; w120: on v120's wages from the start; w122, w144: rated on today's weights; w149: in the real game's money; w202, wr: rated by playstyle, on the weights as they are -- OVR_RATE_V)
