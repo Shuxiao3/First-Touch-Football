@@ -27,7 +27,7 @@ let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)
 const anchor = '  // ===== END MANAGER CAREER';
 if(src.split(anchor).length !== 2) throw new Error('instrumenting: anchor not found once: ' + anchor);
 src = src.replace(anchor, '  window.__MG={get d(){ return CAREER&&CAREER.data; }, mgDay, dowOf, absDay, daySay, dayN, mgForward, mgPlayGame, mgPos, mgWindowOpen, mgNextGame, mgSave, renderHub, mgStarters, '
-  + 'mgMarketOpen, careerPerks, stadOf, stadUpgrade, partBuy, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, spWeekExp, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
+  + 'mgMarketOpen, careerPerks, stadOf, stadUpgrade, partBuy, workDay, stadNeeds, stadCapOf, boardBuy, spOfferFor, spSign, spOpen, spMake, spWeekExp, dealsExpire, computeFinance, groundOfYours, groundOfClub, mgSetTeams, mgNewSeason, STAD_LEVELS, '
   + 'CAMPUS, CAMPUS_META, crestFor, lvOf, bldUp, bldBlock, mgScout, mgMigrate, mgStrength, mgSimStr, get DECO_COST(){ return DECO_COST; }, cupDay, physioWear, physioBack, get FORMS(){ return FORMS; }, '
   + 'get BLD_LV(){ return BLD_LV; }, get CLUB_LV(){ return CLUB_LV; }, set fix(v){ careerFix=v; }, '
   + 'mgFreeAsk, mgDemand, mgNewFreeAgent, mgIdleYear, mgSetOvr, devTick, devUnpack, mgToFree, mgRerender, get MGUI(){ return MGUI; }, ensureLineup, careerLineupYours, get MG_MAX(){ return MG_MAX; }, '
@@ -318,9 +318,10 @@ ok(r.apps.length === 9 && r.apps.every(n => n === 1), 'an appearance each for th
 await create('Ground Town');
 r = await page.evaluate(() => { const M = __MG, d = M.d, S = M.stadOf(d), out = {}, offer = k => { const o = M.spOfferFor(d, k, new Set()); d.spOff = [o]; return o; };
   out.start = { lvl: S.lvl, cap: M.computeFinance(d).capacity, boards: S.boards, ads: S.ads.length, deals: Object.keys(S.deals).length, offers: (d.spOff || []).length };
-  d.budget = 1000000; out.needs = M.stadUpgrade(d); for(const id of ['S1', 'N1x', 'S1x']) M.partBuy(d, id);   /* (v281: the parts the next level needs, first) */
+  d.budget = 1000000; out.needs = M.stadUpgrade(d); const fin = () => { for(const w of S.work || []) w.to = 0; M.workDay(d); d.bltQ = []; };   /* (v402: the builders' weeks gone by) */
+  for(const id of ['S1', 'N1x', 'S1x']){ M.partBuy(d, id); fin(); }   /* (v281: the parts the next level needs, first) */
   const b1 = d.budget; d.budget = 100000; out.poor = M.stadUpgrade(d); d.budget = b1;
-  out.up = M.stadUpgrade(d); out.lvl2 = { lvl: S.lvl, cap: M.computeFinance(d).capacity, cost: 1000000 - d.budget };
+  out.up = M.stadUpgrade(d); out.wks = [S.lvl, (S.work[0].to - S.work[0].from) / 7]; fin(); out.lvl2 = { lvl: S.lvl, cap: M.computeFinance(d).capacity, cost: 1000000 - d.budget };
   const b0 = d.budget; out.board = M.boardBuy(d); out.boardCost = b0 - d.budget; out.boardsN = S.boards; out.bare = M.computeFinance(d).boardsWk;
   const ob = offer('board'); out.bsign = M.spSign(d, ob.id); out.bagain = M.spSign(d, ob.id); out.boardWk = [M.spWeekExp(d, S.ads[0]), M.computeFinance(d).boardsWk, S.ads.length, S.ads[0].t && S.ads[0].t.k];   /* (v304: a local firm's a steady deal -- about this a week, as things stand) */
   out.kitShut = M.spOpen(d, 'kit'); const ok0 = offer('kit'); out.kitNo = M.spSign(d, ok0.id);
@@ -364,7 +365,7 @@ ok(r.was.ads.length === 2 && r.was.ads.every(a => /\$20 till S3$/.test(a)) && !r
 await create('Club Town');
 r = await page.evaluate(() => { const M = __MG, d = M.d, him = d.world.clubs[d.div[1].find(id => id !== d.clubId)].players[0].id, out = {};
   const lv = () => JSON.stringify(d.lv), spend = f => { const b = d.budget, e = f(); return [e, b - d.budget]; };
-  const stadUp = () => { for(const p of M.stadNeeds(M.stadOf(d))) M.partBuy(d, p.id); return M.bldUp(d, 'stadium'); };   // (v281: the parts each level needs, then the level)
+  const stadUp = () => { const S = M.stadOf(d), fin = () => { for(const w of S.work || []) w.to = 0; M.workDay(d); d.bltQ = []; }; for(const p of M.stadNeeds(S)){ M.partBuy(d, p.id); fin(); } const e = M.bldUp(d, 'stadium'); fin(); return e; };   // (v281: the parts each level needs, then the level)
   out.start = lv(); out.noScout = M.mgScout(d, him); d.budget = 1e9;
   out.scout0 = M.bldUp(d, 'scouting'); out.acad0 = M.bldUp(d, 'academy'); out.stad2 = stadUp(); out.stad3 = stadUp();
   out.market = spend(() => M.bldUp(d, 'market')); out.physio = spend(() => M.bldUp(d, 'physio')); M.mgMarketOpen(d);

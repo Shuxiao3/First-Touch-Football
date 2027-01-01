@@ -127,14 +127,14 @@ await back();
 // --- THE STADIUM (v366, the A7 page): GROUND, TICKETS AND SPONSORS -------------------------------------------------------------
 p = await rail('stadium');
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), B=document.getElementById('bpBody'), t=(s,e)=>((e||B).querySelector(s)||{}).textContent||'', lu=B.querySelector('.laActs [data-stad="upgrade"], .laActs .laBtn');
-  return { chip:document.getElementById('bpChip').textContent, want:'LEVEL '+S.lvl+' · '+stadCap(d).toLocaleString()+' SEATS', title:groundName(d).toUpperCase(), pitch:!!B.querySelector('.gdGr .gdP'),
-    built:[...B.querySelectorAll('.gdGr .gdSt.built')].map(e=>t('b',e)).join(), secs:[...B.querySelectorAll('.laR .a7Sec b')].map(e=>e.textContent).join(), parts:B.querySelectorAll('.laR .gdR[data-v]').length, up:lu?lu.textContent+(lu.disabled?' off':''):'' }; })()`);
+  return { chip:document.getElementById('bpChip').textContent, want:'LEVEL '+S.lvl+' · '+stadCap(d).toLocaleString()+' SEATS', title:groundName(d).toUpperCase(), pitch:!!B.querySelector('.gdAir canvas'),
+    built:[...B.querySelectorAll('.gdAir .gdS.built')].map(e=>t('i',e)).join(), secs:[...B.querySelectorAll('.laR .swP')].map(e=>e.dataset.t).join(), parts:B.querySelectorAll('.laR .gdR[data-v]').length, up:lu?lu.textContent+(lu.disabled?' off':''):'' }; })()`);
 info('GROUND: ' + JSON.stringify(r));
-ok(p.tabs === 'Ground,Tickets,Sponsors' && p.on === 'Ground' && p.title === r.title && r.chip === r.want && r.pitch && r.built === 'NORTH BLEACHERS' && r.secs === 'UPGRADES AT THIS LEVEL,LEVEL 2 · FOUR STANDS' && r.parts === 4 && /^LEVEL UP · \$[\d.]+[KM] off$/.test(r.up),
-  'the Stadium: Ground, Tickets and Sponsors (v353; Ticket, Stands and Sponsors v274-v352), its level and seats in the chip (' + r.chip + '); GROUND from above with the North bleachers built, the level\'s ' + r.parts + ' upgrades beside it and LEVEL UP not yet');
+ok(p.tabs === 'Ground,Tickets,Sponsors' && p.on === 'Ground' && p.title === r.title && r.chip === r.want && r.pitch && r.built === '1,400' && r.secs === 'LEVEL 1 · BLEACHERS,LEVEL 2 · FOUR STANDS' && r.parts === 4 && r.up === '3 TO BUILD FIRST off',
+  'the Stadium: Ground, Tickets and Sponsors (v353; Ticket, Stands and Sponsors v274-v352), its level and seats in the chip (' + r.chip + '); GROUND from the air with the North bleachers built, the level\'s ' + r.parts + ' upgrades beside it, and on the card\'s next face LEVEL 2, not yet');
 await page.click('#bldgPanel .bpTab:text-is("Tickets")'); await page.waitForTimeout(150);
 const tk = () => K(`(()=>{ const d=CAREER.data, B=document.getElementById('bpBody'), t=(s,e)=>((e||B).querySelector(s)||{}).textContent||'', s0=computeFinance(d).seats.filter(x=>!x.away)[0];
-  return { price:t('.a7Step > strong'), step:B.querySelectorAll('.a7Step button').length, boxes:[...B.querySelectorAll('.laR .laBox > i')].map(e=>e.textContent).join(), sec:t('.laR .a7Sec b'), games:B.querySelectorAll('.laR .tkG').length, home:(d.gateLog||[]).filter(g=>g.s===(d.season||1)).length, pic:[...B.querySelectorAll('.gdGr .gdSt.built i')].map(e=>e.textContent).join(),
+  return { price:t('.a7Step > strong'), step:B.querySelectorAll('.a7Step button').length, boxes:[...B.querySelectorAll('.laR .laBox > i')].map(e=>e.textContent).join(), sec:t('.laR .a7Sec b'), games:B.querySelectorAll('.laR .tkG').length, home:(d.gateLog||[]).filter(g=>g.s===(d.season||1)).length, pic:[...B.querySelectorAll('.gdAir .gdS.built i')].map(e=>e.textContent).join(),
     now:s0.price, guess:/NEXT|CROWD|GOING RATE/.test(B.textContent), books:B.querySelectorAll('.finRow').length }; })()`);
 const t0 = await tk();
 await page.click('#bpBody .laR .a7Step button >> nth=1'); await page.waitForTimeout(150);

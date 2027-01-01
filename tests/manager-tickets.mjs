@@ -113,13 +113,13 @@ ok(r.a === null && r.b === 9 && r.c === 5, 'a save from before: left at the old 
 // greyed and why), the home games that have been (week, who, at what price, the takings, how many came), the two boxes; a
 // stand tapped, its own. Only what's happened: no crowd or gate guessed at ahead, no guide of prices (v353-v365 had both)
 const tk = () => page.evaluate(() => { const B = document.getElementById('bpBody'), q = (s, r = B) => [...r.querySelectorAll(s)], t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '', $ = id => t(document.getElementById(id)), C = B.querySelector('.laR .laCard');
-  return { tab: t(document.querySelector('#bldgPanel .bpTab.on')), pic: Object.fromEntries(q('.gdGr .gdSt').map(e => [[...e.classList].find(c => /^at/.test(c)).slice(2), t(e.querySelector('i'))])), lit: q('.gdGr .gdSt.on').length,
+  return { tab: t(document.querySelector('#bldgPanel .bpTab.on')), pic: Object.fromEntries(q('.gdAir .gdS').map(e => [[...e.classList].find(c => /^at/.test(c)).slice(2), t(e.querySelector('i'))])), lit: q('.gdAir .gdS.on').length,
     name: t(C.querySelector('.a7Nm b')), sub: t(C.querySelector('.a7Nm i')), big: t(C.querySelector('.a7Bg b')),
     steps: q('.a7Step', C).map(e => { const [m, p] = e.querySelectorAll('button'); return t(e.querySelector('b')) + ' ' + t(e.querySelector('strong')) + (m.disabled ? ' −off' : '') + (p.disabled ? ' +off' : ''); }).join(' / '), stepWhy: (C.querySelector('.a7Step button:last-child:disabled') || { dataset: {} }).dataset.xpl || '',
     one: t(C.querySelector('.tkOne')), games: q('.tkG', C).map(e => ({ wk: t(e.querySelector('.tkG1 i')), v: t(e.querySelector('.tkG1 b')), at: t(e.querySelector('.tkG1 u')), gate: t(e.querySelector('.tkG1 strong')), came: t(e.querySelector('.tkG2 > i')) })), none: t(C.querySelector('.laNone')),
     boxes: q('.laBox', C).map(e => t(e.querySelector('i')) + ' ' + t(e.querySelector('b'))).join(' | '),
     bar: [$('chLoyal'), $('chLoy'), $('chPres')].join(' '), barUp: document.getElementById('careerHub').classList.contains('barUp'), msg: document.getElementById('bpMsg').classList.contains('on') ? $('bpMsg') : '' }; });
-const stand = async id => { if(await page.$('#bpBody .laR .a7Back')) await clk('#bpBody .laR .a7Back'); if(id) await clk(`#bpBody .gdGr .gdSt.at${id}`); };
+const stand = async id => { if(await page.$('#bpBody .laR .a7Back')) await clk('#bpBody .laR .a7Back'); if(id) await clk(`#bpBody .gdAir .gdS.at${id}`); };
 await K(`(()=>{ const d=CAREER.data; __build(4); d.seats={}; d.ticketPrice=null; d.gateLog=[]; curTab.stadium='Ticket'; openBuilding('stadium'); paintBuilding(); return 1; })()`);   // (the old tab's name: TICKETS now)
 await page.waitForTimeout(150);
 const t0 = await tk();

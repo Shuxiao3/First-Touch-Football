@@ -3771,19 +3771,25 @@
   :is(#bpBody,.bpX) .a7Scr{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:6px; } :is(#bpBody,.bpX) .a7Scr::-webkit-scrollbar{ display:none; }
   :is(#bpBody,.bpX) .a7Foot{ flex:none; display:flex; flex-direction:column; gap:3px; margin-top:auto; }
   :is(#bpBody,.bpX) .a7 .laBoxes .laBox{ padding:4px 9px 3px; } :is(#bpBody,.bpX) .a7 .laBoxes .laBox > b{ font-size:15px; line-height:1.15; } :is(#bpBody,.bpX) .a7 .laBoxes .laBox > i{ font-size:9px; }
-  :is(#bpBody,.bpX) .gdPg > .laL{ padding:6px; }
-  :is(#bpBody,.bpX) .gdBox{ flex:1 1 auto; min-height:0; container-type:size; display:flex; align-items:center; justify-content:center; }
-  :is(#bpBody,.bpX) .gdGr{ width:min(100cqw, 180cqh); height:min(100cqh, 67cqw); display:grid; grid-template-columns:58fr 356fr 58fr; grid-template-rows:66fr 124fr 66fr; gap:7px; padding:2px; box-sizing:border-box; }
-  :is(#bpBody,.bpX) .gdSt{ min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:2px; border:0; border-radius:6px; background:#18213f; box-shadow:0 0 0 2px var(--ol); color:var(--dim); font:700 12px/1.1 'Roboto Condensed','FTC Dot',sans-serif; letter-spacing:.04em; text-align:center; overflow:hidden; cursor:pointer; }
-  :is(#bpBody,.bpX) .gdSt > b{ color:inherit; max-width:100%; font-weight:700; overflow:hidden; overflow-wrap:anywhere; } :is(#bpBody,.bpX) .gdSt.long > b{ font-size:15px; white-space:nowrap; text-overflow:ellipsis; } :is(#bpBody,.bpX) .gdSt > i{ font-style:normal; font-weight:700; font-size:14px; white-space:nowrap; } :is(#bpBody,.bpX) .gdSt .hic{ width:16px; height:16px; }
-  :is(#bpBody,.bpX) .gdSt.built{ background:repeating-linear-gradient(0deg, #c8423b 0 8px, #bd3b35 8px 10px); color:#fff; } :is(#bpBody,.bpX) :is(.atW, .atE).built{ background:repeating-linear-gradient(90deg, #c8423b 0 8px, #bd3b35 8px 10px); }
-  :is(#bpBody,.bpX) .gdSt.open{ color:var(--ink); border:2px dashed #a3b3d8; box-shadow:none; }
-  :is(#bpBody,.bpX) .gdSt.on{ box-shadow:0 0 0 2px var(--ol), 0 0 0 4px var(--acc); }
-  :is(#bpBody,.bpX) .atNW{ grid-area:1/1; } :is(#bpBody,.bpX) .atN{ grid-area:1/2; } :is(#bpBody,.bpX) .atNE{ grid-area:1/3; } :is(#bpBody,.bpX) .atW{ grid-area:2/1; } :is(#bpBody,.bpX) .atE{ grid-area:2/3; } :is(#bpBody,.bpX) .atSW{ grid-area:3/1; } :is(#bpBody,.bpX) .atS{ grid-area:3/2; } :is(#bpBody,.bpX) .atSE{ grid-area:3/3; }
-  :is(#bpBody,.bpX) .tkPg .gdSt.long > i{ font-size:20px; } :is(#bpBody,.bpX) .tkPg .gdSt > i{ font-size:17px; }
-  :is(#bpBody,.bpX) .gdP{ grid-area:2/2; position:relative; border:2px solid #e9f5ec; border-radius:3px; background:repeating-linear-gradient(90deg, #3f9a4a 0 8.333%, #47a653 8.333% 16.666%); overflow:hidden; }
-  :is(#bpBody,.bpX) .gdP::before{ content:''; position:absolute; left:calc(50% - 1px); top:0; bottom:0; width:2px; background:#e9f5ec; } :is(#bpBody,.bpX) .gdP > i{ position:absolute; left:50%; top:50%; width:11%; aspect-ratio:1; transform:translate(-50%,-50%); border:2px solid #e9f5ec; border-radius:50%; box-sizing:border-box; }
-  :is(#bpBody,.bpX) .gdP > s{ position:absolute; top:29%; width:9%; height:41%; box-sizing:border-box; border:2px solid #e9f5ec; } :is(#bpBody,.bpX) .gdP > s:nth-of-type(1){ left:-2px; } :is(#bpBody,.bpX) .gdP > s:nth-of-type(2){ right:-2px; }
+  :is(#bpBody,.bpX) .gdPg > .laL{ padding:4px; }
+  :is(#bpBody,.bpX) .gdAir{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; border-radius:5px; background:#62955a; } :is(#bpBody,.bpX) .gdAir > canvas, .bltP > canvas{ position:absolute; left:0; top:0; image-rendering:pixelated; max-width:none; } :is(#bpBody,.bpX) .gdTop{ pointer-events:none; }
+  :is(#bpBody,.bpX) .gdS{ position:absolute; left:calc(var(--cx) + var(--x)*var(--px)); top:calc(var(--cy) + var(--y)*var(--px)); width:calc(var(--w)*var(--px)); height:calc(var(--h)*var(--px)); min-width:44px; min-height:34px; margin:0; padding:0; box-sizing:border-box; border:0; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  :is(#bpBody,.bpX) .gdS.atN.l3{ align-items:flex-start; padding-top:calc(6*var(--px)); }
+  :is(#bpBody,.bpX) .gdS.open{ border:2px dashed rgba(255,255,255,.8); border-radius:4px; background:rgba(11,15,30,.16); }
+  :is(#bpBody,.bpX) .gdS > i, :is(#bpBody,.bpX) .gdAll{ flex:none; display:inline-flex; align-items:center; gap:4px; padding:4px 7px 3px; border-radius:4px; background:rgba(11,15,30,.86); color:#fff; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; } :is(#bpBody,.bpX) .gdS > i svg{ width:14px; height:14px; }
+  :is(#bpBody,.bpX) .gdS > i.wk, :is(#bpBody,.bpX) .gdAll{ background:#ffd23f; color:#1a1405; } :is(#bpBody,.bpX) .gdS.on > i{ background:var(--acc); color:var(--accInk); } :is(#bpBody,.bpX) .tkPg .gdS > i{ font-size:16px; }
+  :is(#bpBody,.bpX) .gdAll{ position:absolute; left:var(--cx); top:var(--cy); transform:translate(-50%,-50%); padding:8px 12px 7px; font-size:17px; pointer-events:none; } :is(#bpBody,.bpX) .gdAll svg{ width:20px; height:20px; }
+  :is(#bpBody,.bpX) .gdXp, :is(#bpBody,.bpX) .gdJ{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; } :is(#bpBody,.bpX) .gdJ > .laBoxes{ margin-top:auto; } :is(#bpBody,.bpX) .gdJ .laActs, :is(#bpBody,.bpX) .gdJ .laBoxes{ flex:none; }
+  :is(#bpBody,.bpX) .gdBig{ flex:none; display:flex; align-items:baseline; justify-content:center; gap:7px; padding-top:6px; } :is(#bpBody,.bpX) .gdBig > b{ font-size:44px; line-height:1; font-weight:700; color:var(--ink); } :is(#bpBody,.bpX) .gdBig > i{ font-style:normal; font-weight:700; font-size:15px; color:var(--dim); letter-spacing:.05em; }
+  :is(#bpBody,.bpX) .gdSay{ flex:none; text-align:center; font-size:15px; line-height:1.25; color:var(--ink2); } :is(#bpBody,.bpX) .gdSay b{ color:var(--good); } :is(#bpBody,.bpX) .gdSay s{ text-decoration:none; }
+  :is(#bpBody,.bpX) .gdNew{ flex:0 1 auto; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:5px; } :is(#bpBody,.bpX) .gdNew > span{ display:flex; align-items:center; gap:7px; padding:5px 9px; border-radius:4px; background:var(--row); font-size:14px; line-height:1.1; font-weight:600; } :is(#bpBody,.bpX) .gdNew svg{ flex:none; width:14px; height:14px; color:var(--good); }
+  :is(#bpBody,.bpX) .gdWk{ flex:none; margin-top:auto; display:flex; flex-direction:column; gap:7px; padding:10px; border-radius:6px; background:var(--well); } :is(#bpBody,.bpX) .gdWkT{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; } :is(#bpBody,.bpX) .gdWkT > b{ display:inline-flex; align-items:center; gap:6px; font-size:19px; white-space:nowrap; color:var(--warn); } :is(#bpBody,.bpX) .gdWkT svg{ flex:none; width:22px; height:22px; } :is(#bpBody,.bpX) .gdWkT > span{ font-weight:700; color:var(--ink2); }
+  :is(#bpBody,.bpX) .gdR.work{ position:relative; overflow:hidden; grid-template-columns:minmax(0,1fr) 46px 74px; } :is(#bpBody,.bpX) .gdR.work > u{ position:absolute; left:0; bottom:0; height:3px; background:#ffd23f; } :is(#bpBody,.bpX) .gdR.work > b{ display:inline-flex; align-items:center; justify-content:flex-end; gap:4px; } :is(#bpBody,.bpX) .gdR svg{ flex:none; width:15px; height:15px; vertical-align:middle; } :is(#bpBody,.bpX) .gdR.done > b{ color:var(--good); }
+  :is(#bpBody,.bpX) .gdDone{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:700; letter-spacing:.06em; color:var(--good); } :is(#bpBody,.bpX) .gdDone svg{ width:20px; height:20px; }
+  /* (v402) what's been built, the day it's finished: the ground itself, its scaffolding coming away, and the seats going up */
+  #builtModal{ background:rgba(11,15,30,.8); } .bltCard{ width:min(720px,calc(100vw - 20px)); max-width:720px; height:min(400px,calc(100vh - 16px)); padding:8px; gap:8px; box-sizing:border-box; display:flex; flex-direction:column; background:var(--win); border-radius:10px; box-shadow:0 0 0 2px var(--ol), inset 0 0 0 2px var(--rim), inset 0 0 0 4px #7f93c4; font-family:'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  .bltP{ position:relative; flex:1 1 auto; min-height:0; overflow:hidden; border-radius:5px; background:#62955a; } .bltB{ flex:none; display:flex; align-items:center; gap:14px; padding:2px 6px 4px; } .bltT{ flex:1 1 auto; min-width:0; } .bltT > i{ display:block; font-style:normal; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--good); } .bltT > b{ display:block; font-size:25px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bltN{ flex:none; text-align:right; } .bltN > b{ display:block; font-size:25px; line-height:1.1; font-variant-numeric:tabular-nums; } .bltN > i{ font-style:normal; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--dim); } .bltN > i > em{ font-style:normal; color:var(--good); } .bltGo{ flex:none; min-width:120px; } @media (max-width:560px){ .bltB{ gap:8px; } .bltT > b, .bltN > b{ font-size:19px; } .bltGo{ min-width:92px; } }
   :is(#bpBody,.bpX) .gdCols, :is(#bpBody,.bpX) .gdR{ display:grid; grid-template-columns:minmax(0,1fr) 62px 58px; align-items:center; gap:4px; } :is(#bpBody,.bpX) .gdCols{ flex:none; margin-bottom:-4px; padding:0 10px; font-size:10px; letter-spacing:.05em; color:var(--dim); } :is(#bpBody,.bpX) .gdCols > span:nth-child(n+2){ text-align:right; }
   :is(#bpBody,.bpX) .gdRs{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:none; display:flex; flex-direction:column; gap:6px; margin:0 -2px; padding:2px; } :is(#bpBody,.bpX) .gdRs::-webkit-scrollbar{ display:none; } :is(#bpBody,.bpX) .gdRs.tight{ gap:3px; }
   :is(#bpBody,.bpX) .gdR{ flex:none; height:28px; padding:0 8px; border:0; border-radius:var(--r); background:var(--row); box-shadow:0 2px 0 0 var(--well); color:var(--ink); text-align:left; font:600 14px/1 'Roboto Condensed','FTC Dot',sans-serif; } :is(#bpBody,.bpX) button.gdR{ cursor:pointer; } :is(#bpBody,.bpX) .gdRs.tight .gdR{ height:22px; font-size:13px; }
@@ -4360,6 +4366,7 @@
 <div id="xplTip" role="tooltip"></div>
 <div id="pressModal" class="pauseOv"><div class="pauseCard prCard"></div></div>
 <div id="trainModal" class="pauseOv"><div class="pauseCard momCard" role="dialog" aria-label="At training"></div></div>
+<div id="builtModal" class="pauseOv"><div class="pauseCard bltCard" role="dialog" aria-label="Finished at the ground"></div></div>
 <div id="capModal" class="pauseOv"><div class="pauseCard capCard" role="dialog" aria-label="Your captains"></div></div>
 <div id="cardPop" class="pauseOv"><div class="cpBox bpX a7" role="dialog" aria-label="His card"></div></div>
 <div id="moneyModal" class="pauseOv"><div class="pauseCard mnCard"></div></div>
@@ -24454,7 +24461,7 @@
     const down=new Set(laterLeft(d).map(x=>x.k+':'+(x.k==='offer'?x.oid:x.pid)));   // (v309: put down, it waits in Transfers)
     for(const o of d.offers||[]) if(R.some(p=>p.id===o.pid)&&!down.has('offer:'+o.id)) add('offer',{oid:o.id, fresh:(o.wk??-1)===d.wkN});
     for(const B of d.bids||[]) if((B.st==='yes'||B.st==='more')&&!down.has('bid:'+B.pid)) add('bid',{pid:B.pid, fresh:B.aw===d.weeks});
-    for(const o of d.spOff||[]) add('sponsor',{oid:o.id, fresh:o.at===d.weeks});
+    for(const o of d.spOff||[]) if(spOpen(d,o.k)) add('sponsor',{oid:o.id, fresh:o.at===d.weeks});   // (v402: a rival's, for a taken place, waits on the Sponsors page)
     if(ev&&ev.bbo) add('bboffer',ev.bbo);
     for(const x of (ev&&ev.bb)||[]) add(x.k,x);
     for(const x of (ev&&ev.loans)||[]) add(x.k,x);
@@ -24917,12 +24924,12 @@
     if(off&&!w&&(d.phase!=='winter'||wkCounts(d))) mgWearOff(d);   // (the three weeks off that came with v377 rest their legs, not a season's wear: that's a game left out, or the winter break)
     const last=!w&&isDeadline(d); mgDays(d,1,aft||off&&holSum(d)?null:[w<5&&w!==d.gd?w:null]); d.dow=w+1;
     if(last) winShut(d);
-    if(w===6){ if(off) offWeek(d); mgWeekStart(d); scDay(d); acDay(d); bonusDay(d); return; }
+    if(w===6){ if(off) offWeek(d); mgWeekStart(d); scDay(d); acDay(d); bonusDay(d); workDay(d); return; }
     if(d.phase==='league'&&!aft&&w===1){ const due=mgCupDue(d); if(due&&mgYourCupTie(d)) d.wday='wed'; else if(due) mgMidweek(d,null); }
     else if(w===4&&!aft&&poWait(d)) poWaitDay(d);   // (v384)
     else if((d.phase==='league'||d.phase==='playoffs')&&!aft&&w===4) d.wday='sat';
     if(d.wday!=='mon') pileMatchday(d); else postIn(d);
-    scDay(d); acDay(d); bonusDay(d); }   // (v384: the scouts' day, and the academy's)
+    scDay(d); acDay(d); bonusDay(d); workDay(d); }   // (v384: the scouts' day, and the academy's; v402: the builders')
   // ON TO THE NEXT STOP, the days one after another: from a Monday the morning of the week's first game of yours (or the
   // next Monday, without one); from a game's evening the next game's morning, or Monday
   function mgForward(d){ if(d.wday&&d.wday!=='mon') return; let n=0; do mgDay(d); while((d.wday||'mon')==='mon'&&dowOf(d)&&d.phase!=='review'&&++n<8); }
@@ -24944,7 +24951,8 @@
   // pre-season's first day. days: the days it went through -> what stopped it: {k: 'game' | 'pre' | 'end' | 'paper' | 'mom', x: the paper}
   const RUN_STOP=new Set(['scout','offer','bid','bboffer','loanout','loanin','loanback','bbback','bbend','bidoff']), RUN_ASK=new Set([...RUN_STOP,'sponsor','comm','contract','ending','out','word','deadline']);
   function mgRunOn(d,days){ const hol=holSum(d); let n=0;
-    do{ const was=new Set(pileLeft(d).map(x=>x.id)); mgDay(d); if(days) days.push(absDay(d));
+    do{ const was=new Set(pileLeft(d).map(x=>x.id)), nb=(d.bltQ||[]).length; mgDay(d); if(days) days.push(absDay(d));
+      if((d.bltQ||[]).length>nb) return {k:'built'};   // (v402: something's finished at the ground)
       if(d.phase==='review') return {k:'end'}; if((d.wday||'mon')!=='mon') return {k:'game'}; if(hol&&!holSum(d)) return {k:'pre'};
       const x=pileLeft(d).find(y=>!was.has(y.id)&&(hol?RUN_STOP:RUN_ASK).has(y.k)&&y.fresh!==false&&(y.k!=='contract'||(d.roster.find(p=>p.id===y.pid)||{cAsk:{}}).cAsk.wk===d.weeks)||!was.has(y.id)&&!hol&&y.k==='phys'&&y.hurt.some(h=>h.how==='in training')); if(x) return {k:'paper',x};
       if(!hol&&d.mom&&isMon(d)&&!window.__momOff) return {k:'mom'};
@@ -25046,7 +25054,7 @@
   // and the press conference opened then (or THE MONEY, with no press to wait for), under the report: out of sight, its
   // buttons dead until the report went; and the papers never waited for the money.
   function mgUpOn(id){ const el=document.getElementById(id); return !!el&&(id==='matchReport'?getComputedStyle(el).display!=='none':el.classList.contains('on')); }
-  function mgUpElse(id){ return ['storyModal','matchReport','pressModal','moneyModal','trainModal','capModal','brPane','pileModal'].some(k=>k!==id&&mgUpOn(k)); }
+  function mgUpElse(id){ return ['storyModal','matchReport','pressModal','moneyModal','trainModal','capModal','builtModal','brPane','pileModal'].some(k=>k!==id&&mgUpOn(k)); }
   // ...and after a game you played each says where it is in the run (MGUI.seq: what's coming, set at full time)
   function mgSeqTag(k){ return ''; }   // (v148-v241: · N OF 5 after each card's title, the queue's place; v242: gone)
   // would the papers open by themselves after this game (a matchday's pile, not yet opened)?
@@ -27243,24 +27251,44 @@
     for(const a of S.ads){ if(ids.includes(a.at)&&(n[a.at]||0)<AD_PER*standBoards(S,a.at)) n[a.at]=(n[a.at]||0)+1; else re.push(a); }
     for(const a of re){ a.at=ids.find(id=>(n[id]||0)<AD_PER*standBoards(S,id))||ids[0]||'N'; n[a.at]=(n[a.at]||0)+1; } }
   const levelThe=k=>'the '+STAD_PLAN[k].n.toLowerCase()+' (level '+k+')';
+  // (v402) BUILDING TAKES TIME. What's paid for is a job (S.work): {k: 'part', id | 'terr', st | 'lvl', lv; from, to: its days
+  // (absDay)}. An ad board or a terrace a week, bleachers two, a stand three, a second tier four, a corner or the owner's box
+  // five, a roof eight; the whole ground up a level four weeks the first time, then seven, ten and thirteen. One job to a stand or a
+  // corner at a time; while the whole ground's going up only ads can start, and it can't start till the other builders are done.
+  // The seats there are stay open till it's finished; what's finished is put up in workDay, and kept in d.bltQ for the hub to show
+  const WK_LV=[0,0,4,7,10,13], WK_PT=[0,2,3,4,4,5];
+  const partWks=p=>p.boards||p.k==='terr'?1:p.k==='roof'?8:p.cn||p.k==='box'?5:p.k==='vip'?4:WK_PT[p.lv];
+  const wkSay=n=>n+' week'+(n===1?'':'s'), workLeft=(d,w)=>Math.max(1,Math.ceil((w.to-absDay(d))/7)), workGo=(d,w)=>wkSay(workLeft(d,w))+' to go.';
+  const workPart=(S,id)=>(S.work||[]).find(w=>w.k==='part'&&w.id===id), workLvl=S=>(S.work||[]).find(w=>w.k==='lvl'), workAds=w=>w.k==='part'&&!!PART[w.id].boards;
+  const workAt=w=>w.k==='lvl'?'*':w.k==='terr'?w.st:gStOf(PART[w.id]), workOn=(S,at)=>(S.work||[]).find(w=>!workAds(w)&&workAt(w)===at);   // (the job on a stand or a corner, the ads aside)
+  function workAdd(d,w,wks){ const S=stadOf(d); w.from=absDay(d); w.to=w.from+7*wks; (S.work=S.work||[]).push(w); return daySay(absAt(w.to).n,'s'); }
+  function workDay(d){ const S=d.stadium, now=absDay(d); if(!S||!(S.work||[]).some(w=>w.to<=now)) return; const L=S.work.filter(w=>w.to<=now); S.work=S.work.filter(w=>w.to>now);
+    for(const w of L){ const b={w:{k:w.k,id:w.id,st:w.st,lv:w.lv}, was:{lvl:S.lvl,got:Object.assign({},S.got),terr:Object.assign({},S.terr)}, seats:[stadCapOf(S)]};
+      if(w.k==='lvl') S.lvl=w.lv; else if(w.k==='terr'){ S.terr=S.terr||{}; S.terr[w.st]=S.terr[w.st]?0:1; } else { S.got=S.got||{}; S.got[w.id]=1; }
+      stadOf(d); d.capacity=stadCapOf(S); b.seats.push(d.capacity); b.now={lvl:S.lvl,got:Object.assign({},S.got),terr:Object.assign({},S.terr)}; d.bltQ=(d.bltQ||[]).concat([b]).slice(-6); workNews(d,w); } }
+  function workNews(d,w){ const S=stadOf(d), g=groundName(d), p=PART[w.id];
+    mgNews(d,w.k==='lvl'?g+' is finished: level '+S.lvl+', '+STAD_PLAN[S.lvl].n.toLowerCase()+', with room for '+d.capacity.toLocaleString()+'.'
+      :w.k==='terr'?capFirst(standThe(d,w.st))+' at '+g+(S.terr[w.st]?' is a terrace now: '+standSeats(S,w.st).toLocaleString()+' standing, cheaper, and the loudest end of the ground.':' has its seats back: '+standSeats(S,w.st).toLocaleString()+' of them.')
+      :p.seats?'The '+p.n+' at '+g+' is open: '+p.seats.toLocaleString()+' more seats, room for '+d.capacity.toLocaleString()+'.'
+      :p.boards?g+': '+p.n.charAt(0).toLowerCase()+p.n.slice(1)+'; '+S.boards+' ad boards round the pitch, places for '+adSlots(S)+' sponsors.'
+      :p.k==='vip'?'The '+p.n+' at '+g+' is open: '+VIP_SEATS+' seats at four times the going rate.'
+      :p.k==='box'?'The owner’s box at '+g+' is open: the club’s name goes further round the world.'
+      :p.k==='roof'?'There’s a roof over '+g+'.':d.clubName+': '+p.n+'.'); }
   // a part: what stands in its way (a line saying so), or null
   function partBlock(d,id){ const S=stadOf(d), p=PART[id]; if(!p) return 'There’s no such part.';
     if(p.k==='terr') return terrBlock(d,p.st);
     if(p.lv>S.lvl) return 'That comes with '+levelThe(p.lv)+'.';
     if(p.w) return 'That comes with the ground.';
     if(partHas(S,p)) return 'That’s built already.';
+    { const w=workPart(S,id); if(w) return 'It’s being built: '+workGo(d,w); }
+    if(!p.boards){ const L=workLvl(S), w=L||workOn(S,gStOf(p)); if(w) return (L?'The whole ground’s being rebuilt: ':'The builders are there already: ')+workGo(d,w); }
     if(p.req&&!partHas(S,PART[p.req])) return 'First '+PART[p.req].n.replace(/^An /,'an ').replace(/^The /,'the ')+'.';
     if(!p.base&&p.st!=='G'&&!p.k&&!standRaw(S,p.st)) return 'Build '+standThe(d,p.st)+' first.';
     if(debtOver(d)) return BOARD_NO;
     if((d.budget||0)<p.cost) return 'Not enough budget: it costs '+money(p.cost)+'.'; return null; }
   function partBuy(d,id){ const why=partBlock(d,id); if(why) return why; const S=stadOf(d), p=PART[id];
-    d.budget-=p.cost; ledg(d,'building',-p.cost); S.got=S.got||{}; S.got[id]=1; stadOf(d); d.capacity=stadCapOf(S);
-    const g=groundName(d);
-    mgNews(d,p.seats?d.clubName+' build the '+p.n+' at '+g+': '+p.seats.toLocaleString()+' more seats, room for '+d.capacity.toLocaleString()+'.'
-      :p.boards?g+': '+p.n.charAt(0).toLowerCase()+p.n.slice(1)+'; '+S.boards+' ad boards round the pitch, places for '+adSlots(S)+' sponsors.'
-      :p.k==='vip'?d.clubName+' open the '+p.n+' at '+g+': '+VIP_SEATS+' seats at four times the going rate.'
-      :p.k==='box'?d.clubName+' build an owner’s box at '+g+': the club’s name goes further round the world.'
-      :p.k==='roof'?d.clubName+' put a roof over '+g+'.':d.clubName+': '+p.n+'.');
+    d.budget-=p.cost; ledg(d,'building',-p.cost); const on=workAdd(d,{k:'part',id},partWks(p));   // (v402: the builders come; it's up in workDay)
+    if(!p.boards) mgNews(d,'The builders start at '+groundName(d)+': '+p.n.replace(/^(An?|The) /,x=>x.toLowerCase())+', ready on '+on+'.');
     return null; }
   // a terrace (the Park on, once the stand's second tier is built): the East or the West, 35% fewer seats, cheaper, and the
   // loyalty settles 3 higher for each (applyLoyalty); its fans bring tifos for a cup tie or a derby. The first change free,
@@ -27269,15 +27297,16 @@
   function terrBlock(d,st){ const S=stadOf(d); if(st!=='E'&&st!=='W') return 'Only the East and the West can be terraces.';
     if(S.lvl<3) return 'Terraces come with '+levelThe(3)+'.';
     if(!partHas(S,PART[st+'3'])) return 'First the '+(st==='E'?'East':'West')+' second tier.';
+    { const L=workLvl(S), w=L||workOn(S,st); if(w) return (L?'The whole ground’s being rebuilt: ':'The builders are there already: ')+workGo(d,w); }
     if(debtOver(d)) return BOARD_NO; const c=terrCost(S,st); if((d.budget||0)<c) return 'Not enough budget: it costs '+money(c)+'.'; return null; }
   function terrFlip(d,st){ const why=terrBlock(d,st); if(why) return why; const S=stadOf(d), c=terrCost(S,st);
-    d.budget-=c; if(c) ledg(d,'building',-c); S.terr=S.terr||{}; S.tf=S.tf||{}; S.terr[st]=S.terr[st]?0:1; S.tf[st]=(S.tf[st]||0)+1; d.capacity=stadCapOf(S);
-    mgNews(d,S.terr[st]?capFirst(standThe(d,st))+' at '+groundName(d)+' is a terrace now: '+standSeats(S,st).toLocaleString()+' standing, cheaper, and the loudest end of the ground.'
-      :capFirst(standThe(d,st))+' at '+groundName(d)+' has its seats back: '+standSeats(S,st).toLocaleString()+' of them.'); return null; }
+    d.budget-=c; if(c) ledg(d,'building',-c); S.tf=S.tf||{}; S.tf[st]=(S.tf[st]||0)+1; workAdd(d,{k:'terr',st},1); return null; }   // (v402: a week's work)
   // the next level: what stands in its way (the parts it needs, the clubhouse, the money), or null
   function stadBlock(d){ const S=stadOf(d), k=S.lvl+1, nx=STAD_PLAN[k]; if(!nx) return 'It can’t get any bigger.';
-    const nd=stadNeeds(S); if(nd.length) return 'First build '+(nd.length>2?nd.length+' more parts: ':'')+nd.slice(0,2).map(p=>'the '+p.n).join(' and ')+(nd.length>2?' and the rest':'')+'.';
+    { const w=workLvl(S); if(w) return 'It’s being built: '+workGo(d,w); }
+    const nd=stadNeeds(S).filter(p=>!workPart(S,p.id)); if(nd.length) return 'First build '+(nd.length>2?nd.length+' more parts: ':'')+nd.slice(0,2).map(p=>'the '+p.n).join(' and ')+(nd.length>2?' and the rest':'')+'.';
     if(lvOf(d,'club')<STAD_CL[k]) return 'Requires Clubhouse level '+STAD_CL[k]+'.';
+    { const J=(S.work||[]).filter(w=>!workAds(w)); if(J.length) return 'The builders finish what they’re on first: '+wkSay(Math.max(...J.map(w=>workLeft(d,w))))+' to go.'; }
     if(debtOver(d)) return BOARD_NO;
     if((d.budget||0)<nx.cost) return 'Not enough budget: it costs '+money(nx.cost)+'.'; return null; }
   const OLD_CAPS=[0,1800,4200,8500,16000,36000], OLD_BOARDS=[0,1,3,6,10,16];
@@ -27316,7 +27345,7 @@
   // and the more it pays, the dearer. A rival firm calls now and then about a place that's taken (SP_RIVAL): sign it
   // and the deal it replaces ends early, at that price. (Before v305 a deal ran one to three whole seasons, a firm's
   // choice, and nobody called about a place that was taken.)
-  const SP_LEN=[[0.5,1.5],[0.5,2],[1,3],[1.5,3.5],[2,4]], SP_LEN_MIN=0.5, SP_LEN_MAX=4, SP_LEN_K=0.05, SP_BREAK=0.4, SP_RIVAL=[0.02,0.02,0.15];   // (SP_RIVAL: a week's chance, the first week, more a week, at most)
+  const SP_LEN=[[0.5,1.5],[0.5,2],[1,3],[1.5,3.5],[2,4]], SP_LEN_MIN=0.5, SP_LEN_MAX=4, SP_LEN_K=0.05, SP_BREAK=0.4, SP_RIVAL=[0.3,0.25,0.9], SP_STAY=3;   // (SP_RIVAL: a week's chance, the first week, more a week, at most -- v402: .02, .02 and .15 before, so there's nearly always another firm to weigh a deal against; SP_STAY: the weeks an offer stands, two before)
   const spLenF=y=>1-SP_LEN_K*(y-1);
   // where the club is in its seasons now: 0 the first pre-season, 0.5 its winter break, 1 its end
   function spNowT(d){ const s=(d.season||1)-1; return d.phase==='summer'?s:d.phase==='winter'||d.phase==='league'?s+clamp((d.md||0)/MG_MD,0,1):s+1; }
@@ -27466,22 +27495,25 @@
     const T=spTermsFor(d,place,sz,wk,R), m=T.m||null;   // (v304: its terms -- before, a fee every week and from a town firm up a bonus)
     d.spSeq=(d.spSeq||0)+1;
     return spLenSet({id:d.spSeq, k, sp, sz, wk, t:T.t, yrs:1, m, n1:{wk, t:T.t, m}, at:d.weeks||0, ground:k==='ground'?sp.name.split(' ')[0]+' '+GROUND_SUFFIX[Math.floor(R()*GROUND_SUFFIX.length)]:null},yrs); }
-  // the week's calls (each Monday): about each free place now and then -- the longer it's been free, the likelier -- two
-  // at most in a week, and no second offer for a place that has one waiting (the boards: one for each free board, two
-  // at most). A place that's taken (v305) gets a rival's call far less often (SP_RIVAL: the longer since the last, the
-  // likelier), one a week at most. Offers older than two weeks, or for a place that's gone, are off. -> the new ones
+  // the week's calls (each Monday): about each free place now and then -- the longer it's been free, the likelier -- and
+  // (v305) about the taken ones (SP_RIVAL: the longer since the last, the likelier), the places that have waited longest
+  // first. (v402) Four at most in a week, three of them for taken places; two waiting for a place, three for the boards
+  // (to v401 two a week, one for a taken place, one waiting). Offers older than SP_STAY weeks, or for a place that's
+  // gone, are off. -> the new ones
   function spOffers(d,hol){ const S=stadOf(d), made=[]; let rival=0;
-    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<2&&spAvail(d,o.k)); if(hol) return made;   // (v377: nobody calls in the off-season; they do from pre-season)
+    d.spOff=(d.spOff||[]).filter(o=>(d.weeks||0)-o.at<SP_STAY&&spAvail(d,o.k)); if(hol) return made;   // (v377: nobody calls in the off-season; they do from pre-season)
     const taken=new Set([...S.ads.map(a=>a.sp.short),...Object.values(S.deals).map(x=>x.sp.short),...d.spOff.map(o=>o.sp.short)]);
-    for(const k of SP_KINDS){ if(made.length>=2||!spAvail(d,k)) continue; const free=spOpen(d,k);
-      if(!free&&rival) continue;
-      const pend=d.spOff.filter(o=>o.k===k).length; if(pend>=(k==='board'&&free?Math.min(2,adSlots(S)-S.ads.length):1)) continue;
-      S.wait[k]=(S.wait[k]||0)+1; if(Math.random()>(free?Math.min(0.9,0.1+0.15*S.wait[k]):Math.min(SP_RIVAL[2],SP_RIVAL[0]+SP_RIVAL[1]*(S.wait[k]-1)))) continue;
+    for(const k of SP_KINDS.slice().sort((a,b)=>(S.wait[b]||0)-(S.wait[a]||0))){ if(!spAvail(d,k)) continue; const free=spOpen(d,k);
+      const pend=d.spOff.filter(o=>o.k===k).length; if(pend>=(k!=='board'?2:free?Math.min(3,adSlots(S)-S.ads.length+1):3)) continue;
+      S.wait[k]=(S.wait[k]||0)+1; if(made.length>=4||(!free&&rival>=3)) continue;
+      if(Math.random()>(free?Math.min(0.9,0.15+0.2*S.wait[k]):Math.min(SP_RIVAL[2],SP_RIVAL[0]+SP_RIVAL[1]*(S.wait[k]-1)))) continue;
       const o=spOfferFor(d,k,taken); if(!o) continue; taken.add(o.sp.short); d.spOff.push(o); S.wait[k]=0; made.push(o); if(!free) rival++; }
     return made; }
+  // (v402) the offers worth a mark on the hub and the tab: for an empty place, and a rival's you haven't seen yet
+  const spFresh=d=>(d.spOff||[]).filter(o=>spOpen(d,o.k)||!o.seen).length;
   function spSign(d,id,at){ const S=stadOf(d), o=(d.spOff||[]).find(x=>x.id===id); if(!o) return 'That offer has gone.';
     if(!spAvail(d,o.k)){ d.spOff=d.spOff.filter(x=>x!==o); return 'That isn’t open to sponsors yet.'; }
-    if(!spOpen(d,o.k)){ const r=spRivalOf(d,o.k); if(r){ const err=spEnd(d,r.key,' for '+o.sp.name); if(err) return err; } }   // (v305: a taken place -- its deal ends early first)
+    if(!spOpen(d,o.k)){ const r=o.k==='board'&&spIsBoard(at)&&spDealAt(d,at)?{key:at, x:spDealAt(d,at)}:spRivalOf(d,o.k); at=null; if(r){ const st=r.x.at, err=spEnd(d,r.key,' for '+o.sp.name); if(err) return err; if(o.k==='board') at=st; } }   // (v305: a taken place -- its deal ends early first; v402: of the boards, the one you picked, and the new firm goes up where it was)
     const deal={sp:o.sp, wk:o.wk, until:spUntil(d,o.yrs), since:d.season||1, at0:spNowT(d), m:o.m}; if(o.t) deal.t=o.t; if(at&&o.k==='board') deal.at=at;   // (v305: to the winter break or season's end; before, whole seasons)
     if(o.k==='board'){ S.ads.push(deal); adsAlong(S); } else { if(o.k==='ground') deal.ground=o.ground; S.deals[o.k]=deal; }
     d.spOff=d.spOff.filter(x=>x!==o); S.wait[o.k]=0;
@@ -27525,8 +27557,8 @@
     const amt=m.t[i][1]; d.budget+=amt; ledg(d,'sponsors',amt); spNote(d,null,0,amt); mgNews(d,x.sp.name+' pay '+d.clubName+' a bonus of '+money(amt)+' as their deal ends at the winter break: '+DEAL_MET[m.k].lab(m.t[i][0])+' by the half.'); }
   function boardBuy(d){ stadOf(d); return 'The boards come part by part: the Stadium’s Stands.'; }
   function stadUpgrade(d){ const why=stadBlock(d); if(why) return why; const S=stadOf(d), nx=STAD_PLAN[S.lvl+1];   // (v281: the parts it needs built first)
-    d.budget-=nx.cost; ledg(d,'building',-nx.cost); S.lvl++; stadOf(d); d.capacity=stadCapOf(S);   // (v264: in the books' building, as the other buildings are)
-    mgNews(d,d.clubName+' build '+groundName(d)+' up to level '+S.lvl+' ('+nx.n+'): room for '+d.capacity.toLocaleString()+'.'); return null; }
+    d.budget-=nx.cost; ledg(d,'building',-nx.cost); const on=workAdd(d,{k:'lvl',lv:S.lvl+1},WK_LV[S.lvl+1]);   // (v264: in the books' building, as the other buildings are; v402: weeks of work)
+    mgNews(d,d.clubName+' start rebuilding '+groundName(d)+' ('+nx.n.toLowerCase()+'): ready on '+on+'.'); return null; }
   // another club's ground, for an away game: as big as its league's grounds tend to be, every board let, now and then a sponsor's name
   function groundOfClub(c,yours){ const R=rng32(hashStr('ground|'+(c.name||c.id))), t=c.tier||1, lvl=clamp(t+(R()<0.5?0:1),1,STAD_MAX), boards=[];
     for(let t=0;boards.length<STAD_LEVELS[lvl].boards&&t<200;t++){ const sp=spMake(R); if(!boards.some(b=>b.short===sp.short)) boards.push(sp); }
@@ -29857,7 +29889,7 @@
     if(id==='academy'&&lvOf(d,id)) return t==='Intake'?acWait(d).length:t==='Lads'?(d.youth||[]).filter(p=>p.prm||!p.yl&&yMor(p)<4).length:0;
     if(id==='market'&&lvOf(d,'market')){ if(t==='Bids') return (d.bids||[]).filter(b=>b.st!=='wait'&&laBidLive(d,b)).length;
       if(t==='Sell') return laOffers(d).length+laterLeft(d).length; }
-    if(id==='stadium'&&t==='Sponsors') return (d.spOff||[]).length;
+    if(id==='stadium'&&t==='Sponsors') return spFresh(d);
     if(id==='squad'&&t==='Contracts') return d.roster.filter(p=>p.cAsk).length;
     if(id==='physio'&&t==='Treatment'&&lvOf(d,'physio')) return d.roster.filter(p=>isHurtIn(p)&&!p.inj.way).length;   // (v373: the ones whose way back is yours to choose)
     return 0; }
@@ -30614,6 +30646,28 @@
     const c=_cap.c!==d.cap, v=_cap.v!==d.vice, go=()=>{ const sw=_cap.c===d.vice&&_cap.v===d.cap; if(c) mgSetCaptain(d,_cap.c,false); if(_cap.v!==d.vice&&!sw) mgSetCaptain(d,_cap.v,true); d.capQ=d.season; mgSave(d); off(); };
     if((c||v)&&!capFree(d)){ showConfirm('Change '+(c?'your captain':'your vice-captain')+' now? The team’s mood will drop, and the closer to the end of the season, the further.',go,{yes:'Change'}); return; } go(); });
 
+  // (v402) WHAT'S FINISHED AT THE GROUND (d.bltQ), one at a time, on the hub: the builders' last morning, then it goes up -- row by
+  // row from the pitch out, the cranes gone -- with the seats counting up and the club's colours coming down. Ads only go up
+  let _blt=null; const BLT_T=[700,1500];   // (how long it stands as a site, and how long it takes to go up)
+  function builtShow(d){ const m=document.getElementById('builtModal'), b=(d.bltQ||[])[0]; if(!m||!b||m.classList.contains('on')) return; if(window.__momOff||mgUpElse('builtModal')||MGUI.money) return; builtOpen(d,b); }
+  function builtOpen(d,b){ const m=document.getElementById('builtModal'), c=m.querySelector('.bltCard'), w=b.w, p=PART[w.id], ads=p&&p.boards, [a0,a1]=b.seats, lvl=w.k==='lvl', S={got:b.now.got,terr:b.now.terr,lvl:b.now.lvl};
+    const nm=lvl?STAD_PLAN[w.lv].n:w.k==='terr'?'The '+({E:'East',W:'West'})[w.st]+(S.terr[w.st]?' terrace':' stand, seated'):p.cn?CN_NAME[p.cn]:p.k==='roof'?'The roof':gPartNm({got:{},terr:{},lvl:p.lv},p,1);
+    c.innerHTML='<div class="bltP"><canvas></canvas><canvas class="gdTop"></canvas></div><div class="bltB"><div class="bltT"><i>'+(lvl?'STADIUM COMPLETE · LEVEL '+w.lv:ads?'NOW UP':'NOW OPEN')+'</i><b>'+mgEsc(nm)+'</b></div><div class="bltN"><b>'+(ads?'+'+p.boards*AD_PER:a0.toLocaleString())+'</b><i>'+(ads?'ADS':'SEATS')+(a1!==a0?' <em>'+(a1>a0?'+':'−')+Math.abs(a1-a0).toLocaleString()+'</em>':'')+'</i></div><button class="tplBtn pri bltGo" data-blt="go">CONTINUE</button></div>';
+    m.classList.add('on'); const P=c.querySelector('.bltP'), cv=P.querySelectorAll('canvas'), big=lvl||p&&p.k==='roof', fit=airFit(P.clientWidth,P.clientHeight,S.lvl), r=window.devicePixelRatio||1, px=big?fit.px:Math.round(fit.px*r*1.6)/r, W=Math.ceil(P.clientWidth/px), H=Math.ceil(P.clientHeight/px), W0=Math.max(W,fit.W,230), H0=Math.max(H,fit.H,136);
+    for(const x of cv){ x.width=W; x.height=H; x.style.width=W*px+'px'; x.style.height=H*px+'px'; }
+    const A=airView(d,b.was,W0,H0,[[w,.93]]), B=airView(d,b.now,W0,H0,[]), ch=new Uint8Array(W0*(H0+30)); let n=0,sx=0,sy=0,lo=255,hi=0; const M=(A.A.sites||[])[0]||ch; for(let i=0;i<M.length;i++) if(M[i]){ ch[i]=1; n++; sx+=(i%W0)*.68+B.A.cx*.32; sy+=((i/W0|0)-B.A.Z[i]*AIR.LIFT)*.68+B.A.cy*.32; lo=Math.min(lo,B.A.V[i]); hi=Math.max(hi,B.A.V[i]); }
+    const ox=big||!n?Math.round((W0-W)/2):clamp(Math.round(sx/n-W/2),0,W0-W), oy=big||!n?Math.round((H0-H)/2):clamp(Math.round(sy/n-H/2),0,H0-H), off=document.createElement('canvas'), g=cv[0].getContext('2d'), top=cv[1].getContext('2d'), put=()=>{ g.clearRect(0,0,W,H); g.drawImage(off,-ox,-oy); };
+    const cols=[d.world&&yourLook(d).main,yourLook(d).trim,'#ffffff','#ffd84a'], R=Math.random, conf=ads?[]:Array.from({length:lvl?200:110},()=>({x:R()*W,y:-R()*H*1.1-4,v:22+R()*26,s:R()*6.3,c:cols[R()*4|0],w:lvl||R()<.5?2:1,h:R()<.6?2:1}));
+    const X=_blt={b}, t0=performance.now(), nb=c.querySelector('.bltN > b'), fin=()=>{ AIR.paint(off,B.A); put(); if(!ads) nb.textContent=a1.toLocaleString(); };
+    if(still()){ fin(); return; } AIR.paint(off,A.A); put(); const cr=A.cr.map(([x,y,t])=>[x-ox,y-oy,t]); let was=-1, done=false, last=t0;
+    (function step(now){ if(_blt!==X) return; const t=now-t0, q=clamp((t-BLT_T[0])/BLT_T[1],0,1), dt=Math.min(.05,(now-last)/1000); last=now;
+      if(t<BLT_T[0]) airCranes(top,cr,W,H,t); else { top.clearRect(0,0,W,H);
+        if(q<1&&t-was>45){ was=t; const ht=i=>{ const k=clamp(q*1.7-.7*(B.A.V[i]-lo)/Math.max(1,hi-lo),0,1), e=1-(1-k)*(1-k); return A.A.K[i]===15?B.A.Z[i]*e:A.A.Z[i]+(B.A.Z[i]-A.A.Z[i])*e; }; AIR.paint(off,B.A,{ch,ht}); put(); if(!ads) nb.textContent=Math.round(a0+(a1-a0)*q).toLocaleString(); }
+        if(q>=1&&!done){ done=true; fin(); }
+        if(q>.55) for(const f of conf){ f.y+=f.v*dt; f.s+=dt*5; if(f.y>H) continue; top.fillStyle=f.c; top.fillRect(Math.round(f.x+Math.sin(f.s)*2),Math.round(f.y),f.w,f.h); } }
+      if(!done||conf.some(f=>f.y<H)) requestAnimationFrame(step); else top.clearRect(0,0,W,H); })(t0); }
+  document.getElementById('builtModal').addEventListener('click',e=>{ const d=CAREER&&CAREER.data; if(!d||!e.target.closest('[data-blt]')) return; _blt=null; document.getElementById('builtModal').classList.remove('on'); d.bltQ=(d.bltQ||[]).slice(1); if(!d.bltQ.length) delete d.bltQ; mgSave(d); renderHub(); });
+
   // ---- THE STADIUM ----
   // (v366: the A7 mockups) The ground from above on the left, the same picture on GROUND and TICKETS: each stand a block,
   // red once it's built, dashed with its price when it can be, a lock till its level. The card beside it is the whole
@@ -30632,14 +30686,159 @@
   const gBase=id=>CN_NAME[id]?cnPart(id):PARTS.find(p=>p.st===id&&p.base);                   // (what builds it)
   const gSeats=(S,id)=>CN_NAME[id]?(cornerHas(S,id)?PART.NE4.seats+(partHas(S,PART.C5)?Math.round(PART.C5.seats/4):0):0):standSeats(S,id);
   const gName=(d,id)=>id==='G'?groundName(d):CN_NAME[id]||standName(d,id);
-  const gdFit=t=>{ const n=Math.max(...t.split(' ').map(x=>x.length)); return n>7?' style="font-size:'+(n>9?9:10)+'px;letter-spacing:0"':n>6?' class="n7"':''; };   // (a sponsor's long name along a short stand)
-  // the picture: key, what a tap sets (gSt, tkSt); line(id): what a built stand says under its name
-  function laGroundPic(d,key,line){ const S=stadOf(d), cur=MGUI[key];
-    const one=id=>{ const has=gBuilt(S,id), bp=gBase(id), cn=!!CN_NAME[id], can=!has&&bp&&bp.lv<=S.lvl, long=id==='N'||id==='S', x=!cn&&S.deals[id];
-      const nm=cn?'':!long&&x?x.sp.short+' STAND':(standName(d,id)).toUpperCase();
-      return '<button class="gdSt at'+id+(has?' built':can?' open':' lock')+(long?' long':'')+(cn?' cn':'')+(cur===id?' on':'')+'" data-mg="la" data-k="'+key+'" data-v="'+(cur===id?'':id)+'" aria-label="'+mgEsc(gName(d,id))+'">'
-        +(nm?'<b'+(long?'':gdFit(nm))+'>'+mgEsc(nm)+'</b>':'')+(has?'<i>'+line(id)+'</i>':can?'<i>'+kPrice(bp.cost)+'</i>':'<i class="hic" data-ic="lock"></i>')+'</button>'; };
-    return '<div class="gdBox"><div class="gdGr">'+G_SPOTS.map(one).join('')+'<div class="gdP"><i></i><s></s><s></s></div></div></div>'; }
+  // ===== THE GROUND FROM THE AIR (v402) ================================================================================
+  // Your ground as you'd see it from a plane, for the Stadium's pages and the day something's finished: the pitch, every stand
+  // row by row in the club's colours, the corners, the roofs, the boards with your sponsors' colours, the town round it -- and
+  // what's being built, as far as it's got. It's a field of heights, a dot a square: Z how high, K what's there; drawn from the
+  // back to the front, each square lifted by its height (LIFT of it), with its south side under it and the shadows of whatever
+  // stands between it and the sun (up and to the left). S: a stadium (d.stadium, or one made up: lvl, got, terr)
+  const AIR=(()=>{ let G=[]; const PW=100, PH=46, RUN=5, LIFT=.44;
+    const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), mul=(c,f)=>[c[0]*f,c[1]*f,c[2]*f], mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+    // K: 1 a seat's front, 2 its step; 3 a gangway; 4 a wall's top; 5 a roof, 6 its front edge; 7 a metal plank, 8 the gap under it; 9 a terrace's step; 10 glass
+    // a stand's section, from the pitch out: z and k for each dot of the way (v), and how far along it goes (half)
+    function section(S,st){ const l=S.lvl, has=id=>partHas(S,PART[id]), ns=st==='N'||st==='S', z=[], k=[]; let v=RUN, h=1;
+      const row=(a,b,dz)=>{ z[v]=h; k[v++]=a; z[v]=h+=dz; k[v++]=b; }, rows=(n,dz,a,b)=>{ for(let i=0;i<n;i++) row(a||1,b||2,dz); }, flat=(n,kk,up)=>{ h+=up||0; for(let i=0;i<n;i++){ z[v]=h; k[v++]=kk; } };
+      if(st!=='C'&&!(standRaw(S,st)>0)) return null;
+      if(l===1){ rows(3,2.4,7,8); flat(1,4,2); return {z,k,n:v,half:has(st+'1x')?36:25}; }
+      const x=has(st+'2x')?1:0, full=l>=3;
+      if(stTerr(S,st)&&has(st+'3')){ for(let i=0;i<(l>=5?30:l>=4?24:20);i++){ z[v]=h+=1.25; k[v++]=i===9&&l<4?3:9; } flat(1,4,2); if(l>=4) roof(z,k,v,h+4,l>=5?12:9); return {z,k,n:v,half:24,terr:1}; }
+      rows(ns?4+(x||full?1:0):3+(x||full?1:0)+(l>=4?1:0),1.5);
+      if(l===2){ flat(1,4,3); return {z,k,n:v,half:ns?(x?50:42):(x?21:15)}; }
+      if(l===3&&!has(st+'3')){ flat(1,4,3); return {z,k,n:v,half:ns?50:22}; }
+      flat(1,3,3); rows(5,l>=5?1.9:2.1);
+      if(l===4) rows(1,2.1); if(l>=5){ flat(1,3,3); rows(4,2); }
+      flat(1,4,3); roof(z,k,v,h+5,st==='S'?(l>=4?4:2):l>=5?11:l>=4?9:4); return {z,k,n:v,half:ns?50:24}; }
+    function roof(z,k,n,top,deep){ for(let v=n-deep;v<n+1;v++){ z[v]=top+(v-n+deep)*.12; k[v]=v===n-deep?6:5; } }
+    // where things are on a canvas W by H dots: the middle of the pitch
+    const mid=(W,H)=>[Math.round(W/2),Math.round(H/2)+8];
+    // THE FIELD: every dot's height, what's there, its colour, and how far out from the pitch it is (V) and along (U)
+    function field(S,W,H,look,o){ const n=W*(H+30), HH=H+30, Z=new Float32Array(n), K=new Uint8Array(n), C=new Uint8ClampedArray(n*3), V=new Uint8Array(n), U=new Int16Array(n), F=new Uint8Array(n), [cx,cy]=mid(W,H), x0=cx-PW/2, y0=cy-PH/2;
+      const lift=c=>{ const l=(c[0]*.3+c[1]*.59+c[2]*.11)/255; return l<.2?mix(c,[104,110,138],.5-l*1.6):c; }, main=lift(rgb(look.main)), trim=rgb(look.trim), rf=rgb(look.roof), sec={};   // (black seats a shade up, or the rows wouldn't show)
+      for(const st of ['N','S','E','W']) sec[st]=section(S,st); const cor={}; for(const c of CORNERS) cor[c]=S.lvl>=4&&cornerHas(S,c); const cs=S.lvl>=4?section(S,'C'):null;
+      const aw=S.lvl>=4, rnd=rng32(hashStr('air|'+look.name)), noise=new Float32Array(512).map(()=>rnd()), ns=(x,y)=>noise[(x*37+y*101)&511];
+      const LAND={harbour:[104,150,92],town:[106,152,88],hills:[98,156,82],works:[120,140,98],city:[118,138,108],castle:[100,152,84],woods:[84,140,76]}[look.back]||[104,150,88], PAVE=S.lvl>=4?[176,172,166]:S.lvl>=3?[168,162,150]:[160,140,108];
+      const put=(i,z,k,c,f)=>{ Z[i]=z; K[i]=k; C[i*3]=c[0]; C[i*3+1]=c[1]; C[i*3+2]=c[2]; if(f) F[i]=f; };
+      // how far out each side goes, the paving round it
+      const ext=(st)=>sec[st]?sec[st].n:RUN, ring=S.lvl>=3?5:S.lvl===2?3:2, seatCol=(k,u,v,st,sc)=>{ const ais=Math.abs(((u+600)%13)-6)<1&&k<3; if(k===3) return [150,154,166]; if(k===4) return [120,126,142]; if(k===5) return mul(rf,((u+600)%10)===0?.72:(v&1)?1:1.05); if(k===6) return [226,232,240];
+        if(k===7) return [196,204,218]; if(k===8) return [92,100,120]; if(ais) return k===1?[198,200,206]:[164,168,178]; if(k===9){ const q=ns(u,v); return q<.16?trim:q<.3?mul(main,.62):q<.38?[58,52,64]:mul(main,(v&1)?.84:1); }
+        const c=sc||main; return k===1?c:mul(c,.74); };
+      for(let y=0;y<HH;y++) for(let x=0;x<W;x++){ const i=y*W+x, px=x-x0, py=y-y0, ox=px<0?-px:px>=PW?px-PW+1:0, oy=py<0?-py:py>=PH?py-PH+1:0;
+        if(!ox&&!oy){ V[i]=0; put(i,0,0,grass(px,py,look)); continue; }
+        let st, u, v; if(ox&&oy){ v=Math.round(Math.hypot(ox,oy)); st=(oy&&py<0?'N':'S')+(px<0?'W':'E'); u=Math.round(Math.atan2(oy,ox)*26); } else if(oy){ v=oy; st=py<0?'N':'S'; u=px-PW/2; } else { v=ox; st=px<0?'W':'E'; u=py-PH/2; }
+        V[i]=Math.min(255,v); U[i]=u; const cn=st.length===2, s=cn?(cor[st]?cs:null):sec[st], inl=s&&(cn||Math.abs(u+.5)<=s.half);
+        if(v<RUN){ put(i,0,0,[86,160,86]); continue; }
+        if(inl&&s.z[v]!=null){ let sc=null; if(aw&&(st==='N'&&u<-36||st==='S'&&u>36)) sc=[214,218,228]; put(i,s.z[v],s.k[v],seatCol(s.k[v],cn?u:u,v,st,sc)); continue; }
+        if(s&&!cn&&s.z[v]!=null&&Math.abs(u+.5)<=s.half+1&&s.k[v]!==7&&s.k[v]!==8){ put(i,s.z[v]+1,4,[132,138,154]); continue; }
+        // the land round it: paving by the stands, then the grass
+        const e=cn?Math.max(ext(st[0]),ext(st[1]==='W'?'W':'E')):ext(st), pv=v<e+ring&&(cn?S.lvl>=2:true); put(i,0,0,pv?mul(PAVE,.96+.08*ns(x>>1,y>>1)):mul(LAND,.95+.1*ns(x>>1,y>>1)*((x+y)&1)),pv?1:0); }
+      // the boards along the front, in your sponsors' colours
+      if(o.boards) for(const st of ['N','S','E','W','G']){ const L=o.boards(st), m=L.length; if(!m) continue; const len=st==='N'||st==='S'?PW:st==='G'?PH:PH, w=Math.min(20,Math.floor((len-8)/m));
+        L.forEach((c,j)=>{ const a=Math.round(len/2+(j-m/2)*w)+1; for(let q=0;q<w-2;q++){ const col=rgb(c[q<(w-2)/2?0:1]||'#f8f8f8'); let x,y; if(st==='N'||st==='S'){ x=x0+a+q; y=st==='N'?y0-3:y0+PH+2; } else if(st==='G'){ x=j&1?x0+PW+1:x0-2; y=y0+a+q; } else { x=st==='W'?x0-3:x0+PW+2; y=y0+a+q; } put(y*W+x,2.6,11,col); } }); }
+      // the club's name: in the first tier's seats, or along the north roof once it's covered
+      if(S.lvl>=3&&sec.N){ let w=PITCH.bdTxt(look.name); if(PITCH.px3w(w)>90) w=w.split(' ')[0]; if(S.lvl<4&&PITCH.px3w(w)>46) w=w.split(' ')[0]; const n=PITCH.px3w(w), X2=S.lvl<4?2:1, c=document.createElement('canvas'); c.width=n; c.height=5; const g=c.getContext('2d',{willReadFrequently:true}); PITCH.px3(g,0,0,w,'#ffffff'); const p=g.getImageData(0,0,n,5).data, rf2=S.lvl>=4, v0=rf2?sec.N.n-7:RUN, ok=kitApart(look.main,look.trim)>.3?trim:[246,248,252];
+        for(let yy=0;yy<5;yy++) for(let xx=0;xx<n;xx++) if(p[(yy*n+xx)*4+3]>120) for(const q of rf2?[0]:[0,1]) for(let X=0;X<X2;X++){ const v=rf2?v0+(4-yy):v0+(4-yy)*2+q, i=(y0-v)*W+cx-(n*X2>>1)+xx*X2+X; if(K[i]===(rf2?5:1)||!rf2&&K[i]===2){ const cc=rf2?[244,247,252]:K[i]===1?ok:mul(ok,.78); C[i*3]=cc[0]; C[i*3+1]=cc[1]; C[i*3+2]=cc[2]; } } }
+      // what's extra: the VIP rows, the owner's box
+      const strip=(st,v,a,b,kk,c,up)=>{ for(let u=a;u<b;u++){ const y=st==='N'?y0-v:y0+PH-1+v, i=y*W+cx+u; if(K[i]&&K[i]!==5&&K[i]!==6) put(i,Z[i]+(up||0),kk,c); } };
+      for(const st of ['N','S']) if(partHas(S,PART[st+(st==='N'?'4v':'5v')])) for(let q=0;q<4;q++) strip(st,RUN+10+q,-16,16,10,q&1?[248,214,96]:[190,226,246],1);
+      if(partHas(S,PART.N5o)) for(let q=0;q<4;q++) strip('N',RUN+15+q,-7,7,10,q===0?[255,216,74]:[214,240,255],3);
+      // the roof over the middle: glass, from the roofs' edge in
+      if(partHas(S,PART.G5r)){ const e=sec.N.n-11, tz=sec.N.z[sec.N.n-11]; for(let y=y0-e;y<y0+PH+e;y++) for(let x=x0-e;x<x0+PW+e;x++){ const px=x-x0, py=y-y0, ox=Math.max(-px,px-PW+1,0), oy=Math.max(-py,py-PH+1,0), sd=ox||oy?Math.hypot(ox,oy):-Math.min(px,PW-1-px,py,PH-1-py);
+        if(sd<e&&sd>-13) G.push([x,y,tz,sd<-12||Math.abs(sd-4)<.6||(ox&&!oy?py%12===0:oy&&!ox?(px+2)%12===0:false)?1:0]); } }
+      // the goals
+      for(const sd of [0,1]) for(let y=-4;y<=4;y++) for(let q=0;q<2;q++){ const x=sd?x0+PW+q:x0-1-q, i=(cy+y)*W+x; put(i,q?1.5:3.4,11,q?[214,224,232]:[255,255,255]); }
+      if(!o.bare) town(Z,K,C,V,F,W,HH,cx,cy,look,S,rnd,put);
+      return {Z,K,C,V,U,F,W,HH,H,cx,cy,S,main,trim}; }
+    function grass(px,py,look){ const m=look.mow, a=m==='across'?py>>3:m==='checks'?(px/10|0)+(py>>3):m==='wide'?px/17|0:m==='slant'?(px+py)/10|0:m==='rings'?Math.hypot(px-PW/2,(py-PH/2)*1.2)/9|0:m==='diamonds'?((px+py)/12|0)+((px-py+96)/12|0):px/10|0; const c=a&1?[74,160,84]:[88,176,94];
+      const X=px-PW/2+.5, Y=py-PH/2+.5, ax=Math.abs(X), ay=Math.abs(Y), ln=px===0||py===0||px===PW-1||py===PH-1||Math.abs(X)<1&&X<0||Math.abs(Math.hypot(X,Y*1.05)-9)<.55||(PW/2-ax)<16&&ay<15&&((PW/2-ax)>15||ay>14)||(PW/2-ax)<6&&ay<7&&((PW/2-ax)>5||ay>6); return ln?[226,242,228]:c; }
+    // the town round it: houses, trees, sheds, water, by the club's look; whatever the ground has grown over is gone
+    function town(Z,K,C,V,F,W,HH,cx,cy,look,S,rnd,put){ const clear=(x,y,w,h)=>{ for(let b=y-2;b<y+h+2;b++) for(let a=x-2;a<x+w+2;a++){ if(a<0||b<0||a>=W||b>=HH) continue; const i=b*W+a; if(K[i]||F[i]||V[i]<RUN+4) return false; } return true; };
+      const box=(x,y,w,h,z,top,o)=>{ if(!clear(x,y,w,h)) return; for(let b=0;b<h;b++) for(let a=0;a<w;a++){ const X=x+a, Y=y+b; if(X<0||Y<0||X>=W||Y>=HH) continue; const i=Y*W+X; let zz=z, c=top; if(o==='gable'){ const q=Math.abs(b-(h-1)/2)/(h/2); zz=z+(1-q)*4; c=mul(top,b<h/2?1.08:.82); } else if(o==='flat') c=a===0||b===0||a===w-1||b===h-1?mul(top,1.12):top; put(i,zz,12,c,2); } };
+      const tree=(x,y,r)=>{ if(!clear(x-r,y-r,r*2,r*2)) return; const c=[[58,118,62],[70,134,66],[48,104,60]][(x+y)%3]; for(let b=-r;b<=r;b++) for(let a=-r;a<=r;a++){ const d=Math.hypot(a,b); if(d>r+.2) continue; const X=x+a,Y=y+b; if(X<0||Y<0||X>=W||Y>=HH) continue; put(Y*W+X,4+Math.sqrt(Math.max(0,r*r-d*d))*1.6,13,mul(c,1.12-.18*(a+b)/r*.5),2); } };
+      const road=(x,y,w,h)=>{ for(let b=y;b<y+h;b++) for(let a=x;a<x+w;a++){ if(a<0||b<0||a>=W||b>=HH) continue; const i=b*W+a; if(K[i]||V[i]<RUN+2||F[i]===1) continue; const hz=w>h, m=hz?b===y+(h>>1)&&(a>>2)&1:a===x+(w>>1)&&(b>>2)&1, e=hz?b===y||b===y+h-1:a===x||a===x+w-1; put(i,0,0,m?[222,222,214]:e?[150,150,152]:[104,108,118],3); } };
+      const back=look.back, R=(a,b)=>a+Math.floor(rnd()*(b-a+1)), HOUSE=[[176,84,66],[150,92,70],[120,100,110],[160,120,80],[104,112,128]];
+      const Lx=Math.max(0,cx-PW/2-58), Rx=cx+PW/2+50; road(Lx,0,7,HH); road(0,cy+PH/2+46,W,7); if(back==='city'||back==='town') road(Rx,0,7,HH);
+      if(back==='harbour') for(let y=0;y<cy-PH/2-38;y++) for(let x=0;x<W;x++){ const i=y*W+x; if(!K[i]&&!F[i]) put(i,0,0,y>cy-PH/2-41?[196,186,160]:(y*3+((x+y*5)>>3))%7===0?[118,178,214]:[72,142,196],4); }
+      if(S.lvl>=2) for(const sx of [-1,1]){ const px=sx<0?Lx+9:Rx-22, w=20; for(let r=0;r<3;r++) for(let q=0;q<5;q++) if(rnd()<.72) { const x=px+r*7, y=cy-16+q*6; if(clear(x,y,4,3)){ const c=[[206,70,62],[70,120,200],[236,236,240],[60,66,82],[240,190,70]][R(0,4)]; for(let b=0;b<3;b++) for(let a=0;a<5;a++) if(x+a<W&&x+a>=0) put((y+b)*W+x+a,b===1?2.6:1.8,12,a===1||a===3?[40,50,70]:c,2); } } }
+      for(let t=0;t<260;t++){ const x=R(-2,W-4), y=R(-2,HH-6), q=rnd();
+        if(back==='woods'||back==='hills'&&q<.8||back==='castle'&&q<.7||q<.34){ tree(x,y,R(2,4)); continue; } if(t>150) continue;
+        if(back==='city'){ const w=R(9,15), h=R(8,12); box(x,y,w,h,R(12,26),[[150,158,176],[128,138,160],[176,168,160]][R(0,2)],'flat'); }
+        else if(back==='works'){ const w=R(14,24), h=R(9,13); box(x,y,w,h,8,[[150,110,92],[128,134,146]][R(0,1)],'gable'); }
+        else if(back==='castle'&&q>.95) box(x,y,8,8,20,[178,172,160],'flat'); else box(x,y,R(9,13),R(7,9),5,HOUSE[R(0,4)],'gable'); } }
+    // a site, as far as it's got (q, 0 to 1): the rows that are up in bare concrete, steel standing over the rest, on turned earth
+    function site(A,B,q){ const N=A.Z.length, ch=new Uint8Array(N); let lo=255, hi=0; for(let i=0;i<N;i++) if(B.K[i]&&B.K[i]<12&&(B.K[i]!==A.K[i]||Math.abs(B.Z[i]-A.Z[i])>.4)){ ch[i]=1; if(B.V[i]<lo) lo=B.V[i]; if(B.V[i]>hi) hi=B.V[i]; }
+      for(let i=0;i<N;i++){ if(!ch[i]) continue; const k=B.K[i], f=(B.V[i]-lo)/Math.max(1,hi-lo), u=B.U[i], v=B.V[i]; let c, z, kk=14;
+        if(k===11){ c=q>.5?[200,204,214]:[150,112,74]; z=q>.5?B.Z[i]:0; if(q<=.5) kk=0; }
+        else if(f<q*1.02&&k!==5&&k!==6){ c=k===1||k===7?[190,188,184]:[150,150,150]; z=B.Z[i]; }
+        else if(((u+600)%7)===0&&v%4===0){ c=[240,150,60]; z=Math.max(A.Z[i],B.Z[i]*Math.min(1,.45+q*.7))+3; kk=15; }
+        else if(((u+600)%7)===0||v%4===0){ c=mix([150,112,74],[228,170,90],.35); z=A.K[i]?A.Z[i]:0; if(A.K[i]) c=mix([A.C[i*3],A.C[i*3+1],A.C[i*3+2]],[228,170,90],.45); kk=A.K[i]||0; }
+        else { if(A.K[i]){ c=[A.C[i*3],A.C[i*3+1],A.C[i*3+2]]; z=A.Z[i]; kk=A.K[i]; } else { c=mul([150,112,74],.9+.2*(((i*7919)>>4)&7)/7); z=0; kk=0; } }
+        A.Z[i]=z; A.K[i]=kk; A.C[i*3]=c[0]; A.C[i*3+1]=c[1]; A.C[i*3+2]=c[2]; A.V[i]=v; A.U[i]=u; }
+      A.sites=(A.sites||[]).concat([ch]); return ch; }
+    const diff=(A,B)=>{ const M=new Uint8Array(A.Z.length); let n=0; for(let i=0;i<M.length;i++) if(B.K[i]&&B.K[i]<12&&(B.K[i]!==A.K[i]||Math.abs(B.Z[i]-A.Z[i])>.4||Math.abs(B.C[i*3]-A.C[i*3])+Math.abs(B.C[i*3+2]-A.C[i*3+2])>60)){ M[i]=1; n++; } return n?M:null; };
+    // a stand's squares (id: N, S, E, W, a corner), and its box on the picture, from the middle of the pitch: [x, y, w, h], dots
+    const inStand=(A,id)=>{ const M=new Uint8Array(A.Z.length), x0=A.cx-PW/2, y0=A.cy-PH/2; for(let i=0;i<M.length;i++){ if(!A.K[i]||A.K[i]>10) continue; const x=i%A.W-x0, y=(i/A.W|0)-y0, v=y<0?'N':y>=PH?'S':'', h=x<0?'W':x>=PW?'E':''; if(v+h===id) M[i]=1; } return M; };
+    function spot(S,id){ const at=id.length>1?S.lvl>=4?'C':'':id, has=at&&(at==='C'?cornerHas(S,id):standRaw(S,at)>0), s=has?section(S,at):null, n=s?s.n:RUN+(S.lvl<2?7:S.lvl<4?9:22), top=s?Math.max(...s.z.filter(z=>z>0)):0, up=top*LIFT, d=n-RUN;
+      if(id==='N') return [-PW/2,-PH/2-n-up,PW,d+up]; if(id==='S') return [-PW/2,PH/2+RUN-2,PW,d+2]; if(id==='W'||id==='E') return [id==='W'?-PW/2-n:PW/2+RUN,-PH/2-up*.6,d,PH+up*.3]; const k=d*.82, N=id[0]==='N'; return [id[1]==='W'?-PW/2-RUN-k:PW/2+RUN,N?-PH/2-RUN-k-up:PH/2+RUN-3-up*.4,k,k+(N?up*.6:up*.4)]; }
+    // on to a canvas. o.ch, o.ht(i): squares still going up, and how high each is so far
+    function paint(cv,A,o){ o=o||{}; const {Z,K,C,W,HH,H}=A, g=cv.getContext('2d'), im=g.createImageData(W,H), P=im.data, GZ=o.ht?i=>o.ch[i]?o.ht(i):Z[i]:i=>Z[i], z=new Float32Array(W*HH), own=new Int32Array(W*H).fill(-1); for(let i=0;i<z.length;i++) z[i]=GZ(i);
+      let at=0; const dot=(x,y,r,gg,b)=>{ if(x<0||y<0||x>=W||y>=H) return; own[y*W+x]=at; const j=(y*W+x)*4; P[j]=r; P[j+1]=gg; P[j+2]=b; P[j+3]=255; };
+      for(let y=0;y<HH;y++) for(let x=0;x<W;x++){ const i=y*W+x, h=z[i], sy=Math.round(y-h*LIFT); let f=1; at=i;
+        for(let t=1;t<22;t++){ const X=x-t, Y=y-(t*.7|0); if(X<0||Y<0) break; const q=z[Y*W+X]; if(q>h+t*1.15+.6&&K[Y*W+X]!==15){ f=.66; break; } }
+        const r=C[i*3]*f, gg=C[i*3+1]*f, b=C[i*3+2]*(f<1?.74:1); dot(x,sy,r,gg,b);
+        // its south side, down to what's in front of it
+        const nz=y+1<HH?z[i+W]:0, to=Math.round(y+1-nz*LIFT); if(to>sy+1){ const k=K[i], w=k===12?.62:k===13?.7:k===15?.9:k===5||k===6?.5:k===4?.66:k===11?.7:k<3?.86:.72; const out=(k===4||k===5||k===6)&&y>A.cy; for(let s=sy+1;s<to;s++){ const e=s-sy;
+            if(out&&K[i+W]!==5&&K[i+W]!==6&&K[i+W]!==4&&y>A.cy+PH/2+RUN){ const n=to-sy, c=n>6&&e===3?A.main:n>6&&e===4?mul(A.main,.72):n>6&&to-s<=2&&(x+2)%9<3?[38,44,66]:(x%6)===0?[150,158,182]:e%4===2?[84,94,124]:[116,126,156]; dot(x,s,c[0]*(f<1?.8:1),c[1]*(f<1?.8:1),c[2]*(f<1?.85:1)); continue; }
+            if(k===6){ const c=mul(A.main,e%2?.34:.44); dot(x,s,c[0],c[1],c[2]); continue; }
+            let q=w; if(k===12&&h>10&&e%3===1&&x&1) q*=1.5; dot(x,s,C[i*3]*q,C[i*3+1]*q,C[i*3+2]*q*1.06); } } }
+      // a stand picked (o.sel: its squares): an orange line round it; something planned (o.plan): see-through blue, a pale line round it
+      const ring=(M,c,fill)=>{ for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const p=y*W+x; if(own[p]<0||!M[own[p]]) continue; const out=(X,Y)=>X<0||Y<0||X>=W||Y>=H||own[Y*W+X]<0||!M[own[Y*W+X]], e=out(x-1,y)||out(x+1,y)||out(x,y-1)||out(x,y+1), j=p*4;
+        if(e){ P[j]=c[0]; P[j+1]=c[1]; P[j+2]=c[2]; } else if(fill){ const q=(x+y)&1?.34:.56; for(let k=0;k<3;k++) P[j+k]=P[j+k]*(1-q)+fill[k]*q; } } };
+      if(o.plan) ring(o.plan,[232,246,255],[74,160,255]); if(o.sel) ring(o.sel,[255,156,64]);
+      cv.width=W; cv.height=H; g.putImageData(im,0,0);
+      if(A.glass) for(const [x,y,t,l] of A.glass){ const sy=Math.round(y-t*LIFT); g.fillStyle=l?'rgba(236,244,255,.8)':'rgba(196,222,246,.3)'; g.fillRect(x,sy,1,1); }
+      if(!o.noLights) lights(g,A); return g; }
+    // the floodlights: four masts till there's a roof to hang them on
+    function lights(g,A){ const l=A.S.lvl; if(l<2||l>3) return; const {cx,cy}=A; for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const x=cx+sx*(PW/2+10), y=cy+sy*(PH/2+10), h=sy<0?24:20; g.fillStyle='#39415c'; g.fillRect(x,y-h,1,h); g.fillStyle='#8b95b5'; g.fillRect(x-1,y-h,1,h); g.fillStyle='#232a44'; g.fillRect(x-4,y-h-4,8,5); g.fillStyle='#fff6cf'; for(let a=0;a<3;a++) for(let b=0;b<2;b++) g.fillRect(x-3+a*2+(a>0?0:0),y-h-3+b*2,1,1); } }
+    // a crane at x, y on the ground, its arm round at th
+    function crane(g,x,y,th,s){ const h=s||34, top=y-h, A=(x0,y0,x1,y1,c,w)=>{ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1); g.fillStyle=c; for(let i=0;i<=n;i++) g.fillRect(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),w||1,w||1); };
+      const L=20, ex=x+Math.cos(th)*L, ey=top+Math.sin(th)*L*.45, bx=x-Math.cos(th)*8, by=top-Math.sin(th)*8*.45;
+      A(x-1,y,x-1,top,'#8a5d0c'); A(x+1,y,x+1,top,'#ffcb3d'); for(let q=0;q<h;q+=3){ g.fillStyle='#ffcb3d'; g.fillRect(x,y-q,1,1); }
+      A(x,top-7,ex,ey,'#8a5d0c'); A(bx,by+1,ex,ey+1,'#7a4f08'); A(bx,by,ex,ey,'#ffcb3d'); g.fillStyle='#4a5168'; g.fillRect(Math.round(bx)-2,Math.round(by)-1,4,4); g.fillStyle='#ffcb3d'; g.fillRect(x-1,top-7,3,7); g.fillStyle='#e9f2ff'; g.fillRect(x-1,top-3,3,2);
+      const hx=x+Math.cos(th)*L*.7, hy=top+Math.sin(th)*L*.7*.45; A(hx,hy,hx,hy+9,'#2a3148'); g.fillStyle='#b9c2d6'; g.fillRect(Math.round(hx)-2,Math.round(hy)+9,5,2); }
+    return {diff, inStand, spot, field:(S,W,H,look,o)=>{ G=[]; const A=field(S,W,H,look,o||{}); A.glass=G; return A; }, site, paint, crane, mid, LIFT, PW, PH, RUN, section};
+  })();
+  // THE PICTURE ON THE PAGE (v402): your ground from the air filling the left side, a label on each stand you can tap -- key, what a tap
+  // sets (gSt, tkSt); line(id): what it says on a stand that's built. What's only planned (the face the card's on: MGUI.gdF) is
+  // drawn in on it, see-through; what's being built as far as it's got, with its cranes. Drawn once the page is up: gdDraw
+  function laGroundPic(d,key,line){ const S=stadOf(d), cur=MGUI[key], tk=key==='tkSt', all=workLvl(S);
+    const one=id=>{ const has=gBuilt(S,id), bp=gBase(id), w=!tk&&(all||workOn(S,id)), can=!has&&bp&&bp.lv<=S.lvl; if(!has&&(tk||!can&&!w||all&&!can)) return ''; const [x,y,W,H]=AIR.spot(S,id);
+      return '<button class="gdS at'+id+' l'+S.lvl+(has?' built':w?' site':' open')+(cur===id?' on':'')+'" style="--x:'+x.toFixed(1)+';--y:'+y.toFixed(1)+';--w:'+W.toFixed(1)+';--h:'+H.toFixed(1)+'" data-mg="la" data-k="'+key+'" data-v="'+(cur===id?'':id)+'" aria-label="'+mgEsc(gName(d,id))+'">'
+        +(w&&!all?'<i class="wk">'+hubIc('crane')+workLeft(d,w)+' WK'+(workLeft(d,w)>1?'S':'')+'</i>':has?'<i>'+line(id)+'</i>':'<i class="buy">+ '+kPrice(bp.cost)+'</i>')+'</button>'; };
+    return '<div class="gdAir" data-key="'+key+'"><canvas></canvas><canvas class="gdTop"></canvas>'+G_SPOTS.map(one).join('')+(all&&!tk?'<i class="gdAll">'+hubIc('crane')+wkSay(workLeft(d,all)).toUpperCase()+'</i>':'')+'</div>'; }
+  const GD={C:new Map(),t:0,cr:null};
+  const airState=S=>({lvl:S.lvl,got:S.got||{},terr:S.terr||{}}), airWith=(S,w)=>w.k==='lvl'?{lvl:w.lv,got:Object.assign({},S.got,...PARTS.filter(p=>p.need&&p.lv<w.lv).map(p=>({[p.id]:1}))),terr:S.terr||{}}:w.k==='terr'?{lvl:S.lvl,got:S.got||{},terr:Object.assign({},S.terr,{[w.st]:S.terr&&S.terr[w.st]?0:1})}:{lvl:S.lvl,got:Object.assign({},S.got,{[w.id]:1}),terr:S.terr||{}};
+  // a ground's field with its builders on it: work [[the job, how far it's got]] -> the field, its cranes [x, y, which way]
+  function airView(d,S,W,H,work,noAds){ const look=yourLook(d), Y=stadOf(d), o={boards:st=>{ const L=Y.ads.filter(a=>a.at===st).map(a=>a.sp); return Array.from({length:noAds?0:standBoards(S,st)},(_,i)=>{ const a=L[i*AD_PER]||AD_EMPTY, b=L[i*AD_PER+1]||a; return [a.col[0],b.col[0]]; }); }};
+    const A=AIR.field(S,W,H,look,o), cr=[]; for(const [w,q] of work||[]){ const B=AIR.field(airWith(S,w),W,H,look,o), ch=AIR.site(A,B,clamp(q,0.06,0.94)); if(w.k==='part'&&PART[w.id].boards) continue;
+      if(w.k==='lvl'||w.id==='G5r'){ const X=AIR.PW/2+AIR.RUN+26, V=AIR.PH/2+AIR.RUN+22; for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]) cr.push([Math.round(A.cx+a*X),Math.round(b<0?A.cy-AIR.PH/2+6:Math.min(H-3,A.cy+V)),a<0?0:Math.PI]); continue; }
+      let n=0,x=0,y=0,v=0; for(let i=0;i<ch.length;i++) if(ch[i]){ n++; x+=i%W; y+=i/W|0; v=Math.max(v,B.V[i]); } if(!n) continue; x/=n; y/=n; const E=w.k==='part'?gStOf(PART[w.id]):w.st, k=v+4;
+      const X=E==='W'||E==='NW'||E==='SW'?A.cx-AIR.PW/2-k*(E==='W'?1:.75):E==='E'||E==='NE'||E==='SE'?A.cx+AIR.PW/2+k*(E==='E'?1:.75):A.cx+(E==='S'?-AIR.PW/2-9:AIR.PW/2+6), V=E==='N'||E==='NE'||E==='NW'?A.cy-AIR.PH/2-k*(E==='N'?.3:.5):E==='S'||E==='SE'||E==='SW'?A.cy+AIR.PH/2+k*(E==='S'?1:.75):y+8; cr.push([Math.round(X),Math.round(V),X>A.cx?Math.PI:0]); }
+    return {A,cr}; }
+  const airQ=(d,w)=>(absDay(d)-w.from)/Math.max(1,w.to-w.from), still=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  // how many of the screen's dots to a dot of the ground, in a box w by h: the most that still gets a grand stadium in -- on a small
+  // screen, what it is now and its next level
+  function airFit(w,h,lvl){ const r=window.devicePixelRatio||1, f=n=>Math.max(1,Math.floor(Math.min(w*r/n,h*r/(lvl>=4?131:126))+.02)); let dp=f(206); if(dp/r<1.75) dp=f([0,150,166,178,206,206][lvl||5]); const px=dp/r; return {px,W:Math.ceil(w/px),H:Math.ceil(h/px)}; }
+  function gdPlan(d){ const k=MGUI.gSt?'gs':'gd', F=(MGUI.gdF||{})[k]||[]; return F[clamp((MGUI.sw||{})[k]|0,0,F.length-1)]||null; }
+  function gdDraw(){ const box=document.querySelector('#bpBody .gdAir'), d=CAREER&&CAREER.data; clearInterval(GD.t); GD.t=0; if(!box||!d||!box.clientWidth) return; const S=stadOf(d), key=box.dataset.key, {px,W,H}=airFit(box.clientWidth,box.clientHeight,S.lvl), [cx,cy]=AIR.mid(W,H), cv=box.querySelectorAll('canvas');
+    box.style.setProperty('--px',px+'px'); box.style.setProperty('--cx',cx*px+'px'); box.style.setProperty('--cy',cy*px+'px');
+    const plan=key==='gSt'?gdPlan(d):null, sel=MGUI[key], J=S.work||[], id=JSON.stringify([W,H,plan,sel,S.lvl,S.got,S.terr,J.map(w=>[w.id||w.st||w.lv,Math.floor(airQ(d,w)*20)]),S.ads.map(a=>[a.at,a.sp.short]),d.clubId,d.clubName]);
+    let R=GD.C.get(id); if(!R){ R={c:document.createElement('canvas')}; const o={}, V0=airView(d,airState(S),W,H,J.map(w=>[w,airQ(d,w)])); let A=V0.A; R.cr=V0.cr;
+      if(plan){ const B=airView(d,airWith(S,plan),W,H,[]).A; o.plan=AIR.diff(A,B); A=B; R.cr=[]; } else if(sel&&gBuilt(S,sel)) o.sel=AIR.inStand(A,sel);
+      AIR.paint(R.c,A,o); GD.C.set(id,R); if(GD.C.size>8) GD.C.delete(GD.C.keys().next().value); }
+    for(const c of cv){ c.width=W; c.height=H; c.style.width=W*px+'px'; c.style.height=H*px+'px'; } cv[0].getContext('2d').drawImage(R.c,0,0);
+    const t0=performance.now(), top=cv[1].getContext('2d'), go=()=>{ if(!document.body.contains(box)||!box.offsetParent){ clearInterval(GD.t); GD.t=0; return; } airCranes(top,R.cr,W,H,still()?0:performance.now()-t0); }; if(R.cr.length){ go(); if(!still()) GD.t=setInterval(go,170); } }
+  const airCranes=(g,L,W,H,t)=>{ g.clearRect(0,0,W,H); L.forEach(([x,y,th],i)=>AIR.crane(g,x,y,th+Math.sin(t/3800+i*1.7)*.8+(i&1?-.3:.3),L.length>1?30:32)); };
+  addEventListener('resize',()=>{ clearTimeout(GD.rs); GD.rs=setTimeout(()=>{ if(curBldg==='stadium') gdDraw(); },120); });
   // GROUND: what's still to build at this level, the seats against what they'd come to with all of it, LEVEL UP; a stand's
   // card, what's built on it and what can be, one picked and BUILD
   const gPartsOf=(S,id)=>PARTS.filter(p=>id==='G'?(p.st==='G'||p.id==='C5b'):CN_NAME[id]?p.cn===id:p.st===id);   // (the parts on a card: the ground's own are the roof, its name, the ads by the goals and at the corners)
@@ -30654,32 +30853,43 @@
   const gCost=(S,p)=>p.k==='terr'?terrCost(S,p.st):p.cost, gWhy=(d,p)=>p.k==='terr'?terrBlock(d,p.st):partBlock(d,p.id);
   const gRow=(o)=>'<'+(o.id?'button':'div')+' class="gdR'+(o.cls?' '+o.cls:'')+(o.on?' on':'')+'"'+(o.id?' data-mg="la" data-k="part" data-v="'+o.id+'"'+(o.st?' data-st="'+o.st+'"':''):'')+(o.xpl?' data-xpl="'+xq(o.xpl)+'"':'')+'><span>'+o.n+'</span><i>'+(o.g||'')+'</i><b>'+o.c+'</b></'+(o.id?'button':'div')+'>';
   const gCols='<div class="gdCols"><span>PART</span><span>SEATS</span><span>COST</span></div>';
-  function laGround(d){ const S=stadOf(d), pic=laGroundPic(d,'gSt',id=>gSeats(S,id).toLocaleString()+(id==='N'||id==='S'?' SEATS':''));
-    if(MGUI.part&&!PART[MGUI.part]) MGUI.part=null; if(MGUI.gSt&&MGUI.gSt!=='G'&&!G_SPOTS.includes(MGUI.gSt)) MGUI.gSt=null;
-    return laPanes(pic,MGUI.gSt?laStandCard(d,MGUI.gSt):laGroundCard(d),'a7Pg gdPg stGround'); }
-  function laGroundCard(d){ const S=stadOf(d), lv=S.lvl, L=gLeft(S), nx=STAD_PLAN[lv+1], nd=L.filter(p=>p.need).length, cap=stadCapOf(S);
+  function laGround(d){ const S=stadOf(d); if(MGUI.gSt&&(!G_SPOTS.includes(MGUI.gSt)||!gBuilt(S,MGUI.gSt)&&gBase(MGUI.gSt).lv>S.lvl)) MGUI.gSt=MGUI.gSt==='G'?'G':null;
+    const pic=laGroundPic(d,'gSt',id=>gSeats(S,id).toLocaleString()); return laPanes(pic,MGUI.gSt?laStandCard(d,MGUI.gSt):laGroundCard(d),'a7Pg gdPg stGround'); }
+  // (v402) A JOB, a face of the card to each: what it is, big; what it does; how long and how much; BUILD -- or, once it's paid for,
+  // how far the builders have got. o: {big, unit, says, wks, cost, job, btn, attrs, why, go}
+  const jobOn=w=>daySay(absAt(w.to).n,'s').toUpperCase(), jobBar=(d,w)=>'<div class="gdWk"><div class="gdWkT"><b>'+hubIc('crane')+wkSay(workLeft(d,w)).toUpperCase()+'</b><span>READY '+jobOn(w)+'</span></div>'+a7Bar(Math.max(.03,airQ(d,w)),'var(--warn)')+'</div>';
+  function jobFace(d,o){ const lack=o.cost-(d.budget||0), why=o.why;
+    return '<div class="gdJ"><div class="gdBig"><b>'+o.big+'</b>'+(o.unit?'<i>'+o.unit+'</i>':'')+'</div>'+(o.says?'<div class="gdSay">'+o.says+'</div>':'')+(o.x||'')
+      +(o.job?jobBar(d,o.job):laBoxes(laBox('TIME',wkSay(o.wks)),laBox('COST',o.cost?kPrice(o.cost):'Free','var(--warn)'))+'<div class="laActs">'+laBtn(why&&lack>0&&/^Not enough/.test(why)?kPrice(lack)+' SHORT':why&&o.go?o.go:o.btn||'BUILD',o.attrs,'pri',why)+'</div>')+'</div>'; }
+  const gSays=(S,p)=>{ const a=stadCapOf(S); return p.k==='terr'?(stTerr(S,p.st)?'Back to seats':'Cheaper, and the loudest in the ground'):p.seats?'<s>'+a.toLocaleString()+'</s> → <b>'+(a+Math.round(p.seats*(stTerr(S,p.st)?TERR_KEEP:1))).toLocaleString()+'</b>':p.boards?'Room for more sponsors':p.k==='vip'?'Four times the ticket price':p.k==='box'?'The club gets better known':p.k==='roof'?'The whole ground under cover':''; };
+  const gBig=(S,p)=>p.k==='terr'?[(stTerr(S,p.st)?'+':'−')+Math.round(standRaw(S,p.st)*(1-TERR_KEEP)).toLocaleString(),'SEATS']:p.k==='vip'?[String(VIP_SEATS),'VIP SEATS']:p.k==='box'?['VIP','BOX']:p.k==='roof'?['ROOF','']:p.boards?['+'+p.boards*AD_PER,'ADS']:['+'+p.seats.toLocaleString(),'SEATS'];
+  function partFace(d,p){ const S=stadOf(d), t=p.k==='terr', w=t?(S.work||[]).find(x=>x.k==='terr'&&x.st===p.st):workPart(S,p.id), c=gCost(S,p), [big,unit]=gBig(S,p), why=w?null:gWhy(d,p), busy=why&&(workLvl(S)||workOn(S,gStOf(p)));
+    return [p.base?(p.cn?'NEW CORNER':p.lv===1?'NEW BLEACHERS':'NEW STAND'):mgEsc(gPartNm(S,p)),'<div class="gdXp" data-xpl="'+xq(partXpl(d,p))+'">'+jobFace(d,{big,unit,says:gSays(S,p),wks:partWks(p),cost:c,job:w,btn:t?(stTerr(S,p.st)?'PUT SEATS BACK':'MAKE IT A TERRACE'):'BUILD',go:busy&&!p.boards?'BUILDERS BUSY · '+workLeft(d,busy)+' WK'+(workLeft(d,busy)>1?'S':''):null,attrs:t?'data-stad="terr" data-id="'+p.st+'"':'data-stad="part" data-id="'+p.id+'"',why})+'</div>']; }
+  const jobNm=(d,w)=>w.k==='lvl'?'Level '+w.lv:w.k==='terr'?gPartNm(stadOf(d),{k:'terr',st:w.st})+', '+({E:'East',W:'West'})[w.st]:gPartNm(stadOf(d),PART[w.id],1), jobSt=w=>w.k==='lvl'?'':w.k==='terr'?w.st:gStOf(PART[w.id]);
+  const jobRow=(d,w)=>{ const S=stadOf(d), p=PART[w.id], tag=w.k==='lvl'?'div':'button'; return '<'+tag+' class="gdR work"'+(w.k==='lvl'?'':' data-mg="la" data-k="part" data-v="'+(w.id||w.st+'3t')+'" data-st="'+jobSt(w)+'"')+' data-xpl="'+xq('Ready on '+daySay(absAt(w.to).n,'l')+'.')+'"><span>'+mgEsc(jobNm(d,w))+'</span><i>'+(p&&p.seats?'<em>'+gGives(S,p)+'</em>':p?gGives(S,p):'')+'</i><b>'+hubIc('crane')+workLeft(d,w)+' WK'+(workLeft(d,w)>1?'S':'')+'</b><u style="width:'+(clamp(airQ(d,w),.03,1)*100).toFixed(0)+'%"></u></'+tag+'>'; };
+  // the whole ground: its seats, what's being built and what can be; then the next level, a face of its own
+  const LV_NEW=[null,null,['East and West stands','Bigger North and South'],['Second tiers','Terraces','A price for each stand'],['Four corners','VIP and away sections','The ground’s name to sell'],['Owner’s box','A roof','Ads by the goals']];
+  function laGroundCard(d){ const S=stadOf(d), lv=S.lvl, L=gLeft(S).filter(p=>!workPart(S,p.id)), nx=STAD_PLAN[lv+1], nd=L.filter(p=>p.need).length, cap=stadCapOf(S), J=(S.work||[]).slice().sort((a,b)=>a.to-b.to), up=workLvl(S);
     const T={lvl:lv, got:{}, terr:S.terr}; for(const p of PARTS) if(p.lv<=lv) T.got[p.id]=1; const full=stadCapOf(T);
-    const rows=L.map(p=>gRow({id:p.id, st:gStOf(p), n:mgEsc(gPartNm(S,p,1)), g:(p.seats?'<em>':'')+gGives(S,p)+(p.seats?'</em>':''), c:kPrice(p.cost), xpl:partXpl(d,p)})).join('');
-    const why=nx?stadBlock(d):null, cl=nx&&lvOf(d,'club')<STAD_CL[lv+1], lack=nx?nx.cost-(d.budget||0):0;
-    return a7Card('<div class="a7Top"><b>'+cap.toLocaleString()+'</b><span>SEATS</span><i>of '+full.toLocaleString()+'</i></div>'+a7Bar(cap/Math.max(1,full),'#6aa8f8')
-      +a7Sec('UPGRADES AT THIS LEVEL',L.length?L.length+' LEFT':'ALL BUILT')+(L.length?gCols+'<div class="gdRs'+(L.length>3?' tight':'')+'">'+rows+'</div>':'<div class="gdRs"></div>')
-      +(nx?'<div class="a7Foot">'+a7Sec('LEVEL '+(lv+1)+' · '+nx.n.toUpperCase(),nd?nd+' TO BUILD':cl?'REQUIRES CLUBHOUSE LEVEL '+STAD_CL[lv+1]:lack>0?kPrice(lack)+' SHORT':'')+'<div class="laActs">'+laBtn('LEVEL UP · '+kPrice(nx.cost),'data-stad="upgrade"','pri',why||null)+'</div></div>':'<div class="laMax">AS BIG AS IT GETS</div>')); }
-  function laStandCard(d,id){ const S=stadOf(d), P=gPartsOf(S,id), has=id==='G'||gBuilt(S,id), base=id==='G'?null:gBase(id), back=a7Back('gSt');
-    if(id!=='G'&&base.lv>S.lvl){ const lv=base.lv, F=P.filter(p=>p.lv===lv&&!p.w), T={lvl:lv,got:{},terr:{}};   // (not till a later level: what it brings)
-      return a7Card(a7Head({back,name:mgEsc(gName(d,id)),sub:'Comes with level '+lv,big:'<i class="hic a7Lock" data-ic="lock"></i>'})+gCols+'<div class="gdRs">'+F.map(p=>gRow({n:mgEsc(gPartNm(T,p)),g:gGives(T,p),c:kPrice(p.cost),cls:'off',xpl:partXpl(d,p)})).join('')+'</div>'); }
+    const rows=J.map(w=>jobRow(d,w)).join('')+L.map(p=>gRow({id:p.id, st:gStOf(p), n:mgEsc(gPartNm(S,p,1)), g:(p.seats?'<em>':'')+gGives(S,p)+(p.seats?'</em>':''), c:kPrice(p.cost), xpl:partXpl(d,p)})).join(''), n=J.length+L.length;
+    const F=[['LEVEL '+lv+' · '+STAD_PLAN[lv].n.toUpperCase(),'<div class="a7Top"><b>'+cap.toLocaleString()+'</b><span>SEATS</span><i>of '+full.toLocaleString()+'</i></div>'+a7Bar(cap/Math.max(1,full),'#6aa8f8')+(n?gCols+'<div class="gdRs'+(n>4?' tight':'')+'">'+rows+'</div>':'<div class="gdDone">'+hubIc('yes')+'ALL BUILT</div>')]];
+    if(nx){ const why=up?null:stadBlock(d), cl=lvOf(d,'club')<STAD_CL[lv+1], bz=J.filter(w=>!workAds(w)), capN=stadCapNext(S);
+      F.push(['LEVEL '+(lv+1)+' · '+nx.n.toUpperCase(),jobFace(d,{big:capN.toLocaleString(),unit:'SEATS',says:'',x:'<div class="gdNew">'+LV_NEW[lv+1].map(t=>'<span>'+hubIc('add')+t+'</span>').join('')+'</div>',wks:WK_LV[lv+1],cost:nx.cost,job:up,btn:'LEVEL UP',attrs:'data-stad="upgrade"',why,go:nd?nd+' TO BUILD FIRST':cl?'REQUIRES CLUBHOUSE LEVEL '+STAD_CL[lv+1]:bz.length?'BUILDERS BUSY · '+Math.max(...bz.map(w=>workLeft(d,w)))+' WKS':null})]); }
+    (MGUI.gdF=MGUI.gdF||{}).gd=[null,nx&&!up?{k:'lvl',lv:lv+1}:null]; return a7Card(swCard('gd',F),'gdC'); }
+  function laStandCard(d,id){ const S=stadOf(d), P=gPartsOf(S,id), has=id==='G'||gBuilt(S,id), back=a7Back('gSt');
     // what's built: the seats of the levels before in one line, this level's each its own; the ads together
-    const rows=[], got=P.filter(p=>partHas(S,p)), seats=got.filter(p=>p.seats), old=seats.filter(p=>p.base||p.lv<S.lvl||(p.w&&p.lv===2)), now=seats.filter(p=>!old.includes(p)), nb=got.reduce((a,p)=>a+(p.boards||0),0);
-    const tie=p=>p.id==='C5'?0:p.seats;
-    if(id!=='G'&&(old.length||now.length)) rows.push(gRow({n:CN_NAME[id]?'Corner stand':S.lvl<2?'Bleachers':stTerr(S,id)?'Terrace':'Stand',g:(CN_NAME[id]?gSeats(S,id):old.reduce((a,p)=>a+tie(p),0)*(stTerr(S,id)?TERR_KEEP:1)).toLocaleString(undefined,{maximumFractionDigits:0}),c:'BUILT',cls:'done'}));
-    if(!CN_NAME[id]) for(const p of now) rows.push(gRow({n:mgEsc(gPartNm(S,p)),g:Math.round(p.seats*(stTerr(S,id)?TERR_KEEP:1)).toLocaleString(),c:'BUILT',cls:'done',xpl:partXpl(d,p)}));
-    for(const p of got) if(p.k&&p.k!=='terr') rows.push(gRow({n:mgEsc(gPartNm(S,p)),g:gGives(S,p),c:p.k==='name'?'OPEN':'BUILT',cls:'done',xpl:partXpl(d,p)}));
-    if(nb) rows.push(gRow({n:id==='G'?'Ads by the goals':nb>1?'Ad boards':'Ad board',g:nb*AD_PER+' ads',c:'BUILT',cls:'done'}));
-    const can=P.filter(p=>p.lv<=S.lvl&&!p.w&&(p.k==='terr'?partHas(S,PART[id+'3']):!partHas(S,p))), first=can.filter(p=>p.need).concat(can.filter(p=>!p.need&&p.k!=='terr'));
-    let pk=can.find(p=>p.id===MGUI.part)||first.find(p=>{ const w=gWhy(d,p); return !w||!/^(First|Build)/.test(w); })||null;
-    for(const p of can) rows.push(gRow({id:p.id,n:mgEsc(gPartNm(S,p)),g:(p.seats?'<em>':'')+gGives(S,p)+(p.seats?'</em>':''),c:gCost(S,p)?kPrice(gCost(S,p)):'FREE',on:pk===p,xpl:partXpl(d,p)}));
-    let act=''; if(pk){ const c=gCost(S,pk), why=gWhy(d,pk), lack=c-(d.budget||0), t=pk.k==='terr';
-      act='<div class="laActs">'+laBtn(why&&lack>0&&/^Not enough/.test(why)?kPrice(lack)+' SHORT':(t?(stTerr(S,id)?'PUT SEATS BACK':'MAKE IT A TERRACE'):'BUILD')+' · '+(c?kPrice(c):'FREE'),t?'data-stad="terr" data-id="'+id+'"':'data-stad="part" data-id="'+pk.id+'"','pri',why)+'</div>'; }
-    return a7Card(a7Head({back,name:mgEsc(gName(d,id)),sub:id!=='G'&&!CN_NAME[id]&&S.deals[id]?STAND_NAME[id]:'',big:(id==='G'?stadCapOf(S):gSeats(S,id)).toLocaleString(),bigL:'SEATS'})+gCols+'<div class="gdRs'+(rows.length>4?' tight':'')+'">'+rows.join('')+'</div>'+act); }
+    const rows=[], got=P.filter(p=>partHas(S,p)), seats=got.filter(p=>p.seats), old=seats.filter(p=>p.base||p.lv<S.lvl||(p.w&&p.lv===2)), now=seats.filter(p=>!old.includes(p)), nb=got.reduce((a,p)=>a+(p.boards||0),0), tie=p=>p.id==='C5'?0:p.seats;
+    if(id!=='G'&&(old.length||now.length)) rows.push(gRow({n:CN_NAME[id]?'Corner stand':S.lvl<2?'Bleachers':stTerr(S,id)?'Terrace':'Stand',g:(CN_NAME[id]?gSeats(S,id):old.reduce((a,p)=>a+tie(p),0)*(stTerr(S,id)?TERR_KEEP:1)).toLocaleString(undefined,{maximumFractionDigits:0}),c:hubIc('yes'),cls:'done'}));
+    if(!CN_NAME[id]) for(const p of now) rows.push(gRow({n:mgEsc(gPartNm(S,p)),g:Math.round(p.seats*(stTerr(S,id)?TERR_KEEP:1)).toLocaleString(),c:hubIc('yes'),cls:'done',xpl:partXpl(d,p)}));
+    for(const p of got) if(p.k&&p.k!=='terr') rows.push(gRow({n:mgEsc(gPartNm(S,p)),g:gGives(S,p),c:hubIc('yes'),cls:'done',xpl:partXpl(d,p)}));
+    if(nb) rows.push(gRow({n:id==='G'?'Ads by the goals':nb>1?'Ad boards':'Ad board',g:nb*AD_PER+' ads',c:hubIc('yes'),cls:'done'}));
+    // what can be, a face each (the stand itself first, till it's up); one under way first of all
+    let can=P.filter(p=>p.lv<=S.lvl&&!p.w&&(p.k==='terr'?partHas(S,PART[id+'3']):!partHas(S,p))); if(!has) can=can.filter(p=>p.base); const wk=p=>p.k==='terr'?(S.work||[]).some(w=>w.k==='terr'&&w.st===p.st):!!workPart(S,p.id), rank=p=>wk(p)?0:p.need?1:p.k==='terr'?3:2; can.sort((a,b)=>rank(a)-rank(b));
+    for(const p of can) rows.push(wk(p)?jobRow(d,(S.work||[]).find(w=>p.k==='terr'?w.k==='terr'&&w.st===p.st:w.id===p.id)):gRow({id:p.id,n:mgEsc(gPartNm(S,p)),g:(p.seats?'<em>':'')+gGives(S,p)+(p.seats?'</em>':''),c:gCost(S,p)?kPrice(gCost(S,p)):'FREE',xpl:partXpl(d,p)}));
+    const F=can.map(p=>partFace(d,p)), pl=can.map(p=>wk(p)?null:p.k==='terr'?{k:'terr',st:p.st}:{k:'part',id:p.id}); if(has){ F.unshift([id==='G'?'THE GROUND':'THE STAND',gCols+'<div class="gdRs'+(rows.length>5?' tight':'')+'">'+rows.join('')+'</div>']); pl.unshift(null); }
+    if(MGUI.part){ const i=can.findIndex(p=>p.id===MGUI.part); if(i>=0) (MGUI.sw=MGUI.sw||{}).gs=i+(has?1:0); MGUI.part=null; }
+    (MGUI.gdF=MGUI.gdF||{}).gs=pl; if(F[0]&&/^THE STAND/.test(F[0][0])&&CN_NAME[id]) F[0][0]='THE CORNER';
+    return a7Card(a7Head({back,name:mgEsc(gName(d,id)),sub:id!=='G'&&!CN_NAME[id]&&S.deals[id]?STAND_NAME[id]:'',big:has?(id==='G'?stadCapOf(S):gSeats(S,id)).toLocaleString():null,bigL:'SEATS'})+swCard('gs',F),'gdC'); }
   // TICKETS: the price, −/+, and the home games as they went: at what price, what they took, how full. From the Park on, a
   // price a stand -- the whole ground's moves every one -- and a VIP section its own, on its stand. Only what's happened:
   // no crowd you can't know yet (v353-v365 it showed the next one's, and a guide of five prices)
@@ -30708,10 +30918,11 @@
   // how long is left and what they pay on top -- and the offers for the empty ones. The card: what's sure a week and the
   // last games' money, base and bonus; a place's, its deal now and the offers for it
   function laSpPlaces(d){ const S=stadOf(d), off=d.spOff||[], L=[], of=k=>off.filter(o=>o.k===k);
-    const ids=['N','S','E','W','C','G'].filter(st=>standBoards(S,st)>0), riv=spRivalOf(d,'board'), full=S.ads.length>=adSlots(S);
+    const ids=['N','S','E','W','C','G'].filter(st=>standBoards(S,st)>0), riv=spRivalOf(d,'board'), full=S.ads.length>=adSlots(S);   // (v402: with every board let, a firm can have any of them; its tag's on the one cheapest to end)
+   
     const bName=st=>st==='G'?'Goal boards':st==='C'?'Corner boards':({N:'North',S:'South',E:'East',W:'West'})[st]+' board';
     for(const st of ids){ const n=AD_PER*standBoards(S,st), A=S.ads.map((a,i)=>[a,i]).filter(([a])=>a.at===st);
-      for(let j=0;j<n;j++){ const a=A[j]; L.push({key:a?'b'+a[1]:'free'+st+j, g:bName(st), nm:'Place '+(j+1), at:st, x:a?a[0]:null, offs:a?(riv&&full&&riv.key==='b'+a[1]?of('board'):[]):of('board'), k:'board'}); } }
+      for(let j=0;j<n;j++){ const a=A[j]; L.push({key:a?'b'+a[1]:'free'+st+j, g:bName(st), nm:'Place '+(j+1), at:st, x:a?a[0]:null, offs:a&&!full?[]:of('board'), quiet:!!a&&!(riv&&riv.key==='b'+a[1]), k:'board'}); } }
     const one=(k,g,nm,lock)=>{ if(spAvail(d,k)||S.deals[k]||of(k).length) L.push({key:k, g, nm, x:S.deals[k]||null, offs:of(k), k}); else if(lock) L.push({key:k, g, nm, x:null, offs:[], k, lock}); };
     one('kit','Shirt','Front','CABIN');
     for(const x of STANDS) if(standRaw(S,x.id)>0||S.deals[x.id]||of(x.id).length) one(x.id,'Stand names',x.n.replace(/ Stand$/,''),'2ND TIER');
@@ -30727,10 +30938,10 @@
       :t.k==='run'?['',"+"+kPrice(t.win)+' a win']:t.k==='tv'?[b,'+'+kPrice(t.pay)+' at '+fansShort(t.x)+' TV']:[b,'+'+kPrice(t.pay)+' a big game']; }
   const spWks=(d,x)=>Math.max(0,Math.round((x.until-spNowT(d))*MG_MD)), spLeft=(d,x)=>{ const a=x.at0!=null?x.at0:(x.since||1)-1, n=x.until-spNowT(d); return clamp(n/Math.max(0.01,x.until-a),0,1); };
   const spCol=q=>q>0.6?'var(--good)':q>0.2?'#6aa8f8':'var(--warn)', wksTxt=n=>n+(n===1?' game':' games');   // (v377: they pay by the league's games; to v376 it said weeks)
-  function laSponsors(d){ const L=laSpPlaces(d), sel=L.find(x=>x.key===MGUI.spSel)||null; let g=null;
+  function laSponsors(d){ for(const o of d.spOff||[]) o.seen=1; const L=laSpPlaces(d), sel=L.find(x=>x.key===MGUI.spSel)||null; let g=null;
     const rows=L.map(x=>{ const h=x.g!==g?'<div class="laGrp"><b>'+mgEsc((g=x.g).toUpperCase())+'</b></div>':''; let c;
       if(x.x){ const [p,b]=spSay(d,x.x), n=spWks(d,x.x), q=spLeft(d,x.x);
-        c='<span class="spN">'+mgEsc(x.k==='ground'?x.x.ground||x.x.sp.name:x.x.sp.name)+'</span><b class="spP">'+(p||'–')+'</b><span class="spT7"><i>'+wksTxt(n)+'</i>'+a7Bar(q,spCol(q))+'</span>'+(x.offs.length?'<span class="laEnd">'+laTag(x.offs.length+' OFFER'+(x.offs.length>1?'S':''),'warn')+'</span>':'<span class="spB">'+b+'</span>'); }
+        c='<span class="spN">'+mgEsc(x.k==='ground'?x.x.ground||x.x.sp.name:x.x.sp.name)+'</span><b class="spP">'+(p||'–')+'</b><span class="spT7"><i>'+wksTxt(n)+'</i>'+a7Bar(q,spCol(q))+'</span>'+(x.offs.length&&!x.quiet?'<span class="laEnd">'+laTag(x.offs.length+' OFFER'+(x.offs.length>1?'S':''),'warn')+'</span>':'<span class="spB">'+b+'</span>'); }
       else c='<span class="spN dim">'+(x.lock?'<i class="hic" data-ic="lock"></i>':'Empty')+'</span><span class="spO7">'+(x.lock?laTag(x.lock==='CABIN'?'NEEDS THE CABIN':x.lock==='2ND TIER'?'NEEDS ITS 2ND TIER':'NEEDS LEVEL 4','dim'):x.offs.length?laTag(x.offs.length+' OFFER'+(x.offs.length>1?'S':''),'warn'):'')+'</span>';
       return h+laRow(sel===x,'data-mg="la" data-k="spSel" data-v="'+x.key+'"','<span class="spW">'+x.nm+'</span>'+c,(x.x?'':'free')+(x.lock?' lock':'')); }).join('');
     return laPanes(laList({key:'stadium/Sponsors',grid:'gSp',cols:['','SPONSOR','<b>PAYS</b>','TIME LEFT','<b>BONUS</b>'],rows,empty:'NO PLACES YET'}),sel?laSpCard(d,sel):laSpAll(d),'a7Pg'); }
@@ -30749,7 +30960,7 @@
       +(on?'<span class="spLn"><i data-xpl="'+xq('A longer deal pays a little less a week, a shorter one a little more.')+'">LENGTH</i><button class="tplBtn a7Pm" data-stad="splen" data-id="'+z.id+'" data-dir="-1"'+(z.yrs<=SP_LEN_MIN?' disabled':'')+'>−</button><b>'+spYrsTxt(z.yrs)+'</b><button class="tplBtn a7Pm" data-stad="splen" data-id="'+z.id+'" data-dir="1"'+(z.yrs>=SP_LEN_MAX?' disabled':'')+'>+</button></span>':'')+'</div>'; }).join('');
     const c=x?spBreak(d,x):0, wl=x?spWks(d,x):0, why=x?'Ending '+x.sp.name+'’s deal early costs '+money(c)+': '+Math.round(SP_BREAK*100)+'% of its '+kPrice(x.wk||0)+' fee for each of the '+wl+' league game'+(wl===1?'':'s')+' left.':'', poor=x&&c>(d.budget||0)?'You need '+money(c)+' to end '+x.sp.name+'’s deal.':null, q=MGUI.spEnd===P.key;
     const swap=o&&x&&!spOpen(d,P.k), nm=o?mgEsc(o.sp.short||o.sp.name).toUpperCase():'';
-    const acts=o?(swap?poor?laBtn('SWITCH · PAY '+kPrice(c),'','pri',poor):laXpl(laBtn('SWITCH · PAY '+kPrice(c),'data-stad="spsign" data-id="'+o.id+'"','pri'),why):laBtn('TAKE '+nm,'data-stad="spsign" data-id="'+o.id+'"'+(P.at?' data-at="'+P.at+'"':''),'pri'))+laBtn('NOT NOW','data-stad="spno" data-id="'+o.id+'"')
+    const acts=o?(swap?poor?laBtn('SWITCH · PAY '+kPrice(c),'','pri',poor):laXpl(laBtn('SWITCH · PAY '+kPrice(c),'data-stad="spsign" data-id="'+o.id+'"'+(P.k==='board'?' data-at="'+P.key+'"':''),'pri'),why):laBtn('TAKE '+nm,'data-stad="spsign" data-id="'+o.id+'"'+(P.at?' data-at="'+P.at+'"':''),'pri'))+laBtn('NOT NOW','data-stad="spno" data-id="'+o.id+'"')
       :x?(poor?laBtn('END IT · PAY '+kPrice(c),'','',poor):q?laXpl(laBtn('PAY '+kPrice(c),'data-stad="spendgo" data-key="'+P.key+'"','warn'),why)+laBtn('KEEP','data-stad="spendno"'):laXpl(laBtn('END IT · PAY '+kPrice(c),'data-stad="spend" data-key="'+P.key+'"'),why)):'';
     return a7Card(head+now+(x&&off.length?a7Sec('OFFERS'):'')+'<div class="a7Scr spOffs">'+offs+(off.length||x?'':'<div class="laNone">NO OFFERS YET</div>')+'</div>'+(acts?'<div class="laActs">'+acts+'</div>':'')); }
 
@@ -31201,8 +31412,8 @@
     // the day, for the top bar -- by itself if it's short of room (cpFitStats)
     const ph=document.getElementById('chPhase');
     ph.dataset.short=ph.dataset.tiny=mgWeekShort(d); ph.dataset.top=mgWeekShort(d)+(d.phase==='review'?'':' · '+(yrName(d)||'Week '+ywOf(d)));   // (v379: the day, and where the year is)
-    cpFitStats(); mgStoryShow(d); pressShow(d); moneyShow(d); momShow(d); capShow(d); nightShow(d); pileShow(d);
-    if(MGUI.seq&&!['storyModal','matchReport','pressModal','moneyModal','trainModal','capModal','brPane','pileModal'].some(mgUpOn)) MGUI.seq=null; }   // (v148: the run over)
+    cpFitStats(); mgStoryShow(d); pressShow(d); moneyShow(d); momShow(d); capShow(d); builtShow(d); nightShow(d); pileShow(d);
+    if(MGUI.seq&&!['storyModal','matchReport','pressModal','moneyModal','trainModal','capModal','builtModal','brPane','pileModal'].some(mgUpOn)) MGUI.seq=null; }   // (v148: the run over)
   const HUB_WEEK='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l11-7zM17.500 5h3v14h-3z" fill="currentColor"></path></svg></i>';   // (v379: the days run on, beside NEXT DAY)
   const HUB_SIM='<i class="hic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 5v14l8-7zM11 5v14l8-7zM19.500 5h2.200v14h-2.200z" fill="currentColor"></path></svg></i>';
   // words in the room there is: from size a down to b
@@ -31225,7 +31436,7 @@
     add('train',!(d.staff||[]).length,'no coach yet');
     if(lvOf(d,'market')){ const off=mgWindowOpen(d)?(d.offers||[]).length:0, ans=(d.bids||[]).filter(B=>B.st==='yes'||B.st==='more').length, dn=laterLeft(d).filter(x=>x.k!=='offer'&&x.k!=='bid').length;
       add('market',isDeadline(d),'the window shuts tonight'); add('market',off,pl(off,'bid','bids')+' for your men'); add('market',ans,pl(ans,'answer','answers')+' to your bids'); add('market',dn,pl(dn,'paper','papers')+' put down'); }
-    { const n=(d.spOff||[]).length; add('stadium',n,pl(n,'sponsor’s offer','sponsors’ offers')+' waiting'); }
+    { const n=spFresh(d); add('stadium',n,pl(n,'sponsor’s offer','sponsors’ offers')+' waiting'); }
     if(lvOf(d,'physio')){ const n=R.filter(p=>isHurtIn(p)&&!p.inj.way).length; add('physio',n,pl(n,'hurt man','hurt men')+' to look at'); }
     if(lvOf(d,'scouting')){ const F=scFinds(d), n=F.filter(f=>f.isNew).length, r=F.filter(f=>f.rv).length; add('scouting',!scMen(d).length,'no scout yet'); add('scouting',n,pl(n,'man','men')+' to look at'); add('scouting',r,'another club after '+pl(r,'man','men')+' you’ve found'); }   // (v384)
     if(lvOf(d,'academy')){ const Y=d.youth||[], w=acWait(d).length, u=Y.filter(p=>!p.yl&&yMor(p)<4).length, pr=Y.filter(p=>p.prm).length, n=late?Y.filter(p=>p.age>=18).length:0; add('academy',w,pl(w,'lad waits','lads wait')+' to hear if '+(w===1?'he stays':'they stay')); add('academy',pr,pl(pr,'lad','lads')+' promised a place in your side'); add('academy',u,pl(u,'lad is','lads are')+' unhappy'); add('academy',n,pl(n,'lad leaves','lads leave')+' at the season’s end'); }
@@ -31308,6 +31519,7 @@
     armband:{"f":"<path fill-rule=\"evenodd\" d=\"M2 6h20v12H2zM15.500 9.700h-5.300a2.300 2.300 0 0 0 0 4.600h5.300v-1.700h-5.100a.6.6 0 0 1 0-1.200h5.100z\"/>"},
     dayoff:{"f":"<path d=\"M20.500 14.500A8.500 8.500 0 0 1 9.500 3.500a8.500 8.500 0 1 0 11 11z\"/>"},
     pair:{"f":"<circle cx=\"8\" cy=\"7.500\" r=\"3.500\"/><circle cx=\"16\" cy=\"7.500\" r=\"3.500\"/><path d=\"M1.500 20c0-4 2.700-6.500 6.500-6.500 1.600 0 2.900.4 4 1.200 1.100-.8 2.400-1.200 4-1.200 3.800 0 6.500 2.500 6.500 6.500z\"/>"},
+    crane:{"f":"<path d=\"M8.500 2.500h2.600l9.900 3.500v2.200H19v5h1.600V16h-4.800v-2.800h1.600v-5h-6.300V19.500h3.400V22H5v-2.500h3.500V8.200H6.500v3H2V6h6.500z\"/>"},
     work:{"f":"<path d=\"M2 10h3v4H2zM5.500 6.500h3v11h-3zM9 10.500h6v3H9zM15.500 6.500h3v11h-3zM19 10h3v4h-3z\"/>"},
     meal:{"f":"<path d=\"M6 2h2v7h1V2h2v8a3 3 0 0 1-2 2.800V22H7v-9.200A3 3 0 0 1 5 10V2zM15 2c2.500 0 4 3 4 6.500 0 2.500-1 4-2 4.500v9h-2z\"/>"},
     superstar:{"f":"<path d=\"M3 17.5L2 7l5.5 4.5L12 3.5l4.5 8L22 7l-1 10.5z\"/><rect x=\"3\" y=\"19\" width=\"18\" height=\"2.8\" rx=\"1\"/>"},
@@ -31832,6 +32044,7 @@
     const foot=document.getElementById('bpFoot'); foot.innerHTML=''; body.querySelectorAll('.bpPin').forEach(el=>foot.appendChild(el));   // its main button(s) stay put
     foot.classList.toggle('on',foot.children.length>0); foot.dataset.rv='';
     if(id==='review'){ fitNow(); rvFoot(); }   // (v242: the review's NEXT, from its pages)
+    if(id==='stadium') gdDraw();   // (v402: the ground from the air)
     if(id==='plan'){ gpFitName(); shPitchFit(); shInsDraw(); } else if(id==='scouting'&&body.querySelector('.opP')) shPitchFit();
     paintBpMsg(); }
   let _bpMsgShown='', _bpMsgT=null;
@@ -31969,7 +32182,7 @@
         if(/^la(Role|Free|Bids|Sell|Mood|Deal|Rec|Sp)$/.test(k)){ MGUI.sel=null; MGUI.drop=null; MGUI.offI=0; fitForget('LA:'+curBldg+'/'); }
         if(/^la(SellS|DealS)$/.test(k)) fitForget('LA:'+curBldg+'/');
         if(k==='sel'){ MGUI.sqSub=null; MGUI.sqSay=null; MGUI.sqMode=null; mgSide='sum'; } if(k==='sqSub') MGUI.sqSay=null; if(k==='sqMode'){ MGUI.offer=null; MGUI.years=2; }
-        if(k==='spSel'){ MGUI.spO=null; MGUI.spEnd=null; } if(k==='gSt') MGUI.part=null; if(k==='part'&&ds.st) MGUI.gSt=ds.st; break; }
+        if(k==='spSel'){ MGUI.spO=null; MGUI.spEnd=null; } if(k==='gSt'){ MGUI.part=null; (MGUI.sw=MGUI.sw||{}).gs=0; } if(k==='part'&&ds.st) MGUI.gSt=ds.st; break; }
       case 'lago': if(ds.b==='table'){ hideBldg(); brOpen(ds.t,false); } else if(MG_BLDGS[ds.b]){ curTab[ds.b]=ds.t; openBuilding(ds.b); } return;
       case 'care': { const p=d.roster.find(x=>x.id===pid); if(!p) break; const r=careDo(d,p,ds.k,ds.v); if(r.err){ say(r.err,'var(--warn)'); break; } MGUI.sqSub=null; MGUI.sqSay=Object.assign({pid},r); mgSave(d); break; }   // (v366: one of the six on his MOOD card)
       case 'team': { const k=ds.k, why=teamWhy(d,k), go=()=>{ const r=teamDo(d,k); say(r.err||r.t+'.',r.err?'var(--warn)':'var(--good)'); mgSave(d); }; if(why){ say(why,'var(--warn)'); break; }   // (v366: FOR EVERYONE; one that costs asks first)
@@ -32083,6 +32296,7 @@
       const r=devIn(d); if(r>0) put(mon+7*r,6,hubIc('coach'),'The coaches’ report'); if(d.shirtAcc>0) put(mon+7*shirtPayIn(d),7,hubIc('shirt'),'The month’s shirt money'); }
     const F={}; for(const p of d.roster) if(p.inj){ const a=now+(p.inj.k==='home'?Math.max(1,Math.ceil(p.inj.d/ibiza(p))):wayDays(d,p,wayOf(p.inj))); (F[a]=F[a]||[]).push(p.name); } for(const a in F) put(a,5,hubIc('physio'),F[a].join(', ')+' fit again','var(--good)');
     if((d.bids||[]).some(B=>B.st==='wait')) put(mon+7,5,hubIc('phone'),'An answer to your bid');
+    for(const w of d.stadium&&d.stadium.work||[]) put(w.to,4,hubIc('stadium'),capFirst(w.k==='lvl'?groundName(d)+', level '+w.lv:w.k==='terr'?standThe(d,w.st):PART[w.id].n)+' finished','var(--good)');   // (v402)
     return E; }
   // is it a day in a week without a game
   const calOff=a=>{ const x=absAt(a); if(x.wk>MG_END) return true; for(let m=1;m<=MG_MD;m++) if(mdWeek(m)===x.wk) return false; return true; };
@@ -32217,7 +32431,7 @@
     const side=(el,w)=>{ const L=P(el), n=L.length; if(n<2) return; L[0].style.transform=w>0?'translateX('+100*n+'%)':''; L[n-1].style.transform=w<0?'translateX('+-100*n+'%)':''; };   // (past the last, the first stands after it; before the first, the last -- as the Transfers card has it)
     const settle=()=>{ clearTimeout(st); if(!back) return; const el=back; back=null; strip(el,+el.dataset.f||0,0); side(el,0); void el.offsetWidth; };
     const turn=(el,to)=>{ const L=P(el), N=L.length, n=(to+N)%N; settle(); if(to!==n){ side(el,to>=N?1:-1); void el.offsetWidth; } (MGUI.sw=MGUI.sw||{})[el.dataset.sw]=n; el.dataset.f=n; strip(el,to); back=el; st=setTimeout(settle,260);
-      el.querySelectorAll('.swHd s').forEach((x,i)=>x.classList.toggle('on',i===n)); const b=el.querySelector('.swHd b'); if(b) b.textContent=L[n].dataset.t; };
+      el.querySelectorAll('.swHd s').forEach((x,i)=>x.classList.toggle('on',i===n)); const b=el.querySelector('.swHd b'); if(b) b.textContent=L[n].dataset.t; if(/^g[ds]$/.test(el.dataset.sw)){ clearTimeout(GD.tn); GD.tn=setTimeout(gdDraw,to===n?230:270); } };   // (v402: the ground beside it follows the face)
     addEventListener('pointerdown',e=>{ const el=e.target.closest&&e.target.closest('.swF'); if(!el||e.button>0||P(el).length<2) return; settle(); g={el,id:e.pointerId,x:e.clientX,y:e.clientY,hd:!!e.target.closest('.swHd'),moved:false}; });
     addEventListener('pointermove',e=>{ if(!g||e.pointerId!==g.id) return; const dx=e.clientX-g.x, dy=e.clientY-g.y, n=+g.el.dataset.f||0;
       if(!g.moved){ if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){ g=null; return; } if(Math.abs(dx)>8){ g.moved=true; try{ g.el.setPointerCapture(e.pointerId); }catch(x){} } }

@@ -46,6 +46,7 @@ const LISTS = ['plPane', 'setScroll', 'skList', 'shDockL', 'shShRows', 'a7Scr', 
 async function onScreen(page, sels){ return page.evaluate(({ sels, LISTS }) => { const W = innerWidth, H = innerHeight, out = [];
   for(const s of sels) for(const el of document.querySelectorAll(s)){ const cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
+    const pg = el.closest('.swP'); if(pg && Math.abs(pg.getBoundingClientRect().left - pg.closest('.swW').getBoundingClientRect().left) > 4) continue;   // (v402: on a page of a card that turns, not the one showing)
     if(r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.push(s + ' at ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')); }
   const se = document.scrollingElement; if(se.scrollHeight > H + 1) out.push('the page scrolls (' + se.scrollHeight + ')');
   const shown = el => { for(let e = el; e && e !== document.body; e = e.parentElement){ const c = getComputedStyle(e); if(c.display === 'none' || c.visibility === 'hidden') return false; } return el.getClientRects().length > 0; };
@@ -293,10 +294,10 @@ for(const [w, h] of SIZES){
       if(w === 844 && h === 390 && ['club', 'squad', 'history'].includes(b)) for(const x of await page.evaluate(J1)) audit.push(b + ': "' + x.slice(0, 70) + '"'); }   // (v263: the pages with no tabs now, in J1's audit as they were as tabs; v269: the SQUAD's)
     for(const t of tabs){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(80);
       await check(b + ' / ' + t, ['.bpTopBack', '#bpTabs .bpTab', '#bpBody', '.mgPager', '.tbBestS', '.selRow', '.shTile', '.shCh', '.shDkLbl', '.shOpt', '.shPh .shPhB', '.shSdHd .tbBestS', '.shNote',   // (v311: GAMEPLAN's Team sheet -- v312 its pitch, the tiles, the dock's chips and switch, BEST 9; v313 the dock's SQUAD -- and Instructions, v313 their sheet's choices and switch, ✕ and BACK TO USUAL; v315 the rail's tags, BACK TO USUAL gone)
-        '#bpChip', '#bpBody .laTop .laChip', '#bpBody .laTop .laDrop', '#bpBody .laActs .tplBtn', '#bpBody .clTl', '#bpBody .bdR', '#bpBody .gdSt', '#bpBody .a7Pm', '#bpBody .a7Back']);   // (v353: layout A's head chip, chips and buttons; v366 the club's tiles, the levels, the ground's stands, a price's - and +, a card's way back)
+        '#bpChip', '#bpBody .laTop .laChip', '#bpBody .laTop .laDrop', '#bpBody .laActs .tplBtn', '#bpBody .clTl', '#bpBody .bdR', '#bpBody .gdS', '#bpBody .a7Pm', '#bpBody .a7Back']);   // (v353: layout A's head chip, chips and buttons; v366 the club's tiles, the levels, the ground's stands, a price's - and +, a card's way back)
       await lafit(b + ' / ' + t);
       if(w === 844 && h === 390 && b !== 'news') for(const x of await page.evaluate(J1)) audit.push(b + ' / ' + t + ': "' + x.slice(0, 70) + '"');   // (v177: J1's audit -- the news is the game's voice)
-      if(b === 'stadium' && t !== 'Sponsors'){ await page.tap('#bpBody .gdSt.built'); await page.waitForTimeout(80);   // (v353: a stand tapped, its own card -- on GROUND what's on it and what can be, on TICKETS its price and its home games -- at every size)
+      if(b === 'stadium' && t !== 'Sponsors'){ await page.tap('#bpBody .gdS.built'); await page.waitForTimeout(80);   // (v353: a stand tapped, its own card -- on GROUND what's on it and what can be, on TICKETS its price and its home games -- at every size)
         await check(b + ' / ' + t + ' / a stand', ['#bpBody .laCard', '#bpBody .a7Back', '#bpBody .laActs .tplBtn', '#bpBody .a7Pm']); await lafit(b + ' / ' + t + ' / a stand');
         if(w === 844 && h === 390) for(const x of await page.evaluate(J1)) audit.push(b + ' / ' + t + ' / a stand: "' + x.slice(0, 70) + '"'); }
       if(b === 'club' && t === 'Club') for(const k of ['v', 'f']){ await page.evaluate(k => { const M = window.__MG; document.querySelector('#bpBody .clTl[data-v="' + k + '"]').click(); }, k); await page.waitForTimeout(600);   // (v366: a tile opened over the four, its graph and what moved it)
@@ -480,30 +481,31 @@ for(const [w, h] of SIZES){
       w + 'x' + h + ': RECORDS (v353; seven rows on the club overview before) -- ALL TIME eight rows, THIS SEASON six, the season\'s card its nine boxes whole and its body not scrolling, LEAGUE TABLE and FIXTURES; no pages, nothing off it, out of its box or cut'
       + (r.fit.length || rs.fit.length ? ' -- ' + JSON.stringify({ fit: r.fit.slice(0, 4), season: rs.fit.slice(0, 2) }) : ''));
     await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
-  { // THE GROUND FROM ABOVE (v175: the handoff's J4; v366 the A7 page's GROUND) -- at 844x390: at level 1 the North
-    // bleachers built (its name and seats), the rest of the ground to build (its price) or later (a lock), its corners, the
-    // pitch; the card the whole ground: this level's parts a row each with what it costs, the next level's and LEVEL UP, not
-    // to be tapped yet. At level 4, four stands each with its name and seats; a tap on the North Stand lights it and puts
-    // its own parts in the card, with a way back. And at every size the level 4 pages fit: GROUND, TICKETS and SPONSORS
+  { // THE GROUND FROM THE AIR (v402; from above v175-v401) -- at 844x390: the ground drawn in whole dots, filling its box; at
+    // level 1 the North bleachers (their seats on them) and the South to build (its price); the card the whole ground, two
+    // faces: this level's parts a row each with what it costs, then the next level, LEVEL UP not to be tapped yet. At level 4
+    // four stands each with its seats and the four corners to build; a tap on the North Stand lights it and puts its own
+    // jobs in the card, with a way back. And at every size the level 4 pages fit: GROUND, TICKETS and SPONSORS
     const plan = async stand => { await page.tap('#chCampus [data-bldg="stadium"]'); await page.waitForTimeout(150); await page.tap('#bpTabs .bpTab:text-is("Ground")'); await page.waitForTimeout(150);
       const G = () => page.evaluate(() => { const B = document.getElementById('bpBody'), q = s => [...B.querySelectorAll(s)], t = e => e ? e.textContent.trim() : undefined, at = e => /\bat(\w+)/.exec(e.className)[1], lv = B.querySelector('.laActs [data-stad="upgrade"], .laActs .laBtn');
-        return { built: q('.gdGr .gdSt.built:not(.cn)').map(e => at(e) + ':' + t(e.querySelector('b')) + ':' + /^[\d,]+/.test(t(e.querySelector('i')))).join(' '),
-          open: q('.gdGr .gdSt.open').filter(e => /^\$[\d.]+[KM]$/.test(t(e.querySelector('i')))).length, lock: q('.gdGr .gdSt.lock').length, corners: q('.gdGr .gdSt.cn').length, pitch: !!B.querySelector('.gdGr .gdP'),
-          lit: q('.gdGr .gdSt.on').map(at).join(), name: t(B.querySelector('.laCard .a7Nm b')), secs: q('.laCard .a7Sec b').map(t).join(), parts: q('.laCard .gdR').length, costs: q('.laCard .gdR[data-v]').length, up: t(lv), upOff: !!lv && lv.disabled, back: !!B.querySelector('.laCard .a7Back'), paged: !!B.querySelector('.fitPager') }; });
-      const r = await G(); if(stand){ await page.tap('#bpBody .gdGr .gdSt.atN'); await page.waitForTimeout(120); r.n = await G(); }
+        const cv = B.querySelector('.gdAir canvas'), bx = B.querySelector('.gdAir').getBoundingClientRect(), dot = cv.clientWidth / cv.width * devicePixelRatio, F = q('.laCard .swP');
+        return { built: q('.gdAir .gdS.built').map(e => at(e) + ':' + /^[\d,]+$/.test(t(e.querySelector('i')))).join(' '), open: q('.gdAir .gdS.open').map(e => at(e) + ':' + t(e.querySelector('i'))).join(' '),
+          fills: cv.clientWidth >= bx.width - 1 && cv.clientHeight >= bx.height - 1, whole: Math.abs(dot - Math.round(dot)) < 0.02, dot: +dot.toFixed(2),
+          lit: q('.gdAir .gdS.on').map(at).join(), name: t(B.querySelector('.laCard .a7Nm b')), secs: F.map(e => e.dataset.t).join(), costs: F[0] ? F[0].querySelectorAll('.gdR[data-v]').length : 0, up: t(lv), upOff: !!lv && lv.disabled, back: !!B.querySelector('.laCard .a7Back'), paged: !!B.querySelector('.fitPager') }; });
+      const r = await G(); if(stand){ await page.tap('#bpBody .gdAir .gdS.atN'); await page.waitForTimeout(120); r.n = await G(); }
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); return r; };
     const lv0 = await page.evaluate(() => { const d = __MG.d, v = d.stadium.lvl; d.stadium.lvl = 1; __MG.mgSave(d); return v; });
     if(w === 844 && h === 390){ const p1 = await plan();
       await page.evaluate(() => { const d = __MG.d; d.stadium.lvl = 4; __MG.mgSave(d); }); const p4 = await plan(true);
       info('the ground from above: ' + JSON.stringify({ p1, p4 }));
-      ok(/^N:NORTH BLEACHERS:true$/.test(p1.built) && p1.open >= 1 && p1.lock >= 1 && p1.corners === 4 && p1.pitch && !p1.paged && !p1.lit && !p1.back && /^UPGRADES AT THIS LEVEL,LEVEL 2 · /.test(p1.secs) && p1.costs >= 3 && /^LEVEL UP · \$[\d.]+[KM]$/.test(p1.up) && p1.upOff
-         && /^N:NORTH STAND:true W:WEST STAND:true E:EAST STAND:true S:SOUTH STAND:true$/.test(p4.built) && p4.corners === 4 && /LEVEL 5 · /.test(p4.secs)
-         && p4.n.lit === 'N' && /^North/.test(p4.n.name) && p4.n.parts >= 2 && p4.n.back,
-        'GROUND, the ground from above (v366, the A7 page; the Stands tab v175-v352): at level 1 the North bleachers built with its seats, the rest to build (a price) or later (a lock), the four corners, the pitch; the card this level\'s ' + p1.costs + ' upgrades with their prices, the next level\'s and LEVEL UP not to be tapped yet; at 4 four stands with their names and seats, the North Stand tapped lit and its own ' + p4.n.parts + ' parts in the card with a way back'); }
+      ok(p1.built === 'N:true' && /^S:\+ \$[\d.]+K$/.test(p1.open) && p1.fills && p1.whole && !p1.paged && !p1.lit && !p1.back && /^LEVEL 1 · BLEACHERS,LEVEL 2 · /.test(p1.secs) && p1.costs >= 3 && /TO BUILD FIRST$/.test(p1.up) && p1.upOff
+         && p4.built === 'N:true W:true E:true S:true' && p4.open.split(' ').filter(x => /^(NW|NE|SW|SE):/.test(x)).length === 4 && /LEVEL 5 · /.test(p4.secs)
+         && p4.n.lit === 'N' && /^North/.test(p4.n.name) && p4.n.secs.split(',').length >= 2 && p4.n.back,
+        'GROUND, the ground from the air (v402): at level 1 the North bleachers with their seats, the South to build (a price), drawn in whole dots (' + p1.dot + ' of the screen\'s) and filling its box; the card this level\'s ' + p1.costs + ' upgrades with their prices, then the next level, not to be tapped yet; at 4 four stands with their seats and four corners to build, the North Stand tapped lit and its own jobs in the card with a way back'); }
     await page.evaluate(() => { const d = __MG.d; d.stadium.lvl = 4; __MG.mgSave(d); });
     const lv4 = []; await page.tap('#chCampus [data-bldg="stadium"]'); await page.waitForTimeout(150);
     for(const t of ['Ground', 'Tickets', 'Sponsors']){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(120);
-      const bad = (await onScreen(page, ['.bpTopBack', '#bpTabs .bpTab', '#bpChip', '#bpBody', '#bpBody .laTop .laChip', '#bpBody .laActs .tplBtn', '#bpBody .gdSt', '#bpBody .a7Pm'])).concat(await page.evaluate(LAFIT));
+      const bad = (await onScreen(page, ['.bpTopBack', '#bpTabs .bpTab', '#bpChip', '#bpBody', '#bpBody .laTop .laChip', '#bpBody .laActs .tplBtn', '#bpBody .gdS', '#bpBody .a7Pm'])).concat(await page.evaluate(LAFIT));
       if(bad.length) lv4.push(t + ': ' + bad.slice(0, 3).join('; ')); }
     await page.tap('.bpTopBack'); await page.waitForTimeout(80);
     await page.evaluate(lv => { const d = __MG.d; d.stadium.lvl = lv; delete d.stadium.sl; __MG.mgSave(d); }, lv0);   // (v266: each stand back at the ground's level)
@@ -792,7 +794,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
     const lab = [];
     for(const b of ['club', 'squad', 'stadium', 'market', 'scouting', 'academy']){ await page.tap(`#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
       for(const t of await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent))){ await page.tap(`#bpTabs .bpTab:text-is("${t}")`); await page.waitForTimeout(120);
-        const bad = (await onScreen(page, ['.bpTopBack', '#bpTabs .bpTab', '#bpChip', '#bpBody', '#bpBody .laTop .laChip', '#bpBody .laTop .laDrop', '#bpBody .laActs .tplBtn', '#bpBody .clTl', '#bpBody .bdR', '#bpBody .gdSt', '#bpBody .a7Pm'])).concat(await page.evaluate(LAFIT));
+        const bad = (await onScreen(page, ['.bpTopBack', '#bpTabs .bpTab', '#bpChip', '#bpBody', '#bpBody .laTop .laChip', '#bpBody .laTop .laDrop', '#bpBody .laActs .tplBtn', '#bpBody .clTl', '#bpBody .bdR', '#bpBody .gdS', '#bpBody .a7Pm'])).concat(await page.evaluate(LAFIT));
         if(bad.length) lab.push(b + ' / ' + t + ': ' + bad.slice(0, 3).join('; ')); }
       await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
     ok(!lab.length, w + 'x' + h + ': layout A\'s pages (the clubhouse, the squad, the stadium, the market, v384 scouting and the academy, every tab) on the screen, nothing scrolling but a list, nothing out of its box, no button, chip, box, tile, part\'s, place\'s or level\'s name cut, the chip clear of the tabs' + (lab.length ? ' -- ' + lab.join(' | ') : '')); }

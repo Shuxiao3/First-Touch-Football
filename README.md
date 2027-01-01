@@ -687,6 +687,13 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **BUILDING TAKES TIME (v402).** Pay and the builders go in: an ad board or a terrace a week, a stand two to four, a corner or the owner's box five,
+  a roof eight. A whole new level takes 4, 7, 10 and then 13 weeks for the grand stadium. Your seats stay open meanwhile. One job at a time on each stand.
+- **YOUR GROUND FROM THE AIR (v402).** The Stadium page shows the whole ground, with cranes and scaffolding where the builders are. Tap a stand for
+  what's on it; swipe its card for each thing you can build there. The ground's own card swipes to the next level: see it drawn in, its seats, its time and its price.
+- **OPENING DAY (v402).** When something's finished the hub shows it going up, the seats counting, and confetti for a new level.
+- **ALWAYS ANOTHER SPONSOR (v402).** Nearly every place has a firm waiting nearly every week, even the ones you've let, so you can weigh up a switch.
+  With every board let you pick whose deal ends. Calls about places you've let stay on the Sponsors tab and no longer come as papers.
 - **THE SQUAD, REBUILT (v401).** Cards you swipe, a short page each. With nobody picked: MOOD, FOR EVERYONE (team talk, meal, day off, win
   bonus, captains) and WHO SETS IT. On a man: MOOD, ROLE, LOOK AFTER HIM, CHARACTER and THE OTHERS, with TALK under them all.
 - **ROLES YOU SET (v401).** Key man, regular, squad man or back-up: his is lit, and it stays till you change it. He's happy in it if it
@@ -1100,8 +1107,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     with who it lifts and who it hurts, the team's mood with them. It waits till you pick one.
 - **NEW STADIUM, SQUAD AND CLUBHOUSE PAGES (v366).** Laid out like Transfers: the list or the picture on the left, and
   beside it a summary until you tap something, then that thing with an arrow back.
-  - **Stadium.** GROUND is the ground from above, each stand with its seats, what can be built dashed with its price, what
-    can't yet with a padlock. Beside it, how full the level is, every upgrade left at this level, and LEVEL UP. Tap a stand
+  - **Stadium.** GROUND is the ground (from the air since v402), each stand with its seats or what it costs to build.
+    Beside it, how full the level is, every upgrade left at this level, and the next level. Tap a stand
     for its own parts and BUILD. A stand with a sponsor carries the name. TICKETS puts the price on each stand and shows
     your last home games: what you charged, the crowd against the seats, and the gate. It no longer guesses the next crowd.
     From level 3 each stand can have its own price. SPONSORS lists every place, board by board: who's there, what they pay,
@@ -1897,9 +1904,9 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   years 15% less than one), a shorter one a little more. A deal always runs to the winter break or the season's end
   after that long, rounded up (signed five weeks into a season for a year, it runs to the next winter break). Under
   each deal, END EARLY: it costs 40% of the deal's fee for every league week it has left, so the longer it has to run
-  and the more it pays, the dearer; tap PAY to be sure, or KEEP. Now and then a rival firm calls about a place that's
-  already taken (a few times a season, one a week at most): signing it ends the deal it replaces at that price (for a
-  board, the deal cheapest to end), and the offer says who and what it costs. A season target that ends at the winter
+  and the more it pays, the dearer; tap PAY to be sure, or KEEP. A rival firm is nearly always waiting for a place that's
+  already taken (v402; a few times a season before): signing it ends the deal it replaces at that price (for a
+  board, the one you pick), and the offer says who and what it costs. A season target that ends at the winter
   break is paid at the break on half of it. The OFFERS and YOUR SPONSORS lists scroll now (they went over pages). And
   a fix: a season target on an ad board is paid at the season's end (v304 left it out).
 - **SPONSORS PAY BY RESULTS (v304).** Every sponsor now pays by how you do, and what it asks for goes with its size.
@@ -5618,6 +5625,21 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v402: the ground is built over weeks, drawn from the air; more sponsors calling.**
+  - Jobs: `S.work` (S = `stadOf(d)`) holds {k: 'part' | 'terr' | 'lvl', id | st | lv, from, to} in days. `partWks(p)`, `WK_PT` and `WK_LV` are the weeks,
+    `workAdd` starts one (the money goes then), `workDay(d)`, at both ends of `mgDay`, finishes those that are due: the seats, the news, and an entry
+    in `d.bltQ` {w, was, now, seats}. (`d.built` was taken: saves from before the clubhouse keep their buildings in it, see mgMigrate.) `mgRunOn`
+    stops for one that's finished. `partBlock` and `stadBlock` say why not: one job a stand (ad boards aside), nothing but ads while the ground's rebuilt.
+    A test that builds wants `for(const w of S.work) w.to = 0; workDay(d);` after each job.
+  - The picture: `AIR` draws the ground a dot at a time; `laGroundPic(d, key, line)` puts it in `.gdAir` with a button `.gdS.at<id>` for each stand
+    there is or can be (`i.wk` a job's weeks, `i.buy` a price). `airFit(w, h, lvl)` picks whole dots that fit, a level at a time on small screens.
+  - The cards: `laGroundCard` (`swCard('gd')`, this level and the next) and `laStandCard` (`swCard('gs')`, the stand, then a `partFace` each). `jobFace` is a
+    job's page: how big, the time, the cost, the button or the bar.
+  - The opening: `#builtModal`, `builtShow(d)` in renderHub's run after the captains, `builtOpen(d, b)`. `window.__momOff` keeps it away in tests.
+  - Sponsors: `SP_RIVAL` and `SP_STAY` in `spOffers`, the longest waiting first. `spFresh(d)` counts what the badge and the hub's mark count: offers for empty
+    places, and rivals' not looked at yet (`o.seen`). `spSign(d, id, 'b3')` gives the new firm the fourth board deal's place. With every place let the shirt and the
+    boards each have someone waiting in about 19 weeks of 20.
+  - Tests: manager-stands rewritten for the page; manager-career, -money, -pages, -tickets and classic-ui go by the new rules.
 - **v401: the Squad rebuilt; roles, bonuses and captains; Training's cards turn.**
   - Roles (beside `ROLE_N`): `p.sqr` {k, w, n, s, h}. `roleOwn(d, p)` is his own idea, 0 to 3, from how many of the others are better than he
     reckons he is (ambition lifts it, a team player's trait drops it; a keeper counts only keepers): three key men or so, five regulars, the rest under.
