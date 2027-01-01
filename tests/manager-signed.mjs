@@ -41,7 +41,7 @@ const outside = async () => { const r = await page.evaluate(() => { const c = do
 await page.tap('#smItems [data-act="new"]'); await page.waitForTimeout(150);
 await page.tap('#newSlotList .slotBtn >> nth=0'); await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Signing Town'); await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 8000 });
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.budget=2e7; MGUI.noPile=true; pileHide(); if(d.fw) d.fw.off=true; renderHub(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; window.__momOff=true; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.budget=2e7; MGUI.noPile=true; pileHide(); if(d.fw) d.fw.off=true; renderHub(); return 1; })()`);
 
 // --- A FREE AGENT, SIGNED ---------------------------------------------------------------------------------------------------------
 const fa = await K(`(()=>{ const d=CAREER.data, p=d.world.free.find(q=>!mgWontCome(d,q)&&q.role!=='GK'); knUp(d,p,3,3); curTab.market='Free agents'; openBuilding('market'); MGUI.sel=p.id; mgSide='deal'; paintBuilding(); return { id:p.id, name:p.name, fee:mgFreeAsk(d,p).fee }; })()`);

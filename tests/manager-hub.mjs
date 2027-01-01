@@ -34,8 +34,8 @@ const rail = () => page.evaluate(() => Object.fromEntries([...document.querySele
 // --- A PATH, NOT A LOOP --------------------------------------------------------------------------------------------------------------
 let R = await rail();
 info('the cards at clubhouse 1: ' + JSON.stringify(R));
-ok(Object.keys(R).join() === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && Object.values(R).every(x => x.ic && /^[A-Z]+$/.test(x.t)),
-  'v376: a card a page, three by three, and on each only its name and its icon (' + Object.values(R).map(x => x.t).join(', ') + ')');
+ok(Object.keys(R).join() === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && Object.entries(R).every(([k, x]) => x.ic && (k === 'squad' ? /^[A-Z]+\n2$/ : /^[A-Z]+$/).test(x.t)),
+  'v376: a card a page, three by three, and on each only its name and its icon, the SQUAD\'s with the talks you have left in a bubble (v401) (' + Object.values(R).map(x => x.t).join(', ') + ')');
 ok(R.physio.locked && R.physio.k === 'lock' && R.physio.title === 'requires Clubhouse level 2' && R.scouting.title === 'requires Clubhouse level 2' && R.academy.title === 'requires Clubhouse level 3' && !R.club.locked && R.club.title === '',
   'a locked card has a padlock in its corner, and says what it waits for held or to a screen reader ("' + R.physio.say + '", "' + R.academy.say + '" -- it was a lock and "2", which read as a building at level 2)');
 // (v383: a building not up yet, in the Physio's look -- its levels a row each with the clubhouse each waits for, the first
@@ -76,7 +76,7 @@ r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).
 R = await rail();
 info('the cards with work waiting: ' + JSON.stringify(Object.fromEntries(Object.entries(R).map(([k, x]) => [k, x.k + ' ' + x.title]))));
 ok(R.club.k === '' && R.plan.k === '!' && !/hurt/.test(R.plan.title) && /1 man in your nine tired/.test(R.plan.title)
-   && R.stadium.k === '!' && /1 sponsor’s offer waiting/.test(R.stadium.title) && R.squad.k === '!' && /1 man wants a new deal/.test(R.squad.title) && R.market.k === '!' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
+   && R.stadium.k === '!' && /1 sponsor’s offer waiting/.test(R.stadium.title) && R.squad.k === '!2' && /1 man wants a new deal · 2 player talks to have/.test(R.squad.title) && R.market.k === '!' && /2 bids for your men/.test(R.market.title) && /1 answer to your bids/.test(R.market.title),
   'what\'s waiting, a small orange mark in the card\'s corner (v376; a count before): GAMEPLAN one tired (the man hurt is out of the nine by himself; v274), the squad a man asking for a new deal, the stadium a sponsor\'s offer, transfers two bids and a club\'s yes -- what it is in the card\'s title');
 const G = await page.evaluate(() => { const B = document.querySelectorAll('#careerHub .bldg, #careerHub .chNextB, #careerHub .chFoot button'), r = e => e.getBoundingClientRect(), g = r(document.querySelector('.chGame')), c = [...document.querySelectorAll('#chCampus .bldg')].map(r);
   const over = [...document.querySelectorAll('#careerHub .bn, #careerHub .chNextB b, #careerHub .chNextB span, #careerHub .chPlay')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent);

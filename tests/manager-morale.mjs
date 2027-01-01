@@ -48,9 +48,9 @@ ok(r.loyalNew === '' && r.loyalOld === 'Loyal Servant' && r.sides && r.short, 'a
 // --- RESTED (v362): left out while he's tired -- the yellow a tenth of what it'd cost him, the red nothing; a week he's
 // rested isn't held against a promise of games; the fresh mind it as they did
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, p=R.filter(q=>q.role!=='GK').sort((a,b)=>b.ovr-a.ovr)[0], keep=JSON.stringify([p.hv,p.mor,p.fm,p.cond,p.prom||null,d.tm,d.mgw]), o={}; p.hv=HV({});
-  const wk=(c,prom)=>{ p.mor=6.5; p.fm=FORM_BASE; d.tm=6.5; d.rf=[]; d.mgw=0; for(const q of R){ q.wmw=0; delete q.wrs; } if(c===1) delete p.cond; else p.cond=c; if(prom) p.prom={k:0,n:0}; else delete p.prom;
+  const wk=(c,prom)=>{ delete p.sqr; p.mor=6.5; p.fm=FORM_BASE; d.tm=6.5; d.rf=[]; d.mgw=0; for(const q of R){ q.wmw=0; delete q.wrs; } if(c===1) delete p.cond; else p.cond=c; if(prom) p.prom={k:0,n:0}; else delete p.prom;
     mgTireGame(d,d.clubId,R.filter(q=>q!==p).slice(0,9),false); const x=p.wrs||0; morWeek(d); return { d:+(p.mor-6.5).toFixed(2), x, left:p.wrs==null, k:p.prom?p.prom.k:null }; };
-  o.fresh=wk(1); o.green=wk(0.86); o.yellow=wk(0.84); o.yellow2=wk(0.66); o.red=wk(0.64); o.prom=wk(0.5,1); o.promF=wk(1,1); delete p.prom;
+  o.fresh=wk(1); o.green=wk(0.86); o.yellow=wk(0.84); o.yellow2=wk(0.66); o.red=wk(0.64); o.prom=wk(0.5,1); o.promF=wk(1,1); delete p.prom; delete p.sqr;   // (v401: his role looks back four weeks: each of these a week on its own)
   p.mor=6.5; d.mgw=0; p.fm=FORM_BASE; d.tm=6.5; morWeek(d); o.none=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; p.wrs=1; d.tm=6.5; morWeek(d); o.up=+(p.mor-6.5).toFixed(2); p.mor=6.5; d.mgw=1; p.wmw=1; d.tm=6.5; morWeek(d); o.up0=+(p.mor-6.5).toFixed(2);
   const K0=JSON.parse(keep); p.hv=K0[0]; p.mor=K0[1]; p.fm=K0[2]; if(K0[3]==null) delete p.cond; else p.cond=K0[3]; delete p.prom; d.tm=K0[5]; d.mgw=K0[6]; for(const q of R){ q.wmw=0; delete q.cond; } return o; })()`);
 info('left out for a week, by his fitness: ' + JSON.stringify(r));
@@ -71,7 +71,7 @@ ok(r.betterLoss <= -0.3 && r.betterLoss > r.shock && r.ten <= -2.5,   /* (v176: 
 
 // --- his week: minutes against what he expects ------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), star=d.roster[lu.atk[0]], sub=d.roster[lu.bench[2]];
-  const wk=(p,share,o)=>{ p.hv=HV(o||{}); p.mor=6.5; p.fm=6.6; d.tm=6.5; d.mgw=2; for(const q of d.roster) q.wmw=0; p.wmw=2*share; morWeek(d); return +(p.mor-6.5).toFixed(2); };
+  const wk=(p,share,o)=>{ delete p.sqr; p.hv=HV(o||{}); p.mor=6.5; p.fm=6.6; d.tm=6.5; d.mgw=2; for(const q of d.roster) q.wmw=0; p.wmw=2*share; morWeek(d); return +(p.mor-6.5).toFixed(2); };
   return { benchedAmbitious:wk(star,0,{am:8.5}), benchedFrust:wk(star,0,{am:8,te:3}), playing:wk(star,1,{}), benchedTeam:wk(sub,0,{am:4,lo:7,te:6}) }; })()`);
 info('his week: ' + JSON.stringify(r));
 ok(r.benchedAmbitious < -0.2 && r.benchedFrust < r.benchedAmbitious && r.playing >= -0.09 /* (v367: -0.05 was chancy, -0.06 a run in five by the squad dealt) */ && r.benchedTeam > r.benchedAmbitious, 'a week on the bench: an ambitious man down ' + r.benchedAmbitious + ', the easily frustrated more (' + r.benchedFrust + '), a team player hardly (' + r.benchedTeam + '); playing every game, he\'s fine (' + r.playing + ')');

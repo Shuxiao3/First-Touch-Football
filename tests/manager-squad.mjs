@@ -38,22 +38,22 @@ const ID = await K('ID'), N = await K('CAREER.data.roster.length');
 // --- THE RAIL'S COUNT ----------------------------------------------------------------------------------------------------------
 const badge = () => page.evaluate(() => { const b = document.querySelector('#chCampus [data-bldg="squad"]'), g = b.querySelector('.bBadge'); return g.dataset.k ? g.dataset.k + '|' + b.title : ''; });
 let b = await badge();
-ok(b === '!|2 men are unhappy or want to leave', 'the hub: SQUAD has its mark for the unhappy and those who want out, and its title says so (' + b + ')');
+ok(b === '!2|2 men are unhappy or want to leave · 2 player talks to have', 'the hub: SQUAD has its mark for the unhappy and those who want out, and its title says so (' + b + ')');
 
 // --- THE PAGE: ITS HEAD, ITS LIST, THE DRESSING ROOM BESIDE IT --------------------------------------------------------------------
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(200);
 const page0 = () => page.evaluate(() => { const B = document.getElementById('bpBody'), rows = [...B.querySelectorAll('.laL .laRows .laRow')], C = B.querySelector('.laR .laCard'), q = (s, n) => ((n || C).querySelector(s) || {}).textContent || '';
   return { title: document.getElementById('bpTitle').textContent, tabs: [...document.querySelectorAll('#bpTabs .bpTab')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '') + (e.dataset.n ? '(' + e.dataset.n + ')' : '')).join(),
-    chip: document.getElementById('bpChip').textContent, chips: [...B.querySelectorAll('.laTop .laChip')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '')).join(','), talks: q('.laTop .laTalks', B),
+    chip: document.getElementById('bpChip').textContent, chips: [...B.querySelectorAll('.laTop .laChip')].map(e => e.textContent + (e.classList.contains('on') ? '*' : '')).join(','), talks: q('.laTop .sqTk', B),
     moods: rows.map(r => +r.querySelector('.m7M b').textContent), words: rows.map(r => r.querySelector('.m7M i').textContent), ids: rows.map(r => +r.dataset.pid), sparks: rows.map(r => r.querySelectorAll('.m7Sp').length),
     caps: rows.map(r => (r.querySelector('.laNm .capB, .laNm .cpB, .laNm [class*="cap"]') || {}).textContent || ''), text: rows.map(r => r.textContent), on: rows.filter(r => r.classList.contains('on')).map(r => +r.dataset.pid), none: q('.laL .laNone', B),
-    name: q('.a7Nm b'), sub: q('.a7Nm i:not(.hic)'), big: q('.a7Bg b'), bigL: q('.a7Bg i'), why: q('.m7Y b'), dots: C.querySelectorAll('.m7Gr circle').length, back: !!C.querySelector('.a7Back'),
+    name: q('.a7Nm b'), sub: q('.a7Nm i:not(.hic)'), big: q('.a7Bg b'), bigL: q('.a7Bg i'), why: q('.m7Wy b'), dots: C.querySelectorAll('.m7Gr circle').length, back: !!C.querySelector('.a7Back'),
     pulls: [...C.querySelectorAll('.m7Bx')].map(e => e.querySelector('i').textContent), bar: [...C.querySelectorAll('.m7D span')].map(e => e.dataset.xpl) }; });
 let r = await page0();
 const bill = await K('money(CAREER.data.roster.reduce((a,p)=>a+(p.wage||0),0))');
 info('the SQUAD page: ' + JSON.stringify(Object.assign({}, r, { text: r.text.slice(0, 2), sparks: 0 })));
 const sorted = r.moods.every((m, i) => !i || m >= r.moods[i - 1]);
-ok(/SQUAD/.test(r.title) && r.tabs === 'Mood*,Contracts' && r.chip === bill + '/WK' && r.chips === 'ALL ' + N + '*,UNHAPPY 3' && r.talks === '2 talks left',
+ok(/SQUAD/.test(r.title) && r.tabs === 'Mood*,Contracts' && r.chip === bill + '/WK' && r.chips === 'ALL ' + N + '*,UNHAPPY 3' && r.talks === '2 TALKS',
   'SQUAD (v366): Mood first, Contracts its second tab; the wage bill by its title (' + r.chip + '); ALL and UNHAPPY as chips (' + r.chips + '), ' + r.talks + ' at its top right');
 ok(r.moods.length === N && sorted && r.ids.slice(0, 3).join() === [ID[0], ID[1], ID[2]].join() && r.ids[N - 1] === ID[3] && r.moods[0] === 3.2 && r.words.slice(0, 3).join().toUpperCase() === 'UNHAPPY,UNHAPPY,UNSETTLED' && r.words[N - 1].toUpperCase() === 'DELIGHTED' && r.sparks.every(n => n === 1),
   'a row a man (' + r.moods.length + '), the unhappiest first (' + r.moods.slice(0, 3).join(', ') + ' ... ' + r.moods[N - 1] + '), the mood\'s word by it and a line of his last weeks');
@@ -65,7 +65,7 @@ ok(r.name === 'Dressing room' && r.big === '5.8' && r.bigL === 'TEAM MOOD' && !r
 await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(150); r = await page0();
 const why1 = await K(`capFirst(mgWhy(CAREER.data,CAREER.data.roster.find(p=>p.id===${ID[1]})))`);
 ok(r.on.join() === String(ID[1]) && r.big === '3.6' && r.bigL === 'UNHAPPY' && r.why === why1 && r.back && r.pulls.join() === 'GETS ON WITH,CLASHES WITH',
-  'a man tapped: his row lit, his card in the room\'s place -- his mood big (' + r.big + ' ' + r.bigL + '), WHY "' + r.why + '", who he gets on with and who he clashes with');
+  'a man tapped: his row lit, his card in the room\'s place -- his mood big (' + r.big + ' ' + r.bigL + '), why, "' + r.why + '", who he gets on with and who he clashes with');
 await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(120); const again = await page0();
 await page.click(`#bpBody .laRow[data-pid="${ID[2]}"]`); await page.waitForTimeout(120); const next = await page0();
 await page.click('#bpBody .laR .a7Back'); await page.waitForTimeout(120); r = await page0();
@@ -78,38 +78,43 @@ await page.click('#bpBody .laTop .laChip[data-v="all"]'); await page.waitForTime
 await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(120); await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(150);
 const full = await page.evaluate(() => { const c = document.querySelector('#bpBody .laFull'); return c ? { name: c.querySelector('.laFN b').textContent, acts: [...c.querySelectorAll('.laActs .laBtn')].map(e => e.textContent + (e.disabled ? '#' : '')).join(','), n: c.querySelectorAll('.laBlkR').length, gk: !!c.querySelector('.pos.gk, .laPos.gk, .gk'), list: !!document.querySelector('#bpBody .laL') } : null; });
 info('in full: ' + JSON.stringify(full));
-ok(full && /^CAPTAIN,VICE#?,FOCUS: BALANCED$/.test(full.acts) && (full.n === 21 || full.n === 9) && !full.list, 'a tap on his name: his card in full across the page, every attribute, ' + (full && full.acts));
+ok(full && full.acts === '' && (full.n === 21 || full.n === 9) && !full.list, 'a tap on his name: his card in full across the page, every attribute, nothing to press (v401: no FOCUS, and the armband with the whole squad\'s things)');
 await K('(CAREER.data.capSet=null, delete CAREER.data.capLock, 1)');
-await page.click('#bpBody [data-mg="cap"]'); await page.waitForTimeout(200);
-{ const b = await page.evaluateHandle(() => [...document.querySelectorAll('button')].find(b => b.offsetParent && /^(make him captain|change captain|yes|give him it|change him|change it)/i.test(b.textContent.trim()))); if(b.asElement()) await b.asElement().click(); await page.waitForTimeout(150); }
-ok(await K('CAREER.data.cap') === ID[1], 'CAPTAIN: the armband is his');
-await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(150); r = await page0();
-ok(r.on.join() === String(ID[1]) && / · captain/.test(r.sub), 'BACK: him in short again ("' + r.sub + '")');
+// (v401) THE CAPTAINS: in the room's FOR EVERYONE -- free before the season; once it's on, it asks first, and costs the mood more the later it is
+await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(150); await page.click('#bpBody .laR .a7Back'); await page.waitForTimeout(100);
+const capUI = async pid => { await K(`(()=>{ MGUI.sw=MGUI.sw||{}; MGUI.sw.sqR=1; paintBuilding(true); return 1; })()`); await page.click('#bpBody [data-mg="caps"]'); await page.waitForTimeout(150); await page.click('#capModal [data-cap="slot"] >> nth=0'); await page.waitForTimeout(80); await page.click(`#capModal [data-cap="man"][data-pid="${pid}"]`); await page.waitForTimeout(80); await page.click('#capModal [data-cap="go"]'); await page.waitForTimeout(150);
+  const q = await page.evaluate(() => { const m = document.getElementById('confirmModal'); return m && m.classList.contains('on') ? m.textContent.replace(/\s+/g, ' ').trim() : ''; }); if(q){ await page.evaluate(() => [...document.querySelectorAll('#confirmModal button')].find(b => /^change/i.test(b.textContent.trim())).click()); await page.waitForTimeout(150); } return q; };
+const cp0 = await K(`(()=>{ const d=CAREER.data, wk=[2,10,24].map(w=>capHit(Object.assign({},d,{phase:'league',ph:w,week:w}),false)); return { free:capFree(d), hit:capHit(d,false), ph:d.phase, tm:d.tm }; })()`);
+const q0 = await capUI(ID[1]), tm1 = await K('CAREER.data.tm');
+ok(await K('CAREER.data.cap') === ID[1] && cp0.free && cp0.hit === 0 && q0 === '' && tm1 >= cp0.tm - 0.001, 'CAPTAINS, before the season: the armband is his, nothing asked and nothing lost (' + JSON.stringify(cp0) + ')');
+await page.click(`#bpBody .laRow[data-pid="${ID[1]}"]`); await page.waitForTimeout(150); r = await page0();
+ok(r.on.join() === String(ID[1]) && / · captain/.test(r.sub), 'and his card says so ("' + r.sub + '")');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 
 // --- THE COUNT FOLLOWS THEM ------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; for(const p of d.roster){ p.mor=Math.max(p.mor,5); delete p.wantsOut; } mgSave(d); renderHub(); return 1; })()`); await page.waitForTimeout(100);
 b = await badge();
-ok(b === '', 'nobody unhappy and nobody wanting out: nothing on SQUAD');
+ok(b === '2|2 player talks to have', 'nobody unhappy and nobody wanting out: only the talks on SQUAD');
 
 // --- HIS LAST WEEKS (v353): his mood kept each Monday, six at most; on him in short the last five and NOW -------------------------
 // (and a man asking for a new deal, a red 1 on CONTRACTS)
 const wk = await K(`(()=>{ const d=CAREER.data, p=d.roster[1]; for(let i=0;i<7;i++){ p.mor=3+i*0.5; mgWeekStart(d); } d.roster[4].cAsk={wage:mgRenewWage(d,d.roster[4]),wk:d.weeks||0};
-  MGUI.noPile=true; pileHide(); mgSave(d); renderHub(); return { pid:p.id, mh:p.mh.slice(), now:Math.round((p.mor??MOR0)*10)/10, asking:d.roster.filter(q=>q.cAsk).length }; })()`);
+  MGUI.noPile=true; pileHide(); mgSave(d); renderHub(); return { pid:p.id, mh:p.mh.slice(), now:(p.mor??MOR0).toFixed(1), asking:d.roster.filter(q=>q.cAsk).length }; })()`);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 await page.click(`#bpBody .laRow[data-pid="${wk.pid}"]`); await page.waitForTimeout(150);
 r = await page0();
-ok(wk.mh.length === 6 && r.dots === 6 && r.big === wk.now.toFixed(1) && r.tabs === 'Mood*,Contracts(' + wk.asking + ')',
+info('seven Mondays: ' + JSON.stringify({ wk, dots: r.dots, big: r.big, tabs: r.tabs }));
+ok(wk.mh.length === 6 && r.dots === 6 && r.big === wk.now && r.tabs === 'Mood*,Contracts(' + wk.asking + ')',
   'seven Mondays on: his mood kept a week at a time, six at most; on his card a line of the last five and now (' + r.dots + ' points); the men asking for a new deal a red ' + (r.tabs.match(/\((\d+)\)/) || [])[1] + ' on CONTRACTS');
 await K(`(()=>{ delete CAREER.data.roster[4].cAsk; hideBldg(); return 1; })()`); await page.waitForTimeout(100);
 
 // --- ON A PHONE ------------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data, R=d.roster; R[0].mor=3.2; R[0].wantsOut=true; mgSave(d); renderHub(); return 1; })()`);
 const fit = () => page.evaluate(() => { const P = document.querySelector('#bpBody .laR'), c = P.querySelector('.laCard') || P, R = P.getBoundingClientRect(), bad = [];
-  for(const e of c.querySelectorAll('.m7Bx, .m7T, .laBox, .laBtn, .a7Hd, .m7Y, .m7O, .m7W, .laBlk, .laFMind')){ const r = e.getBoundingClientRect(); if(!r.width || e.closest('.a7Scr')) continue;
+  for(const e of c.querySelectorAll('.m7Bg, .m7Ro, .m7Tk, .laBtn, .a7Hd, .m7Wy, .m7O, .laBlk, .laFMind')){ const r = e.getBoundingClientRect(), sw = e.closest('.swP'); if(!r.width || e.closest('.a7Scr')) continue; if(sw && sw.getBoundingClientRect().left > R.left + R.width / 2){ const q = sw.getBoundingClientRect(); if(r.right > q.right + 1 || r.bottom > R.bottom + 1) bad.push(e.className + ' out of its page'); continue; }
     if(r.bottom > R.bottom + 1 || r.right > R.right + 1 || r.left < R.left - 1) bad.push(e.className + ' "' + e.textContent.slice(0, 16) + '" out by ' + Math.round(Math.max(r.bottom - R.bottom, r.right - R.right, R.left - r.left))); }
-  for(const e of c.querySelectorAll('.laBtn, .laBox > b, .laBox > i, .a7Bg b, .m7T b')) if(e.scrollWidth > e.clientWidth + 1) bad.push('"' + e.textContent + '" cut');
-  const T = [...c.querySelectorAll('.m7G, .m7D, .m7Two, .m7F, .m7Y, .m7W, .a7Hd, .laBoxes, .laActs, .m7L')].map(e => [e.className, e.getBoundingClientRect()]); for(let i = 1; i < T.length; i++) if(!c.classList.contains('laFull') && T[i][1].top < T[i - 1][1].bottom - 1) bad.push(T[i][0] + ' over ' + T[i - 1][0]);
+  for(const e of c.querySelectorAll('.laBtn, .laBox > b, .laBox > i, .a7Bg b, .m7Bg b, .m7Ro b')) if(e.scrollWidth > e.clientWidth + 1) bad.push('"' + e.textContent + '" cut');
+  const T = [...c.querySelectorAll('.a7Hd, .swHd, .swW, .m7F, .laActs, .m7L')].map(e => [e.className, e.getBoundingClientRect()]); for(let i = 1; i < T.length; i++) if(!c.classList.contains('laFull') && T[i][1].top < T[i - 1][1].bottom - 1) bad.push(T[i][0] + ' over ' + T[i - 1][0]);
   return bad; });
 for(const [w, h] of [[640, 360], [844, 340]]){ await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(200); const out = {};
   await K(`(hideBldg(), curTab.squad='Mood', openBuilding('squad'), 1)`); await page.waitForTimeout(150); out.room = await fit();

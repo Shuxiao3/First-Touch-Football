@@ -67,9 +67,10 @@ const CUT = e => { const cs = getComputedStyle(e); if(cs.overflow === 'visible' 
   return Math.min(...q.map(x => x.left)) < L - 1 || Math.max(...q.map(x => x.right)) > R + 1 || e.scrollHeight > e.clientHeight + 1 && cs.overflowY !== 'visible' && !/auto|scroll/.test(cs.overflowY); };
 const CUTJS = { content: 'window.__laCut = ' + CUT.toString() + ';' };   // (in each page, for LAFIT and the man in short)
 const LAFIT = () => { const CUT = window.__laCut; const P = document.getElementById('bldgPanel'), B = document.getElementById('bpBody'), bad = []; if(!P.classList.contains('laOn')) return bad;
+  const AWAY = e => { const p = e.closest('.swS, .swP'); if(!p) return false; if(p.classList.contains('swS')) return true; const w = p.closest('.swW').getBoundingClientRect(); return Math.abs(p.getBoundingClientRect().left - w.left) > 4; };   // (v401: a card that turns: its strip, and the pages of it not showing)
   const SC = '.plPane, .a7Scr, .gdRs, .bdO, .laMenu, .laFaceW, .clSp, .clG', nm = e => (typeof e.className === 'string' && e.className ? e.className.split(' ').pop() : e.tagName.toLowerCase());
   for(const box of B.querySelectorAll('.laPg > .tplBox, .laR2 > .tplBox, .clTl, .gdBox, .laCard')){ const R = box.getBoundingClientRect();
-    for(const e of box.querySelectorAll('*')){ if(!e.getClientRects().length) continue; const s = e.parentElement.closest(SC); if(s && box.contains(s) || e.closest('.phBeds > svg, .yIn > svg, .yGm > svg')) continue;   // (v373: the treatment room is a picture cut to its strip; the beds on it are checked; v384: so are the academy's ground and its lads)
+    for(const e of box.querySelectorAll('*')){ if(!e.getClientRects().length || AWAY(e)) continue; const s = e.parentElement.closest(SC); if(s && box.contains(s) || e.closest('.phBeds > svg, .yIn > svg, .yGm > svg')) continue;   // (v373: the treatment room is a picture cut to its strip; the beds on it are checked; v384: so are the academy's ground and its lads)
       const r = e.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
       const by = Math.max(R.left - r.left, r.right - R.right, R.top - r.top, r.bottom - R.bottom); if(by > 1) bad.push(nm(e) + ' out of ' + nm(box) + ' by ' + Math.round(by) + ' px'); } }
   for(const e of [document.getElementById('bpTitle'), document.getElementById('bpChip'), ...P.querySelectorAll('#bpTabs .bpTab, #bpBody *')]){ if(!e || !e.getClientRects().length) continue;
@@ -767,7 +768,7 @@ for(const [w, h] of [[844, 340], [640, 360]]){
             const out = [...F.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0 && (r.bottom > fr.bottom + 1 || r.right > fr.right + 1 || r.top < fr.top - 1 || r.left < fr.left - 1); }).map(e => e.className).slice(0, 3);
             return { out, blks: F.querySelectorAll('.laBlk').length, clip: [...F.querySelectorAll('.laBlk, .laFMind, .laFL, .laFR')].filter(e => e.scrollHeight > e.clientHeight + 1).map(e => e.className),
               btns: [...F.querySelectorAll('.laActs .tplBtn')].map(b => b.textContent).join(' / '), cut: [...F.querySelectorAll('.laFN > b, .laFHb b, .laBox i, .laBox b, .laBlkH, .laActs .tplBtn, .laBack')].filter(window.__laCut).map(e => e.textContent.slice(0, 24)) }; });
-          views.push(f); if(f.out.length || f.blks !== 6 || f.clip.length || !f.btns || f.cut.length) bad.push(tab + ' in full ' + JSON.stringify(f));
+          views.push(f); if(f.out.length || f.blks !== 6 || f.clip.length || tab !== 'Contracts' && !f.btns || f.cut.length) bad.push(tab + ' in full ' + JSON.stringify(f));
           await page.tap('#bpBody .laFull .laBack'); await page.waitForTimeout(80); continue; } }
       else if(await page.$('.mgPaneR .sqSum')){   // (v252: the squad's man in short -- his well, five rows, SELL and NEW DEAL, all in its box; then his card, a tap on his well)
         const s = await page.evaluate(() => { const B = document.querySelector('.mgPaneR'), br = B.getBoundingClientRect(), S = B.querySelector('.sqSum');

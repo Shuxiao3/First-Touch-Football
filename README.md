@@ -687,6 +687,18 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **THE SQUAD, REBUILT (v401).** Cards you swipe, a short page each. With nobody picked: MOOD, FOR EVERYONE (team talk, meal, day off, win
+  bonus, captains) and WHO SETS IT. On a man: MOOD, ROLE, LOOK AFTER HIM, CHARACTER and THE OTHERS, with TALK under them all.
+- **ROLES YOU SET (v401).** Key man, regular, squad man or back-up: his is lit, and it stays till you change it. He's happy in it if it
+  suits how good he is beside the others and how ambitious he is, and if you play him as you said. Games he was hurt or too tired for never count
+  against you. A key man left out while he's fit minds a lot; so does anyone behind a man he can't stand.
+- **BONUSES AND MEALS COST REAL MONEY (v401).** A bonus is two weeks, a month or three months of his own wage. The bigger it is, the likelier the others hear of
+  it, and now and then the press do: then the whole side takes it badly. Meals and win bonuses cost more the higher you play and the more you pay.
+- **CAPTAINS (v401).** Picked in FOR EVERYONE, and asked once every pre-season, when a change is free. In the season it warns you
+  first, and it costs the side's mood more the nearer the end. Men who don't get on with a captain mind, and so does the side if your two don't get on.
+- **TALKS LEFT (v401).** Speech bubbles on the page show what you've left and the day new ones come; the SQUAD card on the hub has the number in a bubble.
+- **WHO IS HE? (v401).** At every decision, the names in it are buttons: a tap opens his card, or the coach's.
+- **TRAINING'S CARDS TURN (v401).** Coaches, Hire, Plan, One on one and Report: a swipe takes you from who he is to what he trains and the perks he teaches.
 - **SCOUTING, REBUILT (v400).** Two kinds of scout on one page. Player scouts: one to start, up to three as the building goes up, each
   looking all week for a position you pick and for men who are READY, YOUNG or CHEAP. Each has his own eye and his own way of being wrong.
   One opponent scout, who watches whoever you play next. They're paid by the week and nothing else costs. No trips and no regions. Look
@@ -5606,6 +5618,20 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v401: the Squad rebuilt; roles, bonuses and captains; Training's cards turn.**
+  - Roles (beside `ROLE_N`): `p.sqr` {k, w, n, s, h}. `roleOwn(d, p)` is his own idea, 0 to 3, from how many of the others are better than he
+    reckons he is (ambition lifts it, a team player's trait drops it; a keeper counts only keepers): three key men or so, five regulars, the rest under.
+    `roleOf` gives the role (his own idea till you set one), `roleFret` the weekly cost of one under it, `rolePlays` what he has played of his
+    last four weeks with a game he was fit for, `ROLE_MIN` what each expects, `ROLE_BREAK` what four weeks short costs, `roleBlock` a man he
+    can't stand ahead of him. In `morWeek` more than he expects lifts him a little, capped. A test that benches a man for weeks should clear `p.sqr` between.
+  - Mood, four to six seasons a side, same nine every week and nobody looked after: the squad ends about where v400's did (men under 4.0 on 22%
+    of man-weeks on both), the men who play a little happier, the fringe a little less.
+  - Captains: `capProg`, `capFree`, `capHit(d, vice)`, `CAP_FOE`, `capsClash`; pop-up `#capModal` (`capOpen`, `capShow`, once a season
+    by `d.capQ`; `window.__momOff` keeps it away in tests). Bonuses: `BONUS`, `bonusOdds`, `d.bon`, `bonusDay`, and the moments `heard` and `press`.
+    `TEAM_X` and `teamCost` price meals and win bonuses. FOCUS is gone for the squad (`p.fo` is dropped).
+  - Pages: `m7Room` (`swCard('sqR')`), `m7Man` (`swCard('sqM')`), `m7Big`, `tkChip` and `tkDay` for the talks. Cards over a decision: `popCard`, `popMan`,
+    `popStaff` in `#cardPop`. Page CSS is written for `:is(#bpBody,.bpX)`, so a pop-up with the class bpX gets the same looks.
+  - Training: `trFaces(d, c, mine)` is a coach's three pages; `swCard` keys trC, trH, trP, trO, trM and trR.
 - **v400: scouting rebuilt; men picked out for the match; soft shots; the chop.**
   - Rules: "SCOUTING (v400)" holds them. `d.sc.men` are player scouts (`scMax` by level), `d.sc.op` the opponent scout; `scMake` and
     `scMakeOp` make them, `scCands(d, op)` the names on offer, `scHire(d, id, out)` takes one and lets `out` go. `scDays` is how long a

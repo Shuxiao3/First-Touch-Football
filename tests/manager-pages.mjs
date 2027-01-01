@@ -50,7 +50,7 @@ info('the rail: ' + JSON.stringify(R));
 ok(R.ids === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && R.grid === '3x3' && /^SQUAD,GAMEPLAN,TRAINING,TRANSFERS,STADIUM,CLUBHOUSE,/.test(R.names) && !/FINANCES/.test(R.names) && R.hs.every(h => h >= 24) && R.apart && R.low,
   'the cards (v376; a rail down the left before): SQUAD, GAMEPLAN and TRAINING, TRANSFERS, STADIUM and CLUBHOUSE, then the physio, the scouts and the academy -- three by three, none on another, all on the screen (' + R.hs[0] + ' px tall)');
 let B = await badges();
-ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B.plan === '', 'a new career: no mark on the Clubhouse, GAMEPLAN, the Stadium or the SQUAD (the deals ending this season are no nag)');
+ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '2|2 player talks to have' && B.plan === '', 'a new career: no mark on the Clubhouse, GAMEPLAN or the Stadium; on the SQUAD only the talks you have (v401; the deals ending this season are no nag)');
 
 // --- THE CLUBHOUSE (v353, layout A): CLUB, BUILDING AND RECORDS; the campus's CLUBHOUSE opens on BUILDING ---------------------
 let p = await rail('club');
@@ -106,13 +106,13 @@ p = await rail('squad');
 const sq = () => K(`(()=>{ const d=CAREER.data, B=document.getElementById('bpBody'), t=(s,e)=>((e||B).querySelector(s)||{}).textContent||'', c=B.querySelector('.laR .laCard'), R=[...B.querySelectorAll('.laRows .laRow')];
   const mor=id=>{ const p=d.roster.find(x=>x.id===id); return p.mor??MOR0; }, w=d.roster.reduce((a,p)=>a+(p.wage||0),0);
   return { rows:R.length, n:d.roster.length, pids:R.map(r=>+r.dataset.pid), on:R.filter(r=>r.classList.contains('on')).map(r=>+r.dataset.pid), chips:[...B.querySelectorAll('.laTop .laChip')].map(e=>e.textContent+(e.classList.contains('on')?'*':'')).join(','),
-    low:R.every((r,i)=>!i||mor(+R[i-1].dataset.pid)<=mor(+r.dataset.pid)), card:c?t('.a7Nm b',c):'', top:c?t('.a7Top',c):'', team:c?[...c.querySelectorAll('[data-mg="team"]')].map(b=>b.dataset.k).join():'', subs:c?[...c.querySelectorAll('.m7T b')].map(b=>b.textContent).join():'',
+    low:R.every((r,i)=>!i||mor(+R[i-1].dataset.pid)<=mor(+r.dataset.pid)), card:c?t('.a7Nm b',c):'', top:c?t('.a7Top',c):'', team:c?[...c.querySelectorAll('[data-mg="team"]')].map(b=>b.dataset.k).join():'', subs:c?[...c.querySelectorAll('.m7Bg b, .m7Ro b')].map(b=>b.textContent).join():'',
     acts:c?[...c.querySelectorAll('.laActs .tplBtn')].map(b=>b.textContent).join(' / '):'', chip:document.getElementById('bpChip').textContent, want:money(w)+'/WK', up:B.querySelectorAll('[data-mg="up"]').length, pid3:d.roster[3].id, name3:d.roster[3].name }; })()`);
 r = await sq();
 await page.click('#bpBody .laRows .laRow >> nth=0'); await page.waitForTimeout(150); const man = await sq();
 info('SQUAD: ' + JSON.stringify({ r, man: { on: man.on, card: man.card, subs: man.subs } }));
 ok(/SQUAD/.test(p.title) && p.tabs === 'Mood,Contracts' && p.on === 'Mood' && r.chip === r.want && r.chips === 'ALL ' + r.n + '*,UNHAPPY 0' && r.rows === r.n && r.low && !r.on.length && r.card === 'Dressing room' && r.team === 'talk,meal,off,win' && !r.up
-   && man.on.join() === String(r.pids[0]) && man.card !== r.card && man.subs === 'TALK,HIS ROLE,BONUS,TIME OFF,PAIR UP,TRAINING',
+   && man.on.join() === String(r.pids[0]) && man.card !== r.card && man.subs === 'Key man,Regular,Squad man,Back-up,BONUS,TIME OFF,PAIR UP,TRAINING',
   'SQUAD (v269): Mood (v274: Contracts its second tab; v366 the A7 page) -- the wage bill in the chip (' + r.chip + '), a row a man (' + r.rows + ') the unhappiest first, the dressing room beside them till one\'s tapped (' + r.team + '), then his card (' + man.card + ': ' + man.subs + '), no building to put up on it');
 // --- CONTRACTS, THE SQUAD'S SECOND TAB (v274: Finances' before; Finances gone, and its overview with it) -------------------
 await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
@@ -215,7 +215,7 @@ await K(`(()=>{ const d=CAREER.data, p=d.roster[2]; p.cAsk={wage:p.wage*2, wk:d.
 await page.waitForTimeout(100);
 B = await badges();
 info('the rail\'s counts: ' + JSON.stringify(B));
-ok(B.squad === '!|1 man wants a new deal' && B.stadium === '!|1 sponsor’s offer waiting' && B.club === '' && !('finance' in B), 'a man asking for a new deal and a sponsor\'s offer: a mark on the SQUAD and on the Stadium, what it is in the card\'s title (v376; a count before); nothing on the Clubhouse');
+ok(B.squad === '!2|1 man wants a new deal · 2 player talks to have' && B.stadium === '!|1 sponsor’s offer waiting' && B.club === '' && !('finance' in B), 'a man asking for a new deal and a sponsor\'s offer: a mark on the SQUAD and on the Stadium, what it is in the card\'s title (v376; a count before); nothing on the Clubhouse');
 // (v353) and on the page, a red count on the tab that has it: the SQUAD's Contracts, the Stadium's Sponsors -- there the offer on the place it's for, TAKE it
 const tabN = () => page.evaluate(() => [...document.querySelectorAll('#bpTabs .bpTab')].map(n => n.textContent + (n.dataset.n ? '[' + n.dataset.n + ']' : '')).join(','));
 await rail('squad'); const sqN = await tabN(); await back();

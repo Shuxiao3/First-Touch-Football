@@ -137,7 +137,7 @@ const panel = () => page.evaluate(() => { const g = document.querySelector('#bpB
     scrolls: g.scrollHeight > g.clientHeight + 4, x: !!c.querySelector('.m7X'), inBox: g.getBoundingClientRect().bottom <= bb.bottom + 1, cut: [...g.querySelectorAll('.m7O b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) } : null; });
 let p = await panel();
 info('his card, TALK TO HIM: ' + JSON.stringify(p));
-ok(p && p.hd === 'TALK TO HIM' && p.x && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/(^|,)-/g, '$1').toUpperCase().split(',').sort().join() === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST'.split(',').sort().join()
+ok(p && p.hd === 'TALK' && p.x && p.opts.length === 10 && p.opts.join().replace(/=[^,]*/g, '').replace(/(^|,)-/g, '$1').toUpperCase().split(',').sort().join() === 'COMFORT HIM,PRAISE HIM,CHALLENGE HIM,SET A TARGET,PROMISE GAMES,HIS FUTURE,MENTOR A KID,CAPTAIN’S WORD,REPRIMAND HIM,HINT AT THE LIST'.split(',').sort().join()
   && p.opts.some(o => /^-CAPTAIN’S WORD=/i.test(o)) && p.opts.filter(o => o.startsWith('-')).length <= 2,
   'ten ways on his card, the ones he\'d take best first (v366), the captain\'s own greyed with why (' + p.opts.filter(o => o.startsWith('-')).join('; ') + ')');
 for(const [w, h] of [[844, 340], [640, 360]]){
@@ -152,9 +152,9 @@ await page.click('#bpBody .laR [data-k="sqSub"][data-v="talk"]'); await page.wai
 ok(p.opts.filter(o => !o.startsWith('-')).join().toUpperCase() === 'CAPTAIN’S WORD' && p.opts.filter(o => o.startsWith('-')).length === 9,
   'no talks left: in the list only the captain\'s word to tap (' + p.opts[0] + ')');
 await page.click('#bpBody .m7O[data-v="captain"]'); await page.waitForTimeout(150);
-const after = await page.evaluate(() => ({ said: (document.querySelector('#bpBody .m7Say') || { dataset: {} }).dataset.xpl || '', off: document.querySelector('#bpBody .m7T[data-v="talk"]').disabled, why: document.querySelector('#bpBody .m7T[data-v="talk"]').dataset.xpl }));
-ok(/had a word/.test(after.said) && after.off && /^No talks left this month: the next in \d weeks?\.$/.test(after.why) && (await K('talksLeft(CAREER.data)')) === 0,
-  'the captain had his word (' + after.said + '); then TALK greyed till next month ("' + after.why + '")');
+const after = await page.evaluate(() => ({ said: (document.querySelector('#bpBody .m7Say') || { dataset: {} }).dataset.xpl || '', off: document.querySelector('#bpBody .m7Tk').disabled, why: document.querySelector('#bpBody .m7Tk').dataset.xpl }));
+ok(/had a word/.test(after.said) && after.off && /^No talks left: new ones on [A-Z][a-z]* \d{1,2} [A-Z][a-z]+\.$|^No talks left: new ones on \d{1,2} [A-Z][a-z]+\.$/.test(after.why) && (await K('talksLeft(CAREER.data)')) === 0,
+  'the captain had his word (' + after.said + '); then TALK greyed till the day new ones come ("' + after.why + '")');
 
 process.exitCode = rep.finish();
 await browser.close();

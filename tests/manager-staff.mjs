@@ -134,7 +134,7 @@ r = await K(`(()=>{ const d=CAREER.data, S=d.staff, C=d.cand, p=d.roster[0], q=d
   mgMigrate(d); const out={ kinds:d.staff.map(c=>c.k).join(','), spec:d.staff.map(c=>c.up.length+'/'+c.dn.length).join(','), own:d.staff.every(c=>c.up.concat(c.dn).every(a=>COACH_AREA[c.k].includes(a))),
     cand:d.cand===null, fo:p.fo+','+q.fo };
   d.staff=S; d.cand=C; p.fo=f0[0]; q.fo=f0[1]; return out; })()`);
-ok(r.kinds === 'def,tec' && r.spec === '2/0,0/1' && r.own && r.cand && r.fo === 'fit,null', 'a career saved before: its tactics coach is the defending coach, every coach his strengths and weak spots (' + r.spec + '), new men to hire; a focus on the old kinds moved over (' + r.fo + ')');
+ok(r.kinds === 'def,tec' && r.spec === '2/0,0/1' && r.own && r.cand && r.fo === 'undefined,undefined', 'a career saved before: its tactics coach is the defending coach, every coach his strengths and weak spots (' + r.spec + '), new men to hire; a man\'s old focus gone (v401: no FOCUS, his coaches\' one on ones do it)');
 
 // --- the staff (v285: TRAINING's page, no tabs) --------------------------------------------------------------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.train=2; d.lv.academy=1; d.staff=[]; d.cand=null; d.budget=1e6; const L=staffCands(d), c=L.find(x=>x.k==='fin');
@@ -191,19 +191,10 @@ ok(atabs.join() === 'Lads,Intake,Games,Staff,Graduates,Building' && /Vacant Yout
   'the academy\'s STAFF tab (v384): its youth coach\'s post (' + y0.trim() + '), three men for it, one\'s card with a word a whole field, HIRE (' + y1.trim() + ')');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.click('#bldgPanel .bpTab:text-is("Contracts")'); await page.waitForTimeout(150);
-const ids = await K(`(()=>{ const d=CAREER.data, m=d.roster.find(p=>p.role==='MID'), g=d.roster.find(p=>p.role==='GK'); m.fo=null; g.fo=null; mgSave(d); return [m.id,g.id]; })()`);
-const cycle = async id => { await page.evaluate(id => document.querySelector(`#bpBody .mgPaneL .laRow[data-pid="${id}"]`).click(), id); await page.waitForTimeout(120);   // (v353, layout A: CONTRACTS' row, him in short)
-  await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(120);   // (a tap on his name: his card in full, FOCUS among its buttons -- v366)
-  const seen = []; for(let i = 0; i < 7; i++){ const t = (await page.textContent('#bpBody [data-mg="focus"]')).replace('FOCUS: ', '').trim(); seen.push(t); if(i && t === 'BALANCED') break;
-    await page.click('#bpBody [data-mg="focus"]'); await page.waitForTimeout(80); } await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(100); return seen.join(' > '); };
-const cm = await cycle(ids[0]), cg = await cycle(ids[1]);
-await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(100);
-const fm = await page.evaluate(() => { const c = document.querySelector('#bpBody .laFull'); return { fits: c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1, long: [], cut: [...c.querySelectorAll('.laActs .laBtn')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }; });
-const fo = await K(`CAREER.data.roster.find(p=>p.id===${ids[0]}).fo`);
-info('focus: ' + cm + ' | keeper: ' + cg);
-ok(cm === 'BALANCED > FITNESS > TECHNICAL > FINISHING > DEFENDING > BALANCED' && cg === 'BALANCED > FITNESS > KEEPING > BALANCED' && fo === null,
-  'his FOCUS on his card, a tap a step, a coach\'s field each: balanced, fitness, technical, finishing, defending (a keeper: fitness, keeping), back to balanced');
-ok(fm.fits && !fm.long.length && !fm.cut.length, '640x360: a man\'s card with his FOCUS fits, nothing long or cut on it' + (fm.fits && !fm.long.length && !fm.cut.length ? '' : ' ' + JSON.stringify(fm)));
+const ids = await K(`(()=>{ const d=CAREER.data, m=d.roster.find(p=>p.role==='MID'), g=d.roster.find(p=>p.role==='GK'); return [m.id,g.id]; })()`), fm = [];
+for(const id of ids){ await page.evaluate(id => document.querySelector(`#bpBody .mgPaneL .laRow[data-pid="${id}"]`).click(), id); await page.waitForTimeout(120); await page.click('#bpBody .laR .a7Nm'); await page.waitForTimeout(120);
+  fm.push(await page.evaluate(() => { const c = document.querySelector('#bpBody .laFull'); return { fits: c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1, focus: !!c.querySelector('[data-mg="focus"]'), acts: c.querySelectorAll('.laActs .laBtn').length }; })); await page.click('#bpBody [data-mg="sqback"]'); await page.waitForTimeout(100); }
+ok(fm.every(x => x.fits && !x.focus && !x.acts), '640x360: a man\'s card and a keeper\'s in full fit, with no FOCUS on them (v401) ' + JSON.stringify(fm));
 
 process.exitCode = rep.finish() ? 1 : 0;
 await browser.close();

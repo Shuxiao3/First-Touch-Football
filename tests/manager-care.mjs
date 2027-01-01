@@ -22,6 +22,7 @@ writeFileSync(copy, src);
 const { browser, page, rep } = await open({ url: 'file://' + copy });
 const { ok, info } = rep, errs = []; page.on('pageerror', e => errs.push(String(e)));
 const K = s => page.evaluate(s => window.__K.ev(s), s), T = s => page.locator(s).first().click();
+const face = (k, i) => K(`(()=>{ MGUI.sw=MGUI.sw||{}; MGUI.sw['${k}']=${i}; paintBuilding(true); return 1; })()`);   // (v401: the card's page i, as a swipe would bring it)
 const txt = s => page.evaluate(s => { const e = document.querySelector('#bpBody ' + s); return e ? e.textContent : ''; }, s);
 await page.click('#smItems [data-act="new"]'); await page.waitForTimeout(150);
 await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
@@ -33,10 +34,10 @@ await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(
 
 // --- THE DRESSING ROOM -----------------------------------------------------------------------------------------------------------
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
-const room = await page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return { name: C.querySelector('.a7Nm b').textContent, bar: [...C.querySelectorAll('.m7D span')].map(e => parseInt(e.textContent)), tiles: [...C.querySelectorAll('.m7T b')].map(e => e.textContent).join(), rows: document.querySelectorAll('#bpBody .laL .laRow').length, on: document.querySelectorAll('#bpBody .laL .laRow.on').length }; });
-ok(room.name === 'Dressing room' && room.on === 0 && room.bar.reduce((a, b) => a + b, 0) === room.rows && room.tiles === 'TEAM TALK,MEAL,DAY OFF,WIN BONUS', 'the room beside the list, nobody picked: every man in its bar, four things to do (' + JSON.stringify(room) + ')');
+const room = await page.evaluate(() => { const C = document.querySelector('#bpBody .laR .laCard'); return { name: C.querySelector('.a7Nm b').textContent, bar: [...C.querySelectorAll('.m7D span')].map(e => parseInt(e.textContent)), tiles: [...C.querySelectorAll('.m7Bg b')].map(e => e.textContent).join(), rows: document.querySelectorAll('#bpBody .laL .laRow').length, on: document.querySelectorAll('#bpBody .laL .laRow.on').length }; });
+ok(room.name === 'Dressing room' && room.on === 0 && room.bar.reduce((a, b) => a + b, 0) === room.rows && room.tiles === 'TEAM TALK,MEAL,DAY OFF,WIN BONUS,CAPTAINS', 'the room beside the list, nobody picked: every man in its bar, five things to do (' + JSON.stringify(room) + ')');
 const tm0 = await K('CAREER.data.roster.reduce((a,p)=>a+p.mor,0)');
-await T('#bpBody [data-mg="team"][data-k="talk"]'); await page.waitForTimeout(80);
+await face('sqR', 1); await T('#bpBody [data-mg="team"][data-k="talk"]'); await page.waitForTimeout(80);
 const tm1 = await K('CAREER.data.roster.reduce((a,p)=>a+p.mor,0)');
 ok(tm1 > tm0 && await page.evaluate(() => document.querySelector('#bpBody [data-mg="team"][data-k="talk"]').disabled), 'a team talk lifts them, then waits its weeks (' + tm0.toFixed(1) + ' to ' + tm1.toFixed(1) + ')');
 const b0 = await K('CAREER.data.budget');
@@ -49,17 +50,20 @@ ok(await K('CAREER.data.budget') < b0, 'said yes, it is paid (' + (b0 - await K(
 // --- A MAN, HIS SIX ---------------------------------------------------------------------------------------------------------------
 const ID0 = await K('CAREER.data.roster.slice().sort((a,b)=>a.mor-b.mor)[0].id'), mor = () => K(`CAREER.data.roster.find(p=>p.id===${ID0}).mor`);
 await T(`#bpBody .laRow[data-pid="${ID0}"]`); await page.waitForTimeout(80);
-ok((await page.locator('#bpBody .m7T').count()) === 6 && await txt('.a7Nm b') !== 'Dressing room', 'a man tapped: his card, six things to do');
-for(const k of ['talk', 'role', 'bonus', 'off', 'pair', 'work']){
-  const no = await page.evaluate(k => document.querySelector(`#bpBody .m7T[data-v="${k}"]`).disabled, k); if(no){ ok(false, k + ' can be opened'); continue; }
-  await T(`#bpBody .m7T[data-v="${k}"]`); await page.waitForTimeout(50);
+ok((await page.locator('#bpBody .m7Bg').count()) === 4 && (await page.locator('#bpBody .m7Ro').count()) === 4 && (await page.locator('#bpBody .m7Tk').count()) === 1 && await txt('.a7Nm b') !== 'Dressing room', 'a man tapped: his card, four roles, four things to do and TALK');
+await face('sqM', 2);
+for(const k of ['talk', 'bonus', 'off', 'pair', 'work']){
+  const no = await page.evaluate(k => document.querySelector(`#bpBody [data-k="sqSub"][data-v="${k}"]`).disabled, k); if(no){ ok(false, k + ' can be opened'); continue; }
+  await T(`#bpBody [data-k="sqSub"][data-v="${k}"]`); await page.waitForTimeout(50);
   const n = await page.locator('#bpBody .m7O').count(), fit = await page.evaluate(() => [...document.querySelectorAll('#bpBody .m7O b')].every(b => b.textContent.trim().length > 2));
   ok(n >= 3 && fit, k + ': its list, ' + n + ' to choose from'); await T('#bpBody .m7X'); await page.waitForTimeout(40);
-  ok((await page.locator('#bpBody .m7T').count()) === 6, k + ': CANCEL goes back to him'); }
-const m0 = await mor(); await T('#bpBody .m7T[data-v="role"]'); await T('#bpBody .m7O[data-v="key"]'); await page.waitForTimeout(80); const m1 = await mor();
-ok(m1 > m0 && /mood \+/.test(await txt('.m7Say')) && await page.evaluate(() => document.querySelector('#bpBody .m7T[data-v="role"]').disabled), 'told he is a key man: happier, said so, and it waits (' + m0.toFixed(1) + ' to ' + m1.toFixed(1) + ', ' + await txt('.m7Say') + ')');
-ok(await K(`(()=>{ const d=CAREER.data, p=d.roster.find(p=>p.id===${ID0}); return roleExpect(p,0.4)>=0.7; })()`), 'and he expects to play');
-await T('#bpBody .m7T[data-v="off"]'); await T('#bpBody .m7O[data-v="home"]'); await page.waitForTimeout(80);
+  ok((await page.locator('#bpBody .m7Bg').count()) === 4, k + ': CANCEL goes back to him'); }
+await K(`(()=>{ const d=CAREER.data, p=d.roster.find(p=>p.id===${ID0}); p.sqr={k:'back',w:d.weeks||0,n:0,s:0}; paintBuilding(true); return 1; })()`); await face('sqM', 1);
+const m0 = await mor(), lit0 = await txt('.m7Ro.on b'); await T('#bpBody .m7Ro[data-v="key"]'); await page.waitForTimeout(80); const m1 = await mor();
+ok(m1 > m0 && /mood \+/.test(await txt('.m7Say')) && lit0 === 'Back-up' && await txt('.m7Ro.on b') === 'Key man' && await page.evaluate(() => [...document.querySelectorAll('#bpBody .m7Ro:not(.on)')].every(b => b.disabled)), 'told he is a key man: happier, said so, his role lit, and the others wait (' + m0.toFixed(1) + ' to ' + m1.toFixed(1) + ', ' + await txt('.m7Say') + ')');
+ok(await K(`(()=>{ const d=CAREER.data, p=d.roster.find(p=>p.id===${ID0}); return ROLE_MIN[roleOf(d,p)]>=0.7; })()`), 'and he expects to play');
+await face('sqM', 2);
+await T('#bpBody .m7Bg[data-v="off"]'); await T('#bpBody .m7O[data-v="home"]'); await page.waitForTimeout(80);
 const home = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(p=>p.id===${ID0}); return [p.inj&&p.inj.k, hurtNow(p), mgStarters(d).includes(p)]; })()`);
 ok(home[0] === 'home' && home[1] === false, 'a week at home: away, not hurt (' + home + ')');
 const back = await K(`(()=>{ const d=CAREER.data, p=d.roster.find(p=>p.id===${ID0}); for(let i=0;i<3&&p.inj;i++) injHeal(d,3); return [!!p.inj, p.injB==null]; })()`).catch(e => String(e));

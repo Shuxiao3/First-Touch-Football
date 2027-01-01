@@ -78,7 +78,7 @@ await page.click('#bpBody .laR [data-k="sqSub"][data-v="talk"]'); await page.wai
 const pid = r.pid;
 // (v366: his card's TALK opens the ten ways, one picked is said on his card with what it did for his mood)
 const say = () => page.evaluate(() => { const e = document.querySelector('#bpBody .m7Say'); return e ? e.textContent + '|' + (e.dataset.xpl || '') : ''; });
-const talks = () => page.$eval('#bpBody .laTop .laTalks', e => e.textContent + '|' + e.dataset.xpl), t0 = await talks();
+const talks = () => page.$eval('#bpBody .laTop .sqTk', e => e.textContent + '|' + e.dataset.xpl), t0 = await talks();
 const up = await K(`talkSoft(CAREER.data.roster.find(q=>q.id===${pid}))?1:0.6`);
 await page.click('#bpBody .m7O[data-v="comfort"]'); await page.waitForTimeout(100);
 const sy1 = await say(), t1 = await talks(), mor1 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`);
@@ -88,12 +88,12 @@ const sy2 = await say(), t2 = await talks(), mor2 = await K(`CAREER.data.roster.
 await K(`mgAct('care',{pid:'${pid}',k:'talk',v:'comfort'})`); await page.waitForTimeout(60);
 const mor3 = await K(`CAREER.data.roster.find(q=>q.id===${pid}).mor`);
 info('a word from his card: ' + JSON.stringify({ t0, sy1, t1, sy2, t2, mor1, mor2, mor3 }));
-ok(/^2 talks left\|Player talks: 2 a month/.test(t0) && Math.abs(mor1 - (5 + up)) < 1e-6 && new RegExp('mood \\+' + up.toFixed(1)).test(sy1) && /(It meant a lot to him|He appreciated it)/.test(sy1),
+ok(/^2 TALKS\|Player talks: 2 every four weeks\. New ones on /.test(t0) && Math.abs(mor1 - (5 + up)) < 1e-6 && new RegExp('mood \\+' + up.toFixed(1)).test(sy1) && /(It meant a lot to him|He appreciated it)/.test(sy1),
   'a word with him from his card: TALK, COMFORT HIM -- his mood up ' + up + ', said on his card, what he made of it a hold on it (' + sy1 + ')');
-ok(Math.abs(mor2 - (mor1 + up2)) < 1e-6 && /a talk so soon: a quarter/.test(sy2) && /^0 talks left/.test(t2) && mor3 === mor2,
+ok(Math.abs(mor2 - (mor1 + up2)) < 1e-6 && /a talk so soon: a quarter/.test(sy2) && /^NO TALKS ?NEW \d+ [A-Z]+/.test(t2) && mor3 === mor2,
   'v285: a second word the same week a quarter of the lift (' + mor1 + ' to ' + mor2 + '); two a month: ' + t2.split('|')[0] + ', and a third does nothing');
 await K(`(()=>{ const d=CAREER.data; for(let n=talkNewIn(d);n>0;n--) mgWeekStart(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
-ok(/^2 talks left/.test(await talks()) && (await K('talksLeft(CAREER.data)')) === 2, 'the next month, two talks left again');
+ok(/^2 TALKS/.test(await talks()) && (await K('talksLeft(CAREER.data)')) === 2, 'the next month, two talks left again');
 
 // --- ONE FIGURE FOR ONE THING ---------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data; hideBldg(); mgWeekStart(d); const was=d.tm; d.tm=Math.round((was+0.7)*100)/100;   // (a game or a word since the papers came: the side's mood moved)
