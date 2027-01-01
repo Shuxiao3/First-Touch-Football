@@ -359,7 +359,7 @@ const pg = await page.evaluate(() => { const T = window.__T, p = T.controlled(),
     const c = T.SKILL_CLIPS[k]; if(!c) continue; const f = c.f, n = f.length / 13, o = (n - 1) * 13, col = j => Array.from({ length: n }, (_, i) => f[i * 13 + j]);
     const z = col(12); let peaks = 0, up = false; for(let i = 1; i < n; i++){ if(z[i] > z[i - 1] + 0.5 && z[i] >= 6) up = true; else if(up && z[i] < z[i - 1]){ up = false; peaks++; } }
     out.clips[k] = { n, end: Math.round(Math.hypot(f[o + 10] - f[o], f[o + 11] - f[o + 1])), endZ: f[o + 12], top: Math.max(...z), peaks, minY: Math.min(...col(1)), maxY: Math.max(...col(1)), minX: Math.min(...col(0)), maxX: Math.max(...col(0)),
-      minBallX: Math.min(...col(10)), minBallY: Math.min(...col(11)), runs: col(2).some(a => a === 1) }; }
+      minBallX: Math.min(...col(10)), minBallY: Math.min(...col(11)), runs: col(2).some(a => a === 1), slides: col(2).filter((a, i) => i && a === 0 && Math.hypot(f[i * 13] - f[i * 13 - 13], f[i * 13 + 1] - f[i * 13 - 12]) > 1).length }; }
   out.bpopTap = !!T.SKILL_DRAWS.bpop.tap;   // (v279: the back pop's drawing, the drag-back's stroke and then a tap)
   p.vx = p.vy = 0; p.sprint = false; return out; });
 info('the drawings read as: ' + Object.entries(pg.read).map(([k, m]) => k + '->' + (m ? m.kind + (m.side ? ' side ' + m.side : '') + (m.sense ? ' sense ' + m.sense : '') + (m.d ? ' (' + m.d + ')' : '') : '-')).join(' | '));
@@ -371,6 +371,7 @@ ok(Object.keys(R).length === 30 && R.hocus.side === 1 && R.dspin.side === -1 && 
   'every drawing on the page, drawn as a finger would, is read as its own move (the back pop\'s stroke a drag-back, with its tap) -- the way its clip does it (the croqueta to his right, the roulette clockwise, the drag turn out to his right, the V drag and the elastico out to his left; the sprint ones at a sprint); the ball pop and the juggle a tap, the shield a hold (' + pg.tapHold + ')');
 ok(pg.sig[0] === pg.sig[1], 'the clips were recorded from these moves (' + pg.sig[0] + ' / ' + pg.sig[1] + ')' + (pg.sig[0] === pg.sig[1] ? '' : ' -- a move has changed: node tools/clips/record_skill_clips.cjs'));
 const C = pg.clips;
+ok(Object.values(C).every(c => c.slides <= 1), '(v399) he runs up to the move and away from it in every clip, never sliding along standing still (' + Object.entries(C).filter(([, c]) => c.slides > 1).map(([k, c]) => k + ' ' + c.slides).join(', ') + ')');
 ok(Object.keys(C).length === 34 && Object.entries(C).every(([k, c]) => c.n >= 20 && (c.runs || k === 'shield') && c.end <= 34 && c.endZ <= 14), 'a clip of every move, thirty-four, each with him running at the man first (the shield standing) and ending with him on the ball');
 ok(C.rainbow.top >= 60 && C.rainbow.peaks >= 2 && C.bpop.top >= 15 && C.bpop.top <= 45 && C.sombrero.top >= 50 && C.sombrero.minBallX <= -50 && C.sombrero.peaks >= 2 && C.elastico.top <= 3 && C.elastico.minBallY <= -20 && C.knock.top <= 3 && C.spin.minY <= -30 && C.sspin.minY <= -30 && C.croq.maxY >= 30 && C.scroq.maxY >= 30
    && C.dragturn.maxY >= 30 && C.vdrag.minY <= -30 && C.pop.top >= 10 && C.pop.top <= 32 && C.juggle.peaks >= 2 && C.shield.maxX - C.shield.minX <= 2 && C.shield.minBallX <= -10,

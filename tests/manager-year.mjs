@@ -107,7 +107,7 @@ ok(r.dev.join() === '4,1,3', 'the coaches\' next report over a week off (' + r.d
 ok(r.deal.join() === '30,16,1,33', 'a deal\'s weeks left: ' + r.deal.join(', '));
 
 // --- THE FIXTURES' DATES (v379; the weeks of the year before) ------------------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=CAREER.data=JSON.parse(S0); d.phase='league'; d.md=0; d.wday='mon'; const h=mgFixturesTab(d).split('<div class="mgFx').slice(1).filter(x=>/^( next)?"/.test(x)).map(x=>(x.match(/class="md">([^<]+)</)||[])[1]);
+r = await K(`(()=>{ const d=CAREER.data=JSON.parse(S0); d.phase='league'; d.md=0; d.wday='mon'; const h=lgGames(d).filter(g=>g.k==='lg').map(g=>g.day);
   const at=[]; for(const m of [0,6,7,12,13,19,20,25]){ d.md=m; at.push(daySay(wkN0(yrWeek(d),5),'s')===h[m]); }
   d.cup=null; const c=[]; for(const g in CUP_CAL) if(CUP_CAL[g][0]==='coco') c.push(cupWeeks(d,'coco',CUP_CAL[g][1]).map(w=>daySay(wkN0(w,5),'s')).join()); return { h, at, c, off:[8,15,16,24].map(w=>daySay(wkN0(w,5),'s')) }; })()`);
 info(JSON.stringify(r));

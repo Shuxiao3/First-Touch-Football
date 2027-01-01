@@ -55,7 +55,7 @@ ok(!('finance' in B) && B.club === '' && B.stadium === '' && B.squad === '' && B
 // --- THE CLUBHOUSE (v353, layout A): CLUB, BUILDING AND RECORDS; the campus's CLUBHOUSE opens on BUILDING ---------------------
 let p = await rail('club');
 // BUILDING (v366, the A7 page): the clubhouse's levels down a line (its number or a tick, its name, what it opens, its price),
-// the one picked in the card -- its cost against what you have, everything it opens, UPGRADE for the next
+// the one picked in the card -- everything it opens (v399: its price on its row and the button only), UPGRADE for the next
 const bld = () => K(`(()=>{ const B=document.getElementById('bpBody'), c=B.querySelector('.laR .laCard'), t=(s,e)=>((e||B).querySelector(s)||{}).textContent||'', u=c&&c.querySelector('.laActs .tplBtn');
   return { rows:[...B.querySelectorAll('.bdL .bdR[data-mg="thlv"]')].map(r=>r.dataset.k+(r.classList.contains('on')?'*':'')+' '+t('.bdT b',r)+' '+['done','next','later'].find(k=>r.classList.contains(k))+(t(':scope > strong',r)?' '+t(':scope > strong',r):'')).join(' / '),
     name:t('.bdH',c), box:[...c.querySelectorAll('.laBox')].map(e=>t('i',e)+' '+t('b',e)).join(' | '), opens:[...c.querySelectorAll('.bdO > div')].map(e=>t('b',e)+(t('span > i',e)?':'+t('span > i',e):'')).join(' / '), xpl:[...c.querySelectorAll('.bdO > div')].every(e=>e.dataset.xpl),
@@ -66,10 +66,10 @@ const c2 = await bld(); await lvTap(1); const c1 = await bld(); await lvTap(3); 
 info('BUILDING: ' + JSON.stringify({ c2, c1, c3 }));
 ok(/CLUBHOUSE/.test(p.title) && p.tabs === 'Club,Building,Records' && p.on === 'Building' && c2.chip === 'LEVEL 1 · THE SHED',
   'the Clubhouse\'s tabs (v353): Club, Building and Records, the campus\'s CLUBHOUSE on Building; its level in the chip by the title (' + c2.chip + ')');
-ok(c2.rows === '1 The shed done / 2* The cabin next $400K / 3 The clubhouse later $2M / 4 The hall later $8M' && c2.name === 'The cabin' && c2.box === 'COST $400K | YOU HAVE $250K'
+ok(c2.rows === '1 The shed done / 2* The cabin next $400K / 3 The clubhouse later $2M / 4 The hall later $8M' && c2.name === 'The cabin' && !c2.box
    && /Physio/.test(c2.opens) && /Scouts/.test(c2.opens) && /Training:up to level 2/.test(c2.opens) && /Stadium:up to level 3/.test(c2.opens) && /Shirt sponsor/.test(c2.opens) && c2.xpl && c2.btn === 'UPGRADE · $400K' && c2.off && /budget/.test(c2.why) && !c2.others
-   && c1.name === 'The shed' && c1.done === 'BUILT' && !c1.btn && !c1.others && c3.btn === 'BUILD LEVEL 2 FIRST' && c3.off,
-  'BUILDING: the four levels down a line, each one\'s price at the right, the next (The cabin) picked -- $400K against the $250K you have, what it opens (' + c2.opens + '), UPGRADE greyed (' + c2.why + '); LEVEL 1 tapped: The shed, BUILT; LEVEL 3: BUILD LEVEL 2 FIRST; no other building\'s upgrade on it');
+   && c1.name === 'The shed' && c1.done === 'BUILT' && !c1.btn && !c1.others && c3.btn === 'REQUIRES LEVEL 2' && c3.off,
+  'BUILDING: the four levels down a line, each one\'s price at the right, the next (The cabin) picked -- what it opens (' + c2.opens + '), UPGRADE greyed (' + c2.why + '); LEVEL 1 tapped: The shed, BUILT; LEVEL 3: REQUIRES LEVEL 2; no other building\'s upgrade on it');
 await lvTap(2);
 await K(`(()=>{ const d=CAREER.data; d.budget=1000000; mgSave(d); paintBuilding(); return 1; })()`); await page.waitForTimeout(100);
 await page.click('#bpBody .laCard [data-mg="up"][data-b="club"]'); await page.waitForTimeout(250);
@@ -77,8 +77,8 @@ let r = await K(`(()=>{ const d=CAREER.data; return { lv:lvOf(d,'club'), budget:
 const u2 = await bld(); await lvTap(3); const u3 = await bld();
 info('UPGRADE: ' + JSON.stringify({ r, u2, u3 }));
 ok(r.lv === 2 && r.budget === 600000 && u2.name === 'The cabin' && u2.done === 'BUILT' && u2.btn === '' && u2.chip === 'LEVEL 2 · THE CABIN'
-   && u2.rows === '1 The shed done / 2* The cabin done / 3 The clubhouse next $2M / 4 The hall later $8M' && u3.box === 'COST $2M | YOU HAVE $600K' && u3.btn === 'UPGRADE · $2M' && u3.off && r.physio,
-  'UPGRADE with $1M: the cabin ($400K paid), its card BUILT, a tick on its row and the chip LEVEL 2; the next (The Clubhouse) $2M against $600K; the physio\'s plot open on the rail');
+   && u2.rows === '1 The shed done / 2* The cabin done / 3 The clubhouse next $2M / 4 The hall later $8M' && !u3.box && u3.btn === 'UPGRADE · $2M' && u3.off && r.physio,
+  'UPGRADE with $1M: the cabin ($400K paid), its card BUILT, a tick on its row and the chip LEVEL 2; the next (The Clubhouse) $2M, greyed; the physio\'s plot open on the rail');
 await back();
 
 // --- GAMEPLAN (v274; v285 two tabs), TRAINING (v367: five tabs) AND THE SQUAD (v269) ---------------------------------
@@ -86,8 +86,8 @@ p = await rail('plan');
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { parts:['.shP .shPf .shField','.shP .shSdHd [data-mg="best8"]','.shP .shDock .shDockL'].map(q=>!!B.querySelector(q)).join(),
   seg:[...B.querySelectorAll('.shSeg2 .tplSegB')].map(n=>n.firstChild.textContent).join(), men:B.querySelectorAll('.shPf .shTile.pc').length }; })()`);
 r.chips = await K(`[...document.querySelectorAll('#bpBody .shCh')].map(c=>c.querySelector('.shChT i').textContent+(c.closest('.shDkQs')?'@end':'')).join()`);
-ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Tactics' && p.on === 'Team sheet' && r.parts === 'true,true,true' && r.seg === '' && r.men === 9 && r.chips === 'SHAPE,WIDTH,STYLE,QUICK SUBS@end',
-  'GAMEPLAN (v311; the pitch v312): Team sheet and TACTICS (v315; Instructions before), the Team sheet first, the men alone -- the nine on the pitch, under it WITH BALL / WITHOUT and SHAPE, WIDTH and STYLE (v322), down the right SQUAD with BEST 9, the bench and the men not taken (v322; under the pitch v313-v321; v315: no SQUAD / PLAN switch), QUICK SUBS at its foot (v316) -- ' + p.tabs + ' ' + JSON.stringify(r));
+ok(/GAMEPLAN/.test(p.title) && p.tabs === 'Team sheet,Tactics,Scouting' && p.on === 'Team sheet' && r.parts === 'true,true,true' && r.seg === '' && r.men === 9 && r.chips === 'SHAPE,WIDTH,STYLE,QUICK SUBS@end',
+  'GAMEPLAN (v311; the pitch v312): Team sheet and TACTICS (v315; Instructions before) and SCOUTING (v399), the Team sheet first, the men alone -- the nine on the pitch, under it WITH BALL / WITHOUT and SHAPE, WIDTH and STYLE (v322), down the right SQUAD with BEST 9, the bench and the men not taken (v322; under the pitch v313-v321; v315: no SQUAD / PLAN switch), QUICK SUBS at its foot (v316) -- ' + p.tabs + ' ' + JSON.stringify(r));
 await page.click('#bpTabs .bpTab:text-is("Tactics")'); await page.waitForTimeout(150);
 r = await K(`(()=>{ const B=document.getElementById('bpBody'); return { head:(B.querySelector('.shI .shShHd > span')||{}).textContent, seg:[...B.querySelectorAll('.shI .shPh .shPhB')].map(n=>n.textContent).join('|'), tag:(B.querySelector('.shI .shShPh')||{}).textContent, x:B.querySelectorAll('.shI .shShX').length, rows:B.querySelectorAll('.shI .shTi').length,
   pitch:!!B.querySelector('.shI .shPf .shField'), dots:B.querySelectorAll('.shI .shPf .shDot').length, tiles:B.querySelectorAll('.shI .shTile').length, old:B.querySelectorAll('.tiPitch').length,
@@ -157,12 +157,12 @@ p = await box('#hubMenu [data-hm="news"]');
 ok(/NEWS/.test(p.title) && p.tabs === '' && await page.$('#bpBody .tplPage, #bpBody .nwList, #bpBody .tplBox'), 'the MENU\'s NEWS (v352; the hub\'s NEWS box before): the news, a page of its own (' + p.title + ')');
 await back();
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
-p = await box('#hubMenu [data-hm="fixtures"]');
-const fx = await page.$$eval('#bpBody .mgFx', ns => ns.length);
-await page.click('#bldgPanel .bpTab:text-is("League")'); await page.waitForTimeout(150);
-const lg = !!(await page.$('#bpBody .lgBox'));
-ok(/FIXTURES/.test(p.title) && p.tabs === 'Fixtures,League' && p.on === 'Fixtures' && fx > 0 && lg, 'the MENU\'s FIXTURES (v376: the next game opens the table; v352-v375 it opened this): Fixtures (' + fx + ' games) and the League, a page of their own');
-await back();
+await page.click('#hubMenu [data-hm="fixtures"]'); await page.waitForTimeout(200);
+const pane = () => page.evaluate(() => ({ up: document.getElementById('brPane').classList.contains('on'), on: (document.querySelector('#brPane .brHead [aria-pressed="true"], #brPane .brHead .on') || {}).textContent || '', rows: document.querySelectorAll('#brPane .lgF').length, tb: document.querySelectorAll('#brPane .lgR:not(.hd)').length, page: document.getElementById('bldgPanel').classList.contains('show') }));
+const shut = async () => { await page.click('#brPane [data-br="x"]'); await page.waitForTimeout(150); };
+const fx = await pane();
+ok(fx.up && fx.on === 'FIXTURES' && fx.rows > 0 && !fx.page, 'the MENU\'s FIXTURES (v399: a page beside the table; a page of its own before): ' + fx.rows + ' games');
+await shut();
 // (v285) the fans' Loyalty and the club's Global presence, out of 100; (v352) four coins in the top bar: the money, the fans, Loyalty, Global presence
 const ov = await K(`(()=>{ const d=CAREER.data, R=[...document.querySelectorAll('#careerHub .chTop .chCoin')]; return { rows: R.map(e=>e.dataset.ft).join(','), ic: R.map(e=>e.querySelector('.hic').dataset.ic).join(','),
   budget: document.getElementById('chBudget').textContent, wantB: money(Math.round(d.budget)), fans: document.getElementById('chLoyal').textContent, wantF: fansShort(fansOf(d)),
@@ -188,25 +188,24 @@ const rec = () => K(`(()=>{ const B=document.getElementById('bpBody'), t=(s,e)=>
 const ra = await rec();
 await page.click('#bpBody .laTop .laChip[data-v="season"]'); await page.waitForTimeout(150);
 const rs = await rec();
-await page.click('#bpBody .laCard [data-mg="lago"][data-t="League"]'); await page.waitForTimeout(150);
-const toLg = { ...(await at()), box: !!(await page.$('#bpBody .lgBox')) };
+await page.click('#bpBody .laCard [data-mg="lago"][data-t="lt"]'); await page.waitForTimeout(200);
+const toLg = await pane(); await shut();
 info('CLUB and RECORDS: ' + JSON.stringify({ cv, ra, rs, toLg }));
 ok(/CLUBHOUSE/.test(p.title) && cv.on === 'Club' && cv.tiles === CLT && cv.vals === cv.want && cv.lines === 4,
   'the money\'s coin: the Clubhouse on CLUB (v366; its Club overview v323-v352), the four tiles with what each is now (' + cv.vals + ') and a line each' + (cv.open ? ', ' + cv.open + ' open' : ''));
 ok(ra.chips === 'ALL TIME*,THIS SEASON' && ra.rows === 'Most goals,Most games,Biggest win,Best crowd,Record signing,Record sale,Youngest,Youngest scorer' && rs.chips === 'ALL TIME,THIS SEASON*' && rs.rows === 'Most goals,Most assists,Most games,Biggest win,Best crowd,Top signing'
-   && ra.card === 'SEASON 1' && ra.boxes === 'WON,DRAWN,LOST,GOALS,POINTS,PLAYED,SEASONS,PROMOTIONS,TITLES' && ra.acts === 'LEAGUE TABLE / FIXTURES' && /FIXTURES/.test(toLg.title) && toLg.on === 'League' && toLg.box,
-  'RECORDS (v353; the Club overview\'s RECORDS and HISTORY before): the club\'s records ALL TIME (' + ra.rows.split(',').length + ') and THIS SEASON (' + rs.rows.split(',').length + '), the season\'s card beside them (won, drawn and lost, the goals, the seasons, promotions and titles); its LEAGUE TABLE a tap to the League');
-await back();
+   && ra.card === 'SEASON 1' && ra.boxes === 'WON,DRAWN,LOST,GOALS,POINTS,PLAYED,SEASONS,PROMOTIONS,TITLES' && ra.acts === 'LEAGUE TABLE / FIXTURES' && toLg.up && toLg.on === 'TABLE' && toLg.tb === 14 && !toLg.page,
+  'RECORDS (v353; the Club overview\'s RECORDS and HISTORY before): the club\'s records ALL TIME (' + ra.rows.split(',').length + ') and THIS SEASON (' + rs.rows.split(',').length + '), the season\'s card beside them (won, drawn and lost, the goals, the seasons, promotions and titles); its LEAGUE TABLE a tap to the table over the hub (v399)');
 
 // --- (v352) THE CAREER BAR ON THE PAGES: the money and the fans in sight on the pages that spend or earn them, not the Gameplan --
-const bars = await K(`(()=>{ const out=[], la=[]; for(const id of ['club','train','squad','market','stadium','physio','scouting','academy','plan','news','fixtures']){ openBuilding(id);
+const bars = await K(`(()=>{ const out=[], la=[]; if(!lvOf(CAREER.data,'market')) mgMarketOpen(CAREER.data); for(const id of ['club','train','squad','market','stadium','physio','scouting','academy','plan','news']){ openBuilding(id);
     const H=document.getElementById('careerHub'), t=document.querySelector('#careerHub .chTop').getBoundingClientRect(), i=document.querySelector('#bldgPanel .bpInner').getBoundingClientRect(), m=document.querySelector('#careerHub .chTop [data-hub="menu"]');
     const hit=document.elementFromPoint(t.left+t.width/2, t.top+t.height/2), up=H.classList.contains('barUp');
     out.push(id+':'+(up&&t.height>0&&t.bottom<=i.top&&t.top>=0&&H.querySelector('.chTop').contains(hit)&&m.getBoundingClientRect().width>0?'bar':up?'BAD':'-'));
     if(document.getElementById('bldgPanel').classList.contains('laOn')) la.push(id+(Math.abs(i.left-t.left)<=1&&Math.abs(i.right-t.right)<=1&&Math.abs(t.left-12)<=1?'':' '+Math.round(i.left)+'-'+Math.round(i.right)+' under '+Math.round(t.left)+'-'+Math.round(t.right))); hideBldg(); }
   return { pages: out.join(','), la: la.join(','), after: document.getElementById('careerHub').classList.contains('barUp') }; })()`);
-ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,plan:-,news:-,fixtures:-' && !bars.after,
-  'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting and Academy, the page under it; not over the Gameplan, the news or the fixtures, and gone back on the campus (' + bars.pages + ')');
+ok(bars.pages === 'club:bar,train:bar,squad:bar,market:bar,stadium:bar,physio:bar,scouting:bar,academy:bar,plan:-,news:-' && !bars.after,
+  'the career bar (the club, the week, the four coins and MENU) over the Clubhouse, Training, Squad, Transfers, Stadium, Physio, Scouting and Academy, the page under it; not over the Gameplan or the news, and gone back on the campus (' + bars.pages + ')');
 ok(bars.la === 'club,train,squad,market,stadium,physio,scouting,academy', 'layout A\'s six pages (v353; Training v367, Physio v373): the Clubhouse, Training, the Squad, Transfers, the Stadium and the Physio as wide as the career bar over them, 12 px in from each side -- and, not built yet, Scouting and the Academy (v383) (' + bars.la + ')');
 const live = await K(`(()=>{ const d=CAREER.data, b0=d.budget; openBuilding('market'); d.budget=b0-123456; paintBuilding(); const t=document.getElementById('chBudget').textContent, want=money(Math.round(d.budget)); d.budget=b0; hideBldg(); renderHub(); return { t, want }; })()`);
 ok(live.t === live.want, 'the bar keeps up: money spent on a page is off the coin at once (' + live.t + ')');

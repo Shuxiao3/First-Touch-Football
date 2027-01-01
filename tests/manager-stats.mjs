@@ -60,19 +60,19 @@ const ours = gk.to.filter(t => t === 'G').length;
 ok(gk.pa - gk0.pa >= 6 && gk.pc - gk0.pc === ours && ours >= 4, 'his six balls out are six passes tried in his numbers (' + (gk.pa - gk0.pa) + '), and the ' + ours + ' that reached one of ours are the ones found (' + (gk.pc - gk0.pc) + ')');
 
 // --- THE REPORT: a column a number, and both sides' totals -----------------------------------------------------------------------
-const want = await K(`(()=>{ const sum=(S,k)=>Object.values(S).reduce((a,o)=>a+(o[k]||0),0); return { pa:sum(MSTAT.G,'pa'), sh:sum(MSTAT.G,'sh'), son:sum(MSTAT.G,'son'), paR:sum(MSTAT.R,'pa'), shR:sum(MSTAT.R,'sh') }; })()`);
+const want = await K(`(()=>{ const sum=(S,k)=>Object.values(S).reduce((a,o)=>a+(o[k]||0),0); return { pa:sum(MSTAT.G,'pa'), sh:sum(MSTAT.G,'sh'), son:sum(MSTAT.G,'son'), paR:sum(MSTAT.R,'pa'), shR:sum(MSTAT.R,'sh'), sav:(MSTAT.G[LINEUP.G.gk]||{}).sav||0, ga:scoreR }; })()`);
 await K(`(()=>{ finishCareerMatch(careerFix); return 1; })()`); await page.waitForTimeout(500);
 await page.click('#mrNextBtn'); await page.waitForTimeout(150);
 const T = await page.evaluate(() => { const cells = tr => [...tr.children].map(c => c.textContent.trim());
-  return { head: [...document.querySelectorAll('#matchReport .mrStats thead th')].map(c => c.textContent.trim()), titles: [...document.querySelectorAll('#matchReport .mrStats thead th')].map(c => c.title),
-    rows: [...document.querySelectorAll('#matchReport .mrStats tbody tr')].map(cells), foot: [...document.querySelectorAll('#matchReport .mrStats tfoot tr')].map(cells) }; });
+  return { head: [...document.querySelectorAll('#matchReport .mrStats .mrMen tr.hd th')].map(c => c.textContent.trim()), titles: [...document.querySelectorAll('#matchReport .mrStats .mrMen tr.hd th')].map(c => c.title),
+    gk: [...document.querySelectorAll('#matchReport .mrStats .mrGk tr')].map(cells), rows: [...document.querySelectorAll('#matchReport .mrStats .mrMen tr.mrLine')].map(cells), foot: [...document.querySelectorAll('#matchReport .mrStats tfoot tr')].map(cells) }; });
 info('the columns: ' + T.head.join(' | ') + '; totals: ' + T.foot.map(r => r.join(' ')).join(' / '));
 const col = k => T.head.indexOf(k), num = v => v === '·' || v === '' ? 0 : +v;
-const keeper = T.rows.find(r => /\bGK\b/.test(r[0]));
-ok(T.head.join() === 'PLAYER,RATING,GOALS,SHOTS,ASSISTS,PASSES,PASS %,TACKLES,INTERCEPTIONS' && T.titles[col('PASSES')] && T.titles[col('PASS %')] && T.titles[col('SHOTS')] && T.rows.every(r => r.length === T.head.length && /^#\d+ .+ (GK|CB|FB|DM|CM|WM|AM|WNG|ST|TRK|STK|[A-Z]{2,3})\b/.test(r[0])),
-  'v272: the report\'s columns as the note has them -- the man (number, name and place in one), rating, goals, shots, assists, passes, pass %, tackles, interceptions -- each with its word on what it is where it needs one');
-ok(keeper && num(keeper[col('PASSES')]) >= 6 && /%$/.test(keeper[col('PASS %')]), 'your keeper\'s line: ' + (keeper && keeper[col('PASSES')]) + ' passes, ' + (keeper && keeper[col('PASS %')]) + ' found -- not found of none');
-const sumCol = k => T.rows.reduce((a, r) => a + num(r[col(k)]), 0);
+const keeper = T.gk[1];
+ok(T.head.join() === 'PLAYER,RATING,GOALS,SHOTS,ASSISTS,PASSES,TACKLES,INTERCEPTIONS' && T.titles[col('PASSES')] && T.titles[col('SHOTS')] && T.rows.every(r => r.length === T.head.length && /^#\d+ .+ (CB|FB|DM|CM|WM|AM|WNG|ST|TRK|STK|[A-Z]{2,3})\b/.test(r[0])),
+  'v272: the report\'s columns as the note has them -- the man (number, name and place in one), rating, goals, shots, assists, passes, tackles, interceptions -- each with its word on what it is where it needs one');
+ok(T.gk.length === 2 && T.gk[0].filter(Boolean).join() === 'KEEPER,RATING,SAVES,GOALS AGAINST,ASSISTS,PASSES' && /\bGK\b/.test(keeper[0]) && num(keeper[5]) >= 6 && num(keeper[2]) === want.sav && num(keeper[3]) === want.ga, 'v399: your keeper over the others under heads of his own, no goals or shots: ' + T.gk[0].slice(1, 6).map((h, i) => keeper[i + 1] + ' ' + h.toLowerCase()).join(', '));
+const sumCol = k => T.rows.reduce((a, r) => a + num(r[col(k)]), 0) + (k === 'PASSES' ? num(keeper[5]) : 0);
 ok(T.foot.length === 2 && num(T.foot[0][col('PASSES')]) === want.pa && sumCol('PASSES') === want.pa && num(T.foot[0][col('SHOTS')]) === want.sh && sumCol('SHOTS') === want.sh
   && num(T.foot[1][col('PASSES')]) === want.paR && num(T.foot[1][col('SHOTS')]) === want.shR && T.foot.every(r => r.length === T.head.length),
   'under them both sides\' totals -- yours the sum of your men\'s (' + want.pa + ' passes, ' + want.sh + ' shots), theirs the whole match\'s (' + want.paR + ' and ' + want.shR + ')');

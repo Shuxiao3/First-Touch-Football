@@ -48,42 +48,42 @@ const s1 = await page.innerText('#matchReport');
 const goals = await page.$$eval('#matchReport .mrPage[data-mrp="0"] .mrGoal', ns => ns.map(n => n.textContent));
 const sc = await page.textContent('#matchReport .mrBoard .mrScore');
 const want = r.home ? r.you + ' – ' + r.them : r.them + ' – ' + r.you;
-ok(sc.trim() === want && goals.length === r.logG + r.logR && goals.every(t => /^\S.* \d+’$/.test(t)) && /TABLE\s+\d+(st|nd|rd|th)\s+(NO CHANGE|[▲▼] \d+ PLACES?)/.test(s1) && /AFTER THE MATCH/.test(s1) && /NEXT/.test(s1) && !/PASSES/.test(s1),
-  'THE RESULT (v248: as its template): the score between the two clubs (' + sc.trim() + '), every goal its scorer and its minute (' + (goals.slice(0, 2).join(' | ') || 'none') + '), the table where it leaves you, NEXT');
+ok(sc.trim() === want && goals.length === r.logG + r.logR && goals.every(t => /^\S.* \d+’$/.test(t)) && !/TABLE|PLACES?|NO CHANGE/.test(s1) && /AFTER THE MATCH/.test(s1) && /NEXT/.test(s1) && !/PASSES/.test(s1),
+  'THE RESULT (v248: as its template): the score between the two clubs (' + sc.trim() + '), every goal its scorer and its minute (' + (goals.slice(0, 2).join(' | ') || 'none') + '), NEXT, and (v399) nothing of the table');
 // (v248) on the templates' grid: AFTER THE MATCH, a box 8 under it across the page 88 high -- each crest 16 in from its side,
 // the score in a well over the middle four columns -- then 8 under that the two sides' boxes, five columns each, and the
 // table's, two, 8 apart, and NEXT two columns wide under the table's box, 8 lower
 const lay = await page.evaluate(() => { const R = s => { const e = document.querySelector('#matchReport ' + s); if(!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom) }; };
-  return { head: R('.mrPage[data-mrp="0"] .tplHead'), board: R('.mrBoard'), score: R('.mrBoard .mrScore'), cl: R('.mrCrest.l'), cr: R('.mrCrest.r'), gl: R('.mrGls.l'), gr: R('.mrGls.r'), tb: R('.mrTbl'), next: R('#mrNextBtn'),
+  return { head: R('.mrPage[data-mrp="0"] .tplHead'), board: R('.mrBoard'), score: R('.mrBoard .mrScore'), cl: R('.mrCrest.l'), cr: R('.mrCrest.r'), gl: R('.mrGls.l'), gr: R('.mrGls.r'), tb: !!document.querySelector('#matchReport .mrTbl'), next: R('#mrNextBtn'),
     nmL: (document.querySelector('#matchReport .mrNm.l') || {}).textContent, nmR: (document.querySelector('#matchReport .mrNm.r') || {}).textContent }; });
 { const L = lay, near = (a, b, t = 1) => Math.abs(a - b) <= t, col = (L.board.w - 88) / 12;
   info('the result on the grid: ' + JSON.stringify({ board: L.board, score: L.score, gl: L.gl, gr: L.gr, tb: L.tb, next: L.next }));
   ok(L.head && L.board && L.cl && L.cr && near(L.board.y, L.head.y + 44) && L.board.h === 88 && near(L.cl.x - L.board.x, 16) && near(L.board.r - L.cr.r, 16)
     && near(L.score.x + L.score.w / 2, L.board.x + L.board.w / 2) && near(L.score.w, col * 4 + 24, 2) && L.score.h === 48
-    && near(L.gl.y, L.board.b + 8) && L.gl.x === L.board.x && near(L.tb.r, L.board.r) && near(L.gl.w, col * 5 + 32, 2) && near(L.gr.w, L.gl.w) && near(L.tb.w, col * 2 + 8, 2)
-    && near(L.gr.x - L.gl.r, 8) && near(L.tb.x - L.gr.r, 8) && near(L.next.r, L.board.r) && near(L.next.w, L.tb.w) && near(L.next.y, L.gl.b + 8) && L.next.h === 36,
-    'v248: THE RESULT on the templates\' grid -- the box 8 under the header, 88 high, each crest 16 in from its side and the score over the middle four columns; the sides\' boxes (five columns) and the table\'s (two) 8 under it and 8 apart; NEXT two columns wide under the table, 8 lower'); }
+    && near(L.gl.y, L.board.b + 8) && L.gl.x === L.board.x && !L.tb && near(L.gr.r, L.board.r) && near(L.gl.w, (L.board.w - 8) / 2, 2) && near(L.gr.w, L.gl.w)
+    && near(L.gr.x - L.gl.r, 8) && near(L.next.r, L.board.r) && near(L.next.w, col * 2 + 8, 2) && near(L.next.y, L.gl.b + 8) && L.next.h === 36,
+    'v248: THE RESULT on the templates\' grid -- the box 8 under the header, 88 high, each crest 16 in from its side and the score over the middle four columns; the sides\' boxes, half the page each, 8 under it and 8 apart (v399: nothing of the table beside them); NEXT two columns wide, 8 lower'); }
 
 // --- YOUR PLAYERS -------------------------------------------------------------------------------------------------------------
 await page.click('#mrNextBtn'); await page.waitForTimeout(120);
-const rows = await page.$$eval('#matchReport .mrStats tbody tr', ns => ns.map(n => ({ t: [...n.children].map(c => c.textContent.trim()), motm: n.classList.contains('motm') })));
+const rows = await page.$$eval('#matchReport .mrStats tbody tr.mrLine', ns => ns.map(n => ({ t: [...n.children].map(c => c.textContent.trim()), motm: n.classList.contains('motm') })));
 r = await K(`(()=>{ const S=SUBS.G, lu=LINEUP.G, on=new Set([lu.gk,...lu.atk]); let n=0; SQUAD.G.forEach((e,si)=>{ if(on.has(si)||S.on.includes(si)||S.off.includes(si)) n++; }); return { n, best:Math.max(...RAT_NOW.map(x=>x.r)) }; })()`);
 const motm = rows.filter(x => x.motm);
 const lay2 = await page.evaluate(() => { const box = document.querySelector('#matchReport .mrStatsBox').getBoundingClientRect(), cb = document.getElementById('mrContinueBtn').getBoundingClientRect(), head = document.querySelector('#matchReport .mrPage[data-mrp="1"] .tplHead').getBoundingClientRect();
-  const th = document.querySelector('#matchReport .mrStats thead th'), td = document.querySelector('#matchReport .mrStats tbody tr:not(.motm) td'), lit = document.querySelector('#matchReport .mrStats tr.motm td');
+  const th = document.querySelector('#matchReport .mrStats tr.hd th'), td = document.querySelector('#matchReport .mrStats tbody tr.mrLine:not(.motm) td'), lit = document.querySelector('#matchReport .mrStats tr.motm td');
   return { top: Math.round(box.top - head.top), w: Math.round(box.width), cbR: Math.round(box.right - cb.right), cbY: Math.round(cb.top - box.bottom), cbH: Math.round(cb.height), thBg: getComputedStyle(th).backgroundColor, thH: Math.round(th.getBoundingClientRect().height),
     tdH: Math.round(td.getBoundingClientRect().height), tdBg: getComputedStyle(td).backgroundColor, litBg: lit && getComputedStyle(lit).backgroundColor, litBar: lit && getComputedStyle(lit).boxShadow, title: document.querySelector('#matchReport .mrPage[data-mrp="1"] .tplTitle').textContent }; });
 info('YOUR PLAYERS on the grid: ' + JSON.stringify(lay2));
 ok(lay2.title === 'YOUR PLAYERS' && lay2.top === 44 && lay2.cbR === 0 && lay2.cbY === 8 && lay2.cbH === 36 && lay2.thH === 24 && lay2.tdH === 22 && lay2.thBg !== lay2.tdBg && lay2.litBg && lay2.litBg !== lay2.tdBg && /inset/.test(lay2.litBar),
   'v248: YOUR PLAYERS as its template -- the table in a box 8 under the header, its heads in the well (24 high), a row of 22 for each man, your best lit with the orange bar; CONTINUE under the box at its right, 8 lower');
-ok(rows.length === r.n && rows.every(x => x.t.length === 9) && motm.length === 1 && +motm[0].t[1] === r.best && /★/.test(motm[0].t[0]),
-  'YOUR PLAYERS: a row for each of the ' + r.n + ' who played -- (v272) the man, his rating, goals, shots, assists, passes, pass %, tackles, interceptions -- and your best on the day starred (' + motm[0].t[0] + ', ' + motm[0].t[1] + ')');
+ok(rows.length === r.n && rows.every((x, i) => x.t.length === (i ? 8 : 7)) && motm.length === 1 && +motm[0].t[1] === r.best && /★/.test(motm[0].t[0]),
+  'YOUR PLAYERS: a row for each of the ' + r.n + ' who played -- (v272) the man, his rating, goals, shots, assists, passes, tackles, interceptions, (v399) the keeper over them with his own -- and your best on the day starred (' + motm[0].t[0] + ', ' + motm[0].t[1] + ')');
 
 // (v265) YOUR PLAYERS one list that scrolls: no pages; its heads stay put; "N MORE" on a fade at its foot till the end
 const sc0 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade');
-  return { over: b.scrollHeight > b.clientHeight + 1, more: f && !f.classList.contains('end') ? f.textContent : '', pager: document.querySelectorAll('#matchReport .fitPager, #matchReport [data-pages]').length, rows: b.querySelectorAll('tbody tr').length }; });
+  return { over: b.scrollHeight > b.clientHeight + 1, more: f && !f.classList.contains('end') ? f.textContent : '', pager: document.querySelectorAll('#matchReport .fitPager, #matchReport [data-pages]').length, rows: b.querySelectorAll('tbody tr.mrLine').length }; });
 await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'); b.scrollTop = b.scrollHeight; b.dispatchEvent(new Event('scroll')); }); await page.waitForTimeout(80);
-const sc1 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade'), th = document.querySelector('#matchReport .mrStats thead th');
+const sc1 = await page.evaluate(() => { const b = document.querySelector('#matchReport .mrScroll'), f = document.querySelector('#matchReport .mrStatsBox > .plFade'), th = [...document.querySelectorAll('#matchReport .mrStats tr.hd')].pop().firstChild;
   return { st: Math.round(b.scrollTop), end: !!f && f.classList.contains('end'), thAt: Math.round(th.getBoundingClientRect().top - b.getBoundingClientRect().top), foot: document.querySelector('#matchReport .mrStats tfoot tr:last-child').getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 1 }; });
 info('YOUR PLAYERS scrolling: ' + JSON.stringify({ sc0, sc1 }));
 ok(!sc0.pager && sc0.rows === r.n && (sc0.over ? /^\d+ MORE$/.test(sc0.more) && sc1.st > 0 && sc1.end && Math.abs(sc1.thAt) <= 1 && sc1.foot : !sc0.more && sc1.end),

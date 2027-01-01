@@ -2,7 +2,7 @@
 // on his card and in your lists (v353, layout A: his card in full a tap on him in short), from his rating to the hundredth tick on tick (a man who comes on over a season shows ▲
 // by his first month, nearly always, and almost never one who goes back); a word with him from his card (his mood and
 // why, TALK TO HIM -- v285: two talks a month, a way to put it picked, a second so soon a quarter of the lift -- and what he said); one figure for one thing (the papers' head and body give the same
-// team morale; a club's rating in the fixtures is the same all week, not its fitness on the day); his number named when
+// team morale; the fixtures give a club's place in the table, no rating (v399); his number named when
 // it isn't his rating ("52 → 50 · second position", "today 47 · tired"); a tap on his stars, his arrow, his potential
 // ("not scouted", not "?"), his popularity or the match's top right says what it is; and the ▽ over the man the top right
 // names, your keeper in his hands too. On a copy the test can reach.
@@ -104,11 +104,9 @@ r = await K(`(()=>{ const d=CAREER.data; hideBldg(); mgWeekStart(d); const was=d
 if(r.why) info('the papers would not open: ' + JSON.stringify(r.why));
 ok(r.head && r.head === r.tm && r.once && r.body && !r.again && r.week, 'the dressing room\'s cutting gives the side\'s mood as it is now (' + r.head + ', moved from ' + r.was + ' after the papers came), once, by the week\'s change (v248: it was over the pile)');
 r = await K(`(()=>{ const d=CAREER.data, L=d.lg[d.tier], m=L.fx[Math.max(d.md+1,1)].find(x=>x[0]===d.clubId||x[1]===d.clubId), opp=m[0]===d.clubId?m[1]:m[0], c=d.world.clubs[opp];
-  const md=Math.max(d.md+1,1)+1, shown=()=>{ const row=mgFixturesTab(d).split('<div class="mgFx').find(x=>x.includes('<span class="md">'+daySay(wkN0(mdWeek(md),5),'s')+'</span>')); return row?+(row.match(/class="fxR">(\\d+)</)||[])[1]:null; };   // (v253: their rating, in its own span)
-  const a=shown(), s0=mgStrength(d,opp); for(const p of c.players) p.cond=0.7; const b=shown(), s1=mgStrength(d,opp); for(const p of c.players) p.cond=1;
-  const by=(x,y)=>y.ovr-x.ovr, P=c.players.filter(p=>!p.inj), xi=P.filter(p=>p.role==='GK').sort(by).slice(0,1).concat(P.filter(p=>p.role!=='GK').sort(by).slice(0,OUTFIELD));
-  return { a, b, s0:+s0.toFixed(1), s1:+s1.toFixed(1), want:Math.round(xi.reduce((t,p)=>t+ovrShownOf(p),0)/xi.length) }; })()`);
-ok(r.a === r.want && r.b === r.a && r.s1 < r.s0 - 1, 'a club\'s rating in the fixtures is its best nine\'s, ' + r.a + ', all week -- its men tired, still ' + r.b + ' (its strength on the day went ' + r.s0 + ' to ' + r.s1 + ': that\'s what was shown)');
+  const row=lgFix(d).split('<div class="lgF').find(x=>x.includes('<span class="pl">')&&x.includes('>'+mgEsc(mgNameOf(d,opp))+'<')), pl=(row.match(/class="pl">([^<]*)</)||[])[1];
+  const s0=mgStrength(d,opp); for(const p of c.players) p.cond=0.7; const s1=mgStrength(d,opp); for(const p of c.players) p.cond=1; return { pl, want:ordinal(mgTable(d,d.tier).findIndex(x=>x.id===opp)+1), s0:+s0.toFixed(1), s1:+s1.toFixed(1) }; })()`);
+ok(r.pl === r.want && r.s1 < r.s0 - 1, 'the fixtures give where a club is in the table, ' + r.pl + ', and no rating (v399; its best nine\'s before), and tired men still weaken it on the day (' + r.s0 + ' to ' + r.s1 + ')');
 
 // --- HIS NUMBER NAMED -------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, lu=ensureLineup(d), A=careerSlots(d.formation,'atk');

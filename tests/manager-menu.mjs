@@ -63,9 +63,9 @@ M = await menu(); ok(!M.on && M.page && /NEWS/.test(M.title) && !M.bar, 'NEWS: t
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100);
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
 await page.click('#hubMenu [data-hm="fixtures"]'); await page.waitForTimeout(150);
-M = await menu(); const fxTab = await K(`(document.querySelector('#bpTabs .bpTab.on')||{}).textContent||''`);
-ok(!M.on && M.page && /FIXTURES/.test(M.title) && fxTab === 'Fixtures' && !M.bar, 'FIXTURES: the fixtures, on their Fixtures tab (' + M.title + ' / ' + fxTab + ')');
-await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100);
+M = await menu(); const fxTab = await K(`(document.querySelector('#brPane.on .brHead .on')||{}).textContent||''`);
+ok(!M.on && !M.page && fxTab === 'FIXTURES', 'FIXTURES: your fixtures, beside the table over the hub (v399)');
+await page.click('#brPane [data-br="x"]'); await page.waitForTimeout(100);
 await page.click('#chCampus [data-bldg="squad"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(100);
 await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(100);
 M = await menu(); ok(M.on && M.page && M.bar && M.card && M.menuBtn && M.card.t >= M.menuBtn.b && Math.abs(M.card.r - M.menuBtn.r) <= 1, 'on the Squad page (the career bar over it) MENU opens the same box under it');

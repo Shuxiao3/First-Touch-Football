@@ -6,7 +6,7 @@
 // him hurt; the same man looked after again and again takes less from it. CONTRACTS: the wage bill, a man's six boxes,
 // RENEW (the wage and the length), CUT asks on the card, LIST and DELIST free till a game's been played with him listed.
 // CLUB: four tiles; one tapped opens over them all, BACK folds it in; the club's value is the men's and a season's income
-// and a signing shows in what moved it. BUILDING: a row a clubhouse, the next one ringed, its cost in the card.
+// and a signing shows in what moved it. BUILDING: a row a clubhouse, the next one ringed, its cost on the row and the button.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -112,8 +112,8 @@ ok(/Signings/.test(kinds) && /Vance signed/.test(await txt('.clRs')) && /Players
 // --- THE BUILDING ------------------------------------------------------------------------------------------------------------------
 await page.locator('#bpTabs .bpTab', { hasText: 'BUILDING' }).click(); await page.waitForTimeout(100);
 const bd = await page.evaluate(() => ({ rows: [...document.querySelectorAll('#bpBody .bdR')].map(r => r.className.replace(/bdR |ln|ok| /g, '')), cost: (document.querySelector('#bpBody .bdR.next strong') || {}).textContent, box: (document.querySelector('#bpBody .bdC .laBox b') || {}).textContent, opens: document.querySelectorAll('#bpBody .bdO > div').length, act: document.querySelector('#bpBody .bdC .laBtn').textContent }));
-ok(bd.rows.length === 4 && bd.rows.filter(x => /next/.test(x)).length === 1 && bd.cost === bd.box && bd.opens >= 3 && bd.act === 'UPGRADE · ' + bd.cost, 'the building: four, the next one ringed, its cost in the card and on the button (' + JSON.stringify(bd) + ')');
-await page.locator('#bpBody .bdR').last().click(); await page.waitForTimeout(60); ok(/^BUILD LEVEL \d FIRST$/.test(await txt('.bdC .laBtn')), 'the last one says what comes first (' + await txt('.bdC .laBtn') + ')');
+ok(bd.rows.length === 4 && bd.rows.filter(x => /next/.test(x)).length === 1 && !bd.box && bd.opens >= 3 && bd.act === 'UPGRADE · ' + bd.cost, 'the building: four, the next one ringed, its cost on its row and the button, no boxes of what it costs and what you have (v399) (' + JSON.stringify(bd) + ')');
+await page.locator('#bpBody .bdR').last().click(); await page.waitForTimeout(60); ok(/^REQUIRES LEVEL \d$/.test(await txt('.bdC .laBtn')), 'the last one says what comes first (' + await txt('.bdC .laBtn') + ')');
 
 // --- A SEASON WITH ALL OF IT ON -----------------------------------------------------------------------------------------------------
 const run = await K(`(()=>{ hideBldg(); const d=CAREER.data; let n=0; const s=d.season; while(d.season===s&&n++<120){ if(n%3===0) for(const p of d.roster.slice(0,6)) for(const k of ['role','bonus','off','pair','work']){ const o=careOpts(d,p,k).filter(x=>!x.why)[n%3]; if(o){ careDo(d,p,k,o.id); break; } } if(n%4===0) for(const k of ['talk','meal','off','win']) if(!teamWhy(d,k)){ teamDo(d,k); break; }

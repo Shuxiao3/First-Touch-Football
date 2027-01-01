@@ -32,7 +32,7 @@ const t0 = Date.now();
 await page.waitForSelector('#matchReport', { state: 'visible', timeout: 240000 });
 info('the match took ' + Math.round((Date.now() - t0) / 1000) + 's');
 const text = await page.innerText('#matchReport');
-ok(/AFTER THE MATCH/.test(text) && /\d+ – \d+/.test(text) && /TABLE\s+\d+(st|nd|rd|th)/.test(text) && /NEXT/.test(text), 'the report, THE RESULT (v106; v248 as its template): the score between the two clubs, the goals, the table where it leaves you, NEXT');
+ok(/AFTER THE MATCH/.test(text) && /\d+ – \d+/.test(text) && /NEXT/.test(text), 'the report, THE RESULT (v106; v248 as its template): the score between the two clubs, the goals, NEXT; (v399) nothing of the table');
 await page.click('#mrNextBtn'); await page.waitForTimeout(120);
 const text2 = await page.innerText('#matchReport');
 const lit = await page.$$eval('#matchReport .mrStats tr.motm', ns => ns.map(n => n.textContent));

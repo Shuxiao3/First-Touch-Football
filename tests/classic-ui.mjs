@@ -265,7 +265,9 @@ for(const [w, h] of SIZES){
     ok(c.week && c.bar && c.side && c.wide && c.cols === 3 && c.rows === 3 && c.foot && c.set && !c.clash && c.play >= 12,
       w + 'x' + h + ': the hub as C1 G (v376) -- the next game on the left, its button (' + c.play + ' px) and the papers\' at its foot, nine cards three by three beside it, name over icon, no mark on a name, the week whole ("' + c.phase + '")' + (c.clash ? ' -- on a name: ' + c.clash : ''));
     await page.evaluate(() => { const a = document.getElementById('chNextB'); a.click(); }); await page.waitForTimeout(400);   // (the table, over the hub)
-    await check('the table', ['#brPane', '#brPane .brHead button', '#brPane .brStage']); await page.tap('#brPane [data-br="x"]'); await page.waitForTimeout(150);
+    await check('the table', ['#brPane', '#brPane .brHead button', '#brPane .brStage']);
+    for(const t of ['fx', 'st']){ await page.tap('#brPane .brHead [data-k="' + t + '"]'); await page.waitForTimeout(120); await check(t === 'fx' ? 'the fixtures' : 'the stats', ['#brPane', '#brPane .brHead button', '#brPane .brStage', '#brPane .lgB']); }   // (v399)
+    await page.tap('#brPane [data-br="x"]'); await page.waitForTimeout(150);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });   // (the buildings open at once; NEXT DAY's sunset is manager-career.mjs's)
   const audit = [];   // (v177, the handoff's J1: no sentence longer than a label on a building's screen, by default -- its words a tap away)
@@ -274,7 +276,8 @@ for(const [w, h] of SIZES){
     else await page.tap(HUBBOX[b] || `#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80); };
   const J1 = () => [...document.querySelectorAll('#bldgPanel *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden')
     .map(e => [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim()).filter(t => t.length > 48);
-  for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy', 'news', 'fixtures', 'history']){   // (v274: GAMEPLAN, FINANCES gone)   // (v269: SQUAD in STAFF's place, the coaches Training's fourth tab)
+  await page.evaluate(() => { const M = window.__MG; M.mgMarketOpen(M.d); M.mgSave(M.d); M.renderHub(); });   // (v399: TRANSFERS before the phone's answered is the phone)
+  for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy', 'news', 'history']){   // (v399: the FIXTURES beside the table, above)   // (v274: GAMEPLAN, FINANCES gone)   // (v269: SQUAD in STAFF's place, the coaches Training's fourth tab)
     await openB(b);
     let tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent));
     if(!tabs.length && await page.$('#bpBody .laActs [data-mg="goclub"]')){   // (not yet: its levels, the clubhouse it needs -- then the clubhouse built up to it; v383: in the Physio's look)
@@ -284,11 +287,6 @@ for(const [w, h] of SIZES){
     if(!tabs.length && await page.$('#bpBody .laActs [data-mg="up"]') && await page.$('#bpBody .lvPg')){   // (one to buy: NOT BUILT, what it'd do, BUILD IT -- then its own screen)
       await check(b + ' / to buy', ['.bpTopBack', '#bpBody', '#bpChip', '#bpBody .laActs .tplBtn', '#bpBody .bdR', '#bpBody .phV']); await lafit(b + ' / to buy');
       await page.evaluate(() => { window.__MG.d.budget = 1e9; }); await page.tap('#bpBody .laActs [data-mg="up"]'); await page.waitForTimeout(150);
-      tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent)); }
-    if(!tabs.length && b === 'market'){   // (your phone, before it rings: what it's for -- then the call, and its tabs)
-      await check(b + ' / before the call', ['.bpTopBack', '#bpBody', '#bpChip', '#bpBody .bdR', '#bpBody .lvPh']); await lafit(b + ' / before the call');
-      await page.evaluate(() => { const M = window.__MG; M.mgMarketOpen(M.d); M.mgSave(M.d); M.renderHub(); });
-      await page.tap('.bpTopBack'); await page.waitForTimeout(80); await openB(b);
       tabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.textContent)); }
     if(!tabs.length){ await check(b, ['.bpTopBack', '#bpBody', '.mgPager', '#bpFoot .mgBtn', '#bpBody .clGo .mgBtn', '#bpBody .clGo .tplBtn', '#bpBody .bsTiles', '#bpBody .thRow', '#bpBody .clKv']);
       if(w === 844 && h === 390 && ['club', 'squad', 'history'].includes(b)) for(const x of await page.evaluate(J1)) audit.push(b + ': "' + x.slice(0, 70) + '"'); }   // (v263: the pages with no tabs now, in J1's audit as they were as tabs; v269: the SQUAD's)

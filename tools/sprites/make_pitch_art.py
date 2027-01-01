@@ -8,8 +8,8 @@ dark-green outlines): sky with a cloud or two, trees where the stand doesn't rea
 along the far touchline.
   1  a metal bleacher at halfway, a few fans on it, a white rail along the pitch; trees all round
   2  a longer, taller bleacher with a press box on the back of it, a lamp at each end
-  3  a covered stand most of the way along, its green roof on steel posts, four terraces under it, floodlights
-  4  the timber stand the full length under its grey tiled roof (the strip as it was), floodlights
+  3  a covered stand most of the way along, two tiers (v399) under its green roof on steel posts, floodlights
+  4  the timber stand the full length, two tiers (v399) under its grey tiled roof, floodlights
   5  two tiers the full width, boxes between them, a white truss roof with the lights under its edge
 and the ones a club's own parts make (v390): 1x, the bleacher with its extension; 2x, a row more on the bigger one;
 4c, the timber stand on past both corners, for a ground that has filled them in (3 and 4 stop at the corner flags, so an
@@ -38,7 +38,9 @@ K = 0.262                     # strip px per game px (half size, at the stand's 
 X0, X1 = -700, FW + 700       # the world x the strip spans (the camera never sees past these)
 SW = round((X1 - X0) * K)
 SH = 43                       # rows 0..41 opaque, row 42 the boards' shadow
-LIFT = {'5': 29}               # (v397) how many rows more a level has over the top of those: the grand stadium's third tier and its roof
+# how many rows more a level has over the top of those: the second tier of the Park and the covered stands (v399: they'd
+# shown one tier, half the height of the stands behind the goals), and the grand stadium's third tier and its roof (v397)
+LIFT = {'3': 20, '4': 20, '4c': 20, '5': 29}
 HALF = 1150                   # how far the stands of levels 2 to 4 run either side of halfway: to the corner flags (v390)
 HALF_C = 1504                 # ...and the timber stand with its corners filled in, on behind the bends (the game cuts it where they start)
 BOARDS = (130, FW - 130)      # where boards can go (the game puts them up): between the stands behind the goals
@@ -109,6 +111,27 @@ class Canvas:
 
 def shade(c, f):
     return (max(0, min(255, round(c[0] * f))), max(0, min(255, round(c[1] * f))), max(0, min(255, round(c[2] * f))), c[3])
+
+
+class Low:
+    """(v399) the same canvas, everything drawn so many rows further down: what's behind a taller stand, and its foot"""
+    def __init__(self, cv, dy):
+        self.cv, self.dy, self.w, self.h = cv, dy, cv.w, cv.h
+
+    def put(self, x, y, c):
+        self.cv.put(x, y + self.dy, c)
+
+    def rect(self, x, y, w, h, c):
+        self.cv.rect(x, y + self.dy, w, h, c)
+
+    def hline(self, x0, x1, y, c):
+        self.cv.hline(x0, x1, y + self.dy, c)
+
+    def vline(self, x, y0, y1, c):
+        self.cv.vline(x, y0 + self.dy, y1 + self.dy, c)
+
+    def blit(self, s, x, y):
+        self.cv.blit(s, x, y + self.dy)
 
 
 def text(cv, x, y, s, c):
@@ -297,53 +320,64 @@ def level2(cv, R, rows=8):
     return pn
 
 
-def terraces(cv, R, a0, a1, y0, n, fill=0.86):
-    for r in range(n):
-        ry = y0 + r * 5
-        cv.rect(a0, ry, a1 - a0, 5, C['plankM']); cv.hline(a0, a1 - 1, ry, C['plank']); cv.hline(a0, a1 - 1, ry + 4, C['plankD'])
-        for x in range(a0 + 1 + r % 2, a1 - 2, 3):
-            if R.random() < fill:
-                fan(cv, R, x, ry)
+# (v399) the two tiers of levels 3 and 4, in rows from the strip's top (UP2: the upper one's first row, LOW2 the lower one's; what's
+# between them is the upper tier's front wall). tools/clips/make_stand_layers.py seats them, and the stands behind the goals in
+# classic.html (TIER2) have the same two and meet them round a filled corner
+UP2, LOW2 = {'3': 14, '4': 15}, {'3': 34, '4': 35}
+
+
+def behind(cv, up):
+    """the sky over a taller stand, and the canvas everything that stands on the ground is drawn on"""
+    cv.rect(0, 0, SW, up, C['sky'])
+    return Low(cv, up)
+
+
+def two_tiers(cv, a0, a1, lv, front):
+    """the concrete or the boards of both, and the upper one's front wall (front: its top edge, its face, its foot)"""
+    y0, y1 = UP2[lv], LOW2[lv]
+    cv.rect(a0, y0, a1 - a0, y1 - y0 + 20, C['plankM'])
+    top, face, foot = front
+    cv.rect(a0, y1 - 5, a1 - a0, 5, C[face]); cv.hline(a0, a1 - 1, y1 - 5, C[top]); cv.hline(a0, a1 - 1, y1 - 1, C[foot])
+
+
+def sides(cv, a0, a1, top, light, dark):
+    """the open sides of a stand that stops short of the corners: wider toward its foot"""
+    for e, s_ in ((a0 - 1, -1), (a1, 1)):
+        for k in range(top, cv.h - 4):
+            w_ = 1 + (k - top) // 4
+            for i in range(w_):
+                cv.put(e + s_ * i, k, C[light] if k % 3 else C[dark])
+            cv.put(e + s_ * w_, k, C['navy'])
 
 
 def level3(cv, R):
-    sky(cv)
+    up = LIFT['3']; low = behind(cv, up)
+    sky(low)
     a0, a1 = round(sx(FW / 2 - HALF)), round(sx(FW / 2 + HALF))
-    trees(cv, 0, a0 + 6); trees(cv, a1 - 6, SW); lawn(cv); cv.rect(a0, 28, a1 - a0, 11, C['concD'])
-    floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140))
+    trees(low, 0, a0 + 6); trees(low, a1 - 6, SW); lawn(low); low.rect(a0, 28, a1 - a0, 11, C['concD'])
+    floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140), 2, 38 + up)
     # the roof: green metal sheet, ribbed, a white fascia along its front edge, as tall as the name's letters
     for y in range(3, 8):
         for x in range(a0, a1):
             cv.put(x, y, C['groofL'] if y == 3 else (C['groofD'] if x % 4 == 0 else C['groof']))
     cv.hline(a0, a1 - 1, 2, C['navy'])
     cv.rect(a0, 8, a1 - a0, 5, C['white']); cv.hline(a0, a1 - 1, 13, C['navy'])
-    terraces(cv, R, a0, a1, 14, 4, 0.8)
-    for x in range(a0, a1):                            # the roof's shade on the top rows
-        for y, f in ((14, 0.7), (15, 0.84)):
-            cv.px[x, y] = shade(cv.px[x, y], f)
-    post = 12 * 25 * K
-    x = float(a0)
-    while x < a1:
-        X = round(x); cv.vline(X, 13, 33, C['steel']); cv.vline(X + 1, 13, 33, C['alD']); x += post
-    for e, s_ in ((a0 - 1, -1), (a1, 1)):              # the open terraces at the ends
-        for k in range(10, 39):
-            w_ = 1 + (k - 10) // 3
-            for i in range(w_):
-                cv.put(e + s_ * i, k, C['conc'] if k % 3 else C['concD'])
-            cv.put(e + s_ * w_, k, C['navy'])
-    cv.rect(a0, 34, a1 - a0, 5, C['conc']); cv.hline(a0, a1 - 1, 34, C['white']); cv.hline(a0, a1 - 1, 38, C['navy'])
-    track(cv)
+    two_tiers(cv, a0, a1, '3', ('white', 'conc', 'navy'))
+    sides(cv, a0, a1, 10, 'conc', 'concD')
+    low.rect(a0, 34, a1 - a0, 5, C['conc']); low.hline(a0, a1 - 1, 34, C['white']); low.hline(a0, a1 - 1, 38, C['navy'])
+    track(low)
     mid = (a0 + a1) // 2
     return panel(cv, mid - 60, 7, 120, 7, fill='white')
 
 
 def level4(cv, R, half=HALF):
     """the timber stand, to the corner flags (half: how far either side of halfway)"""
-    sky(cv)
+    up = LIFT['4']; low = behind(cv, up)
+    sky(low)
     a0, a1 = round(sx(FW / 2 - half)), round(sx(FW / 2 + half))
-    trees(cv, 0, a0 + 6); trees(cv, a1 - 6, SW)
+    trees(low, 0, a0 + 6); trees(low, a1 - 6, SW)
     if half == HALF:
-        floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140))
+        floodlights(cv, (FW / 2 - HALF - 190, FW / 2 + HALF + 140), 2, 38 + up)
     for y in range(0, 9):
         row = y // 2
         base = C['roofL'] if row == 0 else C['roof'] if row < 3 else C['roofD']
@@ -364,24 +398,16 @@ def level4(cv, R, half=HALF):
                     cv.put(px_, 10 + k - 1, C['woodK'])
         x += post
     cv.hline(a0, a1 - 1, 14, C['navy'])
-    terraces(cv, R, a0, a1, 15, 4)
-    for x in range(a0, a1):
-        for y, f in ((15, 0.72), (16, 0.86)):
-            cv.px[x, y] = shade(cv.px[x, y], f)
-    for e, s_ in ((a0 - 1, -1), (a1, 1)):
-        for k in range(0, 40):
-            w_ = 2 + k // 3
-            for i in range(w_):
-                cv.put(e + s_ * i, k, C['pave'] if k % 3 else C['paveM'])
-            cv.put(e + s_ * w_, k, C['navy'])
+    two_tiers(cv, a0, a1, '4', ('wood', 'woodM', 'woodK'))
+    sides(cv, a0, a1, 0, 'pave', 'paveM')
     for x in range(a0, a1):
         k = (x - a0) % 3
         for y in range(35, 40):
-            cv.put(x, y, C['wood'] if k == 0 else C['woodM'] if k == 1 else C['woodD'])
+            low.put(x, y, C['wood'] if k == 0 else C['woodM'] if k == 1 else C['woodD'])
         if k == 0:
-            cv.put(x, 34, C['wood'])
-    cv.hline(a0, a1 - 1, 39, C['navy'])
-    track(cv)
+            low.put(x, 34, C['wood'])
+    low.hline(a0, a1 - 1, 39, C['navy'])
+    track(low)
     mid = (a0 + a1) // 2
     return panel(cv, mid - 70, 1, 140, 7)
 

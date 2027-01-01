@@ -64,13 +64,13 @@ ok(r.holds === '' && r.win.every(Boolean) && r.runs.every(x => x === 'WINNERS'),
 // --- OUT, ON AWAY GOALS AND ON PENALTIES; the words for it everywhere ---------------------------------------------------------------------------
 const lose = async (sc, want) => K(`(()=>{ CAREER.data=JSON.parse(S0); const out=[]; SC=${sc}; for(let n=0;n<160&&CAREER.data.phase!=='review'&&CAREER.data.phase!=='playoffs';n++){ const x=step(); if(!x||x.g.key!=='cl'||x.g.r!==6) continue; const d=CAREER.data;
     out.push({leg:x.g.leg,home:x.g.home,you:x.m.you,them:x.m.them,through:x.m.through,pens:!!x.m.pens,away:!!x.m.away,agg:x.m.agg||null,word:mgResultWord(x.m),news:d.news[0].t,next:d.cup.cl.ko.length,run:mgCupRun(d,'cl')});
-    if(x.g.leg===2){ curTab.fixtures='Fixtures'; openBuilding('fixtures'); out.push([...document.querySelectorAll('#bpBody .mgFx.cup')].map(e=>e.innerText.replace(/\\s+/g,' ')).filter(t=>/^CCC QF/.test(t))); hideBldg(); break; } } return out; })()`);
+    if(x.g.leg===2){ brOpen('fx',false); out.push([...document.querySelectorAll('#brPane .lgF.cup')].map(e=>e.innerText.replace(/\\s+/g,' ')).filter(t=>/Champions Cup · quarter/.test(t)).reverse()); brClose(true); break; } } return out; })()`);
 // (away goals: level 2–2 in all, one side with two of them away. You home first: 1–1, then 1–1 can't be; so 1–2 at one ground and 1–0 at the other)
 let q = await lose('g=>g.r<6?[3,1]:g.r>6||g.key!=="cl"?[3,1]:g.home?[1,1]:[0,0]');
 info('level, more goals away: ' + JSON.stringify(q));
 ok(q[1].away && !q[1].pens && q[1].through === false && q[1].agg.join() === '1,1' && q[1].word === 'OUT ON AWAY GOALS' && /out on away goals/.test(q[1].news), '1–1 at home and 0–0 away: out on away goals ("' + q[1].news + '")');
 info('its rows in the fixtures: ' + JSON.stringify(q[2]));
-ok(q[2].length === 2 && /^CCC QF 1 at .* D 0–0$/.test(q[2][0]) && /^CCC QF 2 vs .* 1–1 away goals D 1–1$/.test(q[2][1]), 'both games in the fixtures: ' + q[2].join(' | '));
+ok(q[2].length === 2 && /Champions Cup · quarter-final.*, leg 1 0–0$/.test(q[2][0]) && /Champions Cup · quarter-final.*, leg 2 1–1 1–1 away goals$/.test(q[2][1]), 'both games in the fixtures: ' + q[2].join(' | '));
 q = await lose('g=>g.r<6?[3,1]:g.r>6||g.key!=="cl"?[3,1]:g.home?[1,1]:[2,2]');
 ok(q[1].away && q[1].through === true && q[1].agg.join() === '3,3' && q[1].word === 'THROUGH ON AWAY GOALS', '1–1 at home and 2–2 away: through on away goals');
 q = await lose('g=>g.r<6?[3,1]:g.r>6||g.key!=="cl"?[3,1]:[1,1]');

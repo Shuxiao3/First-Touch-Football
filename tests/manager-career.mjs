@@ -137,23 +137,24 @@ ok((await page.textContent('#chSub')).includes('Division 2'), 'the hub: ' + awai
 ok(JSON.stringify(d.lv) === '{"club":1,"train":1,"physio":0,"market":0,"scouting":0,"academy":0}' && !('deco' in d) && d.youth.length === 0,
   'a new career: the shed, the training pitch, nothing else built, nothing bought, no academy, so no youngsters');
 for(const b of ['club', 'plan', 'train', 'squad', 'stadium', 'market', 'physio', 'scouting', 'academy']){   // (v274: GAMEPLAN, FINANCES gone)   // (v263: STAFF and FINANCES on the rail; v269: SQUAD in STAFF's place)
+  if(b === 'market'){   // (v399: before you've answered the phone, TRANSFERS picks it up; v383-v398 a page of what it would open)
+    const locked = await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')); if(await page.$('#bldgPanel.show')){ await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(60); }
+    await page.evaluate(() => { window.__st = JSON.stringify(__MG.d.story); }); await page.click(`#chCampus [data-bldg="${b}"]`); await page.waitForTimeout(150); const up = await page.evaluate(() => document.getElementById('storyModal').classList.contains('on') && /THE CHAIRMAN/.test(document.getElementById('storyModal').textContent) && !document.querySelector('#bldgPanel.show'));
+    await page.evaluate(() => { __MG.d.story = JSON.parse(window.__st); document.getElementById('storyModal').classList.remove('on'); }); await page.evaluate(() => __MG.renderHub()); ok(locked && up, 'market: locked in the menu till you answer your phone; a tap on it picks it up'); continue; }
   await page.click(`#chCampus [data-bldg="${b}"]`); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(60);
   const tabs = await page.$$eval('#bldgPanel .bpTab', ns => ns.map(n => n.textContent));
-  if(b === 'market'){ const chip = await page.textContent('#bpChip'), body = await page.$eval('#bpBody .laR', e => e.textContent), rows = await page.$$eval('#bpBody .bdR.nb .bdT > b', ns => ns.map(n => n.textContent).join());   // (v383: what the phone opens, locked, and the phone)
-    ok(!tabs.length && chip === 'WINDOW SHUT' && /^Your phone/.test(body) && /Rings when the window opens/.test(body) && rows === 'Buy,Bids,Sell' && !(await page.$('#bpBody [data-mg="up"], #bpBody [data-mg="answer"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
-      'market: your phone, not for sale -- it hasn\'t rung yet (locked in the menu), and what it will open: ' + rows); }
-  else if(['physio', 'scouting', 'academy'].includes(b)){ const chip = await page.textContent('#bpChip'), sub = await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.title);   // (v383: its levels a row each, as the physio's; v173 to v382 a path under a picture)
-    const path = await page.$$eval('#bpBody .bdR', ns => ns.map(n => (n.classList.contains('next') ? 'next' : n.classList.contains('later') ? 'later' : 'done') + ' ' + ((n.querySelector('i.wn') || {}).textContent || ''))), way = await page.textContent('#bpBody .laActs [data-mg="goclub"]');
-    ok(!tabs.length && chip === 'NOT BUILT' && /^needs clubhouse [23]$/.test(sub) && path.length === (b === 'physio' ? 4 : 3) && /^next CLUBHOUSE [23]$/.test(path[0]) && path.slice(1).every(x => /^later CLUBHOUSE [234]$/.test(x)) && way === 'CLUBHOUSE ' + sub.slice(-1) + ' FIRST'
+  if(['physio', 'scouting', 'academy'].includes(b)){ const chip = await page.textContent('#bpChip'), sub = await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.title);   // (v383: its levels a row each, as the physio's; v173 to v382 a path under a picture)
+    const path = await page.$$eval('#bpBody .bdR', ns => ns.map(n => (n.classList.contains('next') ? 'next' : n.classList.contains('later') ? 'later' : 'done') + ' ' + ((n.querySelector('.bdT u') || {}).textContent || ''))), way = await page.textContent('#bpBody .laActs [data-mg="goclub"]');
+    ok(!tabs.length && chip === 'NOT BUILT' && /^requires Clubhouse level [23]$/.test(sub) && path.length === (b === 'physio' ? 4 : 3) && /^next Requires Clubhouse level [23]$/.test(path[0]) && path.slice(1).every(x => /^later Requires Clubhouse level [234]$/.test(x)) && way === 'REQUIRES CLUBHOUSE LEVEL ' + sub.slice(-1)
        && !(await page.$('#bpBody [data-mg="up"]')) && await page.$eval(`#chCampus [data-bldg="${b}"]`, e => e.classList.contains('locked')),
       b + ': ' + chip.toLowerCase() + ' ("' + sub + '" in the menu), its levels (' + path.join(', ') + '), and ' + way); }
   else if(b === 'club'){   // (v353, layout A: CLUB, BUILDING and RECORDS, the campus's CLUBHOUSE on BUILDING -- its levels as rows, the next picked; v263-v352 a town hall, the level you're at first)
     const card = () => page.evaluate(() => { const c = document.querySelector('#bpBody .laR .laCard'), t = s => (c.querySelector(s) || {}).textContent || '';
       return { name: t('.bdH'), box: [...c.querySelectorAll('.laBox')].map(e => e.querySelector('i').textContent + ' ' + e.querySelector('b').textContent).join(' | '), rows: c.querySelectorAll('.bdO > div').length, btn: t('.laActs .tplBtn'), done: t('.bdOk'), on: (document.querySelector('#bpTabs .bpTab.on') || {}).textContent }; });
     const next = await card(); await page.click('#bpBody .bdR[data-mg="thlv"][data-k="1"]'); await page.waitForTimeout(60); const now = await card();
-    ok(tabs.join() === 'Club,Building,Records' && next.on === 'Building' && next.name === 'The cabin' && /^COST \$400K \| YOU HAVE \$/.test(next.box) && next.rows >= 3 && next.btn === 'UPGRADE · $400K'
+    ok(tabs.join() === 'Club,Building,Records' && next.on === 'Building' && next.name === 'The cabin' && !next.box && next.rows >= 3 && next.btn === 'UPGRADE · $400K'
        && now.name === 'The shed' && now.done === 'BUILT' && !now.btn && !(await page.$('#bpBody [data-mg="up"]:not([data-b="club"])')),
-      'club: ' + (await page.textContent('#bpTitle')) + ' -- its tabs (v353: Club, Building and Records), on Building the next level picked (v366): ' + next.name + ', ' + next.box + ', ' + next.rows + ' things it opens, ' + next.btn + '; LEVEL 1 tapped: ' + now.name + ', ' + now.done); }
+      'club: ' + (await page.textContent('#bpTitle')) + ' -- its tabs (v353: Club, Building and Records), on Building the next level picked (v366): ' + next.name + ', ' + next.rows + ' things it opens, ' + next.btn + '; LEVEL 1 tapped: ' + now.name + ', ' + now.done); }
   else if(b === 'train'){ const posts = await page.$$eval('#bpBody .laRows .laRow', ns => ns.length);   // (v367: five tabs, COACHES a row a post; v285 its staff alone)
     ok(tabs.join() === 'Coaches,Hire,Plan,One on one,Report' && posts === 5 && !(await page.$('#bpBody [data-mg="up"]')), 'train: ' + (await page.textContent('#bpTitle')) + ' -- ' + tabs.join(', ') + ' (v367), a row a post, nothing to build'); }
   else if(b === 'squad'){ const rows = await page.$$eval('#bpBody .laRows .laRow', ns => ns.length), room = await page.$$eval('#bpBody .laR .laCard [data-mg="team"]', ns => ns.length);
@@ -382,16 +383,16 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, him = d.world.clubs[d.d
   out.pre = JSON.stringify(pre.lv); out.v49 = [JSON.stringify(v49.lv), v49.budget];
   M.renderHub(); return out; });
 info('the clubhouse: ' + JSON.stringify(r));
-ok(/needs clubhouse 2/.test(r.scout0) && /needs clubhouse 3/.test(r.acad0) && /needs clubhouse 2/.test(r.stad3) && r.stad2 === null && /scouts’ house/.test(r.noScout),
+ok(/Requires Clubhouse level 2/.test(r.scout0) && /Requires Clubhouse level 3/.test(r.acad0) && /Requires Clubhouse level 2/.test(r.stad3) && r.stad2 === null && /scouts’ house/.test(r.noScout),
   'the shed: no scouts\' house (clubhouse 2) or academy (3), the stadium to level 2 but not 3, and no scouting');
-ok(/phone rings on the first day of pre-season/.test(r.market[0]) && r.market[1] === 0 && /needs clubhouse 2/.test(r.physio[0]) && r.physio[1] === 0,
+ok(/phone rings on the first day of pre-season/.test(r.market[0]) && r.market[1] === 0 && /Requires Clubhouse level 2/.test(r.physio[0]) && r.physio[1] === 0,
   'in the shed the transfer market isn\'t for sale ("' + r.market[0] + '") and the physio waits for clubhouse 2');
 ok(/budget/.test(r.club2poor) && r.club2b[0] === null && r.club2b[1] === 400000 && r.tier === 1 && r.top === 1,
   'the cabin: for the money alone, in Division 2 (never promoted) -- $400,000 (v149; it was $30,000. v108: it used to wait for Division 1)');
-ok(r.phys1[0] === null && r.phys1[1] === 75000 && r.phys2[1] === 300000 && /clubhouse 3/.test(r.phys3), 'the cabin brings the physio ($75,000) and its level 2 ($300,000); its 3rd waits for clubhouse 3');
-ok(r.scout[0] === null && r.scout[1] === 200000 && r.scouted === null && String(r.train2) === '2,2' && /clubhouse 3/.test(r.train3[0]) && r.train3[1] === 0 && r.stad3b === null && /clubhouse 3/.test(r.acad1),
+ok(r.phys1[0] === null && r.phys1[1] === 75000 && r.phys2[1] === 300000 && /Clubhouse level 3/.test(r.phys3), 'the cabin brings the physio ($75,000) and its level 2 ($300,000); its 3rd waits for clubhouse 3');
+ok(r.scout[0] === null && r.scout[1] === 200000 && r.scouted === null && String(r.train2) === '2,2' && /Clubhouse level 3/.test(r.train3[0]) && r.train3[1] === 0 && r.stad3b === null && /Clubhouse level 3/.test(r.acad1),
   'with the cabin: the scouts\' house ($200,000) and scouting, the training pitch at level 2 with it (v285: nothing to pay; v274 $150,000), the stadium to 3; not yet the academy');
-ok(r.club3[1] === 2000000 && r.acad[0] === null && r.acad[1] === 400000 && r.youth > 0 && /clubhouse 4/.test(r.acad2),
+ok(r.club3[1] === 2000000 && r.acad[0] === null && r.acad[1] === 400000 && r.youth > 0 && /Clubhouse level 4/.test(r.acad2),
   'the clubhouse ($2M): the academy ($400,000), its first ' + r.youth + ' youngsters waiting for you to pick from (v384); its next level waits for the hall');
 ok(r.club4[1] === 8000000 && /as good as it gets/.test(r.club5) && r.full === '{"club":4,"train":1,"physio":4,"market":1,"scouting":3,"academy":3} train 4 stadium 5' && r.more === 5 && r.news >= 8,
   'the hall ($8M): everything to its last level, the training pitch at 4 with it (v285: never bought, its own level left at 1), the stadium to 5, and no further; the news says so as it goes');
@@ -496,12 +497,12 @@ ok(tac.pitch === 9 && tac.match === 14, 'the team sheet\'s pitch shows the nine;
 // game too -------------------------------------------------------------------------------------------------------------
 r = await page.evaluate(() => { const M = __MG, d = M.d, me = { team: 'G' }, them = { team: 'R' }, out = {};
   M.fix = null; out.none = [M.physioBack(me), M.physioWear(me)];
-  M.fix = { physio: 1 }; out.l1 = [M.physioBack(me), M.physioWear(me), M.physioBack(them), M.physioWear(them)];
-  M.fix = { physio: 4 }; out.l4 = [M.physioBack(me), +M.physioWear(me).toFixed(2)]; M.fix = null;
+  M.fix = { sci: 1, mas: 1 }; out.l1 = [M.physioBack(me), M.physioWear(me), M.physioBack(them), M.physioWear(them)];
+  M.fix = { sci: 4, mas: 4 }; out.l4 = [M.physioBack(me), +M.physioWear(me).toFixed(2)]; M.fix = null;
   const L = d.lv.physio; d.lv.physio = 0; const s0 = M.mgSimStr(d, d.clubId) - M.mgStrength(d, d.clubId); d.lv.physio = 4; out.sim = [s0, +(M.mgSimStr(d, d.clubId) - M.mgStrength(d, d.clubId)).toFixed(2)]; d.lv.physio = L;
   return out; });
 ok(String(r.none) === '0.5,1' && String(r.l1) === '0.6,0.92,0.5,1' && String(r.l4) === '0.85,0.68' && String(r.sim) === '0,0',
-  'the physio: half the legs back at half-time without one (v121; a quarter before), 60% at level 1 up to 85% at 4; tiring 8% slower a level (yours, not theirs); nothing hidden in a simulated game (v155: it was +1.6 at level 4, yours alone)');
+  'the physio\'s staff (v399; the building\'s own level before): half the legs back at half-time without a masseur (v121; a quarter before), 60% with a poor one up to 85% with the best; the fitness scientist slows their tiring by 8% to 32% (yours, not theirs); nothing hidden in a simulated game (v155: it was +1.6 at level 4, yours alone)');
 
 // --- NO DECORATIONS (v376: they went with the campus's picture): a save that had some gets back what they cost, once, whether
 // they were put down or in store, by the pixel or on v347-v350's town grid; and nothing of the shop is left --------------
@@ -521,7 +522,7 @@ await page.evaluate(() => __MG.renderHub()); await page.waitForTimeout(100);
 { await page.click('#chCampus [data-bldg="stadium"]'); await page.waitForTimeout(60);
   const o = { open: await page.isVisible('#bldgPanel.show'), title: await page.textContent('#bpTitle'), back: (await page.textContent('#bldgPanel .bpTopBack')).replace(/[^A-Z ]/g, '').trim(), name: await page.evaluate(() => __MG.groundOfYours(__MG.d).name.toUpperCase()) };
   await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(100); await page.click('#chNextB'); await page.waitForTimeout(500);
-  const t = await page.evaluate(() => { const p = document.getElementById('brPane'), r = p.getBoundingClientRect(), b = document.querySelector('#careerHub .chTop').getBoundingClientRect(); return { on: p.classList.contains('on'), under: r.top >= b.bottom, rows: p.querySelectorAll('.rw').length, tabs: [...p.querySelectorAll('.brHead button')].map(e => e.textContent.trim()).filter(Boolean).join() }; });
+  const t = await page.evaluate(() => { const p = document.getElementById('brPane'), r = p.getBoundingClientRect(), b = document.querySelector('#careerHub .chTop').getBoundingClientRect(); return { on: p.classList.contains('on'), under: r.top >= b.bottom, rows: p.querySelectorAll('.lgR:not(.hd)').length, tabs: [...p.querySelectorAll('.brHead button')].map(e => e.textContent.trim()).filter(Boolean).join() }; });
   await page.keyboard.press('Escape'); await page.waitForTimeout(150); const shut = await page.evaluate(() => !document.getElementById('brPane').classList.contains('on') && document.getElementById('careerHub').classList.contains('show'));
   info('the hub: ' + JSON.stringify({ o, t, shut }));
   ok(o.open && o.title === o.name && o.back === 'HUB', 'the STADIUM\'s card: ' + o.title + ', open at once, back to the ' + o.back);
@@ -685,7 +686,7 @@ const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], ki
   while(d.phase !== 'review' && n++ < 500){ if(d.wday === 'mon'){ M.mgForward(d); continue; } const g = M.mgNextGame(d); if(!g){ M.mgPlayoffsOut(d); continue; }
     const xi = M.mgStarters(d).filter(p => !p.inj && !(p.injB > 0)), kp = xi.find(p => p.role === 'GK'); if(kp) gk.push([M.condOf(kp), g.kind]);   // (v313: the keeper on his own: he tires less)
     kick.push(xi.filter(p => p.role !== 'GK').map(p => [M.condOf(p), M.condCost(p)])); seq.push(g.kind === 'cup' ? g.key + g.r + '@' + (d.md - 1) : g.kind[0] + d.md);
-    if(g.kind === 'cup' && !hub){ M.mgSave(d); M.renderHub(); hub = document.querySelector('#chNextB .ngTop').innerText + '/' + document.getElementById('chNextB').dataset.k; }   // (v376: the hub's next game; v244 its NEXT GAME box)
+    if(g.kind === 'cup' && !hub){ M.mgSave(d); M.renderHub(); hub = document.querySelector('#chNextB .ngTop').innerText; }   // (v376: the hub's next game; v244 its NEXT GAME box)
     M.mgPlayGame(d, null, null); if(g.kind === 'cup' && d.ledger[0] && d.ledger[0].cup) ledgerCup = true; }   // (the books keep the last twelve: looked at as it's played)
   M.mgSave(d); M.renderHub(); const all = kick.flat().map(e => e[0]), mean = a => a.reduce((t, b) => t + b, 0) / a.length;
   return { seq, hub, avg: mean(all), low: Math.min(...all), early: mean(kick.slice(1, 6).flat().map(e => e[0])), late: mean(kick.slice(-6).flat().map(e => e[0])), wins: ['coco', 'fashion', 'cl'].map(k => d.cup[k].win ? 1 : 0).join(''),
@@ -693,8 +694,8 @@ const season = () => page.evaluate(() => { const M = __MG, d = M.d, seq = [], ki
 r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { vet: 2, kid: 2, phone: 2 };
   const p = d.roster[d.lineup.atk[0]]; M.careerPerks(p); p.pk = []; delete p.wear; M.condTire(p, 1); out.after = +M.condOf(p).toFixed(3);   // (v234: without his perks -- Reliable would get his legs back quicker: see classic-perks; v359: rolled first, or a man whose stats moved rolls them again)
   out.wear = +(M.wearOf(p) / M.condCost(p)).toFixed(3);   // (v305: a game's wear, as a share of what it cost him)
-  delete p.wear; d.lv.physio = 0; M.mgRest(d, 1); out.day0 = +(M.condOf(p) - out.after).toFixed(3);
-  d.lv.physio = 4; M.mgRest(d, 1); out.day4 = +(M.condOf(p) - out.after - out.day0).toFixed(3); d.lv.physio = 0;
+  delete p.wear; d.med = []; M.mgRest(d, 1); out.day0 = +(M.condOf(p) - out.after).toFixed(3);
+  d.med = [{ id: 91, name: 'A', k: 'mas', r: 10, gw: [3, 3, 3, 3], ty: 'care', wage: 1 }]; M.mgRest(d, 1); out.day4 = +(M.condOf(p) - out.after - out.day0).toFixed(3); d.med = [];
   p.cond = 0.6; out.entry = M.careerLineupYours(d).squad.find(e => e.lookKey === p.id).cond;
   p.wear = 1; M.mgRest(d, 1); out.worn = +(M.condOf(p) - 0.6).toFixed(4);   // (v305: fully worn, a day gives back 60% less; v320: never under 3 points)
   p.cond = 0.9; M.mgRest(d, 1); out.wornNear = +(M.condOf(p) - 0.9).toFixed(4);   // (v320: the floor -- 0.4% of the 10% he's short would be 0.4 points)
@@ -711,7 +712,7 @@ let sn = await season();
 info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late, gk: [sn.gkAvg, sn.gkLow] }));
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
 ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4, w4 * 0.2625) && r.entry === 0.6,   // (v319: 5% faster than v291's 16% and 25%; v230-v290: a set 4.5% and 7.5% a day)
-  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no physio (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
+  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no masseur (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v399: the masseur\'s doing, not the building\'s; v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
 ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.01 && sn.late <= 0.93 && sn.low >= 0.5 && sn.wins === '111',   // (v377: three more weeks off, 86% on average in the last six, 79% before: one season strays 5 points either way, so manager-year has the average of eight; v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
 ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.03 && r.wornNear === 0.03 && r.fortnight === 1 && r.off === 0.5 && r.sat === 0.25 && r.played,
@@ -732,19 +733,19 @@ r = await page.evaluate(() => { const M = __MG, d = M.d; d.story = { vet: 2, kid
 const cal = r.cal; sn = await season();
 const cupAt = sn.seq.map((x, i) => [x, i]).filter(([x]) => /@/.test(x));
 const onCal = cupAt.every(([x, i]) => { const m = x.match(/^(\w+?)(\d+)@(\d+)$/), c = cal[m[3]]; return c && c[0] === m[1] && String(c[1]) === m[2] && sn.seq[i - 1] === 'l' + m[3]; });
-await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(80); await page.click('#hubMenu [data-hm="fixtures"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(80);   // (v376: FIXTURES from the MENU; v352 the next game's strip, v263 the hub's box)
-const fxCup = await page.$$eval('#bpBody .mgFx.cup', ns => ns.map(n => n.querySelector('.md').textContent)); await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(80);
+await page.click('#careerHub [data-hub="menu"]'); await page.waitForTimeout(80); await page.click('#hubMenu [data-hm="fixtures"]'); await page.waitForTimeout(200);   // (v376: FIXTURES from the MENU; v352 the next game's strip, v263 the hub's box)
+const fxCup = await page.$$eval('#brPane .lgF.cup', ns => ns.map(n => n.querySelector('.nm em').textContent)); await page.click('#brPane [data-br="x"]'); await page.waitForTimeout(80);
 info('National Division: ' + JSON.stringify({ r: { coco: r.coco, fashion: r.fashion, cl: r.cl, in: r.in }, cups: cupAt.map(x => x[0]), hub: sn.hub, runs: sn.runs, fxCup }));
 ok(r.coco === '42,10,22' && r.fashion === '28,12,4' && r.cl === '16,4+4+4+4,12,4' && !r.l2 && r.abroad,
   'the cups: the Coco Cup Division 1 and up (42: ten first-round ties, 22 byes), the Fashion Cup the National Division and up (28: twelve ties, four byes), the Continental Champions Cup four from the Premier Division (in a first season its four strongest) and twelve from abroad (v197) in four groups of four; none for Division 2, and the clubs from abroad in no league');
-ok(r.in === '110' && cupAt.length >= 1 && onCal && /Cup .*\/(coco|fashion)$/i.test(sn.hub) && sn.wins === '111' && /coco/.test(sn.runs) && /fashion/.test(sn.runs) && sn.ledgerCup && fxCup.length >= 1,
-  'in the National Division, the Coco and Fashion Cups (no Continental Champions Cup): ' + cupAt.length + ' cup games, each the midweek after the league matchday its calendar says ("' + sn.hub + '" over the hub\'s next game, and the bracket a tap opens), in the fixtures and the books; the review says how far ('
+ok(r.in === '110' && cupAt.length >= 1 && onCal && /Cup/i.test(sn.hub) && sn.wins === '111' && /coco/.test(sn.runs) && /fashion/.test(sn.runs) && sn.ledgerCup && fxCup.length >= 1,
+  'in the National Division, the Coco and Fashion Cups (no Continental Champions Cup): ' + cupAt.length + ' cup games, each the midweek after the league matchday its calendar says ("' + sn.hub + '" over the hub\'s next game), in the fixtures and the books; the review says how far ('
   + sn.runs + '); every cup won by someone');
 
 const busy = phys => page.evaluate(phys => { const M = __MG, d = M.d; d.story = { vet: 2, kid: 2, phone: 2 };
   const other = d.div[4][0]; d.div[4][0] = d.clubId; d.div[1][d.div[1].indexOf(d.clubId)] = other; d.world.clubs[other].tier = 1; d.world.clubs[d.clubId].tier = 4; d.tier = 4;
   for(const p of d.roster) M.mgSetOvr(p, Math.round(M.MG_LEVEL[4] + (p.ovr - 50) * 0.5));
-  d.lv.physio = phys; M.mgAutoLineup(d); M.mgNewFixtures(d); d.clQual = [d.clubId, ...d.div[4].filter(x => x !== d.clubId).slice(0, 5)]; M.mgCupsStart(d);
+  d.lv.physio = phys; d.med = phys ? ['phy', 'mas', 'sci', 'doc'].map((k, i) => ({ id: 91 + i, name: 'A' + i, k, r: 10, yt: 'father', wage: 1 })) : []; M.mgAutoLineup(d); M.mgNewFixtures(d); d.clQual = [d.clubId, ...d.div[4].filter(x => x !== d.clubId).slice(0, 5)]; M.mgCupsStart(d);
   return d.cup.cl.in.includes(d.clubId); }, phys);
 // (v359: two seasons each, averaged -- how far a side goes in the cups swings one season's numbers by several points)
 const busy2 = async phys => { const S = [], I = [];
@@ -754,8 +755,8 @@ const busy2 = async phys => { const S = [], I = [];
 const [in0, b0] = await busy2(0), [in4, b4] = await busy2(4);
 info('a busy season: ' + JSON.stringify({ none: [b0.seq.length, b0.avg, b0.low, b0.early, b0.late, b0.gkAvg, b0.gkLow], best: [b4.seq.length, b4.avg, b4.low, b4.early, b4.late, b4.gkAvg, b4.gkLow] }));
 ok(in0 && in4 && b0.seq.filter(x => /^cl/.test(x)).length >= 6 && b0.avg < 0.84 && b0.low < 0.6 && b4.avg > 0.74 && b4.avg > b0.avg + 0.015 && b4.low > b0.low,   // (v305: wear, never rested -- 71% and 78%; v291: 0.88 -- the last of it comes slowly; v229: 0.93; 0.95 before)
-  'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with no physio your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
-  + Math.round(b0.low * 100) + '%; with the best physio ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
+  'the Premier Division\'s top four in the Continental Champions Cup (six group games and more, midweek): with nobody in the physio\'s room your eight start a game ' + Math.round(b0.avg * 100) + '% fit on average, down to '
+  + Math.round(b0.low * 100) + '%; with the best four there (v399: the men, not the building) ' + Math.round(b4.avg * 100) + '% (the most tired ' + Math.round(b4.low * 100) + '%: a man with poor Stamina, or past 30, still runs down)');
 ok(b0.gkLow < 0.85 && b4.gkLow < 0.9 && b0.gkAvg < 0.95 && b0.gkAvg > b0.avg + 0.1,
   'v313: a keeper with two games a week (a Wednesday after a Saturday, a Saturday after a Wednesday) tires: down to ' + Math.round(b0.gkLow * 100) + '% with no physio, ' + Math.round(b4.gkLow * 100) + '% with the best ('
   + Math.round(b0.gkAvg * 100) + '% on average, the eight ' + Math.round(b0.avg * 100) + '%)');

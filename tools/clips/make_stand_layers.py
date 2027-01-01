@@ -186,24 +186,24 @@ class Stand:
         self.ids[ys[k], xs[k]] = n                       # (a fan in front over the one behind)
         t = tone[a][k]; self.shirt[ys[k], xs[k]] = np.where(t > 0, t * 32 + round((dim - 0.8) * 100), 0)
 
-def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0):
-    """n rows of steps between x0 and x1, the back row's top at y0, a supporter in every seat (the back rows first, so the
+def rows_into(st, R, x0, x1, y0, n, pitch, kind, wall=None, ext=0, tier=1, dims=(.86, 1.0), R2=None):
+    """n rows of steps between x0 and x1 (tier: how big its supporters are, and dims how dim its back row and its front one: v399), the back row's top at y0, a supporter in every seat (the back rows first, so the
     rows in front sit over them), each seen head and shoulders; then a wall along the front, if there is one. ext: how much
     further it runs either side (1x, 4c): the middle's supporters are the same ones, in the same seats, as without it"""
-    pal = STEPS[kind]; R2 = random.Random(99); m0, m1 = x0, x1; x0 -= ext; x1 += ext
+    pal = STEPS[kind]; R2 = R2 or random.Random(99); m0, m1 = x0, x1; x0 -= ext; x1 += ext; g, h, fw = (14, FAN_H, FAN_W) if tier < 2 else (12, 11, 10)
     for k in range(n):
         top = y0 + k * pitch
         st.rect([x0, top, x1 - 1, top + pitch - 1], pal[1] if k % 2 else pal[0]); st.line([(x0, top), (x1 - 1, top)], pal[2])
     for k in range(n):
-        top = y0 + k * pitch; dim = 0.86 + 0.14 * (k + 1) / n
-        x = m0 + 2 + (7 if k % 2 else 0); e = x - 14
-        while x < m1 - FAN_W:
-            st.fan(R, dim, x, top + pitch - FAN_H)
-            x += 14 + R.choice([0, 0, 1])
-        while ext and x < x1 - FAN_W:
-            st.fan(R2, dim, x, top + pitch - FAN_H, True); x += 14 + R2.choice([0, 0, 1])
+        top = y0 + k * pitch; dim = dims[0] + (dims[1] - dims[0]) * (k + 1) / n
+        x = m0 + 2 + (g // 2 if k % 2 else 0); e = x - g
+        while x < m1 - fw:
+            st.fan(R, dim, x, top + pitch - h, tier=tier)
+            x += g + R.choice([0, 0, 1])
+        while ext and x < x1 - fw:
+            st.fan(R2, dim, x, top + pitch - h, True, tier); x += g + R2.choice([0, 0, 1])
         while ext and e > x0:
-            st.fan(R2, dim, e, top + pitch - FAN_H, True); e -= 14 + R2.choice([0, 0, 1])
+            st.fan(R2, dim, e, top + pitch - h, True, tier); e -= g + R2.choice([0, 0, 1])
     if wall:
         y, h, c1, c2 = wall
         st.rect([x0, y, x1 - 1, y + h - 1], c1); st.line([(x0, y), (x1 - 1, y)], c2); st.line([(x0, y + h - 1), (x1 - 1, y + h - 1)], (49, 56, 82))
@@ -238,6 +238,13 @@ def base(level):
         cv.px[x, cv.h - 1] = (0, 0, 0, 0)
     return cv.im.convert('RGBA').resize((P.SW * Z, cv.h * Z), Image.NEAREST)
 
+def two_into(st, R, a, b, lv, kind, ext=0):
+    """(v399) the two tiers of levels 3 and 4: three rows in the roof's shade, smaller for being further up, then three more under
+    the upper one's front wall"""
+    R2 = random.Random(99)
+    rows_into(st, R, a, b, P.UP2[lv] * Z, 3, 10, kind, ext=ext, tier=2, dims=(.80, .89), R2=R2)
+    rows_into(st, R, a, b, P.LOW2[lv] * Z, 3, 13, kind, ext=ext, R2=R2)
+
 def layers(level):
     """(full strip, empty strip, fan map, how many fans) for one ground, all doubled"""
     if level == '0': return base(level), None, None, 0   # (v395: only the trees)
@@ -250,12 +257,12 @@ def layers(level):
     elif level[0] == '2':
         rows_into(st, R, a, b, *((15, 5) if level == '2x' else (26, 4)), 11, 'metal', wall=white)
     elif level == '3':
-        rows_into(st, R, a, b, 28, 3, 13, 'conc')
+        two_into(st, R, a, b, '3', 'conc')
         x = float(a)                                     # the roof's posts, in front of the crowd
         while x < b:
-            st.rect([round(x), 26, round(x) + 3, 44], (120, 128, 146)); x += 12 * 25 * P.K * Z
+            st.rect([round(x), 26, round(x) + 3, P.LOW2['3'] * Z - 11], (120, 128, 146)); x += 12 * 25 * P.K * Z
     elif level[0] == '4':
-        rows_into(st, R, a, b, 30, 3, 13, 'timber', ext=sx(M + P.HALF_C) - b if level == '4c' else 0)
+        two_into(st, R, a, b, '4', 'timber', ext=sx(M + P.HALF_C) - b if level == '4c' else 0)
     else:
         tier_into(st, R, P.UPPER[0] * Z, 4, 8, 3, (.80, .84))              # (v397) the upper tier, in the roof's shade
         tier_into(st, R, P.MIDDLE[0] * Z, 3, 10, 2, (.86, .91), True)       # the middle one

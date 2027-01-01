@@ -687,6 +687,29 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **STANDS THAT MATCH (v399).** The stands behind the goals are as tall as the one along the far side: the same with one tier, and the
+  same again once a second goes on, all the way round. The grand stadium's third tier shows along the far side too.
+- **SCOUTING ON THE GAMEPLAN, NOT THEIR DRESSING ROOM (v399).** In a career you can't open the other team's tactics or team sheet any
+  more. SCOUTING, a third tab of the Gameplan before a game and during one, shows their nine where they stand. With nobody watching
+  them that's all you get; once a scout's been, how they play and each man's rating to within a few; a better scout gets nearer and
+  brings back their playstyles and skill stars; the best, every rating and their danger man. An exhibition still has both sides' tabs.
+- **THE TABLE, FIXTURES AND STATS (v399).** Press the match card on the hub and the league table opens, every division a tap away.
+  Beside it, FIXTURES: every game you have coming and every one you've played, with where each club stands in the table. And STATS: top
+  scorers, assists, clean sheets and the rest, for every division.
+- **HALF TIME TAKES A MOMENT (v399).** The whistle goes, the ball stops, HALF TIME comes up and the players walk for a few seconds
+  before the card.
+- **AFTER THE MATCH, JUST THE MATCH (v399).** No league place on it. A keeper's line is his saves, goals against, assists and passes;
+  pass percentages are gone.
+- **BUILDINGS OPEN THINGS, PEOPLE DO THEM (v399).** The Physio, Scouting, Academy and Clubhouse building pages show what each level
+  opens up, and nothing else: beds and the staff you can have, how good a scout you can hire, the rooms you can build at the Academy
+  (bought one by one). What a better Physio building used to do by itself, your staff do now. A level that needs a better clubhouse
+  says "Requires Clubhouse level 2".
+- **RUNNING OUT OF A SKILL MOVE (v399).** On the skill moves page he runs on after every move; some used to slide.
+- **BOTH RATINGS WHEN YOU MAKE A SUB (v399).** Carry a man off the bench over the pitch in a match and everyone keeps his own rating,
+  with what the sub would be worth there beside each head; hold him over one and both show together.
+- **QUICK SUBS READY TO GO (v399).** A new one is set to make itself once he's under 70% and it's past 60 minutes. The list shows the
+  two names and no more.
+- **DIVISIONS BY NAME IN TRANSFERS (v399).** The search called Division 2 "DIV 1" and so on up. It has their real names now.
 - **THE MORE LOYAL, THE MORE FLAGS (v398).** The flags in the stands go by the home fans' loyalty: none at the bottom, a few at the
   usual 35, and a stand full of them near 100, on every side of the ground, seats or a terrace. The ones that were there stay as more
   go up. Your ground has yours; another club's goes by where it stands in the table.
@@ -5569,6 +5592,23 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v399: Austin's first list: stands, scouting on the Gameplan, the league's three pages, half time, buildings.**
+  - Stands: `HIGH_AT`, `TIER2`, `ROOF2` and `TOP2` are what the ends and the far strip both go by, so a tier is the same height all
+    round; the strips from `tools/sprites/make_pitch_art.py` and `tools/clips/make_stand_layers.py` are redrawn to match.
+  - `#brPane` is the league's pane: `brTabs` gives lt (table), fx (fixtures), st (stats), then the playoffs once drawn and the cups
+    you're in. `lgPage` draws the three, `lgGames` lists your season's games, `lgStat` a division's leaders. `BRV.div` is the division
+    looked at. The hub's card opens it with brOpen('lt'); the old FIXTURES building and its tabs are gone.
+  - Their side: `oppLv(d)` is how well you know them (0 to 3, `d.sc.nx.lv`, set by the scout who went when his report's in), `oppRt` a
+    rating as rough as that, steady for a man and a game. `oppTab` is the career's tab (curTab.plan 'Scouting'), `oppMatch` the
+    match's (MT.view 'them'); `oppHtml` draws both. renderMatchTac leaves `#mtTeams` empty in a career's match.
+  - Half time: `ftStart(true)` holds the match for `HT_HOLD` seconds (halfBreak opens the card).
+  - Buildings: `medLv(d, k)` is how good the man in a post is, as levels; what MED gave for the building's level goes by it. `FAC` has
+    the Academy's rooms, each bought (facHas, facBuild); `m399` in mgMigrate gives an old save the ones its level had. `LV_OPEN` has
+    the lines each level's page shows.
+  - The match's drag: `shCmpHtml` and `shCmpAt` are the box with both ratings, the career's and the match's. `QP_NEW` is what a new
+    quick sub starts with. mgSelectTab, the Selection tab of v158 to v310, is gone.
+  - Tests: manager-league and manager-them (new); classic-moves, -fulltime, -qsubs and -ui, and manager-academy, -care, -career, -cups,
+    -economy, -ends, -explain, -firstweek, -fulltime, -locked, -match, -menu, -pages, -stats, -story and -year go by it.
 - **v398: five heads, flags by loyalty, whole boards by the corners.** Only how things look has changed.
   - Heads: `assets/sprites/artist/` has head4_ and head5_ (walk and run sheets). `HEADS` in add_artist_moves.py has all five;
     `NEAR_BLACK` takes head five's few dots a shade off black as the outline they're part of. make_keeper_moves.py draws them on the

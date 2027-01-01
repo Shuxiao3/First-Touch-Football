@@ -75,7 +75,8 @@ fs.writeFileSync(tmp, rec);
       b.ownedBy = p; b.x = p.x + atk * 14; b.y = p.y; b.z = 0; b.vx = p.vx; b.vy = 0; b.vz = 0; b.lob = null; b.thru = null; b.dribbler = null; b.dribbleGrace = 0; b.intendedRcv = null; b.curveSpinT = 0;
       window.__stick = still ? null : { x: atk, y: 0 };
       const R = Math.round, rel = (x, y) => [R((x - X0) * atk), R((y - Y0) * atk)], A = ['idle', 'run', 'shoot', 'pass', 'slide'];
-      const spr = q => { const k = window.SPRITE.pick(q), dx = k[2] * atk, dy = k[3] * atk;   // (his way turned round as the pitch is, for a man running right)
+      const spr = q => { const k = window.SPRITE.pick(q); if(k[0] === 'walk'){ k[0] = 'run'; k[1] = Math.floor((q.animPhase || 0) / 14) % 4; }   // (v399: on the page he runs, up to the move and away from it; the match's walk isn't one of the page's, and he'd slid)
+        const dx = k[2] * atk, dy = k[3] * atk;   // (his way turned round as the pitch is, for a man running right)
         return [Math.max(0, A.indexOf(k[0])), k[1], ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8]; };
       const f = [], t0 = T.simNow(); let tick = 0, started = null, back = null;
       (function step(){ const t = T.simNow() - t0; pin(t);

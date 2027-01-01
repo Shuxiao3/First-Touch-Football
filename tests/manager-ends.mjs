@@ -60,11 +60,11 @@ await page.click('#smItems [data-act="exhibition"]', { timeout: 5000 }); await p
 await K(`(()=>{ paused=true; window.__pix=(cam,x0,y0,x1,y1)=>{ camX=cam; PITCH.cfg.now=1000; PITCH.draw(); const k=PXK; return cv.getContext('2d').getImageData(Math.round(x0*k),Math.round(y0*k),Math.round((x1-x0)*k),Math.round((y1-y0)*k)).data; }; window.__diff=(a,b)=>{ let n=0; for(let i=0;i<a.length;i+=4) if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]) n++; return n/(a.length/4); }; return 1; })()`);
 const EXH = await page.evaluate(() => ({ ends: Object.values(PITCH.cfg.ends).map(e => [e.lv, e.cor, e.on.length, e.boards.length]) }));
 ok(EXH.ends.length === 2 && EXH.ends.every(e => e[0] === 4 && e[1] && e[2] > 100 && e[3] === 4), 'away from a career: stands all the way round too, ' + EXH.ends.map(e => e[2]).join(' and ') + ' supporters behind the goals');
-r = await K(`(()=>{ const out={}, E=(lv,o)=>Object.assign({lv,fill:1,boards:[],boards2:[]},o), at=(x,y,z,cam)=>[W/2+(x-cam)*(.55+.5*y/1700), 100+412*y/1700-z*upAt(y)];
+r = await K(`(()=>{ const out={}, E=(lv,o)=>Object.assign({lv,fill:1,boards:[],boards2:[]},o), at=(x,y,z,cam)=>[W/2+(x-cam)*(.55+.5*y/1700), HORIZON+(NEAR_Y-HORIZON)*y/1700-z*upAt(y)];
   const none={lvl:4,cor:{},ends:{},boards:[]}, both={lvl:4,cor:{NW:1,NE:1},ends:{W:E(4),E:E(4)},boards:[]}, empty={lvl:4,cor:{NW:1,NE:1},ends:{W:E(4,{fill:0}),E:E(4,{fill:0})},boards:[]};
   const pic=(g,cam)=>{ PITCH.setGround(g); return __pix(cam,0,0,W,HH0); }; const HH0=H;
   // the pitch between the lines and the far side's middle: the same with or without them
-  const mid=g=>{ PITCH.setGround(g); return __pix(camMin,W*.45,112,W,H); }; out.pitch=__diff(mid(none),mid(both));
+  const mid=g=>{ PITCH.setGround(g); return __pix(camMin,W*.45,142,W,H); }; out.pitch=__diff(mid(none),mid(both));
   const half=g=>{ PITCH.setGround(Object.assign({},g,{fill:1})); return __pix(FW/2,W*.15,0,W*.85,H); };   // (v395: from halfway, a corner's bend is just in at each edge; and full, as the same share of a longer stand seats a few others)
   out.left=__diff(pic(none,camMin),pic(both,camMin)); out.right=__diff(pic(none,camMax),pic(both,camMax)); out.middle=__diff(half(none),half(both));
   out.crowd=__diff(pic(empty,camMin),pic(both,camMin));
@@ -175,16 +175,19 @@ ok(r.wide <= 13 && r.tall <= 16, 'they stand with their arms down: none wider th
 // --- THE GRAND STADIUM IS TALL (v397) ---------------------------------------------------------------------------------------------------
 // three tiers on the far side, the pitch started lower to make room for them; the ends go up as far and off the top; every other ground as it was
 r = await K(`(()=>{ const out={}, B=n=>Array.from({length:n},(_,i)=>({name:'Board '+i,short:'B'+i,col:['#111111','#f0f0f0']})), E=lv=>({lv,fill:1,boards:B(3),boards2:[]}), G=lv=>({lvl:lv,name:'x',fill:1,look:{main:'#7a1eb4',trim:'#f4d23c',name:'Granby',back:'hills',mow:'stripes',roof:'#3a3d49'},cor:{NW:1,NE:1},far:B(4),far2:[],boards:B(4),ends:{W:E(lv),E:E(lv)}}), fit=fitStage; fitStage=()=>{}; setView(2556,1179); PITCH.resize&&PITCH.resize();
-  for(const lv of [4,5,3,5]){ PITCH.setGround(G(lv)); const o=out[lv]={}, C=PITCH.cfg, e=C.ends.W; camX=FW/2; o.far=proj(FW/2,0,0).y; o.near=proj(FW/2,FH,0).y; o.men=[proj(FW/2,0,0).scale,proj(FW/2,FH,0).scale].map(v=>+v.toFixed(3)).join(); o.tall=C.strip.height; o.fans=C.crowd.here; o.top=Math.max(...e.on.map(q=>q.z)); o.tiers=new Set(e.on.map(q=>q.t)).size; o.end=e.on.length;
+  for(const lv of [4,5,3,2,5]){ PITCH.setGround(lv===2?Object.assign(G(2),{cor:{}}):G(lv)); const o=out[lv]={}, C=PITCH.cfg, e=C.ends.W; camX=FW/2; o.far=proj(FW/2,0,0).y; o.near=proj(FW/2,FH,0).y; o.men=[proj(FW/2,0,0).scale,proj(FW/2,FH,0).scale].map(v=>+v.toFixed(3)).join(); o.tall=C.strip.height; o.fans=C.crowd.here; o.top=Math.max(...e.on.map(q=>q.z)); o.tiers=new Set(e.on.map(q=>q.t)).size; o.end=e.on.length; o.rows=new Set(e.on.map(q=>q.t+'|'+q.k)).size;
+    { const X=e.on.filter(q=>q.y>108&&q.y<508), zs=X.map(q=>q.z), f=C.strip.getContext('2d').getImageData(C.strip.width>>1,0,1,C.strip.height).data; o.hi=Math.max(...zs); let t=0; while(f[t*4+3]===0||(f[t*4]===168&&f[t*4+1]===216&&f[t*4+2]===240)) t++; o.farUp=Math.round(C.strip.height/2-t/2); }   // (v399: how tall the far stand is, in its own dots)
     // how much of the far side is over the screen's top edge, and how far up the stand goes: its foot to its roof, or the screen's top
     PITCH.cfg.now=1000; PITCH.draw(); const c=cv.getContext('2d'), sky=d=>d[0]===168&&d[1]===216&&d[2]===240; let y=0; while(y<200&&sky(c.getImageData(cv.width>>1,y,1,1).data)) y++; o.roof=y;
     // a swipe on the glass is the same line on the grass: there and back
     let m=0; for(const [x0,y0,dx,dy] of [[0,200,30,0],[0,200,0,30],[300,900,25,-25],[-300,1500,-20,30]]){ const a=proj(FW/2+x0,y0,0), b=proj(FW/2+x0+dx,y0+dy,0), d=screenDirToPitch(b.x-a.x,b.y-a.y,y0,FW/2+x0), L=Math.hypot(d.x,d.y)||1, M=Math.hypot(dx,dy); m=Math.max(m,Math.abs(d.x/L*dy/M-d.y/L*dx/M)); } o.aim=m; }
   PITCH.setGround(null); out.none=proj(FW/2,0,0).y; out.pic=PITCH.picture(G(5),190).length; out.still=proj(FW/2,0,0).y; fitStage=fit; fit(); return out; })()`);
 info(JSON.stringify(r));
-ok(r[5].tall > r[4].tall * 1.6 && r[5].fans > r[4].fans * 3 && r[5].roof < 20, 'the grand stadium\'s far side is ' + (r[5].tall / r[4].tall).toFixed(2) + ' times as tall as the covered ground\'s, with ' + r[5].fans + ' people on it (' + r[4].fans + '), up to the top of the screen');
+ok(r[5].tall > r[4].tall * 1.1 && r[5].fans > r[4].fans * 2 && r[5].roof < 20, 'the grand stadium\'s far side is ' + (r[5].tall / r[4].tall).toFixed(2) + ' times as tall as the covered ground\'s, with ' + r[5].fans + ' people on it (' + r[4].fans + '), up to the top of the screen');
+// (v399) every side of a ground is as tall: one tier of four rows at level 2, two tiers of three at 3 and 4, three at 5, the far side's the same
+ok(r[2].tiers === 1 && r[2].rows === 4 && [3, 4].every(l => r[l].tiers === 2 && r[l].rows === 6 && r[l].tall - r[2].tall === 40 && r[l].fans > r[2].fans * 1.4) && r[3].hi === r[4].hi && r[3].hi > r[2].hi * 1.8, 'two tiers on every side from level 3, the far stand ' + (r[3].tall / r[2].tall).toFixed(2) + ' times as tall as one tier\'s and the ends ' + (r[3].hi / r[2].hi).toFixed(1));
 ok(r[5].tiers === 3 && r[5].top > r[4].top * 1.8 && r[5].end > r[4].end * 1.5, 'its ends too: three tiers, ' + Math.round(r[5].top / r[4].top * 10) / 10 + ' times as high');
-ok(r[5].far === 144 && r[4].far === 100 && r[3].far === 100 && r.none === 100 && r.still === 100 && [3, 4, 5].every(l => Math.abs(r[l].near - r[4].near) < 3 && r[l].men === r[4].men), 'the pitch starts lower there (144, not 100) and nowhere else, its near side where it was and the men as big');
+ok(r[5].far === 144 && r[4].far === 130 && r[3].far === 130 && r[2].far === 100 && r.none === 130 && r.still === 130 && [2, 3, 4, 5].every(l => Math.abs(r[l].near - r[4].near) < 3 && r[l].men === r[4].men), 'the pitch starts lower there (144) than under two tiers (130) or one (100), its near side where it was and the men as big');
 ok([3, 4, 5].every(l => r[l].aim < 0.06), 'a swipe goes the way it\'s drawn there too');
 
 rep.finish() && process.exitCode === undefined && (process.exitCode = 1);

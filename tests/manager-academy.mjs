@@ -58,12 +58,16 @@ r = await K(`(()=>{ const o={}; o.n=[1,2,3].map(l=>{ const d=FRESH(); d.lv.acade
   o.back=[absDay(d)-t0,W.length,W[0]&&W[0].p.id===b,acSee(d,W[0]),see0]; break; }
   // too many kept; and nobody to decide: the coach does
   d=FRESH(); acIntake(d); for(const x of acWait(d)) x.v='keep'; o.over=[acWait(d).length,acLeft(d),acDone(d)]; d=FRESH(); acIntake(d); acSettle(d); o.settle=[acWait(d).length,d.youth.length,acMax(d)];
-  const q=(l,k)=>{ let s=0; for(let i=0;i<150;i++){ const d=FRESH(); d.lv.academy=l; if(k) d.ast=[{id:1,name:'A',k:'spt',r:8,yt:'father',wage:1}]; s+=acLad(d).ovr; } return +(s/150).toFixed(1); }; o.q=[q(1),q(3),q(3,1)]; return o; })()`);
+  const q=(l,k)=>{ let s=0; for(let i=0;i<150;i++){ const d=FRESH(); d.lv.academy=l; if(k) d.ast=[{id:1,name:'A',k:'spt',r:8,yt:'father',wage:1}]; s+=acLad(d).ovr; } return +(s/150).toFixed(1); }; o.q=[q(1),q(3),q(3,1)];
+  // (v399) the rooms: bought, once the building's up to them; a dorm is a place and a lad, the common room their moods, the pitch and the gym how quick
+  { const d=FRESH(); d.lv.academy=1; d.fac={}; d.budget=3e6; const m=[acMax(d),youthBase(d)]; o.no=facBuild(d,'academy','dorm2'); o.b0=[facBuild(d,'academy','room'),facBuild(d,'academy','room'),d.budget,facN(d,'mood')]; d.lv.academy=3; for(const k of ['dorm2','pitch','dorm3','gym']) facBuild(d,'academy',k); o.fac=[m[0],acMax(d),+(youthBase(d)-m[1]).toFixed(2),d.budget]; acIntake(d); o.fac.push(acWait(d).length); d.budget=10; d.fac={}; o.poor=facBuild(d,'academy','gym'); } return o; })()`);
 info('intake day: ' + JSON.stringify(r));
-ok(r.n.join() === '4,5,6' && r.max.join() === '6,7,8' && r.left === 4 && !r.err && r.after.join() === 'true,false,true,false,1',
-  'four, five or six lads by the building (six, seven or eight places): one stays, one gets four weeks, one goes home');
-ok(r.back[0] >= 26 && r.back[0] <= 32 && r.back[1] === 1 && r.back[2] && r.back[3][0] < r.back[4][0] && r.back[3][1] <= r.back[4][1] && !!r.over[2] && r.over[0] > r.over[1] && r.settle[0] === 0 && r.settle[1] === r.settle[2] && r.q[1] > r.q[0] + 3 && r.q[2] > r.q[1],
-  'after ' + r.back[0] + ' days he’s back for you to decide, and you know him better; no more than there are places; if you never look the coach fills them; better lads from a better building and a talent spotter (' + r.q.join(', ') + ')');
+ok(r.n.join() === '4,4,4' && r.max.join() === '6,6,6' && r.left === 3 && !r.err && r.after.join() === 'true,false,true,false,1',
+  'four lads and six places, whatever the building (v399: the dorms are bought): one stays, one gets four weeks, one goes home');
+ok(!!r.no && !r.b0[0] && !!r.b0[1] && r.b0[2] === 2950000 && r.b0[3] === 1 && r.fac.join() === '6,8,0.2,' + (2950000 - 80000 - 120000 - 400000 - 1100000) + ',6' && !!r.poor,
+  'the rooms (v399): bought once the building’s up to them and the money’s there; two dorms are two places and two lads more, the pitch and the gym bring them on quicker (' + JSON.stringify([r.no, r.b0, r.fac, r.poor]) + ')');
+ok(r.back[0] >= 26 && r.back[0] <= 32 && r.back[1] === 1 && r.back[2] && r.back[3][0] < r.back[4][0] && r.back[3][1] <= r.back[4][1] && !!r.over[2] && r.over[0] > r.over[1] && r.settle[0] === 0 && r.settle[1] === r.settle[2] && Math.abs(r.q[1] - r.q[0]) < 2.5 && r.q[2] > r.q[1] + 3,
+  'after ' + r.back[0] + ' days he’s back for you to decide, and you know him better; no more than there are places; if you never look the coach fills them; better lads from a better talent spotter, not from the building (v399) (' + r.q.join(', ') + ')');
 
 // --- their games -------------------------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const o={}; let d=FRESH(); const G=acLeague(d); o.lg=[G.T.length,G.T.some(x=>x.id===d.clubId),!!acNext(d)]; let g=0, n=0; while(!['playoffs','review'].includes(d.phase)&&n++<700) STEP(d); o.end=[G.r,G.T.every(x=>x.pts>=0),G.T.reduce((a,x)=>a+x.gf-x.ga,0),acTable(G).length,acNext(d)===null,d.md]; o.played=d.youth.filter(p=>p.y0).every(p=>p.lm!=null);
@@ -110,7 +114,7 @@ for(const [w, h] of [[844, 390], [740, 360], [667, 375]]){
   await tab('Graduates'); await look('graduates'); P.gr = await text('#bpBody'); await tap('g'); P.gfull = /PERSONALITY/.test(await text('#bpBody')); await tab('Building'); P.lv = /Level 3/.test(await text('#bpBody'));
   info(w + ': ' + JSON.stringify({ ...P, left: P.left.slice(-40), games: P.games.slice(0, 60), lock: P.lock.slice(0, 50), gr: P.gr.slice(0, 80) }));
   ok(P.rows === 3 && P.fo === 'def' && P.ment && P.wk === 'first' && P.loan && P.ask && P.home && P.full && P.sure && P.gone && P.sign, w + ': tapped: a lad’s work, his mentor and his week; out on loan and back on the second tap; one let go on the second tap, one signed');
-  ok(P.on === 5 && /GO HOME\?/.test(P.left) && P.int === 'true,0,1,Lads', w + ': intake day: one stays, one for four weeks, one home, and the other two after it has asked');
+  ok(P.on === 4 && /GO HOME\?/.test(P.left) && P.int === 'true,0,1,Lads', w + ': intake day: one stays, one for four weeks, one home, and the last after it has asked');
   ok(P.aim === 'win' && P.dn && P.c === 3 && P.spt && P.out && /LEVEL 3/.test(P.lock) && /Homegrown/.test(P.gr) && P.gfull && P.lv, w + ': the coach told, a man sent down, a spotter hired and let go, a graduate’s card opened');
 }
 // --- the decision it brings ---------------------------------------------------------------------------------------------------------------
