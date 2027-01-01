@@ -711,8 +711,8 @@ r = await page.evaluate(() => { const M = __MG, d = M.d, out = {}; d.story = { v
 let sn = await season();
 info('fitness: ' + JSON.stringify(r) + '; Division 2: ' + JSON.stringify({ games: sn.seq.length, avg: sn.avg, low: sn.low, early: sn.early, late: sn.late, gk: [sn.gkAvg, sn.gkLow] }));
 const nearC = (a, b) => Math.abs(a - b) <= 0.002, w0 = 1 - r.after, w4 = w0 - r.day0;
-ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4, w4 * 0.2625) && r.entry === 0.6,   // (v319: 5% faster than v291's 16% and 25%; v230-v290: a set 4.5% and 7.5% a day)
-  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no masseur (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 26.25% with the best (v399: the masseur\'s doing, not the building\'s; v319: 25%; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
+ok(r.after >= 0.6 && r.after <= 0.8 && nearC(r.day0, w0 * 0.168) && nearC(r.day4, w4 * 0.3375) && r.entry === 0.6,   // (v319: 5% faster than v291's 16% and 25%; v230-v290: a set 4.5% and 7.5% a day)
+  'a game costs a man ' + Math.round(w0 * 100) + '% of his fitness; a day\'s rest gives back 16.8% of what he\'s short with no masseur (v319: it was 16%; ' + Math.round(r.day0 * 1000) / 10 + '%), 33.75% with the best masseur, whatever the building (v399; v319: 26.25% for the best building, and he was on top; ' + Math.round(r.day4 * 1000) / 10 + '% of the ' + Math.round(w4 * 100) + '% left); a live match takes his fitness with him (his legs\' ceiling)');
 ok(r.in === '000' && !sn.seq.some(x => /@/.test(x)) && sn.early >= 0.83 && sn.early - sn.late >= 0.01 && sn.late <= 0.93 && sn.low >= 0.5 && sn.wins === '111',   // (v377: three more weeks off, 86% on average in the last six, 79% before: one season strays 5 points either way, so manager-year has the average of eight; v305: wear -- they keep sliding; v291: settling short of fresh, about 90%; v230-v290: fresh for nearly every game, 98% or more)
   'Division 2 plays only the league (' + sn.seq.length + ' games): a game a week, and your eight, never rested, keep sliding (' + Math.round(sn.early * 100) + '% at kick-off in the first games, ' + Math.round(sn.late * 100) + '% in the last six; the most tired ' + Math.round(sn.low * 100) + '%); the cups are played above it, each to a winner');
 ok(Math.abs(r.wear - 0.25) <= 0.002 + 1e-9 && r.worn === 0.03 && r.wornNear === 0.03 && r.fortnight === 1 && r.off === 0.5 && r.sat === 0.25 && r.played,
@@ -745,7 +745,7 @@ ok(r.in === '110' && cupAt.length >= 1 && onCal && /Cup/i.test(sn.hub) && sn.win
 const busy = phys => page.evaluate(phys => { const M = __MG, d = M.d; d.story = { vet: 2, kid: 2, phone: 2 };
   const other = d.div[4][0]; d.div[4][0] = d.clubId; d.div[1][d.div[1].indexOf(d.clubId)] = other; d.world.clubs[other].tier = 1; d.world.clubs[d.clubId].tier = 4; d.tier = 4;
   for(const p of d.roster) M.mgSetOvr(p, Math.round(M.MG_LEVEL[4] + (p.ovr - 50) * 0.5));
-  d.lv.physio = phys; d.med = phys ? ['phy', 'mas', 'sci', 'doc'].map((k, i) => ({ id: 91 + i, name: 'A' + i, k, r: 10, yt: 'father', wage: 1 })) : []; M.mgAutoLineup(d); M.mgNewFixtures(d); d.clQual = [d.clubId, ...d.div[4].filter(x => x !== d.clubId).slice(0, 5)]; M.mgCupsStart(d);
+  d.lv.physio = phys; d.med = phys ? ['phy', 'mas', 'sci', 'doc'].map((k, i) => ({ id: 91 + i, name: 'A' + i, k, r: 10, gw: [3, 3, 3, 3], ty: 'care', wage: 1 })) : []; M.mgAutoLineup(d); M.mgNewFixtures(d); d.clQual = [d.clubId, ...d.div[4].filter(x => x !== d.clubId).slice(0, 5)]; M.mgCupsStart(d);
   return d.cup.cl.in.includes(d.clubId); }, phys);
 // (v359: two seasons each, averaged -- how far a side goes in the cups swings one season's numbers by several points)
 const busy2 = async phys => { const S = [], I = [];

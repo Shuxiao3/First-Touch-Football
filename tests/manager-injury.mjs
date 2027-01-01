@@ -33,12 +33,12 @@ await page.click('#newSlotList .slotBtn >> nth=0'); await page.waitForTimeout(10
 await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Hurt Town');
 await page.evaluate(()=>{ for(let i=0;i<4;i++){ const g=document.getElementById('mgGo'), m=document.getElementById('mgrMaker'); if(!g||!m||!m.classList.contains('on')||g.disabled) break; g.click(); } })   /* (v242: NEXT, NEXT, NEXT, START CAREER -- v282's FORMATION the last) */; await page.waitForSelector('#careerHub.show', { timeout: 6000 });
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); window.XP=(age,role)=>{ const p=mgNewPlayer(d,role||'MID',60,age||25,{sub:role==='GK'?'GK':'CM'}); p.hv='jjjjjjjjj'; p.ws=''; return p; }; mgSave(d); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); window.XP=(age,role)=>{ const p=mgNewPlayer(d,role||'MID',60,age||25,{sub:role==='GK'?'GK':'CM'}); p.hv='jjjjjjjjj'; p.ws=''; return p; }; window.PHY=r=>({id:990,name:'Ola Lind',k:'phy',r:r||10,gw:[2,2,2,2],wage:1}); mgSave(d); return 1; })()`);
 
 // --- the risk ----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=(f)=>{ const p=XP(); f(p); return injRisk(d,p,1,null); };
   const base=R(p=>{}), tired=R(p=>p.cond=0.6), old=R(p=>p.age=33), frail=R(p=>p.hv='jjjjcjjjj'), hardy=R(p=>p.hv='jjjjrjjjj'), back=R(p=>p.injB=10);
-  d.lv.physio=4; const phys=R(p=>{}); d.lv.physio=0; INJ_OFF=true; const off=R(p=>{}); INJ_OFF=false;
+  d.med=[PHY()]; const phys=R(p=>{}); d.med=[]; INJ_OFF=true; const off=R(p=>{}); INJ_OFF=false;
   return { base, tired, old, frail, hardy, back, phys, off }; })()`);
 info('the risk a game: ' + JSON.stringify(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +(v * 100).toFixed(2) + '%']))));
 ok(r.base > 0.008 && r.base < 0.02 && r.tired > r.base && r.old > r.base && r.frail > r.base && r.hardy < r.base && Math.abs(r.back / r.base - 2.5) < 0.01 && r.phys < r.base && r.off === 0,
@@ -47,7 +47,7 @@ ok(r.base > 0.008 && r.base < 0.02 && r.tired > r.base && r.old > r.base && r.fr
 // --- how bad, how long ---------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, p=XP(), N=4000, k={}, t={}; for(let i=0;i<N;i++){ const a=injKind(p,Math.random()); k[a]=(k[a]||0)+1; const b=injKind(p,Math.random(),true); t[b]=(t[b]||0)+1; }
   const pct=o=>Object.fromEntries(Object.entries(o).map(([a,v])=>[a,Math.round(v/N*100)]));
-  const days=(kind,phys)=>{ d.lv.physio=phys; let s=0, lo=1e9, hi=0; for(let i=0;i<300;i++){ const q=XP(); q.age=24; injHurt(d,q,kind,null,''); s+=q.inj.d; lo=Math.min(lo,q.inj.d); hi=Math.max(hi,q.inj.d); } d.lv.physio=0; d.news.length=0; return {mean:Math.round(s/300),lo,hi}; };   // (yours: your physio's level)
+  const days=(kind,phys)=>{ d.med=phys?[PHY()]:[]; let s=0, lo=1e9, hi=0; for(let i=0;i<300;i++){ const q=XP(); q.age=24; injHurt(d,q,kind,null,''); s+=q.inj.d; lo=Math.min(lo,q.inj.d); hi=Math.max(hi,q.inj.d); } d.med=[]; d.news.length=0; return {mean:Math.round(s/300),lo,hi}; };   // (yours: how good the physio you hire is)
   return { game:pct(k), train:pct(t), knock:days('knock',0), strain:days('strain',0), tear:days('tear',0), serious:days('serious',0), tearPhys:days('tear',4) }; })()`);
 info('how bad: ' + JSON.stringify(r));
 ok(Math.abs(r.game.knock - 55) <= 6 && Math.abs(r.game.strain - 30) <= 6 && r.game.tear >= 6 && r.game.tear <= 18 && r.game.serious >= 1 && r.game.serious <= 7 && r.train.knock >= 75,
@@ -56,17 +56,18 @@ ok(r.knock.lo >= 2 && r.knock.hi <= 8 && r.strain.lo >= 10 && r.strain.hi <= 28 
   'out for: a knock ' + r.knock.lo + '-' + r.knock.hi + ' days, a strain ' + r.strain.lo + '-' + r.strain.hi + ', a tear ' + r.tear.lo + '-' + r.tear.hi + ', something serious ' + r.serious.lo + '-' + r.serious.hi);
 ok(r.tearPhys.mean < r.tear.mean * 0.8, 'the best physio gets a man back sooner (a tear: ' + r.tear.mean + ' days on average, ' + r.tearPhys.mean + ' with the best)');
 
-// --- the physio: each level a point more durability for everyone (fewer and lighter), back sooner and fitter -------------------
-r = await K(`(()=>{ const d=CAREER.data, p=XP(); delete p.injB; delete p.cond; const R=[0,1,2,3,4].map(L=>{ d.lv.physio=L; return injRisk(d,p,1,null); });
-  const N=6000, bad=L=>{ d.lv.physio=L; const du=injDu(d,p,null); let n=0; for(let i=0;i<N;i++){ const k=injKind(p,Math.random(),false,du); if(k==='tear'||k==='serious') n++; } return +(n/N*100).toFixed(1); };
-  const s0=bad(0), s4=bad(4), back=L=>{ d.lv.physio=L; const q=XP(); q.inj={k:'strain',d:1}; d.roster.push(q); injHeal(d,1); d.roster.pop(); return +condOf(q).toFixed(2); };
-  const b0=back(0), b4=back(4), hardy=XP(); hardy.hv='jjjjsjjjj'; d.lv.physio=4; const cap=injDu(d,hardy,null);
+// --- the physio you hire (v399: the man, not the building): a point more durability for everyone every 2.5 he's rated (fewer
+// and lighter), back sooner and fitter; the building itself changes none of it -----------------------------------------------
+r = await K(`(()=>{ const d=CAREER.data, p=XP(); delete p.injB; delete p.cond; const P=L=>{ d.med=L?[PHY(L*2.5)]:[]; }, R=[0,1,2,3,4].map(L=>{ P(L); return injRisk(d,p,1,null); }); d.med=[]; const B=[0,1,2,3,4].map(L=>{ d.lv.physio=L; return injRisk(d,p,1,null); }); d.lv.physio=0;
+  const N=6000, bad=L=>{ P(L); const du=injDu(d,p,null); let n=0; for(let i=0;i<N;i++){ const k=injKind(p,Math.random(),false,du); if(k==='tear'||k==='serious') n++; } return +(n/N*100).toFixed(1); };
+  const s0=bad(0), s4=bad(4), back=L=>{ P(L); const q=XP(); q.inj={k:'strain',d:1}; d.roster.push(q); injHeal(d,1); d.roster.pop(); return +condOf(q).toFixed(2); };
+  const b0=back(0), b4=back(4), hardy=XP(); hardy.hv='jjjjsjjjj'; P(4); const cap=injDu(d,hardy,null); d.med=[];
   d.lv.physio=2; MGUI.thLv=2; const screen=phBuild(d).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' '); MGUI.thLv=null; d.lv.physio=0;
-  return { R:R.map(x=>+(x*100).toFixed(2)), ratio:+(R[4]/R[0]).toFixed(2), s0, s4, b0, b4, cap, screen }; })()`);
+  return { R:R.map(x=>+(x*100).toFixed(2)), B:B.every(x=>x===B[0]), ratio:+(R[4]/R[0]).toFixed(2), s0, s4, b0, b4, cap, screen }; })()`);
 info('the physio: ' + JSON.stringify(r));
-ok(r.R.every((v, i) => !i || v < r.R[i - 1]) && Math.abs(r.ratio - 0.49) < 0.02, 'each physio level is a point more durability for everyone: an ordinary man\'s risk a game ' + r.R.join('%, ') + '% at levels 0 to 4 (half at the best)');
+ok(r.R.every((v, i) => !i || v < r.R[i - 1]) && r.ratio > 0.36 && r.ratio < 0.5 && r.B, 'the better your physio, the fewer hurt: an ordinary man\'s risk a game ' + r.R.join('%, ') + '% with none and one rated 2.5, 5, 7.5 and 10; the building alone changes nothing');
 ok(r.s4 < r.s0 * 0.8 && r.b0 === 0.8 && r.b4 === 0.96 && r.cap === 10, 'lighter too (a tear or worse ' + r.s0 + '% of the time with none, ' + r.s4 + '% with the best), and back fitter (' + r.b0 + ', ' + r.b4 + ' with the best); nobody past 10');
-ok(/Tiring in a game −8% −16%/.test(r.screen) && /Injuries −13% −26%/.test(r.screen) && /Healing \+10% \+20%/.test(r.screen) && /Fit on his return 84% 88%/.test(r.screen), 'the physio\'s BUILDING tab says what a level does, in the numbers it changes, against the level before (v373; v173): ' + r.screen.slice(r.screen.indexOf('Level 2 BEFORE'), r.screen.indexOf('Level 2 BEFORE') + 210));
+ok(/Level 2 2nd bed Fitness scientist Better staff rated up to 6\.0/.test(r.screen) && !/%/.test(r.screen), 'the physio\'s BUILDING tab says what a level lets you have, beds and staff, and no percentages (v399): ' + r.screen.slice(r.screen.lastIndexOf('Level 2')));
 
 // --- late in a career: a bad one takes something off his legs, and they go sooner ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, a=XP(30), b=XCL(a), a0=devUnpack(a.at), K4=['speed','acceleration','agility','stamina'];

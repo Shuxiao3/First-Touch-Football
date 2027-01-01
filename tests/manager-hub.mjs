@@ -36,21 +36,21 @@ let R = await rail();
 info('the cards at clubhouse 1: ' + JSON.stringify(R));
 ok(Object.keys(R).join() === 'squad,plan,train,market,stadium,club,physio,scouting,academy' && Object.values(R).every(x => x.ic && /^[A-Z]+$/.test(x.t)),
   'v376: a card a page, three by three, and on each only its name and its icon (' + Object.values(R).map(x => x.t).join(', ') + ')');
-ok(R.physio.locked && R.physio.k === 'lock' && R.physio.title === 'needs clubhouse 2' && R.scouting.title === 'needs clubhouse 2' && R.academy.title === 'needs clubhouse 3' && !R.club.locked && R.club.title === '',
+ok(R.physio.locked && R.physio.k === 'lock' && R.physio.title === 'requires Clubhouse level 2' && R.scouting.title === 'requires Clubhouse level 2' && R.academy.title === 'requires Clubhouse level 3' && !R.club.locked && R.club.title === '',
   'a locked card has a padlock in its corner, and says what it waits for held or to a screen reader ("' + R.physio.say + '", "' + R.academy.say + '" -- it was a lock and "2", which read as a building at level 2)');
 // (v383: a building not up yet, in the Physio's look -- its levels a row each with the clubhouse each waits for, the first
 // picked, what it changes in the card and off to the clubhouse; v173 to v382 a picture, a path of levels and chips)
 let r = await K(`(()=>{ const d=CAREER.data, B=document.createElement('div'); B.innerHTML=mgBuildBody(d,'academy'); return { chip:laChip(d,'academy')[0], name:B.querySelector('.bdH').textContent, what:B.querySelector('.bdH').dataset.xpl||'',
   rows:[...B.querySelectorAll('.bdR')].map(e=>e.className.replace(/bdR| ln| ok/g,'').trim()+' '+((e.querySelector('i.wn')||{}).textContent||'')+' '+e.querySelector('strong').textContent), go:(B.querySelector('.laActs [data-mg="goclub"]')||{}).textContent||'', up:!!B.querySelector('[data-mg="up"]') }; })()`);
 info('the academy, waiting: ' + JSON.stringify(r));
-ok(r.chip === 'NOT BUILT' && r.name === 'Level 1' && /^Youngsters of your own/.test(r.what) && r.rows.join(' | ') === 'next on CLUBHOUSE 3 $400K | later CLUBHOUSE 4 $400K | later CLUBHOUSE 4 $2.5M' && r.go === 'CLUBHOUSE 3 FIRST' && !r.up,
-  'a building waiting for its clubhouse: NOT BUILT, its levels with the clubhouse each needs and its price (' + r.rows.join(', ') + '), and off to the clubhouse (' + r.go + '), no BUILD');
+ok(r.chip === 'NOT BUILT' && r.name === 'Level 1' && /^Youngsters of your own/.test(r.what) && r.rows.map(x => x.replace(/ +/g, ' ')).join(' | ') === 'next on $400K | later $200K | later $1M' && r.go === 'REQUIRES CLUBHOUSE LEVEL 3' && !r.up,
+  'a building waiting for its clubhouse: NOT BUILT, its levels and what each costs (' + r.rows.join(', ') + '), and off to the clubhouse (' + r.go + '), no BUILD');
 r = await K(`(()=>{ const d=CAREER.data, b=d.budget; d.budget=1e7; bldUp(d,'club'); bldUp(d,'physio'); bldUp(d,'physio'); d.budget=b; renderHub(); MGUI.thLv=null; const B=document.createElement('div'); B.innerHTML=phBuild(d);   // (v373: PHYSIO's BUILDING tab, as the clubhouse's)
   return { lv:lvOf(d,'physio'), rows:[...B.querySelectorAll('.bdR')].map(e=>e.className.replace(/bdR| ln| ok/g,'').trim()+' '+((e.querySelector('i.wn')||{}).textContent||'')), go:(B.querySelector('.laActs [data-mg="goclub"]')||{}).textContent||'', up:!!B.querySelector('[data-mg="up"]') }; })()`);
-ok(r.lv === 2 && r.rows.map(x => x.trim()).join(' | ') === 'done | done | next on CLUBHOUSE 3 | later CLUBHOUSE 4' && r.go === 'CLUBHOUSE 3 FIRST' && !r.up,
+ok(r.lv === 2 && r.rows.map(x => x.trim()).join(' | ') === 'done | done | next on | later' && r.go === 'REQUIRES CLUBHOUSE LEVEL 3' && !r.up,
   'a level waiting for its clubhouse (the physio\'s 3rd at the cabin): ' + r.rows.join(', ') + ', and off to the clubhouse (' + r.go + ')');
 R = await rail();
-ok(!R.physio.locked && R.physio.k === '' && !R.scouting.locked && R.scouting.k === '!' && R.scouting.title === 'can be built for $200,000' && R.academy.title === 'needs clubhouse 3' && R.academy.k === 'lock' && R.club.k === '', 'at the cabin: the scouts\' house can be built (its mark: "' + R.scouting.title + '"), the academy still "needs clubhouse 3", nothing on the clubhouse');
+ok(!R.physio.locked && R.physio.k === '' && !R.scouting.locked && R.scouting.k === '!' && R.scouting.title === 'can be built for $200,000' && R.academy.title === 'requires Clubhouse level 3' && R.academy.k === 'lock' && R.club.k === '', 'at the cabin: the scouts\' house can be built (its mark: "' + R.scouting.title + '"), the academy still "requires Clubhouse level 3", nothing on the clubhouse');
 r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('club'); MGUI.thLv=lvOf(d,'club')+1; paintBuilding(); const B=document.getElementById('bpBody');   // (v366, the A7 page: the Clubhouse's BUILDING tab, its levels down a line, the next one picked: its cost against what you have, what it opens, UPGRADE)
   const card=()=>B.querySelector('.laR .laCard'), btn=()=>{ const e=card()&&card().querySelector('.laActs [data-mg="up"][data-b="club"]'); return e?e.textContent+(e.disabled?':off':''):''; }, tx=s=>((card()&&card().querySelector(s))||{}).textContent||'';
   const rows=[...card().querySelectorAll('.bdO > div')].map(e=>e.querySelector('b').textContent+(e.querySelector('span > i')?':'+e.querySelector('span > i').textContent:'')).join(' / ');
@@ -60,8 +60,8 @@ r = await K(`(()=>{ const d=CAREER.data; curTab.club='Building'; openBuilding('c
   return { tab, lit, head, up, short, why, big, rows, others }; })()`);   // (v263-v352: the clubhouse a town hall, its well LEVEL 3 WOULD UNLOCK -- v251-v262 its row in THE BUILDINGS, v172 its path as nodes, J2)
 info('the clubhouse: ' + JSON.stringify(r));
 ok(r.tab === 'Building' && r.lit === 'thlv:3' && r.head === 'The clubhouse' && /Academy/.test(r.rows) && !/Decorations/.test(r.rows)   /* (v376: no decorations) */
-   && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.big === 'COST $2M | YOU HAVE $100K' && !r.others,
-  'the clubhouse at the cabin, its BUILDING tab (v366): level 3 picked, what it opens on its card (' + r.rows + '), what it costs against what you have (' + r.big + '), UPGRADE not to be tapped while it\'s more than that; no other building\'s upgrade on it');
+   && r.up === 'UPGRADE · $2M' && r.short === 'UPGRADE · $2M:off' && r.why === 'Not enough budget: it costs $2,000,000.' && r.big === '' && !r.others,
+  'the clubhouse at the cabin, its BUILDING tab (v366): level 3 picked, what it opens on its card (' + r.rows + ') and its price on UPGRADE, not to be tapped while it\'s more than you have; no other building\'s upgrade on it');
 
 // --- WHAT'S WAITING ON YOU -----------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, R=d.roster, S=d.season, c=mgAiClubs(d).find(k=>k.tier===d.tier), xi=mgStarters(d);

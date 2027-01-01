@@ -177,7 +177,7 @@ await page.click('#bpBody [data-mg="cfire"]'); await page.waitForTimeout(120); c
 ok(/^Let Bartholomew Featherstonehaugh go\?$/.test(q1) && await K('CAREER.data.staff.length') === 0, 'LET GO asks first (' + q1 + '), and he\'s gone');
 await page.click('#bldgPanel .bpTopBack'); await page.waitForTimeout(150);
 // (v384) the academy's STAFF tab: the youth coach's post and the three men for it, how good each is with a whole field
-await K(`(()=>{ const d=CAREER.data; d.lv.academy=1; d.lv.club=3; acSettle(d); d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; curTab.academy='Lads'; mgSave(d); renderHub(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.lv.academy=2; d.lv.club=4; acSettle(d); d.ycand=null; d.budget=1e6; const Y=youthCands(d); Y[0].r=5; delete Y[0].up; delete Y[0].dn; coachSpec(Y[0]); window.YCID=Y[0].id; curTab.academy='Lads'; mgSave(d); renderHub(); return 1; })()`);
 await page.click('#chCampus [data-bldg="academy"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(120);
 const atabs = await page.$$eval('#bpTabs .bpTab', ns => ns.map(n => n.dataset.tab));
 await page.click('#bpTabs .bpTab[data-tab="Staff"]'); await page.click('#bpBody [data-mg="ac"][data-a="post"][data-v="youth"]'); await page.waitForTimeout(120);

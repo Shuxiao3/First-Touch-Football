@@ -27,7 +27,7 @@ await page.waitForSelector('#mgrMaker.on', { timeout: 4000 });
 await page.fill('#mgName', 'Sam Okafor'); await page.fill('#mgClubIn', 'Market Town');
 await page.evaluate(() => { for(let i = 0; i < 4; i++){ const g = document.getElementById('mgGo'), m = document.getElementById('mgrMaker'); if(!g || !m || !m.classList.contains('on') || g.disabled) break; g.click(); } });
 await page.waitForTimeout(300);
-await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.lv.scouting=3; d.budget=50e6; mgSave(d); renderHub(); return 1; })()`);
+await K(`(()=>{ const d=CAREER.data; d.story={vet:2,kid:2,phone:2}; mgStoryShow(d); mgMarketOpen(d); d.lv.scouting=3; { const s=scMake(d,'old'); s.r=9; d.sc=Object.assign(d.sc||{},{men:[s]}); } d.budget=50e6; mgSave(d); renderHub(); return 1; })()`);
 
 // --- BUY: ranges, potential, armbands ----------------------------------------------------------------------------------------------
 const m = await K(`(()=>{ const d=CAREER.data, c=mgAiClubs(d).find(k=>k.tier===d.tier), cc=clubCaps(d,c), L=c.players.filter(p=>p.id!==cc.C&&p.id!==cc.VC);

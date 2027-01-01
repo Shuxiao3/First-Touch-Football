@@ -64,8 +64,8 @@ for(const pos of [4, 5]){ r = await K(`(()=>{ const out={}; for(const w of [0,1]
 function ordinal(n){ return n + 'th'; }
 
 // --- THE TABLE AND THE WORDS ----------------------------------------------------------------------------------------------------------------
-r = await K(`(()=>{ const d=ended(4); d.phase='league'; const h=document.createElement('div'); h.innerHTML=mgTableHtml(d,1); const z=[...h.querySelectorAll('tr')].map(x=>x.className); return { z, t:h.innerHTML }; })()`);
-ok(r.z.filter(c => /\bpo\b/.test(c)).length === 3 && /4th plays 5th, and the winner plays 3rd/.test(r.t), 'the table marks three places, and says who plays whom');
+r = await K(`(()=>{ const d=ended(4); d.phase='league'; const h=document.createElement('div'); h.innerHTML=lgTbl(d,1); return { z:[...h.querySelectorAll('.lgR')].map(x=>x.className) }; })()`);   // (v399: the league page's table)
+ok(r.z.filter(c => /\bpo\b/.test(c)).length === 3, 'the table marks three places');
 
 // --- A SAVE ALREADY IN THE OLD PLAYOFFS ---------------------------------------------------------------------------------------------------------
 r = await K(`(()=>{ const d=ended(4), T=mgTable(d,1).map(x=>x.id); for(const t of [1,2,3]){ const s=mgTable(d,t).slice(2,6).map(x=>x.id); d.po[t]={seeds:s,semis:[[s[0],s[3],null,null,null],[s[1],s[2],null,null,null]],final:null,winner:null}; }

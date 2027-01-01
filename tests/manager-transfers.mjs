@@ -147,6 +147,7 @@ ok(/THEY WANT/.test(counter) && counter.includes(meetTxt) && /NEW BID/.test(coun
 // another counter: on the Bids tab, his row tapped, his card there; WALK AWAY drops it
 const r2 = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)); if(p){
   mgBidSet(d,{p,club:c},mgRound(mgAsk(d,p,c)*0.9),'more',{ask:mgAsk(d,p,c),rival:null}); MGUI.sel=null; return {id:p.id, name:p.name}; } } })()`);
+await page.evaluate(() => { const b = document.querySelector('#signModal.on [data-sg="done"]'); if(b) b.click(); });   // (the man just signed: DONE)
 await page.click('#bldgPanel .bpTab:text-is("Bids")'); await page.waitForTimeout(80);
 await page.click(`#bpBody .laRow[data-pid="${r2.id}"]`); await page.waitForTimeout(80);
 const viaBids = { tab: await page.textContent('#bldgPanel .bpTab.on').catch(() => ''), card: await page.innerText('#bpBody .laCard') };
@@ -179,7 +180,7 @@ ok(hg.ok.ok && hg.okSt === 'yes' && hg.okFee === hg.lo, 'a counter at what they\
 ok(hg.rv.more && hg.rvLo >= hg.rf && hg.rvSt === 'more', 'another club in for him: never under its fee (' + hg.rf + ': they\'d settle for ' + hg.rvLo + ')');
 // ...and on his card: COUNTER, its fee between theirs and yours, + and −, answered there and then (v353: NEW BID on his
 // card in short turns it to its deal side)
-const r3 = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)&&!x.loan); if(p){
+const r3 = await K(`(()=>{ const d=CAREER.data; for(const c of mgAiClubs(d)){ if(c.tier!==d.tier||c.players.length<14) continue; const p=c.players.find(x=>x.role!=='GK'&&!mgWontCome(d,x)&&!mgBidOf(d,x.id)&&!x.loan&&!ntLeft(d,c.id,x.id)); if(p){
   mgBidSet(d,{p,club:c},40000,'more',{ask:50000,rival:null}); const B=mgBidOf(d,p.id); B.lo=49500; MGUI.bid=null; mgRerender(); return {id:p.id, ask:B.ask, fee:B.fee}; } } })()`);
 await page.click('#bldgPanel .bpTab:text-is("Buy")'); await page.waitForTimeout(80);
 await page.click(`#bpBody .laRow[data-pid="${r3.id}"]`); await page.waitForTimeout(60);
@@ -226,7 +227,7 @@ info('BUY\'s filters: ' + JSON.stringify({ all: all0.length, mid: mid.L.length, 
 ok(String(chips0) === 'ALL*,GK,DEF,MID,ATT,FREE AGENTS' && mid.L.length > 0 && mid.L.length < all0.length && mid.F.every(f => f.role === 'MID') && String(chipsMid) === 'ALL,GK,DEF,MID*,ATT,FREE AGENTS'
    && gk.L.length > 0 && gk.F.every(f => f.role === 'GK') && allAgain.length === all0.length,
   'a chip for each line (ALL GK DEF MID ATT): MID, and only midfielders (' + mid.L.length + ' of ' + all0.length + '); GK, only keepers (' + gk.L.length + '); ALL, everyone again');
-ok(String(heads0) === 'POS,PLAYER,STYLE,RATING ▼*,POTENTIAL,PRICE' && String(hDear) === 'POS,PLAYER,STYLE,RATING,POTENTIAL,PRICE ▼*' && /PRICE ▲\*/.test(String(hCheap)) && /PLAYER ▲\*/.test(String(hName))
+ok(String(heads0) === 'POS,PLAYER,SKILL,STYLE,RATING ▼*,POTENTIAL,PRICE' && String(hDear) === 'POS,PLAYER,SKILL,STYLE,RATING,POTENTIAL,PRICE ▼*' && /PRICE ▲\*/.test(String(hCheap)) && /PLAYER ▲\*/.test(String(hName))
    && desc(dear.F.map(f => f.pr)) && asc(cheap.F.map(f => f.pr)) && cheap.F.every((f, i) => f.shown === cheap.L[i].amt) && cheap.L.length === all0.length
    && az.every((n, i) => !i || az[i - 1].localeCompare(n) <= 0) && /RATING ▼\*/.test(String(hBack)) && back.length === all0.length,
   'the heads sort it (v360): RATING ▼ to start; PRICE dearest first, again cheapest (the PRICE column what they ask); PLAYER A to Z; RATING again (' + hDear + ')');

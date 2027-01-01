@@ -132,11 +132,11 @@ ok(poor.name === 'East Stand' && poor.btn === '$199K SHORT off' && poor.why === 
   '$1,000: the East Stand\'s button says how much is short ($199K) and is greyed, a hold saying what it costs; over what the club may owe, every part\'s BUILD greyed (' + ids.length + ' of them), the board\'s no on each but those that wait for their stand');
 await K(`(()=>{ const d=CAREER.data; d.budget=1120000; for(const id of ['E2','W2','E2x','W2x','N2x','S2x']) partBuy(d,id); paintBuilding(); return 1; })()`); await page.waitForTimeout(80);
 await home(); s = await st(); a = await look();
-const clubWhy = await K(`stadBlock(CAREER.data)`), cabin = await K(`CLUB_LV[2].n.toLowerCase()`), cabinS = await K(`clubShort(2)`);
-info('the clubhouse: ' + JSON.stringify({ s, sec: a.sec, seats: a.seats, btn: a.btn, why: a.why, clubWhy, cabinS }));
-ok(s.cap === 10200 && s.budget === 220000 && clubWhy === 'That needs clubhouse 2 (' + cabin + ').' && ['N', 'S', 'E', 'W'].every(k => /SEATS$|^\w+ STAND\|[\d,]+$/.test(a.blk[k]))
-   && a.sec[1].replace(/ ?NEEDS/, ' NEEDS') === 'LEVEL 3 · PARK NEEDS ' + cabinS && a.btn === 'LEVEL UP · $900K off' && a.why === clubWhy,
-  'the six bought: 10,200 seats, four stands; the Park waits for clubhouse 2: NEEDS ' + cabinS + ' over LEVEL UP, greyed (' + clubWhy + ')');
+const clubWhy = await K(`stadBlock(CAREER.data)`);
+info('the clubhouse: ' + JSON.stringify({ s, sec: a.sec, seats: a.seats, btn: a.btn, why: a.why, clubWhy }));
+ok(s.cap === 10200 && s.budget === 220000 && clubWhy === 'Requires Clubhouse level 2.' && ['N', 'S', 'E', 'W'].every(k => /SEATS$|^\w+ STAND\|[\d,]+$/.test(a.blk[k]))
+   && a.sec[1].replace(/ ?REQUIRES/, ' REQUIRES') === 'LEVEL 3 · PARK REQUIRES CLUBHOUSE LEVEL 2' && a.btn === 'LEVEL UP · $900K off' && a.why === clubWhy,
+  'the six bought: 10,200 seats, four stands; the Park waits for clubhouse 2: REQUIRES CLUBHOUSE LEVEL 2 over LEVEL UP, greyed (' + clubWhy + ')');
 
 // --- THE PARK: the second tiers, a stand's name, the terraces -----------------------------------------------------------------
 await K(`(()=>{ const d=CAREER.data; d.lv.club=2; d.budget=5000000; paintBuilding(); return 1; })()`); await page.waitForTimeout(80);

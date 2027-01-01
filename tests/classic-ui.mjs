@@ -42,7 +42,7 @@ const SIZES = [[844, 390], [844, 340], [667, 375]];
 // (v171: but a list of players, .plPane, is the one box that scrolls -- swiped, never paged; v242 the settings' list,
 // .setScroll; v277 the skill moves' list, .skList; v322 the Gameplan's squad list down the right, .shDockL, and its instructions' rows, .shShRows, six of them WITHOUT THE BALL with TRANSITION;
 // v366 the A7 cards' lists, .a7Scr: a stand's parts, the home games, the last games' sponsors, what moved the club's numbers)
-const LISTS = ['plPane', 'setScroll', 'skList', 'shDockL', 'shShRows', 'a7Scr', 'gdRs', 'bdO'];
+const LISTS = ['plPane', 'setScroll', 'skList', 'shDockL', 'shShRows', 'a7Scr', 'gdRs', 'bdO', 'lgS'];
 async function onScreen(page, sels){ return page.evaluate(({ sels, LISTS }) => { const W = innerWidth, H = innerHeight, out = [];
   for(const s of sels) for(const el of document.querySelectorAll(s)){ const cs = getComputedStyle(el); if(cs.display === 'none' || cs.visibility === 'hidden') continue;
     const r = el.getBoundingClientRect(); if(r.width < 1 || r.height < 1) continue;
@@ -443,12 +443,12 @@ for(const [w, h] of SIZES){
     if(w === 844 && h === 390) info('the Clubhouse\'s BUILDING: ' + JSON.stringify(c) + ' / LEVEL 1 tapped: ' + JSON.stringify({ name: c1.name, done: c1.done, opens: c1.opens, btn: c1.btn }) + ' / LEVEL 3: ' + JSON.stringify({ name: c3.name, box: c3.box, btn: c3.btn, off: c3.off }) + ' / at clubhouse ' + lv0 + ': ' + JSON.stringify({ chip: c4.chip, rows: c4.rows, name: c4.name, done: c4.done, opens: c4.opens, btn: c4.btn }));
     ok(c.tabs === 'Club,Building,Records' && c.on === 'Building' && !c.paged && !c.fit.length && c.chip === 'LEVEL 1 · THE SHED'
        && /^1:The shed:built:done \/ 2:The cabin:\$400K:next\* \/ 3:The clubhouse:\$[\d.]+[KM]:later \/ 4:The hall:\$[\d.]+[KM]:later$/.test(c.rows)
-       && c.name === 'The cabin' && c.box === 'COST $400K | YOU HAVE $250K' && c.red && c.opens === 'Physio:up to level 2* / Scouts* / Shirt sponsor* / Training:up to level 2* / Stadium:up to level 3*' && c.btn === 'UPGRADE · $400K' && c.off
+       && c.name === 'The cabin' && c.box === '' && c.opens === 'Physio:up to level 2* / Scouts* / Shirt sponsor* / Training:up to level 2* / Stadium:up to level 3*' && c.btn === 'UPGRADE · $400K' && c.off
        && c1.name === 'The shed' && c1.done === 'BUILT' && !c1.box && c1.opens === 'Training* / Stadium:up to level 2*' && c1.btn === undefined && !c1.fit.length
-       && c3.name === 'The clubhouse' && c3.btn === 'BUILD LEVEL 2 FIRST' && c3.off && !c3.fit.length && !c.others && !c1.others && !c3.others && !c.noTap.length && !c1.noTap.length
+       && c3.name === 'The clubhouse' && c3.btn === 'REQUIRES LEVEL 2' && c3.off && !c3.fit.length && !c.others && !c1.others && !c3.others && !c.noTap.length && !c1.noTap.length
        && lv0 === 4 && c4.tabs === 'Club,Building,Records' && !c4.paged && !c4.fit.length && c4.chip === 'LEVEL 4 · THE HALL' && c4.rows === '1:The shed:built:done / 2:The cabin:built:done / 3:The clubhouse:built:done / 4:The hall:built:done*'
        && c4.name === 'The hall' && c4.done === 'BUILT' && c4.opens.split(' / ').length >= 3 && /Training:up to level 4\*/.test(c4.opens) && c4.btn === undefined && !c4.others,
-      w + 'x' + h + ': the Clubhouse\'s BUILDING (v366, the A7 page) -- CLUB, BUILDING and RECORDS, no pages, nothing off it, out of its box or cut; the four levels down a line, the shed done, the cabin next and picked, each with its price; the card the cabin, $400K against $250K in red, the five things it opens with their marks, UPGRADE · $400K not to be tapped; level 1 tapped: BUILT, no button; level 3: BUILD LEVEL 2 FIRST; no other building\'s upgrade; at the hall, all four done, BUILT'
+      w + 'x' + h + ': the Clubhouse\'s BUILDING (v366, the A7 page) -- CLUB, BUILDING and RECORDS, no pages, nothing off it, out of its box or cut; the four levels down a line, the shed done, the cabin next and picked, each with its price; the card the cabin, no boxes, the five things it opens with their marks, UPGRADE · $400K not to be tapped; level 1 tapped: BUILT, no button; level 3: REQUIRES LEVEL 2; no other building\'s upgrade; at the hall, all four done, BUILT'
       + (c.fit.length || c1.fit.length || c3.fit.length || c4.fit.length || c.noTap.length || c.paged ? ' -- ' + JSON.stringify({ paged: c.paged, fit: c.fit.slice(0, 4), fit1: c1.fit.slice(0, 2), fit3: c3.fit.slice(0, 2), fit4: c4.fit.slice(0, 4), noTap: c.noTap.concat(c1.noTap) }) : ''));
     await page.tap('.bpTopBack'); await page.waitForTimeout(80); }
   { // (v353) THE CLUB, from the hub's money coin (v263-v352 the club overview: THE CLUB NOW, HISTORY and RECORDS, rows of 24)

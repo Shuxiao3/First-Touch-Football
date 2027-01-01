@@ -25,7 +25,7 @@ patch('  const LAB_TITLE=', '  window.__T={players:()=>players, controlled:()=>c
 patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }', '      if(p===controlled&&!window.__aiAll){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }');   // your man on the computer too
 patch('\n    draw();\n', '\n    if(!window.__noDraw) draw();\n');   // (nothing drawn: quicker)
 // each half-time: every outfield man's ceiling as the half ended, and as the break left it
-patch('    if(half===1){\n      half=2; matchClock=0; breakT=2.2;', '    if(half===1){\n      if(window.__HT) window.__HT.before=players.filter(q=>!q.isGK).map(q=>q.staminaCap);\n      half=2; matchClock=0; breakT=2.2;');
+patch('  function halfBreak(){\n      ftEnd=null; half=2; matchClock=0; breakT=2.2;', '  function halfBreak(){\n      if(window.__HT) window.__HT.before=players.filter(q=>!q.isGK).map(q=>q.staminaCap);\n      ftEnd=null; half=2; matchClock=0; breakT=2.2;');
 patch("      resetKickoff(); lastGrade='HALF TIME';", "      if(window.__HT) window.__HT.after=players.filter(q=>!q.isGK).map(q=>q.staminaCap);\n      resetKickoff(); lastGrade='HALF TIME';");
 // the computer's sprint calls, by whether his ceiling is under CAP_SAVE: the critical ones he made, the opportunistic
 // ones he made, and the opportunistic ones he'd have made with fresh legs (plenty in the bar)

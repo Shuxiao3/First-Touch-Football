@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ if(v!=null) camX=v; return camX; }, draw:()=>draw(), HORIZON, FAR_SCALE, NEAR_SCALE, NEAR_Y, FH, proj, PA_D, PA_HW, GA_D, GA_HW, PEN_SPOT, CIRCLE_R, '
+patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ if(v!=null) camX=v; return camX; }, draw:()=>draw(), get HORIZON(){ return HORIZON; }, FAR_SCALE, NEAR_SCALE, NEAR_Y, FH, proj, PA_D, PA_HW, GA_D, GA_HW, PEN_SPOT, CIRCLE_R, '
   + 'ball:()=>ball, net:()=>NET, scored:()=>scoredT, score:()=>scoreG+scoreR, simNow:()=>simNow, players:()=>players, keepers:()=>keepers, '
   + 'FW, YC, GOAL_W, GOAL_H, NET_D, freeze:()=>{ restartT=0; restartInfo=null; offsideT=0; scoredT=0; gkHold=null; for(const k of keepers){ k.mode="line"; k.holdT=0; k.goalKick=false; } }, over:()=>matchOver, '
   + 'last:()=>lastRestart, '
@@ -47,7 +47,7 @@ const r = await page.evaluate(() => {
 });
 info(JSON.stringify(r));
 ok(r.on, 'the pitch art is on by default');
-ok(r.horizon === 100, 'the far touchline sits at 100 px, under the stand');
+ok(r.horizon === 130, 'the far touchline sits at 130 px, under a stand of two tiers (v399; 100 px under one)');
 ok(r.line === '#f4fbf2' && r.line2 === '#f4fbf2', 'the far touchline is a white pixel line (' + r.line + ', ' + r.line2 + ')');
 ok(parseInt(r.top.slice(1), 16) !== 0 && !['#0e1626', '#1a2740', '#0c1410'].includes(r.top), 'the stand is over it, not the night sky (' + r.top + ')');
 ok(r.turf >= 3 && r.turf <= 12, 'the turf is a few mint shades, specked (' + r.turf + ' colours along a row)');
@@ -87,8 +87,8 @@ info('the pitch: ' + JSON.stringify(sz));
 ok(sz.FW === 2244.375 && sz.FH === 1606.5 && Math.abs(sz.FW / sz.FH - 99.75 / 71.4) < 1e-9,
   'the pitch a twentieth shorter than a full-length one and a twentieth wider than a usual one: ' + sz.FW + ' x ' + sz.FH + ' (99.75 m by 71.4; it was 2244.375 x 1530, 2362.5 x 1530 before that, and 2625 x 1700 first)');
 ok(sz.mk.every(k => Math.abs(k - 1) < 1e-6), 'its markings a real pitch\'s at its metre, in proportion to its width: the box, the six-yard box, the spot, the circle');
-ok(sz.far === 100 && Math.abs(sz.near - (100 + 412 * 1606.5 / 1700)) < 0.5 && sz.line >= 0 && sz.sMid === +(0.55 + 0.5 * 765 / 1700).toFixed(4) && sz.goal === 227,
-  'the camera as it was: the far touchline at 100, the near one drawn at ' + sz.line + ' (512 on the first pitch), the men and the goal as big as ever');
+ok(sz.far === 130 && Math.abs(sz.near - (130 + 382 * 1606.5 / 1700)) < 0.5 && sz.line >= 0 && sz.sMid === +(0.55 + 0.5 * 765 / 1700).toFixed(4) && sz.goal === 227,
+  'the camera: the far touchline at 130 under two tiers (v399; 100 under one), the near one drawn at ' + sz.line + ' (512 on the first pitch), the men and the goal as big as ever');
 ok(Math.abs(sz.stand - sz.FW / 2) < 1, 'the far stand\'s middle -- its name, its boards -- is over the halfway line (' + sz.stand + ', halfway ' + sz.FW / 2 + '; it was 131 px to the right, drawn for the first pitch)');
 
 // THE NET, in real frames: everyone out of the way, the ball struck at the goal on the right from x0 px out. Followed

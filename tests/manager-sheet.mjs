@@ -44,7 +44,7 @@ await page.waitForTimeout(150);
 // --- THE TABS --------------------------------------------------------------------------------------------------------------------
 await page.click('#chCampus [data-bldg="plan"]'); await page.waitForSelector('#bldgPanel.show'); await page.waitForTimeout(150);
 const tabs = await page.$$eval('#bpTabs .bpTab', b => b.map(x => x.textContent + (x.classList.contains('on') ? '*' : '')));
-ok(tabs.join('|') === 'Team sheet*|Tactics', 'Gameplan\'s tabs: TEAM SHEET (open) and TACTICS (v315; INSTRUCTIONS before) (' + tabs.join(', ') + ')');
+ok(tabs.join('|') === 'Team sheet*|Tactics|Scouting', 'Gameplan\'s tabs: TEAM SHEET (open), TACTICS (v315; INSTRUCTIONS before) and SCOUTING (v399) (' + tabs.join(', ') + ')');
 
 // --- THE NINE ON THE PITCH -------------------------------------------------------------------------------------------------------
 const P = '#bpBody .shPf ';

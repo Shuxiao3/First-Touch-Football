@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
-patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ camX=v; }, draw:()=>draw(), proj, pxMan, upAt, ART_K, upFar:FAR_SCALE+(NEAR_SCALE-FAR_SCALE)/VIEW_D*-82, get SIDE(){ return PITCH_ART_META.side; }, MAN_FAR, MAN_NEAR, GOAL_H, HORIZON, FW, FH, YC, W:()=>W, ball:()=>ball, players:()=>players, keepers:()=>keepers, stop:()=>{ paused=true; restartT=0; restartInfo=null; scoredT=0; gkHold=null; }};\n  const LAB_TITLE=');
+patch('  const LAB_TITLE=', '  window.__T={cam:v=>{ camX=v; }, draw:()=>draw(), proj, pxMan, upAt, ART_K, far:()=>HORIZON, upFar:FAR_SCALE+(NEAR_SCALE-FAR_SCALE)/VIEW_D*-82, get SIDE(){ return PITCH_ART_META.side; }, MAN_FAR, MAN_NEAR, GOAL_H, HORIZON, FW, FH, YC, W:()=>W, ball:()=>ball, players:()=>players, keepers:()=>keepers, stop:()=>{ paused=true; restartT=0; restartInfo=null; scoredT=0; gkHold=null; }};\n  const LAB_TITLE=');
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-pixels-')), 'classic.html');
 writeFileSync(copy, src);
 
@@ -35,7 +35,7 @@ const run = async ([w, h, dpr]) => {
     // how many of the squares of n dots, from (ox, oy) on, aren't one colour through and through
     const uneven = (P, n, ox, oy, x1, y1) => { let bad = 0, all = 0; for(let y = oy; y + n <= y1; y += n) for(let x = ox; x + n <= x1; x += n){ all++; const c = P[y * W + x]; let same = true; for(let v = 0; v < n && same; v++) for(let u = 0; u < n; u++) if(P[(y + v) * W + x + u] !== c){ same = false; break; } if(!same) bad++; } return [bad, all]; };
     // THE GROUND, ITS LINES AND A GOAL: nobody on the pitch, the camera at the middle, then at a goal
-    away(); T.cam(T.FW / 2); let P = grab(); const y0 = Math.ceil((T.HORIZON + 12) * K / D) * D;
+    away(); T.cam(T.FW / 2); let P = grab(); const y0 = Math.ceil((T.far() + 12) * K / D) * D;
     const ends = Object.values(PITCH.cfg.ends || {}), on = ends.map(E => E.on); for(const E of ends) E.on = [];   // (v390: the supporters behind the goals, sized as the men are: looked at below)
     P = grab(); out.ground = uneven(P, D, 0, y0, W, H);
     out.edge = (() => { const y = Math.floor(T.proj(0, T.FH).y * K / D) * D; let best = 0; for(let q = y - 3 * D; q <= y + 3 * D; q += D){ if(q < 0 || q >= H) continue; let n = 0; for(let x = 0; x < W; x++){ const v = P[q * W + x]; if((v & 255) === 0xf4 && (v >>> 8 & 255) === 0xfb) n++; } best = Math.max(best, n); } return [best, W]; })();   // (the near touchline, from one side of the screen to the other)
