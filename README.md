@@ -5666,6 +5666,7 @@ test, and like the Trap Lab the values are the game's settings.
   - The kinds 'next' and 'table' are gone (`pileLive` lets an old save's go); 'fit' is live only with someone tired; 'mor', 'phys' and 'money' only come with something in them
     (`mgBroke(d)`: how many weeks the money has, at the last four's rate).
   - The shelf runs to the screen's edge, past a phone's safe area (`--prS`): it's above the notch. On the hub, SQUAD's two marks are one under the other (`.bBadge`).
+  - Squad's CHARACTER face: smaller words up to 840 px wide (`.m7Cs`), so none is cut on a small phone.
   - `paperWarnShow` and `fitWarnShow` are `pwCard`s: the men themselves (`ofPic`), the button that goes on last and orange. Cups won are kept in `M.history[].cups`.
   - Tests: manager-office (manager-papers before). manager-contracts, -counter, -deadline, -events, -explain, -fitreport, -fitwarn, -honest, -later, -morale, -sheet, -signed and
     -training go by the office.
