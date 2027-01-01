@@ -687,6 +687,20 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SCOUTING, REBUILT (v400).** Two kinds of scout on one page. Player scouts: one to start, up to three as the building goes up, each
+  looking all week for a position you pick and for men who are READY, YOUNG or CHEAP. Each has his own eye and his own way of being wrong.
+  One opponent scout, who watches whoever you play next. They're paid by the week and nothing else costs. No trips and no regions. Look
+  at replacements while yours still works for you; taking one lets the other go.
+- **THEIR TEAM, BOTH WAYS (v400).** Next game (and SCOUTING on the Gameplan) turns between YOU ATTACK, with the side to go down and their
+  weak men at the back, and YOU DEFEND, with the men to watch and what each is best at. Tap any of their men for what your scout knows.
+- **TARGET, WATCH, DOUBLE TEAM, ALWAYS MARK (v400).** Pick men to target and you'll see a bullseye over them in the match while you have
+  the ball; men to watch get a warning while they have it. DOUBLE TEAM sends a second man to one of theirs whenever he gets it, and keeps
+  one near him before it comes. ALWAYS MARK keeps your nearest man on one of theirs off the ball, inside your shape. Pick them from
+  Scouting, or press either label in the Gameplan's TACTICS, before the game or during it, and tap a man on their formation. If he's
+  subbed off it goes back to nobody.
+- **SOFT SHOTS TRAVEL A LITTLE QUICKER (v400).** Men with low shot power hit it a bit harder than they did, and the poorest finishers are a
+  little truer, so a winger clear on goal who isn't much of a shooter scores now and then. Nothing changes from 7 up.
+- **THE RONALDO CHOP GOES STRAIGHT ACROSS (v400).** The ball isn't dragged back first.
 - **STANDS THAT MATCH (v399).** The stands behind the goals are as tall as the one along the far side: the same with one tier, and the
   same again once a second goes on, all the way round. The grand stadium's third tier shows along the far side too.
 - **SCOUTING ON THE GAMEPLAN, NOT THEIR DRESSING ROOM (v399).** In a career you can't open the other team's tactics or team sheet any
@@ -5592,6 +5606,22 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v400: scouting rebuilt; men picked out for the match; soft shots; the chop.**
+  - Rules: "SCOUTING (v400)" holds them. `d.sc.men` are player scouts (`scMax` by level), `d.sc.op` the opponent scout; `scMake` and
+    `scMakeOp` make them, `scCands(d, op)` the names on offer, `scHire(d, id, out)` takes one and lets `out` go. `scDays` is how long a
+    look takes by rating. m400 carries an old save over: trips, regions and the game plan (`scPlan*`) are gone.
+  - `scSaw(d)` is what's known of the next opponent: {N, X, K, dan, weak, ov, side}. `oppMen` and `oppTab` draw it for both pages.
+    Their first men across (x under 36) stand on OUR LEFT.
+  - Picks: `d.sc.nx` has tgt, wat, dbl, mrk. `eyeFor(d, g)` hands them to the match as `EYE_NEXT`, which `eyeReset` turns into `EYE`.
+    `eyeJobs(team, c, engager)` gives the jobs each step: `two` closes the doubled man with the engager, `sh` shades him before it comes
+    (the next nearest when one is there by the shape already), `on` marks. With nobody picked none of it runs. `drawEye` draws the
+    icons; `eyeOff(si)` clears a man who's been taken off.
+  - `eyeRowHtml`, `eyePopHtml` and `eyeSet(live, d, k, id)` are the Gameplan's two labels and the pop-up, before and during a game.
+  - The career's drag handler leaves `.opMan` alone: it used to swallow the tap on one of their men.
+  - Shots: `MARKS.shotPower` [710, 755, 800, 900] and `MARKS.shotAcc` [0.34, 0.53, 0.69, 0.875] at 1, 4, 7 and 10; only the two low
+    ends moved. Clear on goal from the middle against a good keeper, a 2 scores about 25% (was 13%), a 5 about 51% (33%), a 9 about the same.
+  - Right-hand cards that turn: `swCard(k, F)`, F = [[name, html], ...], the face in `MGUI.sw[k]`; a swipe or a tap on the head turns it.
+  - Tests: manager-marks (new); manager-scouting rewritten; manager-them, -story, -market, -career and classic-saves go by the new rules.
 - **v399: Austin's first list: stands, scouting on the Gameplan, the league's three pages, half time, buildings.**
   - Stands: `HIGH_AT`, `TIER2`, `ROOF2` and `TOP2` are what the ends and the far strip both go by, so a tier is the same height all
     round; the strips from `tools/sprites/make_pitch_art.py` and `tools/clips/make_stand_layers.py` are redrawn to match.

@@ -177,7 +177,7 @@ for(let i = 0; i < 10 && !signed; i++){                          // the first ma
   if(await page.$('#bpBody [data-mside="deal"]')){ await page.click('#bpBody [data-mside="deal"]'); await page.waitForTimeout(60); }   // (his card turned over: his deal)
   const card = await page.innerText('#bpBody .mgCard');
   const ask = +(card.match(/ASKING\s*\$([\d,]+)/) || [0, '999999'])[1].replace(/,/g, '');
-  if(i === 0) ok(!(await page.$('#bpBody [data-mg="scout"]')) && /scouts’ house/.test(await page.textContent('#bpBody')), 'no scouts\' house: his rating a range, and no SCOUT HIM');
+  if(i === 0) ok(!(await page.$('#bpBody [data-mg="scout"]')) && /RATING\s*\d+–\d+|\d+–\d+/.test(await page.textContent('#bpBody .mgCard')), 'no scouts\' house: his rating a range, and no SCOUT HIM');
   if(/won’t drop/.test(card) || ask > 1500000) continue;   // (v353: the next row's tap picks him; a tap again no longer lets one go)
   for(let k = 0; k < 5; k++){ await page.click('#bpBody [data-mg="bidstep"][data-dir="1"]'); await page.waitForTimeout(20); }   // (+5% a tap)
   if(await page.$('#bpBody [data-mg="scout"]')){ await page.click('#bpBody [data-mg="scout"]'); await page.waitForTimeout(60); ok(/Scouted/.test(await msg()), 'scouted: ' + await msg()); }

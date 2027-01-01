@@ -91,7 +91,7 @@ ok(Math.abs(r.restP) <= 1 && Math.abs(r.restW) <= 1 && r.L.wages < 0 && r.L.tv >
 r = await K(`(()=>{ const d=CAREER.data; mgForward(d); while(!mgNextGame(d)) mgForward(d); const P=d.wlPrev; const kP=Object.values(P.L).reduce((a,v)=>a+v,0);
   d.lv.scouting=1; scOpen(d,1); const f=mgAiClubs(d).find(c=>c.tier===d.tier).players[2]; mgScout(d,f.id); const i=d.roster.length-1; mgRelease(d,i);
   const W=d.wl, k=Object.values(W.L).reduce((a,v)=>a+v,0); return { prevOk:Math.abs(P.b0+kP-P.b1)<=1, scout:W.L.scouting, rel:W.L.transfers, rest:Math.round(d.budget)-W.b0-k }; })()`);
-ok(r.prevOk && r.scout < 0 && r.rel < 0 && Math.abs(r.rest) <= 1, 'a week on, last week\'s lines kept and adding up; this week a scout sent to look at a man ($' + (-r.scout).toLocaleString() + ') and a release ($' + (-r.rel).toLocaleString() + ') in their lines, nothing unaccounted for');
+ok(r.prevOk && !r.scout && r.rel < 0 && Math.abs(r.rest) <= 1, 'a week on, last week\'s lines kept and adding up; a scout sent to look at a man costs nothing (v400: it is what he is paid for), a release ($' + (-r.rel).toLocaleString() + ') in its line, nothing unaccounted for');
 
 process.exitCode = rep.finish();
 await browser.close();

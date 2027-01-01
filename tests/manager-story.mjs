@@ -38,10 +38,10 @@ r = await K(`(()=>{ const d=CAREER.data, c=CL[0], p=c.players[0], q=c.players.fi
   d.lv.scouting=1; scOpen(d,1); const Q=r=>{ scMen(d)[0].r=r; }; Q(3); const b0=d.budget, e1=SC(p), k1=knOf(d,p), paid=b0-d.budget, e1b=SC(p);
   d.lv.scouting=3; Q(9); const e2=SC(p), k2=knOf(d,p), e3=SC(p), k3=knOf(d,p), e4=SC(p);
   Q(6); const ks=[]; for(let i=0;i<3;i++){ SC(q); ks.push(knOf(d,q)); }
-  return { e0, e1, k1, paid, cost:mgScoutCost(d,p,c), e1b, e2, k2, e3, k3, e4, ks, p3:knOf(d,p) }; })()`);
+  return { e0, e1, k1, paid, cost:0, e1b, e2, k2, e3, k3, e4, ks, p3:knOf(d,p) }; })()`);
 info('scouting: ' + JSON.stringify(r));
 ok(/scouts’ house first/.test(r.e0) && r.e1 === null && r.k1 === 1 && r.paid === r.cost && /better scout/i.test(r.e1b),
-  'a report takes him up a level, at the price of one ($' + r.paid + '); a scout rated 3 goes no further (v399: the man, not the house) ("' + r.e1b + '")');
+  'a report takes him up a level, for nothing: it is their job, v400 ($' + r.paid + '); a scout rated 3 goes no further (v399: the man, not the house) ("' + r.e1b + '")');
 ok(r.e2 === null && r.k2 === 2 && r.e3 === null && r.k3 === 3 && /know all there is/.test(r.e4) && r.ks.join() === '1,2,2' && r.p3 === 3,
   'with a better man, 2 and 3, then no more ("' + r.e4 + '"); one rated 6, as far as 2 (' + r.ks.join(', ') + ')');
 r = await K(`(()=>{ const d=CAREER.data, c=CL[1], t=c.players.slice(0,8); d.lv.scouting=1; for(const p of t) delete d.kn[p.id];
