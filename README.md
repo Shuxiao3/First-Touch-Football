@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SEASON'S END, ONE PAGE EACH (v405).** After the season review's own pages, each thing the season decided has the screen to itself, and it moves:
+  the Continental Champions Cup's winners, the Premier Division's champions, who goes up and down between it and the National Division, the Fashion
+  Cup, the Coco Cup, then the champions and the ups and downs of every division down to Division 2.
+  - **Winners:** their own men run on in their own shirts to the cup on its stand, it lights up, and they jump for it under confetti with the ground
+    behind them in the club's colours. Seven different cups, and the lower the league, the smaller the ground.
+  - **Up and down:** a man from each club rides a lift, up into the division above or down into the one below, his crest and his club's name with him.
+  - Your club's name is orange. NEXT and the arrow turn the pages, SKIP goes to the last. With reduced motion, each is there finished.
+  - **Contracts ended** has its own page in the review, and each man on it is now a free agent. The long list of the leagues is gone.
 - **PHYSIO: THE RISK ADDS UP (v404).** AT RISK's card is a sum: a full game, INJURIES (his weak spot and what he's had this season), just back, his
   age, and only when they count, tired, playing hurt, strapped, massaged. Add up the column and you have the number on top.
   - **Two buttons, STRAP HIM and MASSAGE.** Easing him back, the light week and REST HIM are gone: who plays and how long is the Gameplan's. A man just
@@ -2268,7 +2276,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   season and division at its top left and what it meant under it; the prize money, your top scorer and next season in three
   boxes under it. Then a box a page, no frame round them: the cups and the sponsors' bonuses, the awards (each with its
   mark, your own Player of the Year lit), your squad a year older in two columns with who left and retired under it, and
-  around the leagues; a box that runs long goes on over the next page. NEXT four columns wide at the foot, the arrow back
+  around the leagues (v405: a page each instead, see SEASON'S END); a box that runs long goes on over the next page. NEXT four columns wide at the foot, the arrow back
   beside it, START SEASON on the last page.
 - **The career's story cards and the signing overview as their templates (v249).** The phone call, the chairman, the
   hometown hero and the wonderkid each come up in a box over the career home: a face in a well at its top left (the phone
@@ -5648,6 +5656,14 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v405: season's end, a picture at a time.** Under SEASON'S END in the career's code, before rvFoot. `seList(d)`: the pictures, out of `d.review`
+  (`cupWin`, `moves`): `{k:'win', id, t, lv, me}` or `{k:'move', t, up, down}` (t: the upper division). `MGUI.rvS`: which is on (null: the review's own
+  pages); `rvnext`, `rvback` and `rvskip` move it, `rvFoot` draws the buttons and calls `seShow`, which puts `#rvStage` in `#bldgPanel` (`.rvOn`) and runs it;
+  `seOff` ends it (another page, leaving, START SEASON). A canvas of the artist's dots, one size all over (`seFit`: about 128 down the screen, a whole
+  number of the screen's own pixels each), with the words as text over it. `seGround` draws a ground once (the crowd twice, sat and up, swapped in strips by
+  `seCrowd`), `SE_LV` its size and sky by league or cup, `SE_CUP` and `seTrophy` the cups, `seWin` and `seMove` the two kinds of picture, each
+  `{draw(g, seconds, stage), html, end}`; `end`: when it's finished, which reduced motion draws and stops at. `SPRITE.strip(who, kit)`: a man's eight ways of
+  running, four frames each, and him standing, in a kit, kept by the picture only (not in the looks the matches keep). `tests/manager-career.mjs` goes through them.
 - **v404: Physio: a risk that adds up, and staff who do everything.**
   - The risk, in order: `injBase` (`INJ_GAME` 0.0152 x `INJ_TIER` [1, 1.2, 1.4, 1.65] by the club's division x durability x `medRisk`) x `injPast`
     (the weak spot's 0.75 and `INJ_PAST` 0.12 for each injury this season, p.ihn) x `injBx` (wears off over `INJ_BACK` days) x `injAge` x `injFitX`

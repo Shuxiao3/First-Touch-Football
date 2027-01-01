@@ -256,12 +256,27 @@ await page.click('#chBottom [data-mg="review"]'); await page.waitForTimeout(150)
 // (v242) the review's pages: NEXT along the foot, a small arrow back by it once past the first, START SEASON 2 on the last;
 // the pages' own arrows not shown
 { const foot = () => page.evaluate(() => { const f = document.getElementById('bpFoot'), pg = document.querySelector('#bpBody > .fitPager');
-    return { next: !!f.querySelector('[data-mg="rvnext"]'), back: !!f.querySelector('[data-mg="rvback"]'), start: !!f.querySelector('[data-mg="newseason"]'), text: f.innerText.replace(/\s+/g, ' ').trim(), pager: !!pg && getComputedStyle(pg).display !== 'none' }; });
+    return { next: !!f.querySelector('[data-mg="rvnext"]'), back: !!f.querySelector('[data-mg="rvback"]'), start: !!f.querySelector('[data-mg="newseason"]'), text: f.innerText.replace(/\s+/g, ' ').trim(), pager: !!pg && getComputedStyle(pg).display !== 'none', skip: !!f.querySelector('[data-mg="rvskip"]') }; });
+  // (v405) season's end after them: a picture each, its words (the two divisions, and who rides, where men go up and down)
+  const scene = () => page.evaluate(() => { const s = document.getElementById('rvStage'); if(!s) return null; const q = x => [...s.querySelectorAll(x)].map(e => e.textContent.trim()), c = s.querySelector('canvas'), g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, set = new Set(); for(let i = 0; i < g.length; i += 388) set.add(g[i] << 16 | g[i + 1] << 8 | g[i + 2]);
+    const r = c.getBoundingClientRect(), b = document.getElementById('bpFoot').lastElementChild.getBoundingClientRect(); return { k: s.dataset.k, t: q('.seT')[0] || q('.seD').join(' / '), n: q('.seN b').concat(q('.seL b')), me: q('.me b'), img: s.querySelectorAll('img').length, cols: set.size, fills: r.width >= innerWidth && r.height >= innerHeight, btn: b.right <= innerWidth && b.bottom <= innerHeight && b.width > 60, head: getComputedStyle(document.querySelector('#bldgPanel .bpHead')).visibility }; });
+  const S = []; let textPages = 1, skipOk = true, lastText = await page.innerText('#bpBody');
   let f = await foot(); const f0 = f; let pages = 1;
-  for(let i = 0; i < 12 && f.next; i++){ await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(120); f = await foot(); pages++; }
+  for(let i = 0; i < 30 && f.next; i++){ await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(120); f = await foot(); pages++; const s = await scene(); if(s){ S.push(s); if(f.skip !== f.next) skipOk = false; } else { textPages++; lastText = await page.innerText('#bpBody'); if(S.length || f.skip) skipOk = false; } }
   ok(!f0.back && !f0.pager && (f0.next || f0.start) && f.start && !f.next && (pages === 1 || f.back), 'v242: the review -- ' + (pages > 1 ? 'NEXT through its ' + pages + ' pages, the arrow back by it after the first, ' : 'one page, ') + 'START SEASON 2 on the last; no ◀ 1 / ' + pages + ' ▶ (' + f.text + ')');
   if(pages > 1){ await page.click('#bpFoot [data-mg="rvback"]'); await page.waitForTimeout(120); const b = await foot();
-    ok(b.next && !b.start, 'v242: the arrow back: a page back, and NEXT again'); await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(120); } }
+    ok(b.next && !b.start, 'v242: the arrow back: a page back, and NEXT again'); await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(120); }
+  // (v405) ONE EACH: the Champions Cup's winners, the Premier's champions, who swaps with the National Division, the Fashion and
+  // the Coco Cup, and down through the divisions; the names the season's own; yours orange; SKIP to the last; back to the pages
+  const R = await page.evaluate(() => { const d = __MG.d, R = d.review, nm = id => d.world.clubs[id].name, M = R.moves; return { cl: nm(R.cupWin.cl), fashion: nm(R.cupWin.fashion), coco: nm(R.cupWin.coco), ch: [4, 3, 2, 1].map(t => nm(M[t].table[0])), mv: [4, 3, 2].map(t => M[t - 1].up.concat(M[t].down).map(nm)), me: nm(d.clubId) }; });
+  info("season's end: " + S.map(s => s.t + ': ' + s.n.join(', ')).join(' | '));
+  const want = [['Continental Champions Cup winners', [R.cl]], ['Premier Division champions', [R.ch[0]]], ['Premier Division / National Division', R.mv[0]], ['Fashion Cup winners', [R.fashion]], ['Coco Cup winners', [R.coco]], ['National Division champions', [R.ch[1]]], ['National Division / Division 1', R.mv[1]], ['Division 1 champions', [R.ch[2]]], ['Division 1 / Division 2', R.mv[2]], ['Division 2 champions', [R.ch[3]]]];
+  ok(S.length === 10 && want.every(([t, n], i) => S[i].t === t.toUpperCase() && S[i].n.join() === n.join()), "v405: season's end, one page each after the review's " + textPages + ': ' + S.map(s => s.t).join(', '));
+  ok(S.every(s => s.img === s.n.length && s.cols > 40 && s.fills && s.btn && s.head === 'hidden' && s.me.length === s.n.filter(n => n === R.me).length), 'v405: each a picture over the whole screen with its crests, the button on it, your own club in orange' + S.map((s, i) => s.cols > 40 && s.fills && s.btn && s.img === s.n.length ? '' : ' -- ' + i + JSON.stringify(s)).join(''));
+  for(let i = 0; i < 10; i++){ await page.click('#bpFoot [data-mg="rvback"]'); await page.waitForTimeout(40); }
+  const back = { s: await scene(), f: await foot(), text: await page.innerText('#bpBody') }; await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(60); const a = await scene(); await page.click('#bpFoot [data-mg="rvskip"]'); await page.waitForTimeout(60); const z = await scene(), zf = await foot();
+  ok(skipOk && !back.s && back.text === lastText && back.f.next && !back.f.skip && a && a.t === S[0].t && z.t === S[9].t && zf.start && !zf.skip, "v405: back from the first picture to the review's last page, and SKIP goes to the last, where START SEASON 2 is");
+  ok(!/AROUND THE LEAGUES|NOW FREE|none/.test(back.text), 'v405: no list of the leagues, no "(now free)"'); }
 ok((await page.innerText('#bldgPanel')).includes('START SEASON 2'), 'the review offers season 2');
 await page.click('#bldgPanel [data-mg="newseason"]'); await page.waitForTimeout(120);
 d = await save();
@@ -276,8 +291,9 @@ let r = await page.evaluate(() => { const M = __MG, d = M.d; for(const p of d.ro
   M.mgSave(d); M.renderHub(); return { pos: d.review.pos, result: d.review.result, up: d.review.up }; });
 ok(r.pos === 1 && r.up && /CHAMPIONS/.test(r.result), 'a squad of 75s wins Division 2: ' + r.result);
 await page.click('#chBottom [data-mg="review"]'); await page.waitForTimeout(120);
-for(let i = 0; i < 12 && await page.$('#bpFoot [data-mg="rvnext"]'); i++){ await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(80); }   // (v242: NEXT to the last page)
+for(let i = 0; i < 30 && await page.$('#bpFoot [data-mg="rvnext"]'); i++){ await page.click('#bpFoot [data-mg="rvnext"]'); await page.waitForTimeout(80); }   // (v242: NEXT to the last page)
 await page.click('#bldgPanel [data-mg="newseason"]'); await page.waitForTimeout(120);
+ok(!await page.$('#rvStage') && !await page.$('#bldgPanel.rvOn'), "v405: season's end goes with START SEASON");
 d = await save();
 ok(d.tier === 2 && d.lg[2].ids.includes(d.clubId) && d.lg[2].fx.filter(day => day.some(m => m[0] === d.clubId || m[1] === d.clubId)).length === 26,
    'promoted: Division 1, 26 games');

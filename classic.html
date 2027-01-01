@@ -2601,6 +2601,21 @@
   :is(#bpBody,.bpX) .rvGrew{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; }
   :is(#bpBody,.bpX) .rvLbl{ margin:2px 0 -4px 4px; }
   :is(#bpBody,.bpX) .rvList{ min-height:24px; box-sizing:border-box; padding:4px 8px; border-radius:var(--rS); background:var(--win); font:600 11px/16px 'Roboto Condensed','FTC Dot',sans-serif; color:var(--ink); }
+  /* (v405) SEASON'S END: a picture over the whole screen, the foot on it; the winners' name and crest at the top, or who rides
+     up and down with theirs */
+  #bldgPanel.rvOn .bpHead, #bldgPanel.rvOn .bpBody, #bldgPanel.rvOn .bpMsg{ visibility:hidden; } #bldgPanel.rvOn .bpInner{ z-index:1; }
+  #rvStage{ position:absolute; inset:0; padding-left:max(env(safe-area-inset-left),env(safe-area-inset-right)); box-sizing:border-box; overflow:hidden; background:#0b0f1e; color:#fff; font-family:'Roboto Condensed','FTC Dot',sans-serif; } #rvStage canvas{ position:absolute; left:0; top:0; image-rendering:pixelated; max-width:none; }
+  #rvStage i, #rvStage em{ font-style:normal; } #rvStage .seH{ position:absolute; left:0; right:0; top:max(12px,env(safe-area-inset-top)); display:flex; flex-direction:column; align-items:center; gap:7px; padding:0 max(12px,env(safe-area-inset-left)); }
+  #rvStage::before{ content:''; position:absolute; z-index:1; left:0; right:0; top:0; height:46%; background:linear-gradient(rgb(6 10 28 / .82),rgb(6 10 28 / .5) 55%,transparent); pointer-events:none; } #rvStage[data-k="move"]::before{ display:none; } #rvStage .seH{ z-index:2; }
+  #rvStage .seT{ font-size:16px; line-height:1; font-weight:700; letter-spacing:.14em; color:#ffd84a; text-shadow:0 2px 0 #0b0f1e; } #rvStage .seN{ display:flex; align-items:center; gap:14px; } #rvStage .seN img{ width:56px; height:auto; } #rvStage .seN b{ font-size:38px; line-height:1; font-weight:700; letter-spacing:.01em; text-shadow:0 3px 0 #0b0f1e; } #rvStage .me b{ color:var(--acc); }
+  #rvStage .seD{ position:absolute; left:max(12px,env(safe-area-inset-left)); bottom:calc(env(safe-area-inset-bottom) + 18px); z-index:2; padding:3px 12px 2px; border-radius:4px; background:rgb(11 15 30 / .78); font-size:13px; line-height:15px; font-weight:700; letter-spacing:.14em; white-space:nowrap; }
+  #rvStage .seD.up{ top:max(6px,env(safe-area-inset-top)); bottom:auto; }
+  #rvStage .seL{ position:absolute; left:0; top:0; height:0; z-index:1; will-change:transform; } #rvStage .seL b{ position:absolute; left:-4px; right:-4px; bottom:2px; text-align:center; font-size:13px; line-height:13px; font-weight:700; text-shadow:0 1px 0 #0b0f1e,0 0 3px #0b0f1e; } #rvStage .seL em{ position:absolute; line-height:0; } #rvStage .seL img{ width:100%; height:auto; }
+  @media (min-height:600px){ #rvStage .seH{ gap:14px; top:max(28px,env(safe-area-inset-top)); } #rvStage .seT{ font-size:22px; } #rvStage .seN img{ width:84px; } #rvStage .seN b{ font-size:60px; } #rvStage .seL b, #rvStage .seD{ font-size:16px; line-height:17px; } }
+  @media (max-height:350px){ #rvStage .seH{ gap:5px; top:max(8px,env(safe-area-inset-top)); } #rvStage .seT{ font-size:14px; } #rvStage .seN img{ width:46px; } #rvStage .seN b{ font-size:31px; } #rvStage .seL b{ font-size:12px; line-height:12px; } }
+  #rvStage.go .seT{ animation:brop0 .3s .1s both; } #rvStage.go .seN img{ animation:sedrop .5s .35s cubic-bezier(.3,1.5,.5,1) both; } #rvStage.go .seN b{ animation:sein .35s .55s ease-out both; }
+  @keyframes sedrop{ from{ opacity:0; transform:translateY(-60px) scale(1.5); } } @keyframes sein{ from{ opacity:0; transform:translateX(-18px); } }
+  #bldgPanel.rvOn{ --tplL:max(12px,env(safe-area-inset-left)); --tplR:max(12px,env(safe-area-inset-right)); } #bldgPanel.rvOn #bpFoot [data-mg="rvnext"]{ width:150px; } #bldgPanel.rvOn #bpFoot{ position:fixed; right:var(--tplR); bottom:calc(env(safe-area-inset-bottom) + 14px); margin:0; }
   #bpFoot .rvBack{ width:40px; height:36px; min-height:36px; padding:0; display:flex; align-items:center; justify-content:center; }
   #bpFoot .rvBack .hic{ width:16px; height:16px; }
   #bldgPanel #bpFoot:has([data-mg="rvnext"], [data-mg="newseason"]){ justify-content:flex-end; }
@@ -20889,9 +20904,18 @@
       try{ return cuts[key]=c.toDataURL(); }catch(e){ return ''; }
     }
     const face=(who,kit)=>cut(who,kit,FACE), body=(who,kit)=>cut(who,kit,BODY);
+    // (v405) him in a kit for a picture of our own (season's end): his running, a row a way as drawTo has them (E, then
+    // clockwise) and four frames across, and under it him standing facing you; a keeper too (a kit of keeperKit's). Not loaded -> null
+    function strip(who,kit){ if(!cfg.ready||!cfg.body) return null; const L=lookOf(who), c=document.createElement('canvas'), x=c.getContext('2d');
+      if(kit.gk){ if(!cfg.gk.ready) return null; const A=KEEPER_AT[gkStyle(L)], b=gkBake(L,kit[0]); c.width=CELL*4; c.height=CELL*9;
+        const put=(k,i,j,mir)=>{ const [sx,sy,w,h,ox,oy]=A[k]; x.save(); x.translate(i*CELL+(mir?17:15),j*CELL+30); if(mir) x.scale(-1,1); x.drawImage(b,sx,sy,w,h,ox,oy,w,h); x.restore(); };
+        ['E','SE','S','SE','E','NE','N','NE'].forEach((v,j)=>{ for(let i=0;i<4;i++) put('run.'+v+'.'+i,i,j,j>2&&j<6); }); put('walk.S.0',0,8); return c; }
+      const src=composeLook(L.style,L.ovs), sw=Object.assign({},kitSwaps(kit),lookSwaps(L)), sp=kit[3]?logoSpots(src,L.style+'+'+L.ovs.join('+')):null; c.width=CELL*4; c.height=CELL*9;
+      for(const [row,n,h,y] of [[ANIM.run.row,4,8,0],[ANIM.idle.row+2,1,1,8]]){ const b=bake(sw,0,row*CELL,n*CELL,h*CELL,src,PARTS.drawn); if(sp) paintLogo(b,sp,kit[3],kit[4],0,row*CELL); x.drawImage(b,0,y*CELL); }
+      return c; }
     return { get enabled(){return cfg.enabled;}, get ready(){return cfg.ready;}, get keeperReady(){return cfg.gk.ready;},
              enable(v){cfg.enabled=(v!==false);}, disable(){cfg.enabled=false;},
-             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
+             load, loadParts, draw, drawTo, drawRec, shadowTo, pick, pickKeeper, preview, previewMan, face, body, strip, cfg, loadKeepers, drawKeeper, keeperLow, keeperTop, keeperShowsBall, lookOf, shadow,
              flush(){ cfg.looks={}; cfg.gk.looks={}; } };
   })();
   SPRITE.loadParts(PLAYER_BODY,PLAYER_HEADS); SPRITE.loadKeepers(KEEPER_ART); SPRITE.enable();   // art is embedded -> on by default
@@ -31400,8 +31424,7 @@
   // finished at 28 in a well over the middle four columns and what it meant under it; three boxes under that, four columns
   // each -- the prize money, your top scorer, next season. Then, each starting a page of its own (fitBreak): the cups and
   // the sponsors' bonuses; the awards; your squad a year older (two columns of rows, then who left, retired and came out of
-  // the academy, and the loans that ended); around the leagues (the cups' winners, each division's champions and who
-  // went up, green, and down, red). A box that runs long goes on over the next page. (v104-v249: one long page of lines.)
+  // the academy, and the loans that ended). After them, a picture each for what the season decided (SEASON'S END). A box that runs long goes on over the next page. (v104-v249: one long page of lines.)
   const rvRow=(l,v,o={})=>'<div class="rvRow'+(o.cls?' '+o.cls:'')+'">'+(o.ic?'<i class="hic" data-ic="'+o.ic+'"></i>':'')+'<span>'+l+'</span><b'+(o.col?' style="color:'+o.col+'"':'')+'>'+v+'</b></div>';
   function mgReviewBody(d){ const R=d.review; if(!R) return '<div class="mgHint">The season is still going.</div>';
     const names=a=>a.length?a.map(mgEsc).join(', '):'none', nx=MG_LEAGUE[R.tier+(R.up?1:R.down?-1:0)];
@@ -31421,21 +31444,100 @@
         +(R.poty?rvRow('The Player of the Year’s prize',money(R.poty.prize)+' · +'+R.poty.fans+' fans',{ic:'funds',col:'var(--good)'}):'')+'</div>'; }
     h+='<div class="rvBox tplBox fitBreak"><div class="tplWell">YOUR SQUAD, A YEAR OLDER</div>'
       +(R.grew.length?'<div class="rvGrew">'+R.grew.map(g=>rvRow(mgEsc(g.name),g.from+' → '+g.to,{col:g.to>g.from?'var(--good)':g.to<g.from?'var(--bad)':''})).join('')+'</div>':'<div class="rvRow"><span>Nobody changed.</span></div>')
-      +'<div class="tplLbl rvLbl">CONTRACTS ENDED (NOW FREE)</div><div class="rvList">'+names(R.expired)+'</div>'
-      +'<div class="tplLbl rvLbl">RETIRED</div><div class="rvList">'+names(R.retired)+'</div>'
+      +(R.expired.length?'</div><div class="rvBox tplBox fitBreak"><div class="tplWell">CONTRACTS ENDED</div><div class="rvGrew">'+R.expired.map(n=>rvRow(mgEsc(n),'Now a free agent')).join('')+'</div>':'')   // (v405: a page of their own)
+      +(R.retired.length?'<div class="tplLbl rvLbl">RETIRED</div><div class="rvList">'+names(R.retired)+'</div>':'')
       +((R.youthOut||[]).length?'<div class="tplLbl rvLbl">LEFT THE ACADEMY</div><div class="rvList">'+names(R.youthOut)+'</div>':'')
       +((R.loans||[]).length?'<div class="tplLbl rvLbl">LOANS, OVER</div>'+R.loans.map(l=>rvRow(l.back?'Back from '+mgEsc(l.club):'Back to '+mgEsc(l.club),mgEsc(l.name)+(l.back?' · '+l.apps+' games, '+l.goals+' goals':''))).join(''):'')+'</div>';
-    h+='<div class="rvBox tplBox fitBreak"><div class="tplWell">AROUND THE LEAGUES</div>';
-    for(const k of ['cl','fashion','coco']) if((R.cupWin||{})[k]) h+=rvRow(CUP[k].name+' winners',mgEsc(mgNameOf(d,R.cupWin[k])),{ic:'trophy'});
-    for(const t of [4,3,2,1]){ const mv=R.moves[t]; h+=rvRow(MG_LEAGUE[t]+' champions',mgEsc(mgNameOf(d,mv.table[0])),{ic:'star'});
-      if(mv.up.length) h+=rvRow('up',mv.up.map(id=>mgEsc(mgNameOf(d,id))).join(', '),{cls:'sub',col:'var(--good)'});
-      if(mv.down.length) h+=rvRow('down',mv.down.map(id=>mgEsc(mgNameOf(d,id))).join(', '),{cls:'sub',col:'var(--bad)'}); }
-    return h+'</div>'; }   // (v242: its button is NEXT till the last page -- see rvFoot)
+    return h; }   // (v242: its button is NEXT till the last page -- see rvFoot. v405: who won what, went up and went down, a picture each after it -- see SEASON'S END; v250-v404 a list on a page here)
+  // ===== SEASON'S END, ONE MOMENT AT A TIME (v405) =====================================================================
+  // After the review's own pages, a picture over the whole screen for each thing the season decided: the Continental
+  // Champions Cup's winners, then the Premier Division's champions, who went down and who came up, the Fashion and the Coco
+  // Cup, and the same for every division under it. A winner's men run on, in their own shirts and with their own faces, to
+  // the cup on its stand in the middle; it lights, and they jump for it with the ground behind them in the club's colours --
+  // the lower the league, the smaller the ground. Between two divisions the men who go up ride up from one ground to the
+  // other, and the ones who go down ride down. Your club's name is orange. Drawn in the artist's dots, one size all over
+  // (seFit); with reduced motion, as it ends. seList: the pictures; seShow: the one that's on (MGUI.rvS), drawn and run
+  const SE_LV={cl:{sky:['#050a24','#0a1340','#142468'],top:.25,tiers:3,star:1,g:['#24693a','#1f5d33']}, 4:{sky:['#090f2c','#121e50','#21376f'],top:.28,tiers:3,g:['#2a7540','#246839']}, fashion:{sky:['#160b2b','#2c1752','#4d2c78'],top:.33,tiers:2,g:['#2b6f45','#25633d']}, coco:{sky:['#2a1530','#6c303e','#bd643e'],top:.36,tiers:2,g:['#4b8a3c','#427d35']},
+    3:{sky:['#14214a','#274179','#4870a6'],top:.38,tiers:2,g:['#35834a','#2e7641']}, 2:{sky:['#24508a','#427ab4','#78abd6'],top:.47,tiers:1,g:['#3f9150','#388447']}, 1:{sky:['#2f6aa8','#5797cd','#98c9e8'],top:.55,tiers:0,g:['#47994f','#3f8c48']}};
+  const SE_RAMP={silver:['#232b40','#66759a','#a9b8d6','#e4ecfb','#ffffff'], gold:['#4a2b06','#a9690f','#e2a327','#ffd65c','#fff6cf'], bronze:['#37190a','#884819','#c27c3c','#e9ad70','#ffe6c0'], coco:['#2c160b','#5a3219','#7d4a27','#9c6438','#b98453'], ebony:['#0b0f1e','#171d33','#232c4a','#3a4670','#566497']};
+  // the cups, each its own: half as wide as it is, row by row from the rim down (o: the metal), its handles and what's on it
+  const SE_CUP={cl:{r:'silver',b:[9,9,9,9,9,8,8,8,7,7,6,5,4,3],s:[2,2,2,1,1,2,3],f:[5,6,7],ear:[[11,7,5,8]],base:[7,5]}, 4:{r:'gold',lid:[1,2,4,6,7],crown:1,b:[8,8,8,8,7,7,7,6,5,4,3],s:[2,1,1,2],f:[4,5,6],ear:[[10,6,3,5]],base:[7,5]}, fashion:{r:'silver',b:[7,6,6,6,6,6,6,5,5,5,4,4,3,2],s:[1,1,1,1,2],f:[4,5],ear:[[8,6,3,6]],band:'gold',base:[6,5]},
+    coco:{r:'coco',b:[8,9,9,9,9,8,8,7,5],milk:1,s:[2,2,2],sr:'gold',f:[3,5,6],ear:[],base:[7,4]}, 3:{r:'silver',lid:[1,1,3,5],b:[7,7,7,7,6,6,5,4,3],s:[1,1,2],f:[4,5],ear:[[9,5,3,4]],base:[6,4]}, 2:{r:'gold',b:[6,6,6,6,5,5,4,3],s:[1,1,1],f:[3,4],ear:[[8,4,2,3]],base:[5,4]}, 1:{r:'bronze',b:[6,6,5,5,5,4,3],s:[1,1],f:[3,4],ear:[[7,3,2,3]],base:[5,3]}};
+  function seTrophy(k,cols){ const C=SE_CUP[k], w=35, rows=[], M=SE_RAMP[C.r], add=(L,m,x)=>L.forEach((h,i)=>rows.push([h,m,x&&x(i,L.length)])); if(C.lid) add(C.lid,M); const top=rows.length; add(C.b,M,i=>i===0?'rim':C.band&&i===5?'band':''); const neck=rows.length; add(C.s,SE_RAMP[C.sr||C.r]); add(C.f,SE_RAMP[C.sr||C.r]); add(Array(C.base[1]).fill(C.base[0]),SE_RAMP.ebony,i=>i===0?'rim':i===2?'plate':'');
+    const c=document.createElement('canvas'), up=C.crown?4:C.lid?1:0, h=rows.length+up, x0=17, g=c.getContext('2d'), R=(x,y,a,b,q)=>{ g.fillStyle=q; g.fillRect(x,y,a,b); }; c.width=w; c.height=h;
+    for(const [ex,ey,rx,ry] of C.ear) for(const s of [-1,1]) for(let y=-ry-1;y<=ry+1;y++) for(let x=-rx-1;x<=rx+1;x++){ const q=Math.hypot(x/rx,y/ry), o=Math.hypot(x/(rx+1),y/(ry+1)), i=Math.hypot(x/Math.max(.6,rx-1.6),y/Math.max(.6,ry-1.6)); if(o<=1.04&&i>=.96) R(x0+s*ex+x,up+top+ey+y,1,1,o>.9&&q>1||i<1.12?M[0]:y<-ry*.3?M[3]:x*s>0?M[1]:M[2]); }   // (the handles, behind it)
+    if(C.crown){ R(x0-2,0,1,3,M[3]); R(x0,0,1,3,M[4]); R(x0+2,0,1,3,M[2]); R(x0-2,3,5,1,M[1]); } else if(C.lid) R(x0,0,1,1,M[4]);
+    rows.forEach(([hw,m,x],j)=>{ const y=j+up; for(let i=-hw;i<=hw;i++){ const u=(i+.5)/(hw+1); let q=Math.abs(i)===hw?0:u<-.62?2:u<-.38?4:u<-.16?3:u<.34?2:1; if(x==='rim'&&q) q=3; let col=m[q]; if(x==='band'&&q) col=SE_RAMP.gold[q]; if(C.milk&&j===top&&q) col=u<-.1?'#ffffff':'#e9e2d2'; if(C.milk&&j===top+1&&q) col='#f6f0e2'; if(x==='plate'&&Math.abs(i)<hw-2) col=SE_RAMP.gold[2]; R(x0+i,y,1,1,col); } });
+    if(C.ear.length){ const [ex,ey,rx,ry]=C.ear[0]; for(const s of [-1,1]) for(let j=0;j<8;j++) R(x0+s*ex+(j%4>1?s:0),up+top+ey+ry-1+j,1,1,cols[j%4<2?0:1]); }   // (ribbons in the winners' colours)
+    const d=document.createElement('canvas'); d.width=w; d.height=h; const q=d.getContext('2d'); q.drawImage(c,0,0); q.globalCompositeOperation='source-atop'; q.fillStyle='rgb(7 11 30 / .74)'; q.fillRect(0,0,w,h);
+    return {c,d,w,h}; }
+  const seFit=(w,h)=>{ const r=window.devicePixelRatio||1, k=Math.max(1,Math.round(h*r/128)); return {px:k/r, W:Math.ceil(w*r/k), H:Math.ceil(h*r/k)}; };   // (a dot: a whole number of the screen's own, about 128 of them down it)
+  // the ground behind them: the sky, a stand as big as the league, its roof and lights, the boards and the grass. cols: the club's
+  // (none: everyone's). Its crowd twice, sitting and up with their arms in the air, to be drawn in strips (seCrowd)
+  function seGround(W,y0,P,H,k,cols,seed){ const L=SE_LV[k], R=rng32(hashStr('se|'+seed)), mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; }, bg=mk(), A=mk(), B=mk(), g=bg.getContext('2d'), a=A.getContext('2d'), b=B.getContext('2d'), F=(q,x,y,w,h,col)=>{ q.fillStyle=col; q.fillRect(x,y,w,h); }, span=P-y0, top=y0+Math.round(span*(L.top/.64));
+    L.sky.forEach((c,i)=>F(g,0,y0+Math.round((top+6-y0)*i/3),W,P-y0,c)); if(L.star) for(let i=0;i<46;i++){ const x=R()*W|0, y=y0+(R()*(top-y0))|0, s=R()<.16; F(g,x,y,1,1,s?'#ffffff':'#8fa6e8'); if(s){ F(g,x-1,y,3,1,'#8fa6e8'); F(g,x,y-1,1,3,'#8fa6e8'); F(g,x,y,1,1,'#ffffff'); } }
+    if(!L.tiers) for(let x=-4;x<W;x+=7+R()*6|0){ const h=7+R()*9|0, w=10+R()*6|0, c=['#2f6b3c','#37784a','#2a6036'][R()*3|0]; F(g,x+1,top-h+5,w-2,h+9,c); F(g,x,top-h+7,w,h+6,c); }
+    if(L.tiers<3) for(const x of [Math.round(W*.07),Math.round(W*.93)]){ F(g,x-1,top-17,2,40,'#8795b8'); F(g,x-6,top-23,12,6,'#3a466b'); for(let i=0;i<4;i++) for(let j=0;j<2;j++) F(g,x-5+i*3,top-22+j*3,2,2,'#fff6d0'); }
+    const roof=L.tiers?4:0, wall='#1c2546', y1=top+roof, y2=P-7, seat=cols?cols[0]:'#3a4a78', N=Math.max(1,L.tiers), gap=4, each=(y2-y1-gap*(N-1))/N; F(g,0,y1,W,y2-y1,'#131a35');
+    if(roof){ F(g,0,top,W,roof,'#2b3762'); F(g,0,top,W,1,'#5d6fa6'); F(g,0,top+roof-1,W,1,'#0b0f1e'); for(let x=6;x<W;x+=14) F(g,x,top+roof-1,4,1,'#fff3c0'); for(let x=20;x<W;x+=42) F(g,x,y1,1,y2-y1,'#39466f'); }
+    const sk=['#f0c8a4','#e0aa80','#c68a5c','#94603a','#6a4224'], hr=['#241c1a','#4a3022','#8a5a30','#d0a860','#18181e'], mix=cols?[cols[0],cols[0],cols[0],cols[0],cols[0],cols[0],cols[1],cols[1],'#2c3556']:['#8f3b46','#3f5fa8','#d8dcea','#3d7a56','#b08a3a','#5a4a86','#2c3556','#7c8cb8'];
+    for(let n=0;n<N;n++){ const t0=Math.round(y1+n*(each+gap)), t1=Math.round(t0+each); if(n){ F(g,0,t0-gap,W,gap,wall); F(g,0,t0-gap,W,1,'#4a5a8e'); for(let x=3;x<W;x+=16) F(g,x,t0-gap+1,10,2,cols?cols[(x/16|0)%2]:'#3a4a78'); }
+      for(let y=t0+1,j=0;y<t1;y+=4,j++) for(let x=-2+(j%2)*2;x<W;x+=4){ if(Math.abs((x+2)%44-22)<2||R()<.05) continue; const s=sk[R()*5|0], h=hr[R()*5|0], c=mix[R()*mix.length|0], f=(q,d,up)=>{ const v=Math.min(4,t1-y)-d; F(q,x,y+d,3,1,h); F(q,x,y+1+d,3,1,s); if(v>1) F(q,x,y+2+d,3,Math.min(2+(up?1:0),t1-y-2-d),c); if(up){ F(q,x-1,y+d,1,2,s); F(q,x+3,y+d,1,2,s); } }; f(a,0,0); f(b,-1,1); } }
+    for(const q of [a,b]){ q.globalCompositeOperation='source-atop'; F(q,0,0,W,H,'rgb(9 14 36 / .3)'); q.globalCompositeOperation='source-over'; }
+    F(g,0,y2,W,7,'#0b0f1e'); for(let x=1,i=0;x<W;x+=26,i++){ const c=cols?[cols[0],cols[1]]:[['#3a4a78','#9fb0dc'],['#54407c','#c9b6f2'],['#2f6650','#a8dcc2']][i%3]; F(g,x,y2+1,24,5,c[i%2&&cols?1:0]); for(let j=0;j<4;j++) F(g,x+4+j*4,y2+3,3,1,c[i%2&&cols?0:1]); }
+    for(let x=0,i=0;x<W;x+=18,i++) F(g,x,P,18,H-P,L.g[i%2]); F(g,0,P,W,1,'#17402a'); F(g,0,P+3,W,1,'#dfeedd');
+    return {bg,A,B,top,y1,y2,W,H,ph:Array.from({length:Math.ceil(W/8)},()=>[R()*6.3,5+R()*4])}; }
+  function seCrowd(g,G,t,up){ for(let i=0;i<G.ph.length;i++){ const on=Math.sin(t*G.ph[i][1]+G.ph[i][0])>1-up; g.drawImage(on?G.B:G.A,i*8,G.top,8,G.y2-G.top,i*8,G.top,8,G.y2-G.top); } }
+  function seFlag(g,x,y,w,h,cols,t,f){ g.fillStyle='#c9d3ea'; g.fillRect(x,y-1,1,h+10); for(let i=0;i<w;i++){ const o=Math.round(Math.sin(t*5+f-i*.7)*Math.min(1.4,i*.25)); g.fillStyle=cols[0]; g.fillRect(x+1+i,y+o,1,h); g.fillStyle=cols[1]; g.fillRect(x+1+i,y+o+Math.round(h/3),1,Math.max(1,Math.round(h/3))); } }
+  // a club's nine for the picture: your best, theirs who start; each with his strip (SPRITE.strip) in the club's shirt
+  function seMen(d,id,n){ const c=d.world.clubs[id]||{}, mine=id===d.clubId, by=(mine?d.roster:c.players||[]).slice().sort((a,b)=>b.ovr-a.ovr), L=mine?by:mgRegulars(c), gk=L.find(p=>p.role==='GK')||by.find(p=>p.role==='GK'), out=L.filter(p=>p.role!=='GK').slice(0,8), kit=mine?careerKit(d):c.home||['#4466aa','#ffffff','#ffffff'];
+    return (n===1?[out.slice().sort((a,b)=>b.ovr-a.ovr)[0]||gk]:out.concat(gk||[])).filter(Boolean).map(p=>{ const k=p.role==='GK'; return {s:SPRITE.strip({lookKey:p.id},k?keeperKit(kit):kit)}; }).filter(m=>m.s); }
+  const SE_SH=(()=>{ const c=document.createElement('canvas'); c.width=14; c.height=5; const x=c.getContext('2d'); x.fillStyle='rgb(6 20 12 / .34)'; [[3,8],[1,12],[0,14],[1,12],[3,8]].forEach(([o,w],y)=>x.fillRect(o,y,w,1)); return c; })();
+  // one man, his feet at x,y: z up off the grass; run: [way, frame], else standing, or in the air, facing you
+  function sePut(g,m,x,y,z,run){ x=Math.round(x); y=Math.round(y); z=Math.round(z||0); g.drawImage(SE_SH,x-7,y-3); let sx=0, sy=256; if(run){ sx=run[1]*32; sy=run[0]*32; } else if(z>1){ sx=32; sy=64; } g.drawImage(m.s,sx,sy,32,32,x-16,y-30-z,32,32); }
+  const SE_T=1.55;   // (when the cup lights)
+  const SE_AT=[[-26,2],[26,2],[-44,7],[44,7],[-35,-7],[35,-7],[-62,1],[62,1],[-79,6]];
+  function seWin(d,X,W,H,px){ const c=d.world.clubs[X.id]||{name:mgNameOf(d,X.id)}, lk=clubLook(c), cols=[lk.main,lk.trim], P=Math.round(H*.625), base=Math.round(H-68/px), G=seGround(W,0,P,H,X.lv,cols,X.id+'|'+X.lv), T=seTrophy(X.lv,cols), men=seMen(d,X.id), cx=Math.round(W/2), R=rng32(hashStr('sec|'+X.id+X.lv)), gold=['#ffd84a','#ffffff'], cc=cols.concat(gold);
+    const M=men.map((m,i)=>{ const [dx,dy]=SE_AT[i]||[0,0], s=Math.sign(dx)||1, from=s*(W/2+16+(i>>1)*5), v=104; return {m,x:cx+dx,y:base+dy,s,from:cx+from,t:.3+Math.abs(from-dx)/v,v,ph:R()*6.3,w:7.2+R()*2.4,h:5+R()*4}; }).sort((a,b)=>a.y-b.y);
+    const conf=Array.from({length:X.me?130:95},()=>({x:R()*W,y:-R()*H*1.15,v:15+R()*15,s:R()*6.3,a:1+R()*2,c:cc[R()*cc.length|0],w:R()<.5?2:1,h:R()<.6?2:1,g:P+2+R()*(H-P)})), gun=Array.from({length:56},(_,i)=>{ const s=i%2?1:-1; return {s,vx:-s*(26+R()*70),vy:-(64+R()*56),c:cc[R()*cc.length|0],f:R()*6.3}; }), flags=Array.from({length:SE_LV[X.lv].tiers*2+2},(_,i,A)=>({x:Math.round(W*(i+.5)/6*6/(SE_LV[X.lv].tiers*2+2)+R()*10-5),y:G.y1+2+R()*(G.y2-G.y1-16)|0,f:R()*6})), flash=[];
+    const pod=[[23,5],[17,5],[12,6]], py=base+4, ty=py-16;
+    return {draw(g,t){ const on=t>=SE_T, q=t-SE_T; g.drawImage(G.bg,0,0); seCrowd(g,G,t,on?1.15:.35); for(const f of flags) seFlag(g,f.x,f.y-(on?Math.round(Math.abs(Math.sin(t*4+f.f))*2):0),11,7,cols,t,f.f);
+        if(SE_LV[X.lv].tiers>1){ g.fillStyle='rgb(255 246 214 / '+(on?.075:.04)+')'; for(let i=0;i<4;i++){ const x=W*(i+.5)/4, a=cx+(x-cx)*.25; g.beginPath(); g.moveTo(x-2,G.y1); g.lineTo(x+2,G.y1); g.lineTo(a+16,base+6); g.lineTo(a-16,base+6); g.fill(); } }
+        if(!still()&&on&&Math.random()<.16) flash.push([Math.random()*W|0,G.y1+Math.random()*(G.y2-G.y1)|0,t]); for(let i=flash.length-1;i>=0;i--){ const f=flash[i]; if(t-f[2]>.1){ flash.splice(i,1); continue; } g.fillStyle='#ffffff'; g.fillRect(f[0]-2,f[1],5,1); g.fillRect(f[0],f[1]-2,1,5); }
+        if(on){ const n=12, a0=t*.25, r=H*.62; g.fillStyle='rgb(255 224 120 / '+(.15*clamp(q/.4,0,1)).toFixed(3)+')'; for(let i=0;i<n;i++){ const a=a0+i*Math.PI*2/n; g.beginPath(); g.moveTo(cx,ty-T.h*.6); g.lineTo(cx+Math.cos(a)*r,ty-T.h*.6+Math.sin(a)*r); g.lineTo(cx+Math.cos(a+.2)*r,ty-T.h*.6+Math.sin(a+.2)*r); g.fill(); } }
+        const back=M.filter(m=>m.y<base), fore=M.filter(m=>m.y>=base), one=m=>{ if(t<m.t){ const x=m.from-m.s*m.v*Math.max(0,t-.3); sePut(g,m.m,x,m.y,0,[m.s>0?4:0,Math.floor(Math.abs(x-m.from)/8)%4]); } else sePut(g,m.m,m.x,m.y,on?Math.max(0,Math.sin(q*m.w+(q<.25?0:m.ph)))*m.h:0); }; back.forEach(one);
+        let y=py; pod.forEach(([w,h],i)=>{ y-=h; const a=[cols[0],cols[1],cols[0]][i]; g.fillStyle='#0b0f1e'; g.fillRect(cx-w-1,y-1,w*2+3,h+1); g.fillStyle=a; g.fillRect(cx-w,y,w*2+1,h); g.fillStyle='rgb(255 255 255 / .35)'; g.fillRect(cx-w,y,w*2+1,1); g.fillStyle='rgb(0 0 0 / .25)'; g.fillRect(cx+Math.round(w*.4),y+1,w-Math.round(w*.4)+1,h-1); });
+        const hop=on&&q<.4?Math.round(Math.sin(q/.4*Math.PI)*5):0; g.drawImage(on?T.c:T.d,cx-17,ty-T.h-hop); if(on){ const tw=Math.floor(q/.55), u=q/.55-tw, r=rng32(tw+7), sx=cx-6+r()*12|0, sy=ty-T.h+3+r()*T.h*.5|0, z=u<.5?Math.round(Math.sin(u*2*Math.PI)*3):0; if(z>0){ g.fillStyle='#ffffff'; g.fillRect(sx-z,sy,z*2+1,1); g.fillRect(sx,sy-z,1,z*2+1); } }
+        fore.forEach(one); if(on&&q<.22){ g.fillStyle='rgb(255 255 255 / '+(.5*(1-q/.22)).toFixed(3)+')'; g.fillRect(0,0,W,H); }
+        if(on){ if(!still()) for(const p of gun){ const x=(p.s>0?W+2:-2)+p.vx*q, y=base-6+p.vy*q+46*q*q; if(y<H&&q<4){ g.fillStyle=p.c; g.fillRect(Math.round(x+Math.sin(q*6+p.f)),Math.round(y),2,Math.sin(q*9+p.f)>0?2:1); } }
+          for(const p of conf){ const span=p.g-p.y, yy=still()?(p.y+H*1.15)/(H*1.15)*p.g:p.y+p.v*q; let f=yy; if(!still()&&yy>p.g+14) f=-4+((yy-p.g-14)%(p.g+18)); g.fillStyle=p.c; g.fillRect(Math.round(p.x+Math.sin(p.s+q*2)*p.a),Math.round(Math.min(f,p.g)),p.w,Math.sin(p.s+q*6)>0||f>=p.g?p.h:1); } } },
+      html:'<div class="seH"><i class="seT">'+mgEsc(X.t.toUpperCase())+'</i><span class="seN'+(X.me?' me':'')+'">'+crestTag(crestFor(c),56)+'<b>'+mgEsc(c.name)+'</b></span></div>', end:SE_T+2.2}; }
+  // who swaps grounds: the division above over the one below, a lift for each club (side: clear of the phone's notch, in px). The
+  // ones coming up first, then down go the others
+  function seMove(d,X,W,H,px,side){ const foot=Math.round(60/px), Hu=H-foot, mid=Math.round((Hu+16/px)/2), fl=[Hu-4,mid-4], all=X.up.map(id=>[id,1]).concat(X.down.map(id=>[id,0])), n=all.length, cw=Math.min(46,Math.floor((W-6-2*side/px)/n)), x0=Math.round((W-cw*n)/2), U=seGround(W,0,mid-5,mid,X.t,null,'mvU'+X.t), D=seGround(W,0,Hu-mid-5,H-mid,X.t-1,null,'mvD'+X.t), nu=X.up.length;
+    const L=all.map(([id,up],i)=>{ const c=d.world.clubs[id]||{name:mgNameOf(d,id)}, lk=clubLook(c), k=up?i:i-nu, a=up?.6+k*.3:.6+nu*.3+.55+k*.3; return {id,up,c,cols:[lk.main,lk.trim],m:seMen(d,id,1)[0],x:x0+cw*i+Math.round(cw/2),a,b:a+(up?.9:1.15),ph:i*1.3}; }), y=(q,t)=>{ const u=clamp((t-q.a)/(q.b-q.a),0,1), e=u*u*(3-2*u); return q.up?fl[0]+(fl[1]-fl[0])*e:fl[1]+(fl[0]-fl[1])*e; };
+    let els=null; return {draw(g,t,box){ g.drawImage(U.bg,0,0); seCrowd(g,U,t,.5); g.save(); g.translate(0,mid); g.drawImage(D.bg,0,0); seCrowd(g,D,t,.35); g.restore(); g.fillStyle='rgb(8 12 30 / .42)'; g.fillRect(0,0,W,mid-5); g.fillRect(0,mid,W,Hu-mid-5); g.fillStyle='#0b0f1e'; g.fillRect(0,mid-1,W,2);
+        const hw=Math.floor(cw/2)-2; for(const q of L){ g.fillStyle='rgb(10 15 34 / .62)'; g.fillRect(q.x-hw,fl[1]-26,hw*2,fl[0]-fl[1]+28); g.fillStyle='#55659a'; g.fillRect(q.x-hw,fl[1]-26,1,fl[0]-fl[1]+28); g.fillRect(q.x+hw-1,fl[1]-26,1,fl[0]-fl[1]+28);
+          const yy=y(q,t), off=Math.floor((still()?0:t)*16)%11, s=q.up?1:-1; for(let v=fl[1]-20;v<fl[0]+6;v+=11){ const p=v-s*off+(s>0?0:-11)+(s>0?11:11); if(p<fl[1]-22||p>fl[0]-5||(q.up?p<yy+5:p>yy-41)) continue; g.fillStyle=q.up?'#5fd070':'#f0574a'; for(let i=0;i<4;i++){ const a=p+(s>0?i:3-i); g.fillRect(q.x-i-1,a,1,2); g.fillRect(q.x+i,a,1,2); } } }
+        for(const q of L){ const yy=Math.round(y(q,t)), done=t>=q.b, x=q.x-hw+Math.min(11,hw-2), z=q.up&&done?Math.max(0,Math.sin((t-q.b)*8+(t-q.b<.3?0:q.ph)))*6:0; g.fillStyle='#0b0f1e'; g.fillRect(q.x-hw+1,yy,hw*2-2,5); g.fillStyle=q.cols[0]; g.fillRect(q.x-hw+2,yy+1,hw*2-4,3); g.fillStyle=q.cols[1]; g.fillRect(q.x-hw+2,yy,hw*2-4,1);
+          if(q.m) sePut(g,q.m,x,yy+1,z); if(q.up&&done&&t-q.b<.5) for(let i=0;i<10;i++){ const a=i*.628, r=(t-q.b)*44; g.fillStyle=i%2?'#8df09c':'#ffffff'; g.fillRect(Math.round(q.x+Math.cos(a)*r),Math.round(yy-12+Math.sin(a)*r*.7),1,1); } }
+        if(!els) els=[...box.querySelectorAll('.seL')]; L.forEach((q,i)=>{ const e=els[i]; if(e) e.style.transform='translate('+((q.x-hw)*px)+'px,'+((y(q,t)-28)*px)+'px)'; }); },
+      html:'<i class="seD up">'+MG_LEAGUE[X.t].toUpperCase()+'</i><i class="seD">'+MG_LEAGUE[X.t-1].toUpperCase()+'</i>'
+        +L.map(q=>{ const hw=Math.floor(cw/2)-2, w=hw*2*px, cr=Math.round(Math.max(24,Math.min(Math.max(38,7*px),w-22*px))); return '<span class="seL'+(q.id===d.clubId?' me':'')+'" style="width:'+w+'px"><b>'+mgEsc(q.c.name)+'</b><em style="top:'+(28*px-cr*1.125)+'px;right:'+(2*px)+'px;width:'+cr+'px">'+crestTag(crestFor(q.c),cr)+'</em></span>'; }).join(''), end:Math.max(...L.map(q=>q.b))+1}; }
+  function seList(d){ const R=d.review, L=[], C=R.cupWin||{}, M=R.moves||{}, win=(id,t,lv)=>{ if(id&&d.world.clubs[id]) L.push({k:'win',id,t,lv,me:id===d.clubId}); }, cup=k=>win(C[k],CUP[k].name+' winners',k), mv=t=>{ const up=(M[t-1]||{}).up||[], down=(M[t]||{}).down||[]; if(up.length||down.length) L.push({k:'move',t,up,down}); };
+    cup('cl'); for(const t of [4,3,2,1]){ if(M[t]) win(M[t].table[0],MG_LEAGUE[t]+' champions',t); if(t>1) mv(t); if(t===4){ cup('fashion'); cup('coco'); } } return L; }
+  let _se=null;
+  function seOff(){ if(!_se) return; cancelAnimationFrame(_se.raf); _se=null; const s=document.getElementById('rvStage'); if(s) s.remove(); document.getElementById('bldgPanel').classList.remove('rvOn'); }
+  function seShow(d){ const i=MGUI.rvS, L=i==null||i<0?null:seList(d), X=L&&L[i]; if(!X||!SPRITE.ready){ seOff(); return; } const P=document.getElementById('bldgPanel'), w=P.clientWidth, h=P.clientHeight, key=i+'|'+d.review.season+'|'+w+'x'+h; if(!w||!h||_se&&_se.key===key) return;
+    const t0=_se&&_se.i===i?_se.t0:performance.now(); seOff(); const s=document.createElement('div'); s.id='rvStage'; s.dataset.k=X.k; P.insertBefore(s,P.firstChild); P.classList.add('rvOn'); const {px,W,H}=seFit(w,h), V=(X.k==='win'?seWin:seMove)(d,X,W,H,px,parseFloat(getComputedStyle(s).paddingLeft)||0); s.innerHTML='<canvas width="'+W+'" height="'+H+'" style="width:'+W*px+'px;height:'+H*px+'px" aria-hidden="true"></canvas>'+V.html; s.classList.toggle('go',!still()&&performance.now()-t0<300);
+    const g=s.querySelector('canvas').getContext('2d'), me=_se={key,i,t0,raf:0}; g.imageSmoothingEnabled=false; if(still()){ V.draw(g,V.end,s); return; } let last=-1;
+    (function step(now){ if(_se!==me) return; me.raf=requestAnimationFrame(step); if(now-last<24) return; last=now; V.draw(g,Math.max(0,now-t0)/1000,s); })(performance.now()); }
   // THE SEASON REVIEW'S FOOT (v242): NEXT till the last page, then START SEASON; once past the first, a small arrow back
-  // left of it. The pages' own arrows aren't shown.
+  // left of it. The pages' own arrows aren't shown. (v405) After its pages, season's end a picture at a time (MGUI.rvS: which),
+  // with SKIP to the last of them
   function rvFoot(){ const foot=document.getElementById('bpFoot'), d=CAREER&&CAREER.data; if(!foot||curBldg!=='review'||!d||!d.review) return;
-    const st=FITPG['B:review/']||{p:0,n:1}, last=st.p>=(st.n||1)-1;
-    const want=(st.p>0?'<button class="mgAdj rvBack" data-mg="rvback" aria-label="the page before"><i class="hic" data-ic="back"></i></button>':'')
+    const st=FITPG['B:review/']||{p:0,n:1}, m=seList(d).length, s=MGUI.rvS, pic=s!=null&&s>=0, last=pic?s>=m-1:!m&&st.p>=(st.n||1)-1; seShow(d);
+    const want=(st.p>0||pic?'<button class="mgAdj rvBack" data-mg="rvback" aria-label="the page before"><i class="hic" data-ic="back"></i></button>':'')+(pic&&!last?'<button class="tplBtn rvSkip" data-mg="rvskip">SKIP</button>':'')
       +(last?'<button class="mrContinue" data-mg="newseason"><span>START SEASON '+(d.review.season+1)+'</span><i class="hic" data-ic="next"></i></button>':'<button class="mrContinue" data-mg="rvnext"><span>NEXT</span><i class="hic" data-ic="next"></i></button>');
     if(foot.dataset.rv!==want||!foot.children.length){ foot.innerHTML=want; foot.dataset.rv=want; tpIcons(foot); } foot.classList.add('on'); }
 
@@ -31630,7 +31732,7 @@
   try{ new ResizeObserver(hubRefit).observe(document.querySelector('#careerHub .chTop')); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(hubRefit); }catch(e){}
   const cpStill=()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
   function cpGo(id){ if(!(CAREER&&CAREER.data)||!MG_BLDGS[id]) return; if(id==='club') curTab.club='Clubhouse'; openBuilding(id); }   // (v323: the building itself)
-  function hideBldg(){ tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('careerHub').classList.remove('barUp'); document.getElementById('bpBody').innerHTML=''; }   // (none of it left behind in the page)
+  function hideBldg(){ seOff(); tacDrop=null; curBldg=null; benchHold=false; document.getElementById('bldgPanel').classList.remove('show'); document.getElementById('careerHub').classList.remove('barUp'); document.getElementById('bpBody').innerHTML=''; }   // (none of it left behind in the page)
   function hideHub(){ document.getElementById('careerHub').classList.remove('show'); hideBldg(); brClose(true);
     calEnd(); calShut(); }   // (left part way: the day's end ends)
   function showHubScreen(){ SCREEN='hub'; document.getElementById('stageWrap').classList.add('menuMode'); document.getElementById('careerHub').classList.add('show'); renderHub(); }
@@ -32092,7 +32194,7 @@
       :'';   // (v274-v322 the clubhouse's BANK here, with no tabs: v323 in its level panel)   // (v274: the clubhouse's head, the bank top right)
     bpTabsFit();
     const body=document.getElementById('bpBody');
-    if(top) fitForget(':'+id+'/');
+    if(top){ fitForget(':'+id+'/'); MGUI.rvS=null; } if(id!=='review') seOff();
     body.innerHTML=renderBuildingBody(id); tpIcons(body); const panes=!!body.querySelector('.mgPanes,.tacB1,.selB'); body.classList.toggle('panes',panes); body.classList.toggle('tplBody',id==='review'||!!body.querySelector('.tplPage'));   // (v250: its marks; the review's boxes on the page itself)
     if(panes) delete body.dataset.pages; else body.dataset.pages='B:'+id+'/'+(t||'');
     const foot=document.getElementById('bpFoot'); foot.innerHTML=''; body.querySelectorAll('.bpPin').forEach(el=>foot.appendChild(el));   // its main button(s) stay put
@@ -32144,8 +32246,12 @@
       case 'continue': if(d.phase==='playoffs') mgPlayoffsOut(d); mgSave(d); renderHub(); return;
       case 'review': openBuilding('review'); return;
       case 'papers': pileShow(d,true); return;
-      case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0}); st.p=Math.max(0,st.p+(a==='rvnext'?1:-1)); fitNow(); rvFoot(); return; }   // (v242)
-      case 'newseason': mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
+      case 'rvnext': case 'rvback': { const st=FITPG['B:review/']||(FITPG['B:review/']={p:0,n:1}), up=a==='rvnext', m=seList(d).length, s=MGUI.rvS;   // (v242; v405: past its last page, season's end, a picture at a time, and back)
+        if(s!=null&&s>=0){ if(up||s){ MGUI.rvS=up?Math.min(m-1,s+1):s-1; rvFoot(); return; } MGUI.rvS=null; seOff(); st.p=99; fitNow(); rvFoot(); return; }   // (its last page again: counted afresh, with the foot back under it)
+        if(up&&m&&st.p>=(st.n||1)-1){ MGUI.rvS=0; rvFoot(); return; }
+        st.p=Math.max(0,st.p+(up?1:-1)); fitNow(); rvFoot(); return; }
+      case 'rvskip': MGUI.rvS=seList(d).length-1; rvFoot(); return;
+      case 'newseason': MGUI.rvS=null; mgNewSeason(d); hideBldg(); mgSave(d); renderHub(); showNote('Season '+d.season+' in '+lgThe(d.tier)+': pre-season, and the window is open.','var(--good)'); return;
       case 'sel': { const la=curBldg==='market'||curBldg==='squad'; MGUI.sel=la&&curBldg!=='squad'?pid:(MGUI.sel===pid?null:pid); MGUI.sqSub=null; MGUI.sqSay=null; MGUI.sqMode=null; MGUI.bid=null; MGUI.deal=null; MGUI.list=null; MGUI.pricing=null; MGUI.ctr=null; MGUI.years=2;   // (v353: layout A's lists -- a tap picks him, in short; v252-v352 a tap again let him go)
         if(MGUI.sel&&la) mgSide='sum'; break; }
       case 'talkopen': if(!talksLeft(d)&&talkCan(d,d.roster.find(x=>x.id===pid)||{},'captain')){ say('No talks left this month: the next in '+talkNewIn(d)+' week'+(talkNewIn(d)>1?'s':'')+'.'); break; } MGUI.talkOpen=pid; mgSide='mind'; break;   // (v285: PLAYER TALKS, from his card -- v152-v284 TALK TO HIM, one kind)
