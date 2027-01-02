@@ -32,7 +32,7 @@ const now = await K(`(()=>{ const d=JSON.parse(JSON.stringify(CAREER.data)), a=J
 ok(now.flag === true && now.same && now.again, 'a career begun now has the styles from the start, and opening it changes nobody, flag or no flag ' + JSON.stringify(now));
 
 // --- one from before them ---------------------------------------------------------------------------------------------------------------------
-const r = await K(`(()=>{ const S=window.__S, d=JSON.parse(JSON.stringify(CAREER.data)), N=new Set(STY_V355), OLD={DM:['ballwinner','deepcreator','anchor'],CM:['completemid','boxtobox','covermid','mezzala'],WM:['widemid','wideplaymaker'],WNG:['winger','paceywinger','invwinger'],STK:['complete','poacher','target','falsenine']};
+const r = await K(`(()=>{ const S=window.__S, d=JSON.parse(JSON.stringify(CAREER.data)), N=new Set(STY_V355), OLD={DM:['ballwinner','deepcreator','anchor'],CM:['completemid','boxtobox','covermid','mezzala'],WM:['widemid','wideplaymaker'],WNG:['winger','invwinger'],STK:['complete','poacher','target','falsenine']};
   delete d.sty365; for(const p of [...S.all(d).map(x=>x.p),...d.roster]) if(N.has(p.style)&&!p.star){ const L=OLD[STYLES[p.style].sub]; mgRestyle(p,L[p.id%L.length]); }
   const base=S.all(d).filter(x=>!x.p.star).map(x=>x.p), cm=base.filter(p=>p.subRole==='CM'), held=cm.filter((p,i)=>i%5===0).slice(0,30);
   held.forEach((p,i)=>{ if(i%3===0) p.loan={from:'c1',until:d.season}; else if(i%3===1){ d.kn=d.kn||{}; d.kn[p.id]=1; } else (d.bids=d.bids||[]).push({id:900+i,pid:p.id,club:'c1',fee:1000,st:'wait',wk:0}); });
@@ -48,7 +48,7 @@ const r = await K(`(()=>{ const S=window.__S, d=JSON.parse(JSON.stringify(CAREER
   o.cnt={}; for(const g in G) for(const sub in G[g]) for(const k of SUB_STYLES[sub]) if(N.has(k)){ const c=G[g][sub].filter(s=>s===k).length, w=G[g][sub].length*STYLES[k].w/100; o.cnt[k]=(o.cnt[k]||0)+c; if(sub==='CM'){ o.cmN=(o.cmN||0)+c; o.cmW=(o.cmW||0)+w; } else if(Math.abs(c-w)>=1.001) o.off.push(g+' '+sub+' '+k+' '+c+' for '+w.toFixed(1)); }
   mgMigrate(d); o.once=JSON.stringify(d.world)===after; window.__D=d; return o; })()`);
 info(r.n + ' men restyled; ' + Object.entries(r.cnt).map(([k, n]) => k + ' ' + n).join(', '));
-ok(r.none === 0 && r.n > 90 && Object.keys(r.cnt).length === 16 && Object.values(r.cnt).every(n => n >= 2), 'a career from before them, with none, has all sixteen once it\'s opened (' + r.n + ' men)');
+ok(r.none === 0 && r.n > 90 && Object.keys(r.cnt).length === 14 && Object.values(r.cnt).every(n => n >= 2), 'a career from before them, with none, has all fourteen once it\'s opened (' + r.n + ' men)');
 ok(r.off.length === 0 && r.cmN > r.cmW * .75 && r.cmN < r.cmW + 6, 'each as common as in a career begun now, division by division, to the man; the central midfielders, some of them left out, nearly (' + r.cmN + ' for ' + r.cmW.toFixed(1) + ') ' + JSON.stringify(r.off));
 ok(!r.ovr && !r.pot && !r.wage && !r.rated && !r.sub, 'every one of them with the rating, potential, wage and position he had, rated by his new style ' + JSON.stringify([r.ovr, r.pot, r.wage, r.rated, r.sub]));
 ok(!r.cl && !r.bs && !r.pace && !r.own, 'his ceiling and his best no lower than he is, his pace off its floor, who he is as it was; nobody else touched ' + JSON.stringify([r.cl, r.bs, r.pace, r.own]));
