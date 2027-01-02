@@ -116,7 +116,7 @@ ok(/At the season’s end: .*top 10 \+\$1\.2K · top 6 \+\$2\.8K · top 2 \+\$4\
 ok(offers.length === 2 && offers.every(t => /At the season’s end: .+\. \| .*(TAKE|SWITCH).+ \/ NOT NOW$/.test(t)), 'the offers on the places they\'re for, each with its terms (v304) and its bonus on a hold, TAKE (or SWITCH, a taken one) or NOT NOW ("' + offers[0] + '")');
 // --- (v305) a deal's length, its end, a rival for a taken place, ending one early ------------------------------------------
 r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), out={}, ph=d.phase, md=d.md, se=d.season, wk0=d.weeks, lvc=d.lv.club, bud=d.budget, deals=S.deals, ads=S.ads.slice();
-  const o=spOfferFor(d,'kit',new Set()), w1=o.n1.wk; spLenSet(o,0.5); const a=[o.yrs,o.wk,o.t.k]; spLenSet(o,4); const b=[o.yrs,o.wk]; spLenSet(o,9); const c=o.yrs; spLenSet(o,1); out.len={w1, a, b, c, one:o.wk};
+  const o=spOfferFor(d,'kit',new Set()), w1=o.n1.wk; spLenSet(o,0.5); const a=[o.yrs,o.wk,o.t.k]; spLenSet(o,4); const b=[o.yrs,o.wk]; const all=[1,2,3,4,5,6,7,8].map(h=>{ spLenSet(o,h/2); return o.wk; }); out.fw={w1, all}; spLenSet(o,9); const c=o.yrs; spLenSet(o,2); const wk2=o.wk; spLenSet(o,1); out.len={w1, a, b, c, one:o.wk, two:wk2};
   d.phase='summer'; d.season=3; out.ends=[spUntil(d,0.5), spUntil(d,1), spUntil(d,4)];
   d.phase='league'; d.md=5; out.ends.push(spUntil(d,0.5), spUntil(d,1)); d.md=20; out.ends.push(spUntil(d,0.5)); d.phase='winter'; d.md=13; out.ends.push(spUntil(d,0.5), spUntil(d,1.5));
   out.txt=[spEndShort(3.5), spEndLong(3.5), spEndShort(3), spYrsTxt(0.5), spYrsTxt(1.5), spYrsTxt(2)].join('|');
@@ -140,8 +140,8 @@ r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), out={}, ph=d.phase, md=d.m
   d.season=se+1; dealsExpire(d); out.half.after=!S.deals.ground;
   d.phase=ph; d.md=md; d.season=se; d.weeks=wk0; d.lv.club=lvc; d.budget=bud; S.deals=deals; S.ads=ads; d.spOff=[]; out.se=se; return out; })()`);
 info('v305 lengths and ends: ' + JSON.stringify(r));
-ok(r.len.a[0] === 0.5 && r.len.b[0] === 4 && r.len.c === 4 && r.len.one === r.len.w1 && r.len.a[1] > r.len.w1 && r.len.b[1] < r.len.w1 && Math.abs(r.len.b[1] - r.len.w1 * 0.85) <= 5,
-  'a deal\'s length (v305): half a season to four, yours to set; four years pays 15% less a week than one (' + r.len.b[1] + ' to ' + r.len.w1 + '), half a season a little more (' + r.len.a[1] + '), its terms with it');
+ok(r.len.a[0] === 0.5 && r.len.b[0] === 4 && r.len.c === 4 && Math.abs(r.len.two - r.len.w1) <= 5 && Math.abs(r.len.a[1] - r.len.w1 * 0.75) <= 5 && Math.abs(r.len.b[1] - r.len.w1 * 1.2) <= 5 && r.fw.all.every((v, i, A) => !i || v > A[i - 1]),
+  'a deal\'s length (v305): half a season to four, yours to set; (v412) the longer it is the more it pays a week: half a season three quarters of the firm\'s fee (' + r.len.a[1] + ' of ' + r.len.w1 + '), two seasons all of it, four a fifth over (' + r.len.b[1] + '), its terms with it');
 ok(r.ends.join() === '2.5,3,6,3,3.5,3.5,3,4' && r.txt === 'MID-S4|the winter break of season 4|S3|½ YR|1½ YRS|2 YRS',
   'it runs to the next winter break or season\'s end: from a pre-season, half a season to the winter break, a year to the season\'s end; five weeks in, a year to the next winter break (' + r.ends.join(', ') + '; "' + r.txt + '")');
 ok(r.brk[0] === 20800 && r.brk[1] === 15600, 'ending a deal early: 40% of its fee for every league week left ($1,000 a week, two seasons left: $20,800; a season and a half: $15,600)');

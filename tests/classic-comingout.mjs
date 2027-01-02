@@ -15,7 +15,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (a, b) => { if(src.split(a).length !== 2) throw new Error('instrumenting: anchor not found once: ' + a.slice(0, 90)); src = src.replace(a, b); };
 patch('  const LAB_TITLE=', '  window.__T={picked:()=>({d:RUSH.d,sk:gkType({style:"sweeperkeeper"}).charge,all:gkType({}).charge,rush:ROUND.rush}), players:()=>players, keepers:()=>keepers, ball:()=>ball, FW, FH, YC, MK, GOAL_W, atkOf, now:()=>simNow, gkHold:()=>gkHold, scored:()=>scoredT, grade:()=>lastGrade, P, '
-  + 'setControlled, swipeAim, gkReact:(...a)=>gkReact(...a), gkFeetOdds, gkBeaten, goalGap, pass:(p)=>{ recordPassTeam(p.team,p); offsidePass=null; }, dead:()=>restartT>0||offsideT>0, '
+  + 'setControlled, swipeAim, shootAt, gkReact:(...a)=>gkReact(...a), gkFeetOdds, gkBeaten, goalGap, pass:(p)=>{ recordPassTeam(p.team,p); offsidePass=null; }, dead:()=>restartT>0||offsideT>0, '
   + 'freeze:()=>{ restartT=0; restartInfo=null; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; matchOver=false; matchClock=5; breakT=0; offsidePass=null; obPoss.G.t=simNow; obPoss.G.u=0; }};\n  const LAB_TITLE=');
 patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }', '      if(p===controlled&&!window.__aiAll){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }');
 patch('carry(p,dt,p===controlled?(hi.ix||hi.iy):true)', 'carry(p,dt,(p===controlled&&!window.__aiAll)?(hi.ix||hi.iy):true)');
@@ -69,6 +69,15 @@ const near = await page.evaluate(() => { const { T, gx, atk, c, kp, b, reset, at
 ok(near.max > 1.25 && near.max <= 1.5, `a swipe well past the near post goes past it (aims up to ${near.max.toFixed(2)}, the post's inside at 1)`);
 ok(near.min >= -1.0001, `past the far post it's still that corner (${near.min.toFixed(2)})`);
 ok(near.beside <= 1.0001, `and straight on, past either post is that corner (${near.beside.toFixed(2)})`);
+// (v412) YOUR NEAR POST, TRUER: aimed just inside it, running on down the side, he clears the post now -- it took the ball a
+// body's width of the post, and with his run on it, onto it or past it nearly every time. Well wide is still well wide
+const nearShot = await page.evaluate(() => { const { T, gx, atk, c, b, reset, at, MK } = window.__S, L = T.GOAL_W / 2, o = {};
+  const go = (d, a, aim, n) => { let g = 0, post = 0, wide = 0; for(let i = 0; i < n; i++){ reset(7, 5.5); T.setControlled(c); Object.assign(c, at(d, a)); const sg = Math.sign(a), gl = Math.hypot(gx - c.x, T.YC - c.y); c.facing = { x: (gx - c.x) / gl, y: (T.YC - c.y) / gl }; c.vx = 200 * atk; c.vy = 0;
+      Object.assign(b, { ownedBy: c, x: c.x + atk * 22, y: c.y, z: 0 }); T.shootAt(c, atk, sg * aim, 0.6, 0, undefined, 0, 0); const y = (b.y + b.vy * ((gx - atk * b.r) - b.x) / b.vx - T.YC) * sg;
+      if(Math.abs(y) < L - b.r) g++; else if(Math.abs(y) < L + b.r) post++; else wide++; } return [g, post, wide].map(x => Math.round(x / n * 100)); };
+  o.a = go(8, 8, 1, 400); o.b = go(12, 10, 1, 400); o.over = go(8, 8, 1.35, 400); T.freeze(); return o; });
+ok(nearShot.a[0] >= 55 && nearShot.a[1] <= 40 && nearShot.b[0] >= 35, `(v412) your near post aimed for, running on (Shot accuracy 7, nobody in goal): from 8 m out ${nearShot.a[0]}% in, ${nearShot.a[1]}% the post, ${nearShot.a[2]}% wide; from 12 m ${nearShot.b.join('/')}`);
+ok(nearShot.over[0] <= 15, `and aimed well past it, it still goes wide (${nearShot.over.join('/')})`);
 ok(near.near < near.far * 0.9, `the keeper's off sooner for his near post (${near.near.toFixed(2)} s, the far one ${near.far.toFixed(2)} s)`);
 
 // --- A MAN THROUGH ON GOAL ------------------------------------------------------------------------------------------------------

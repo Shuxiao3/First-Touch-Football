@@ -687,6 +687,14 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **LONGER SPONSOR DEALS PAY MORE (v412).** The longer the deal you sign, the more it pays a week: half a season gets three quarters of
+  what a two-season deal does, one season 85%, four seasons a fifth more. Bonuses go the same way. Ending a long one early still costs.
+  - Deals you've signed stay as they are. Offers already waiting pay the new way.
+- **YOUR NEAR POST SHOTS ARE TRUER (v412).** Aimed at the near post on the run, they used to hit it or slide past nearly every time.
+  Now he aims a bit further inside it, and his run carries the ball wide less. A near post shot on the run goes in about 45 times in
+  100, up from 35, and hits the post half as often. Swipe well past the post and it still goes wide. The computer's shots don't change.
+- **DIRECTIONAL FIRST TOUCH IS A SKILL MOVE (v412).** One star, so every man has it. It's on the SKILL MOVES page with the shield and the
+  knock-on: draw a stroke any way on SKILL as the ball comes to him, and his first touch goes there. It works as it always did.
 - **THREE KINDS OF PLAYER IN EVERY PLAYSTYLE (v411).** Two men of one playstyle can be quite different now. A Winger is a dribbler,
   a sprinter or a crosser; a Target man is a giant, holds it up or hits it hard; a Stopper, a Poacher, a keeper: three kinds each.
   - **One is what he's best at,** with a little of a second. What he lacks goes with it, so nobody comes out odd.
@@ -1980,8 +1988,8 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   him, and the hub warns when some of your nine are worn down. The computer's clubs rest their tired men, so their
   wear clears too. The Stamina Sim Sheet has the three rules as sliders, a Rested option and the wear line.
 - **SPONSOR DEALS: YOUR LENGTH, A WAY OUT, AND RIVALS (v305).** Each offer comes with the firm's length, from half a
-  season to four years, and LENGTH − + on it sets yours before you sign: a longer deal pays a little less a week (4
-  years 15% less than one), a shorter one a little more. A deal always runs to the winter break or the season's end
+  season to four years, and LENGTH − + on it sets yours before you sign (v412: the longer it is, the more it pays a
+  week; it was a little less). A deal always runs to the winter break or the season's end
   after that long, rounded up (signed five weeks into a season for a year, it runs to the next winter break). Under
   each deal, END EARLY: it costs 40% of the deal's fee for every league week it has left, so the longer it has to run
   and the more it pays, the dearer; tap PAY to be sure, or KEEP. A rival firm is nearly always waiting for a place that's
@@ -4993,7 +5001,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
       and bonus.
     - **Lengths, ending early and rivals** (v305): a deal runs half a season to four (the firm's length to start with:
       a local business half a season to a season and a half, a global brand two to four; LENGTH − + sets it), always to
-      a winter break or season's end; longer pays a little less a week (5% a year over one). END EARLY costs 40% of its
+      a winter break or season's end; longer pays more a week (v412; it was 5% a year less). END EARLY costs 40% of its
       fee for every league week left. A rival calls about a taken place now and then; signing it ends that deal at its
       price.
     - **Away**, a club's ground is about as big as its league's tend to be, every board let, now and then a
@@ -5676,6 +5684,19 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v412: sponsors by length, your near post, the directional first touch listed.**
+  - SP_LEN_F, by half seasons from 0.5 to 4: 0.75, 0.85, 0.93, 1, 1.06, 1.11, 1.16, 1.2 of the firm's fee (o.n1, what it was). `d.m412`, in
+    mgMigrate, puts the offers waiting through spLenSet once; signed deals aren't touched.
+  - shootAt, a shot of yours that's aimed (manual && aimed), from NEAR_D (480 px) or nearer, at the near post: nearIn(ty, gx) brings the
+    aim in from the post till the ball clears it by NEAR_CLR (9 px) as he sees it, NEAR_IN (32 px) at most, and keeps whatever a swipe
+    went past it by; at the strike, the part of his run that would carry it out past the post counts NEAR_RUN (0.4) of itself.
+    SWIPE_OVER 1.22 (1.18), SWIPE_WIDE 0.62 (0.65). POST_NEAR and the computer's shots as they were.
+  - Measured against a keeper in goal from six spots, 250 each, a thumb 3.5 degrees off: running on, goals 35% to 45% at 5.5 all round
+    and 34% to 47% at 7.5, the post 30% to 17%; running at goal 42% to 50%.
+  - SKILL_STARS.touch 1, SKILL_NAME, SKILL_HOW, SKILL_DRAWS.touch (`.ball`: skDrawGesture draws the ball on its way in front of the stroke).
+    skillGEnd does it as before; nothing looks the stars up. tools/clips/record_skill_clips.cjs records it with a pass coming to him, and
+    ONLY=touch records just the moves named.
+  - Tests: classic-comingout (the near post), classic-moves, classic-ui, manager-money.
 - **v411: three kinds of man in every playstyle.** In place of v391's leans. KINDS has a line for each of the 44 styles: what the style is
   for (or `*`, no weak spot), then three kinds, each a name (for us; no screen shows it), what goes up and what comes down, in KIND_K's
   short names. kindsOf(role, style) makes numbers of them once: less up where the style's good already, less down where it has little
@@ -7216,7 +7237,7 @@ test, and like the Trap Lab the values are the game's settings.
   xi), mgNextWeek for every man (mgWearOff, before its days), mgFreshen all of it. The cards: Fitness 78% · WORN (sqSum,
   from WEAR_SHOW 0.25, wearTxt in its explanation), mgTalk's "· worn down", plFit's title, a hub warning for starters at
   0.5 or more. Sponsors: an offer's o.n1 holds its terms at a year; spLenSet(o,yrs) (0.5 to 4 in halves) scales wk, t's
-  money fields (SP_MONEY) and m's amounts by spLenF(yrs) = 1-0.05×(yrs-1); spOfferFor draws yrs from SP_LEN[sz]
+  money fields (SP_MONEY) and m's amounts by spLenF(yrs) (v412: SP_LEN_F, see there; 1-0.05×(yrs-1) before); spOfferFor draws yrs from SP_LEN[sz]
   ([0.5,1.5], [0.5,2], [1,3], [1.5,3.5], [2,4]). spNowT(d): seasons gone (0.5 at the winter break, md/26 in the league);
   spUntil = ceil((now+yrs)×2)/2, so a deal's until may be x.5 (the winter break of the season after). dealsExpire(d,half)
   runs at the winter break too (now = season-0.5; until <= now ends), paying dealHalfBonus (counts halved, pos and crowd
