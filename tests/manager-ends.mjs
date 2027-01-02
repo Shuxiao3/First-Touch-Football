@@ -121,6 +121,8 @@ r = await K(`(()=>{ const d=__d, y=yourLook(d), L=Object.values(d.world.clubs).f
   const n=l=>{ PITCH.setGround({lvl:4,name:'x',fill:.6,look:l}); return PITCH.cfg.crowd.here; }; out.crowd=[n(null),n(LK('#d3232e','#ffffff'))];
   // the Stadium page's little picture of yours leaves the match's ground alone; the grass is cut the way it says, and back again
   const G={lvl:4,look:LK('#d3232e','#ffffff')}, band=()=>{ const a=__pix(FW/2,W*.3,140,W*.7,H-20); return a; }; PITCH.setGround(G); const was=band(), sk=PITCH.cfg.skin, bk=PITCH.cfg.back; const pic=PITCH.picture(Object.assign({},G,{look:LK('#17824a','#ffffff',{back:'city',mow:'rings'})}),190); out.pic=pic.length>2000&&PITCH.cfg.skin===sk&&PITCH.cfg.back===bk&&__diff(was,band())===0;
+  const CUTS=['stripes','checks','across','rings','wide','slant','diamonds','halves','arrows','rays','waves','plain'], cutPic=CUTS.map(mow=>{ PITCH.setGround({lvl:4,look:LK('#d3232e','#ffffff',{mow})}); return __pix(FW/2,W*.3,140,W*.7,H-20); });
+  out.apart=Math.min(...cutPic.flatMap((a,i)=>cutPic.slice(i+1).map(b=>__diff(a,b)))); out.all=CUTS.slice().sort().join()===Object.keys(LOOK_CUTS).sort().join(); out.yours=Object.keys(LOOK_CUTS).filter(m=>!LOOK_MOW.includes(m)&&A.some(l=>l.mow===m)).length;   // (v410: every cut apart from every other, and the five that are only yours)
   out.mow=['stripes','checks','across','rings','wide','slant','diamonds'].map(mow=>{ PITCH.setGround({lvl:4,look:LK('#d3232e','#ffffff',{mow})}); return __diff(was,band()); }); PITCH.setGround(G); out.same=__diff(was,band());
   out.view=['harbour','town','hills','works','city','castle','woods'].map(back=>{ PITCH.setGround({lvl:1,look:LK('#d3232e','#ffffff',{back})}); return Array.from(__pix(camMin,0,16,W*.3,60)); }).map((a,i,all)=>i?__diff(a,all[i-1]):1);
   // away from a career it's your side's; with no club to it, as it always was
@@ -130,6 +132,7 @@ ok(r.uniq > r.n * 0.9 && r.backs >= 6 && r.mows >= 6 && r.kit && r.name && r.aga
 ok(r.like === 0 && r.near === 0 && JSON.stringify(r.mine) === JSON.stringify(r.y), 'none has your ground\'s view, its grass or its roof, whichever club is yours, nor its colour when it has another to be in');
 ok(r.dress.every(([a, b]) => a > 0.06 && b < 0.01) && r.crowd[0] === r.crowd[1], 'its seats, its walls and its supporters are in its colours at every level (' + r.dress.map(v => Math.round(v[0] * 100) + '%').join(', ') + ' of the far side), as many of them as came');
 ok(r.mow.filter(v => v > 0.1).length === 6 && r.mow[2] === 0 && r.same === 0 && r.view.every(v => v > 0.2), 'seven ways of cutting the grass and seven views past the stand, each different');
+ok(r.all && r.apart > 0.1 && r.yours === 0, 'the twelve cuts you can pick are all different in a match (the nearest two ' + Math.round(r.apart * 100) + '% apart), and the five new ones are only ever yours (v410)');
 ok(r.pic, 'the Stadium page\'s picture doesn\'t change the ground a match is on');
 ok(r.exh[0] === r.exh[1] && r.none, 'an exhibition is at your side\'s ground (' + r.exh[0] + ')');
 

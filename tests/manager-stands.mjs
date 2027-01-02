@@ -10,7 +10,7 @@
 // boards go along the stands that have them, in order. A save from before v281 keeps its level, with every part it needs built,
 // its VIP seats and at least its boards. The Stadium's SPONSORS: every place a sponsor can have, a row each under the board or
 // stand it's on; what's sure a week beside them, or the place tapped: its deal and its offers (TAKE, NOT NOW); a red badge on
-// the tab for the offers. On a copy the test can reach.
+// the tab for the offers. The pitch tapped (v410): the twelve cuts of grass. On a copy the test can reach.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
@@ -56,7 +56,7 @@ const finish = async () => { await K(`(()=>{ const d=CAREER.data; for(const w of
 // what it says; what's lit); the card beside it: its name when a stand's up, its faces' titles and the one it's turned to, the
 // list on its first face, or a job's (how big, what it says, its time and its cost, BUILD and why not, or how far it's got)
 const look = () => page.evaluate(() => { const B = document.getElementById('bpBody'), q = (s, r = B) => [...r.querySelectorAll(s)], t = e => e ? e.textContent.replace(/\s+/g, ' ').trim() : '';
-  const at = e => [...e.classList].find(c => /^at/.test(c)).slice(2), how = e => e.querySelector('i.wk') ? 'site' : ['built', 'open'].find(c => e.classList.contains(c)), P = q('.gdAir .gdS'), C = B.querySelector('.laR .laCard'), sw = C.querySelector('.swF'), f = +sw.dataset.f, F = q('.swP', sw), X = F[f], b = X.querySelector('.laActs .laBtn');
+  const at = e => [...e.classList].find(c => /^at/.test(c)).slice(2), how = e => e.querySelector('i.wk') ? 'site' : ['built', 'open'].find(c => e.classList.contains(c)), P = q('.gdAir .gdS:not(.atP)'), C = B.querySelector('.laR .laCard'), sw = C.querySelector('.swF'), f = +sw.dataset.f, F = q('.swP', sw), X = F[f], b = X.querySelector('.laActs .laBtn');
   return { chip: t(document.getElementById('bpChip')), tab: t(document.querySelector('#bldgPanel .bpTab.on')),
     pic: P.map(e => at(e) + ':' + how(e)).join(' '), blk: Object.fromEntries(P.map(e => [at(e), t(e.querySelector('i'))])), lit: P.filter(e => e.classList.contains('on')).map(at).join(' '), all: t(B.querySelector('.gdAll')),
     name: t(C.querySelector('.a7Hd .a7Nm b')), faces: F.map(e => e.dataset.t).join(' / '), face: F[f].dataset.t, seats: t(F[0].querySelector('.a7Top')),
@@ -227,6 +227,43 @@ r = await K(`(()=>{ const d=CAREER.data, S=stadOf(d), taken=new Set(), err=[]; l
 info('the boards: ' + JSON.stringify(r));
 ok(r.at === 'NNNNSSSSEEEEWWWWCCCCCCCCGGGGGGGG' && r.again === r.at && r.ok && r.last === null && r.n17 === 32 && r.in17 && r.early && r.pic === 16,
   'a board signed goes along the first stand with a bare place, two to a board (v349): the North, South, East and West four each, the corners eight, by the goals eight; a thirty-third takes the place of one whose deal it ends early (v305), still 32; a save\'s boards put along them as it\'s read; the match shows all 16 boards');
+
+// --- HOW THE GRASS IS CUT (v410) ------------------------------------------------------------------------------------------------
+// the pitch tapped: twelve cuts, the one you have lit; a tap cuts it, in the picture, the match and the days going by, for nothing
+await back(); await open_('stadium'); await finish(); await home();
+const gcut = () => page.evaluate(() => { const C = document.querySelector('#bpBody .laR'), c = document.querySelector('#bpBody .gdAir canvas'), D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 7; for(let i = 0; i < D.length; i += 4) h = (h * 31 + D[i] * 7 + D[i + 1] * 3 + D[i + 2]) | 0;
+  const B = [...C.querySelectorAll('.gdCut')], P = b => { const k = b.querySelector('canvas'); return k.width + 'x' + k.height + [...k.getContext('2d').getImageData(0, 0, k.width, k.height).data].reduce((a, v) => (a * 31 + v) | 0, 7); };
+  return { ids: B.map(b => b.dataset.id), on: B.filter(b => b.classList.contains('on') && b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.id), text: C.textContent.replace(/\s+/g, ' ').trim(), names: B.map(b => b.getAttribute('aria-label')), pics: new Set(B.map(P)).size, air: h }; });
+const cutOf = () => K(`(()=>{ const d=CAREER.data; return { mow:stadOf(d).mow||'', look:yourLook(d).mow, match:groundOfYours(d).look.mow, funds:d.budget }; })()`);
+const own = await cutOf(), head0 = await page.$$('#bpBody .gdS.atP'); await clk('#bpBody .gdAir .gdS.atP'); const cut0 = await gcut(), seen = [];
+for(const id of cut0.ids){ await clk(`#bpBody .gdCut[data-id="${id}"]`); const g = await gcut(), m = await cutOf(); seen.push({ id, lit: g.on.join(), air: g.air, mow: m.mow, look: m.look, match: m.match, funds: m.funds }); }
+info('the cuts: ' + JSON.stringify({ own, cut0, seen }));
+ok(head0.length === 1 && cut0.ids.length === 12 && cut0.pics === 12 && cut0.on.join() === own.look && own.mow === '' && cut0.text === 'The pitch',
+  'the pitch on the picture tapped: twelve little pitches, each cut its own way, the one it always had lit (' + own.look + '), and no words but The pitch');
+ok(seen.every(s => s.lit === s.id && s.mow === s.id && s.look === s.id && s.match === s.id && s.funds === own.funds) && new Set(seen.map(s => s.air)).size === 12,
+  'a tap cuts it that way: lit, the ground from the air changed, the next home match the same, and nothing paid');
+// its name only on a press and hold, and the hold cuts nothing
+const tipOn = () => page.evaluate(() => { const b = document.querySelector('.hTip.on, #xplTip.on'); return b ? b.textContent : ''; });
+const w0 = await page.locator('#bpBody .gdCut[data-id="waves"]').boundingBox(); await page.mouse.click(w0.x + w0.width / 2, w0.y + w0.height / 2); await page.waitForTimeout(150); const tapTip = await tipOn(), tapCut = (await cutOf()).mow;
+const a0 = await page.locator('#bpBody .gdCut[data-id="arrows"]').boundingBox(); await page.mouse.move(a0.x + a0.width / 2, a0.y + a0.height / 2); await page.mouse.down(); await page.waitForTimeout(600); const holdTip = await tipOn(); await page.mouse.up(); await page.waitForTimeout(150); const holdCut = (await cutOf()).mow;
+info('a tap and a hold: ' + JSON.stringify({ tapTip, tapCut, holdTip, holdCut }));
+ok(tapTip === '' && tapCut === 'waves' && holdTip === 'Arrows' && holdCut === 'waves', 'a tap says nothing; a press and hold names it, and doesn\'t cut it');
+await clk('#bpBody .gdCut[data-id="rays"]'); await clk('#bpBody .laR .a7Back'); const shut = await page.$$('#bpBody .gdCut');
+await tab('Tickets'); const tk = await page.$$('#bpBody .gdS.atP'); await tab('Ground');
+r = await K(`(()=>{ const d=CAREER.data, y=yourLook(d), kept=JSON.parse(JSON.stringify(readSave(CAREER.key))), old=JSON.parse(JSON.stringify(d)), bad=JSON.parse(JSON.stringify(d)); delete old.stadium.mow; bad.stadium.mow='zigzag';
+  const L=Object.values(d.world.clubs).filter(c=>c.id!==d.clubId), say={};
+  for(const m of ['rays','checks']){ stadOf(d).mow=m; say[m]=L.filter(c=>groundOfClub(c,yourLook(d)).look.mow===m).length; } stadOf(d).mow='rays';
+  return { kept:stadOf(kept).mow, again:yourLook(kept).mow, old:yourLook(old).mow, bad:yourLook(bad).mow, say }; })()`);
+info('kept: ' + JSON.stringify(r));
+ok(!shut.length && !tk.length && r.kept === 'rays' && r.again === 'rays', 'BACK: the ground\'s own card; no pitch to tap on TICKETS; the cut is in the save');
+ok(r.old === own.look && r.bad === own.look && r.say.rays === 0 && r.say.checks === 0, 'a save from before has the cut it always had (' + r.old + '), and no other club ever has yours');
+// the mowers: the old cut ahead of them, the new one behind, and off the far end
+await page.emulateMedia({ reducedMotion: 'no-preference' }); await clk('#bpBody .gdAir .gdS.atP');
+const roll = await page.evaluate(async () => { const c = () => { const k = document.querySelector('#bpBody .gdAir canvas'), D = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; let h = 7; for(let i = 0; i < D.length; i += 4) h = (h * 31 + D[i] * 7 + D[i + 1] * 3 + D[i + 2]) | 0; return h; }, w = t => new Promise(r => setTimeout(r, t));
+  const a = c(); document.querySelector('#bpBody .gdCut[data-id="plain"]').click(); await w(300); const m1 = c(); await w(400); const m2 = c(); await w(2200); const z = c(); await w(300); return { a, m1, m2, z, z2: c() }; });
+await page.emulateMedia({ reducedMotion: 'reduce' }); const still_ = seen.find(s => s.id === 'plain').air;
+info('the mowers: ' + JSON.stringify(roll));
+ok(new Set([roll.a, roll.m1, roll.m2, roll.z]).size === 4 && roll.z === roll.z2 && roll.z === still_, 'the mowers drive across it, and leave it cut, the same as with motion off');
 
 // --- THE STADIUM'S SPONSORS: every place, the offers ---------------------------------------------------------------------------
 await back(); await open_('stadium'); await tab('Sponsors');

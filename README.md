@@ -687,6 +687,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **A GOAL COUNTS ONCE (v410).** A goal in the last play of the first half could count twice: once when it went in, and again after its replay. Not any more.
+- **CUT THE GRASS YOUR WAY (v410).** On the Stadium page, tap the pitch (the little mower) and pick one of twelve cuts. It's free and you can change it any day.
+  - **The mowers drive across** and leave the new cut behind them.
+  - **It shows everywhere:** in your home matches, on the Stadium page and as the days go by.
+  - **Only yours:** no other club has the cut you pick, and five of them (Half and half, Arrows, Sunburst, Waves and One cut) no other club ever has.
+  - Until you pick one you keep the cut your ground always had.
 - **DAY AND NIGHT OVER YOUR OWN GROUND (v409).** NEXT DAY shows the ground as the Stadium page draws it, from the air, with a strip of sky over it. It's yours
   as it stands: what you've built, your colours and name, and the cranes where the builders are.
   - **The light moves.** Shadows swing round and stretch as the sun goes down, the sky turns, the moon and stars come out, and it all goes back the other way.
@@ -829,7 +835,7 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
   - **In the club's colours:** its seats, its walls, its flags and many of the shirts in the crowd, with its name and crest shields
     over the North Stand. Sell the stand's name and the sponsor's plates go up either side of the club's.
   - **Its own view, grass and roof:** a harbour, a town, hills, a works, a city, a castle or woods behind it; the grass cut one of seven
-    ways; its roofs in one of seven colours. No other club has your view, your cut of grass or your roof.
+    ways; its roofs in one of seven colours. No other club has your view, your cut of grass or your roof. (v410: you pick your own cut.)
   - An exhibition is at your side's ground.
 - **A TERRACE IS A WALL (v396).** Make the East or the West a terrace, from the Park up, and it's one steep bank of standing fans in
   the club's colours, right up to a roof of its own. (v397) No scarves, hats or arms in the air: plain rows of people in the club's
@@ -5662,6 +5668,17 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v410: one ball in the net, one goal.** In the last play of the first half `endHalf` waits on `ftStart(true)` (v399) with the ball still in the net, `scoredT` run out and
+  `matchOver` false, so the next frame called `goal()` again. `ball.goalIn` is set by a match's goal and cleared once the ball's out of the net (`ball.inNet` 0). The harness turns
+  that moment off (`__ftOff`), so no test saw it: `tests/classic-lastgoal.mjs` has it on.
+- **v410: how your grass is cut.**
+  - `LOOK_CUTS` is the twelve you can pick, by name. `LOOK_MOW` is still the seven `clubLook` deals out, so the other five are only ever yours. `stadOf(d).mow` is your pick
+    (nothing until you make one, and anything not in `LOOK_CUTS` counts as nothing); `yourLook(d)` puts it in your look, and the match (`MOWS`), the Stadium page and
+    the days (`AIR`'s `CUT`) all draw from that.
+  - Stadium's GROUND has a label on the pitch (`.gdS.atP`) that opens `laPitchCard`: a little pitch for each cut (`gdCuts`, from `CUTM`). A tap is applyStadium's `cut`.
+  - `gdDraw` keeps what it last drew in `GD.at`. If only the cut is different, `gdMow` drives five mowers in the club's colours from the left, the new picture drawn
+    behind them and the old one ahead, in 1.15 seconds; with motion off it's just drawn.
+  - Tests: manager-stands (the card, all twelve, the save, an old save, other clubs, the mowers), manager-ends (the twelve in a match).
 - **v409: the day going by, over the ground from the air.**
   - `AIR.day(A, up, rows, cr)` takes a ground made by `airView` (what the Stadium page shows) and the rows of sky over it, and gives `draw(g, th, now)`: th is the
     time of day (noon 0, sunset PI/2, midnight PI), now the clock that cars, water and clouds go by. All that can be is worked out once: each dot's own colour, whose

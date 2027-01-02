@@ -3762,7 +3762,10 @@
   :is(#bpBody,.bpX) .gdS.open{ border:2px dashed rgba(255,255,255,.8); border-radius:4px; background:rgba(11,15,30,.16); }
   :is(#bpBody,.bpX) .gdS > i, :is(#bpBody,.bpX) .gdAll{ flex:none; display:inline-flex; align-items:center; gap:4px; padding:4px 7px 3px; border-radius:4px; background:rgba(11,15,30,.86); color:#fff; font:700 13px/1 'Roboto Condensed','FTC Dot',sans-serif; white-space:nowrap; } :is(#bpBody,.bpX) .gdS > i svg{ width:14px; height:14px; }
   :is(#bpBody,.bpX) .gdS > i.wk, :is(#bpBody,.bpX) .gdAll{ background:#ffd23f; color:#1a1405; } :is(#bpBody,.bpX) .gdS.on > i{ background:var(--acc); color:var(--accInk); } :is(#bpBody,.bpX) .tkPg .gdS > i{ font-size:16px; }
-  :is(#bpBody,.bpX) .gdAll{ position:absolute; left:var(--cx); top:var(--cy); transform:translate(-50%,-50%); padding:8px 12px 7px; font-size:17px; pointer-events:none; } :is(#bpBody,.bpX) .gdAll svg{ width:20px; height:20px; }
+  :is(#bpBody,.bpX) .gdAll{ position:absolute; left:var(--cx); top:calc(var(--cy) - 18px); transform:translate(-50%,-50%); padding:8px 12px 7px; font-size:17px; pointer-events:none; } :is(#bpBody,.bpX) .gdAll svg{ width:20px; height:20px; }
+  /* (v410) the pitch's own label, a mower, and its cuts: a little pitch each */
+  :is(#bpBody,.bpX) .gdS.atP > i{ padding:5px 8px; } :is(#bpBody,.bpX) .gdS.atP > i svg{ width:20px; height:20px; } :is(#bpBody,.bpX) .gdS.atP.on > i{ visibility:hidden; } :is(#bpBody,.bpX) .gdS.atP.low{ align-items:flex-end; }
+  :is(#bpBody,.bpX) .gdCuts{ flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:5px; } :is(#bpBody,.bpX) .gdCut{ min-width:0; min-height:0; margin:0; padding:3px; border:0; border-radius:5px; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; box-sizing:border-box; } :is(#bpBody,.bpX) .gdCut > canvas{ flex:none; display:block; border:0; border-radius:0; box-shadow:0 0 0 2px var(--ol); image-rendering:pixelated; max-width:none; } :is(#bpBody,.bpX) .gdCut.on > canvas{ box-shadow:0 0 0 3px var(--acc); }
   :is(#bpBody,.bpX) .gdXp, :is(#bpBody,.bpX) .gdJ{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; } :is(#bpBody,.bpX) .gdJ > .laBoxes{ margin-top:auto; } :is(#bpBody,.bpX) .gdJ .laActs, :is(#bpBody,.bpX) .gdJ .laBoxes{ flex:none; }
   :is(#bpBody,.bpX) .gdBig{ flex:none; display:flex; align-items:baseline; justify-content:center; gap:7px; padding-top:6px; } :is(#bpBody,.bpX) .gdBig > b{ font-size:44px; line-height:1; font-weight:700; color:var(--ink); } :is(#bpBody,.bpX) .gdBig > i{ font-style:normal; font-weight:700; font-size:15px; color:var(--dim); letter-spacing:.05em; }
   :is(#bpBody,.bpX) .gdSay{ flex:none; text-align:center; font-size:15px; line-height:1.25; color:var(--ink2); } :is(#bpBody,.bpX) .gdSay b{ color:var(--good); } :is(#bpBody,.bpX) .gdSay s{ text-decoration:none; }
@@ -6640,6 +6643,8 @@
   // what's behind it (back), how its grass is cut (mow) and its roofs. yours: your own ground's look -- a club's never has the same
   // view, grass or roof, and if you're both in the same colour it takes its other one, so you always know which one you're at
   const LOOK_BACK=['harbour','town','hills','works','city','castle','woods'], LOOK_MOW=['stripes','checks','across','rings','wide','slant','diamonds'], LOOK_ROOF=['#3a3d49','#a9523f','#5d6f62','#6f7f92','#8a5a3c','#3f6a8c','#b4b9c4'];
+  // (v410) the cuts you can have at your own ground, as the Stadium lists them: the seven above and five no other club has
+  const LOOK_CUTS={stripes:'Stripes', wide:'Wide stripes', across:'Side to side', halves:'Half and half', checks:'Checks', diamonds:'Diamonds', slant:'Diagonal', arrows:'Arrows', rings:'Rings', rays:'Sunburst', waves:'Waves', plain:'One cut'};
   function clubLook(c,yours){ const R=rng32(hashStr('look|'+(c.name||c.id||''))), K=c.home||['#d43434','#ffffff'], pick=(A,no)=>{ const v=A[Math.floor(R()*A.length)], ok=no(v)?A.filter(x=>!no(x)):[v]; return ok[Math.floor(R()*ok.length)]||v; }; let [main,trim]=K;
     if(yours&&kitApart(main,yours.main)<0.5&&kitApart(trim,yours.main)>kitApart(main,yours.main)+0.15) [main,trim]=[trim,main];
     return {main, trim, name:c.name||'', back:pick(LOOK_BACK,b=>yours&&b===yours.back), mow:pick(LOOK_MOW,m=>yours&&m===yours.mow), roof:pick(LOOK_ROOF,h=>kitApart(h,main)<0.3||yours&&h===yours.roof)}; }
@@ -18851,6 +18856,7 @@
     if(walls&&ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*0.55;ball.vx*=0.8;endCurve();}
     if(walls&&ball.y>FH-ball.r){ball.y=FH-ball.r;ball.vy=-Math.abs(ball.vy)*0.55;ball.vx*=0.8;endCurve();}
     if(ball.inNet&&!netHolds(ball.inNet)) ball.inNet=0;          // (put back in play somewhere else)
+    if(!ball.inNet) ball.goalIn=false;                           // (v410: out of the net: it can be a goal again)
     for(const side of [-1,1]){ const gx=side>0?FW:0, over=side*(ball.x-gx);   // how far past this line (its centre)
       const mouth=Math.abs(ball.y-YC)<GOAL_W/2-ball.r&&ball.z<GOAL_H;
       if(ball.inNet===side&&over<=0&&!mouth) ball.inNet=0;          // back out in front, past a post: it's left the goal
@@ -19380,6 +19386,10 @@
       lastGrade='GOAL!';gradeColor='#9dff3c';gradeFade=1.2;
       return;
     }
+    // (v410) ONE BALL IN THE NET, ONE GOAL, however long it lies there. A goal in the last play of the first half stayed in the
+    // net through its replay and the moment before the half-time card (v399), and counted again as soon as the replay was over
+    if(ball.goalIn) return;
+    ball.goalIn=true;
     // the goal on the +x side (x>FW) is attacked by whichever team has atk = +1 right now
     const scorer = (side===gDir) ? 'G' : 'R';
     if(scorer==='G')scoreG++;else scoreR++;
@@ -19996,7 +20006,8 @@
       try{ const D=x.getImageData(0,0,w,fh*4), a=D.data, n=w*fh*2*4; for(let i=0;i<n;i+=4){ const v=a[i+3]&&a[n+i+3]&&a[n+i]; if(!v) continue; const s=homeShirt(S,Math.floor(i/4%w/fw)*13+5); if(s){ const q=shirtTone(s,Math.round(v/80),1); a[i]=q[0]; a[i+1]=q[1]; a[i+2]=q[2]; } }
         x.putImageData(D,0,0); cfg.side=c; }catch(e){} }
     // HOW THE GRASS IS CUT (see rows): which of the two greens is where (none given, up and down in fourteen)
-    const MOWS={ wide:(x,y)=>x/(BAND*2), checks:(x,y)=>Math.floor(x/BAND)+Math.floor(y/(FH/8)), across:(x,y)=>(y+400)/(FH/9), rings:(x,y)=>Math.hypot(x-FW/2,y-YC)/(BAND*.8), slant:(x,y)=>(x+y*.9)/(BAND*1.1), diamonds:(x,y)=>Math.floor((x+y*1.1)/(BAND*1.5))+Math.floor((x-y*1.1)/(BAND*1.5)) };
+    const MOWS={ wide:(x,y)=>x/(BAND*2), checks:(x,y)=>Math.floor(x/BAND)+Math.floor(y/(FH/8)), across:(x,y)=>(y+400)/(FH/9), rings:(x,y)=>Math.hypot(x-FW/2,y-YC)/(BAND*.8), slant:(x,y)=>(x+y*.9)/(BAND*1.1), diamonds:(x,y)=>Math.floor((x+y*1.1)/(BAND*1.5))+Math.floor((x-y*1.1)/(BAND*1.5)),
+      halves:(x,y)=>Math.floor(x/BAND)+(y<YC?0:1), arrows:(x,y)=>(x+Math.abs(y-YC)*.9)/(BAND*1.1), rays:(x,y)=>Math.atan2(y-YC,x-FW/2)*10/Math.PI, waves:(x,y)=>x/BAND+Math.sin(y/FH*Math.PI*4)*.5, plain:()=>0 };   // (v410: yours alone)
     function cutGrass(){ const f=cfg.skin&&MOWS[cfg.skin.k.mow]||null; if(f===MW) return; MW=f; rows(); }
     // the corner flags: the first colour, or the second if that's too like the grass
     const pennant=()=>{ const S=cfg.skin; return S?css(Math.hypot(S.m[0]-102,S.m[1]-194,S.m[2]-132)>90?S.m:S.t):'#e88068'; };
@@ -27662,7 +27673,7 @@
   // listed there), the ones sold in the middle of the side and the bare ones (YOUR AD HERE) out at its ends
   const standPairs=(S,st)=>{ const A=S.ads.filter(a=>a.at===st).map(a=>a.sp); return Array.from({length:standBoards(S,st)},(_,i)=>A.slice(i*AD_PER,(i+1)*AD_PER)); };
   const boardPairs=S=>['N','S','E','W','C','G'].flatMap(st=>standPairs(S,st));
-  const yourLook=d=>clubLook(d.world&&d.world.clubs[d.clubId]||{name:d.clubName});   // (v396: your ground's look; an away one is made not to be like it)
+  const yourLook=d=>{ const L=clubLook(d.world&&d.world.clubs[d.clubId]||{name:d.clubName}), m=stadOf(d).mow; if(LOOK_CUTS[m]) L.mow=m; return L; };   // (v396: your ground's look; an away one is made not to be like it; v410: its grass as you've had it cut)
   function groundOfYours(d,m){ const S=stadOf(d), x=S.deals.N; adsAlong(S); const P=boardPairs(S), L=[]; P.slice().sort((a,b)=>b.length-a.length).forEach((p,i)=>i%2?L.unshift(p):L.push(p));
     const B=L.map(p=>p[0]||AD_EMPTY), B2=L.map((p,i)=>p[1]||B[i]);   // (every board it has; where each one stands: groundParts)
     return groundParts({lvl:S.lvl, boards:B, boards2:B2, stand:standName(d,'N'), standShort:x?x.sp.short+' STAND':'', look:yourLook(d), loy:loyOf(d), name:groundName(d)}, S, st=>standPairs(S,st), standFills(d,m)); }   // (m: the game it's for; none, as full as the last home game)
@@ -28761,6 +28772,7 @@
     else if(action==='seatrate'){ d.ticketPrice=null; d.seats={}; }
     else if(action==='seatset'){ const id=ds.id; if(id&&id!=='away'){ const np=clamp(Math.round(+ds.v)||1,1,seatTop(d,id)); if(id==='B') d.ticketPrice=np; else { d.seats=d.seats||{}; d.seats[id]=np; } } }   // (v353: a price off TICKETS' guide)
     else if(action==='upgrade') err=stadUpgrade(d);
+    else if(action==='cut'){ if(LOOK_CUTS[ds.id]) stadOf(d).mow=ds.id; }   // (v410: how your grass is cut)
     else if(action==='part') err=partBuy(d,ds.id);         // (v281: a part of the ground)
     else if(action==='terr') err=terrFlip(d,ds.id);        // (v281: the East or West a terrace, or seated again)
     else if(action==='board') err=boardBuy(d);
@@ -30837,7 +30849,10 @@
       for(const sd of [0,1]) for(let y=-4;y<=4;y++) for(let q=0;q<2;q++){ const x=sd?x0+PW+q:x0-1-q, i=(cy+y)*W+x; put(i,q?1.5:3.4,11,q?[214,224,232]:[255,255,255]); }
       const roads=o.bare?null:town(Z,K,C,V,F,W,HH,cx,cy,look,S,rnd,put);
       return {Z,K,C,V,U,F,W,HH,H,cx,cy,S,main,trim,roads,back:look.back}; }
-    function grass(px,py,look){ const m=look.mow, a=m==='across'?py>>3:m==='checks'?(px/10|0)+(py>>3):m==='wide'?px/17|0:m==='slant'?(px+py)/10|0:m==='rings'?Math.hypot(px-PW/2,(py-PH/2)*1.2)/9|0:m==='diamonds'?((px+py)/12|0)+((px-py+96)/12|0):px/10|0; const c=a&1?[74,160,84]:[88,176,94];
+    // (v410: the cuts as the match has them -- see MOWS)
+    const CUT={ across:(x,y)=>y/8, checks:(x,y)=>(x/10|0)+(y/8|0), wide:x=>x/17, slant:(x,y)=>(x+y)/10, rings:(x,y)=>Math.hypot(x-PW/2,(y-PH/2)*1.2)/9, diamonds:(x,y)=>((x+y)/12|0)+((x-y+96)/12|0), halves:(x,y)=>(x/10|0)+(y<PH/2?0:1),
+      arrows:(x,y)=>(x+Math.abs(y+.5-PH/2)*.9)/11, rays:(x,y)=>(Math.atan2(y+.5-PH/2,x+.5-PW/2)+Math.PI)*8/Math.PI, waves:(x,y)=>(x+10+Math.sin((y+.5)/PH*Math.PI*4)*4.4)/10, plain:()=>0 }, TURF=[[88,176,94],[74,160,84]];
+    function grass(px,py,look){ const m=look.mow, c=TURF[(CUT[m]?CUT[m](px,py):px/10)&1];
       const X=px-PW/2+.5, Y=py-PH/2+.5, ax=Math.abs(X), ay=Math.abs(Y), ln=px===0||py===0||px===PW-1||py===PH-1||Math.abs(X)<1&&X<0||Math.abs(Math.hypot(X,Y*1.05)-9)<.55||(PW/2-ax)<16&&ay<15&&((PW/2-ax)>15||ay>14)||(PW/2-ax)<6&&ay<7&&((PW/2-ax)>5||ay>6); return ln?[226,242,228]:c; }
     // the town round it: houses, trees, sheds, water, by the club's look; whatever the ground has grown over is gone
     function town(Z,K,C,V,F,W,HH,cx,cy,look,S,rnd,put){ const clear=(x,y,w,h)=>{ for(let b=y-2;b<y+h+2;b++) for(let a=x-2;a<x+w+2;a++){ if(a<0||b<0||a>=W||b>=HH) continue; const i=b*W+a; if(K[i]||F[i]||V[i]<RUN+4) return false; } return true; };
@@ -30984,8 +30999,9 @@
     const one=id=>{ const has=gBuilt(S,id), bp=gBase(id), w=!tk&&(all||workOn(S,id)), can=!has&&bp&&bp.lv<=S.lvl; if(!has&&(tk||!can&&!w||all&&!can)) return ''; const [x,y,W,H]=AIR.spot(S,id);
       return '<button class="gdS at'+id+' l'+S.lvl+(has?' built':w?' site':' open')+(cur===id?' on':'')+'" style="--x:'+x.toFixed(1)+';--y:'+y.toFixed(1)+';--w:'+W.toFixed(1)+';--h:'+H.toFixed(1)+'" data-mg="la" data-k="'+key+'" data-v="'+(cur===id?'':id)+'" aria-label="'+mgEsc(gName(d,id))+'">'
         +(w&&!all?'<i class="wk">'+hubIc('crane')+workLeft(d,w)+' WK'+(workLeft(d,w)>1?'S':'')+'</i>':has?'<i>'+line(id)+'</i>':'<i class="buy">+ '+kPrice(bp.cost)+'</i>')+'</button>'; };
-    return '<div class="gdAir" data-key="'+key+'"><canvas></canvas><canvas class="gdTop"></canvas>'+G_SPOTS.map(one).join('')+(all&&!tk?'<i class="gdAll">'+hubIc('crane')+wkSay(workLeft(d,all)).toUpperCase()+'</i>':'')+'</div>'; }
-  const GD={C:new Map(),t:0,cr:null};
+    const pitch=tk?'':'<button class="gdS atP'+(all?' low':'')+(cur==='P'?' on':'')+'" style="--x:'+(4-AIR.PW/2)+';--y:'+(3-AIR.PH/2)+';--w:'+(AIR.PW-8)+';--h:'+(AIR.PH-6)+'" data-mg="la" data-k="gSt" data-v="'+(cur==='P'?'':'P')+'" aria-label="The pitch"><i>'+hubIc('mower')+'</i></button>';   // (v410: the pitch, and how it's cut)
+    return '<div class="gdAir" data-key="'+key+'"><canvas></canvas><canvas class="gdTop"></canvas>'+pitch+G_SPOTS.map(one).join('')+(all&&!tk&&cur!=='P'?'<i class="gdAll">'+hubIc('crane')+wkSay(workLeft(d,all)).toUpperCase()+'</i>':'')+'</div>'; }
+  const GD={C:new Map(),t:0,mw:0,at:null};   // (at: what's drawn there now; mw: the mowers out)
   const airState=S=>({lvl:S.lvl,got:S.got||{},terr:S.terr||{}}), airWith=(S,w)=>w.k==='lvl'?{lvl:w.lv,got:Object.assign({},S.got,...PARTS.filter(p=>p.need&&p.lv<w.lv).map(p=>({[p.id]:1}))),terr:S.terr||{}}:w.k==='terr'?{lvl:S.lvl,got:S.got||{},terr:Object.assign({},S.terr,{[w.st]:S.terr&&S.terr[w.st]?0:1})}:{lvl:S.lvl,got:Object.assign({},S.got,{[w.id]:1}),terr:S.terr||{}};
   // a ground's field with its builders on it: work [[the job, how far it's got]] -> the field, its cranes [x, y, which way]
   function airView(d,S,W,H,work,noAds){ const look=yourLook(d), Y=stadOf(d), o={boards:st=>{ const L=Y.ads.filter(a=>a.at===st).map(a=>a.sp); return Array.from({length:noAds?0:standBoards(S,st)},(_,i)=>{ const a=L[i*AD_PER]||AD_EMPTY, b=L[i*AD_PER+1]||a; return [a.col[0],b.col[0]]; }); }};
@@ -31001,12 +31017,23 @@
   function gdPlan(d){ const k=MGUI.gSt?'gs':'gd', F=(MGUI.gdF||{})[k]||[]; return F[clamp((MGUI.sw||{})[k]|0,0,F.length-1)]||null; }
   function gdDraw(){ const box=document.querySelector('#bpBody .gdAir'), d=CAREER&&CAREER.data; clearInterval(GD.t); GD.t=0; if(!box||!d||!box.clientWidth) return; const S=stadOf(d), key=box.dataset.key, {px,W,H}=airFit(box.clientWidth,box.clientHeight,S.lvl), [cx,cy]=AIR.mid(W,H), cv=box.querySelectorAll('canvas');
     box.style.setProperty('--px',px+'px'); box.style.setProperty('--cx',cx*px+'px'); box.style.setProperty('--cy',cy*px+'px');
-    const plan=key==='gSt'?gdPlan(d):null, sel=MGUI[key], J=S.work||[], id=JSON.stringify([W,H,plan,sel,S.lvl,S.got,S.terr,J.map(w=>[w.id||w.st||w.lv,Math.floor(airQ(d,w)*20)]),S.ads.map(a=>[a.at,a.sp.short]),d.clubId,d.clubName]);
+    const sel=MGUI[key]==='P'?null:MGUI[key], plan=key==='gSt'&&MGUI.gSt!=='P'?gdPlan(d):null, J=S.work||[], was=JSON.stringify([W,H,plan,sel,S.lvl,S.got,S.terr,J.map(w=>[w.id||w.st||w.lv,Math.floor(airQ(d,w)*20)]),S.ads.map(a=>[a.at,a.sp.short]),d.clubId,d.clubName]), mow=yourLook(d).mow, id=was+'|'+mow;
     let R=GD.C.get(id); if(!R){ R={c:document.createElement('canvas')}; const o={}, V0=airView(d,airState(S),W,H,J.map(w=>[w,airQ(d,w)])); let A=V0.A; R.cr=V0.cr;
       if(plan){ const B=airView(d,airWith(S,plan),W,H,[]).A; o.plan=AIR.diff(A,B); A=B; R.cr=[]; } else if(sel&&gBuilt(S,sel)) o.sel=AIR.inStand(A,sel);
       AIR.paint(R.c,A,o); GD.C.set(id,R); if(GD.C.size>8) GD.C.delete(GD.C.keys().next().value); }
-    for(const c of cv){ c.width=W; c.height=H; c.style.width=W*px+'px'; c.style.height=H*px+'px'; } cv[0].getContext('2d').drawImage(R.c,0,0);
+    for(const c of cv){ c.width=W; c.height=H; c.style.width=W*px+'px'; c.style.height=H*px+'px'; } const g0=cv[0].getContext('2d'), from=GD.at&&GD.at.was===was&&GD.at.mow!==mow?GD.at.c:null; GD.at={was,mow,c:R.c}; clearInterval(GD.mw); GD.mw=0;
+    if(from&&!still()) gdMow(g0,box,from,R.c,cx,cy,yourLook(d)); else g0.drawImage(R.c,0,0); gdCuts();
     const t0=performance.now(), top=cv[1].getContext('2d'), go=()=>{ if(!document.body.contains(box)||!box.offsetParent){ clearInterval(GD.t); GD.t=0; return; } airCranes(top,R.cr,W,H,still()?0:performance.now()-t0); }; if(R.cr.length){ go(); if(!still()) GD.t=setInterval(go,170); } }
+  // (v410) A NEW CUT: five tractors, one a little behind the other, drive over the pitch, and it's cut the new way behind them
+  function gdMow(g,box,a,b,cx,cy,look){ const {PW,PH}=AIR, x0=cx-PW/2, y0=cy-PH/2, t0=performance.now(), N=5, lag=9, T=1150, step=()=>{ if(!document.body.contains(box)){ clearInterval(GD.mw); return; }
+      const X=(performance.now()-t0)/T*(PW+lag*(N-1)+14); g.drawImage(a,0,0); for(let i=0;i<N;i++){ const y=y0+Math.round(PH*i/N), h=y0+Math.round(PH*(i+1)/N)-y, x=clamp(Math.round(X-lag*Math.abs(i-2)*2),0,PW+14), w=Math.min(PW,x); if(w) g.drawImage(b,x0,y,w,h,x0,y,w,h);
+        if(x>0&&x<PW+8){ const q=(c,p,r,w,h)=>{ const l=Math.max(x0,x0+x+p), e=Math.min(x0+PW,x0+x+p+w); if(e>l){ g.fillStyle=c; g.fillRect(l,y+r,e-l,h); } }, m=(h>>1)-1; q('rgba(20,60,34,.4)',-1,1,8,h-1); q('#39415c',-2,0,2,h); q('#d2dbf2',-2,1,1,h-2); q('#1c2236',1,m-1,2,5); q('#1c2236',5,m-1,2,5); q(look.main,1,m,6,3); q(look.trim,2,m+1,2,1); } }
+      if(X>=PW+lag*(N-1)+14){ clearInterval(GD.mw); GD.mw=0; g.drawImage(b,0,0); } }; step(); GD.mw=setInterval(step,33); }
+  // the little pitches on its card, a cut each, drawn to their own size (40 dots by 18, a line round them): as many of the screen's dots to a dot as go in
+  const CUTW=42, CUTH=20, CUTM={ stripes:x=>x/4, wide:x=>x/8, across:(x,y)=>y/3, halves:(x,y)=>(x>>2)+(y<9?0:1), checks:(x,y)=>(x>>2)+(y/3|0), diamonds:(x,y)=>Math.abs(x%10-4.5)/5+Math.abs(y%9-4)/4.5<1.05?0:1, slant:(x,y)=>(x+y)/5, arrows:(x,y)=>(x+Math.abs(y-8.5))/5,
+    rings:(x,y)=>Math.hypot(x-19.5,(y-8.5)*1.15)/3.6, rays:(x,y)=>(Math.atan2(y-8.5,x-19.5)+Math.PI)*8/Math.PI, waves:(x,y)=>(x+4+Math.round(Math.sin(y/17*Math.PI*2)*2.4))/4, plain:()=>0 };
+  function gdCuts(){ document.querySelectorAll('#bpBody .gdCut').forEach(b=>{ const r=window.devicePixelRatio||1, px=Math.max(1,Math.floor(Math.min(b.clientWidth*r/CUTW,b.clientHeight*r/CUTH)+.02))/r, c=b.firstChild, g=c.getContext('2d'); c.width=CUTW; c.height=CUTH; c.style.width=CUTW*px+'px'; c.style.height=CUTH*px+'px';
+      const f=CUTM[b.dataset.id]; for(let y=0;y<CUTH;y++) for(let x=0;x<CUTW;x++){ const e=!x||!y||x===CUTW-1||y===CUTH-1; g.fillStyle=e?'#e2f2e4':f(x-1,y-1)&1?'#3f9150':'#62bd6b'; g.fillRect(x,y,1,1); } }); }
   const airCranes=(g,L,W,H,t)=>{ g.clearRect(0,0,W,H); L.forEach(([x,y,th],i)=>AIR.crane(g,x,y,th+Math.sin(t/3800+i*1.7)*.8+(i&1?-.3:.3),L.length>1?30:32)); };
   addEventListener('resize',()=>{ clearTimeout(GD.rs); GD.rs=setTimeout(()=>{ if(curBldg==='stadium') gdDraw(); },120); });
   // GROUND: what's still to build at this level, the seats against what they'd come to with all of it, LEVEL UP; a stand's
@@ -31023,8 +31050,11 @@
   const gCost=(S,p)=>p.k==='terr'?terrCost(S,p.st):p.cost, gWhy=(d,p)=>p.k==='terr'?terrBlock(d,p.st):partBlock(d,p.id);
   const gRow=(o)=>'<'+(o.id?'button':'div')+' class="gdR'+(o.cls?' '+o.cls:'')+(o.on?' on':'')+'"'+(o.id?' data-mg="la" data-k="part" data-v="'+o.id+'"'+(o.st?' data-st="'+o.st+'"':''):'')+(o.xpl?' data-xpl="'+xq(o.xpl)+'"':'')+'><span>'+o.n+'</span><i>'+(o.g||'')+'</i><b>'+o.c+'</b></'+(o.id?'button':'div')+'>';
   const gCols='<div class="gdCols"><span>PART</span><span>SEATS</span><span>COST</span></div>';
-  function laGround(d){ const S=stadOf(d); if(MGUI.gSt&&(!G_SPOTS.includes(MGUI.gSt)||!gBuilt(S,MGUI.gSt)&&gBase(MGUI.gSt).lv>S.lvl)) MGUI.gSt=MGUI.gSt==='G'?'G':null;
-    const pic=laGroundPic(d,'gSt',id=>gSeats(S,id).toLocaleString()); return laPanes(pic,MGUI.gSt?laStandCard(d,MGUI.gSt):laGroundCard(d),'a7Pg gdPg stGround'); }
+  function laGround(d){ const S=stadOf(d); if(MGUI.gSt&&MGUI.gSt!=='P'&&(!G_SPOTS.includes(MGUI.gSt)||!gBuilt(S,MGUI.gSt)&&gBase(MGUI.gSt).lv>S.lvl)) MGUI.gSt=MGUI.gSt==='G'?'G':null;
+    const pic=laGroundPic(d,'gSt',id=>gSeats(S,id).toLocaleString()); return laPanes(pic,MGUI.gSt==='P'?laPitchCard(d):MGUI.gSt?laStandCard(d,MGUI.gSt):laGroundCard(d),'a7Pg gdPg stGround'); }
+  // (v410) THE PITCH: how the grass is cut, a little pitch each, a tap has it done (free, any day)
+  function laPitchCard(d){ const m=yourLook(d).mow; (MGUI.gdF=MGUI.gdF||{}).gs=null;
+    return a7Card(a7Head({back:a7Back('gSt'),name:'The pitch'})+'<div class="gdCuts">'+Object.keys(LOOK_CUTS).map(k=>'<button class="gdCut'+(k===m?' on':'')+'" data-stad="cut" data-id="'+k+'" aria-label="'+LOOK_CUTS[k]+'" aria-pressed="'+(k===m)+'"'+tipAt(LOOK_CUTS[k])+'><canvas></canvas></button>').join('')+'</div>','gdC'); }
   // (v402) A JOB, a face of the card to each: what it is, big; what it does; how long and how much; BUILD -- or, once it's paid for,
   // how far the builders have got. o: {big, unit, says, wks, cost, job, btn, attrs, why, go}
   const jobOn=w=>daySay(absAt(w.to).n,'s').toUpperCase(), jobBar=(d,w)=>'<div class="gdWk"><div class="gdWkT"><b>'+hubIc('crane')+wkSay(workLeft(d,w)).toUpperCase()+'</b><span>READY '+jobOn(w)+'</span></div>'+a7Bar(Math.max(.03,airQ(d,w)),'var(--warn)')+'</div>';
@@ -31767,6 +31797,7 @@
     armband:{"f":"<path fill-rule=\"evenodd\" d=\"M2 6h20v12H2zM15.500 9.700h-5.300a2.300 2.300 0 0 0 0 4.600h5.300v-1.700h-5.100a.6.6 0 0 1 0-1.200h5.100z\"/>"},
     dayoff:{"f":"<path d=\"M20.500 14.500A8.500 8.500 0 0 1 9.500 3.500a8.500 8.500 0 1 0 11 11z\"/>"},
     pair:{"f":"<circle cx=\"8\" cy=\"7.500\" r=\"3.500\"/><circle cx=\"16\" cy=\"7.500\" r=\"3.500\"/><path d=\"M1.500 20c0-4 2.700-6.500 6.500-6.500 1.600 0 2.900.4 4 1.200 1.100-.8 2.400-1.200 4-1.200 3.800 0 6.500 2.500 6.500 6.500z\"/>"},
+    mower:{"f":"<rect x=\"6.500\" y=\"12\" width=\"16\" height=\"4.500\" rx=\"1.500\"/><rect x=\"12\" y=\"7.500\" width=\"7\" height=\"3.500\" rx=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"2.400\"/><circle cx=\"20\" cy=\"19\" r=\"2.400\"/>","l":"<path d=\"M1.500 3h3l4.500 9.500\"/>"},   // (v410)
     crane:{"f":"<path d=\"M8.500 2.500h2.600l9.900 3.500v2.200H19v5h1.600V16h-4.800v-2.800h1.600v-5h-6.300V19.500h3.400V22H5v-2.500h3.500V8.200H6.500v3H2V6h6.500z\"/>"},
     work:{"f":"<path d=\"M2 10h3v4H2zM5.500 6.500h3v11h-3zM9 10.500h6v3H9zM15.500 6.500h3v11h-3zM19 10h3v4h-3z\"/>"},
     meal:{"f":"<path d=\"M6 2h2v7h1V2h2v8a3 3 0 0 1-2 2.800V22H7v-9.200A3 3 0 0 1 5 10V2zM15 2c2.500 0 4 3 4 6.500 0 2.500-1 4-2 4.500v9h-2z\"/>"},
@@ -32602,7 +32633,7 @@
   const DAYS=new Map();
   function dayFit(w,h,lvl){ const r=window.devicePixelRatio||1, [nw,nh]=[[150,128],[150,128],[158,138],[172,150],[196,172],[200,180]][lvl], dp=Math.max(1,Math.floor(Math.min(w*r/nw,h*r/nh)+.02)), px=dp/r, W=Math.ceil(w/px), H=Math.ceil(h/px); return {px,W,H,up:Math.round(clamp(H*.24,26,120))}; }
   function dayMake(d,bw,bh){ const S=stadOf(d), J=S.work||[], {px,W,H,up}=dayFit(bw,bh,S.lvl), rows=H-up;
-    const id=JSON.stringify([W,H,S.lvl,S.got,S.terr,J.map(w=>[w.id||w.st||w.lv,Math.floor(airQ(d,w)*20)]),S.ads.map(a=>[a.at,a.sp.short]),d.clubId,d.clubName]);
+    const id=JSON.stringify([W,H,S.lvl,S.got,S.terr,J.map(w=>[w.id||w.st||w.lv,Math.floor(airQ(d,w)*20)]),S.ads.map(a=>[a.at,a.sp.short]),d.clubId,d.clubName,yourLook(d).mow]);
     let f=DAYS.get(id); if(!f){ const V=airView(d,airState(S),W,rows-20,J.map(w=>[w,airQ(d,w)])); f=AIR.day(V.A,up,rows,V.cr); DAYS.set(id,f); if(DAYS.size>2) DAYS.delete(DAYS.keys().next().value); } return {f,W,H,px}; }
   function daySky(d,cv,el){ const bw=el.clientWidth, bh=el.clientHeight; if(!bw||!bh) return null; const {f,W,H,px}=dayMake(d,bw,bh), g=cv.getContext('2d');
     cv.width=W; cv.height=H; cv.style.width=W*px+'px'; cv.style.height=H*px+'px'; return (th,now)=>f(g,th,now); }
