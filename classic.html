@@ -10411,8 +10411,8 @@
   // much of his pace a turn takes (1 as it was before v413); drop, how long a sharp turn costs him his sprint; brake,
   // flat out to nothing, pushing back; stop, the same with the stick let go (to a tenth of it). (acc, brake: of a man
   // whose top speed is RUN_REF.)
-  const RUN_LV={run:[100,119+1/3,142+2/3,166], spr:[150,170,190.5,215], acc:[1,0.75,0.45,0.2], turn:[1.4,3.1,5.1,8.4],
-    lose:[1.15,0.85,0.55,0.2], drop:[0.5,0.38,0.22,0.08], brake:[0.64,0.46,0.3,0.14], stop:[0.4,0.32,0.24,0.16]};
+  const RUN_LV={run:[100,119+1/3,142+2/3,166], spr:[150,170,190.5,215], acc:[0.9,0.6,0.35,0.1], turn:[1.7,3.6,5.5,8.9],
+    lose:[1.15,0.85,0.55,0.2], drop:[0.5,0.38,0.22,0.08], brake:[0.56,0.39,0.27,0.14], stop:[0.4,0.32,0.24,0.16]};   // (v414: acc, turn and brake a little quicker, off the lab again -- acc 1, 0.75, 0.45, 0.2, turn 1.4, 3.1, 5.1, 8.4 and brake 0.64, 0.46, 0.3, 0.14 in v413)
   const RUN_LEAST={acc:0.08, brake:0.08, stop:0.08}, RUN_REF=177.25;
   function moveLv(k,s){ const a=RUN_LV[k]; s=clamp(isFinite(s)?s:5.5,1,15); const i=Math.min(2,Math.floor((s-1)/3)), f=(s-1)/3-i; return Math.max(RUN_LEAST[k]||0,a[i]+(a[i+1]-a[i])*f); }
   const agilOf=p=>statOf(p,'agility',P.agility.val);

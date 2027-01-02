@@ -687,10 +687,11 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
-- **SPEED, ACCELERATION AND AGILITY EACH COUNT (v413).** The numbers set in the Speed lab are in the game.
-  - **Acceleration** is how long he takes to reach top speed: about a second at 1, three quarters at 4, under half at 7, a fifth at 10.
+- **SPEED, ACCELERATION AND AGILITY EACH COUNT (v413, v414).** The numbers set in the Speed lab are in the game. v414 has the second lot:
+  everyone gets going, turns and brakes a little quicker.
+  - **Acceleration** is how long he takes to reach top speed: 0.9 seconds at 1, 0.6 at 4, 0.35 at 7, a tenth at 10.
     Before, everyone was flat out almost at once.
-  - **Agility** is how he turns, brakes and stops. At 10 he swings round about four times as fast as at 1, and keeps his pace doing it.
+  - **Agility** is how he turns, brakes and stops. At 10 he swings round about five times as fast as at 1, and keeps his pace doing it.
   - **Speed** is his top speed: 6 metres a second at 1, 8.6 at 10. Slow men are a bit quicker than they were.
   - **He eases into top speed.** Quick off the mark, then the last of it comes on slowly.
 - **LONGER SPONSOR DEALS PAY MORE (v412).** The longer the deal you sign, the more it pays a week: half a season gets three quarters of
@@ -5690,6 +5691,13 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v414: the Speed lab's numbers again.**
+  - RUN_LV: acc 0.9, 0.6, 0.35, 0.1 (1, 0.75, 0.45, 0.2 in v413), turn 1.7, 3.6, 5.5, 8.9 (1.4, 3.1, 5.1, 8.4), brake 0.56, 0.39, 0.27,
+    0.14 (0.64, 0.46, 0.3, 0.14). The rest, and EASE, as they were. Speed 5, from standing, to 75% and 98%: 0.70 and 1.22 s at
+    Acceleration 1, 0.47 and 0.80 at 4, 0.27 and 0.47 at 7, 0.08 and 0.13 at 10.
+  - Over 15 m, Acceleration 1, 5 and 10: 2.56, 2.36, 2.16 s (2.61, 2.43, 2.21). A 20 m zigzag, Agility 1, 5, 10: 7.03, 4.62, 4.30 s
+    (7.16, 4.84, 4.41).
+  - Tests: classic-running.
 - **v413: the Speed lab's numbers, and easing into top speed.**
   - RUN_LV has each number at levels 1, 4, 7 and 10 (run, spr, acc, turn, lose, drop, brake, stop); moveLv(k, s) reads it, straight between
     them and on past 10. runSpeedOf, sprintSpeedOf and agilityStatOf go by it. In stepOutfield: paceGain and runPush build his pace up,
@@ -9015,8 +9023,8 @@ test, and like the Trap Lab the values are the game's settings.
   it, and running with it at a jog tires him a little (well under half what it once did); without the
   ball, a jog gets his breath back. So a man through on goal with a defender of his own pace 4 m behind
   him, sprinting after him, gets his shot off before he's caught, from the edge of the box or closer.
-  Acceleration is how long he takes to get there (v413): from standing, about a second at 1, 0.75 at 4, 0.45 at 7 and
-  0.2 at 10, eased, so the last of it comes slowly. Agility is how he turns, brakes and stops.
+  Acceleration is how long he takes to get there (v414): from standing, 0.9 seconds at 1, 0.6 at 4, 0.35 at 7 and
+  0.1 at 10, eased, so the last of it comes slowly. Agility is how he turns, brakes and stops.
 - **Stamina (v121)** — two things: the bar, which a sprint drains and a jog or a stand fills again, and the
   ceiling under it, which every sprint wears down for the rest of the half. A tired man is slower: at 70% of both,
   about a seventh.

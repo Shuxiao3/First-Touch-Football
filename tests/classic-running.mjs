@@ -1,4 +1,4 @@
-// FOOTBALL CLASSIC, RUNNING (v413). WHAT A LEVEL'S WORTH, off the Speed lab: Speed his top speed, Acceleration how long he
+// FOOTBALL CLASSIC, RUNNING (v413, v414). WHAT A LEVEL'S WORTH, off the Speed lab: Speed his top speed, Acceleration how long he
 // takes to get to it, Agility how he turns, brakes and stops -- four marks each (levels 1, 4, 7, 10), straight between
 // them. HE EASES INTO HIS TOP SPEED: quick off the mark, the last of it coming slowly, and over a run no more ground lost
 // than an even build to it in the time his Acceleration says. And the reads that go by it: how long a run takes him
@@ -36,7 +36,7 @@ const R = await page.evaluate(() => window.__K(`(()=>{
   out.thru=[L(0),L(sprintSpeedOf(q))].map(v=>+v.toFixed(1));
   return out; })()`));
 info(JSON.stringify(R));
-ok(JSON.stringify(R.accLv) === '[1,0.75,0.45,0.2]' && R.mid[0] === 0.875 && Math.abs(R.mid[1] - 0.325) < 1e-9, 'Acceleration 1, 4, 7 and 10: ' + R.accLv.join(', ') + ' s from standing to flat out, straight between them (2.5: ' + R.mid[0] + ')');
+ok(JSON.stringify(R.accLv) === '[0.9,0.6,0.35,0.1]' && Math.abs(R.mid[0] - 0.75) < 1e-9 && Math.abs(R.mid[1] - 0.225) < 1e-9, 'Acceleration 1, 4, 7 and 10: ' + R.accLv.join(', ') + ' s from standing to flat out, straight between them (2.5: ' + R.mid[0] + ')');
 ok(R.top.map(t => t[1].toFixed(1)).join() === '6.0,6.8,7.6,8.6' && R.top.every((t, i) => !i || t[0] > R.top[i - 1][0]), 'top speed: ' + R.top.map(t => t[1].toFixed(1)).join(', ') + ' m/s at Speed 1, 4, 7, 10');
 ok(R.acc.every(a => a.b - a.a > a.a * 0.45) && R.acc.every((a, i) => !i || a.a < R.acc[i - 1].a), 'he eases into it: three quarters of it in ' + R.acc.map(a => a.a.toFixed(2)).join(', ') + ' s, and the rest in ' + R.acc.map(a => (a.b - a.a).toFixed(2)).join(', ') + ' more');
 ok(R.acc.every((a, i) => Math.abs(a.lost - R.accLv[i] / 2) < 0.05), 'and it costs him no more ground than an even build in the time his Acceleration says: ' + R.acc.map(a => a.lost.toFixed(2)).join(', ') + ' s of his top speed, against ' + R.accLv.map(v => (v / 2).toFixed(2)).join(', '));
