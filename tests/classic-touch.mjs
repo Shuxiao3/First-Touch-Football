@@ -137,7 +137,8 @@ const watch = await page.evaluate(() => {
     out.behind = { share: +(v / run).toFixed(2), face: +face.toFixed(2), watching: !!p.watching }; }
   { const b = scene(5.5, atk * 250, -atk * 400), o = T.players().find(q => q.team !== p.team); b.lastTouch = o.team; b.intendedRcv = o;   // their pass, across him
     p.facing = { x: 0, y: 1 }; let v = 0, w = 0;
-    for(let t = 0; t < 0.5; t += dt){ p.sprint = true; p.intercepting = true; T.stepOutfield(p, 0, 1, dt); b.x -= atk * 400 * dt; v = Math.max(v, Math.hypot(p.vx, p.vy)); w += p.watching ? 1 : 0; }
+    for(let t = 0; t < 0.9; t += dt){ p.sprint = true; p.intercepting = true;   // (v413: 0.9 s, 0.5 before: he builds up to it)
+      T.stepOutfield(p, 0, 1, dt); b.x -= atk * 400 * dt; v = Math.max(v, Math.hypot(p.vx, p.vy)); w += p.watching ? 1 : 0; }
     p.intercepting = false; out.cut = { share: +(v / run).toFixed(2), watching: w }; }
   { const b = scene(5.5, -atk * 200, 0); b.intendedRcv = null; b.ownedBy = c; c.x = b.x - atk * 20; c.y = b.y;   // you on it, him 8 m off with his back to you
     p.facing = { x: atk, y: 0 }; out.expects = T.watchBall(p, 0, 0);

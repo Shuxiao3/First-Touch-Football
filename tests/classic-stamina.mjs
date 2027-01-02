@@ -1,15 +1,15 @@
 // FOOTBALL CLASSIC, STAMINA (v121, v123). A SPRINT'S COST: what tires a man is the ground he covers flat out, not the
 // seconds -- the same metre costs the same whoever runs it: a Speed 6.5 man pays what a second flat out cost anyone
-// before v121, the quickest a fifth more, a slow one about a fifth less (v181; a quarter before the slowest were made
-// quicker flat out -- Speed 1 5.5 m/s, Speed 10 8.68) -- and the ceiling under his bar wears the
+// before v121, the quickest a fifth more, a slow one about a seventh less (v413; a fifth from v181, a quarter before the slowest were made
+// quicker flat out -- v413: Speed 1 6 m/s, Speed 10 8.6) -- and the ceiling under his bar wears the
 // same way. HALF TIME gives back half of what the half took from the ceiling (it was a quarter). So after a half on the
 // computer the sides are tired but not spent. PACING: a computer player
 // whose ceiling has begun to go (under CAP_SAVE) saves his sprints for what matters -- none of the opportunistic ones,
 // the critical ones still. THE LAST OF HIS LEGS: no slide tackle on an empty bar; one off the end of a sprint, on what's
 // left -- it takes the last of it -- and then none till a quarter of the bar is back; the computer's men the same.
 // AT A DEAD BALL (v180) a sprint costs nothing: he gets his breath back as if he stood still, the ceiling untouched, and
-// the men going to their places at a restart sprint however tired. A SLOW STARTER (v180): under Acceleration 5.5 a man
-// builds speed a touch slower again (a tenth less at 1). On a copy of the game that lets the test pause it, step a man by hand, play it all on the computer, see each
+// the men going to their places at a restart sprint however tired. A SLOW STARTER: the lower his Acceleration, the
+// less ground he makes from a standstill (v413). On a copy of the game that lets the test pause it, step a man by hand, play it all on the computer, see each
 // half-time's ceilings and count the computer's sprint calls.
 import { open } from './_harness.mjs';
 import { readFileSync, writeFileSync, mkdtempSync } from 'fs';
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'url';
 let src = readFileSync(fileURLToPath(new URL('../classic.html', import.meta.url)), 'utf8');
 const patch = (from, to) => { if(src.split(from).length !== 2) throw new Error('instrumenting: anchor not found once: ' + from); src = src.replace(from, to); };
 patch('  const LAB_TITLE=', '  window.__T={players:()=>players, controlled:()=>controlled, ball:()=>ball, P, MK, FW, FH, YC, stepOutfield, statOf, drainSprintOf, staminaCapDrainOf, sprintSpeedOf, '
-  + 'startSlide, slideAt, canSlide, resetKickoff, brk:v=>{ breakT=v; }, deadBall:()=>deadBall(), accLowOf, setAccLow:v=>{ ACC_LOW=v; }, simNow:()=>simNow, check:()=>checkOutOfPlay(), rs:()=>restartInfo, get SPRINT_TOP(){ return SPRINT_TOP; }, get CAP_WEAR(){ return CAP_WEAR; }, capRate:()=>capRate(), halfLenSec:()=>halfLenSec(), PREFS, get CAP_SAVE(){ return CAP_SAVE; }, get SLIDE_BACK(){ return SLIDE_BACK; }, grade:()=>lastGrade, half:()=>half, clock:()=>matchClock, pause:v=>{ pauseOpen=v; }, setControlled, '
+  + 'startSlide, slideAt, canSlide, resetKickoff, brk:v=>{ breakT=v; }, deadBall:()=>deadBall(), simNow:()=>simNow, check:()=>checkOutOfPlay(), rs:()=>restartInfo, get SPRINT_TOP(){ return SPRINT_TOP; }, get CAP_WEAR(){ return CAP_WEAR; }, capRate:()=>capRate(), halfLenSec:()=>halfLenSec(), PREFS, get CAP_SAVE(){ return CAP_SAVE; }, get SLIDE_BACK(){ return SLIDE_BACK; }, grade:()=>lastGrade, half:()=>half, clock:()=>matchClock, pause:v=>{ pauseOpen=v; }, setControlled, '
   + 'freeze:()=>{ restartT=0; offsideT=0; scoredT=0; gkHold=null; skill=null; oneTouch=null; ftAim=null; recvAuto=null; }};\n  const LAB_TITLE=');
 patch('      if(p===controlled){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }', '      if(p===controlled&&!window.__aiAll){ if(!skillStep(p,dt)) stepOutfield(p,hi.ix,hi.iy,dt); }');   // your man on the computer too
 patch('\n    draw();\n', '\n    if(!window.__noDraw) draw();\n');   // (nothing drawn: quicker)
@@ -32,7 +32,6 @@ patch("      resetKickoff(); lastGrade='HALF TIME';", "      if(window.__HT) win
 patch('        p.sprint = reacting ? false : (doSprint && (ai.ix||ai.iy));',
   "        if(window.__PC&&!reacting&&(ai.ix||ai.iy)&&!p.planned){ const g=window.__PC[(p.staminaCap??1)<CAP_SAVE?'tired':'fresh']; g.n++; if(doSprint&&critical) g.crit++; else if(doSprint) g.opp++; if(!critical&&opportunistic&&sta>0.55) g.oppWant++; }\n"
   + '        p.sprint = reacting ? false : (doSprint && (ai.ix||ai.iy));');
-patch('  const ACC_LOW=0.1;', '  let ACC_LOW=0.1;');   // (the slow starter's extra, turned off to compare)
 const copy = join(mkdtempSync(join(tmpdir(), 'ftf-stamina-')), 'classic.html');
 writeFileSync(copy, src);
 
@@ -65,11 +64,11 @@ const HL = await page.evaluate(() => { const T = window.__T, was = T.P.halfMin.v
   T.P.halfMin.val = was; return r; });
 info('the half: ' + JSON.stringify(HL));
 ok(HL.def === 4 && HL.secs === 240 && HL.k3 === 1 && HL.k4 === 0.75 && HL.k5 === 0.6, 'a half is 4 minutes unless you pick another (it was 3), and its ceiling wears as a 3-minute half\'s over the match: ' + HL.k4 + ' as fast a second at 4, ' + HL.k5 + ' at 5 (v136)');
-ok(A.one.top === 137.5 && A.fast.top === 217, 'top speed flat out: Speed 1 ' + (A.one.top / 25) + ' m/s, Speed 10 ' + (A.fast.top / 25) + ' m/s (v181: the slowest back up to 5.5 -- v179 had them all a twentieth down, Speed 1 to 5.08, Speed 10 to 8.68)');
+ok(A.one.top === 150 && A.fast.top === 215, 'top speed flat out: Speed 1 ' + (A.one.top / 25) + ' m/s, Speed 10 ' + (A.fast.top / 25) + ' m/s (v413, off the Speed lab; 5.5 and 8.68 before)');
 ok(Math.abs(A.mid.bar / A.mid.was - 1) < 0.08 && Math.abs(A.mid.cap / A.mid.nowCap - 1) < 0.08,
   'a Speed 6.5 man (' + A.mid.m + ' m in the second flat out) pays what a second cost anyone before v121 (' + A.mid.bar + ' of his bar, against ' + A.mid.was + '), his ceiling ' + A.mid.cap + ' a second');
-ok(A.fast.bar / A.fast.was >= 1.1 && A.fast.bar / A.fast.was <= 1.25 && A.slow.bar / A.slow.was >= 0.65 && A.slow.bar / A.slow.was <= 0.85,
-  'the quickest (Speed 10, ' + A.fast.m + ' m) pays about a fifth more a second (' + A.fast.bar + '), a slow man (Speed 2, ' + A.slow.m + ' m) about a fifth less (' + A.slow.bar + '; v181 -- a quarter less while the slowest were slower)');
+ok(A.fast.bar / A.fast.was >= 1.1 && A.fast.bar / A.fast.was <= 1.25 && A.slow.bar / A.slow.was >= 0.75 && A.slow.bar / A.slow.was <= 0.92,
+  'the quickest (Speed 10, ' + A.fast.m + ' m) pays about a fifth more a second (' + A.fast.bar + '), a slow man (Speed 2, ' + A.slow.m + ' m) about a seventh less (' + A.slow.bar + '; v413, the slowest quicker again -- a fifth less from v181)');
 ok([A.fast, A.slow].every(x => Math.abs(x.perM / A.mid.perM - 1) < 0.05) && A.slow.cap < A.mid.cap && A.mid.cap < A.fast.cap,
   'a metre flat out costs the same whoever runs it (' + [A.fast.perM, A.mid.perM, A.slow.perM].join(', ') + ' of the bar), and the ceiling wears in step (' + [A.fast.cap, A.mid.cap, A.slow.cap].join(', ') + ' a second)');
 
@@ -85,13 +84,11 @@ const D = await page.evaluate(() => {
     T.brk(0); return { dead: dl, m: +((p.x - x0) / T.MK).toFixed(2), bar: +p.stamina.toFixed(3), cap: +p.staminaCap.toFixed(4) }; };
   const live = run(false), dead = run(true);
   p.stats = keep.stats; p.x = keep.x; p.y = keep.y; p.vx = p.vy = 0; p.sprint = false; p.stamina = p.staminaCap = 1;
-  // ...and the slow starter: from a standstill, flat out for half a second, at Acceleration 1, 3.25, 5.5 and 10 -- as it
-  // is, and with the extra turned off (v179)
+  // ...and from a standstill, flat out for half a second, at Acceleration 1, 3.25, 5.5 and 10
   const go = acc => { p.stats = Object.assign({}, keep.stats, { speed: 6.5, acceleration: acc, stamina: 5.5 }); p.x = 160; p.y = T.YC; p.vx = p.vy = 0; p.state = 'normal'; p.stamina = p.staminaCap = 1; p.gassed = false;
     const x0 = p.x, dt = 1 / 60; for(let i = 0; i < 30; i++){ p.sprint = true; T.stepOutfield(p, 1, 0, dt); } return +((p.x - x0) / T.MK).toFixed(3); };
   const acc = {};
-  for(const a of [1, 3.25, 5.5, 10]){ T.setAccLow(0.1); const now = go(a); T.setAccLow(0); const was = go(a); T.setAccLow(0.1);
-    p.stats = Object.assign({}, keep.stats, { acceleration: a }); acc[a] = { now, was, k: +T.accLowOf(p).toFixed(3) }; }
+  for(const a of [1, 3.25, 5.5, 10]) acc[a] = go(a);
   p.stats = keep.stats; p.x = keep.x; p.y = keep.y; p.vx = p.vy = 0; p.sprint = false; p.stamina = p.staminaCap = 1;
   return { live, dead, acc };
 });
@@ -99,8 +96,8 @@ info('a dead ball, and a slow starter: ' + JSON.stringify(D));
 ok(D.dead.dead && !D.live.dead && D.dead.bar > 0.5 && D.dead.cap === 0.9 && D.live.bar < 0.5 && D.live.cap < 0.9 && D.dead.m >= D.live.m * 0.97,
   'at a dead ball two seconds flat out cost him nothing: his bar up from 0.5 to ' + D.dead.bar + ' and his ceiling where it was (0.9), ' + D.dead.m + ' m covered -- in play the same run takes it to ' + D.live.bar + ', the ceiling to ' + D.live.cap + ' (' + D.live.m + ' m)');
 const A1 = D.acc[1], A3 = D.acc[3.25], A5 = D.acc[5.5], A10 = D.acc[10];
-ok(A1.k === 0.9 && A3.k === 0.95 && A5.k === 1 && A10.k === 1 && A1.now < A1.was && A3.now < A3.was && A1.was - A1.now > A3.was - A3.now && A5.now === A5.was && A10.now === A10.was,
-  'a slow starter builds speed a touch slower again: half a second flat out from a standstill ' + A1.now + ' m at Acceleration 1 (' + A1.was + ' m before v180), ' + A3.now + ' at 3.25 (' + A3.was + '), ' + A5.now + ' at 5.5 and ' + A10.now + ' at 10 as they were');
+ok(A1 < A3 * 0.9 && A3 < A5 * 0.95 && A5 < A10 * 0.85,
+  'a slow starter builds his speed a lot slower: half a second flat out from a standstill takes him ' + A1 + ' m at Acceleration 1, ' + A3 + ' at 3.25, ' + A5 + ' at 5.5 and ' + A10 + ' at 10 (v413, off the Speed lab -- classic-running has the rest)');
 
 // --- (v180) A RESTART, ALL OF THEM TIRED: a throw-in of ours, every man of ours with a tenth of his bar -- the one who
 // takes it goes to it flat out and gets his breath back on the way ------------------------------------------------------

@@ -10404,20 +10404,52 @@
       if(A&&Math.hypot(p.x-A.x,p.y-A.y)<PK('aura').range*MK){ add(p,'offIQ',-PK('aura').offiq); add(p,'ballControl',-PK('aura').ctrl); }
     }
   }
-  // SPEED stat -> non-sprint & sprint top speed (endpoints: 1 => 96/137.5, 10 => 166/217 -- px a second, 25 to the metre)
-  function runSpeedOf(p){    return statLerp(statOf(p,'speed',        P.speed.val), 96, 166); }
-  function sprintSpeedOf(p){ return statLerp(statOf(p,'speed',        P.speed.val),137.5, 217); }   // (v181: a Speed 1 man 5.5 m/s flat out, the quickest 8.7 as v179 left them -- v179 took a twentieth off everyone's, 134 to 228 down to 127 to 217, the slowest down to 5.1)
+  // SPEED stat -> non-sprint & sprint top speed
+  // (v413) WHAT EACH LEVEL OF SPEED, ACCELERATION AND AGILITY IS WORTH, off the Speed lab: four marks, at levels 1, 4, 7
+  // and 10, straight between them, and on past 10 (a perk's). run and spr: his top speed, px a second (25 to the metre).
+  // acc: seconds from standing to flat out. Agility: turn, how fast his run swings round (radians a second); lose, how
+  // much of his pace a turn takes (1 as it was before v413); drop, how long a sharp turn costs him his sprint; brake,
+  // flat out to nothing, pushing back; stop, the same with the stick let go (to a tenth of it). (acc, brake: of a man
+  // whose top speed is RUN_REF.)
+  const RUN_LV={run:[100,119+1/3,142+2/3,166], spr:[150,170,190.5,215], acc:[1,0.75,0.45,0.2], turn:[1.4,3.1,5.1,8.4],
+    lose:[1.15,0.85,0.55,0.2], drop:[0.5,0.38,0.22,0.08], brake:[0.64,0.46,0.3,0.14], stop:[0.4,0.32,0.24,0.16]};
+  const RUN_LEAST={acc:0.08, brake:0.08, stop:0.08}, RUN_REF=177.25;
+  function moveLv(k,s){ const a=RUN_LV[k]; s=clamp(isFinite(s)?s:5.5,1,15); const i=Math.min(2,Math.floor((s-1)/3)), f=(s-1)/3-i; return Math.max(RUN_LEAST[k]||0,a[i]+(a[i+1]-a[i])*f); }
+  const agilOf=p=>statOf(p,'agility',P.agility.val);
+  // (v413) HE EASES INTO HIS TOP SPEED: quick off the mark, then less and less of it to come the nearer he is to flat out
+  // -- EASE of his push gone by then. It takes him EASE_LONG times as long as an even build would (acc's), so that over a
+  // run he loses no more ground than that.
+  const EASE=0.85, EASE_LONG=0.5/(1-1/EASE-1/Math.log(1-EASE));
+  // how fast he's building his pace, px/s a second: at sp, on his way to top
+  function paceGain(p,sp,top){ const b=-RUN_REF*Math.log(1-EASE)/(EASE*EASE_LONG*moveLv('acc',statOf(p,'acceleration',P.accel.val))); return b*(1-EASE*clamp(sp/Math.max(1,top),0,1)); }
+  // his push for dt: the way he pushes as ever (eff), the pace he gains by it no more than g a second
+  function runPush(p,ix,iy,eff,sp,dt,g){ const vx0=p.vx, vy0=p.vy; p.vx+=ix*eff*dt; p.vy+=iy*eff*dt;
+    const n=Math.hypot(p.vx,p.vy), al=sp>1?(vx0*ix+vy0*iy)/sp:Math.hypot(ix,iy), most=al>0?sp+Math.min(al*eff,g)*dt:Math.max(sp,g*dt);
+    if(n>0.001&&(al>0||n>most)){ const w=al>0?most:Math.min(n,most); p.vx*=w/n; p.vy*=w/n; } }
+  // pushing back the way he came takes his pace off him no quicker than brake has it
+  function runBrake(p,vx,vy,sp,al,dt){ if(sp<12||al>-0.1) return; const ux=vx/sp, uy=vy/sp, on=p.vx*ux+p.vy*uy, k=clamp((-al-0.1)/0.5,0,1), least=sp-RUN_REF/moveLv('brake',agilOf(p))*dt;
+    if(on<least){ const d=(least-on)*k; p.vx+=ux*d; p.vy+=uy*d; } }
+  // what a turn takes off him: lose up to a right angle, as it was the nearer he is to turning right round (that's brake's)
+  const turnLose=(p,al)=>1+(moveLv('lose',agilOf(p))-1)*clamp(1+al*1.4,0,1);
+  // HOW LONG A RUN OF d TAKES HIM toward (ux,uy), a unit vector, from the way he's going now, at vs flat out -- stopped
+  // first if he's going the other way, then built up evenly (which covers the ground the eased build does). And runFar,
+  // how far he's gone that way after t.
+  function runTime(p,d,ux,uy,vs){ if(!(d>0)) return 0; const a=RUN_REF/moveLv('acc',statOf(p,'acceleration',P.accel.val)), on=(p.vx||0)*ux+(p.vy||0)*uy, tS=on<0?-on*moveLv('brake',agilOf(p))/RUN_REF:0;
+    const v0=clamp(on,0,vs), D=d+(on<0?-on*tS/2:0), dA=(vs*vs-v0*v0)/(2*a); return tS+(D>dA?(vs-v0)/a+(D-dA)/vs:(Math.sqrt(v0*v0+2*a*D)-v0)/a); }
+  function runFar(p,t,ux,uy,vs){ if(!(t>0)) return 0; const a=RUN_REF/moveLv('acc',statOf(p,'acceleration',P.accel.val)), on=(p.vx||0)*ux+(p.vy||0)*uy, tS=on<0?-on*moveLv('brake',agilOf(p))/RUN_REF:0;
+    const back=on<0?-on*tS/2:0, v0=clamp(on,0,vs), u=t-tS, tA=(vs-v0)/a; if(u<=0) return 0; return Math.max(0,(u<tA?v0*u+a*u*u/2:(v0+vs)/2*tA+vs*(u-tA))-back); }
+  // the same to (x,y), within r of it
+  function runTimeTo(p,x,y,r,vs){ const dx=x-p.x, dy=y-p.y, d=Math.hypot(dx,dy)||1; return runTime(p,d-r,dx/d,dy/d,vs); }
+  function runFarTo(p,x,y,t,vs){ const dx=x-p.x, dy=y-p.y, d=Math.hypot(dx,dy)||1; return runFar(p,t,dx/d,dy/d,vs); }
+  function runSpeedOf(p){    return moveLv('run',statOf(p,'speed',P.speed.val)); }
+  function sprintSpeedOf(p){ return moveLv('spr',statOf(p,'speed',P.speed.val)); }   // (v413: a Speed 1 man 6 m/s flat out, the quickest 8.6; v181 had them 5.5 and 8.7)
   // HIS LEGS: what tiredness leaves of his top speed -- his stamina now, and the ceiling the match has worn it down to
   // (see stepOutfield): 1 fresh, about 0.9 a tired man, 0.64 at the very worst
   function legsOf(p){ return (0.78+0.22*clamp(p.stamina??1,0,1))*(0.74+0.26*(p.staminaCap??1)); }
   // ACCELERATION stat -> the accel coefficient (endpoints: 1 => 0.05, 10 => 0.5)
   function accelStatOf(p){   return statLerp(statOf(p,'acceleration', P.accel.val),0.05,0.5); }
-  // (v180) A SLOW STARTER: under Acceleration 5.5 he builds speed a touch slower again, ACC_LOW less at 1 -- a tenth --
-  // half that at 3.25, none from 5.5 up
-  const ACC_LOW=0.1;
-  function accLowOf(p){ const s=statOf(p,'acceleration',P.accel.val); return 1-ACC_LOW*clamp((5.5-(isFinite(s)?s:5.5))/4.5,0,1); }
-  // AGILITY stat -> the agility coefficient (endpoints: 1 => 0.2, 10 => 0.5)
-  function agilityStatOf(p){ return statLerp(statOf(p,'agility',       P.agility.val),0.2, 0.5); }
+  // AGILITY stat -> the agility coefficient (v413: what turn has his run swing round at, as stepOutfield reads it)
+  function agilityStatOf(p){ return (moveLv('turn',agilOf(p))-0.6)/16; }
   // the physio, for your side in a career match: how much slower the legs go, and how much of them comes back at half-time
   function physioWear(p){ return p.team==='G'&&careerFix&&careerFix.sci?1-lvAt(PHYSIO_WEAR,careerFix.sci)/100:1; }   // (v399: your fitness scientist's doing, and the masseur's at half-time; the building's own before)
   function physioBack(p){ return lvAt(PHYSIO_HT,p.team==='G'&&careerFix&&careerFix.mas||0)/100; }   // (half of what the half took, without one: v121; it was a quarter)
@@ -10840,7 +10872,7 @@
     const j=J&&J.get(q), mv=Math.hypot(q.vx,q.vy);
     if(j&&BOX_SPOT.has(j.job)){
       const B={x:j.bx!=null?j.bx:j.x, y:j.by!=null?j.by:j.y}, dB=Math.hypot(B.x-q.x,B.y-q.y);
-      const reach=40+crossRunV(q,dB)*Math.max(0,T0(B)-offReact(q)-0.15);
+      const reach=40+runFarTo(q,B.x,B.y,T0(B)-offReact(q)-0.15,crossRunV(q,dB));
       if(dB<=reach) return B;
       const k=reach/dB; return {x:q.x+(B.x-q.x)*k, y:q.y+(B.y-q.y)*k};
     }
@@ -11088,9 +11120,9 @@
   function crossSpot(p){
     const atk=atkOf(p.team), goalX=atk>0?FW:0, side=p.y<YC?-1:1, kp=keeperOf(atk>0?'R':'G'), J=PLAN[p.team]&&PLAN[p.team].last;
     const tOf=sp=>clamp(0.7+0.0008*Math.hypot(sp.x-ball.x,sp.y-ball.y),0.6,1.2);
-    const oursAt=(q,sp)=>{ const d=Math.hypot(q.x-sp.x,q.y-sp.y); return d<=40 ? 0 : offReact(q)+0.15+(d-40)/crossRunV(q,d-40); };
+    const oursAt=(q,sp)=>{ const d=Math.hypot(q.x-sp.x,q.y-sp.y); return d<=40 ? 0 : offReact(q)+0.15+runTimeTo(q,sp.x,sp.y,40,crossRunV(q,d-40)); };
     const theirsAt=sp=>{ let t=1e9;
-      for(const o of players) if(o.team!==p.team&&o.state==='normal') t=Math.min(t, 0.2+Math.hypot(o.x-sp.x,o.y-sp.y)/sprintSpeedOf(o));
+      for(const o of players) if(o.team!==p.team&&o.state==='normal') t=Math.min(t, 0.2+runTimeTo(o,sp.x,sp.y,0,sprintSpeedOf(o)));
       if(kp&&!kp.benched) t=Math.min(t, 0.15+Math.max(0,Math.hypot(kp.x-sp.x,kp.y-sp.y)-reachOf(kp)*3)/keeperSpdOf(kp));
       return t; };
     const inBox=sp=>atk*(goalX-sp.x)>=60 && atk*(goalX-sp.x)<=BX+90 && Math.abs(sp.y-YC)<=BY;   // (where a header is on goal: see aiBrain)
@@ -11310,12 +11342,11 @@
   // through a gap at Curve 10, 50 in 100 yours against 69; a fifth across, 65 -- so it's played along his line, as ever.)
   function thruBall(p,mate,drag){
     const u=thruDir(mate,screenDirToPitch(drag.dx,drag.dy,mate.y));
-    const lead=clamp(120+dist(p,mate)*0.15,130,230)*P.thruLead.val;
+    const lead0=clamp(120+dist(p,mate)*0.15,130,230)*P.thruLead.val, top=sprintSpeedOf(mate), lead=clamp(runFar(mate,lead0/top,u.x,u.y,top),Math.min(90,lead0),lead0);   // (v413: no further ahead of a man standing still than he gets in the time one on the run would take)
     const L={x:clamp(mate.x+u.x*lead,30,FW-30), y:clamp(mate.y+u.y*lead,30,FH-30)};
     let dx=L.x-ball.x, dy=L.y-ball.y; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d;
     const aerr=passSpray(d,p)+turnSpray(p,dx,dy);
     const ca=Math.cos(aerr), sa=Math.sin(aerr), ax=dx*ca-dy*sa, ay=dx*sa+dy*ca;
-    const tRun=dist(mate,L)/sprintSpeedOf(mate);           // when they can be there
     let tA;
     const sol=passSolve(d);                                  // CLASSIC: hit like any pass, just into the space ahead of him
     const H=thruHook(p,L.x,L.y,sol.vz,sol.vh);               // (v167: hooked in late onto the spot, as it was drawn -- or straight)
@@ -11421,7 +11452,7 @@
   function slideShotLenOf(p){ return statLerp(statOf(p,'shotAcc',P.shotAcc.val),0.45,0.75); }
   // when a man reaches it on his feet (his reach from it, his pace, a beat to get going): the first point of its path, low
   // enough to strike, he can be at as it is -- Infinity if none in 1.2 s
-  function meetTimeOf(q,reach,sp,go){ for(let i=0;i<=24;i++){ const t=i*0.05, B=ballAt(t); if(B.z>26) continue; if(Math.hypot(B.x-q.x,B.y-q.y)-reach<=sp*Math.max(0,t-go)) return t; } return Infinity; }
+  function meetTimeOf(q,reach,sp,go){ for(let i=0;i<=24;i++){ const t=i*0.05, B=ballAt(t); if(B.z>26) continue; if(Math.hypot(B.x-q.x,B.y-q.y)-reach<=(keepers.includes(q)?sp*Math.max(0,t-go):runFarTo(q,B.x,B.y,t-go,sp))) return t; } return Infinity; }
   // where he slides to for it: the first point of its path his slide gets to as it does (his slide's length, as
   // startSlideShot strikes it out, and his foot at the end of it) -- null if it can't, or if he'll be there on his feet
   // first (it's not running from him and none of theirs will beat him to it), or if it's away from their goal
@@ -11578,7 +11609,7 @@
   const crossCache={t:-1,team:null,F:null,top:null};
   function crossMeetT(q,F){
     const wait=Math.max(0,offReact(q)-(simNow-(ball.passT==null?-9:ball.passT)));
-    for(const f of F){ const d=Math.max(0,Math.hypot(f.x-q.x,f.y-q.y)-40); if(d<=crossRunV(q,d)*Math.max(0,f.t-wait-0.15)) return f.t; }
+    for(const f of F){ const d=Math.max(0,Math.hypot(f.x-q.x,f.y-q.y)-40); if(d<=runFarTo(q,f.x,f.y,f.t-wait-0.15,crossRunV(q,d))) return f.t; }
     return null;
   }
   // how fast he gets across to a cross, on average over d px: a step or two side-on to it, watching it (72% of his run:
@@ -11608,7 +11639,7 @@
     const L=F[F.length-1];                                              // (and the last: where it's come down to his head)
     const iq=offIQf(p), tC=L.t+(f.t-L.t)*iq, mr=offMisread(p,tC,0.8);
     const x=L.x+(f.x-L.x)*iq+mr.x, y=L.y+(f.y-L.y)*iq+mr.y;
-    const dn=Math.max(0,Math.hypot(x-p.x,y-p.y)-30), need=dn/crossRunV(p,dn)+0.15;
+    const dn=Math.max(0,Math.hypot(x-p.x,y-p.y)-30), need=runTimeTo(p,x,y,30,crossRunV(p,dn))+0.15;
     return {x,y,hold:need<tC-(0.12+(1-iq)*0.8)};
   }
   // DEFENDING A CROSS: where one of ours goes to meet one of theirs coming into our box -- if he's one of the two of us
@@ -11634,7 +11665,7 @@
   }
   function crossDefT(q,F){
     const wait=Math.max(0,statLerp(defIQof(q),0.4,0.05)-(simNow-(ball.passT==null?-9:ball.passT)));
-    for(const f of F){ const d=Math.max(0,Math.hypot(f.x-q.x,f.y-q.y)-40); if(d<=crossRunV(q,d)*Math.max(0,f.t-wait-0.15)) return f.t; }
+    for(const f of F){ const d=Math.max(0,Math.hypot(f.x-q.x,f.y-q.y)-40); if(d<=runFarTo(q,f.x,f.y,f.t-wait-0.15,crossRunV(q,d))) return f.t; }
     return null;
   }
   function oneTouchReactOf(p){ return statLerp(statOf(p,'offIQ',P.offIQ.val),0.35,0.15); }
@@ -12417,6 +12448,7 @@
     return (dx*f.x+dy*f.y)/l<0.5;
   }
 
+  const TACKLE_STEP=0.9;
   function winBall(t,carrier){
     guardMark(t,carrier);                                                 // (a standing tackle: he'll guard it when he has it -- AFTER A TACKLE)
     ball.ownedBy=null;
@@ -12426,6 +12458,9 @@
     ball.vx=t.facing.x*200+t.vx*0.5;
     ball.vy=t.facing.y*200+t.vy*0.5;
     ball.vz=25;
+    // (v413) HE GOES THROUGH IT: on the move out of the tackle, TACKLE_STEP of his run at least, or the man he's taken it
+    // off is up again by the time he's got himself going
+    { const f=t.facing, on=t.vx*f.x+t.vy*f.y, go=TACKLE_STEP*runSpeedOf(t); if(on<go){ t.vx+=f.x*(go-on); t.vy+=f.y*(go-on); } }
     ball.lastTouch=t.team;
     offsidePass=null;
     // locked: winning the ball doesn't switch control
@@ -13144,13 +13179,13 @@
     if(r && r.team!==team && !ball.ownedBy && !gkHold && ball.lastTouch===r.team && ball.shotT<=0){
       const path=[]; for(let t=0.05;t<=2.0;t+=0.05) path.push([t,ballAt(t)]);
       let tR=2.0;                                                   // when the man it's for meets it, coming to it
-      for(const [t,b] of path) if(b.z<40 && Math.hypot(b.x-r.x,b.y-r.y) <= controlROf(r)+ball.r+sprintSpeedOf(r)*t){ tR=t; break; }
+      for(const [t,b] of path) if(b.z<40 && Math.hypot(b.x-r.x,b.y-r.y) <= controlROf(r)+ball.r+runFarTo(r,b.x,b.y,t,sprintSpeedOf(r))){ tR=t; break; }
       let best=tR-0.1;
       for(const q of players){
         if(q.team!==team || q===controlled || q.state!=='normal') continue;
         const reach=winReachR(q)*(0.45+0.55*interceptReachOf(q))*(1-CURL_CUT*thruCurlQ())+ball.r, react=statLerp(defIQof(q),0.4,0.12), spd=sprintSpeedOf(q);   // (told to intercept: he reads it sooner; v165: a curling through ball, less reach)
         for(const [t,b] of path){ if(t>=best) break;
-          if(b.z<12 && Math.hypot(b.x-q.x,b.y-q.y) <= reach+spd*Math.max(0,t-react)){ best=t; v={q,x:b.x,y:b.y,t}; break; } }
+          if(b.z<12 && Math.hypot(b.x-q.x,b.y-q.y) <= reach+runFarTo(q,b.x,b.y,t-react,spd)){ best=t; v={q,x:b.x,y:b.y,t}; break; } }
       }
     }
     cutCache[team]={t:simNow,v}; return v;
@@ -13790,7 +13825,9 @@
   // ...and how much of that the man with it keeps, with the nearest opponent nd px from him: hemmed in, not much; all
   // of it with nobody within 9 m
   function obRoom(nd){ return 0.55+0.45*clamp((nd-35)/200,0,1); }
-  // how soon opponent o can be within r of (x,y): a beat to react (still going the way he was), then flat out
+  // how soon opponent o can be within r of (x,y): a beat to react (still going the way he was), then flat out -- at once,
+  // not built up to (v413: as careful of them as he always was. Told how long their start takes them, the computer on the
+  // ball took twice the shots)
   function obOppT(o,x,y,r){
     const k=o.team&&keepers.includes(o), rt=k?(o.rush?0.02:0.2):0.16, ox=o.x+(o.vx||0)*rt, oy=o.y+(o.vy||0)*rt;
     return rt+Math.max(0,Math.hypot(x-ox,y-oy)-r)/(k?keeperSpdOf(o)*1.6:sprintSpeedOf(o)*0.95);
@@ -14309,11 +14346,8 @@
   // acceleration: turnBack), drifting on as he does, then up to his sprint at his acceleration
   function obChaseT(o,x,y,r,rt=0.16){
     if(keepers.includes(o)) return obOppT(o,x,y,r);
-    const dx=x-o.x, dy=y-o.y, D0=Math.hypot(dx,dy)||1, ux=dx/D0, uy=dy/D0, along=(o.vx||0)*ux+(o.vy||0)*uy, against=Math.max(0,-along);
-    const ACC=900+1700*accelStatOf(o), back=Math.max(0.05,P.turnBack.val*statLerp(statOf(o,'agility',P.agility.val),0.6,1.4));
-    const tStop=against/(ACC*back), v0=Math.max(0,along), vs=Math.max(v0,sprintSpeedOf(o)*legsOf(o));
-    const D=Math.max(0,D0-r+against*(rt+tStop/2)-v0*rt), dAcc=(vs*vs-v0*v0)/(2*ACC);
-    return rt+tStop+(D>dAcc?(vs-v0)/ACC+(D-dAcc)/vs:(Math.sqrt(v0*v0+2*ACC*D)-v0)/ACC);
+    const dx=x-o.x, dy=y-o.y, D0=Math.hypot(dx,dy)||1, ux=dx/D0, uy=dy/D0, along=(o.vx||0)*ux+(o.vy||0)*uy;
+    return rt+runTime(o,D0-r-along*rt,ux,uy,Math.max(along,sprintSpeedOf(o)*legsOf(o)));   // (v413: runTime)
   }
   // (v322) KNOCK IT PAST HIM AND GO. Running at the man in front of him with grass behind him, he knocks it past him into
   // it and races him to it flat out (the KNOCK-ON). It's on if he'd get to where it stops first (obChaseT, his and theirs)
@@ -16829,7 +16863,7 @@
       // re-accelerate. Turn SHARPER than ~45° (align below 0.70) and the sprint drops; you then
       // get the heavy momentum decel and must double-tap to sprint anew.
       if(p===controlled && p.sprint && sp>60 && align<0.70){
-        p.sprint=false; p.sprintDropT=0.4;            // (the stick's sprint zone waits this long to put it back)
+        p.sprint=false; p.sprintDropT=moveLv('drop',agilOf(p));   // (the stick's sprint zone waits this long to put it back)
       }
       // agility -> how well you keep speed through a turn; acceleration -> how fast you build speed.
       // both worn down a touch by cumulative fatigue (eroded cap).
@@ -16843,7 +16877,7 @@
       }
       // acceleration: full when going with your momentum, weak when fighting it
       const turnFactor=clamp((align+1)/2, 0, 1);        // 0 reversing .. 1 forward
-      const ACC=(900+1700*acc)*accelMul*capFatigue*accLowOf(p);   // base accel scales with ACCELERATION, sprint & wear (v180: and a slow starter's a touch slower -- accLowOf)
+      const ACC=(900+1700*acc)*accelMul*capFatigue;   // how hard he pushes, by ACCELERATION, sprint & wear: how soon he's the way he's pushing (v413: how fast his pace builds is paceGain's, in runPush)
       const back=P.turnBack.val*statLerp(statOf(p,'agility',P.agility.val),0.6,1.4);   // (v210: going again the other way is Agility's -- 0.25 for everyone before)
       let eff=ACC*(back+(1-back)*turnFactor)*(ballFirst?0:settleK);      // reversing accelerates slowly (v210: and round the ball first; v287: yours not at all till it is)
       // SPRINT MOMENTUM makes a turn sluggish: while you still carry sprint momentum, your
@@ -16851,11 +16885,11 @@
       // push, so you mostly just decelerate until your speed drops. Eases as you slow down.
       const moScale = (p.sprintMoT>0) ? clamp(sp/(runSpeedOf(p)*1.15),0,1) : 0;
       if(moScale>0){ eff *= 1 - moScale*(1-turnFactor)*0.65; }
-      p.vx+=ix*eff*dt;p.vy+=iy*eff*dt;
+      runPush(p,ix,iy,eff,sp,dt,paceGain(p,sp,MAX)*accelMul/1.25*capFatigue*(hasBall?1-dribAccelPenOf(p):1));   // (v413: HE EASES INTO HIS TOP SPEED)
       // sharp turn bleeds momentum: the more you reverse, the more speed you lose
       if(align<0.2&&sp>40){
         const bleed=(0.2-align)/1.2;                    // up to ~1
-        const keep=1-bleed*(1.4-ag)*dt*6;
+        const keep=1-turnLose(p,align)*bleed*(1.4-ag)*dt*6;
         p.vx*=clamp(keep,0,1);p.vy*=clamp(keep,0,1);
       }
       // SPRINT-CARRY DECEL: coming off a sprint, turning away from your heading scrubs speed
@@ -16863,7 +16897,7 @@
       // real turn (not just reversals) while momentum is still high, and fades as you slow.
       if(moScale>0 && align<0.7 && sp>50){
         const bleed=(0.7-align)/1.7;                    // 0 at ~45° .. 1 at full reverse
-        const keep=1-bleed*moScale*1.9*dt*6;
+        const keep=1-turnLose(p,align)*bleed*moScale*1.9*dt*6;
         p.vx*=clamp(keep,0,1);p.vy*=clamp(keep,0,1);
       }
       // SPRINT turn penalty: at sprint you can't change direction cheaply.
@@ -16873,9 +16907,10 @@
         const dev=clamp((0.96-align)/1.96,0,1);
         // gentle for slight diagonals, steep near 90°+ and reversals
         const sprintBleed = dev*dev*1.7;                // quadratic: small turns barely hurt
-        const keep=1-sprintBleed*dt*6;
+        const keep=1-turnLose(p,align)*sprintBleed*dt*6;
         p.vx*=clamp(keep,0,1);p.vy*=clamp(keep,0,1);
       }
+      runBrake(p,preVx,preVy,sp,align,dt);
       // AGILITY CAPS HOW FAST YOUR HEADING SWINGS. This is the main "turn speed" lever: low
       // agility => the velocity can only rotate slowly each frame, so you arc round wide and
       // sluggish; high agility => snap turns. Magnitude is preserved (speed loss is handled by the
@@ -16912,7 +16947,7 @@
         }
       }
     } else {
-      p.vx*=Math.pow(0.86,dt*60);p.vy*=Math.pow(0.86,dt*60);  // coast to a stop
+      { const k=Math.pow(0.1,dt/moveLv('stop',agilOf(p))); p.vx*=k; p.vy*=k; }  // coast to a stop
     }
     if(watch){                                      // his body comes round to the ball as quickly as he reads it (Off IQ)
       const tx=ball.x-p.x, ty=ball.y-p.y, f=p.facing||{x:atkOf(p.team),y:0};
@@ -18439,7 +18474,7 @@
   }
   function oppTimeTo(team, x, y){                                    // how soon their quickest man could be at (x,y)
     let t=1e9; for(const o of players){ if(o.team===team) continue;
-      t=Math.min(t, 0.25 + Math.max(0, Math.hypot(o.x-x,o.y-y)-28)/sprintSpeedOf(o)); }
+      t=Math.min(t, 0.25 + runTimeTo(o,x,y,28,sprintSpeedOf(o))); }
     return t;
   }
   // LONG: to a man further up who'll win it where it lands, or at least contest it (by the same race); blind: else into
@@ -18452,7 +18487,7 @@
       const d=dist(kp,q); if(d<600) continue;
       const lx=clamp(q.x+atk*40,80,FW-80), ly=q.y, dl=Math.hypot(lx-ball.x,ly-ball.y);
       const vz=clamp(40+dl*0.18,55,240)*gkLoftOf(kp,dl), T=gkBallT(dl, gkSolvePower(dl,vz)*gkPowerOf(kp), vz);   // as gkLaunch strikes it
-      const mine=0.2+Math.hypot(q.x-lx,q.y-ly)/sprintSpeedOf(q), spare=oppTimeTo(kp.team,lx,ly)-Math.max(T,mine);
+      const mine=0.2+runTimeTo(q,lx,ly,0,sprintSpeedOf(q)), spare=oppTimeTo(kp.team,lx,ly)-Math.max(T,mine);
       const sc=spare*200 - Math.abs(d-1000)*0.15;
       if(spare>-0.25 && sc>ts){ ts=sc; tgt={q,x:lx,y:ly}; }
     }

@@ -687,6 +687,12 @@ is still seven and a keeper). It's a copy of `index.html` with two changes:
     count together; level, the side with more goals away from home goes through; level on that too, it's penalties. The
     group's winner has the second game at home. The final is still one game, in week 26. A cup already under way in your
     save carries on: a round that has started finishes the way it began.
+- **SPEED, ACCELERATION AND AGILITY EACH COUNT (v413).** The numbers set in the Speed lab are in the game.
+  - **Acceleration** is how long he takes to reach top speed: about a second at 1, three quarters at 4, under half at 7, a fifth at 10.
+    Before, everyone was flat out almost at once.
+  - **Agility** is how he turns, brakes and stops. At 10 he swings round about four times as fast as at 1, and keeps his pace doing it.
+  - **Speed** is his top speed: 6 metres a second at 1, 8.6 at 10. Slow men are a bit quicker than they were.
+  - **He eases into top speed.** Quick off the mark, then the last of it comes on slowly.
 - **LONGER SPONSOR DEALS PAY MORE (v412).** The longer the deal you sign, the more it pays a week: half a season gets three quarters of
   what a two-season deal does, one season 85%, four seasons a fifth more. Bonuses go the same way. Ending a long one early still costs.
   - Deals you've signed stay as they are. Offers already waiting pay the new way.
@@ -5684,6 +5690,21 @@ test, and like the Trap Lab the values are the game's settings.
     puts an old save's rounds into bracket order and makes a quarter-final or semi-final that hasn't started two games.
   - Tests: manager-cups and manager-nights (new). manager-hub rewritten; classic-ui, manager-career, -pages, -papers, -board,
     -deadline, -economy, -fulltime, -injury, -later, -morale, -select, -squad, -stands and -week go by the new hub.
+- **v413: the Speed lab's numbers, and easing into top speed.**
+  - RUN_LV has each number at levels 1, 4, 7 and 10 (run, spr, acc, turn, lose, drop, brake, stop); moveLv(k, s) reads it, straight between
+    them and on past 10. runSpeedOf, sprintSpeedOf and agilityStatOf go by it. In stepOutfield: paceGain and runPush build his pace up,
+    runBrake takes it off him pushing back, turnLose is a turn's cost, `drop` the time out of his sprint after a sharp turn, `stop` the
+    stick let go. accLowOf (v180) is gone.
+  - EASE 0.85: his pace gains by what's left to go, so the last of it is slow; EASE_LONG stretches it so a run from standing loses the
+    ground an even build over `acc` seconds would. Speed 5, from standing, to 75% and 98%: 0.77 and 1.35 s at Acceleration 1, 0.58 and
+    1.02 at 4, 0.35 and 0.60 at 7, 0.15 and 0.27 at 10 (flat out in 0.08 to 0.17 before).
+  - runTime, runFar, runTimeTo and runFarTo say how long a run takes him and how far he gets, slow start and all. Crosses, through balls,
+    who meets a pass, the cut-outs, the knock and run and the keeper's long ball go by them. The man on the ball still reads the men
+    round him as he did (obOppT, spotScore): told of their slow starts, he took twice the shots.
+  - winBall: the man who wins a standing or sliding tackle comes out of it with TACKLE_STEP (0.9) of his run on him, going the way he
+    pokes the ball. Built up from nothing he took 0.3 to 0.7 s to get to it, 0.17 before, and the man he took it off was up again.
+  - Tests: classic-running (new). classic-stamina, -aimoves, -settle, -runiq, -touch, -looseshot, -crossing, -gkrules and -shieldwin had limits or scenes set
+    for a man flat out at once, and go by the new pace.
 - **v412: sponsors by length, your near post, the directional first touch listed.**
   - SP_LEN_F, by half seasons from 0.5 to 4: 0.75, 0.85, 0.93, 1, 1.06, 1.11, 1.16, 1.2 of the firm's fee (o.n1, what it was). `d.m412`, in
     mgMigrate, puts the offers waiting through spLenSet once; signed deals aren't touched.
@@ -8988,18 +9009,14 @@ test, and like the Trap Lab the values are the game's settings.
   the simulation does (pass range, spray, sprint speed, trap window, tackle reach, dive
   range, shot odds) reads from a stat, not a constant. Each outfielder's stats are built around a
   playing style; see [Playing styles](#playing-styles).
-- **Pace, with the ball and without** — Speed sets how fast a man runs: 3.8 m/s at a jog and 5.5 m/s
-  flat out at 1, up to 6.6 and 8.7 m/s at 10 (v181: the slowest back up to 5.5 flat out, the quickest left where v179
-  put them; v179 had taken a twentieth off everyone's flat out -- 5.4 to 5.1 at 1, 9.1 to 8.7 at 10 -- a second flat
-  out tiring him as it did). With the ball at his feet he's slower, by a fifth at
+- **Pace, with the ball and without** — Speed sets how fast a man runs: 4 m/s at a jog and 6 m/s flat out at 1, up to 6.6 and
+  8.6 m/s at 10 (v413, off the Speed lab). With the ball at his feet he's slower, by a fifth at
   Dribbling 1 and a twentieth at 10. Sprinting with it tires him a little more than sprinting without
   it, and running with it at a jog tires him a little (well under half what it once did); without the
   ball, a jog gets his breath back. So a man through on goal with a defender of his own pace 4 m behind
   him, sprinting after him, gets his shot off before he's caught, from the edge of the box or closer.
-  A slow starter (v180): under Acceleration 5.5 a man builds his speed a touch slower again -- a tenth slower at 1,
-  a twentieth at 3.25 -- so half a second flat out from a standstill takes a Speed 6.5 man 3.49 m at Acceleration 1
-  (3.56 without it), 3.63 at 3.25 (3.66), and 3.73 at 5.5 and 3.83 at 10 as ever (v181's numbers: v180's were a
-  touch less, his top speed then a little lower).
+  Acceleration is how long he takes to get there (v413): from standing, about a second at 1, 0.75 at 4, 0.45 at 7 and
+  0.2 at 10, eased, so the last of it comes slowly. Agility is how he turns, brakes and stops.
 - **Stamina (v121)** — two things: the bar, which a sprint drains and a jog or a stand fills again, and the
   ceiling under it, which every sprint wears down for the rest of the half. A tired man is slower: at 70% of both,
   about a seventh.

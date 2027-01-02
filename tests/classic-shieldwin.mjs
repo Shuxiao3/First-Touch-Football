@@ -83,8 +83,9 @@ const soon = R => sum(R, r => r.back !== null && r.back < 1.5);      // (taken s
 const t10 = got(A.out.tackle10), t1 = got(A.out.tackle1);
 ok(t10.length >= 4 && t1.length >= 4 && t10.every(r => r.guard && r.guard.len === 0.6 && r.guard.nick === 30) && t1.every(r => r.guard && r.guard.len === 0.3 && r.guard.nick === 60),
   'won with a standing tackle, he guards it as soon as he has it (' + t10.length + ' and ' + t1.length + ' of 6 chased down): for 0.6 s at Def IQ 10, showing 30° of it; 0.3 s at 1, showing 60°');
-ok(soon(t10) <= 1 && soon(t10) < soon(t1),
-  '...and the better his Def IQ the surer he keeps it: their man got it straight back (within 1.5 s) ' + soon(t10) + ' of ' + t10.length + ' times at Def IQ 10, ' + soon(t1) + ' of ' + t1.length + ' at 1 (quick round him to the ball as he turns); in 2.5 s stood there, ' + sum(t10, r => r.back !== null) + ' and ' + sum(t1, r => r.back !== null));
+const in2 = R => sum(R, r => r.back !== null && r.back < 2);   // (v413: in 2 s, 1.5 before -- he gets going slower)
+ok(in2(t10) <= 1 && in2(t10) < in2(t1),
+  '...and the better his Def IQ the surer he keeps it: their man got it straight back (within 2 s) ' + in2(t10) + ' of ' + t10.length + ' times at Def IQ 10, ' + in2(t1) + ' of ' + t1.length + ' at 1 (quick round him to the ball as he turns); in 2.5 s stood there, ' + sum(t10, r => r.back !== null) + ' and ' + sum(t1, r => r.back !== null));
 ok(got(A.out.slide).every(r => !r.guard), 'not after a slide (' + A.out.slide.map(r => r.got === null ? '-' : r.guard ? 'guard' : 'none').join(' ') + ')');
 
 // 2. his back to the man he took it from -- quicker the better his Def IQ
@@ -101,7 +102,7 @@ ok(soon(A.out.won10) <= 1 && soon(B.out.won10) - soon(A.out.won10) >= 4,
 // 4. the stick still moves him -- but not back into that man (and, his split second over, the stick still pushed at him, it's
 // as it was: run into him and he loses it -- so what counts is the first second)
 const at = A.out.at, atB = B.out.at, early = R => sum(R, r => r.back !== null && r.back < 1);
-ok(at.every(r => r.moved !== null && r.moved < 0.4) && med(atB.map(r => r.moved)) - med(at.map(r => r.moved)) >= 0.6 && early(at) <= 1,
+ok(at.every(r => r.moved !== null && r.moved < 0.4) && med(atB.map(r => r.moved)) - med(at.map(r => r.moved)) >= 0.4 && early(at) <= 1,   // (v413: 0.6 before)
   'with the stick pushed at their man he doesn\'t go back into him (' + med(at.map(r => r.moved)) + ' m toward him in 0.4 s; ' + med(atB.map(r => r.moved)) + ' m without the guard), and keeps it through it (lost in the first second ' + early(at) + ' of 12 times, ' + early(atB) + ' without)');
 
 process.exitCode = A.rep.finish();

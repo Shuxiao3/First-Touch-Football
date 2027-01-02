@@ -135,7 +135,8 @@ const ft = await clearAtFeet(false), fh = await clearAtFeet(true);
 info('CLEAR with it at his feet, tapped: ' + JSON.stringify(ft) + '; held: ' + JSON.stringify(fh));
 ok(ft.land !== null && ft.land >= 12 && ft.land <= 24 && fh.land >= 45, 'CLEAR with it at his feet: his punt, as far as it\'s held -- a tap a short one (first down ' + ft.land + ' m out), held the whole way ' + fh.land + ' m (v169; v115 to v168, a long ball pinged at once whatever the press)');
 info('your keeper on the ball -- the stick: ' + JSON.stringify(st) + '; PASS: ' + JSON.stringify(ps) + '; one of theirs at him: ' + JSON.stringify(tk));
-ok(st.ran > 1.5 && st.still && st.you, 'your keeper with it at his feet: the stick takes him on with it (' + st.ran + ' m in 0.8 s, the ball still his)');
+ok(st.ran > 1 && st.still && st.you,   // (v413: 1.5 before -- from a standstill he builds up to his pace)
+  'your keeper with it at his feet: the stick takes him on with it (' + st.ran + ' m in 0.8 s, the ball still his)');
 ok(ps.out && ps.out.to && ps.you === 'the man it\'s for' && !ps.hands, 'PASS plays it up the pitch to one of ours (' + (ps.out && ps.out.off) + '° off him: a keeper\'s passing), and you go with it, on to him');
 ok(tk.won && !tk.hands, 'one of theirs 4 m off him while you stand on it: he comes in and takes it off him (' + tk.t + ' s) -- the keeper never picks it up');
 

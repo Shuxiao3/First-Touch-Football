@@ -52,7 +52,7 @@ ok(job(2, 'NEARPOST') && job(2, 'FARPOST') && job(2, 'NEARPOST').across > 1 && j
   'two: one favouring each post, both inside the posts (' + job(2, 'NEARPOST').across + ' and ' + job(2, 'FARPOST').across + ' m across, the posts at ' + post.toFixed(1) + ')');
 ok(job(3, 'NEARPOST') && job(3, 'FARPOST') && job(3, 'BOXBACK') && job(3, 'BOXBACK').out > 11 && job(3, 'BOXBACK').out < 12.5 && Math.abs(job(3, 'BOXBACK').across) < 1,
   'three: the posts, and one in the middle a little further out (' + (job(3, 'BOXBACK') || {}).out + ' m)');
-ok([1, 2, 3].every(n => B[n].men.every(m => m.off < 2 && m.at < post)), 'they get to their spots before the cross, and none is out toward the crosser past the near post');
+ok([1, 2, 3].every(n => B[n].men.every(m => m.off < 3.5 && m.at < post)), 'they get to their spots before the cross, and none is out toward the crosser past the near post');
 ok([1, 2, 3].every(n => B[n].sup === 0), 'none of them leaves the box to help the man on the ball');
 
 // THE COMPUTER'S CROSSES, n of them, called by the lab: the tally, and each one's miss (how close it came to its man at a
@@ -113,6 +113,7 @@ ok(S(1, 0).short > 0.7 && S(1, 0).short < 0.8 && S(1, 0).over > 7 && S(1, 0).ove
 const reach = await page.evaluate(() => { const T = window.__T, L = T.LAB;
   Object.assign(L, { auto: false, cWho: 'you', cFrom: 180, cAtk: 2, cDef: 0, cKeep: true, ct: null }); T.cast(); T.serve();
   const cr = T.controlled(), atk = T.atkOf(cr.team), gx = atk > 0 ? T.FW : 0, U = m => gx - atk * m * T.MK, out = { max: T.CROSS_MAX / T.MK };
+  for(const q of T.players()) if(q.pRole === 'labAtk'){ q.vx = atk * 150; q.vy = 0; }   // (v413: the two of them on their way in, as they'd be: from a standstill they'd not get there)
   out.ai23 = !!T.obCrossAt(T.obCtx(cr, atk, gx), U(23), cr.y); out.ai25 = !!T.obCrossAt(T.obCtx(cr, atk, gx), U(25), cr.y);
   const mate = T.players().find(q => q.pRole === 'labAtk'), b = T.ball();
   for(const m of [30, 20]){ b.ownedBy = null; mate.x = U(m); mate.y = cr.y; mate.vx = mate.vy = 0; T.own(mate, mate.r + b.r + 5); out['call' + m] = T.requestCross() && !b.ownedBy; }

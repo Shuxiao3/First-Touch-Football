@@ -31,7 +31,7 @@ writeFileSync(copy, src);
 
 // a scene: your striker 12 m out (14 for one across him), theirs out of the way (one coming in on a ball across him),
 // and the ball on its way: 'ground' a pass to his feet, 'air' one dropping on him, 'across' rolling across him 2.6 m in
-// front, 'stretch' faster and 3.3 m out
+// front, 'stretch' faster and 3.1 m out (v413: 3.3 before, when he was flat out at once)
 const SCENE = `window.__scene = (kind, i) => { const T = window.__T, b = T.ball(); T.freeze();
   const atk = T.atkOf('G'), gx = atk > 0 ? T.FW : 0;
   const st = T.players().filter(p => p.team === 'G' && p.role === 'ATT')[0] || T.players().filter(p => p.team === 'G')[0];
@@ -44,7 +44,7 @@ const SCENE = `window.__scene = (kind, i) => { const T = window.__T, b = T.ball(
   if(kind === 'ground'){ b.x = st.x - atk * 18 * T.MK; b.y = st.y + 6 * T.MK; const d = Math.hypot(st.x - b.x, st.y - b.y); b.vx = (st.x - b.x) / d * 1150; b.vy = (st.y - b.y) / d * 1150; b.intendedRcv = st; }   // (v307: firm enough to get to him, about 0.8 s; at 520 it died 8.6 m short and he ran to it, in the 1.6 s a shot asked for waited -- 1 s now)
   if(kind === 'air'){ b.x = st.x - atk * 16 * T.MK; b.y = st.y - 8 * T.MK; b.vx = st.x - b.x; b.vy = st.y - b.y; b.vz = 270; b.z = 1; b.intendedRcv = st; }
   if(kind === 'stretch') st.stats = Object.assign({}, st.stats, { shotAcc: 8 });   // (v192: a finisher of 8, as the scene was built round -- the sliding finish's reach is his Shot accuracy)
-  if(kind === 'across' || kind === 'stretch'){ const fast = kind === 'stretch'; st.x = gx - atk * 14 * T.MK; b.x = st.x + atk * (fast ? 3.3 : 2.6) * T.MK; b.y = st.y - 5 * T.MK; b.vy = fast ? 720 : 520; b.vx = 0; b.lastTouch = 'R';
+  if(kind === 'across' || kind === 'stretch'){ const fast = kind === 'stretch'; st.x = gx - atk * 14 * T.MK; b.x = st.x + atk * (fast ? 3.1 : 2.6) * T.MK; b.y = st.y - 5 * T.MK; b.vy = fast ? 720 : 520; b.vx = 0; b.lastTouch = 'R';
     const d = T.players().filter(p => p.team === 'R')[0]; d.x = st.x + atk * 4 * T.MK; d.y = st.y + 15 * T.MK; for(const k of T.keepers()) k.claimCd = 5; }
   window.__ev = { shot: null, slide: null }; window.__kind = kind;
   window.__shot = (p, g) => { if(p === window.__st && !window.__ev.shot) window.__ev.shot = g; };
@@ -131,12 +131,12 @@ for(const e of [0.2, 0.4, 0.6]){
 info('K, a pass on its way: ' + JSON.stringify(kb));
 const sl = [];
 for(let i = 0; i < 4; i++){
-  sl.push(await pg.evaluate(i => new Promise(res => { const T = window.__T; window.__scene('stretch', i); T.pressK();   // (a fast one 3.3 m in front of him, K at once)
+  sl.push(await pg.evaluate(i => new Promise(res => { const T = window.__T; window.__scene('stretch', i); T.pressK();   // (a fast one 3.1 m in front of him, K at once)
     const t0 = T.simNow(); (function tick(){ const e = window.__ev; if(e.shot || T.simNow() - t0 > 2) return res(e); requestAnimationFrame(tick); })(); }), i));
 }
 info('at full stretch: ' + JSON.stringify(sl));
 ok(kb.every(r => r.shot && !r.slide), 'on the keyboard, K with a pass on its way to him: struck as it gets there (' + kb.map(r => r.shot).join(', ') + ')');
-ok(sl.every(r => r.shot === 'sliding finish' && !r.slide), 'at full stretch -- a fast one 3.3 m in front of him, beyond his reach on his feet -- he slides in and strikes it (' + sl.map(r => r.shot).join(', ') + ')');
+ok(sl.every(r => r.shot === 'sliding finish' && !r.slide), 'at full stretch -- a fast one 3.1 m in front of him, beyond his reach on his feet -- he slides in and strikes it (' + sl.map(r => r.shot).join(', ') + ')');
 let r = await pg.evaluate(() => new Promise(res => { const T = window.__T, b = T.ball(), out = {};
   const run = (sec) => new Promise(r2 => { const t0 = T.simNow(); (function tick(){ if(T.simNow() - t0 >= sec) return r2(); requestAnimationFrame(tick); })(); });
   (async () => {

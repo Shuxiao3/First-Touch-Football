@@ -47,7 +47,7 @@ window.__touch = (roll, inBox, mine, front) => { window.__park(); const T = wind
   const G = T.players().filter(q => q.team !== team && !T.keepers().includes(q)), d = G[0];
   rc.x = inBox ? gx - atk * 12 * T.MK : T.FW / 2; rc.y = T.YC + 2 * T.MK; rc.facing = { x: -atk, y: 0 }; rc.stamina = rc.staminaCap = 1; stat(rc, { offIQ: 8, ballControl: 8 });
   if(front){ ps.x = rc.x - atk * 14 * T.MK; ps.y = rc.y; d.x = rc.x + atk * 7 * T.MK; d.y = rc.y + 3 * T.MK; d.vx = -atk * 120; d.vy = 0; d.facing = { x: -atk, y: 0 }; }
-  else { ps.x = rc.x; ps.y = rc.y - 14 * T.MK; rc.facing = { x: 0, y: -1 }; d.x = rc.x - atk * 5 * T.MK; d.y = rc.y + 1 * T.MK; d.vx = atk * 120; d.vy = 0; d.facing = { x: atk, y: 0 }; }
+  else { ps.x = rc.x; ps.y = rc.y - 14 * T.MK; rc.facing = { x: 0, y: -1 }; d.x = rc.x - atk * 7 * T.MK; d.y = rc.y + 1 * T.MK; d.vx = atk * 120; d.vy = 0; d.facing = { x: atk, y: 0 }; }   // (v413: 7 m behind him, 5 before: from a standstill he'd lose the race to one 5 m off, and takes it the other way)
   const ux = front ? atk : 0, uy = front ? 0 : 1;
   if(mine) T.setCtl(rc); else if(T.controlled() === d) T.setCtl(G[1]);
   ps.noTouchT = 0.6;   // (he's just played it)
